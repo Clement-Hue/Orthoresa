@@ -5,15 +5,12 @@ from .form import *
 # Create your views here.
 
 def inscription_view(request):
-    form = InscriptionForm()
-    if request.method == 'POST':
-        form = InscriptionForm(request.POST)
-        if form.is_valid():
-            Users.objects.create(**form.cleaned_data)
+    form_inscription = InscriptionForm(request.POST or None)
+    if form_inscription.is_valid():
+        form_inscription.save()
     context = {
-        'form' : form
+        'form_inscription' : form_inscription 
     }
-
     return render(request,'inscription.html',context)
     
 def connexion_view(request):

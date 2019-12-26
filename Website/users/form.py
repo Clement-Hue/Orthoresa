@@ -2,13 +2,14 @@ from django import forms
 
 from .models import *
 
-class InscriptionForm(forms.Form):
-    nom = forms.CharField(max_length=20)
-    prenom = forms.CharField(max_length=20)
-    email = forms.EmailField()
-    adresse = forms.CharField(max_length=100)
-    password = forms.CharField(max_length=300,label='Mot de passe',
-                                widget = forms.TextInput(attrs= {'placeholder':'Entrer votre mot de passe',
-                                                                  'type':'password'})
-                                   )
-
+class InscriptionForm(forms.ModelForm):
+    class Meta:
+        model = Users
+        fields = ['nom','prenom','email','adresse','password'] 
+        widgets = {
+            'nom': forms.TextInput(attrs={'placeholder':'Entrer votre nom'}),
+            'prenom': forms.TextInput(attrs={'placeholder':'Entrer votre prénom'}),
+            'email': forms.EmailInput(attrs={'placeholder':'Entrer votre adresse mail'}),
+            'adresse': forms.TextInput(attrs={'placeholder':'Entrer votre adresse postale'}),
+            'password': forms.PasswordInput(attrs={'placeholder':'Entrer votre mot de passe'}),
+        }
