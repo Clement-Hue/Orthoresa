@@ -14,5 +14,4 @@ def inscription_view(request):
     return render(request,'inscription.html',context)
     
 def connexion_view(request):
-    template_name  = 'connexion.html'
-    return render(request,template_name,{})
+    return render(request,'connexion.html',{})
