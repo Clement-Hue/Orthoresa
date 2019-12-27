@@ -1,37 +1,76 @@
 from django.db import models
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.models import (AbstractBaseUser, BaseUserManager)
 
 # Create your models here.
+
+class UserManager(BaseUserManager):
+    def create_user(self,nom,prenom, email,password= None, is_active = True, is_admin=False,is_ortho = False ,is_staff=False):
+        if not email:
+            raise ValueError("Une adresse mail est obligatoire")
+        if not password:
+            raise ValueError("Un mot de passe est obligatoire")
+        user_obj = self.model()
+        user_obj.email = self.normalize_email(email)
+        user_obj.nom = nom
+        user_obj.prenom = prenom
+        user_obj.set_password(password)
+        user_obj.active = is_active
+        user_obj.admin = is_admin
+        user_obj.staff = is_staff
+        user_obj.ortho = is_ortho
+        user_obj.save()
+        return user_obj
+
+    def create_ortho(self,nom,prenom,email,password):
+        ortho_user = self.create_user(nom,prenom,email,password,is_ortho = True)
+        return ortho_user 
+
+    def create_admin(self,nom,prenom,email,password):
+        ortho_user = self.create_user(nom,prenom,email,password,is_admin = True,is_staff = True,is_ortho = True)
+        return ortho_user 
+
+    def create_superuser(self,nom,prenom,email,password):
+        super_user = self.create_user(nom,prenom,email,password,is_admin=True,is_ortho=True,is_staff=True)
+        return super_user 
+
 
 class User(AbstractBaseUser):
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
     email = models.EmailField(unique=True, max_length = 255)
-    is_active = models.BooleanField(default=True)
+    active = models.BooleanField(default=True)
     admin = models.BooleanField(default=False)
+    ortho = models.BooleanField(default = False)
+    staff = models.BooleanField(default = False)
     date_inscription = models.DateTimeField(auto_now_add=True)
+    confirm = models.BooleanField(default=False)
 
     USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ['nom','prenom']
 
-    @property
-    def nom():
+    objects = UserManager()
+
+    def __str__(self):
         return self.nom
 
-    @property
-    def prenom():
-        return self.prenom
+    def has_perm(self,perm,obj=None):
+        return True
 
-    @property
-    def email():
-        return self.email
-
+    def has_module_perms(self,app_label):
+        return True
+        
     @property
     def is_admin(self):
         return self.admin
 
     @property
-    def is_active():
-        return self.is_active
+    def is_ortho(self):
+        return self.ortho
 
-    def __str__(self):
-        return self.nom
+    @property
+    def is_staff(self):
+        return self.staff
+
+    @property
+    def is_active(self):
+        return self.active
