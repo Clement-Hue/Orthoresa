@@ -4,7 +4,7 @@ from django.contrib.auth.models import (AbstractBaseUser, BaseUserManager)
 # Create your models here.
 
 class UserManager(BaseUserManager):
-    def create_user(self,nom,prenom, email,password= None, is_active = True, is_admin=False,is_ortho = False ,is_staff=False):
+    def create_user(self,nom,prenom, email,password= None, is_active = False, is_admin=False,is_ortho = False ,is_staff=False):
         if not email:
             raise ValueError("Une adresse mail est obligatoire")
         if not password:
@@ -22,15 +22,15 @@ class UserManager(BaseUserManager):
         return user_obj
 
     def create_ortho(self,nom,prenom,email,password):
-        ortho_user = self.create_user(nom,prenom,email,password,is_ortho = True)
+        ortho_user = self.create_user(nom,prenom,email,password,is_active = True,is_ortho = True)
         return ortho_user 
 
     def create_admin(self,nom,prenom,email,password):
-        ortho_user = self.create_user(nom,prenom,email,password,is_admin = True,is_staff = True,is_ortho = True)
+        ortho_user = self.create_user(nom,prenom,email,password,is_active = True,is_admin = True,is_staff = True,is_ortho = True)
         return ortho_user 
 
     def create_superuser(self,nom,prenom,email,password):
-        super_user = self.create_user(nom,prenom,email,password,is_admin=True,is_ortho=True,is_staff=True)
+        super_user = self.create_user(nom,prenom,email,password,is_active = True, is_admin=True,is_ortho=True,is_staff=True)
         return super_user 
 
 
@@ -43,7 +43,6 @@ class User(AbstractBaseUser):
     ortho = models.BooleanField(default = False)
     staff = models.BooleanField(default = False)
     date_inscription = models.DateTimeField(auto_now_add=True)
-    confirm = models.BooleanField(default=False)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['nom','prenom']
