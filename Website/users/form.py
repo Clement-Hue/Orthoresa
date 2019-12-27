@@ -1,21 +1,37 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import *
+from .models import User
 
-class InscriptionForm(UserCreationForm):
-    password2 = forms.CharField(label= 'Confirmation du mot de passe', widget=forms.PasswordInput(attrs={'placeholder':'Confrimez votre mot de passe'}))
-#    }))
-    #class Meta:
-#        widgets = {
-#            'nom': forms.TextInput(attrs={'placeholder':'Entrer votre nom'}),
-#            'prenom': forms.TextInput(attrs={'placeholder':'Entrer votre prénom'}),
-#            'email': forms.EmailInput(attrs={'placeholder':'Entrer votre adresse mail'}),
-#            'password': forms.PasswordInput(attrs={'placeholder':'Entrer votre mot de passe'}),
-#        }
-#        labels={
-#            'prenom': 'Prénom',
-#            'password': 'Mot de passe'
-#        }
-#    
+class InscriptionForm(forms.ModelForm):
+    password_confirm = forms.CharField(label='Mot de passe confirmation', widget= forms.PasswordInput(
+        attrs={'placeholder':'Confirmez votre mot de passe'}
+    ))
+    class Meta:
+        model = User
+        fields = ['prenom','nom','email','password'] 
+        widgets = {
+            'nom': forms.TextInput(attrs={'placeholder':'Entrer le nom du patient'}),
+            'prenom': forms.TextInput(attrs={'placeholder':'Entrer le prénom du patient'}),
+            'email': forms.EmailInput(attrs={'placeholder':'Entrer votre adresse mail'}),
+            'password': forms.PasswordInput(attrs={'placeholder':'Entrer votre mot de passe'}),
+        }
+        labels={
+            'prenom': 'Prénom du patient',
+            'nom':'Nom du patient',
+            'password': 'Mot de passe'
+        }
+
+    def clean_password(self):
+        password = self.cleaned_data.get('password')
+        password_confirm = self.cleaned_data.get('password_confirm')
+        if password and password_confirm and password != password_confirm:
+            raise forms.ValidationError('Les mots de passe ne correspondent pas')
+        return password
+        
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if User.objects.filter(email = email).exists():
+            raise forms.ValidationError("l'adresse mail est déjà utilisé")
+        return email
 

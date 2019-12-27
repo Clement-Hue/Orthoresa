@@ -9,6 +9,10 @@ class UserManager(BaseUserManager):
             raise ValueError("Une adresse mail est obligatoire")
         if not password:
             raise ValueError("Un mot de passe est obligatoire")
+        if not nom:
+            raise ValueError('Le nom est obligatoire')
+        if not prenom:
+            raise ValueError('Le prénom est obligatoire')
         user_obj = self.model()
         user_obj.email = self.normalize_email(email)
         user_obj.nom = nom
