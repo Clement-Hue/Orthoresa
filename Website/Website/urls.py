@@ -15,7 +15,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from calendrier.views import home_view 
+from calendrier.views import * 
 from users.views import *
 
 urlpatterns = [
@@ -23,4 +23,5 @@ urlpatterns = [
     path('',home_view,name= 'home'),
     path('Inscription/',inscription_view,name='inscription'),
     path('Connexion/',connexion_view,name='connexion'),
+    path('Rendez_vous/',calendrier_view,name='calendrier'),
 ]
