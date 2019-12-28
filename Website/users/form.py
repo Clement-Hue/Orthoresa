@@ -9,23 +9,25 @@ class InscriptionForm(forms.ModelForm):
     ))
     class Meta:
         model = User
-        fields = ['prenom','nom','email','password'] 
+        fields = ['prenom','nom','email','numero_tel','password'] 
         widgets = {
             'nom': forms.TextInput(attrs={'placeholder':'Entrer le nom du patient'}),
             'prenom': forms.TextInput(attrs={'placeholder':'Entrer le prénom du patient'}),
+            'numero_tel': forms.TextInput(attrs={'placeholder':'Entrer votre numéro de téléphone'}),
             'email': forms.EmailInput(attrs={'placeholder':'Entrer votre adresse mail'}),
             'password': forms.PasswordInput(attrs={'placeholder':'Entrer votre mot de passe'}),
         }
         labels={
             'prenom': 'Prénom du patient',
             'nom':'Nom du patient',
+            'numero_tel':'Téléphone',
             'password': 'Mot de passe'
         }
 
-    def clean_password(self):
-        password = self.cleaned_data.get('password')
+    def clean_password_confirm(self):
+        password= self.cleaned_data.get('password')
         password_confirm = self.cleaned_data.get('password_confirm')
-        if password and password_confirm and password != password_confirm:
+        if password != password_confirm:
             raise forms.ValidationError('Les mots de passe ne correspondent pas')
         return password
         
@@ -35,3 +37,7 @@ class InscriptionForm(forms.ModelForm):
             raise forms.ValidationError("l'adresse mail est déjà utilisé")
         return email
 
+    def clean_numero_tel(self):
+        numero_tel = self.cleaned_data.get('numero_tel')
+        numero_tel = numero_tel.replace(' ','')
+        return numero_tel

@@ -41,8 +41,9 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser):
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
+    numero_tel = models.CharField(max_length=20,blank =True)
     email = models.EmailField(unique=True, max_length = 255)
-    active = models.BooleanField(default=True)
+    active = models.BooleanField(default=False)
     admin = models.BooleanField(default=False)
     ortho = models.BooleanField(default = False)
     staff = models.BooleanField(default = False)

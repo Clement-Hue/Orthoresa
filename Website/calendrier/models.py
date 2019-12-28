@@ -8,7 +8,7 @@ class Rendez_vous(models.Model):
     heure =  models.DateTimeField()  
     duration = models.DurationField(default='0d 00:30:00')
     commentaire = models.TextField(blank= True, null=True)
-    patient = models.OneToOneField(User,on_delete=models.CASCADE)
+    patient = models.ForeignKey(User,on_delete=models.CASCADE)
 
     def __str__(self):
         return self.date

@@ -39,4 +39,4 @@ class Calendrier():
         html_calendar = cal.formatmonth(date.year, date.month, withyear=True)
         html_calendar = html_calendar.replace('<td ', '<td  width="150" height="150"')
         context['calendrier'] = mark_safe(html_calendar)
-        return context
+        return context,date
