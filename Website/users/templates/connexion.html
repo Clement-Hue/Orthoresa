@@ -2,30 +2,15 @@
 {% block content %}
 
 <div class="titre">
-    Connexion
+   <h2>Connexion</h2> 
 </div>
 
     <table class="login"> 
         <form action="" method='POST'>
             {% csrf_token %}
-            <tr>
-                <td> <label for="login"> Identifiant   </label></td>
-            </tr>
-            <tr>
-                <td>  <input type="text" id='login' name="username" placeholder="Votre Identifiant" value=""
-                required></td>
-            </tr>
-            <tr>
-                <td> <label for="pass"> Mot de passe :</label></td>
-            </tr>
-            <tr>
-                <td>  <input type="password" id='pass' name="password" placeholder="Entrez votre mot de passe" required></td>
-            </tr>
+            {{ form.as_table }}
             <tr>
                 <td>  <input id="envoie" type="submit" name="Connection" value="Envoyer"></td>
-            </tr>
-            <tr>
-                <td class='error'>   </td>
             </tr>
         </form>
     </table>

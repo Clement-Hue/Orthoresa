@@ -48,3 +48,16 @@ class InscriptionForm(forms.ModelForm):
         if commit:
             user.save()
         return user
+
+
+class ConnexionForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['email','password']
+        widgets = {
+            'email': forms.EmailInput(attrs={'placeholder':'Entrer votre adresse mail'}),
+            'password': forms.PasswordInput(attrs={'placeholder':'Entrer votre mot de passe'}),
+        }
+        labels={
+            'password': 'Mot de passe'
+        }

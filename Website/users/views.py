@@ -13,16 +13,11 @@ class InscriptionView(CreateView):
         request = self.request
         form.save()
         return render(request,'inscription_reussi.html',{})
-#    def inscription_view(request):
-#        form_inscription = InscriptionForm(request.POST or None)
-#        context = {
-#            'form_inscription' : form_inscription 
-#        }
-#        if form_inscription.is_valid():
-#            form_inscription.save()
-#            return render(request,'inscription_reussi.html',{})
-#        return render(request,'inscription.html',context)
 
     
 def connexion_view(request):
-    return render(request,'connexion.html',{})
+    form = ConnexionForm(request.POST or None)
+    context ={ 'form': form}
+    if form.is_valid():
+        pass
+    return render(request,'connexion.html',context)
