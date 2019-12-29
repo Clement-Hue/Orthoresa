@@ -14,10 +14,20 @@ class InscriptionView(CreateView):
         form.save()
         return render(request,'inscription_reussi.html',{})
 
+class ConnexionView(FormView):
+    form_class = ConnexionForm
+    template_name = 'connexion.html'
+    success_url = 'home'
     
 def connexion_view(request):
     form = ConnexionForm(request.POST or None)
     context ={ 'form': form}
     if form.is_valid():
-        pass
+        email = form.cleaned_data.get('email')
+        password = form.cleaned_data.get('password')
+        user = authenticate(request,username=email,password=password)
+        if user is not None:
+            login(request,user)
+            return redirect('home')
+
     return render(request,'connexion.html',context)

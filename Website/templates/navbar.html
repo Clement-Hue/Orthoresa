@@ -1,9 +1,12 @@
 <nav class="menu">
     <ul>
         <li><a class="menu" href="{% url 'home' %}">Accueil</a></li>
+        {% if request.user.is_authenticated  %}
         <li><a class="menu" href="{% url 'calendrier' %}">Rendez_vous</a></li>
         <li><a class="menu" href="">Déconnexion</a></li>
+        {% else %}
         <li><a class="menu" href="{% url 'connexion' %}">Connexion</a></li>
         <li><a class="menu" href= "{% url 'inscription' %}" >S'inscrire</a></li>
+        {% endif %}
     </ul>
 </nav>

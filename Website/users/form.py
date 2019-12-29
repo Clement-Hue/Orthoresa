@@ -50,14 +50,10 @@ class InscriptionForm(forms.ModelForm):
         return user
 
 
-class ConnexionForm(forms.ModelForm):
-    class Meta:
-        model = User
-        fields = ['email','password']
-        widgets = {
-            'email': forms.EmailInput(attrs={'placeholder':'Entrer votre adresse mail'}),
-            'password': forms.PasswordInput(attrs={'placeholder':'Entrer votre mot de passe'}),
-        }
-        labels={
-            'password': 'Mot de passe'
-        }
+class ConnexionForm(forms.Form):
+    email = forms.EmailField(widget=forms.EmailInput(attrs={
+        'placeholder':'Entrer votre adresse mail'
+    }))
+    password = forms.CharField(label='Mot de passe',widget=forms.PasswordInput(attrs={
+        'placeholder':'Entrez votre mot de passe'
+    }))
