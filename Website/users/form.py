@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import UserCreationForm , AuthenticationForm
 
 from .models import User
 
@@ -27,7 +27,7 @@ class InscriptionForm(forms.ModelForm):
     def clean_password_confirm(self):
         password= self.cleaned_data.get('password')
         password_confirm = self.cleaned_data.get('password_confirm')
-        if password != password_confirm:
+        if password and password_confirm and password != password_confirm:
             raise forms.ValidationError('Les mots de passe ne correspondent pas')
         return password
         
@@ -50,10 +50,10 @@ class InscriptionForm(forms.ModelForm):
         return user
 
 
-class ConnexionForm(forms.Form):
-    email = forms.EmailField(widget=forms.EmailInput(attrs={
-        'placeholder':'Entrer votre adresse mail'
-    }))
-    password = forms.CharField(label='Mot de passe',widget=forms.PasswordInput(attrs={
-        'placeholder':'Entrez votre mot de passe'
-    }))
+class ConnexionForm(AuthenticationForm): 
+    error_messages = {
+        'invalid_login': (
+            "l'email ou le mot de passe est incorrect"
+        ),
+        'inactive': ("Ce compte n'est pas encore activé"),
+    }
