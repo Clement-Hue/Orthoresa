@@ -41,3 +41,10 @@ class InscriptionForm(forms.ModelForm):
         numero_tel = self.cleaned_data.get('numero_tel')
         numero_tel = numero_tel.replace(' ','')
         return numero_tel
+    
+    def save(self,commit=True):
+        user = super(InscriptionForm,self).save(commit=False)
+        user.set_password(self.cleaned_data.get('password'))
+        if commit:
+            user.save()
+        return user

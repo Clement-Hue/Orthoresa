@@ -4,7 +4,7 @@ from django.contrib.auth.models import (AbstractBaseUser, BaseUserManager)
 # Create your models here.
 
 class UserManager(BaseUserManager):
-    def create_user(self,nom,prenom, email,password= None, is_active = False, is_admin=False,is_ortho = False ,is_staff=False):
+    def create_user(self,nom,prenom, email,password= None,numero_tel =None, is_active = False, is_admin=False,is_ortho = False ,is_staff=False):
         if not email:
             raise ValueError("Une adresse mail est obligatoire")
         if not password:
@@ -22,6 +22,7 @@ class UserManager(BaseUserManager):
         user_obj.admin = is_admin
         user_obj.staff = is_staff
         user_obj.ortho = is_ortho
+        user_boj.numero_tel = numero_tel
         user_obj.save()
         return user_obj
 
