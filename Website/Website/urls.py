@@ -21,7 +21,8 @@ from users.views import *
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',home_view,name= 'home'),
-    path('Inscription/',InscriptionView.as_view(),name='inscription'),
-    path('Connexion/',ConnexionView.as_view(),name='connexion'),
+    path('Inscription/',InscriptionView.as_view(),name='Inscription'),
+    path('Connexion/',ConnexionView.as_view(),name='Connexion'),
+    path('Deconnexion/',DeconnexionView.as_view(),name='Deconnexion'),
     path('Rendez_vous/',calendrier_view,name='calendrier'),
 ]

@@ -51,9 +51,19 @@ class InscriptionForm(forms.ModelForm):
 
 
 class ConnexionForm(AuthenticationForm): 
+    username = forms.EmailField(
+        max_length=254,
+        widget=forms.EmailInput(attrs={'autofocus': True,'placeholder':'Entrer votre adresse mail'}),
+    )
+    password = forms.CharField(
+        label=("Mot de passe"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={'placeholder':'Entrer votre mot de passe'}),
+    )
     error_messages = {
         'invalid_login': (
-            "l'email ou le mot de passe est incorrect"
+            "l'adresse mail ou le mot de passe est incorrect"
         ),
         'inactive': ("Ce compte n'est pas encore activé"),
     }
+ 
