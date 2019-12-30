@@ -1,5 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.password_validation import validate_password
+from django.utils.translation import gettext as _
 
 from .models import User
 
@@ -28,13 +30,14 @@ class InscriptionForm(forms.ModelForm):
         password= self.cleaned_data.get('password')
         password_confirm = self.cleaned_data.get('password_confirm')
         if password and password_confirm and password != password_confirm:
-            raise forms.ValidationError('Les mots de passe ne correspondent pas',code='invalid_password')
-        return password
+            raise forms.ValidationError(_('Les mots de passe ne correspondent pas'),code='invalid_password')
+        validate_password(password_confirm)
+        return password_confirm 
         
     def clean_email(self):
         email = self.cleaned_data.get('email')
         if User.objects.filter(email = email).exists():
-            raise forms.ValidationError("l'adresse mail est déjà utilisé",code='invalid_email')
+            raise forms.ValidationError(_("l'adresse mail est déjà utilisé"),code='invalid_email')
         return email
 
     def clean_numero_tel(self):
@@ -61,9 +64,9 @@ class ConnexionForm(AuthenticationForm):
         widget=forms.PasswordInput(attrs={'placeholder':'Entrer votre mot de passe'}),
     )
     error_messages = {
-        'invalid_login': (
+        'invalid_login': _(
             "l'adresse mail ou le mot de passe est incorrect"
         ),
-        'inactive': ("Ce compte n'est pas encore activé"),
+        'inactive': _("Ce compte n'est pas encore activé"),
     }
  
