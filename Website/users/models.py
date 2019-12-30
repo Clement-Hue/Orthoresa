@@ -18,9 +18,9 @@ class UserManager(BaseUserManager):
         user_obj.nom = nom
         user_obj.prenom = prenom
         user_obj.set_password(password)
-        user_obj.active = is_active
-        user_obj.admin = is_admin
-        user_obj.staff = is_staff
+        user_obj.is_active = is_active
+        user_obj.is_admin = is_admin
+        user_obj.is_staff = is_staff
         user_obj.ortho = is_ortho
         user_boj.numero_tel = numero_tel
         user_obj.save()
@@ -44,10 +44,10 @@ class User(AbstractBaseUser):
     prenom = models.CharField(max_length=20)
     numero_tel = models.CharField(max_length=20,blank =True)
     email = models.EmailField(unique=True, max_length = 255)
-    active = models.BooleanField(default=False)
-    admin = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=False)
+    is_admin = models.BooleanField(default=False)
     ortho = models.BooleanField(default = False)
-    staff = models.BooleanField(default = False)
+    is_staff = models.BooleanField(default = False)
     date_inscription = models.DateTimeField(auto_now_add=True)
 
     USERNAME_FIELD = 'email'
@@ -64,18 +64,18 @@ class User(AbstractBaseUser):
     def has_module_perms(self,app_label):
         return True
         
-    @property
-    def is_admin(self):
-        return self.admin
-
-    @property
-    def is_ortho(self):
-        return self.ortho
-
-    @property
-    def is_staff(self):
-        return self.staff
-
-    @property
-    def is_active(self):
-        return self.active
+#    @property
+#    def is_admin(self):
+#        return self.admin
+#
+#    @property
+#    def is_ortho(self):
+#        return self.ortho
+#
+#    @property
+#    def is_staff(self):
+#        return self.staff
+#
+#    @property
+#    def is_active(self):
+#        return self.active

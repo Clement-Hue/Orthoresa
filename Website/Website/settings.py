@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'calendrier',
     'users',
+    'Ortho_panel',
 ]
 
 
@@ -136,5 +137,5 @@ STATICFILES_DIR = (
 )
 
 
-
+LOGIN_URL = 'Connexion'
 LOGIN_REDIRECT_URL = 'home'

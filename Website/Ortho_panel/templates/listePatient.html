@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+    {% for patient in liste_patients %}
+    <table>   
+        <tr>
+            <th>
+                {{ patient.nom }}
+            </th>
+            <td>
+                {{ patient.prenom }}
+            </td>
+            <td>
+                {{ patient.email }}
+            </td>
+        </tr>
+    </table>
+    {% endfor %}
+{% endblock %}

@@ -17,6 +17,7 @@ from django.contrib import admin
 from django.urls import path
 from calendrier.views import * 
 from users.views import *
+from Ortho_panel.views import *
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -24,5 +25,7 @@ urlpatterns = [
     path('Inscription/',InscriptionView.as_view(),name='Inscription'),
     path('Connexion/',ConnexionView.as_view(),name='Connexion'),
     path('Deconnexion/',DeconnexionView.as_view(),name='Deconnexion'),
+    path('MotDePasse_perdue/',MotDePasseOublieView.as_view(),name='ResetPassword'),
     path('Rendez_vous/',calendrier_view,name='calendrier'),
+    path('ListePatient/',listePatient_view,name='liste_patient'),
 ]

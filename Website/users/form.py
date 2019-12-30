@@ -1,7 +1,8 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 from django.contrib.auth.password_validation import validate_password
 from django.utils.translation import gettext as _
+from django.contrib.auth import authenticate
 
 from .models import User
 
@@ -14,7 +15,7 @@ class InscriptionForm(forms.ModelForm):
         fields = ['prenom','nom','email','numero_tel','password'] 
         widgets = {
             'nom': forms.TextInput(attrs={'placeholder':'Entrer le nom du patient'}),
-            'prenom': forms.TextInput(attrs={'placeholder':'Entrer le prénom du patient'}),
+            'prenom': forms.TextInput(attrs={'autofocus': True,'placeholder':'Entrer le prénom du patient'}),
             'numero_tel': forms.TextInput(attrs={'placeholder':'Entrer votre numéro de téléphone'}),
             'email': forms.EmailInput(attrs={'placeholder':'Entrer votre adresse mail'}),
             'password': forms.PasswordInput(attrs={'placeholder':'Entrer votre mot de passe'}),
@@ -31,7 +32,7 @@ class InscriptionForm(forms.ModelForm):
         password_confirm = self.cleaned_data.get('password_confirm')
         if password and password_confirm and password != password_confirm:
             raise forms.ValidationError(_('Les mots de passe ne correspondent pas'),code='invalid_password')
-        validate_password(password_confirm)
+        #validate_password(password_confirm)
         return password_confirm 
         
     def clean_email(self):
@@ -70,3 +71,5 @@ class ConnexionForm(AuthenticationForm):
         'inactive': _("Ce compte n'est pas encore activé"),
     }
  
+class PasswordOublieFrom(PasswordResetForm):
+    pass
