@@ -9,9 +9,8 @@ class InscriptionView(CreateView):
     form_class = InscriptionForm
     template_name = 'inscription.html'
     def form_valid(self,form):
-        request = self.request
         form.save()
-        return render(request,'inscription_reussi.html',{})
+        return render(self.request,'inscription_reussi.html',{})
 
 class ConnexionView(LoginView):
     form_class = ConnexionForm
