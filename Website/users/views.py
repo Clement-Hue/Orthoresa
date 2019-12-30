@@ -1,8 +1,7 @@
 from django.shortcuts import render,redirect
 from django.contrib.auth.views import LoginView, LogoutView
 from django.views.generic import CreateView, FormView
-from .models import *
-from .form import *
+from .form import InscriptionForm, ConnexionForm
 
 # Create your views here.
 

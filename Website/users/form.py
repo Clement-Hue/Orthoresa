@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm , AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm
 
 from .models import User
 
@@ -28,13 +28,13 @@ class InscriptionForm(forms.ModelForm):
         password= self.cleaned_data.get('password')
         password_confirm = self.cleaned_data.get('password_confirm')
         if password and password_confirm and password != password_confirm:
-            raise forms.ValidationError('Les mots de passe ne correspondent pas')
+            raise forms.ValidationError('Les mots de passe ne correspondent pas',code='invalid_password')
         return password
         
     def clean_email(self):
         email = self.cleaned_data.get('email')
         if User.objects.filter(email = email).exists():
-            raise forms.ValidationError("l'adresse mail est déjà utilisé")
+            raise forms.ValidationError("l'adresse mail est déjà utilisé",code='invalid_email')
         return email
 
     def clean_numero_tel(self):
