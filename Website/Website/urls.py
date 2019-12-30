@@ -14,18 +14,12 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
-from calendrier.views import * 
-from users.views import *
-from Ortho_panel.views import *
+from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',home_view,name= 'home'),
-    path('Inscription/',InscriptionView.as_view(),name='Inscription'),
-    path('Connexion/',ConnexionView.as_view(),name='Connexion'),
-    path('Deconnexion/',DeconnexionView.as_view(),name='Deconnexion'),
-    path('MotDePasse_perdue/',MotDePasseOublieView.as_view(),name='ResetPassword'),
-    path('Rendez_vous/',calendrier_view,name='calendrier'),
-    path('ListePatient/',listePatient_view,name='liste_patient'),
+    path('',include('pages.urls')),
+    path('users/',include('users.urls')),
+    path('Rendez_vous/',include('calendrier.urls')),
+    path('panel',include('Ortho_panel.urls')),
 ]

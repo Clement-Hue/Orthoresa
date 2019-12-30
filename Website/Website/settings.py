@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'calendrier',
     'users',
     'Ortho_panel',
+    'pages',
 ]
 
 

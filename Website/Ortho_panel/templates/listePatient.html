@@ -1,18 +1,58 @@
 {% extends 'base.html' %}
 {% block content %}
+
+    <h2>Patient non enregistré</h2>
     {% for patient in liste_patients %}
-    <table>   
-        <tr>
-            <th>
-                {{ patient.nom }}
-            </th>
-            <td>
-                {{ patient.prenom }}
-            </td>
-            <td>
-                {{ patient.email }}
-            </td>
-        </tr>
-    </table>
+        {% if not patient.is_active %}
+
+        <table>   
+            <tr>
+                <th>
+                    {{ patient.nom }}
+                </th>
+                <td>
+                    {{ patient.prenom }}
+                </td>
+                <td>
+                    {{ patient.email }}
+                </td>
+                <td>
+                    <form action="" method="post">    {% csrf_token %}
+                        <button type="submit" name='active_user' value ="{{ patient.id }}" > Activer </button>
+                    </form>
+                </td>
+                <td>
+                    <form action="" method="post">    {% csrf_token %}
+                        <button type="submit" name='supprime_user' value ="{{ patient.id }}" > Supprimer </button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+        {% endif %}
+    {% endfor %}
+
+    <h2>Patient enregistré</h2>
+    {% for patient in liste_patients %}
+        {% if patient.is_active %}
+        <table>   
+            <tr>
+                <th>
+                    {{ patient.nom }}
+                </th>
+                <td>
+                    {{ patient.prenom }}
+                </td>
+                <td>
+                    {{ patient.email }}
+                </td>
+                <td>
+                    <form action="" method="post">    {% csrf_token %}
+                        <button type="submit" name='supprime_user' value ="{{ patient.id }}" > Supprimer </button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+
+        {% endif %}
     {% endfor %}
 {% endblock %}

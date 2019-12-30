@@ -1,5 +1,6 @@
 from django.db import models
-from django.contrib.auth.models import (AbstractBaseUser, BaseUserManager)
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager ,PermissionsMixin 
+from django.utils.translation import gettext as _
 
 # Create your models here.
 
@@ -39,7 +40,7 @@ class UserManager(BaseUserManager):
         return super_user 
 
 
-class User(AbstractBaseUser):
+class User(AbstractBaseUser, PermissionsMixin):
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
     numero_tel = models.CharField(max_length=20,blank =True)
@@ -50,32 +51,45 @@ class User(AbstractBaseUser):
     is_staff = models.BooleanField(default = False)
     date_inscription = models.DateTimeField(auto_now_add=True)
 
+
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['nom','prenom']
 
     objects = UserManager()
 
+    class Meta:
+        permissions = [
+            ('active_user','Peut activer des utilisateurs'),
+        ]
+
     def __str__(self):
         return self.nom
+
 
     def has_perm(self,perm,obj=None):
         return True
 
     def has_module_perms(self,app_label):
         return True
-        
-#    @property
-#    def is_admin(self):
-#        return self.admin
-#
-#    @property
-#    def is_ortho(self):
-#        return self.ortho
-#
-#    @property
-#    def is_staff(self):
-#        return self.staff
-#
-#    @property
-#    def is_active(self):
-#        return self.active
+       
+
+    def clean(self):
+        super(User, self).clean()
+        self.email = self.__class__.objects.normalize_email(self.email)
+
+    def get_full_name(self):
+        """
+        Returns the first_name plus the last_name, with a space in between.
+        """
+        full_name = '%s %s' % (self.prenom, self.nom)
+        return full_name.strip()
+
+    def get_short_name(self):
+        "Returns the short name for the user."
+        return self.prenom
+
+    def email_user(self, subject, message, from_email=None, **kwargs):
+        """
+        Sends an email to this User.
+        """
+        send_mail(subject, message, from_email, [self.email], **kwargs)
