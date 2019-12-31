@@ -22,7 +22,7 @@ class UserManager(BaseUserManager):
         user_obj.is_active = is_active
         user_obj.is_admin = is_admin
         user_obj.is_staff = is_staff
-        user_obj.ortho = is_ortho
+        user_obj.is_ortho = is_ortho
         user_boj.numero_tel = numero_tel
         user_obj.save()
         return user_obj
@@ -47,7 +47,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True, max_length = 255)
     is_active = models.BooleanField(default=False)
     is_admin = models.BooleanField(default=False)
-    ortho = models.BooleanField(default = False)
+    is_ortho = models.BooleanField(default = False)
     is_staff = models.BooleanField(default = False)
     date_inscription = models.DateTimeField(auto_now_add=True)
 
@@ -57,10 +57,6 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     objects = UserManager()
 
-    class Meta:
-        permissions = [
-            ('active_user','Peut activer des utilisateurs'),
-        ]
 
     def __str__(self):
         return self.nom

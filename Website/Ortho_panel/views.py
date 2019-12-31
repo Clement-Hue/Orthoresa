@@ -3,20 +3,17 @@ from users.models import User
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.generic import ListView,TemplateView
 from django.utils.decorators import method_decorator
+from Website.permission_decorateur import ortho_required
 
 # Create your views here.
 
-def is_ortho(request):
-    return request.ortho
 
-
-@method_decorator(login_required, name='dispatch')
-@method_decorator(user_passes_test(is_ortho,login_url = 'home'), name='dispatch')
+@method_decorator([login_required, ortho_required], name='dispatch')
 class listePatientView(TemplateView):
     template_name = 'listePatient.html'
 
     def get_context_data(self):
-        liste_patient = User.objects.exclude(ortho = True)
+        liste_patient = User.objects.exclude(is_ortho = True)
         context = {'liste_patients': liste_patient}
         return context
 

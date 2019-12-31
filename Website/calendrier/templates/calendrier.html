@@ -14,4 +14,14 @@
       </li>
   </ul>
     {{ calendrier }}
+
+    <table>
+    {{ form_disponibilite.as_table }}
+    </table>
+    <table>
+        <tr>
+            <th>Pause</th>
+        </tr>
+    {{ form_pauses.as_table }}
+    </table>
 {% endblock %}

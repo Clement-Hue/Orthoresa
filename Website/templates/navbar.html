@@ -4,7 +4,7 @@
         {% if user.is_authenticated  %}
         <li><a class="menu" href="{% url 'calendrier' %}">Rendez_vous</a></li>
         <li><a class="menu" href="{% url 'Deconnexion' %}">Déconnexion</a></li>
-        {% if user.ortho %}
+        {% if user.is_ortho %}
         <li><a class="menu" href="{% url 'liste_patient' %}">liste des patients</a></li>
         {% endif %}
         {% else %}

@@ -12,3 +12,23 @@ class Rendez_vous(models.Model):
 
     def __str__(self):
         return self.date
+
+
+### Ortho ####
+
+class Pause(models.Model):
+    debut = models.DateTimeField()  
+    fin = models.DateTimeField()  
+
+    def __str__(self):
+        return self.debut
+
+class Disponibilite_journaliere(models.Model):
+    jour = models.DateField()
+    debut_journee = models.DateTimeField()  
+    fin_journee = models.DateTimeField()  
+    pause = models.ForeignKey(Pause,on_delete=models.CASCADE)
+    ortho = models.ForeignKey(User,on_delete=models.CASCADE)
+        
+    def __str__(self):
+        return self.jour
