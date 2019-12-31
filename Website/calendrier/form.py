@@ -10,6 +10,12 @@ class DisponibiliteForm(forms.ModelForm):
 
 
 class PausesForm(forms.ModelForm):
+    debut = forms.DateTimeField(input_formats= ['%H:%M'],widget = forms.DateTimeInput(attrs={
+        'type':'time'
+    }))  
+    fin = forms.DateTimeField(input_formats= ['%H:%M'],widget= forms.DateTimeInput(attrs={
+        'type':'time'
+    }))    
     class Meta:
         model = Pause
-        fields = '__all__'
+        fields = '__all__' 

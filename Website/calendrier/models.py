@@ -17,11 +17,14 @@ class Rendez_vous(models.Model):
 ### Ortho ####
 
 class Pause(models.Model):
-    debut = models.DateTimeField()  
-    fin = models.DateTimeField()  
-
+    debut = models.TimeField()  
+    fin = models.TimeField()  
+    class Meta:
+        unique_together = [['debut','fin']]
+    
     def __str__(self):
-        return self.debut
+        return self.debut.strftime('%H:%M') + '-' + self.fin.strftime('%H:%M')
+
 
 class Disponibilite_journaliere(models.Model):
     jour = models.DateField()

@@ -16,12 +16,22 @@
     {{ calendrier }}
 
     <table>
-    {{ form_disponibilite.as_table }}
+        <form action="" method="post">
+            {{ form_disponibilite.as_table }}
+        </form>
+    <tr>
+        <td> <input name='disponibilite_submit' type="submit" value="Valider">  </td>
+    </tr>
     </table>
     <table>
         <tr>
             <th>Pause</th>
         </tr>
-    {{ form_pauses.as_table }}
+        <form action="" method="post"> {% csrf_token %}
+            {{ form_pauses.as_table }}
+            <tr>
+                <td> <button name='pauses_submit' type="submit">Ajouter Pause</button> </td>
+            </tr>
+        </form>
     </table>
 {% endblock %}
