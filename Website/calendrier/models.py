@@ -16,7 +16,7 @@ class Rendez_vous(models.Model):
 
 ### Ortho ####
 
-class Pause(models.Model):
+class Plage_horaire(models.Model):
     debut = models.TimeField()  
     fin = models.TimeField()  
     class Meta:
@@ -26,11 +26,9 @@ class Pause(models.Model):
         return self.debut.strftime('%H:%M') + '-' + self.fin.strftime('%H:%M')
 
 
-class Disponibilite_journaliere(models.Model):
+class Jour_disponible(models.Model):
     jour = models.DateField()
-    debut_journee = models.DateTimeField()  
-    fin_journee = models.DateTimeField()  
-    pause = models.ForeignKey(Pause,on_delete=models.CASCADE)
+    plage_horaire = models.ManyToManyField(Plage_horaire)
     ortho = models.ForeignKey(User,on_delete=models.CASCADE)
         
     def __str__(self):

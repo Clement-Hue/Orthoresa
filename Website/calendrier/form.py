@@ -1,15 +1,15 @@
 from django import forms
 from django.utils.translation import gettext as _
-from .models import  Disponibilite_journaliere, Pause
+from .models import  Jour_disponible, Plage_horaire
 
 
-class DisponibiliteForm(forms.ModelForm):
+class Jour_disponibleForm(forms.ModelForm):
     class Meta:
-        model = Disponibilite_journaliere
+        model = Jour_disponible
         fields = '__all__'
 
 
-class PausesForm(forms.ModelForm):
+class Plage_horaireForm(forms.ModelForm):
     debut = forms.DateTimeField(input_formats= ['%H:%M'],widget = forms.DateTimeInput(attrs={
         'type':'time'
     }))  
@@ -17,5 +17,5 @@ class PausesForm(forms.ModelForm):
         'type':'time'
     }))    
     class Meta:
-        model = Pause
+        model = Plage_horaire 
         fields = '__all__' 

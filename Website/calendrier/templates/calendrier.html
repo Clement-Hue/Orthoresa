@@ -17,20 +17,20 @@
 
     <table>
         <form action="" method="post">
-            {{ form_disponibilite.as_table }}
+            {{ form_jourDisponible.as_table }}
         </form>
     <tr>
-        <td> <input name='disponibilite_submit' type="submit" value="Valider">  </td>
+        <td> <input name='jourDispo_submit' type="submit" value="Valider">  </td>
     </tr>
     </table>
     <table>
         <tr>
-            <th>Pause</th>
+            <th>Plage Horaire</th>
         </tr>
         <form action="" method="post"> {% csrf_token %}
-            {{ form_pauses.as_table }}
+            {{ form_plageHoraire.as_table }}
             <tr>
-                <td> <button name='pauses_submit' type="submit">Ajouter Pause</button> </td>
+                <td> <button name='plageHoraire_submit' type="submit">Ajouter Pause</button> </td>
             </tr>
         </form>
     </table>
