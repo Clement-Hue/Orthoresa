@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.generic import ListView,TemplateView
 from django.utils.decorators import method_decorator
 from Website.permission_decorateur import ortho_required
+from django.http import JsonResponse
 
 # Create your views here.
 
@@ -30,3 +31,13 @@ class listePatientView(TemplateView):
         return render(request,self.template_name,self.get_context_data())
 
 
+
+@login_required
+@ortho_required
+def agenda_view(request):
+    template_name=  'agenda.html'
+    return render(request,template_name,{})
+
+
+def ajout_rendezVous(request):
+    pass

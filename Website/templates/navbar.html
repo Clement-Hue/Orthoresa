@@ -6,6 +6,7 @@
         <li><a class="menu" href="{% url 'Deconnexion' %}">Déconnexion</a></li>
         {% if user.is_ortho %}
         <li><a class="menu" href="{% url 'liste_patient' %}">liste des patients</a></li>
+        <li><a class="menu" href="{% url 'agenda' %}"> Agenda</a></li>
         {% endif %}
         {% else %}
         <li><a class="menu" href="{% url 'Connexion' %}">Connexion</a></li>
