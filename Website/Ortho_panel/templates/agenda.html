@@ -18,12 +18,11 @@
 <script src="{% static 'js/Plugins/jquery.ifrmdailog.js' %}" defer="defer" type="text/javascript"></script>
 <script src="{% static 'js/Plugins/wdCalendar_lang_FR.js' %}" type="text/javascript"></script>    
 <script src="{% static 'js/Plugins/jquery.calendar.js' %}" type="text/javascript"></script>   
-
 <script type="text/javascript">
     $(document).ready(function() {     
        var view="week";          
        
-        var DATA_FEED_URL = "php/datafeed.php";
+        var DATA_FEED_URL = "/panel/ajax/";
         var op = {
             view: view,
             theme:3,
@@ -37,7 +36,7 @@
             onRequestDataError: cal_onerror, 
             autoload:true,
             url: DATA_FEED_URL + "?method=list",  
-            quickAddUrl: DATA_FEED_URL + "?method=add", 
+            quickAddUrl:  "{% url 'ajout_rendezVous' %}", 
             quickUpdateUrl: DATA_FEED_URL + "?method=update",
             quickDeleteUrl: DATA_FEED_URL + "?method=remove"        
         };

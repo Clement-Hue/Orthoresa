@@ -21,5 +21,5 @@ urlpatterns = [
     path('',include('pages.urls')),
     path('users/',include('users.urls')),
     path('Rendez_vous/',include('calendrier.urls')),
-    path('panel',include('Ortho_panel.urls')),
+    path('panel/',include('Ortho_panel.urls')),
 ]

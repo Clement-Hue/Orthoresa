@@ -5,6 +5,8 @@ from django.views.generic import ListView,TemplateView
 from django.utils.decorators import method_decorator
 from Website.permission_decorateur import ortho_required
 from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt, csrf_protect
+from calendrier.models import Rendez_vous 
 
 # Create your views here.
 
@@ -38,6 +40,15 @@ def agenda_view(request):
     template_name=  'agenda.html'
     return render(request,template_name,{})
 
-
+@csrf_exempt
 def ajout_rendezVous(request):
-    pass
+    post = request.POST
+    user = User.objects.get(id=1)
+    print(request.POST)
+    rendez_vous = Rendez_vous(debut=post['CalendarStartTime'],fin =post['CalendarEndTime'] ,patient=user )
+    rendez_vous.save()
+    data ={
+        'isSucces': True,
+        "Message": 'ajout réussi',
+    }
+    return JsonResponse(data)
