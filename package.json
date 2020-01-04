@@ -1,0 +1,33 @@
+{
+  "name": "Ortho_website",
+  "version": "1.0.0",
+  "description": "Site professionnel de Pauline",
+  "main": "index.js",
+  "scripts": {
+    "dev": "webpack --mode development --watch ./Website/frontend/src/index.js --output ./Website/frontend/static/frontend/main.js",
+    "build": "webpack --mode production ./Website/frontend/src/index.js --output ./Website/frontend/static/frontend/main.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chaisenbois/Ortho_website.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Chaisenbois/Ortho_website/issues"
+  },
+  "homepage": "https://github.com/Chaisenbois/Ortho_website#readme",
+  "devDependencies": {
+    "@babel/core": "^7.7.7",
+    "@babel/preset-env": "^7.7.7",
+    "@babel/preset-react": "^7.7.4",
+    "babel-loader": "^8.0.6",
+    "babel-plugin-transform-class-properties": "^6.24.1",
+    "prop-types": "^15.7.2",
+    "react": "^16.12.0",
+    "react-dom": "^16.12.0",
+    "webpack": "^4.41.5",
+    "webpack-cli": "^3.3.10"
+  }
+}
