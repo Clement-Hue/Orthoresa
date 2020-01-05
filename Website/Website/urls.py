@@ -18,7 +18,7 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',include('pages.urls')),
+    path('',include('frontend.urls')),
     path('users/',include('users.urls')),
     path('Rendez_vous/',include('calendrier.urls')),
     path('panel/',include('Ortho_panel.urls')),
