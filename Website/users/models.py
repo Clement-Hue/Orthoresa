@@ -23,7 +23,7 @@ class UserManager(BaseUserManager):
         user_obj.is_admin = is_admin
         user_obj.is_staff = is_staff
         user_obj.is_ortho = is_ortho
-        user_boj.numero_tel = numero_tel
+        user_obj.numero_tel = numero_tel
         user_obj.save()
         return user_obj
 
@@ -43,7 +43,7 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser, PermissionsMixin):
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
-    numero_tel = models.CharField(max_length=20,blank =True)
+    numero_tel = models.CharField(max_length=20,blank =True,null=True)
     email = models.EmailField(unique=True, max_length = 255)
     is_active = models.BooleanField(default=False)
     is_admin = models.BooleanField(default=False)
