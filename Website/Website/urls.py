@@ -14,6 +14,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.views.generic import TemplateView
 from django.urls import path,re_path, include
 
 urlpatterns = [
@@ -21,5 +22,5 @@ urlpatterns = [
     path('users/',include('users.urls')),
     path('Rendez_vous/',include('calendrier.urls')),
     path('panel/',include('Ortho_panel.urls')),
-    re_path(r'^(?:.*)/?', include("frontend.urls")), 
+    re_path(r'^(?:.*)/?',TemplateView.as_view(template_name='index.html'), name='home'), 
 ]
