@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import Navbar from "./Navbar";
+import NavigationBar from "./NavigationBar";
 import ReactDOM from "react-dom";
 
 
@@ -11,7 +11,7 @@ class Header extends Component
   {
     return (
         <header>
-            <Navbar/>
+            <NavigationBar/>
         </header>
     );
   }

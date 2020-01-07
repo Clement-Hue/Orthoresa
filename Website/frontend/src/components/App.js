@@ -7,19 +7,22 @@ import Header from "./Header/Header";
 import "../css/base.css";
 import ReactDOM from "react-dom";
 
+import routes from "./Routes";
+
 
 
 class App extends Component 
 {
   render()
   {
+    console.log(routes)
     return (
       <div>
         <Header/>
       <BrowserRouter>
         <Switch>  
-          <Route  path='/'  exact component={Home} />
-          <Route  path='/panel/Agenda' component={Agenda} />
+          <Route  path={routes.home} exact component={Home} />
+          <Route  path={routes.Ortho_panel.agenda} component={Agenda} />
           <Route  component={NotFoundPage} />
         </Switch>
       </BrowserRouter>
