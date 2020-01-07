@@ -2,8 +2,7 @@ from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.generic import ListView,TemplateView
 from django.utils.decorators import method_decorator
-from rest_framework import generics
-from rest_framework.views import APIView
+from rest_framework import generics,permissions
 from Website.permission_decorateur import ortho_required
 from calendrier.models import Rendez_vous 
 from users.models import User
@@ -38,6 +37,10 @@ class listePatientView(TemplateView):
 class AgendaView(generics.ListCreateAPIView):
     queryset = Plage_horaire.objects.all()
     serializer_class = Plage_horaireSerializer
+    permission_classes  = [permissions.IsAuthenticated]
+
+    def perform_create(self, serializer):
+        serializer.save(ortho=self.request.user)
 
 
 
