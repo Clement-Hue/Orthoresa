@@ -149,8 +149,7 @@ function (_Component) {
   _createClass(App, [{
     key: "render",
     value: function render() {
-      console.log(_Routes__WEBPACK_IMPORTED_MODULE_8__["default"]);
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_5__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_5__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
         path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].home,
         exact: true,
         component: _Pages_Home__WEBPACK_IMPORTED_MODULE_3__["default"]
@@ -159,7 +158,7 @@ function (_Component) {
         component: _Ortho_panel_Agenda__WEBPACK_IMPORTED_MODULE_2__["default"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
         component: _Pages_Error404__WEBPACK_IMPORTED_MODULE_4__["default"]
-      }))));
+      })));
     }
   }]);
 
@@ -245,7 +244,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_dom__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-dom */ "./node_modules/react-dom/index.js");
 /* harmony import */ var react_dom__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react_dom__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
-/* harmony import */ var _Routes__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Routes */ "./frontend/src/components/Routes.js");
+/* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
+/* harmony import */ var _Routes__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Routes */ "./frontend/src/components/Routes.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
@@ -263,6 +263,7 @@ function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.g
 function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
 
 function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+
 
 
 
@@ -287,7 +288,8 @@ function (_Component) {
         bg: "dark",
         expand: "lg"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Navbar"].Brand, {
-        href: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].home
+        as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["Link"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].home
       }, "Accueil"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Navbar"].Toggle, {
         "aria-controls": "basic-navbar-nav"
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Navbar"].Collapse, {
@@ -295,20 +297,26 @@ function (_Component) {
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Nav"], {
         className: "mr-auto"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Nav"].Link, {
-        href: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].rendezVous
+        as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].rendezVous
       }, "Rendez vous"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["NavDropdown"], {
         title: "panel",
         id: "basic-nav-dropdown"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["NavDropdown"].Item, {
-        href: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.listePatient
+        as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].Ortho_panel.listePatient
       }, "Liste des patients"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["NavDropdown"].Item, {
-        href: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.agenda
+        as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].Ortho_panel.agenda
       }, "Agenda")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Nav"].Link, {
-        href: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].users.deconnexion
+        as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].users.deconnexion
       }, "D\xE9connexion"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Nav"].Link, {
-        href: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].users.connexion
+        as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].users.connexion
       }, "Connexion "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Nav"].Link, {
-        href: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].users.inscription
+        as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].users.inscription
       }, "S'inscrire "))));
     }
   }]);
