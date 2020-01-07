@@ -4,4 +4,4 @@ from .models import Plage_horaire
 class Plage_horaireSerializer(serializers.ModelSerializer):
     class Meta:
         model = Plage_horaire 
-        fields = '__all__' 
+        fields = ['jour','debut','fin'] 

@@ -7,9 +7,10 @@ class Plage_horaireInline extends Component
 {
   render()
   {
+    const {plage_horaire} = this.props;
     return (
         <div>
-            <h1>Entrer une plage horaire</h1>
+            <p> plage horaire dù  {plage_horaire.jour} début: {plage_horaire.debut} fin: {plage_horaire.fin} </p>
         </div>
     );
   }

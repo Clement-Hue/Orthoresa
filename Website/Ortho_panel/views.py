@@ -8,6 +8,7 @@ from calendrier.models import Rendez_vous
 from users.models import User
 from .models import Plage_horaire
 from .serializers import Plage_horaireSerializer
+from django.views.decorators.csrf import csrf_exempt
 
 # Create your views here.
 
@@ -33,13 +34,13 @@ class listePatientView(TemplateView):
             user.delete()
         return render(request,self.template_name,self.get_context_data())
 
-@method_decorator([login_required, ortho_required], name='dispatch')
 class AgendaView(generics.ListCreateAPIView):
     queryset = Plage_horaire.objects.all()
     serializer_class = Plage_horaireSerializer
     permission_classes  = [permissions.IsAuthenticated]
 
     def perform_create(self, serializer):
+        print(self.request.data)
         serializer.save(ortho=self.request.user)
 
 
