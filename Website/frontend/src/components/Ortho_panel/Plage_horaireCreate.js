@@ -30,7 +30,9 @@ class Plage_horaireCreate extends Component
       
       axios(options)
         .then(response => {
-          console.log('data',response);
+          if (this.props.newPlageHoraire_created){
+            this.props.newPlageHoraire_created(response.data)
+          }
   
         }).catch(error => {
           console.log("error",error);
@@ -40,7 +42,6 @@ class Plage_horaireCreate extends Component
     handleSubmit = (event) => {
         let data = this.state
         event.preventDefault();
-        console.log(data)
         this.Create_PlageHoraire(data)
     }
 

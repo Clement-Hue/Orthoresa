@@ -31,6 +31,16 @@ class Plage_horaire extends Component
       });
   }
 
+  handleNewPlage = (plageHoraire_item) => {
+    let {plage_horaire} = this.state
+    plage_horaire.push(plageHoraire_item)
+    this.setState({
+      plage_horaire: plage_horaire 
+    })
+  }
+  
+
+
   componentDidMount()
   {
     this.setState({
@@ -54,7 +64,7 @@ class Plage_horaire extends Component
           <div className='my-5'>
 
             {(csrfToken !== undefined && csrfToken !== null) ? 
-              <Plage_horaireCreate /> 
+              <Plage_horaireCreate newPlageHoraire_created = {this.handleNewPlage}  /> 
            : "" }
 
           </div>
