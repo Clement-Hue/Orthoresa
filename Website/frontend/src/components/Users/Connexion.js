@@ -31,7 +31,7 @@ class Connexion extends Component
     return (
         <>
         {this.ConnexionButton()}
-      <Modal show={show} onHide={this.handleClose} animation={false}>
+      <Modal show={show} onHide={this.handleClose} animation={true}>
         <Modal.Header closeButton>
           <Modal.Title> Connexion</Modal.Title>
         </Modal.Header>

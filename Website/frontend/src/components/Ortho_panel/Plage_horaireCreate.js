@@ -42,6 +42,7 @@ class Plage_horaireCreate extends Component
     handleSubmit = (event) => {
         let data = this.state
         event.preventDefault();
+        console.log(data)
         this.Create_PlageHoraire(data)
     }
 
