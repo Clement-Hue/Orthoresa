@@ -20,7 +20,7 @@ from django.urls import path,re_path, include
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('users/',include('users.urls')),
-    path('Rendez_vous/',include('calendrier.urls')),
+    path('api/',include('calendrier.urls')),
     path('api/panel/',include('Ortho_panel.urls')),
     re_path(r'^(?:.*)/?',TemplateView.as_view(template_name='index.html'), name='home'), 
 ]

@@ -40,7 +40,6 @@ class AgendaView(generics.ListCreateAPIView):
     permission_classes  = [permissions.IsAuthenticated]
 
     def perform_create(self, serializer):
-        print(self.request.data)
         serializer.save(ortho=self.request.user)
 
 
