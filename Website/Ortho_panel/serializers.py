@@ -1,9 +1,11 @@
 from rest_framework import serializers
-from .models import Plage_horaire 
+from .models import Absence 
 
-class Plage_horaireSerializer(serializers.ModelSerializer):
+class AbsenceSerializer(serializers.ModelSerializer):
+    debut = serializers.DateTimeField(format="%Y-%m-%d-%H-%M-%S")
+    fin = serializers.DateTimeField(format="%Y-%m-%d-%H-%M-%S")
     class Meta:
-        model = Plage_horaire 
-        fields = ['jour','debut','fin'] 
+        model = Absence 
+        fields = ['debut','fin'] 
 
 

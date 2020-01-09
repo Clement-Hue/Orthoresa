@@ -6,8 +6,8 @@ from rest_framework import generics,permissions
 from Website.permission_decorateur import ortho_required
 from calendrier.models import Rendez_vous 
 from users.models import User
-from .models import Plage_horaire
-from .serializers import Plage_horaireSerializer
+from .models import Absence
+from .serializers import  AbsenceSerializer
 from django.views.decorators.csrf import csrf_exempt
 
 # Create your views here.
@@ -35,8 +35,8 @@ class listePatientView(TemplateView):
         return render(request,self.template_name,self.get_context_data())
 
 class AgendaView(generics.ListCreateAPIView):
-    queryset = Plage_horaire.objects.all()
-    serializer_class = Plage_horaireSerializer
+    queryset = Absence.objects.all()
+    serializer_class = AbsenceSerializer 
     permission_classes  = [permissions.IsAuthenticated]
 
     def perform_create(self, serializer):

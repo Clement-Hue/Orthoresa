@@ -1,6 +1,6 @@
 import React from 'react';
-import { ReactAgenda ,  guid } from 'react-agenda';
-import ReactAgendaCtrl from "./AgendaModal";
+import { ReactAgenda , ReactAgendaCtrl, guid } from 'react-agenda';
+//import ReactAgendaCtrl from "./AgendaModal";
 import {Modal } from 'react-bootstrap';
 import axios from 'axios';
 import cookie from 'react-cookies';
@@ -61,7 +61,7 @@ class Agenda extends React.Component {
     this.handleRangeSelection = this.handleRangeSelection.bind(this)
     this.addNewEvent = this.addNewEvent.bind(this)
   }
-  Create_PlageHoraire(param)
+  Create_Absence(param)
   {
     const csrfToken = cookie.load('csrftoken')
     if (csrfToken == undefined)
@@ -88,7 +88,7 @@ class Agenda extends React.Component {
   }
 
 
-  load_PlageHoraire()
+  load_Absence()
   {
     const options = {
       url: "/api/panel/Agenda", 
@@ -102,14 +102,14 @@ class Agenda extends React.Component {
       .then(response => {
         let list_items = [] 
         response.data.forEach(element => {
-          var date = element.jour.split('-')
-          var debut = element.debut.split(':')
-          var fin = element.fin.split(':')
+          var debut = element.debut.split('-')
+          var fin = element.fin.split('-')
+          console.log(debut)
           var item = {}
-          item['startDateTime'] = new Date(date[0], date[1]-1, date[2],debut[0],debut[1])
-          item['endDateTime'] = new Date(date[0], date[1]-1, date[2],fin[0],fin[1])
+          item['startDateTime'] = new Date(debut[0], debut[1]-1, debut[2],debut[3],debut[4])
+          item['endDateTime'] = new Date(fin[0], fin[1]-1, fin[2],fin[3],fin[4])
           item['_id'] = guid()
-          item['classes'] = 'color-1'
+          item['classes'] = 'color-2'
           list_items.push(item)
         });
         this.setState({
@@ -122,14 +122,12 @@ class Agenda extends React.Component {
 
 addNewEvent (items,newItem ){
 
-    this.setState({showModal:false ,selected:[] , items:items});
+    this.setState({selected:[] , items:items});
     this._closeModal();
     let data  = {}
-    let itemDate = newItem.startDateTime
-    data['jour'] = itemDate.getFullYear() + '-' + (itemDate.getMonth() +1)+ '-'+ itemDate.getDate()
-    data['debut'] = newItem.startDateTime.getHours() + ':' + newItem.startDateTime.getMinutes()
-    data['fin'] = newItem.endDateTime.getHours() + ':' + newItem.endDateTime.getMinutes()
-    this.Create_PlageHoraire(data)
+    data['debut'] = new Date(newItem.startDateTime.getTime() -(newItem.startDateTime.getTimezoneOffset() * 60000) ).toJSON()
+    data['fin'] =   new Date(newItem.endDateTime.getTime() -(newItem.endDateTime.getTimezoneOffset() * 60000) ).toJSON()
+    this.Create_Absence(data)
   }
  
 handleCellSelection(item){
@@ -159,7 +157,7 @@ _openModal = () => {this.setState({showModal:true})}
 
 
 componentDidMount()  {
-  this.load_PlageHoraire()
+  this.load_Absence()
   }
 
 componentWillReceiveProps(next ){
@@ -178,8 +176,8 @@ componentWillReceiveProps(next ){
           maxDate={new Date(now.getFullYear(), now.getMonth()+3)}
           disablePrevButton={false}
           startDate={this.state.startDate}
-          startAtTime ={8}
-          endAtTime = {20}
+          startAtTime ={9}
+          endAtTime = {19}
           cellHeight={this.state.cellHeight}
           locale={this.state.locale}
           items={this.state.items}

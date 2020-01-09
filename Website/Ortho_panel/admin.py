@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Plage_horaire
+from .models import Absence 
 
 # Register your models here.
-admin.site.register(Plage_horaire)
+admin.site.register(Absence)

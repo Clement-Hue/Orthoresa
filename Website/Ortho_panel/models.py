@@ -3,10 +3,9 @@ from users.models import User
 import datetime
 
 # Create your models here.
-class Plage_horaire(models.Model):
-    jour = models.DateField(default=datetime.date.today)
-    debut = models.TimeField()  
-    fin = models.TimeField()  
+class Absence(models.Model):
+    debut = models.DateTimeField()  
+    fin = models.DateTimeField()  
     ortho = models.ForeignKey(User,on_delete=models.CASCADE, default=1)
     
     def __str__(self):
