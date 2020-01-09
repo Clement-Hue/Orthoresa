@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
-import {Button,Modal } from 'react-bootstrap';
+import {Button,Modal,Form } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import ReactDOM from "react-dom";
 
 
@@ -35,7 +36,23 @@ class Connexion extends Component
         <Modal.Header closeButton>
           <Modal.Title> Connexion</Modal.Title>
         </Modal.Header>
-        <Modal.Body>Woohoo, you're reading this text in a modal!</Modal.Body>
+        <Modal.Body>
+
+          <Form>
+            <Form.Group controlId="emailID">
+              <Form.Label> Adresse mail</Form.Label>
+              <Form.Control type="email" placeholder="Enter email" />
+            </Form.Group>
+            <Form.Group controlId="passwordID">
+              <Form.Label>Mot de passe</Form.Label>
+              <Form.Control type="password" placeholder="Entrez votre mot de passe" />
+              <Form.Text className='text-muted'>
+                Mot de passe oublié ? <Link to=''> cliquez ici </Link> 
+              </Form.Text>
+            </Form.Group>
+          </Form>
+
+        </Modal.Body>
         <Modal.Footer>
           <Button variant="link" onClick={this.handleClose}>
            S'enregistrer 
