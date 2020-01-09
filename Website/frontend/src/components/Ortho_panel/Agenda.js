@@ -1,5 +1,6 @@
 import React from 'react';
-import { ReactAgenda , ReactAgendaCtrl , guid } from 'react-agenda';
+import { ReactAgenda ,  guid } from 'react-agenda';
+import ReactAgendaCtrl from "./AgendaModal";
 import {Modal } from 'react-bootstrap';
 import axios from 'axios';
 import cookie from 'react-cookies';
@@ -86,6 +87,39 @@ class Agenda extends React.Component {
       });
   }
 
+
+  load_PlageHoraire()
+  {
+    const options = {
+      url: "/api/panel/Agenda", 
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+    };
+    
+    axios(options)
+      .then(response => {
+        let list_items = [] 
+        response.data.forEach(element => {
+          var date = element.jour.split('-')
+          var debut = element.debut.split(':')
+          var fin = element.fin.split(':')
+          var item = {}
+          item['startDateTime'] = new Date(date[0], date[1]-1, date[2],debut[0],debut[1])
+          item['endDateTime'] = new Date(date[0], date[1]-1, date[2],fin[0],fin[1])
+          item['_id'] = guid()
+          item['classes'] = 'color-1'
+          list_items.push(item)
+        });
+        this.setState({
+          items : list_items,
+        })
+      }).catch(error => {
+        console.log("error",error);
+      });
+  }
+
 addNewEvent (items,newItem ){
 
     this.setState({showModal:false ,selected:[] , items:items});
@@ -124,7 +158,9 @@ _openModal = () => {this.setState({showModal:true})}
 
 
 
-componentDidMount() { this.setState({items:items})}
+componentDidMount()  {
+  this.load_PlageHoraire()
+  }
 
 componentWillReceiveProps(next ){
   if(next.items){
@@ -134,6 +170,7 @@ componentWillReceiveProps(next ){
 
   render() {
     const csrfToken = cookie.load('csrftoken')
+    console.log(this.state.items)
     return (
       <div>
         <ReactAgenda
@@ -165,7 +202,7 @@ componentWillReceiveProps(next ){
                 itemColors={colors}
                 selectedCells={this.state.selected}
                 Addnew={this.addNewEvent}
-               edit={this.editEvent}  />
+                edit={this.editEvent}  />
 
         </Modal> : ""
             }
