@@ -53,33 +53,8 @@ class Agenda extends React.Component {
     this.handleCellSelection = this.handleCellSelection.bind(this)
     this.handleItemEdit = this.handleItemEdit.bind(this)
     this.handleRangeSelection = this.handleRangeSelection.bind(this)
-    this.addNewEvent = this.addNewEvent.bind(this)
   }
-  Create_Absence(param)
-  {
-    const csrfToken = cookie.load('csrftoken')
-    if (csrfToken == undefined)
-      return
-    const options = {
-      url: "/api/panel/Agenda", 
-      method: 'POST',
-      withCredentials : true,
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json;charset=UTF-8',
-        'X-CSRFToken': csrfToken
-      },
-      data: param 
-    };
-    
-    axios(options)
-      .then(response => {
-        console.log(response)
 
-      }).catch(error => {
-        console.log("error",error);
-      });
-  }
 
 
   load_Absence()
@@ -111,17 +86,7 @@ class Agenda extends React.Component {
       });
   }
 
-addNewEvent (items,newItem ){
-    console.log('items',items)
-    console.log('newItem',newItem)
-    this.setState({selected:[] , items:items});
-    this._closeModal();
-    let data  = {}
-    data['debut'] = moment(newItem.startDateTime)
-    data['fin'] = moment(newItem.endDateTime)
-    this.Create_Absence(data)
-  }
- 
+
 handleCellSelection(item){
   if(this.state.selected && this.state.selected[0] === item){
     return this._openModal();
@@ -176,7 +141,7 @@ componentWillReceiveProps(next ){
           numberOfDays={this.state.numberOfDays}
           rowsPerHour={this.state.rowsPerHour}
           itemColors={colors}
-          autoScale={true}
+          autoScale={false}
           fixedHeader={true}
           helper  = {true}
           onItemEdit={this.handleItemEdit.bind(this)}
@@ -189,10 +154,9 @@ componentWillReceiveProps(next ){
 
               <AgendaModal
                 items={this.state.items}
-                itemColors={colors}
                 selectedCells={this.state.selected}
-                Addnew={this.addNewEvent}
                 edit={this.editEvent}
+                closeModal={this._closeModal}
                 cellHeight = {this.state.cellHeight}  />
 
 

@@ -8,7 +8,6 @@ from calendrier.models import Rendez_vous
 from users.models import User
 from .models import Absence
 from .serializers import  AbsenceSerializer
-from django.views.decorators.csrf import csrf_exempt
 
 # Create your views here.
 

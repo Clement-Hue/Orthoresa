@@ -21,6 +21,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('users/',include('users.urls')),
     path('api/',include('calendrier.urls')),
+    path('api/',include('users.urls')),
     path('api/panel/',include('Ortho_panel.urls')),
     re_path(r'^(?:.*)/?',TemplateView.as_view(template_name='index.html'), name='home'), 
 ]

@@ -1,46 +1,38 @@
 import React, { Component } from 'react';
 import {Button,Modal,Form } from 'react-bootstrap';
-import { guid } from 'react-agenda';
 import moment from 'moment';
+import AbsenceModal from "./AbsenceModal";
+import Rendez_vousModal from "./Rendez_vousModal";
 
 
-var now = new Date();
 
 
 export default class AgendaModal extends Component {
-  constructor(props)
+  constructor()
   {
-      super(props)
-      this.state = {
-        dateDebut : '',
-        heureDebut : '',
-        dateFin: '',
-        heureFin:''
-      }
-  }
-
-  handleSubmit = () => {
-    var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
-    var endDateTime = moment(this.state.dateFin +' ' + this.state.heureFin).toDate()
-    var newItem = {
-      startDateTime: startDateTime, 
-      endDateTime: endDateTime,
-      classes: "color-2",
-      _id: guid()
+    super()
+    this.state = {
+      showAbsence : false,
+      showRendez_vous : false,
+      dateDebut : '',
+      heureDebut : '',
+      dateFin: '',
+      heureFin:''
     }
-    var items = this.props.items
-    items.push(newItem)
-    this.props.Addnew(items,newItem)
   }
-
-  handleInputChange = (e) =>{
-    e.preventDefault()
+  openAbsenceModal = () =>{
     this.setState({
-      [e.target.name] : e.target.value
+      showAbsence : true,
+      showRendez_vous : false
     })
   }
 
-
+  openRendez_vousModal = () =>{
+    this.setState({
+      showAbsence : false,
+      showRendez_vous: true
+    })
+  }
   componentDidMount(){
     if(this.props.selectedCells && this.props.selectedCells.length == 1){
       console.log(this.props.cellHeight)
@@ -61,46 +53,39 @@ export default class AgendaModal extends Component {
     }
   }
 
-    render(){
-        const {dateDebut} = this.state
-        const {heureDebut} = this.state
-        const {dateFin} = this.state
-        const {heureFin} = this.state
-        return(
-            <>
-            <Modal.Header closeButton>
-            <Modal.Title> Ajouter une absence</Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-  
-            <Form>
-              <Form.Group controlId="debutID">
-                <Form.Label> Date de début</Form.Label>
-                <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
-              </Form.Group>
-              <Form.Group controlId="debutID">
-                <Form.Label> Heure de début</Form.Label>
-                <Form.Control type="time" name='heureDebut' defaultValue={heureDebut} onChange={this.handleInputChange} />
-              </Form.Group>
 
-              <Form.Group controlId="finID">
-                <Form.Label> Date de fin</Form.Label>
-                <Form.Control type="date" name='dateFin' defaultValue = {dateFin}  onChange={this.handleInputChange}/>
-              </Form.Group>
-              <Form.Group controlId="finID">
-                <Form.Label> Heure de fin</Form.Label>
-                <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
-              </Form.Group>
-            </Form>
-  
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="primary" onClick={this.handleSubmit}>
-             Enregistrer 
-            </Button>
-          </Modal.Footer>
-          </>
+
+    render(){
+        return(
+          <>
+            <Modal.Header closeButton>
+              <Modal.Title> Ajouter un événement</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <Button variant='link' onClick={this.openRendez_vousModal}>
+                Ajouter un rendez-vous
+              </Button>
+              <Button variant='link' onClick={this.openAbsenceModal} >
+                Ajouter une absence
+              </Button>
+            </Modal.Body>
+            {(this.state.showAbsence) ? 
+              <AbsenceModal
+                {...this.props}
+                {...this.state}
+              />
+            :''} 
+
+            {(this.state.showRendez_vous) ? 
+              <Rendez_vousModal
+                {...this.props}
+                {...this.state}
+                />
+            :""}
+
+            </>
         )
+
     }
 
 }

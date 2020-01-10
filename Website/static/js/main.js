@@ -388,6 +388,190 @@ function (_Component) {
 
 /***/ }),
 
+/***/ "./frontend/src/components/Ortho_panel/AbsenceModal.js":
+/*!*************************************************************!*\
+  !*** ./frontend/src/components/Ortho_panel/AbsenceModal.js ***!
+  \*************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "default", function() { return AgendaModal; });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
+/* harmony import */ var react_agenda__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-agenda */ "./node_modules/react-agenda/build/index.js");
+/* harmony import */ var react_agenda__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_agenda__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var react_cookies__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react-cookies */ "./node_modules/react-cookies/build/cookie.js");
+/* harmony import */ var react_cookies__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(react_cookies__WEBPACK_IMPORTED_MODULE_5__);
+function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } return _assertThisInitialized(self); }
+
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
+
+function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
+
+function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+
+
+
+
+
+
+
+
+var AgendaModal =
+/*#__PURE__*/
+function (_Component) {
+  _inherits(AgendaModal, _Component);
+
+  function AgendaModal(props) {
+    var _this;
+
+    _classCallCheck(this, AgendaModal);
+
+    _this = _possibleConstructorReturn(this, _getPrototypeOf(AgendaModal).call(this, props));
+
+    _this.handleSubmit = function () {
+      var startDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
+      var endDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateFin + ' ' + _this.state.heureFin).toDate();
+      var newItem = {
+        startDateTime: startDateTime,
+        endDateTime: endDateTime,
+        classes: "color-2",
+        _id: Object(react_agenda__WEBPACK_IMPORTED_MODULE_2__["guid"])()
+      };
+      var items = _this.props.items;
+      items.push(newItem);
+
+      _this.addNewEvent(items, newItem);
+    };
+
+    _this.handleInputChange = function (e) {
+      e.preventDefault();
+
+      _this.setState(_defineProperty({}, e.target.name, e.target.value));
+    };
+
+    _this.state = {
+      dateDebut: '',
+      heureDebut: '',
+      dateFin: '',
+      heureFin: ''
+    };
+    return _this;
+  }
+
+  _createClass(AgendaModal, [{
+    key: "Create_Absence",
+    value: function Create_Absence(param) {
+      var csrfToken = react_cookies__WEBPACK_IMPORTED_MODULE_5___default.a.load('csrftoken');
+      if (csrfToken == undefined) return;
+      var options = {
+        url: "/api/panel/Agenda",
+        method: 'POST',
+        withCredentials: true,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json;charset=UTF-8',
+          'X-CSRFToken': csrfToken
+        },
+        data: param
+      };
+      axios__WEBPACK_IMPORTED_MODULE_4___default()(options).then(function (response) {
+        console.log(response);
+      })["catch"](function (error) {
+        console.log("error", error);
+      });
+    }
+  }, {
+    key: "addNewEvent",
+    value: function addNewEvent(items, newItem) {
+      this.setState({
+        selected: [],
+        items: items
+      });
+      this.props.closeModal();
+      var data = {};
+      data['debut'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(newItem.startDateTime);
+      data['fin'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(newItem.endDateTime);
+      this.Create_Absence(data);
+    }
+  }, {
+    key: "componentDidMount",
+    value: function componentDidMount() {
+      this.setState({
+        dateDebut: this.props.dateDebut,
+        heureDebut: this.props.heureDebut,
+        dateFin: this.props.dateFin,
+        heureFin: this.props.heureFin
+      });
+    }
+  }, {
+    key: "render",
+    value: function render() {
+      var dateDebut = this.state.dateDebut;
+      var heureDebut = this.state.heureDebut;
+      var dateFin = this.state.dateFin;
+      var heureFin = this.state.heureFin;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, "Ajouter une absence"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "debutID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Date de d\xE9but"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        type: "date",
+        name: "dateDebut",
+        defaultValue: dateDebut,
+        onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "debutID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Heure de d\xE9but"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        type: "time",
+        name: "heureDebut",
+        defaultValue: heureDebut,
+        onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "finID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Date de fin"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        type: "date",
+        name: "dateFin",
+        defaultValue: dateFin,
+        onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "finID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Heure de fin"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        type: "time",
+        name: "heureFin",
+        defaultValue: heureFin,
+        onChange: this.handleInputChange
+      })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        onClick: this.handleSubmit
+      }, "Enregistrer")));
+    }
+  }]);
+
+  return AgendaModal;
+}(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
+
+
+
+/***/ }),
+
 /***/ "./frontend/src/components/Ortho_panel/Agenda.js":
 /*!*******************************************************!*\
   !*** ./frontend/src/components/Ortho_panel/Agenda.js ***!
@@ -498,33 +682,10 @@ function (_React$Component) {
     _this.handleCellSelection = _this.handleCellSelection.bind(_assertThisInitialized(_this));
     _this.handleItemEdit = _this.handleItemEdit.bind(_assertThisInitialized(_this));
     _this.handleRangeSelection = _this.handleRangeSelection.bind(_assertThisInitialized(_this));
-    _this.addNewEvent = _this.addNewEvent.bind(_assertThisInitialized(_this));
     return _this;
   }
 
   _createClass(Agenda, [{
-    key: "Create_Absence",
-    value: function Create_Absence(param) {
-      var csrfToken = react_cookies__WEBPACK_IMPORTED_MODULE_6___default.a.load('csrftoken');
-      if (csrfToken == undefined) return;
-      var options = {
-        url: "/api/panel/Agenda",
-        method: 'POST',
-        withCredentials: true,
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json;charset=UTF-8',
-          'X-CSRFToken': csrfToken
-        },
-        data: param
-      };
-      axios__WEBPACK_IMPORTED_MODULE_5___default()(options).then(function (response) {
-        console.log(response);
-      })["catch"](function (error) {
-        console.log("error", error);
-      });
-    }
-  }, {
     key: "load_Absence",
     value: function load_Absence() {
       var _this2 = this;
@@ -553,23 +714,6 @@ function (_React$Component) {
       })["catch"](function (error) {
         console.log("error", error);
       });
-    }
-  }, {
-    key: "addNewEvent",
-    value: function addNewEvent(items, newItem) {
-      console.log('items', items);
-      console.log('newItem', newItem);
-      this.setState({
-        selected: [],
-        items: items
-      });
-
-      this._closeModal();
-
-      var data = {};
-      data['debut'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(newItem.startDateTime);
-      data['fin'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(newItem.endDateTime);
-      this.Create_Absence(data);
     }
   }, {
     key: "handleCellSelection",
@@ -634,7 +778,7 @@ function (_React$Component) {
         numberOfDays: this.state.numberOfDays,
         rowsPerHour: this.state.rowsPerHour,
         itemColors: colors,
-        autoScale: true,
+        autoScale: false,
         fixedHeader: true,
         helper: true,
         onItemEdit: this.handleItemEdit.bind(this),
@@ -646,10 +790,9 @@ function (_React$Component) {
         onHide: this._closeModal
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_AgendaModal__WEBPACK_IMPORTED_MODULE_2__["default"], {
         items: this.state.items,
-        itemColors: colors,
         selectedCells: this.state.selected,
-        Addnew: this.addNewEvent,
         edit: this.editEvent,
+        closeModal: this._closeModal,
         cellHeight: this.state.cellHeight
       })) : "");
     }
@@ -675,10 +818,133 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
-/* harmony import */ var react_agenda__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-agenda */ "./node_modules/react-agenda/build/index.js");
-/* harmony import */ var react_agenda__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_agenda__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _AbsenceModal__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./AbsenceModal */ "./frontend/src/components/Ortho_panel/AbsenceModal.js");
+/* harmony import */ var _Rendez_vousModal__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Rendez_vousModal */ "./frontend/src/components/Ortho_panel/Rendez_vousModal.js");
+function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+function _extends() { _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } return _assertThisInitialized(self); }
+
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
+
+function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
+
+function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+
+
+
+
+
+
+
+var AgendaModal =
+/*#__PURE__*/
+function (_Component) {
+  _inherits(AgendaModal, _Component);
+
+  function AgendaModal() {
+    var _this;
+
+    _classCallCheck(this, AgendaModal);
+
+    _this = _possibleConstructorReturn(this, _getPrototypeOf(AgendaModal).call(this));
+
+    _this.openAbsenceModal = function () {
+      _this.setState({
+        showAbsence: true,
+        showRendez_vous: false
+      });
+    };
+
+    _this.openRendez_vousModal = function () {
+      _this.setState({
+        showAbsence: false,
+        showRendez_vous: true
+      });
+    };
+
+    _this.state = {
+      showAbsence: false,
+      showRendez_vous: false,
+      dateDebut: '',
+      heureDebut: '',
+      dateFin: '',
+      heureFin: ''
+    };
+    return _this;
+  }
+
+  _createClass(AgendaModal, [{
+    key: "componentDidMount",
+    value: function componentDidMount() {
+      if (this.props.selectedCells && this.props.selectedCells.length == 1) {
+        console.log(this.props.cellHeight);
+        this.setState({
+          dateDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[0]).format('YYYY-MM-DD'),
+          heureDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[0]).format('HH:mm'),
+          dateFin: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[0]).add(this.props.cellHeight, 'm').format('YYYY-MM-DD'),
+          heureFin: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[0]).add(this.props.cellHeight, 'm').format('HH:mm')
+        });
+      } else {
+        this.setState({
+          dateDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[0]).format('YYYY-MM-DD'),
+          heureDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[0]).format('HH:mm'),
+          dateFin: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[1]).format('YYYY-MM-DD'),
+          heureFin: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[1]).format('HH:mm')
+        });
+      }
+    }
+  }, {
+    key: "render",
+    value: function render() {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+        closeButton: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Ajouter un \xE9v\xE9nement")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "link",
+        onClick: this.openRendez_vousModal
+      }, "Ajouter un rendez-vous"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "link",
+        onClick: this.openAbsenceModal
+      }, "Ajouter une absence")), this.state.showAbsence ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_AbsenceModal__WEBPACK_IMPORTED_MODULE_3__["default"], _extends({}, this.props, this.state)) : '', this.state.showRendez_vous ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Rendez_vousModal__WEBPACK_IMPORTED_MODULE_4__["default"], _extends({}, this.props, this.state)) : "");
+    }
+  }]);
+
+  return AgendaModal;
+}(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
+
+
+
+/***/ }),
+
+/***/ "./frontend/src/components/Ortho_panel/Rendez_vousModal.js":
+/*!*****************************************************************!*\
+  !*** ./frontend/src/components/Ortho_panel/Rendez_vousModal.js ***!
+  \*****************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "default", function() { return Rendez_vousModal; });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _AgendaModal__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./AgendaModal */ "./frontend/src/components/Ortho_panel/AgendaModal.js");
+/* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
+/* harmony import */ var react_agenda__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-agenda */ "./node_modules/react-agenda/build/index.js");
+/* harmony import */ var react_agenda__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(react_agenda__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_4__);
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
@@ -703,28 +969,28 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
-var now = new Date();
 
-var AgendaModal =
+
+var Rendez_vousModal =
 /*#__PURE__*/
 function (_Component) {
-  _inherits(AgendaModal, _Component);
+  _inherits(Rendez_vousModal, _Component);
 
-  function AgendaModal(props) {
+  function Rendez_vousModal(props) {
     var _this;
 
-    _classCallCheck(this, AgendaModal);
+    _classCallCheck(this, Rendez_vousModal);
 
-    _this = _possibleConstructorReturn(this, _getPrototypeOf(AgendaModal).call(this, props));
+    _this = _possibleConstructorReturn(this, _getPrototypeOf(Rendez_vousModal).call(this, props));
 
     _this.handleSubmit = function () {
-      var startDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
-      var endDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateFin + ' ' + _this.state.heureFin).toDate();
+      var startDateTime = moment__WEBPACK_IMPORTED_MODULE_4___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
+      var endDateTime = moment__WEBPACK_IMPORTED_MODULE_4___default()(_this.state.dateFin + ' ' + _this.state.heureFin).toDate();
       var newItem = {
         startDateTime: startDateTime,
         endDateTime: endDateTime,
         classes: "color-2",
-        _id: Object(react_agenda__WEBPACK_IMPORTED_MODULE_2__["guid"])()
+        _id: Object(react_agenda__WEBPACK_IMPORTED_MODULE_3__["guid"])()
       };
       var items = _this.props.items;
       items.push(newItem);
@@ -739,79 +1005,63 @@ function (_Component) {
     };
 
     _this.state = {
-      dateDebut: '',
+      jour: '',
       heureDebut: '',
-      dateFin: '',
       heureFin: ''
     };
     return _this;
   }
 
-  _createClass(AgendaModal, [{
+  _createClass(Rendez_vousModal, [{
     key: "componentDidMount",
     value: function componentDidMount() {
-      if (this.props.selectedCells && this.props.selectedCells.length == 1) {
-        console.log(this.props.cellHeight);
-        this.setState({
-          dateDebut: moment__WEBPACK_IMPORTED_MODULE_3___default()(this.props.selectedCells[0]).format('YYYY-MM-DD'),
-          heureDebut: moment__WEBPACK_IMPORTED_MODULE_3___default()(this.props.selectedCells[0]).format('HH:mm'),
-          dateFin: moment__WEBPACK_IMPORTED_MODULE_3___default()(this.props.selectedCells[0]).add(this.props.cellHeight, 'm').format('YYYY-MM-DD'),
-          heureFin: moment__WEBPACK_IMPORTED_MODULE_3___default()(this.props.selectedCells[0]).add(this.props.cellHeight, 'm').format('HH:mm')
-        });
-      } else {
-        this.setState({
-          dateDebut: moment__WEBPACK_IMPORTED_MODULE_3___default()(this.props.selectedCells[0]).format('YYYY-MM-DD'),
-          heureDebut: moment__WEBPACK_IMPORTED_MODULE_3___default()(this.props.selectedCells[0]).format('HH:mm'),
-          dateFin: moment__WEBPACK_IMPORTED_MODULE_3___default()(this.props.selectedCells[1]).format('YYYY-MM-DD'),
-          heureFin: moment__WEBPACK_IMPORTED_MODULE_3___default()(this.props.selectedCells[1]).format('HH:mm')
-        });
-      }
+      this.setState({
+        jour: this.props.dateDebut,
+        heureDebut: this.props.heureDebut,
+        heureFin: this.props.heureFin
+      });
     }
   }, {
     key: "render",
     value: function render() {
-      var dateDebut = this.state.dateDebut;
+      var jour = this.state.jour;
       var heureDebut = this.state.heureDebut;
-      var dateFin = this.state.dateFin;
       var heureFin = this.state.heureFin;
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
-        closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Ajouter une absence")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
-        controlId: "debutID"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Date de d\xE9but"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
-        type: "date",
-        name: "dateDebut",
-        defaultValue: dateDebut,
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Modal"].Title, null, "Ajouter un rendez vous"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Group, {
+        controlId: "patientID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Label, null, " Choix du patient"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Control, {
+        as: "select",
+        name: "patient",
         onChange: this.handleInputChange
-      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("option", null)), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Group, {
         controlId: "debutID"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Heure de d\xE9but"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Label, null, " Jour"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Control, {
+        type: "date",
+        name: "jour",
+        defaultValue: jour,
+        onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Group, {
+        controlId: "debutID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Label, null, " Heure de d\xE9but"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Control, {
         type: "time",
         name: "heureDebut",
         defaultValue: heureDebut,
         onChange: this.handleInputChange
-      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Group, {
         controlId: "finID"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Date de fin"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
-        type: "date",
-        name: "dateFin",
-        defaultValue: dateFin,
-        onChange: this.handleInputChange
-      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
-        controlId: "finID"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Heure de fin"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Label, null, " Heure de fin"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Form"].Control, {
         type: "time",
         name: "heureFin",
         defaultValue: heureFin,
         onChange: this.handleInputChange
-      })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Button"], {
         variant: "primary",
         onClick: this.handleSubmit
       }, "Enregistrer")));
     }
   }]);
 
-  return AgendaModal;
+  return Rendez_vousModal;
 }(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
 
 
