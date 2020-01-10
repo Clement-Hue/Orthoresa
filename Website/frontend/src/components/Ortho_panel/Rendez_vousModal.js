@@ -1,9 +1,10 @@
 import React, { Component } from 'react';
-import AgendaModal from "./AgendaModal";
 import {Button,Modal,Form } from 'react-bootstrap';
 import { guid } from 'react-agenda';
-import moment from 'moment';
-
+import moment from 'moment'
+import axios from 'axios';
+import cookie from 'react-cookies';
+ 
 
 export default class Rendez_vousModal extends Component {
     constructor(props)
@@ -12,9 +13,31 @@ export default class Rendez_vousModal extends Component {
         this.state = {
           jour : '',
           heureDebut : '',
-          heureFin:''
+          heureFin:'',
+          list_patient:[]
         }
     }
+    load_Patients()
+    {
+      const options = {
+        url: "/api/patients",
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+      };
+      
+      axios(options)
+        .then(response => {
+            this.setState({
+                list_patient:response.data
+            })
+
+        }).catch(error => {
+          console.log("error",error);
+        });
+    }
+    
 
     handleSubmit = () => {
         var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
@@ -44,12 +67,16 @@ export default class Rendez_vousModal extends Component {
             heureDebut: this.props.heureDebut, 
             heureFin: this.props.heureFin
         })
+        this.load_Patients()
     }
 
     render(){
         const {jour} = this.state
         const {heureDebut} = this.state
         const {heureFin} = this.state
+        const list_patient = this.state.list_patient.map(patient => {
+            return (<option key={patient.id}> {patient.prenom} {patient.nom} </option>)
+        })
         return(
             <>
             <Modal.Body>
@@ -57,8 +84,9 @@ export default class Rendez_vousModal extends Component {
                 <Form>
                 <Form.Group controlId="patientID">
                     <Form.Label> Choix du patient</Form.Label>
-                    <Form.Control as="select" name='patient'  onChange={this.handleInputChange}/>
-                    <option></option>
+                    <Form.Control as="select" name='patient'  onChange={this.handleInputChange}>
+                    {list_patient}
+                    </Form.Control>
                 </Form.Group>
                 <Form.Group controlId="debutID">
                     <Form.Label> Jour</Form.Label>

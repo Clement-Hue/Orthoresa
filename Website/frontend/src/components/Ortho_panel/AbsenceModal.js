@@ -60,7 +60,6 @@ export default class AgendaModal extends Component {
   }
 
   addNewEvent (items,newItem ){
-    this.setState({selected:[] , items:items});
     this.props.closeModal()
     let data  = {}
     data['debut'] = moment(newItem.startDateTime)

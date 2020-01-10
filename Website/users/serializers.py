@@ -4,4 +4,4 @@ from .models import User
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model =  User
-        fields = ['nom','prenom'] 
+        fields = ["id",'nom','prenom'] 

@@ -9,38 +9,15 @@ import   "../../css/agenda.css";
  
 require('moment/locale/fr.js'); // this is important for traduction purpose
  
-var colors= {
-  'color-1':"rgba(102, 195, 131 , 1)" ,
-  "color-2":"rgba(242, 177, 52, 1)" ,
-  "color-3":"rgba(235, 85, 59, 1)"
-}
  
 var now = new Date();
  
-var items = [
-  {
-   _id            :guid(),
-    name          : 'Meeting , dev staff!',
-    startDateTime : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0),
-    endDateTime   : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0),
-    classes       : 'color-1'
-  },
-  {
-   _id            :guid(),
-    name          : 'Working lunch , Holly',
-    startDateTime : new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 11, 0),
-    endDateTime   : new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 13, 0),
-    classes       : 'color-2 color-3'
-  },
- 
-];
-
  
 class Agenda extends React.Component {
   constructor(props){
   super(props);
     this.state = {
-      items:items,
+      items:[],
       selected:[],
       cellHeight:15,
       showModal:false,
@@ -54,7 +31,6 @@ class Agenda extends React.Component {
     this.handleItemEdit = this.handleItemEdit.bind(this)
     this.handleRangeSelection = this.handleRangeSelection.bind(this)
   }
-
 
 
   load_Absence()
@@ -140,7 +116,6 @@ componentWillReceiveProps(next ){
           items={this.state.items}
           numberOfDays={this.state.numberOfDays}
           rowsPerHour={this.state.rowsPerHour}
-          itemColors={colors}
           autoScale={false}
           fixedHeader={true}
           helper  = {true}
@@ -149,6 +124,7 @@ componentWillReceiveProps(next ){
           onRangeSelection={this.handleRangeSelection.bind(this)}
           onDateRangeChange={this.handleDateRangeChange.bind(this)} />
           />
+
             { (csrfToken !== undefined && csrfToken !== null) ?
           <Modal show={this.state.showModal} onHide={this._closeModal}>
 
