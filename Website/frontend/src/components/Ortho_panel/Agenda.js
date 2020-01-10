@@ -123,7 +123,6 @@ addNewEvent (items,newItem ){
   }
  
 handleCellSelection(item){
-  console.log('handleCellSelection',item)
   if(this.state.selected && this.state.selected[0] === item){
     return this._openModal();
   }
@@ -134,11 +133,13 @@ handleCellSelection(item){
 handleItemEdit(item){
   console.log('handleItemEdit', item)
 }
+handleDateRangeChange(startDate){
+  this.setState({startDate:startDate })
+}
 
 handleRangeSelection(selected){
   this.setState({
-    selected:selected ,
-    showCtrl:true,
+    selected:selected 
   })
   this._openModal()
 }
@@ -175,13 +176,13 @@ componentWillReceiveProps(next ){
           numberOfDays={this.state.numberOfDays}
           rowsPerHour={this.state.rowsPerHour}
           itemColors={colors}
-          autoScale={false}
+          autoScale={true}
           fixedHeader={true}
           helper  = {true}
           onItemEdit={this.handleItemEdit.bind(this)}
           onCellSelect={this.handleCellSelection.bind(this)}
           onRangeSelection={this.handleRangeSelection.bind(this)}
-
+          onDateRangeChange={this.handleDateRangeChange.bind(this)} />
           />
             { (csrfToken !== undefined && csrfToken !== null) ?
           <Modal show={this.state.showModal} onHide={this._closeModal}>
