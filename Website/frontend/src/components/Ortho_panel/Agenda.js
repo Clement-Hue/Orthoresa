@@ -1,6 +1,7 @@
 import React from 'react';
 import { ReactAgenda , ReactAgendaCtrl, guid } from 'react-agenda';
-//import ReactAgendaCtrl from "./AgendaModal";
+import AgendaModal from "./AgendaModal";
+import moment from 'moment'
 import {Modal } from 'react-bootstrap';
 import axios from 'axios';
 import cookie from 'react-cookies';
@@ -34,13 +35,6 @@ var items = [
  
 ];
 
-var firstDayOfWeeek = () => {
-  var d = new Date();
-  var day = d.getDay(),
-      diff = d.getDate() - day + (day == 0 ? -6:1); // adjust when day is sunday
-  return new Date(now.getFullYear(),now.getMonth(),diff);
-}
-
  
 class Agenda extends React.Component {
   constructor(props){
@@ -53,7 +47,7 @@ class Agenda extends React.Component {
       locale:"fr",
       rowsPerHour:4,
       numberOfDays:7,
-      startDate: firstDayOfWeeek(),
+      startDate: moment().startOf('week'),
 
     }
     this.handleCellSelection = this.handleCellSelection.bind(this)
@@ -102,12 +96,9 @@ class Agenda extends React.Component {
       .then(response => {
         let list_items = [] 
         response.data.forEach(element => {
-          var debut = element.debut.split('-')
-          var fin = element.fin.split('-')
-          console.log(debut)
           var item = {}
-          item['startDateTime'] = new Date(debut[0], debut[1]-1, debut[2],debut[3],debut[4])
-          item['endDateTime'] = new Date(fin[0], fin[1]-1, fin[2],fin[3],fin[4])
+          item['startDateTime'] = moment(element.debut).toDate()
+          item['endDateTime'] =  moment(element.fin).toDate()
           item['_id'] = guid()
           item['classes'] = 'color-2'
           list_items.push(item)
@@ -121,12 +112,13 @@ class Agenda extends React.Component {
   }
 
 addNewEvent (items,newItem ){
-
+    console.log('items',items)
+    console.log('newItem',newItem)
     this.setState({selected:[] , items:items});
     this._closeModal();
     let data  = {}
-    data['debut'] = new Date(newItem.startDateTime.getTime() -(newItem.startDateTime.getTimezoneOffset() * 60000) ).toJSON()
-    data['fin'] =   new Date(newItem.endDateTime.getTime() -(newItem.endDateTime.getTimezoneOffset() * 60000) ).toJSON()
+    data['debut'] = moment(newItem.startDateTime)
+    data['fin'] = moment(newItem.endDateTime)
     this.Create_Absence(data)
   }
  
@@ -168,11 +160,10 @@ componentWillReceiveProps(next ){
 
   render() {
     const csrfToken = cookie.load('csrftoken')
-    console.log(this.state.items)
     return (
       <div>
         <ReactAgenda
-          minDate={firstDayOfWeeek()}
+          minDate={moment().startOf('week')}
           maxDate={new Date(now.getFullYear(), now.getMonth()+3)}
           disablePrevButton={false}
           startDate={this.state.startDate}
@@ -195,12 +186,14 @@ componentWillReceiveProps(next ){
             { (csrfToken !== undefined && csrfToken !== null) ?
           <Modal show={this.state.showModal} onHide={this._closeModal}>
 
-              <ReactAgendaCtrl
+              <AgendaModal
                 items={this.state.items}
                 itemColors={colors}
                 selectedCells={this.state.selected}
                 Addnew={this.addNewEvent}
-                edit={this.editEvent}  />
+                edit={this.editEvent}
+                cellHeight = {this.state.cellHeight}  />
+
 
         </Modal> : ""
             }
