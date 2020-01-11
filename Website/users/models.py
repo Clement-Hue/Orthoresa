@@ -89,3 +89,11 @@ class User(AbstractBaseUser, PermissionsMixin):
         Sends an email to this User.
         """
         send_mail(subject, message, from_email, [self.email], **kwargs)
+
+
+class Patient(models.Model):
+    patient = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name='Patient')
+    ortho = models.ForeignKey(User,on_delete=models.CASCADE,related_name='Ortho')
+
+    def __str__(self):
+        return self.patient.nom + ' Ortho:' + self.ortho.nom

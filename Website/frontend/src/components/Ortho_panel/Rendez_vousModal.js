@@ -20,7 +20,7 @@ export default class Rendez_vousModal extends Component {
     load_Patients()
     {
       const options = {
-        url: "/api/patients",
+        url:  "/api/liste_patient/",
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'

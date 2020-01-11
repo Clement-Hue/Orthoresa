@@ -25,7 +25,7 @@ export default class AgendaModal extends Component {
     if (csrfToken == undefined)
       return
     const options = {
-      url: "/api/panel/Agenda", 
+      url: "/api/absence/", 
       method: 'POST',
       withCredentials : true,
       headers: {

@@ -3,12 +3,12 @@ from django.contrib.auth.views import LoginView, LogoutView,PasswordResetView
 from django.views.generic import CreateView, FormView
 from django.db.models import Q
 from .form import InscriptionForm, ConnexionForm, PasswordOublieFrom
-from rest_framework import generics,permissions
+from rest_framework import generics,permissions,viewsets
+from rest_framework.response import Response
 from .serializers import UserSerializer
 from .models import User
 from Website.permissions import IsOrtho
 
-# Create your views here.
 
 class InscriptionView(CreateView):
     form_class = InscriptionForm
@@ -29,7 +29,12 @@ class MotDePasseOublieView(PasswordResetView):
     template_name = 'ResetPassword/reset_password.html'
 
 
-class PatientView(generics.ListAPIView):
-    queryset = User.objects.exclude(Q(is_ortho=True) | Q(is_active=False))
-    serializer_class = UserSerializer 
+class PatientView(viewsets.ViewSet):
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+
+    def list(self,request):
+        queryset = User.objects.exclude(Q(is_ortho=True) | Q(is_active=False))
+        serializer= UserSerializer(queryset,many=True)
+        return Response(serializer.data)
+
+

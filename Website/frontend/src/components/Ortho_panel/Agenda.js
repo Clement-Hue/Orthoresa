@@ -36,7 +36,7 @@ class Agenda extends React.Component {
   load_Absence()
   {
     const options = {
-      url: "/api/panel/Agenda", 
+      url: "/api/absence/", 
       method: 'GET',
       headers: {
         'Content-Type': 'application/json'

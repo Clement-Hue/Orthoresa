@@ -16,12 +16,11 @@ Including another URLconf
 from django.contrib import admin
 from django.views.generic import TemplateView
 from django.urls import path,re_path, include
+from .router import router
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('users/',include('users.urls')),
-    path('api/',include('calendrier.urls')),
-    path('api/',include('users.urls')),
-    path('api/panel/',include('Ortho_panel.urls')),
+    path('api/',include(router.urls)),
     re_path(r'^(?:.*)/?',TemplateView.as_view(template_name='index.html'), name='home'), 
 ]
