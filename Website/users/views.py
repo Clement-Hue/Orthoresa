@@ -1,10 +1,12 @@
 from django.shortcuts import render,redirect
 from django.contrib.auth.views import LoginView, LogoutView,PasswordResetView
 from django.views.generic import CreateView, FormView
+from django.db.models import Q
 from .form import InscriptionForm, ConnexionForm, PasswordOublieFrom
 from rest_framework import generics,permissions
 from .serializers import UserSerializer
 from .models import User
+from Website.permissions import IsOrtho
 
 # Create your views here.
 
@@ -28,6 +30,6 @@ class MotDePasseOublieView(PasswordResetView):
 
 
 class PatientView(generics.ListAPIView):
-    queryset = User.objects.exclude(is_ortho=True)
+    queryset = User.objects.exclude(Q(is_ortho=True) | Q(is_active=False))
     serializer_class = UserSerializer 
-    permission_classes  = [permissions.IsAuthenticated]
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]

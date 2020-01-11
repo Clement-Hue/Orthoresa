@@ -3,7 +3,6 @@ from users.models import User
 from django.db.models import Q
 import datetime
 
-# Create your models here.
 class Absence(models.Model):
     debut = models.DateTimeField(unique = True)  
     fin = models.DateTimeField(unique = True)  

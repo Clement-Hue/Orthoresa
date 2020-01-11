@@ -27,14 +27,14 @@ export default class Rendez_vousModal extends Component {
         },
       };
       
-      axios(options)
+    axios(options)
         .then(response => {
             this.setState({
                 list_patient:response.data
             })
 
         }).catch(error => {
-          console.log("error",error);
+            console.log("error",error);
         });
     }
     
