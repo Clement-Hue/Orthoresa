@@ -476,8 +476,8 @@ function (_Component) {
         _id: Object(react_agenda__WEBPACK_IMPORTED_MODULE_2__["guid"])()
       };
       var data = {};
-      data['debut'] = newItem.startDateTime;
-      data['fin'] = newItem.endDateTime;
+      data['debut'] = startDateTime;
+      data['fin'] = endDateTime;
 
       _this.Create_Absence(data, newItem);
     };
@@ -736,12 +736,11 @@ function (_React$Component) {
       };
       axios__WEBPACK_IMPORTED_MODULE_5___default()(options).then(function (response) {
         var list_items = _this3.state.items;
-        console.log(response.data);
         response.data.forEach(function (rdv) {
           var item = {};
           item['name'] = rdv.patient.prenom + ' ' + rdv.patient.nom;
-          item['startDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.jour + ' ' + rdv.debut).toDate();
-          item['endDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.jour + ' ' + rdv.fin).toDate();
+          item['startDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.debut).toDate();
+          item['endDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.fin).toDate();
           item['_id'] = Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])();
           item['classes'] = 'color-1';
           list_items.push(item);
@@ -796,7 +795,6 @@ function (_React$Component) {
     key: "render",
     value: function render() {
       var csrfToken = react_cookies__WEBPACK_IMPORTED_MODULE_6___default.a.load('csrftoken');
-      console.log(this.state.items);
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_agenda__WEBPACK_IMPORTED_MODULE_1__["ReactAgenda"], {
         minDate: moment__WEBPACK_IMPORTED_MODULE_3___default()().startOf('week'),
         maxDate: new Date(now.getFullYear(), now.getMonth() + 3),
@@ -919,8 +917,8 @@ function (_Component) {
   _createClass(AgendaModal, [{
     key: "componentDidMount",
     value: function componentDidMount() {
+      /* Check si c'est une range selction ou un click selection */
       if (this.props.selectedCells && this.props.selectedCells.length == 1) {
-        console.log(this.props.cellHeight);
         this.setState({
           dateDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[0]).format('YYYY-MM-DD'),
           heureDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[0]).format('HH:mm'),
@@ -1019,8 +1017,8 @@ function (_Component) {
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Rendez_vousModal).call(this, props));
 
     _this.handleSubmit = function () {
-      var startDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.jour + ' ' + _this.state.heureDebut).toDate();
-      var endDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.jour + ' ' + _this.state.heureFin).toDate();
+      var startDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
+      var endDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate();
       var errors = [];
       if (!_this.state.patient) errors.push('Veuillez choisir un patient');
       if (moment__WEBPACK_IMPORTED_MODULE_3___default()(startDateTime).toDate() > moment__WEBPACK_IMPORTED_MODULE_3___default()(endDateTime).toDate()) errors.push('Veuillez saisir des heures correctes');
@@ -1047,11 +1045,9 @@ function (_Component) {
         _id: Object(react_agenda__WEBPACK_IMPORTED_MODULE_2__["guid"])()
       };
       var data = {};
-      data['jour'] = _this.state.jour;
-      data['debut'] = _this.state.heureDebut;
-      data['fin'] = _this.state.heureFin;
+      data['debut'] = startDateTime;
+      data['fin'] = endDateTime;
       data['patient_id'] = _this.state.patient;
-      console.log(data);
 
       _this.Create_Rendez_vous(data, newItem);
     };
@@ -1063,7 +1059,7 @@ function (_Component) {
     };
 
     _this.state = {
-      jour: '',
+      dateDebut: '',
       heureDebut: '',
       heureFin: '',
       patient: 0,
@@ -1126,7 +1122,7 @@ function (_Component) {
     key: "componentDidMount",
     value: function componentDidMount() {
       this.setState({
-        jour: this.props.dateDebut,
+        dateDebut: this.props.dateDebut,
         heureDebut: this.props.heureDebut,
         heureFin: this.props.heureFin
       });
@@ -1135,7 +1131,7 @@ function (_Component) {
   }, {
     key: "render",
     value: function render() {
-      var jour = this.state.jour;
+      var dateDebut = this.state.dateDebut;
       var heureDebut = this.state.heureDebut;
       var heureFin = this.state.heureFin;
       var errors = this.state.errors;
@@ -1165,8 +1161,8 @@ function (_Component) {
         controlId: "debutID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Jour"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "date",
-        name: "jour",
-        defaultValue: jour,
+        name: "dateDebut",
+        defaultValue: dateDebut,
         onChange: this.handleInputChange
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "debutID"

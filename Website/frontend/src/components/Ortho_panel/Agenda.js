@@ -76,12 +76,11 @@ class Agenda extends React.Component {
     axios(options)
       .then(response => {
         let list_items = this.state.items 
-        console.log(response.data)
         response.data.forEach(rdv => {
           var item = {}
           item['name'] = rdv.patient.prenom + ' ' + rdv.patient.nom
-          item['startDateTime'] = moment(rdv.jour +' ' + rdv.debut).toDate()
-          item['endDateTime'] =  moment(rdv.jour + ' ' + rdv.fin).toDate()
+          item['startDateTime'] = moment(rdv.debut).toDate()
+          item['endDateTime'] =  moment(rdv.fin).toDate()
           item['_id'] = guid()
           item['classes'] = 'color-1'
           list_items.push(item)
@@ -138,7 +137,6 @@ componentDidMount()  {
 
   render() {
     const csrfToken = cookie.load('csrftoken')
-    console.log(this.state.items)
     return (
       <div>
         <ReactAgenda

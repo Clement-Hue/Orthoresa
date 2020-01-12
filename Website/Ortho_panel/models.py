@@ -17,16 +17,15 @@ class Absence(models.Model):
         return self.debut.strftime('%H:%M') + '-' + self.fin.strftime('%H:%M')
 
 class Rendez_vous(models.Model):
-    jour = models.DateField(default=datetime.date.today)
-    debut = models.TimeField()  
-    fin = models.TimeField() 
+    debut = models.DateTimeField()  
+    fin = models.DateTimeField()  
     commentaire = models.TextField(blank= True)
     patient = models.ForeignKey(User,on_delete=models.CASCADE)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["jour",'debut','patient'],name="debut rdv overlap"),
-            models.UniqueConstraint(fields=["jour",'fin','patient'],name='fin rdv overlap')
+            models.UniqueConstraint(fields=['debut','patient'],name="debut rdv overlap"),
+            models.UniqueConstraint(fields=['fin','patient'],name='fin rdv overlap')
         ]
 
     def __str__(self):

@@ -72,8 +72,8 @@ export default class AgendaModal extends Component {
       _id: guid()
     }
     let data  = {}
-    data['debut'] = newItem.startDateTime
-    data['fin'] = newItem.endDateTime
+    data['debut'] = startDateTime
+    data['fin'] = endDateTime
     this.Create_Absence(data,newItem)
   }
 

@@ -11,7 +11,7 @@ export default class Rendez_vousModal extends Component {
     {
         super(props)
         this.state = {
-          jour : '',
+          dateDebut : '',
           heureDebut : '',
           heureFin:'',
           patient : 0,
@@ -72,8 +72,8 @@ export default class Rendez_vousModal extends Component {
     }
     
     handleSubmit = () => {
-        var startDateTime = moment(this.state.jour +' ' + this.state.heureDebut).toDate()
-        var endDateTime = moment(this.state.jour +' ' + this.state.heureFin).toDate()
+        var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
+        var endDateTime = moment(this.state.dateDebut +' ' + this.state.heureFin).toDate()
         var errors = []
         if (!this.state.patient)
             errors.push('Veuillez choisir un patient')
@@ -99,11 +99,9 @@ export default class Rendez_vousModal extends Component {
           _id: guid()
         }
         let data = {}
-        data['jour']= this.state.jour
-        data['debut'] = this.state.heureDebut
-        data['fin'] = this.state.heureFin
+        data['debut'] = startDateTime
+        data['fin'] = endDateTime
         data['patient_id'] = this.state.patient
-        console.log(data)
         this.Create_Rendez_vous(data,newItem)
     }
     
@@ -115,7 +113,7 @@ export default class Rendez_vousModal extends Component {
     }
     componentDidMount(){
         this.setState({
-            jour : this.props.dateDebut, 
+            dateDebut : this.props.dateDebut, 
             heureDebut: this.props.heureDebut, 
             heureFin: this.props.heureFin
         })
@@ -123,7 +121,7 @@ export default class Rendez_vousModal extends Component {
     }
 
     render(){
-        const {jour} = this.state
+        const {dateDebut} = this.state
         const {heureDebut} = this.state
         const {heureFin} = this.state
         const {errors} = this.state
@@ -147,7 +145,7 @@ export default class Rendez_vousModal extends Component {
                 </Form.Group>
                 <Form.Group controlId="debutID">
                     <Form.Label> Jour</Form.Label>
-                    <Form.Control type="date" name='jour' defaultValue= {jour} onChange={this.handleInputChange}/>
+                    <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
                 </Form.Group>
                 <Form.Group controlId="debutID">
                     <Form.Label> Heure de début</Form.Label>
