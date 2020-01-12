@@ -22,24 +22,17 @@ export default class AgendaModal extends Component {
   }
   Create_Absence(param,newItem)
   {
-    const csrfToken = cookie.load('csrftoken')
-    if (csrfToken === undefined)
-      return
     const options = {
       url: "/api/ortho/absence/", 
       method: 'POST',
       withCredentials : true,
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json;charset=UTF-8',
-        'X-CSRFToken': csrfToken
-      },
       data: param 
     };
     
     axios(options)
       .then(response => {
         this.props.setItems(newItem)
+        console.log(response.data)
 
       }).catch(error => {
         console.log("error",error);

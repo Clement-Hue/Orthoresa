@@ -503,21 +503,16 @@ function (_Component) {
     value: function Create_Absence(param, newItem) {
       var _this2 = this;
 
-      var csrfToken = react_cookies__WEBPACK_IMPORTED_MODULE_5___default.a.load('csrftoken');
-      if (csrfToken === undefined) return;
       var options = {
         url: "/api/ortho/absence/",
         method: 'POST',
         withCredentials: true,
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json;charset=UTF-8',
-          'X-CSRFToken': csrfToken
-        },
         data: param
       };
       axios__WEBPACK_IMPORTED_MODULE_4___default()(options).then(function (response) {
         _this2.props.setItems(newItem);
+
+        console.log(response.data);
       })["catch"](function (error) {
         console.log("error", error);
       });
@@ -655,6 +650,16 @@ function (_React$Component) {
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Agenda).call(this, props));
 
+    _this.handleItemSize = function (items, item) {
+      if ('abs_id' in item) {
+        var data = {};
+        data['debut'] = item.startDateTime;
+        data['fin'] = item.endDateTime;
+
+        _this.change_AbsenceDuration(data, item.abs_id, items);
+      }
+    };
+
     _this.setItems = function (newItem) {
       var list_items = _this.state.items;
       list_items.push(newItem);
@@ -697,20 +702,14 @@ function (_React$Component) {
     value: function load_Absence() {
       var _this2 = this;
 
-      var options = {
-        url: "/api/ortho/absence/",
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      };
-      axios__WEBPACK_IMPORTED_MODULE_5___default()(options).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_5___default.a.get("/api/ortho/absence/").then(function (response) {
         var list_items = _this2.state.items;
         response.data.forEach(function (absence) {
           var item = {};
           item['startDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(absence.debut).toDate();
           item['endDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(absence.fin).toDate();
           item['_id'] = Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])();
+          item["abs_id"] = absence.id;
           item['classes'] = 'color-2';
           list_items.push(item);
         });
@@ -727,14 +726,7 @@ function (_React$Component) {
     value: function load_Rendez_vous() {
       var _this3 = this;
 
-      var options = {
-        url: "/api/ortho/rendez_vous/",
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      };
-      axios__WEBPACK_IMPORTED_MODULE_5___default()(options).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_5___default.a.get("/api/ortho/rendez_vous/").then(function (response) {
         var list_items = _this3.state.items;
         response.data.forEach(function (rdv) {
           var item = {};
@@ -742,12 +734,34 @@ function (_React$Component) {
           item['startDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.debut).toDate();
           item['endDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.fin).toDate();
           item['_id'] = Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])();
+          item['rdv_id'] = rdv.id;
           item['classes'] = 'color-1';
           list_items.push(item);
         });
 
         _this3.setState({
           items: list_items
+        });
+      })["catch"](function (error) {
+        console.log("error", error);
+      });
+    }
+  }, {
+    key: "change_AbsenceDuration",
+    value: function change_AbsenceDuration(param, id, items) {
+      var _this4 = this;
+
+      var options = {
+        url: "/api/ortho/absence/" + id + "/",
+        method: 'PUT',
+        withCredentials: true,
+        data: param
+      };
+      axios__WEBPACK_IMPORTED_MODULE_5___default()(options).then(function (response) {
+        console.log(response.data);
+
+        _this4.setState({
+          items: items
         });
       })["catch"](function (error) {
         console.log("error", error);
@@ -812,9 +826,10 @@ function (_React$Component) {
         helper: true,
         onItemEdit: this.handleItemEdit.bind(this),
         onCellSelect: this.handleCellSelection.bind(this),
+        onChangeDuration: this.handleItemSize.bind(this),
         onRangeSelection: this.handleRangeSelection.bind(this),
         onDateRangeChange: this.handleDateRangeChange.bind(this)
-      }), "/>", csrfToken !== undefined && csrfToken !== null ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_4__["Modal"], {
+      }), "/>", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_4__["Modal"], {
         show: this.state.showModal,
         onHide: this._closeModal
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_AgendaModal__WEBPACK_IMPORTED_MODULE_2__["default"], {
@@ -823,7 +838,7 @@ function (_React$Component) {
         edit: this.editEvent,
         closeModal: this._closeModal,
         cellHeight: this.state.cellHeight
-      })) : "");
+      })));
     }
   }]);
 
@@ -1074,17 +1089,10 @@ function (_Component) {
     value: function Create_Rendez_vous(param, newItem) {
       var _this2 = this;
 
-      var csrfToken = react_cookies__WEBPACK_IMPORTED_MODULE_5___default.a.load('csrftoken');
-      if (csrfToken === undefined) return;
       var options = {
         url: "/api/ortho/rendez_vous/",
         method: 'POST',
         withCredentials: true,
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json;charset=UTF-8',
-          'X-CSRFToken': csrfToken
-        },
         data: param
       };
       axios__WEBPACK_IMPORTED_MODULE_4___default()(options).then(function (response) {
@@ -1103,14 +1111,7 @@ function (_Component) {
     {
       var _this3 = this;
 
-      var options = {
-        url: "/api/ortho/liste_patient/",
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      };
-      axios__WEBPACK_IMPORTED_MODULE_4___default()(options).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_4___default.a.get("/api/ortho/liste_patient/").then(function (response) {
         _this3.setState({
           list_patient: response.data
         });
@@ -1543,10 +1544,15 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_App__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/App */ "./frontend/src/components/App.js");
 /* harmony import */ var bootstrap_dist_css_bootstrap_min_css__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! bootstrap/dist/css/bootstrap.min.css */ "./node_modules/bootstrap/dist/css/bootstrap.min.css");
 /* harmony import */ var bootstrap_dist_css_bootstrap_min_css__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(bootstrap_dist_css_bootstrap_min_css__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_4__);
 
 
 
 
+
+axios__WEBPACK_IMPORTED_MODULE_4___default.a.defaults.xsrfCookieName = 'csrftoken';
+axios__WEBPACK_IMPORTED_MODULE_4___default.a.defaults.xsrfHeaderName = "X-CSRFTOKEN";
 react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_components_App__WEBPACK_IMPORTED_MODULE_2__["default"], null), document.getElementById('app'));
 
 /***/ }),

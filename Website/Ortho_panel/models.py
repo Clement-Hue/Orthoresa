@@ -29,4 +29,4 @@ class Rendez_vous(models.Model):
         ]
 
     def __str__(self):
-        return  str(self.jour)
+        return  str(self.debut)

@@ -35,15 +35,7 @@ class Agenda extends React.Component {
 
   load_Absence()
   {
-    const options = {
-      url: "/api/ortho/absence/", 
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-    };
-    
-    axios(options)
+    axios.get("/api/ortho/absence/")
       .then(response => {
         let list_items = this.state.items 
         response.data.forEach(absence => {
@@ -51,6 +43,7 @@ class Agenda extends React.Component {
           item['startDateTime'] = moment(absence.debut).toDate()
           item['endDateTime'] =  moment(absence.fin).toDate()
           item['_id'] = guid()
+          item["abs_id"] = absence.id
           item['classes'] = 'color-2'
           list_items.push(item)
         });
@@ -65,15 +58,7 @@ class Agenda extends React.Component {
 
   load_Rendez_vous()
   {
-    const options = {
-      url: "/api/ortho/rendez_vous/", 
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-    };
-    
-    axios(options)
+    axios.get("/api/ortho/rendez_vous/")
       .then(response => {
         let list_items = this.state.items 
         response.data.forEach(rdv => {
@@ -82,6 +67,7 @@ class Agenda extends React.Component {
           item['startDateTime'] = moment(rdv.debut).toDate()
           item['endDateTime'] =  moment(rdv.fin).toDate()
           item['_id'] = guid()
+          item['rdv_id'] = rdv.id
           item['classes'] = 'color-1'
           list_items.push(item)
         });
@@ -92,7 +78,32 @@ class Agenda extends React.Component {
         console.log("error",error);
       });
   }
+  change_AbsenceDuration(param,id,items){
+    const options = {
+      url: "/api/ortho/absence/"+ id + "/", 
+      method: 'PUT',
+      withCredentials : true,
+      data: param 
+    };
+    
+    axios(options)
+      .then(response => {
+        console.log(response.data)
+        this.setState({items:items})
 
+      }).catch(error => {
+        console.log("error",error);
+      });
+  }
+
+handleItemSize= (items , item) =>{
+    if ('abs_id'in item){
+      var data = {}
+      data['debut'] = item.startDateTime
+      data['fin'] = item.endDateTime
+      this.change_AbsenceDuration(data,item.abs_id,items)
+      }
+    }
 
 handleCellSelection(item){
   if(this.state.selected && this.state.selected[0] === item){
@@ -156,11 +167,11 @@ componentDidMount()  {
           helper  = {true}
           onItemEdit={this.handleItemEdit.bind(this)}
           onCellSelect={this.handleCellSelection.bind(this)}
+          onChangeDuration={this.handleItemSize.bind(this)}
           onRangeSelection={this.handleRangeSelection.bind(this)}
           onDateRangeChange={this.handleDateRangeChange.bind(this)} />
           />
 
-            { (csrfToken !== undefined && csrfToken !== null) ?
           <Modal show={this.state.showModal} onHide={this._closeModal}>
 
               <AgendaModal
@@ -170,9 +181,7 @@ componentDidMount()  {
                 closeModal={this._closeModal}
                 cellHeight = {this.state.cellHeight}  />
 
-
-        </Modal> : ""
-            }
+          </Modal>
       </div>
     );
   }

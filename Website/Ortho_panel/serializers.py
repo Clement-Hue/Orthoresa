@@ -5,13 +5,11 @@ from users.serializers import UserSerializer
 class AbsenceSerializer(serializers.ModelSerializer):
     """Vérifie si l'absence prise ne chevauche pas d'autre absence dans l'agenda de l'ortho
     utilisatrice"""
-    debut = serializers.DateTimeField()
-    fin = serializers.DateTimeField()
     class Meta:
         model = Absence 
-        fields = ['debut','fin'] 
+        fields = ["id",'debut','fin'] 
 
-    def validate(self,data):
+    def create(self,data):
         if data['debut'] > data['fin']:
             raise serializers.ValidationError('la fin ne peut être avant le début')
         user =  self.context['request'].user
@@ -23,7 +21,7 @@ class AbsenceSerializer(serializers.ModelSerializer):
         overlap = absence_overlap_start > 0 or absence_overlap_end > 0 or overlap_inside
         if overlap:
             raise serializers.ValidationError('les dates se chevauchent')
-        return data
+        return Absence.objects.create(**data)
 
 
 
@@ -32,13 +30,11 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
     présent dans l'agenda de l'ortho utilisatrice"""
     patient =  UserSerializer(read_only=True)
     patient_id = serializers.IntegerField()
-    debut = serializers.DateTimeField()
-    fin = serializers.DateTimeField()
     class Meta:
         model = Rendez_vous 
         fields = ['id','debut','fin','commentaire','patient_id','patient']
 
-    def validate(self,data):
+    def create(self,data):
         if data['debut'] > data['fin']:
             raise serializers.ValidationError('la fin ne peut être avant le début')
 
@@ -50,4 +46,4 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
         overlap = absence_overlap_start > 0 or absence_overlap_end > 0 or overlap_inside
         if overlap:
             raise serializers.ValidationError('les dates se chevauchent')
-        return data
+        return Rendez_vous.objects.create(**data) 

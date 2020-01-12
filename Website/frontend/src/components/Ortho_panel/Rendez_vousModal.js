@@ -22,18 +22,10 @@ export default class Rendez_vousModal extends Component {
 
     Create_Rendez_vous(param,newItem)
     {
-      const csrfToken = cookie.load('csrftoken')
-      if (csrfToken === undefined)
-        return
       const options = {
         url: "/api/ortho/rendez_vous/", 
         method: 'POST',
         withCredentials : true,
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json;charset=UTF-8',
-          'X-CSRFToken': csrfToken
-        },
         data: param 
       };
       
@@ -52,15 +44,7 @@ export default class Rendez_vousModal extends Component {
     load_Patients()
     /* Charge les patients que l'ortho possède */
     {
-      const options = {
-        url:  "/api/ortho/liste_patient/",
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-      };
-      
-    axios(options)
+    axios.get("/api/ortho/liste_patient/")
         .then(response => {
             this.setState({
                 list_patient:response.data
