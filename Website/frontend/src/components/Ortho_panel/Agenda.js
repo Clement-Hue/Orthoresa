@@ -94,14 +94,10 @@ componentDidMount()  {
   this.load_Absence()
   }
 
-componentWillReceiveProps(next ){
-  if(next.items){
-    this.setState({items:next.items})
-  }
-}
 
   render() {
     const csrfToken = cookie.load('csrftoken')
+    console.log(this.state.items)
     return (
       <div>
         <ReactAgenda

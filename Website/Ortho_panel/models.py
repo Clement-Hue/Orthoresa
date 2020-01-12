@@ -6,7 +6,7 @@ class Absence(models.Model):
     debut = models.DateTimeField(unique = True)  
     fin = models.DateTimeField(unique = True)  
     ortho = models.ForeignKey(User,on_delete=models.CASCADE, default=1)
-
+    
     def __str__(self):
         return self.debut.strftime('%H:%M') + '-' + self.fin.strftime('%H:%M')
 
@@ -14,8 +14,8 @@ class Rendez_vous(models.Model):
     jour = models.DateField(default=datetime.date.today)
     debut = models.TimeField()  
     fin = models.TimeField() 
-    commentaire = models.TextField(blank= True, null=True)
+    commentaire = models.TextField(blank= True)
     patient = models.ForeignKey(Patient,on_delete=models.CASCADE)
 
     def __str__(self):
-        return self.patient
+        return  str(self.jour)

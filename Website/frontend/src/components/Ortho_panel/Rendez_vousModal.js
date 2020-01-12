@@ -14,10 +14,12 @@ export default class Rendez_vousModal extends Component {
           jour : '',
           heureDebut : '',
           heureFin:'',
+          patient : 0,
           list_patient:[]
         }
     }
     load_Patients()
+    /* Charge les patients que l'ortho possède */
     {
       const options = {
         url:  "/api/liste_patient/",
@@ -40,18 +42,30 @@ export default class Rendez_vousModal extends Component {
     
 
     handleSubmit = () => {
-        var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
-        var endDateTime = moment(this.state.dateFin +' ' + this.state.heureFin).toDate()
+        /* Pour afficher correctement les itmes dans l'agenda */
+        var startDateTime = moment(this.state.jour +' ' + this.state.heureDebut).toDate()
+        var endDateTime = moment(this.state.jour +' ' + this.state.heureFin).toDate()
         var newItem = {
           startDateTime: startDateTime, 
           endDateTime: endDateTime,
-          classes: "color-2",
+          classes: "color-1",
           _id: guid()
         }
         var items = this.props.items
         items.push(newItem)
-        this.props.Addnew(items,newItem)
+        this.addRendez_vous(items,newItem)
       }
+
+    addRendez_vous(items,newItem) {
+        /* Parse les datas pour la database */
+        this.props.closeModal()
+        let data = {}
+        data['jour']= this.state.jour
+        data['debut'] = this.state.heureDebut
+        data['fin'] = this.state.heureFin
+        data['patient'] = this.state.patient
+        console.log(data)
+    }
     
     handleInputChange = (e) =>{
         e.preventDefault()
@@ -59,8 +73,6 @@ export default class Rendez_vousModal extends Component {
             [e.target.name] : e.target.value
         })
     }
-
-
     componentDidMount(){
         this.setState({
             jour : this.props.dateDebut, 
@@ -74,8 +86,8 @@ export default class Rendez_vousModal extends Component {
         const {jour} = this.state
         const {heureDebut} = this.state
         const {heureFin} = this.state
-        const list_patient = this.state.list_patient.map(patient => {
-            return (<option key={patient.id}> {patient.prenom} {patient.nom} </option>)
+        const list_patient = this.state.list_patient.map((patient,key) => {
+            return (<option value={patient.id} key={key}> {patient.prenom} {patient.nom} </option>)
         })
         return(
             <>
@@ -84,7 +96,8 @@ export default class Rendez_vousModal extends Component {
                 <Form>
                 <Form.Group controlId="patientID">
                     <Form.Label> Choix du patient</Form.Label>
-                    <Form.Control as="select" name='patient'  onChange={this.handleInputChange}>
+                    <Form.Control as="select" name='patient' defaultValue="0" onChange={this.handleInputChange}>
+                    <option disabled value="0" > Choisir un patient </option>
                     {list_patient}
                     </Form.Control>
                 </Form.Group>

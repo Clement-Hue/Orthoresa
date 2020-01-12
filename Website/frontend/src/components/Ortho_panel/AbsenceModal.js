@@ -56,14 +56,15 @@ export default class AgendaModal extends Component {
     }
     var items = this.props.items
     items.push(newItem)
-    this.addNewEvent(items,newItem)
+    this.addAbsence(items,newItem)
   }
 
-  addNewEvent (items,newItem ){
+  addAbsence (items,newItem ){
+    /* Parse les data pour la Database */
     this.props.closeModal()
     let data  = {}
-    data['debut'] = moment(newItem.startDateTime)
-    data['fin'] = moment(newItem.endDateTime)
+    data['debut'] = newItem.startDateTime
+    data['fin'] = newItem.endDateTime
     this.Create_Absence(data)
   }
 
