@@ -15,9 +15,38 @@ export default class Rendez_vousModal extends Component {
           heureDebut : '',
           heureFin:'',
           patient : 0,
-          list_patient:[]
+          list_patient:[],
+          errors : []
         }
     }
+
+    Create_Rendez_vous(param,newItem)
+    {
+      const csrfToken = cookie.load('csrftoken')
+      if (csrfToken === undefined)
+        return
+      const options = {
+        url: "/api/rendez_vous/", 
+        method: 'POST',
+        withCredentials : true,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json;charset=UTF-8',
+          'X-CSRFToken': csrfToken
+        },
+        data: param 
+      };
+      
+      axios(options)
+        .then(response => {
+            this.props.setItems(newItem)
+  
+        }).catch(error => {
+          console.log("error",error);
+        });
+    }
+
+
     load_Patients()
     /* Charge les patients que l'ortho possède */
     {
@@ -40,31 +69,39 @@ export default class Rendez_vousModal extends Component {
         });
     }
     
-
     handleSubmit = () => {
-        /* Pour afficher correctement les itmes dans l'agenda */
         var startDateTime = moment(this.state.jour +' ' + this.state.heureDebut).toDate()
         var endDateTime = moment(this.state.jour +' ' + this.state.heureFin).toDate()
+        var errors = []
+        if (!this.state.patient)
+            errors.push('Veuillez choisir un patient')
+        if (moment(startDateTime).toDate() > moment(endDateTime).toDate())
+            errors.push('Veuillez saisir des heures correctes')
+        if(errors.length > 0){
+            this.setState({
+                errors : errors
+            })
+            return
+        }
+        this.addRendez_vous(startDateTime,endDateTime)
+    }
+
+
+    addRendez_vous = (startDateTime,endDateTime) => {
+        /* Parse les datas pour la database */
+        this.props.closeModal()
         var newItem = {
           startDateTime: startDateTime, 
           endDateTime: endDateTime,
           classes: "color-1",
           _id: guid()
         }
-        var items = this.props.items
-        items.push(newItem)
-        this.addRendez_vous(items,newItem)
-      }
-
-    addRendez_vous(items,newItem) {
-        /* Parse les datas pour la database */
-        this.props.closeModal()
         let data = {}
         data['jour']= this.state.jour
         data['debut'] = this.state.heureDebut
         data['fin'] = this.state.heureFin
         data['patient'] = this.state.patient
-        console.log(data)
+        this.Create_Rendez_vous(data,newItem)
     }
     
     handleInputChange = (e) =>{
@@ -86,6 +123,7 @@ export default class Rendez_vousModal extends Component {
         const {jour} = this.state
         const {heureDebut} = this.state
         const {heureFin} = this.state
+        const {errors} = this.state
         const list_patient = this.state.list_patient.map((patient,key) => {
             return (<option value={patient.id} key={key}> {patient.prenom} {patient.nom} </option>)
         })
@@ -94,10 +132,13 @@ export default class Rendez_vousModal extends Component {
             <Modal.Body>
                 <Modal.Title>Ajouter un rendez vous</Modal.Title>
                 <Form>
+                    {errors.map(error => (
+                    <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                    ))}
                 <Form.Group controlId="patientID">
                     <Form.Label> Choix du patient</Form.Label>
-                    <Form.Control as="select" name='patient' defaultValue="0" onChange={this.handleInputChange}>
-                    <option disabled value="0" > Choisir un patient </option>
+                    <Form.Control as="select" name='patient' defaultValue="title" onChange={this.handleInputChange}>
+                    <option disabled value="title" > Choisir un patient </option>
                     {list_patient}
                     </Form.Control>
                 </Form.Group>

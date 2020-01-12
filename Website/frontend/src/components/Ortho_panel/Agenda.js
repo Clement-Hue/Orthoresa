@@ -45,7 +45,7 @@ class Agenda extends React.Component {
     
     axios(options)
       .then(response => {
-        let list_items = [] 
+        let list_items = this.state.items 
         response.data.forEach(element => {
           var item = {}
           item['startDateTime'] = moment(element.debut).toDate()
@@ -63,11 +63,49 @@ class Agenda extends React.Component {
   }
 
 
+  load_Rendez_vous()
+  {
+    const options = {
+      url: "/api/rendez_vous/", 
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+    };
+    
+    axios(options)
+      .then(response => {
+        let list_items = this.state.items 
+        response.data.forEach(element => {
+          var item = {}
+          item['startDateTime'] = moment(element.jour +' ' + element.debut).toDate()
+          item['endDateTime'] =  moment(element.jour + ' ' + element.fin).toDate()
+          item['_id'] = guid()
+          item['classes'] = 'color-1'
+          list_items.push(item)
+        });
+        this.setState({
+          items : list_items,
+        })
+      }).catch(error => {
+        console.log("error",error);
+      });
+  }
+
+
 handleCellSelection(item){
   if(this.state.selected && this.state.selected[0] === item){
     return this._openModal();
   }
      this.setState({selected:[item] })
+}
+
+setItems = (newItem) => {
+  let list_items = this.state.items
+  list_items.push(newItem)
+  this.setState({
+    items: list_items
+  })
 }
 
 
@@ -92,6 +130,7 @@ _openModal = () => {this.setState({showModal:true})}
 
 componentDidMount()  {
   this.load_Absence()
+  this.load_Rendez_vous()
   }
 
 
@@ -125,7 +164,7 @@ componentDidMount()  {
           <Modal show={this.state.showModal} onHide={this._closeModal}>
 
               <AgendaModal
-                items={this.state.items}
+                setItems={this.setItems}
                 selectedCells={this.state.selected}
                 edit={this.editEvent}
                 closeModal={this._closeModal}
