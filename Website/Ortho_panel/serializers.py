@@ -1,7 +1,10 @@
 from rest_framework import serializers
 from .models import Absence,Rendez_vous
+from users.serializers import UserSerializer
 
 class AbsenceSerializer(serializers.ModelSerializer):
+    """Vérifie si l'absence prise ne chevauche pas d'autre absence dans l'agenda de l'ortho
+    utilisatrice"""
     debut = serializers.DateTimeField()
     fin = serializers.DateTimeField()
     class Meta:
@@ -12,10 +15,10 @@ class AbsenceSerializer(serializers.ModelSerializer):
         if data['debut'] > data['fin']:
             raise serializers.ValidationError('la fin ne peut être avant le début')
         user =  self.context['request'].user
-        # get number of items that have an overlapping start date
+
         absence_overlap_start = Absence.objects.filter(debut__gte=data['debut'], debut__lte=data['fin'],ortho=user).count()
-        # get number of items that have an overlapping end date
         absence_overlap_end = Absence.objects.filter(fin__gte=data['debut'], fin__lte=data['fin'],ortho=user).count()
+
         overlap_inside = Absence.objects.filter(debut__lte=data['debut'],fin__gte=data['fin'],ortho=user).count()
         overlap = absence_overlap_start > 0 or absence_overlap_end > 0 or overlap_inside
         if overlap:
@@ -25,7 +28,23 @@ class AbsenceSerializer(serializers.ModelSerializer):
 
 
 class Rendez_vousSerializer(serializers.ModelSerializer):
+    """ Vérifie si le rendez vous pris ne chevauche pas un rendez vous existant
+    présent dans l'agenda de l'ortho utilisatrice"""
+    patient =  UserSerializer(read_only=True)
     class Meta:
         model = Rendez_vous 
-        fields = '__all__'
+        fields = ['id','jour','debut','fin','commentaire','patient']
 
+    def validate(self,data):
+        if data['debut'] > data['fin']:
+            raise serializers.ValidationError('la fin ne peut être avant le début')
+
+        user =  self.context['request'].user
+        absence_overlap_start = Rendez_vous.objects.filter(jour=data['jour'],debut__gte=data['debut'], debut__lte=data['fin'],patient__ortho=user).count()
+        absence_overlap_end = Rendez_vous.objects.filter(jour=data['jour'],fin__gte=data['debut'], fin__lte=data['fin'],patient__ortho=user).count()
+
+        overlap_inside = Rendez_vous.objects.filter(jour=data['jour'],debut__lte=data['debut'],fin__gte=data['fin'],patient__ortho=user).count()
+        overlap = absence_overlap_start > 0 or absence_overlap_end > 0 or overlap_inside
+        if overlap:
+            raise serializers.ValidationError('les dates se chevauchent')
+        return data

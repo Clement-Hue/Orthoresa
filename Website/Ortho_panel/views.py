@@ -18,9 +18,13 @@ class AbsenceView(viewsets.ModelViewSet):
         serializer.save(ortho=self.request.user)
 
 class Rendez_vousView(viewsets.ModelViewSet):
-    queryset = Rendez_vous.objects.all()
+    """liste des rendez vous de l'ortho connecté"""
     serializer_class = Rendez_vousSerializer 
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+
+    def get_queryset(self):
+        queryset = Rendez_vous.objects.filter(patient__Patient__ortho=self.request.user)
+        return queryset
 
 
 

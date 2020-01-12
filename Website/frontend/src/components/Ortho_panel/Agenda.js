@@ -36,7 +36,7 @@ class Agenda extends React.Component {
   load_Absence()
   {
     const options = {
-      url: "/api/absence/", 
+      url: "/api/ortho/absence/", 
       method: 'GET',
       headers: {
         'Content-Type': 'application/json'
@@ -66,7 +66,7 @@ class Agenda extends React.Component {
   load_Rendez_vous()
   {
     const options = {
-      url: "/api/rendez_vous/", 
+      url: "/api/ortho/rendez_vous/", 
       method: 'GET',
       headers: {
         'Content-Type': 'application/json'

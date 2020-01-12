@@ -26,7 +26,7 @@ export default class Rendez_vousModal extends Component {
       if (csrfToken === undefined)
         return
       const options = {
-        url: "/api/rendez_vous/", 
+        url: "/api/ortho/rendez_vous/", 
         method: 'POST',
         withCredentials : true,
         headers: {
@@ -51,7 +51,7 @@ export default class Rendez_vousModal extends Component {
     /* Charge les patients que l'ortho possède */
     {
       const options = {
-        url:  "/api/liste_patient/",
+        url:  "/api/ortho/liste_patient/",
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'

@@ -506,7 +506,7 @@ function (_Component) {
       var csrfToken = react_cookies__WEBPACK_IMPORTED_MODULE_5___default.a.load('csrftoken');
       if (csrfToken === undefined) return;
       var options = {
-        url: "/api/absence/",
+        url: "/api/ortho/absence/",
         method: 'POST',
         withCredentials: true,
         headers: {
@@ -698,7 +698,7 @@ function (_React$Component) {
       var _this2 = this;
 
       var options = {
-        url: "/api/absence/",
+        url: "/api/ortho/absence/",
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'
@@ -728,7 +728,7 @@ function (_React$Component) {
       var _this3 = this;
 
       var options = {
-        url: "/api/rendez_vous/",
+        url: "/api/ortho/rendez_vous/",
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'
@@ -1078,7 +1078,7 @@ function (_Component) {
       var csrfToken = react_cookies__WEBPACK_IMPORTED_MODULE_5___default.a.load('csrftoken');
       if (csrfToken === undefined) return;
       var options = {
-        url: "/api/rendez_vous/",
+        url: "/api/ortho/rendez_vous/",
         method: 'POST',
         withCredentials: true,
         headers: {
@@ -1102,7 +1102,7 @@ function (_Component) {
       var _this3 = this;
 
       var options = {
-        url: "/api/liste_patient/",
+        url: "/api/ortho/liste_patient/",
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'
