@@ -39,6 +39,8 @@ export default class Rendez_vousModal extends Component {
       
       axios(options)
         .then(response => {
+            const patient = response.data.patient
+            newItem['name'] = patient.prenom + ' ' + patient.nom
             this.props.setItems(newItem)
   
         }).catch(error => {
@@ -100,7 +102,8 @@ export default class Rendez_vousModal extends Component {
         data['jour']= this.state.jour
         data['debut'] = this.state.heureDebut
         data['fin'] = this.state.heureFin
-        data['patient'] = this.state.patient
+        data['patient_id'] = this.state.patient
+        console.log(data)
         this.Create_Rendez_vous(data,newItem)
     }
     

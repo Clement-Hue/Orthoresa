@@ -46,10 +46,10 @@ class Agenda extends React.Component {
     axios(options)
       .then(response => {
         let list_items = this.state.items 
-        response.data.forEach(element => {
+        response.data.forEach(absence => {
           var item = {}
-          item['startDateTime'] = moment(element.debut).toDate()
-          item['endDateTime'] =  moment(element.fin).toDate()
+          item['startDateTime'] = moment(absence.debut).toDate()
+          item['endDateTime'] =  moment(absence.fin).toDate()
           item['_id'] = guid()
           item['classes'] = 'color-2'
           list_items.push(item)
@@ -76,10 +76,12 @@ class Agenda extends React.Component {
     axios(options)
       .then(response => {
         let list_items = this.state.items 
-        response.data.forEach(element => {
+        console.log(response.data)
+        response.data.forEach(rdv => {
           var item = {}
-          item['startDateTime'] = moment(element.jour +' ' + element.debut).toDate()
-          item['endDateTime'] =  moment(element.jour + ' ' + element.fin).toDate()
+          item['name'] = rdv.patient.prenom + ' ' + rdv.patient.nom
+          item['startDateTime'] = moment(rdv.jour +' ' + rdv.debut).toDate()
+          item['endDateTime'] =  moment(rdv.jour + ' ' + rdv.fin).toDate()
           item['_id'] = guid()
           item['classes'] = 'color-1'
           list_items.push(item)

@@ -706,10 +706,10 @@ function (_React$Component) {
       };
       axios__WEBPACK_IMPORTED_MODULE_5___default()(options).then(function (response) {
         var list_items = _this2.state.items;
-        response.data.forEach(function (element) {
+        response.data.forEach(function (absence) {
           var item = {};
-          item['startDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(element.debut).toDate();
-          item['endDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(element.fin).toDate();
+          item['startDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(absence.debut).toDate();
+          item['endDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(absence.fin).toDate();
           item['_id'] = Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])();
           item['classes'] = 'color-2';
           list_items.push(item);
@@ -736,10 +736,12 @@ function (_React$Component) {
       };
       axios__WEBPACK_IMPORTED_MODULE_5___default()(options).then(function (response) {
         var list_items = _this3.state.items;
-        response.data.forEach(function (element) {
+        console.log(response.data);
+        response.data.forEach(function (rdv) {
           var item = {};
-          item['startDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(element.jour + ' ' + element.debut).toDate();
-          item['endDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(element.jour + ' ' + element.fin).toDate();
+          item['name'] = rdv.patient.prenom + ' ' + rdv.patient.nom;
+          item['startDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.jour + ' ' + rdv.debut).toDate();
+          item['endDateTime'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.jour + ' ' + rdv.fin).toDate();
           item['_id'] = Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])();
           item['classes'] = 'color-1';
           list_items.push(item);
@@ -1048,7 +1050,8 @@ function (_Component) {
       data['jour'] = _this.state.jour;
       data['debut'] = _this.state.heureDebut;
       data['fin'] = _this.state.heureFin;
-      data['patient'] = _this.state.patient;
+      data['patient_id'] = _this.state.patient;
+      console.log(data);
 
       _this.Create_Rendez_vous(data, newItem);
     };
@@ -1089,6 +1092,9 @@ function (_Component) {
         data: param
       };
       axios__WEBPACK_IMPORTED_MODULE_4___default()(options).then(function (response) {
+        var patient = response.data.patient;
+        newItem['name'] = patient.prenom + ' ' + patient.nom;
+
         _this2.props.setItems(newItem);
       })["catch"](function (error) {
         console.log("error", error);
