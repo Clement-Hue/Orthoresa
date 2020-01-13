@@ -20,16 +20,8 @@ export default class Rendez_vousModal extends Component {
         }
     }
 
-    Create_Rendez_vous(param,newItem)
-    {
-      const options = {
-        url: "/api/ortho/rendez_vous/", 
-        method: 'POST',
-        withCredentials : true,
-        data: param 
-      };
-      
-      axios(options)
+    Create_Rendez_vous(data,newItem){
+      axios.post("/api/ortho/rendez_vous/",data )
         .then(response => {
             const patient = response.data.patient
             newItem['name'] = patient.prenom + ' ' + patient.nom
@@ -41,9 +33,8 @@ export default class Rendez_vousModal extends Component {
     }
 
 
-    load_Patients()
+    load_Patients(){
     /* Charge les patients que l'ortho possède */
-    {
     axios.get("/api/ortho/liste_patient/")
         .then(response => {
             this.setState({

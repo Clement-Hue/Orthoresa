@@ -20,16 +20,8 @@ export default class AgendaModal extends Component {
         errors:[]
       }
   }
-  Create_Absence(param,newItem)
-  {
-    const options = {
-      url: "/api/ortho/absence/", 
-      method: 'POST',
-      withCredentials : true,
-      data: param 
-    };
-    
-    axios(options)
+  Create_Absence(data,newItem){
+    axios.post("/api/ortho/absence/",data )
       .then(response => {
         this.props.setItems(newItem)
         console.log(response.data)

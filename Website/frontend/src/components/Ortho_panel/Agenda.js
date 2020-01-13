@@ -33,8 +33,7 @@ class Agenda extends React.Component {
   }
 
 
-  load_Absence()
-  {
+  load_Absence() {
     axios.get("/api/ortho/absence/")
       .then(response => {
         let list_items = this.state.items 
@@ -56,8 +55,7 @@ class Agenda extends React.Component {
   }
 
 
-  load_Rendez_vous()
-  {
+  load_Rendez_vous(){
     axios.get("/api/ortho/rendez_vous/")
       .then(response => {
         let list_items = this.state.items 
@@ -78,34 +76,19 @@ class Agenda extends React.Component {
         console.log("error",error);
       });
   }
-  change_AbsenceDuration(param,id,items){
-    const options = {
-      url: "/api/ortho/absence/"+ id + "/", 
-      method: 'PUT',
-      withCredentials : true,
-      data: param 
-    };
-    
-    axios(options)
+
+  change_AbsenceDuration(data,id,items){
+    axios.put("/api/ortho/absence/"+ id + "/",data )
       .then(response => {
-        console.log(response.data)
         this.setState({items:items})
 
       }).catch(error => {
         console.log("error",error);
       });
   }
-  change_RdvDuration(param,id,items){
-    const options = {
-      url: "/api/ortho/rendez_vous/"+ id + "/", 
-      method: 'PATCH',
-      withCredentials : true,
-      data: param 
-    };
-    
-    axios(options)
+  change_RdvDuration(data,id,items){
+    axios.patch("/api/ortho/rendez_vous/"+ id + "/",data)
       .then(response => {
-        console.log(response.data)
         this.setState({items:items})
 
       }).catch(error => {

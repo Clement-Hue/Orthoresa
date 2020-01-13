@@ -4,6 +4,7 @@ import App from './components/App';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import axios from 'axios';
 
+axios.defaults.withCredentials = true;
 axios.defaults.xsrfCookieName = 'csrftoken'
 axios.defaults.xsrfHeaderName = "X-CSRFTOKEN"
 

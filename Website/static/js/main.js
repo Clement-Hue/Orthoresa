@@ -500,16 +500,10 @@ function (_Component) {
 
   _createClass(AgendaModal, [{
     key: "Create_Absence",
-    value: function Create_Absence(param, newItem) {
+    value: function Create_Absence(data, newItem) {
       var _this2 = this;
 
-      var options = {
-        url: "/api/ortho/absence/",
-        method: 'POST',
-        withCredentials: true,
-        data: param
-      };
-      axios__WEBPACK_IMPORTED_MODULE_4___default()(options).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_4___default.a.post("/api/ortho/absence/", data).then(function (response) {
         _this2.props.setItems(newItem);
 
         console.log(response.data);
@@ -750,18 +744,10 @@ function (_React$Component) {
     }
   }, {
     key: "change_AbsenceDuration",
-    value: function change_AbsenceDuration(param, id, items) {
+    value: function change_AbsenceDuration(data, id, items) {
       var _this4 = this;
 
-      var options = {
-        url: "/api/ortho/absence/" + id + "/",
-        method: 'PUT',
-        withCredentials: true,
-        data: param
-      };
-      axios__WEBPACK_IMPORTED_MODULE_5___default()(options).then(function (response) {
-        console.log(response.data);
-
+      axios__WEBPACK_IMPORTED_MODULE_5___default.a.put("/api/ortho/absence/" + id + "/", data).then(function (response) {
         _this4.setState({
           items: items
         });
@@ -771,18 +757,10 @@ function (_React$Component) {
     }
   }, {
     key: "change_RdvDuration",
-    value: function change_RdvDuration(param, id, items) {
+    value: function change_RdvDuration(data, id, items) {
       var _this5 = this;
 
-      var options = {
-        url: "/api/ortho/rendez_vous/" + id + "/",
-        method: 'PATCH',
-        withCredentials: true,
-        data: param
-      };
-      axios__WEBPACK_IMPORTED_MODULE_5___default()(options).then(function (response) {
-        console.log(response.data);
-
+      axios__WEBPACK_IMPORTED_MODULE_5___default.a.patch("/api/ortho/rendez_vous/" + id + "/", data).then(function (response) {
         _this5.setState({
           items: items
         });
@@ -1109,16 +1087,10 @@ function (_Component) {
 
   _createClass(Rendez_vousModal, [{
     key: "Create_Rendez_vous",
-    value: function Create_Rendez_vous(param, newItem) {
+    value: function Create_Rendez_vous(data, newItem) {
       var _this2 = this;
 
-      var options = {
-        url: "/api/ortho/rendez_vous/",
-        method: 'POST',
-        withCredentials: true,
-        data: param
-      };
-      axios__WEBPACK_IMPORTED_MODULE_4___default()(options).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_4___default.a.post("/api/ortho/rendez_vous/", data).then(function (response) {
         var patient = response.data.patient;
         newItem['name'] = patient.prenom + ' ' + patient.nom;
 
@@ -1129,11 +1101,10 @@ function (_Component) {
     }
   }, {
     key: "load_Patients",
-    value: function load_Patients()
-    /* Charge les patients que l'ortho possède */
-    {
+    value: function load_Patients() {
       var _this3 = this;
 
+      /* Charge les patients que l'ortho possède */
       axios__WEBPACK_IMPORTED_MODULE_4___default.a.get("/api/ortho/liste_patient/").then(function (response) {
         _this3.setState({
           list_patient: response.data
@@ -1574,6 +1545,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+axios__WEBPACK_IMPORTED_MODULE_4___default.a.defaults.withCredentials = true;
 axios__WEBPACK_IMPORTED_MODULE_4___default.a.defaults.xsrfCookieName = 'csrftoken';
 axios__WEBPACK_IMPORTED_MODULE_4___default.a.defaults.xsrfHeaderName = "X-CSRFTOKEN";
 react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_components_App__WEBPACK_IMPORTED_MODULE_2__["default"], null), document.getElementById('app'));
