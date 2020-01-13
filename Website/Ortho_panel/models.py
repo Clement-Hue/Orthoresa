@@ -6,13 +6,10 @@ class Absence(models.Model):
     debut = models.DateTimeField()  
     fin = models.DateTimeField()  
     ortho = models.ForeignKey(User,on_delete=models.CASCADE, default=1)
-    
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=['debut','ortho'],name="debut overlap"),
-            models.UniqueConstraint(fields=['fin','ortho'],name='fin overlap')
-        ]
 
+    class Meta:
+        unique_together=[['debut','fin','ortho']]
+    
     def __str__(self):
         return self.debut.strftime('%H:%M') + '-' + self.fin.strftime('%H:%M')
 
@@ -23,10 +20,7 @@ class Rendez_vous(models.Model):
     patient = models.ForeignKey(User,on_delete=models.CASCADE)
 
     class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=['debut','patient'],name="debut rdv overlap"),
-            models.UniqueConstraint(fields=['fin','patient'],name='fin rdv overlap')
-        ]
+        unique_together=[['debut','fin','patient']]
 
     def __str__(self):
         return  str(self.debut)

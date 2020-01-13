@@ -95,13 +95,34 @@ class Agenda extends React.Component {
         console.log("error",error);
       });
   }
+  change_RdvDuration(param,id,items){
+    const options = {
+      url: "/api/ortho/rendez_vous/"+ id + "/", 
+      method: 'PATCH',
+      withCredentials : true,
+      data: param 
+    };
+    
+    axios(options)
+      .then(response => {
+        console.log(response.data)
+        this.setState({items:items})
+
+      }).catch(error => {
+        console.log("error",error);
+      });
+  }
+
 
 handleItemSize= (items , item) =>{
+    var data = {}
+    data['debut'] = item.startDateTime
+    data['fin'] = item.endDateTime
     if ('abs_id'in item){
-      var data = {}
-      data['debut'] = item.startDateTime
-      data['fin'] = item.endDateTime
       this.change_AbsenceDuration(data,item.abs_id,items)
+      }
+    else if ('rdv_id' in item){
+      this.change_RdvDuration(data,item.rdv_id,items)
       }
     }
 

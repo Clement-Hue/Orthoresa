@@ -651,12 +651,14 @@ function (_React$Component) {
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Agenda).call(this, props));
 
     _this.handleItemSize = function (items, item) {
-      if ('abs_id' in item) {
-        var data = {};
-        data['debut'] = item.startDateTime;
-        data['fin'] = item.endDateTime;
+      var data = {};
+      data['debut'] = item.startDateTime;
+      data['fin'] = item.endDateTime;
 
+      if ('abs_id' in item) {
         _this.change_AbsenceDuration(data, item.abs_id, items);
+      } else if ('rdv_id' in item) {
+        _this.change_RdvDuration(data, item.rdv_id, items);
       }
     };
 
@@ -761,6 +763,27 @@ function (_React$Component) {
         console.log(response.data);
 
         _this4.setState({
+          items: items
+        });
+      })["catch"](function (error) {
+        console.log("error", error);
+      });
+    }
+  }, {
+    key: "change_RdvDuration",
+    value: function change_RdvDuration(param, id, items) {
+      var _this5 = this;
+
+      var options = {
+        url: "/api/ortho/rendez_vous/" + id + "/",
+        method: 'PATCH',
+        withCredentials: true,
+        data: param
+      };
+      axios__WEBPACK_IMPORTED_MODULE_5___default()(options).then(function (response) {
+        console.log(response.data);
+
+        _this5.setState({
           items: items
         });
       })["catch"](function (error) {
