@@ -6,7 +6,6 @@ import Home from "./Pages/Home";
 import NotFoundPage from './Pages/Error404';
 import Header from "./Header/Header";
 import Calendrier from "./Calendrier/Calendrier";
-import "../css/base.css";
 
 
 import routes from "./Routes";

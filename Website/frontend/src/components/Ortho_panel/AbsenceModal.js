@@ -23,8 +23,8 @@ export default class AgendaModal extends Component {
   Create_Absence(data,newItem){
     axios.post("/api/ortho/absence/",data )
       .then(response => {
+        newItem['abs_id'] = response.data.id
         this.props.setItems(newItem)
-        console.log(response.data)
 
       }).catch(error => {
         console.log("error",error);
@@ -41,9 +41,9 @@ export default class AgendaModal extends Component {
         this.setState({
             errors : errors
         })
-        return
     }
-    this.addAbsence(startDateTime,endDateTime)
+    else
+      this.addAbsence(startDateTime,endDateTime)
 }
 
 

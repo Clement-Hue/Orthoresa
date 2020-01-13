@@ -25,6 +25,7 @@ export default class Rendez_vousModal extends Component {
         .then(response => {
             const patient = response.data.patient
             newItem['name'] = patient.prenom + ' ' + patient.nom
+            newItem['rdv_id'] = response.data.id
             this.props.setItems(newItem)
   
         }).catch(error => {
@@ -58,9 +59,9 @@ export default class Rendez_vousModal extends Component {
             this.setState({
                 errors : errors
             })
-            return
         }
-        this.addRendez_vous(startDateTime,endDateTime)
+        else
+            this.addRendez_vous(startDateTime,endDateTime)
     }
 
 

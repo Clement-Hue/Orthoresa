@@ -21,6 +21,6 @@ from .router import router
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('users/',include('users.urls')),
-    path('api/',include(router.urls)),
+    path(r'api/',include(router.urls)),
     re_path(r'^(?:.*)/?',TemplateView.as_view(template_name='index.html'), name='home'), 
 ]
