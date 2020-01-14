@@ -1,11 +1,12 @@
 import React from 'react';
 import { ReactAgenda , ReactAgendaCtrl, guid } from 'react-agenda';
-import AgendaModal from "./AgendaModal";
+import AgendaAddModal from "./AddModal/Agenda_AddModal";
+import InfoRdvModal from './EditModal/InfoRdvModal';
 import moment from 'moment'
 import {Modal,Button,ButtonGroup ,Glyphicon} from 'react-bootstrap';
 import axios from 'axios';
 import cookie from 'react-cookies';
-import   "../../css/agenda.css";
+import   "../../../css/agenda.css";
  
 require('moment/locale/fr.js'); // this is important for traduction purpose
  
@@ -20,7 +21,8 @@ class Agenda extends React.Component {
       items:[],
       selected:[],
       cellHeight:15,
-      showModal:false,
+      showAddModal:false,
+      showEditModal: false,
       locale:"fr",
       rowsPerHour:4,
       numberOfDays:7,
@@ -70,7 +72,7 @@ class Agenda extends React.Component {
 
         let list_items = this.state.items 
         response.data.forEach(rdv => {
-          var item = {"name":  rdv.patient.prenom + ' ' + rdv.patient.no,
+          var item = {"name":  rdv.patient.prenom + ' ' + rdv.patient.nom,
           'startDateTime': moment(rdv.debut).toDate() ,
           "endDateTime": moment(rdv.fin).toDate(),
           '_id': guid() , 'rdv_id': rdv.id, "classes": 'color-1'}
@@ -98,6 +100,7 @@ removeEvent(items , item){
           this.setState({items:items})
       })
 }
+
 
 handleItemSize= (items , item) =>{
   /* Change la duration d'un rdv/absence en cas de drag and drop*/
@@ -133,10 +136,12 @@ setItems = (newItem) => {
   }
 }
 
-
 handleItemEdit(item){
+  /* permet d'ouvrir l'edit modal*/
+  this._openEditModal()
   console.log('handleItemEdit', item)
 }
+
 handleDateRangeChange(startDate){
   /* Permet de passer d'une semaine à l'autre et d'ouvrir le modal sans retour au début*/
   this.setState({startDate:startDate })
@@ -147,17 +152,19 @@ handleRangeSelection(selected){
   this.setState({
     selected:selected 
   })
-  this._openModal()
+  this._openAddModal()
 }
 
 handleCellSelection(item){
   /* Permet d'ouvrir le modal en double clic sur une case */
-  if(this.state.selected && this.state.selected[0] === item){
-    return this._openModal();
-  }
-     this.setState({selected:[item] })
+  if(this.state.selected && this.state.selected[0] === item)
+    return this._openAddModal();
+
+  this.setState({selected:[item] })
 }
+
 changeView  = (days , event ) =>{
+  /* option pour passer d'un affichage de 7,4,1 jour*/
   this.setState({numberOfDays:days})
   }
 
@@ -169,8 +176,14 @@ zoomOut = () =>{
   var num = this.state.cellHeight - 15
     this.setState({cellHeight:num})
   }
-_closeModal = () => {this.setState({showModal:false })}
-_openModal = () => {this.setState({showModal:true})}
+
+/* Control l'affichage du modal d'ajout */
+_closeAddModal = () => {this.setState({showAddModal:false })}
+_openAddModal = () => {this.setState({showAddModal:true})}
+
+/* Control l'affichage du modal d'edition */
+_closeEditdModal = () => {this.setState({showEditModal:false })}
+_openEditModal = () => {this.setState({showEditModal:true})}
 
 
 
@@ -189,7 +202,7 @@ componentDidMount()  {
         <ButtonGroup aria-label size="mg">
           <Button  variant='info' onClick={this.zoomIn}> Zoom +</Button>
           <Button   variant='info' onClick={this.zoomOut}> Zoom -</Button>
-          <Button   variant='info' onClick={this._openModal}> Ajouter un événement </Button>
+          <Button   variant='info' onClick={this._openAddModal}> Ajouter un événement </Button>
           <Button   variant='info' onClick={this.changeView.bind(null , 7)}> {moment.duration(7, "days").humanize()}  </Button>
           <Button   variant='info' onClick={this.changeView.bind(null , 4)}> {moment.duration(4, "days").humanize()}  </Button>
           <Button   variant='info'onClick={this.changeView.bind(null , 3)}> {moment.duration(3, "days").humanize()}  </Button>
@@ -219,16 +232,27 @@ componentDidMount()  {
           onDateRangeChange={this.handleDateRangeChange.bind(this)} />
           />
 
-          <Modal show={this.state.showModal} onHide={this._closeModal}>
+          <Modal show={this.state.showAddModal} onHide={this._closeAddModal}>
 
-              <AgendaModal
+              <AgendaAddModal
                 setItems={this.setItems}
                 selectedCells={this.state.selected}
                 edit={this.editEvent}
-                closeModal={this._closeModal}
+                closeModal={this._closeAddModal}
                 cellHeight = {this.state.cellHeight}  />
 
           </Modal>
+          <Modal show={this.state.showEditModal} onHide={this._closeEditdModal}>
+
+              <InfoRdvModal
+                setItems={this.setItems}
+                selectedCells={this.state.selected}
+                edit={this.editEvent}
+                closeModal={this._closeAddModal}
+                cellHeight = {this.state.cellHeight}  />
+
+          </Modal>
+          
           </div>
     );
   }

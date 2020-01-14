@@ -7,7 +7,7 @@ import Rendez_vousModal from "./Rendez_vousModal";
 
 
 
-export default class AgendaModal extends Component {
+export default class Agenda_AddModal extends Component {
   constructor()
   {
     super()

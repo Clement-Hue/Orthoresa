@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import {BrowserRouter as Router, Route ,Switch} from "react-router-dom";
 
-import Agenda from "./Ortho_panel/Agenda";
+import Agenda from "./Ortho_panel/Agenda/Agenda";
 import Home from "./Pages/Home";
 import NotFoundPage from './Pages/Error404';
 import Header from "./Header/Header";

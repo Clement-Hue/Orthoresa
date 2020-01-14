@@ -15,6 +15,7 @@ export default class Rendez_vousModal extends Component {
           heureDebut : '',
           heureFin:'',
           patient : 0,
+          commentaire : '',
           list_patient:[],
           errors : []
         }
@@ -78,6 +79,7 @@ export default class Rendez_vousModal extends Component {
         data['debut'] = startDateTime
         data['fin'] = endDateTime
         data['patient_id'] = this.state.patient
+        data['commentaire'] = this.state.commentaire
         this.Create_Rendez_vous(data,newItem)
     }
     
@@ -101,6 +103,7 @@ export default class Rendez_vousModal extends Component {
         const {heureDebut} = this.state
         const {heureFin} = this.state
         const {errors} = this.state
+        const {commentaire} = this.state
         const list_patient = this.state.list_patient.map((patient,key) => {
             return (<option value={patient.id} key={key}> {patient.prenom} {patient.nom} </option>)
         })
@@ -114,8 +117,7 @@ export default class Rendez_vousModal extends Component {
                     ))}
                 <Form.Group controlId="patientID">
                     <Form.Label> Choix du patient</Form.Label>
-                    <Form.Control as="select" name='patient' defaultValue="title" onChange={this.handleInputChange}>
-                    <option disabled value="title" > Choisir un patient </option>
+                    <Form.Control as="select" multiple  name='patient'  onChange={this.handleInputChange}>
                     {list_patient}
                     </Form.Control>
                 </Form.Group>
@@ -131,13 +133,18 @@ export default class Rendez_vousModal extends Component {
                     <Form.Label> Heure de fin</Form.Label>
                     <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
                 </Form.Group>
+                <Form.Group controlId="commentID">
+                    <Form.Label className='text-muted'> Commentaire (Optionnel</Form.Label>
+                    <Form.Control as="textarea" rows='3'name='commentaire' defaultValue = {commentaire}  onChange={this.handleInputChange}/>
+                </Form.Group>
                 </Form>
     
             </Modal.Body>
             <Modal.Footer>
-                <Button variant="primary" onClick={this.handleSubmit}>
-                Enregistrer 
-                </Button>
+                <div className='row'>
+                    <div className='col text-muted'>Un email sera envoyé au patient</div>
+                    <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
+                </div>
             </Modal.Footer>
             </>
         )
