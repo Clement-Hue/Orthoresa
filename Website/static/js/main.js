@@ -787,6 +787,7 @@ function (_React$Component) {
       var _this4 = this;
 
       /* supprimer un rdv/abs quand on appuis sur le bouton de suppression*/
+      if (!confirm('Etes-vous sûr de vouloir supprimer ?')) return;
       if ('abs_id' in item) axios__WEBPACK_IMPORTED_MODULE_5___default.a["delete"]("/api/ortho/absence/" + item.abs_id + "/", {
         data: {
           'id': item.abs_id

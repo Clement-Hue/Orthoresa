@@ -87,6 +87,8 @@ class Agenda extends React.Component {
 
 removeEvent(items , item){
   /* supprimer un rdv/abs quand on appuis sur le bouton de suppression*/
+    if (!confirm('Etes-vous sûr de vouloir supprimer ?'))
+      return
     if ('abs_id'in item)
       axios.delete("/api/ortho/absence/"+ item.abs_id + "/",{data:{'id':item.abs_id}} ).then(response=>{
             this.setState({items:items})
