@@ -462,17 +462,11 @@ function (_Component) {
       /* Parse les data pour la Database */
       _this.props.closeModal();
 
-      var newItem = {
-        startDateTime: startDateTime,
-        endDateTime: endDateTime,
-        classes: "color-2",
-        _id: Object(react_agenda__WEBPACK_IMPORTED_MODULE_2__["guid"])()
-      };
       var data = {};
       data['debut'] = startDateTime;
       data['fin'] = endDateTime;
 
-      _this.Create_Absence(data, newItem);
+      _this.Create_Absence(data);
     };
 
     _this.handleInputChange = function (e) {
@@ -493,11 +487,13 @@ function (_Component) {
 
   _createClass(AgendaModal, [{
     key: "Create_Absence",
-    value: function Create_Absence(data, newItem) {
+    value: function Create_Absence(data) {
       var _this2 = this;
 
       axios__WEBPACK_IMPORTED_MODULE_4___default.a.post("/api/ortho/absence/", data).then(function (response) {
-        newItem['abs_id'] = response.data.id;
+        var newItem = {
+          'abs_id': response.data.id
+        };
 
         _this2.props.setItems(newItem);
       })["catch"](function (error) {
@@ -653,7 +649,7 @@ function (_Component) {
   _createClass(Agenda_AddModal, [{
     key: "componentDidMount",
     value: function componentDidMount() {
-      /* Check si c'est une range selction ou un click selection */
+      /* Check si c'est une range selection ou un click selection */
       if (this.props.selectedCells && this.props.selectedCells.length == 1) {
         this.setState({
           dateDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[0]).format('YYYY-MM-DD'),
@@ -753,36 +749,28 @@ function (_Component) {
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Rendez_vousModal).call(this, props));
 
     _this.handleSubmit = function () {
-      var startDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
-      var endDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate();
       var errors = [];
       if (!_this.state.patient) errors.push('Veuillez choisir un patient');
-      if (moment__WEBPACK_IMPORTED_MODULE_3___default()(startDateTime).toDate() > moment__WEBPACK_IMPORTED_MODULE_3___default()(endDateTime).toDate()) errors.push('Veuillez saisir des heures correctes');
+      if (moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.heureDebut, 'HH:mm').toDate() > moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.heureFin, 'HH:mm').toDate()) errors.push('Veuillez saisir des heures correctes');
 
       if (errors.length > 0) {
         _this.setState({
           errors: errors
         });
-      } else _this.addRendez_vous(startDateTime, endDateTime);
+      } else _this.addRendez_vous();
     };
 
-    _this.addRendez_vous = function (startDateTime, endDateTime) {
+    _this.addRendez_vous = function () {
       /* Parse les datas pour la database */
       _this.props.closeModal();
 
-      var newItem = {
-        startDateTime: startDateTime,
-        endDateTime: endDateTime,
-        classes: "color-1",
-        _id: Object(react_agenda__WEBPACK_IMPORTED_MODULE_2__["guid"])()
-      };
       var data = {};
-      data['debut'] = startDateTime;
-      data['fin'] = endDateTime;
+      data['debut'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
+      data['fin'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate();
       data['patient_id'] = _this.state.patient;
       data['commentaire'] = _this.state.commentaire;
 
-      _this.Create_Rendez_vous(data, newItem);
+      _this.Create_Rendez_vous(data);
     };
 
     _this.handleInputChange = function (e) {
@@ -805,13 +793,13 @@ function (_Component) {
 
   _createClass(Rendez_vousModal, [{
     key: "Create_Rendez_vous",
-    value: function Create_Rendez_vous(data, newItem) {
+    value: function Create_Rendez_vous(data) {
       var _this2 = this;
 
       axios__WEBPACK_IMPORTED_MODULE_4___default.a.post("/api/ortho/rendez_vous/", data).then(function (response) {
-        var patient = response.data.patient;
-        newItem['name'] = patient.prenom + ' ' + patient.nom;
-        newItem['rdv_id'] = response.data.id;
+        var newItem = {
+          "rdv_id": response.data.id
+        };
 
         _this2.props.setItems(newItem);
       })["catch"](function (error) {
@@ -994,18 +982,14 @@ function (_React$Component) {
       data['fin'] = item.endDateTime;
 
       if ('abs_id' in item) {
-        axios__WEBPACK_IMPORTED_MODULE_6___default.a.put("/api/ortho/absence/" + item.abs_id + "/", data).then(function (response) {
-          _this.setState({
-            items: items
-          });
+        axios__WEBPACK_IMPORTED_MODULE_6___default.a.patch("/api/ortho/absence/" + item.abs_id + "/", data).then(function (response) {
+          _this.load_Absence(item.abs_id);
         })["catch"](function (error) {
           console.log("error", error);
         });
       } else if ('rdv_id' in item) {
         axios__WEBPACK_IMPORTED_MODULE_6___default.a.patch("/api/ortho/rendez_vous/" + item.rdv_id + "/", data).then(function (response) {
-          _this.setState({
-            items: items
-          });
+          _this.load_Rendez_vous(item.rdv_id);
         })["catch"](function (error) {
           console.log("error", error);
         });
@@ -1077,6 +1061,7 @@ function (_React$Component) {
       locale: "fr",
       rowsPerHour: 4,
       numberOfDays: 7,
+      rdv_id: 0,
       startDate: moment__WEBPACK_IMPORTED_MODULE_4___default()().startOf('week')
     };
     _this.handleCellSelection = _this.handleCellSelection.bind(_assertThisInitialized(_this));
@@ -1096,6 +1081,7 @@ function (_React$Component) {
       if (id !== undefined) url = url + id + "/";
       axios__WEBPACK_IMPORTED_MODULE_6___default.a.get(url).then(function (response) {
         if (!Array.isArray(response.data)) response.data = Array(response.data);
+        var index = 0;
         var list_items = _this2.state.items;
         response.data.forEach(function (absence) {
           var item = {
@@ -1104,8 +1090,11 @@ function (_React$Component) {
             '_id': Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])(),
             'abs_id': absence.id,
             "classes": 'color-2'
-          };
-          list_items.push(item);
+          }; // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
+
+          if ((index = list_items.findIndex(function (x) {
+            return x.abs_id == item.abs_id;
+          })) != -1) list_items[index] = item;else list_items.push(item);
         });
 
         _this2.setState({
@@ -1125,6 +1114,7 @@ function (_React$Component) {
       if (id !== undefined) url = url + id + '/';
       axios__WEBPACK_IMPORTED_MODULE_6___default.a.get(url).then(function (response) {
         if (!Array.isArray(response.data)) response.data = Array(response.data);
+        var index = 0;
         var list_items = _this3.state.items;
         response.data.forEach(function (rdv) {
           var item = {
@@ -1134,8 +1124,11 @@ function (_React$Component) {
             '_id': Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])(),
             'rdv_id': rdv.id,
             "classes": 'color-1'
-          };
-          list_items.push(item);
+          }; // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
+
+          if ((index = list_items.findIndex(function (x) {
+            return x.rdv_id == item.rdv_id;
+          })) != -1) list_items[index] = item;else list_items.push(item);
         });
 
         _this3.setState({
@@ -1174,9 +1167,11 @@ function (_React$Component) {
     key: "handleItemEdit",
     value: function handleItemEdit(item) {
       /* permet d'ouvrir l'edit modal*/
-      this._openEditModal();
+      this.setState({
+        rdv_id: item.rdv_id
+      });
 
-      console.log('handleItemEdit', item);
+      this._openEditModal();
     }
   }, {
     key: "handleDateRangeChange",
@@ -1270,7 +1265,6 @@ function (_React$Component) {
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_AddModal_Agenda_AddModal__WEBPACK_IMPORTED_MODULE_2__["default"], {
         setItems: this.setItems,
         selectedCells: this.state.selected,
-        edit: this.editEvent,
         closeModal: this._closeAddModal,
         cellHeight: this.state.cellHeight
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_5__["Modal"], {
@@ -1278,10 +1272,8 @@ function (_React$Component) {
         onHide: this._closeEditdModal
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_EditModal_InfoRdvModal__WEBPACK_IMPORTED_MODULE_3__["default"], {
         setItems: this.setItems,
-        selectedCells: this.state.selected,
-        edit: this.editEvent,
-        closeModal: this._closeAddModal,
-        cellHeight: this.state.cellHeight
+        closeModal: this._closeEditdModal,
+        rdv_id: this.state.rdv_id
       })));
     }
   }]);
@@ -1306,14 +1298,131 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
-/* harmony import */ var react_agenda__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-agenda */ "./node_modules/react-agenda/build/index.js");
-/* harmony import */ var react_agenda__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_agenda__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var react_cookies__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react-cookies */ "./node_modules/react-cookies/build/cookie.js");
-/* harmony import */ var react_cookies__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(react_cookies__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _ModifyModal__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./ModifyModal */ "./frontend/src/components/Ortho_panel/Agenda/EditModal/ModifyModal.js");
+function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+function _extends() { _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } return _assertThisInitialized(self); }
+
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
+
+function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
+
+function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+
+
+
+
+
+
+
+var InfoRdvModal =
+/*#__PURE__*/
+function (_Component) {
+  _inherits(InfoRdvModal, _Component);
+
+  function InfoRdvModal(props) {
+    var _this;
+
+    _classCallCheck(this, InfoRdvModal);
+
+    _this = _possibleConstructorReturn(this, _getPrototypeOf(InfoRdvModal).call(this, props));
+
+    _this.handleModify = function () {
+      _this.setState({
+        showModifyModal: true
+      });
+    };
+
+    _this.state = {
+      heureDebut: '',
+      heureFin: '',
+      patient: {},
+      commentaire: '',
+      dateDebut: '',
+      showModifyModal: false
+    };
+    return _this;
+  }
+
+  _createClass(InfoRdvModal, [{
+    key: "load_Rendez_vous",
+    value: function load_Rendez_vous() {
+      var _this2 = this;
+
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.get("/api/ortho/rendez_vous/" + this.props.rdv_id + "/").then(function (response) {
+        var rdv = response.data;
+
+        _this2.setState({
+          patient: rdv.patient,
+          commentaire: rdv.commentaire,
+          dateDebut: moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.debut).format('DD MMMM YYYY'),
+          heureDebut: moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.debut).format('HH:mm'),
+          heureFin: moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.fin).format('HH:mm')
+        });
+      })["catch"](function (error) {
+        console.log("error", error);
+      });
+    }
+  }, {
+    key: "componentDidMount",
+    value: function componentDidMount() {
+      this.load_Rendez_vous();
+    }
+  }, {
+    key: "render",
+    value: function render() {
+      var patient = this.state.patient;
+      var dateDebut = this.state.dateDebut;
+      var heureDebut = this.state.heureDebut;
+      var heureFin = this.state.heureFin;
+      var commentaire = this.state.commentaire;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, this.state.showModifyModal ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_ModifyModal__WEBPACK_IMPORTED_MODULE_4__["default"], _extends({}, this.props, this.state)) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+        closeButton: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Information du rendez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Nom du patient : ", patient.prenom, " ", patient.nom, " "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Jour du rendez vous: ", dateDebut), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Heure de d\xE9but: ", heureDebut, " "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Heure de fin: ", heureFin, " "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Commentaire: ", commentaire, " "))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        onClick: this.handleModify
+      }, "Modifier "))));
+    }
+  }]);
+
+  return InfoRdvModal;
+}(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
+
+
+
+/***/ }),
+
+/***/ "./frontend/src/components/Ortho_panel/Agenda/EditModal/ModifyModal.js":
+/*!*****************************************************************************!*\
+  !*** ./frontend/src/components/Ortho_panel/Agenda/EditModal/ModifyModal.js ***!
+  \*****************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "default", function() { return Rendez_vousModal; });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_3__);
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
@@ -1339,51 +1448,29 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
-
-
-var InfoRdvModal =
+var Rendez_vousModal =
 /*#__PURE__*/
 function (_Component) {
-  _inherits(InfoRdvModal, _Component);
+  _inherits(Rendez_vousModal, _Component);
 
-  function InfoRdvModal(props) {
+  function Rendez_vousModal(props) {
     var _this;
 
-    _classCallCheck(this, InfoRdvModal);
+    _classCallCheck(this, Rendez_vousModal);
 
-    _this = _possibleConstructorReturn(this, _getPrototypeOf(InfoRdvModal).call(this, props));
+    _this = _possibleConstructorReturn(this, _getPrototypeOf(Rendez_vousModal).call(this, props));
 
     _this.handleSubmit = function () {
-      var startDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
-      var endDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate();
+      var startDateTime = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
+      var endDateTime = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate();
       var errors = [];
-      if (!_this.state.patient) errors.push('Veuillez choisir un patient');
-      if (moment__WEBPACK_IMPORTED_MODULE_3___default()(startDateTime).toDate() > moment__WEBPACK_IMPORTED_MODULE_3___default()(endDateTime).toDate()) errors.push('Veuillez saisir des heures correctes');
+      if (moment__WEBPACK_IMPORTED_MODULE_2___default()(startDateTime).toDate() > moment__WEBPACK_IMPORTED_MODULE_2___default()(endDateTime).toDate()) errors.push('Veuillez saisir des heures correctes');
 
       if (errors.length > 0) {
         _this.setState({
           errors: errors
         });
-      } else _this.addRendez_vous(startDateTime, endDateTime);
-    };
-
-    _this.addRendez_vous = function (startDateTime, endDateTime) {
-      /* Parse les datas pour la database */
-      _this.props.closeModal();
-
-      var newItem = {
-        startDateTime: startDateTime,
-        endDateTime: endDateTime,
-        classes: "color-1",
-        _id: Object(react_agenda__WEBPACK_IMPORTED_MODULE_2__["guid"])()
-      };
-      var data = {};
-      data['debut'] = startDateTime;
-      data['fin'] = endDateTime;
-      data['patient_id'] = _this.state.patient;
-      data['commentaire'] = _this.state.commentaire;
-
-      _this.Create_Rendez_vous(data, newItem);
+      } else _this.editRdv(startDateTime, endDateTime);
     };
 
     _this.handleInputChange = function (e) {
@@ -1396,23 +1483,22 @@ function (_Component) {
       dateDebut: '',
       heureDebut: '',
       heureFin: '',
-      patient: 0,
+      patient: {},
       commentaire: '',
-      list_patient: [],
       errors: []
     };
     return _this;
   }
 
-  _createClass(InfoRdvModal, [{
-    key: "Create_Rendez_vous",
-    value: function Create_Rendez_vous(data, newItem) {
+  _createClass(Rendez_vousModal, [{
+    key: "Modify_Rendez_vous",
+    value: function Modify_Rendez_vous(data) {
       var _this2 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_4___default.a.post("/api/ortho/rendez_vous/", data).then(function (response) {
-        var patient = response.data.patient;
-        newItem['name'] = patient.prenom + ' ' + patient.nom;
-        newItem['rdv_id'] = response.data.id;
+      axios__WEBPACK_IMPORTED_MODULE_3___default.a.patch("/api/ortho/rendez_vous/" + this.props.rdv_id + "/", data).then(function (response) {
+        var newItem = {
+          'rdv_id': response.data.id
+        };
 
         _this2.props.setItems(newItem);
       })["catch"](function (error) {
@@ -1420,28 +1506,26 @@ function (_Component) {
       });
     }
   }, {
-    key: "load_Patients",
-    value: function load_Patients() {
-      var _this3 = this;
-
-      /* Charge les patients que l'ortho possède */
-      axios__WEBPACK_IMPORTED_MODULE_4___default.a.get("/api/ortho/liste_patient/").then(function (response) {
-        _this3.setState({
-          list_patient: response.data
-        });
-      })["catch"](function (error) {
-        console.log("error", error);
-      });
+    key: "editRdv",
+    value: function editRdv(startDateTime, endDateTime) {
+      this.props.closeModal();
+      var data = {
+        'debut': startDateTime,
+        'fin': endDateTime,
+        'commentaire': this.state.commentaire
+      };
+      this.Modify_Rendez_vous(data);
     }
   }, {
     key: "componentDidMount",
     value: function componentDidMount() {
       this.setState({
-        dateDebut: this.props.dateDebut,
+        dateDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.dateDebut, 'DD MMMM YYYY').format('YYYY-MM-DD'),
         heureDebut: this.props.heureDebut,
-        heureFin: this.props.heureFin
+        heureFin: this.props.heureFin,
+        patient: this.props.patient,
+        commentaire: this.props.commentaire
       });
-      this.load_Patients();
     }
   }, {
     key: "render",
@@ -1451,26 +1535,15 @@ function (_Component) {
       var heureFin = this.state.heureFin;
       var errors = this.state.errors;
       var commentaire = this.state.commentaire;
-      var list_patient = this.state.list_patient.map(function (patient, key) {
-        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("option", {
-          value: patient.id,
-          key: key
-        }, " ", patient.prenom, " ", patient.nom, " ");
-      });
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, "Ajouter un rendez vous"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+        closeButton: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Modifier un rendez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
           className: "alert alert-danger",
           role: "alert",
           key: error
         }, error);
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
-        controlId: "patientID"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Choix du patient"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
-        as: "select",
-        multiple: true,
-        name: "patient",
-        onChange: this.handleInputChange
-      }, list_patient)), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "debutID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Jour"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "date",
@@ -1501,18 +1574,14 @@ function (_Component) {
         name: "commentaire",
         defaultValue: commentaire,
         onChange: this.handleInputChange
-      })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
-        className: "row"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
-        className: "col text-muted"
-      }, "Un email sera envoy\xE9 au patient"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         onClick: this.handleSubmit
-      }, "Enregistrer "))));
+      }, "Enregistrer ")));
     }
   }]);
 
-  return InfoRdvModal;
+  return Rendez_vousModal;
 }(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
 
 

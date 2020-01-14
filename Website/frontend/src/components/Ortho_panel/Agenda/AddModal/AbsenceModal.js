@@ -20,10 +20,10 @@ export default class AgendaModal extends Component {
         errors:[]
       }
   }
-  Create_Absence(data,newItem){
+  Create_Absence(data){
     axios.post("/api/ortho/absence/",data )
       .then(response => {
-        newItem['abs_id'] = response.data.id
+        var newItem = {'abs_id':response.data.id}
         this.props.setItems(newItem)
 
       }).catch(error => {
@@ -50,16 +50,10 @@ export default class AgendaModal extends Component {
   addAbsence = (startDateTime,endDateTime) => {
     /* Parse les data pour la Database */
     this.props.closeModal()
-    var newItem = {
-      startDateTime: startDateTime, 
-      endDateTime: endDateTime,
-      classes: "color-2",
-      _id: guid()
-    }
     let data  = {}
     data['debut'] = startDateTime
     data['fin'] = endDateTime
-    this.Create_Absence(data,newItem)
+    this.Create_Absence(data)
   }
 
 
@@ -81,48 +75,48 @@ export default class AgendaModal extends Component {
       })
   }
 
-    render(){
-        const {dateDebut} = this.state
-        const {heureDebut} = this.state
-        const {dateFin} = this.state
-        const {heureFin} = this.state
-        const {errors} = this.state
-        return(
-            <>
+  render(){
+      const {dateDebut} = this.state
+      const {heureDebut} = this.state
+      const {dateFin} = this.state
+      const {heureFin} = this.state
+      const {errors} = this.state
+      return(
+          <>
 
-          <Modal.Body>
-            <Modal.Title>Ajouter une absence</Modal.Title> 
-            <Form>
-                {errors.map(error => (
-                  <div className="alert alert-danger" role="alert" key={error}>{error}</div>
-                  ))}
-              <Form.Group controlId="debutID">
-                <Form.Label> Date de début</Form.Label>
-                <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
-              </Form.Group>
-              <Form.Group controlId="debutID">
-                <Form.Label> Heure de début</Form.Label>
-                <Form.Control type="time" name='heureDebut' defaultValue={heureDebut} onChange={this.handleInputChange} />
-              </Form.Group>
+        <Modal.Body>
+          <Modal.Title>Ajouter une absence</Modal.Title> 
+          <Form>
+              {errors.map(error => (
+                <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                ))}
+            <Form.Group controlId="debutID">
+              <Form.Label> Date de début</Form.Label>
+              <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
+            </Form.Group>
+            <Form.Group controlId="debutID">
+              <Form.Label> Heure de début</Form.Label>
+              <Form.Control type="time" name='heureDebut' defaultValue={heureDebut} onChange={this.handleInputChange} />
+            </Form.Group>
 
-              <Form.Group controlId="finID">
-                <Form.Label> Date de fin</Form.Label>
-                <Form.Control type="date" name='dateFin' defaultValue = {dateFin}  onChange={this.handleInputChange}/>
-              </Form.Group>
-              <Form.Group controlId="finID">
-                <Form.Label> Heure de fin</Form.Label>
-                <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
-              </Form.Group>
-            </Form>
-  
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="primary" onClick={this.handleSubmit}>
-             Enregistrer 
-            </Button>
-          </Modal.Footer>
-          </>
-        )
-    }
+            <Form.Group controlId="finID">
+              <Form.Label> Date de fin</Form.Label>
+              <Form.Control type="date" name='dateFin' defaultValue = {dateFin}  onChange={this.handleInputChange}/>
+            </Form.Group>
+            <Form.Group controlId="finID">
+              <Form.Label> Heure de fin</Form.Label>
+              <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
+            </Form.Group>
+          </Form>
+
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="primary" onClick={this.handleSubmit}>
+            Enregistrer 
+          </Button>
+        </Modal.Footer>
+        </>
+      )
+  }
 
 }

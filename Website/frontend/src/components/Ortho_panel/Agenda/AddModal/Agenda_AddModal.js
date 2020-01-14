@@ -34,7 +34,7 @@ export default class Agenda_AddModal extends Component {
     })
   }
   componentDidMount(){
-    /* Check si c'est une range selction ou un click selection */
+    /* Check si c'est une range selection ou un click selection */
     if(this.props.selectedCells && this.props.selectedCells.length == 1){
       this.setState({
           dateDebut : moment(this.props.selectedCells[0]).format('YYYY-MM-DD'),

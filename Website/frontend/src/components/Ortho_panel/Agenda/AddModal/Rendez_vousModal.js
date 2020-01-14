@@ -21,12 +21,10 @@ export default class Rendez_vousModal extends Component {
         }
     }
 
-    Create_Rendez_vous(data,newItem){
+    Create_Rendez_vous(data){
       axios.post("/api/ortho/rendez_vous/",data )
         .then(response => {
-            const patient = response.data.patient
-            newItem['name'] = patient.prenom + ' ' + patient.nom
-            newItem['rdv_id'] = response.data.id
+            var newItem = {"rdv_id":response.data.id}
             this.props.setItems(newItem)
   
         }).catch(error => {
@@ -37,24 +35,22 @@ export default class Rendez_vousModal extends Component {
 
     load_Patients(){
     /* Charge les patients que l'ortho possède */
-    axios.get("/api/ortho/liste_patient/")
-        .then(response => {
-            this.setState({
-                list_patient:response.data
-            })
+        axios.get("/api/ortho/liste_patient/")
+            .then(response => {
+                this.setState({
+                    list_patient:response.data
+                })
 
-        }).catch(error => {
-            console.log("error",error);
-        });
+            }).catch(error => {
+                console.log("error",error);
+            });
     }
     
     handleSubmit = () => {
-        var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
-        var endDateTime = moment(this.state.dateDebut +' ' + this.state.heureFin).toDate()
         var errors = []
         if (!this.state.patient)
             errors.push('Veuillez choisir un patient')
-        if (moment(startDateTime).toDate() > moment(endDateTime).toDate())
+        if (moment(this.state.heureDebut,'HH:mm').toDate() > moment(this.state.heureFin,'HH:mm').toDate())
             errors.push('Veuillez saisir des heures correctes')
         if(errors.length > 0){
             this.setState({
@@ -62,25 +58,19 @@ export default class Rendez_vousModal extends Component {
             })
         }
         else
-            this.addRendez_vous(startDateTime,endDateTime)
+            this.addRendez_vous()
     }
 
 
-    addRendez_vous = (startDateTime,endDateTime) => {
+    addRendez_vous = () => {
         /* Parse les datas pour la database */
         this.props.closeModal()
-        var newItem = {
-          startDateTime: startDateTime, 
-          endDateTime: endDateTime,
-          classes: "color-1",
-          _id: guid()
-        }
         let data = {}
-        data['debut'] = startDateTime
-        data['fin'] = endDateTime
+        data['debut'] =  moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
+        data['fin'] = moment(this.state.dateDebut +' ' + this.state.heureFin).toDate()
         data['patient_id'] = this.state.patient
         data['commentaire'] = this.state.commentaire
-        this.Create_Rendez_vous(data,newItem)
+        this.Create_Rendez_vous(data)
     }
     
     handleInputChange = (e) =>{

@@ -26,6 +26,7 @@ class Agenda extends React.Component {
       locale:"fr",
       rowsPerHour:4,
       numberOfDays:7,
+      rdv_id:0,
       startDate: moment().startOf('week'),
 
     }
@@ -45,12 +46,18 @@ class Agenda extends React.Component {
         if (!Array.isArray(response.data))
           response.data = Array(response.data)
 
+        var index = 0
         let list_items = this.state.items 
         response.data.forEach(absence => {
           var item = {'startDateTime': moment(absence.debut).toDate() ,
           "endDateTime": moment(absence.fin).toDate(),
           '_id': guid() , 'abs_id': absence.id, "classes": 'color-2'}
-          list_items.push(item)
+
+          // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
+          if ((index = list_items.findIndex(x => x.abs_id == item.abs_id) )!= -1 )
+            list_items[index] = item
+          else
+            list_items.push(item)
         });
         this.setState({
           items : list_items,
@@ -70,13 +77,19 @@ class Agenda extends React.Component {
         if (!Array.isArray(response.data))
           response.data = Array(response.data)
 
+        var index = 0
         let list_items = this.state.items 
         response.data.forEach(rdv => {
           var item = {"name":  rdv.patient.prenom + ' ' + rdv.patient.nom,
           'startDateTime': moment(rdv.debut).toDate() ,
           "endDateTime": moment(rdv.fin).toDate(),
           '_id': guid() , 'rdv_id': rdv.id, "classes": 'color-1'}
-          list_items.push(item)
+
+          // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
+          if ((index = list_items.findIndex(x => x.rdv_id == item.rdv_id) )!= -1 )
+            list_items[index] = item
+          else
+            list_items.push(item)
         });
         this.setState({
           items : list_items,
@@ -108,9 +121,9 @@ handleItemSize= (items , item) =>{
     data['debut'] = item.startDateTime
     data['fin'] = item.endDateTime
     if ('abs_id'in item){
-      axios.put("/api/ortho/absence/"+ item.abs_id + "/",data )
+      axios.patch("/api/ortho/absence/"+ item.abs_id + "/",data )
         .then(response => {
-          this.setState({items:items})
+          this.load_Absence(item.abs_id)
         }).catch(error => {
           console.log("error",error);
         });
@@ -118,7 +131,7 @@ handleItemSize= (items , item) =>{
     else if ('rdv_id' in item){
       axios.patch("/api/ortho/rendez_vous/"+ item.rdv_id + "/",data)
         .then(response => {
-          this.setState({items:items})
+          this.load_Rendez_vous(item.rdv_id)
         }).catch(error => {
           console.log("error",error);
         });
@@ -138,8 +151,10 @@ setItems = (newItem) => {
 
 handleItemEdit(item){
   /* permet d'ouvrir l'edit modal*/
+  this.setState({
+    rdv_id:item.rdv_id
+  })
   this._openEditModal()
-  console.log('handleItemEdit', item)
 }
 
 handleDateRangeChange(startDate){
@@ -237,19 +252,18 @@ componentDidMount()  {
               <AgendaAddModal
                 setItems={this.setItems}
                 selectedCells={this.state.selected}
-                edit={this.editEvent}
                 closeModal={this._closeAddModal}
-                cellHeight = {this.state.cellHeight}  />
+                cellHeight = {this.state.cellHeight}
+                />
 
           </Modal>
           <Modal show={this.state.showEditModal} onHide={this._closeEditdModal}>
 
               <InfoRdvModal
                 setItems={this.setItems}
-                selectedCells={this.state.selected}
-                edit={this.editEvent}
-                closeModal={this._closeAddModal}
-                cellHeight = {this.state.cellHeight}  />
+                closeModal={this._closeEditdModal}
+                rdv_id = {this.state.rdv_id}
+                />
 
           </Modal>
           
