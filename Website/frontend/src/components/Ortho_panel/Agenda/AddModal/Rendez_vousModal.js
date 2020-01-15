@@ -145,7 +145,7 @@ export default class Rendez_vousModal extends Component {
             </Modal.Body>
             <Modal.Footer>
                 <div className='row'>
-                    <div className='col text-muted'>Un email sera envoyé au patient</div>
+                  {(!confirme) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
                     <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
                 </div>
             </Modal.Footer>

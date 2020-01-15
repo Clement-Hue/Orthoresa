@@ -907,7 +907,7 @@ function (_Component) {
         onClick: this.handleInputClick
       })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
         className: "row"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+      }, !confirme ? "" : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
         className: "col text-muted"
       }, "Un email sera envoy\xE9 au patient"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
@@ -1719,12 +1719,19 @@ function (_Component) {
 
     _this.handleInputChange = function (e) {
       e.preventDefault();
+      if (e.target.name != "heureFin") _this.setState({
+        alert_mail: true
+      });
 
       _this.setState(_defineProperty({}, e.target.name, e.target.value));
     };
 
     _this.handleInputClick = function (e) {
       /* change le checkbox pour confirmer le rendez-vous */
+      _this.setState({
+        alert_mail: true
+      });
+
       _this.setState(_defineProperty({}, e.target.name, e.target.checked));
     };
 
@@ -1735,7 +1742,8 @@ function (_Component) {
       patient: {},
       commentaire: '',
       errors: [],
-      confirme: undefined
+      confirme: undefined,
+      alert_mail: false
     };
     return _this;
   }
@@ -1789,6 +1797,7 @@ function (_Component) {
       var errors = this.state.errors;
       var commentaire = this.state.commentaire;
       var confirme = this.state.confirme;
+      var alert_mail = this.state.alert_mail;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Modifier un rendez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
@@ -1837,10 +1846,14 @@ function (_Component) {
         defaultChecked: confirme,
         id: "confirmId",
         onClick: this.handleInputClick
-      })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+        className: "row"
+      }, !alert_mail ? "" : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+        className: "col text-muted"
+      }, "Un email sera envoy\xE9 au patient"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         onClick: this.handleSubmit
-      }, "Enregistrer ")));
+      }, "Enregistrer "))));
     }
   }]);
 

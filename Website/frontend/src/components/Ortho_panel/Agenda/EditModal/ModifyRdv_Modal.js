@@ -17,6 +17,7 @@ export default class ModifyRdv_Modal extends Component {
           commentaire : '',
           errors : [],
           confirme: undefined,
+          alert_mail: false,
         }
     }
 
@@ -61,12 +62,15 @@ export default class ModifyRdv_Modal extends Component {
     
     handleInputChange = (e) =>{
         e.preventDefault()
+        if (e.target.name != "heureFin")
+            this.setState({alert_mail:true})
         this.setState({
             [e.target.name] : e.target.value,
         })
     }
     handleInputClick = (e) =>{
         /* change le checkbox pour confirmer le rendez-vous */
+        this.setState({alert_mail:true})
         this.setState({
             [e.target.name] : e.target.checked,
         })
@@ -89,6 +93,7 @@ export default class ModifyRdv_Modal extends Component {
         const {errors} = this.state
         const {commentaire} = this.state
         const {confirme} = this.state
+        const {alert_mail} = this.state
         return(
             <>
             <Modal.Header closeButton>
@@ -122,7 +127,10 @@ export default class ModifyRdv_Modal extends Component {
     
             </Modal.Body>
             <Modal.Footer>
+                <div className='row'>
+                  {(!alert_mail) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
                     <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
+                </div>
             </Modal.Footer>
             </>
         )
