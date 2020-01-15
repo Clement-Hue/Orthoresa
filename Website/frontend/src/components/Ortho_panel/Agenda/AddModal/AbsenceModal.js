@@ -35,7 +35,7 @@ export default class AgendaModal extends Component {
     var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
     var endDateTime = moment(this.state.dateFin +' ' + this.state.heureFin).toDate()
     var errors = []
-    if (moment(startDateTime).toDate() > moment(endDateTime).toDate())
+    if (moment(startDateTime).toDate() >= moment(endDateTime).toDate())
         errors.push('Veuillez saisir des dates correctes')
     if(errors.length > 0){
         this.setState({

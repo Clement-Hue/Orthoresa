@@ -18,6 +18,7 @@ class Rendez_vous(models.Model):
     fin = models.DateTimeField()  
     commentaire = models.TextField(blank= True)
     patient = models.ForeignKey(User,on_delete=models.CASCADE)
+    confirme = models.BooleanField(default=False)
 
     class Meta:
         unique_together=[['debut','fin','patient']]

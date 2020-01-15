@@ -41,6 +41,7 @@ class Agenda extends React.Component {
 
 
   load_Absence(id=undefined) {
+    /* Permet de charger toute les absences ou une absence spécifique si on passe l'id*/
     var url = "/api/ortho/absence/"
     if (id !== undefined)
       url = url +id + "/"
@@ -72,6 +73,7 @@ class Agenda extends React.Component {
 
 
   load_Rendez_vous(id=undefined){
+    /* Permet de charger tous les rendez-vous ou un rendez vous spécifique si on passe l'id*/
     var url = "/api/ortho/rendez_vous/"
     if (id !== undefined)
       url = url + id +'/'
@@ -86,7 +88,9 @@ class Agenda extends React.Component {
           var item = {"name":  rdv.patient.prenom + ' ' + rdv.patient.nom,
           'startDateTime': moment(rdv.debut).toDate() ,
           "endDateTime": moment(rdv.fin).toDate(),
-          '_id': guid() , 'rdv_id': rdv.id, "classes": 'color-1'}
+          '_id': guid() , 'rdv_id': rdv.id, "classes": 'color-4'}
+          if (!rdv.confirme)
+            item.classes = 'color-1'
 
           // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
           if ((index = list_items.findIndex(x => x.rdv_id == item.rdv_id) )!= -1 )
@@ -237,6 +241,7 @@ componentDidMount()  {
           <Button   variant='info'onClick={this.changeView.bind(null , 3)}> {moment.duration(3, "days").humanize()}  </Button>
           <Button   variant='info' onClick={this.changeView.bind(null , 1)}> {moment.duration(1, "day").humanize()} </Button>
         </ButtonGroup>
+
         </div>
         <ReactAgenda
           minDate={moment().startOf('year')}

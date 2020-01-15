@@ -17,6 +17,7 @@ export default class Rendez_vousModal extends Component {
           patient : 0,
           commentaire : '',
           list_patient:[],
+          confirme: true,
           errors : []
         }
     }
@@ -50,7 +51,7 @@ export default class Rendez_vousModal extends Component {
         var errors = []
         if (!this.state.patient)
             errors.push('Veuillez choisir un patient')
-        if (moment(this.state.heureDebut,'HH:mm').toDate() > moment(this.state.heureFin,'HH:mm').toDate())
+        if (moment(this.state.heureDebut,'HH:mm').toDate() >= moment(this.state.heureFin,'HH:mm').toDate())
             errors.push('Veuillez saisir des heures correctes')
         if(errors.length > 0){
             this.setState({
@@ -70,6 +71,7 @@ export default class Rendez_vousModal extends Component {
         data['fin'] = moment(this.state.dateDebut +' ' + this.state.heureFin).toDate()
         data['patient_id'] = this.state.patient
         data['commentaire'] = this.state.commentaire
+        data['confirme'] = this.state.confirme
         this.Create_Rendez_vous(data)
     }
     
@@ -79,6 +81,13 @@ export default class Rendez_vousModal extends Component {
             [e.target.name] : e.target.value
         })
     }
+    handleInputClick = (e) =>{
+        /* change le checkbox pour confirmer le rendez-vous */
+        this.setState({
+            [e.target.name] : e.target.checked,
+        })
+    }
+
     componentDidMount(){
         this.setState({
             dateDebut : this.props.dateDebut, 
@@ -92,8 +101,9 @@ export default class Rendez_vousModal extends Component {
         const {dateDebut} = this.state
         const {heureDebut} = this.state
         const {heureFin} = this.state
-        const {errors} = this.state
         const {commentaire} = this.state
+        const {confirme} = this.state
+        const {errors} = this.state
         const list_patient = this.state.list_patient.map((patient,key) => {
             return (<option value={patient.id} key={key}> {patient.prenom} {patient.nom} </option>)
         })
@@ -126,6 +136,9 @@ export default class Rendez_vousModal extends Component {
                 <Form.Group controlId="commentID">
                     <Form.Label className='text-muted'> Commentaire (Optionnel</Form.Label>
                     <Form.Control as="textarea" rows='3'name='commentaire' defaultValue = {commentaire}  onChange={this.handleInputChange}/>
+                </Form.Group>
+                <Form.Group controlId="validateID">
+                    <Form.Check type="checkbox"  label="Confirmer le rendez-vous" name='confirme' defaultChecked= {confirme} id="confirmId" onClick={this.handleInputClick}/>
                 </Form.Group>
                 </Form>
     

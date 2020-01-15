@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager ,PermissionsMixin 
 from django.utils.translation import gettext as _
 from django.db.models import Q
+from datetime import timedelta
 # Create your models here.
 
 class UserManager(BaseUserManager):
@@ -94,6 +95,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 class Patient(models.Model):
     patient = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name='Patient')
     ortho = models.ForeignKey(User,on_delete=models.CASCADE,related_name='Ortho')
+    rdv_duration = models.DurationField(default=timedelta(minutes=30))
 
 
     def __str__(self):

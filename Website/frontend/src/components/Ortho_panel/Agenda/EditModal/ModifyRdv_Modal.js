@@ -15,7 +15,8 @@ export default class ModifyRdv_Modal extends Component {
           heureFin:'',
           patient : {},
           commentaire : '',
-          errors : []
+          errors : [],
+          confirme: undefined,
         }
     }
 
@@ -37,7 +38,7 @@ export default class ModifyRdv_Modal extends Component {
         var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
         var endDateTime = moment(this.state.dateDebut +' ' + this.state.heureFin).toDate()
         var errors = []
-        if (moment(startDateTime).toDate() > moment(endDateTime).toDate())
+        if (moment(startDateTime).toDate() >= moment(endDateTime).toDate())
             errors.push('Veuillez saisir des heures correctes')
         if(errors.length > 0){
             this.setState({
@@ -51,8 +52,9 @@ export default class ModifyRdv_Modal extends Component {
     editRdv(startDateTime,endDateTime){
         this.props.closeModal()
         var data = {
-            'debut':startDateTime, 'fin':endDateTime, 'commentaire':this.state.commentaire
+            'debut':startDateTime, 'fin':endDateTime, 'commentaire':this.state.commentaire,"confirme": this.state.confirme,
         }
+        console.log(data)
         this.Modify_Rendez_vous(data)
     }
 
@@ -60,7 +62,13 @@ export default class ModifyRdv_Modal extends Component {
     handleInputChange = (e) =>{
         e.preventDefault()
         this.setState({
-            [e.target.name] : e.target.value
+            [e.target.name] : e.target.value,
+        })
+    }
+    handleInputClick = (e) =>{
+        /* change le checkbox pour confirmer le rendez-vous */
+        this.setState({
+            [e.target.name] : e.target.checked,
         })
     }
     componentDidMount(){
@@ -69,7 +77,8 @@ export default class ModifyRdv_Modal extends Component {
             heureDebut: this.props.heureDebut, 
             heureFin: this.props.heureFin,
             patient : this.props.patient,
-            commentaire: this.props.commentaire
+            commentaire: this.props.commentaire,
+            confirme: this.props.confirme
         })
     }
 
@@ -79,6 +88,7 @@ export default class ModifyRdv_Modal extends Component {
         const {heureFin} = this.state
         const {errors} = this.state
         const {commentaire} = this.state
+        const {confirme} = this.state
         return(
             <>
             <Modal.Header closeButton>
@@ -104,6 +114,9 @@ export default class ModifyRdv_Modal extends Component {
                 <Form.Group controlId="commentID">
                     <Form.Label className='text-muted'> Commentaire (Optionnel</Form.Label>
                     <Form.Control as="textarea" rows='3'name='commentaire' defaultValue = {commentaire}  onChange={this.handleInputChange}/>
+                </Form.Group>
+                <Form.Group controlId="validateID">
+                    <Form.Check type="checkbox"  label="Confirmer le rendez-vous" name='confirme' defaultChecked= {confirme} id="confirmId" onClick={this.handleInputClick}/>
                 </Form.Group>
                 </Form>
     

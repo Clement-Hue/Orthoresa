@@ -27,6 +27,7 @@ export default class InfoRdvModal extends Component {
               this.setState({
                   patient: rdv.patient,
                   commentaire: rdv.commentaire,
+                  confirme: rdv.confirme,
                   dateDebut:  moment(rdv.debut).format('DD MMMM YYYY'),
                   heureDebut: moment(rdv.debut).format('HH:mm'),
                   heureFin: moment(rdv.fin).format('HH:mm'),
@@ -53,6 +54,7 @@ export default class InfoRdvModal extends Component {
         const {heureDebut} = this.state
         const {heureFin} = this.state
         const {commentaire} = this.state
+        const {confirme} = this.state
         return(
             <>
             {(this.state.showModifyModal) ? <ModifyRdv_Modal {...this.props} {...this.state}/> :
@@ -67,6 +69,7 @@ export default class InfoRdvModal extends Component {
                     <ListGroup.Item>Heure de début: {heureDebut} </ListGroup.Item>
                     <ListGroup.Item>Heure de fin: {heureFin} </ListGroup.Item>
                     <ListGroup.Item>Commentaire: {commentaire} </ListGroup.Item>
+                   {(confirme) ? "" : <ListGroup.Item> Le rendez-vous n'est pas confirmé </ListGroup.Item>}
                 </ListGroup>
             </Modal.Body>
             <Modal.Footer>

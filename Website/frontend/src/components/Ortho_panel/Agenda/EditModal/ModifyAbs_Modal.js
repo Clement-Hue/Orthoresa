@@ -51,7 +51,7 @@ export default class Modify_AbsModal extends Component {
     var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
     var endDateTime = moment(this.state.dateFin +' ' + this.state.heureFin).toDate()
     var errors = []
-    if (moment(startDateTime).toDate() > moment(endDateTime).toDate())
+    if (moment(startDateTime).toDate() >= moment(endDateTime).toDate())
         errors.push('Veuillez saisir des dates correctes')
     if(errors.length > 0){
         this.setState({
@@ -91,8 +91,10 @@ componentDidMount(){
         const {errors} = this.state
         return(
             <>
+          <Modal.Header closeButton>
+              <Modal.Title> Modifier une absence</Modal.Title>
+          </Modal.Header>
         <Modal.Body>
-          <Modal.Title>Modifier une absence</Modal.Title> 
           <Form>
               {errors.map(error => (
                 <div className="alert alert-danger" role="alert" key={error}>{error}</div>

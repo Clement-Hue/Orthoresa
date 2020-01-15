@@ -10,7 +10,7 @@ class AbsenceSerializer(serializers.ModelSerializer):
         fields = ["id",'debut','fin'] 
     
     def validate(self,data):
-        if data['debut'] > data['fin']:
+        if data['debut'] >= data['fin']:
             raise serializers.ValidationError('la fin ne peut être avant le début')
         return data
 
@@ -34,14 +34,18 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
     présent dans l'agenda de l'ortho utilisatrice"""
     patient =  UserSerializer(read_only=True)
     patient_id = serializers.IntegerField()
+    confirme = serializers.BooleanField(required=False)
     class Meta:
         model = Rendez_vous 
-        fields = ['id','debut','fin','commentaire','patient_id','patient']
+        fields = ['id','debut','fin','commentaire','patient_id',"confirme",'patient']
 
     def validate(self,data):
-        if data['debut'] > data['fin']:
+        if data['debut'] >= data['fin']:
             raise serializers.ValidationError('la fin ne peut être avant le début')
         return data
+
+
+        
 
     def create(self,data):
         user =  self.context['request'].user

@@ -449,7 +449,7 @@ function (_Component) {
       var startDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
       var endDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateFin + ' ' + _this.state.heureFin).toDate();
       var errors = [];
-      if (moment__WEBPACK_IMPORTED_MODULE_3___default()(startDateTime).toDate() > moment__WEBPACK_IMPORTED_MODULE_3___default()(endDateTime).toDate()) errors.push('Veuillez saisir des dates correctes');
+      if (moment__WEBPACK_IMPORTED_MODULE_3___default()(startDateTime).toDate() >= moment__WEBPACK_IMPORTED_MODULE_3___default()(endDateTime).toDate()) errors.push('Veuillez saisir des dates correctes');
 
       if (errors.length > 0) {
         _this.setState({
@@ -751,7 +751,7 @@ function (_Component) {
     _this.handleSubmit = function () {
       var errors = [];
       if (!_this.state.patient) errors.push('Veuillez choisir un patient');
-      if (moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.heureDebut, 'HH:mm').toDate() > moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.heureFin, 'HH:mm').toDate()) errors.push('Veuillez saisir des heures correctes');
+      if (moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.heureDebut, 'HH:mm').toDate() >= moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.heureFin, 'HH:mm').toDate()) errors.push('Veuillez saisir des heures correctes');
 
       if (errors.length > 0) {
         _this.setState({
@@ -769,6 +769,7 @@ function (_Component) {
       data['fin'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate();
       data['patient_id'] = _this.state.patient;
       data['commentaire'] = _this.state.commentaire;
+      data['confirme'] = _this.state.confirme;
 
       _this.Create_Rendez_vous(data);
     };
@@ -779,6 +780,11 @@ function (_Component) {
       _this.setState(_defineProperty({}, e.target.name, e.target.value));
     };
 
+    _this.handleInputClick = function (e) {
+      /* change le checkbox pour confirmer le rendez-vous */
+      _this.setState(_defineProperty({}, e.target.name, e.target.checked));
+    };
+
     _this.state = {
       dateDebut: '',
       heureDebut: '',
@@ -786,6 +792,7 @@ function (_Component) {
       patient: 0,
       commentaire: '',
       list_patient: [],
+      confirme: true,
       errors: []
     };
     return _this;
@@ -836,8 +843,9 @@ function (_Component) {
       var dateDebut = this.state.dateDebut;
       var heureDebut = this.state.heureDebut;
       var heureFin = this.state.heureFin;
-      var errors = this.state.errors;
       var commentaire = this.state.commentaire;
+      var confirme = this.state.confirme;
+      var errors = this.state.errors;
       var list_patient = this.state.list_patient.map(function (patient, key) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("option", {
           value: patient.id,
@@ -888,6 +896,15 @@ function (_Component) {
         name: "commentaire",
         defaultValue: commentaire,
         onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "validateID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Check, {
+        type: "checkbox",
+        label: "Confirmer le rendez-vous",
+        name: "confirme",
+        defaultChecked: confirme,
+        id: "confirmId",
+        onClick: this.handleInputClick
       })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
         className: "row"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
@@ -1093,6 +1110,8 @@ function (_React$Component) {
       var _this2 = this;
 
       var id = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : undefined;
+
+      /* Permet de charger toute les absences ou une absence spécifique si on passe l'id*/
       var url = "/api/ortho/absence/";
       if (id !== undefined) url = url + id + "/";
       axios__WEBPACK_IMPORTED_MODULE_7___default.a.get(url).then(function (response) {
@@ -1126,6 +1145,8 @@ function (_React$Component) {
       var _this3 = this;
 
       var id = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : undefined;
+
+      /* Permet de charger tous les rendez-vous ou un rendez vous spécifique si on passe l'id*/
       var url = "/api/ortho/rendez_vous/";
       if (id !== undefined) url = url + id + '/';
       axios__WEBPACK_IMPORTED_MODULE_7___default.a.get(url).then(function (response) {
@@ -1139,8 +1160,9 @@ function (_React$Component) {
             "endDateTime": moment__WEBPACK_IMPORTED_MODULE_5___default()(rdv.fin).toDate(),
             '_id': Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])(),
             'rdv_id': rdv.id,
-            "classes": 'color-1'
-          }; // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
+            "classes": 'color-4'
+          };
+          if (!rdv.confirme) item.classes = 'color-1'; // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
 
           if ((index = list_items.findIndex(function (x) {
             return x.rdv_id == item.rdv_id;
@@ -1400,6 +1422,7 @@ function (_Component) {
         _this2.setState({
           patient: rdv.patient,
           commentaire: rdv.commentaire,
+          confirme: rdv.confirme,
           dateDebut: moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.debut).format('DD MMMM YYYY'),
           heureDebut: moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.debut).format('HH:mm'),
           heureFin: moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.fin).format('HH:mm')
@@ -1421,9 +1444,10 @@ function (_Component) {
       var heureDebut = this.state.heureDebut;
       var heureFin = this.state.heureFin;
       var commentaire = this.state.commentaire;
+      var confirme = this.state.confirme;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, this.state.showModifyModal ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_ModifyRdv_Modal__WEBPACK_IMPORTED_MODULE_4__["default"], _extends({}, this.props, this.state)) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Information du rendez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Nom du patient : ", patient.prenom, " ", patient.nom, " "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Jour du rendez vous: ", dateDebut), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Heure de d\xE9but: ", heureDebut, " "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Heure de fin: ", heureFin, " "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Commentaire: ", commentaire, " "))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Information du rendez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Nom du patient : ", patient.prenom, " ", patient.nom, " "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Jour du rendez vous: ", dateDebut), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Heure de d\xE9but: ", heureDebut, " "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Heure de fin: ", heureFin, " "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, "Commentaire: ", commentaire, " "), confirme ? "" : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, null, " Le rendez-vous n'est pas confirm\xE9 "))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         onClick: this.handleModify
       }, "Modifier "))));
@@ -1495,7 +1519,7 @@ function (_Component) {
       var startDateTime = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
       var endDateTime = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateFin + ' ' + _this.state.heureFin).toDate();
       var errors = [];
-      if (moment__WEBPACK_IMPORTED_MODULE_2___default()(startDateTime).toDate() > moment__WEBPACK_IMPORTED_MODULE_2___default()(endDateTime).toDate()) errors.push('Veuillez saisir des dates correctes');
+      if (moment__WEBPACK_IMPORTED_MODULE_2___default()(startDateTime).toDate() >= moment__WEBPACK_IMPORTED_MODULE_2___default()(endDateTime).toDate()) errors.push('Veuillez saisir des dates correctes');
 
       if (errors.length > 0) {
         _this.setState({
@@ -1576,7 +1600,9 @@ function (_Component) {
       var heureDebut = this.state.heureDebut;
       var heureFin = this.state.heureFin;
       var errors = this.state.errors;
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, "Modifier une absence"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+        closeButton: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Modifier une absence")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
           className: "alert alert-danger",
           role: "alert",
@@ -1682,7 +1708,7 @@ function (_Component) {
       var startDateTime = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
       var endDateTime = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate();
       var errors = [];
-      if (moment__WEBPACK_IMPORTED_MODULE_2___default()(startDateTime).toDate() > moment__WEBPACK_IMPORTED_MODULE_2___default()(endDateTime).toDate()) errors.push('Veuillez saisir des heures correctes');
+      if (moment__WEBPACK_IMPORTED_MODULE_2___default()(startDateTime).toDate() >= moment__WEBPACK_IMPORTED_MODULE_2___default()(endDateTime).toDate()) errors.push('Veuillez saisir des heures correctes');
 
       if (errors.length > 0) {
         _this.setState({
@@ -1697,13 +1723,19 @@ function (_Component) {
       _this.setState(_defineProperty({}, e.target.name, e.target.value));
     };
 
+    _this.handleInputClick = function (e) {
+      /* change le checkbox pour confirmer le rendez-vous */
+      _this.setState(_defineProperty({}, e.target.name, e.target.checked));
+    };
+
     _this.state = {
       dateDebut: '',
       heureDebut: '',
       heureFin: '',
       patient: {},
       commentaire: '',
-      errors: []
+      errors: [],
+      confirme: undefined
     };
     return _this;
   }
@@ -1730,8 +1762,10 @@ function (_Component) {
       var data = {
         'debut': startDateTime,
         'fin': endDateTime,
-        'commentaire': this.state.commentaire
+        'commentaire': this.state.commentaire,
+        "confirme": this.state.confirme
       };
+      console.log(data);
       this.Modify_Rendez_vous(data);
     }
   }, {
@@ -1742,7 +1776,8 @@ function (_Component) {
         heureDebut: this.props.heureDebut,
         heureFin: this.props.heureFin,
         patient: this.props.patient,
-        commentaire: this.props.commentaire
+        commentaire: this.props.commentaire,
+        confirme: this.props.confirme
       });
     }
   }, {
@@ -1753,6 +1788,7 @@ function (_Component) {
       var heureFin = this.state.heureFin;
       var errors = this.state.errors;
       var commentaire = this.state.commentaire;
+      var confirme = this.state.confirme;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Modifier un rendez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
@@ -1792,6 +1828,15 @@ function (_Component) {
         name: "commentaire",
         defaultValue: commentaire,
         onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "validateID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Check, {
+        type: "checkbox",
+        label: "Confirmer le rendez-vous",
+        name: "confirme",
+        defaultChecked: confirme,
+        id: "confirmId",
+        onClick: this.handleInputClick
       })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         onClick: this.handleSubmit
