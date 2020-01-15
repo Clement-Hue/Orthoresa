@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import {Button,Modal,Form,ListGroup } from 'react-bootstrap';
 import axios from 'axios';
 import moment from 'moment'
-import ModifyModal from "./ModifyModal";
+import ModifyRdv_Modal from "./ModifyRdv_Modal";
 
  
 
@@ -55,7 +55,7 @@ export default class InfoRdvModal extends Component {
         const {commentaire} = this.state
         return(
             <>
-            {(this.state.showModifyModal) ? <ModifyModal {...this.props} {...this.state}/> :
+            {(this.state.showModifyModal) ? <ModifyRdv_Modal {...this.props} {...this.state}/> :
             <>
             <Modal.Header closeButton>
                 <Modal.Title> Information du rendez-vous</Modal.Title>

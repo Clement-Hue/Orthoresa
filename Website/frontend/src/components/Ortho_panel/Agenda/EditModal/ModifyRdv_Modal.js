@@ -5,7 +5,7 @@ import axios from 'axios';
  
 
 
-export default class Rendez_vousModal extends Component {
+export default class ModifyRdv_Modal extends Component {
     constructor(props)
     {
         super(props)

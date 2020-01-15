@@ -2,6 +2,7 @@ import React from 'react';
 import { ReactAgenda , ReactAgendaCtrl, guid } from 'react-agenda';
 import AgendaAddModal from "./AddModal/Agenda_AddModal";
 import InfoRdvModal from './EditModal/InfoRdvModal';
+import ModifyAbs_Modal from "./EditModal/ModifyAbs_Modal";
 import moment from 'moment'
 import {Modal,Button,ButtonGroup ,Glyphicon} from 'react-bootstrap';
 import axios from 'axios';
@@ -21,12 +22,14 @@ class Agenda extends React.Component {
       items:[],
       selected:[],
       cellHeight:15,
-      showAddModal:false,
-      showEditModal: false,
+      show_AddModal:false,
+      show_RdvEditModal: false,
+      show_AbsEditModal: false,
       locale:"fr",
       rowsPerHour:4,
       numberOfDays:7,
       rdv_id:0,
+      abs_id:0,
       startDate: moment().startOf('week'),
 
     }
@@ -151,10 +154,18 @@ setItems = (newItem) => {
 
 handleItemEdit(item){
   /* permet d'ouvrir l'edit modal*/
-  this.setState({
-    rdv_id:item.rdv_id
-  })
-  this._openEditModal()
+  if ('rdv_id' in item){
+    this.setState({
+      rdv_id:item.rdv_id
+    })
+    this._open_RdvEditModal()
+  }
+  else if ('abs_id' in item){
+    this.setState({
+      abs_id:item.abs_id
+    })
+    this._open_AbsEditModal()
+  }
 }
 
 handleDateRangeChange(startDate){
@@ -193,13 +204,16 @@ zoomOut = () =>{
   }
 
 /* Control l'affichage du modal d'ajout */
-_closeAddModal = () => {this.setState({showAddModal:false })}
-_openAddModal = () => {this.setState({showAddModal:true})}
+_closeAddModal = () => {this.setState({show_AddModal:false })}
+_openAddModal = () => {this.setState({show_AddModal:true})}
 
-/* Control l'affichage du modal d'edition */
-_closeEditdModal = () => {this.setState({showEditModal:false })}
-_openEditModal = () => {this.setState({showEditModal:true})}
+/* Control l'affichage du modal d'edition d'un rdv */
+_close_RdvEditdModal = () => {this.setState({show_RdvEditModal:false })}
+_open_RdvEditModal = () => {this.setState({show_RdvEditModal:true})}
 
+/* Control l'affichage du modal d'edition d'une absence */
+_close_AbsEditdModal = () => {this.setState({show_AbsEditModal:false })}
+_open_AbsEditModal = () => {this.setState({show_AbsEditModal:true})}
 
 
 componentDidMount()  {
@@ -247,7 +261,7 @@ componentDidMount()  {
           onDateRangeChange={this.handleDateRangeChange.bind(this)} />
           />
 
-          <Modal show={this.state.showAddModal} onHide={this._closeAddModal}>
+          <Modal show={this.state.show_AddModal} onHide={this._closeAddModal}>
 
               <AgendaAddModal
                 setItems={this.setItems}
@@ -257,12 +271,23 @@ componentDidMount()  {
                 />
 
           </Modal>
-          <Modal show={this.state.showEditModal} onHide={this._closeEditdModal}>
+          
+          <Modal show={this.state.show_RdvEditModal} onHide={this._close_RdvEditdModal}>
 
               <InfoRdvModal
                 setItems={this.setItems}
-                closeModal={this._closeEditdModal}
+                closeModal={this._close_RdvEditdModal}
                 rdv_id = {this.state.rdv_id}
+                />
+
+          </Modal>
+
+          <Modal show={this.state.show_AbsEditModal} onHide={this._close_AbsEditdModal}>
+
+              <ModifyAbs_Modal
+                setItems={this.setItems}
+                closeModal={this._close_AbsEditdModal}
+                abs_id = {this.state.abs_id}
                 />
 
           </Modal>

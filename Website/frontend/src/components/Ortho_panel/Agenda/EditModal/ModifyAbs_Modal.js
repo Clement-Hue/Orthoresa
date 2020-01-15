@@ -1,0 +1,129 @@
+import React, { Component } from 'react';
+import {Button,Modal,Form } from 'react-bootstrap';
+import moment from 'moment'
+import axios from 'axios';
+ 
+
+
+export default class Modify_AbsModal extends Component {
+    constructor(props)
+    {
+        super(props)
+        this.state = {
+          dateDebut : '',
+          dateFin: '',
+          heureDebut : '',
+          heureFin:'',
+          errors : []
+        }
+    }
+
+    load_absence(){
+        axios.get("/api/ortho/absence/" + this.props.abs_id + "/")
+            .then(response => {
+                var abs = response.data
+                this.setState({
+                    dateDebut:  moment(abs.debut).format('YYYY-MM-DD'),
+                    dateFin:  moment(abs.fin).format('YYYY-MM-DD'),
+                    heureDebut: moment(abs.debut).format('HH:mm'),
+                    heureFin: moment(abs.fin).format('HH:mm'),
+                })
+
+            }).catch(error => {
+            console.log("error",error);
+            });
+        }
+
+    Modify_absence(data){
+    axios.patch("/api/ortho/absence/" + this.props.abs_id + "/" ,data )
+        .then(response => {
+        var newItem = {'abs_id':response.data.id}
+        this.props.setItems(newItem)
+
+        }).catch(error => {
+        console.log("error",error);
+        });
+    }
+
+
+
+  handleSubmit = () => {
+    var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
+    var endDateTime = moment(this.state.dateFin +' ' + this.state.heureFin).toDate()
+    var errors = []
+    if (moment(startDateTime).toDate() > moment(endDateTime).toDate())
+        errors.push('Veuillez saisir des dates correctes')
+    if(errors.length > 0){
+        this.setState({
+            errors : errors
+        })
+    }
+    else
+        this.editAbs(startDateTime,endDateTime)
+}
+
+editAbs(startDateTime,endDateTime){
+    this.props.closeModal()
+    var data = {
+        'debut':startDateTime, 'fin':endDateTime
+    }
+    this.Modify_absence(data)
+}
+
+
+
+handleInputChange = (e) =>{
+    e.preventDefault()
+    this.setState({
+        [e.target.name] : e.target.value
+    })
+}
+
+componentDidMount(){
+    this.load_absence()
+}
+
+    render(){
+        const {dateDebut} = this.state
+        const {dateFin} = this.state
+        const {heureDebut} = this.state
+        const {heureFin} = this.state
+        const {errors} = this.state
+        return(
+            <>
+        <Modal.Body>
+          <Modal.Title>Modifier une absence</Modal.Title> 
+          <Form>
+              {errors.map(error => (
+                <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                ))}
+            <Form.Group controlId="debutID">
+              <Form.Label> Date de début</Form.Label>
+              <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
+            </Form.Group>
+            <Form.Group controlId="debutID">
+              <Form.Label> Heure de début</Form.Label>
+              <Form.Control type="time" name='heureDebut' defaultValue={heureDebut} onChange={this.handleInputChange} />
+            </Form.Group>
+
+            <Form.Group controlId="finID">
+              <Form.Label> Date de fin</Form.Label>
+              <Form.Control type="date" name='dateFin' defaultValue = {dateFin}  onChange={this.handleInputChange}/>
+            </Form.Group>
+            <Form.Group controlId="finID">
+              <Form.Label> Heure de fin</Form.Label>
+              <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
+            </Form.Group>
+          </Form>
+
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="primary" onClick={this.handleSubmit}>
+            Enregistrer 
+          </Button>
+        </Modal.Footer>
+        </>
+        )
+    }
+
+}
