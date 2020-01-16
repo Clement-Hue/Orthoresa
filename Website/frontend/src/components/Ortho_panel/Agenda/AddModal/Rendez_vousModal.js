@@ -27,8 +27,10 @@ export default class Rendez_vousModal extends Component {
         .then(response => {
             var newItem = {"rdv_id":response.data.id}
             this.props.setItems(newItem)
+            this.props.closeModal()
   
         }).catch(error => {
+            this.setState({errors:['Un autre événement est déjà présent à cette date']})
           console.log("error",error);
         });
     }
@@ -65,7 +67,6 @@ export default class Rendez_vousModal extends Component {
 
     addRendez_vous = () => {
         /* Parse les datas pour la database */
-        this.props.closeModal()
         let data = {}
         data['debut'] =  moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
         data['fin'] = moment(this.state.dateDebut +' ' + this.state.heureFin).toDate()

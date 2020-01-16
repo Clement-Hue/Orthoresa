@@ -25,8 +25,10 @@ export default class AgendaModal extends Component {
       .then(response => {
         var newItem = {'abs_id':response.data.id}
         this.props.setItems(newItem)
+        this.props.closeModal()
 
       }).catch(error => {
+        this.setState({errors:['Un autre événement est déjà présent à cette date']})
         console.log("error",error);
       });
   }
@@ -49,7 +51,6 @@ export default class AgendaModal extends Component {
 
   addAbsence = (startDateTime,endDateTime) => {
     /* Parse les data pour la Database */
-    this.props.closeModal()
     let data  = {}
     data['debut'] = startDateTime
     data['fin'] = endDateTime

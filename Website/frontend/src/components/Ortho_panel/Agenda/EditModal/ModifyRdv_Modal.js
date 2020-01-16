@@ -27,8 +27,10 @@ export default class ModifyRdv_Modal extends Component {
           .then(response => {
             var newItem = {'rdv_id':response.data.id}
             this.props.setItems(newItem)
+            this.props.closeModal()
     
           }).catch(error => {
+            this.setState({errors:['Un autre événement est déjà présent à cette date']})
             console.log("error",error);
           });
       }
@@ -51,7 +53,6 @@ export default class ModifyRdv_Modal extends Component {
     }
 
     editRdv(startDateTime,endDateTime){
-        this.props.closeModal()
         var data = {
             'debut':startDateTime, 'fin':endDateTime, 'commentaire':this.state.commentaire,"confirme": this.state.confirme,
         }

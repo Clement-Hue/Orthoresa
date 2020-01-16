@@ -460,8 +460,6 @@ function (_Component) {
 
     _this.addAbsence = function (startDateTime, endDateTime) {
       /* Parse les data pour la Database */
-      _this.props.closeModal();
-
       var data = {};
       data['debut'] = startDateTime;
       data['fin'] = endDateTime;
@@ -496,7 +494,13 @@ function (_Component) {
         };
 
         _this2.props.setItems(newItem);
+
+        _this2.props.closeModal();
       })["catch"](function (error) {
+        _this2.setState({
+          errors: ['Un autre événement est déjà présent à cette date']
+        });
+
         console.log("error", error);
       });
     }
@@ -762,8 +766,6 @@ function (_Component) {
 
     _this.addRendez_vous = function () {
       /* Parse les datas pour la database */
-      _this.props.closeModal();
-
       var data = {};
       data['debut'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
       data['fin'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate();
@@ -809,7 +811,13 @@ function (_Component) {
         };
 
         _this2.props.setItems(newItem);
+
+        _this2.props.closeModal();
       })["catch"](function (error) {
+        _this2.setState({
+          errors: ['Un autre événement est déjà présent à cette date']
+        });
+
         console.log("error", error);
       });
     }
@@ -1559,6 +1567,10 @@ function (_Component) {
           heureFin: moment__WEBPACK_IMPORTED_MODULE_2___default()(abs.fin).format('HH:mm')
         });
       })["catch"](function (error) {
+        _this2.setState({
+          errors: ['Un autre événement est déjà présent à cette date']
+        });
+
         console.log("error", error);
       });
     }
@@ -1574,13 +1586,14 @@ function (_Component) {
 
         _this3.props.setItems(newItem);
       })["catch"](function (error) {
+        _this3.props.closeModal();
+
         console.log("error", error);
       });
     }
   }, {
     key: "editAbs",
     value: function editAbs(startDateTime, endDateTime) {
-      this.props.closeModal();
       var data = {
         'debut': startDateTime,
         'fin': endDateTime
@@ -1759,14 +1772,19 @@ function (_Component) {
         };
 
         _this2.props.setItems(newItem);
+
+        _this2.props.closeModal();
       })["catch"](function (error) {
+        _this2.setState({
+          errors: ['Un autre événement est déjà présent à cette date']
+        });
+
         console.log("error", error);
       });
     }
   }, {
     key: "editRdv",
     value: function editRdv(startDateTime, endDateTime) {
-      this.props.closeModal();
       var data = {
         'debut': startDateTime,
         'fin': endDateTime,

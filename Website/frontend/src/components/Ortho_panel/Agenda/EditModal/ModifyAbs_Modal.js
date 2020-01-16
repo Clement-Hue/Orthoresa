@@ -30,7 +30,8 @@ export default class Modify_AbsModal extends Component {
                 })
 
             }).catch(error => {
-            console.log("error",error);
+              this.setState({errors:['Un autre événement est déjà présent à cette date']})
+              console.log("error",error);
             });
         }
 
@@ -41,7 +42,8 @@ export default class Modify_AbsModal extends Component {
         this.props.setItems(newItem)
 
         }).catch(error => {
-        console.log("error",error);
+          this.props.closeModal()
+          console.log("error",error);
         });
     }
 
@@ -63,7 +65,6 @@ export default class Modify_AbsModal extends Component {
 }
 
 editAbs(startDateTime,endDateTime){
-    this.props.closeModal()
     var data = {
         'debut':startDateTime, 'fin':endDateTime
     }
