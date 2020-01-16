@@ -23,7 +23,7 @@ class Rendez_vousView(viewsets.ModelViewSet):
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
 
     def get_queryset(self):
-        queryset = Rendez_vous.objects.filter(patient__Patient__ortho=self.request.user)
+        queryset = Rendez_vous.objects.select_related('patient').filter(patient__Patient__ortho=self.request.user)
         return queryset
 
 
