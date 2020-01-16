@@ -95,6 +95,7 @@ export default class ModifyRdv_Modal extends Component {
         const {commentaire} = this.state
         const {confirme} = this.state
         const {alert_mail} = this.state
+        const show_confirm = this.props.confirme
         return(
             <>
             <Modal.Header closeButton>
@@ -121,9 +122,11 @@ export default class ModifyRdv_Modal extends Component {
                     <Form.Label className='text-muted'> Commentaire (Optionnel</Form.Label>
                     <Form.Control as="textarea" rows='3'name='commentaire' defaultValue = {commentaire}  onChange={this.handleInputChange}/>
                 </Form.Group>
+                {(!show_confirm) ? 
                 <Form.Group controlId="validateID">
                     <Form.Check type="checkbox"  label="Confirmer le rendez-vous" name='confirme' defaultChecked= {confirme} id="confirmId" onClick={this.handleInputClick}/>
                 </Form.Group>
+                : ""}
                 </Form>
     
             </Modal.Body>
