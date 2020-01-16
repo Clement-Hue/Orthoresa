@@ -1009,13 +1009,13 @@ function (_React$Component) {
       data['fin'] = item.endDateTime;
 
       if ('abs_id' in item) {
-        axios__WEBPACK_IMPORTED_MODULE_7___default.a.patch("/api/ortho/absence/" + item.abs_id + "/", data).then(function (response) {
+        axios__WEBPACK_IMPORTED_MODULE_7___default.a.patch("/api/ortho/absence/".concat(item.abs_id, "/"), data).then(function (response) {
           _this.load_Absence(item.abs_id);
         })["catch"](function (error) {
           console.log("error", error);
         });
       } else if ('rdv_id' in item) {
-        axios__WEBPACK_IMPORTED_MODULE_7___default.a.patch("/api/ortho/rendez_vous/" + item.rdv_id + "/", data).then(function (response) {
+        axios__WEBPACK_IMPORTED_MODULE_7___default.a.patch("/api/ortho/rendez_vous/".concat(item.rdv_id, "/"), data).then(function (response) {
           _this.load_Rendez_vous(item.rdv_id);
         })["catch"](function (error) {
           console.log("error", error);
@@ -1163,7 +1163,7 @@ function (_React$Component) {
         var list_items = _this3.state.items;
         response.data.forEach(function (rdv) {
           var item = {
-            "name": rdv.patient.prenom + ' ' + rdv.patient.nom,
+            "name": "".concat(rdv.patient.prenom, " ").concat(rdv.patient.nom),
             'startDateTime': moment__WEBPACK_IMPORTED_MODULE_5___default()(rdv.debut).toDate(),
             "endDateTime": moment__WEBPACK_IMPORTED_MODULE_5___default()(rdv.fin).toDate(),
             '_id': Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])(),
@@ -1190,24 +1190,29 @@ function (_React$Component) {
       var _this4 = this;
 
       /* supprimer un rdv/abs quand on appuis sur le bouton de suppression*/
-      if (!confirm('Etes-vous sûr de vouloir supprimer ?')) return;
-      if ('abs_id' in item) axios__WEBPACK_IMPORTED_MODULE_7___default.a["delete"]("/api/ortho/absence/" + item.abs_id + "/", {
-        data: {
-          'id': item.abs_id
-        }
-      }).then(function (response) {
-        _this4.setState({
-          items: items
+      if ('abs_id' in item) {
+        if (!confirm("Etes-vous sûr de vouloir supprimer cette absence ?")) return;
+        axios__WEBPACK_IMPORTED_MODULE_7___default.a["delete"]("/api/ortho/absence/".concat(item.abs_id, "/"), {
+          data: {
+            'id': item.abs_id
+          }
+        }).then(function (response) {
+          _this4.setState({
+            items: items
+          });
         });
-      });else if ('rdv_id' in item) axios__WEBPACK_IMPORTED_MODULE_7___default.a["delete"]("/api/ortho/rendez_vous/" + item.rdv_id + "/", {
-        data: {
-          'id': item.rdv_id
-        }
-      }).then(function (response) {
-        _this4.setState({
-          items: items
+      } else if ('rdv_id' in item) {
+        if (!confirm("Etes-vous s\xFBr de vouloir supprimer le rendez-vous avec ".concat(item.name, "?"))) return;
+        axios__WEBPACK_IMPORTED_MODULE_7___default.a["delete"]("/api/ortho/rendez_vous/".concat(item.rdv_id, "/"), {
+          data: {
+            'id': item.rdv_id
+          }
+        }).then(function (response) {
+          _this4.setState({
+            items: items
+          });
         });
-      });
+      }
     }
   }, {
     key: "handleItemEdit",
@@ -1424,7 +1429,7 @@ function (_Component) {
     value: function load_Rendez_vous() {
       var _this2 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.get("/api/ortho/rendez_vous/" + this.props.rdv_id + "/").then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.get("/api/ortho/rendez_vous/".concat(this.props.rdv_id, "/")).then(function (response) {
         var rdv = response.data;
 
         _this2.setState({
@@ -1567,10 +1572,6 @@ function (_Component) {
           heureFin: moment__WEBPACK_IMPORTED_MODULE_2___default()(abs.fin).format('HH:mm')
         });
       })["catch"](function (error) {
-        _this2.setState({
-          errors: ['Un autre événement est déjà présent à cette date']
-        });
-
         console.log("error", error);
       });
     }
@@ -1579,14 +1580,18 @@ function (_Component) {
     value: function Modify_absence(data) {
       var _this3 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_3___default.a.patch("/api/ortho/absence/" + this.props.abs_id + "/", data).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_3___default.a.patch("/api/ortho/absence/".concat(this.props.abs_id, "/"), data).then(function (response) {
         var newItem = {
           'abs_id': response.data.id
         };
 
         _this3.props.setItems(newItem);
-      })["catch"](function (error) {
+
         _this3.props.closeModal();
+      })["catch"](function (error) {
+        _this3.setState({
+          errors: ['Un autre événement est déjà présent à cette date']
+        });
 
         console.log("error", error);
       });

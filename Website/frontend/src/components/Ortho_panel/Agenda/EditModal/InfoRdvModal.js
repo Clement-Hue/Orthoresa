@@ -21,7 +21,7 @@ export default class InfoRdvModal extends Component {
     }
 
     load_Rendez_vous(){
-        axios.get("/api/ortho/rendez_vous/" + this.props.rdv_id + "/")
+        axios.get(`/api/ortho/rendez_vous/${this.props.rdv_id}/`)
           .then(response => {
               var rdv = response.data
               this.setState({

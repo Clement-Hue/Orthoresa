@@ -30,19 +30,19 @@ export default class Modify_AbsModal extends Component {
                 })
 
             }).catch(error => {
-              this.setState({errors:['Un autre événement est déjà présent à cette date']})
               console.log("error",error);
             });
         }
 
     Modify_absence(data){
-    axios.patch("/api/ortho/absence/" + this.props.abs_id + "/" ,data )
+    axios.patch(`/api/ortho/absence/${this.props.abs_id}/` ,data )
         .then(response => {
         var newItem = {'abs_id':response.data.id}
         this.props.setItems(newItem)
+          this.props.closeModal()
 
         }).catch(error => {
-          this.props.closeModal()
+          this.setState({errors:['Un autre événement est déjà présent à cette date']})
           console.log("error",error);
         });
     }

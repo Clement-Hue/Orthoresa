@@ -58,7 +58,7 @@ class Agenda extends React.Component {
           '_id': guid() , 'abs_id': absence.id, "classes": 'color-2'}
 
           // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
-          if ((index = list_items.findIndex(x => x.abs_id == item.abs_id) )!= -1 )
+          if ((index = list_items.findIndex(x => x.abs_id == item.abs_id) ) != -1 )
             list_items[index] = item
           else
             list_items.push(item)
@@ -85,7 +85,7 @@ class Agenda extends React.Component {
         var index = 0
         let list_items = this.state.items 
         response.data.forEach(rdv => {
-          var item = {"name":  rdv.patient.prenom + ' ' + rdv.patient.nom,
+          var item = {"name":  `${rdv.patient.prenom} ${rdv.patient.nom}`,
           'startDateTime': moment(rdv.debut).toDate() ,
           "endDateTime": moment(rdv.fin).toDate(),
           '_id': guid() , 'rdv_id': rdv.id, "classes": 'color-4'}
@@ -109,16 +109,20 @@ class Agenda extends React.Component {
 
 removeEvent(items , item){
   /* supprimer un rdv/abs quand on appuis sur le bouton de suppression*/
-    if (!confirm('Etes-vous sûr de vouloir supprimer ?'))
-      return
-    if ('abs_id'in item)
-      axios.delete("/api/ortho/absence/"+ item.abs_id + "/",{data:{'id':item.abs_id}} ).then(response=>{
+    if ('abs_id'in item){
+      if (!confirm("Etes-vous sûr de vouloir supprimer cette absence ?"))
+        return
+      axios.delete(`/api/ortho/absence/${item.abs_id}/`,{data:{'id':item.abs_id}} ).then(response=>{
             this.setState({items:items})
       })
-    else if ('rdv_id' in item)
-      axios.delete("/api/ortho/rendez_vous/"+ item.rdv_id + "/",{data:{'id':item.rdv_id}}).then(response=>{
+    }
+    else if ('rdv_id' in item){
+      if (!confirm(`Etes-vous sûr de vouloir supprimer le rendez-vous avec ${item.name}?`))
+        return
+      axios.delete(`/api/ortho/rendez_vous/${item.rdv_id}/`,{data:{'id':item.rdv_id}}).then(response=>{
           this.setState({items:items})
       })
+    }
 }
 
 
@@ -128,7 +132,7 @@ handleItemSize= (items , item) =>{
     data['debut'] = item.startDateTime
     data['fin'] = item.endDateTime
     if ('abs_id'in item){
-      axios.patch("/api/ortho/absence/"+ item.abs_id + "/",data )
+      axios.patch(`/api/ortho/absence/${item.abs_id}/`,data)
         .then(response => {
           this.load_Absence(item.abs_id)
         }).catch(error => {
@@ -136,7 +140,7 @@ handleItemSize= (items , item) =>{
         });
       }
     else if ('rdv_id' in item){
-      axios.patch("/api/ortho/rendez_vous/"+ item.rdv_id + "/",data)
+      axios.patch(`/api/ortho/rendez_vous/${item.rdv_id}/`,data)
         .then(response => {
           this.load_Rendez_vous(item.rdv_id)
         }).catch(error => {
