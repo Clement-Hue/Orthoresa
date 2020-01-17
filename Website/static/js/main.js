@@ -154,7 +154,7 @@ function (_Component) {
   }, {
     key: "render",
     value: function render() {
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_5__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], this.props, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_5__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
         path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].home,
         exact: true,
         component: _Pages_Home__WEBPACK_IMPORTED_MODULE_3__["default"]
@@ -2224,7 +2224,7 @@ var AUTH_LOGOUT = 'AUTH_LOGOUT';
 /*!*******************************************************!*\
   !*** ./frontend/src/components/store/actions/auth.js ***!
   \*******************************************************/
-/*! exports provided: authStart, authSuccess, authFail, logout, checkAuthTimeout, authLogin, signup, authCheckState */
+/*! exports provided: authStart, authSuccess, authFail, logout, checkAuthTimeout, authLogin, authSignup, authCheckState */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -2235,35 +2235,35 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "logout", function() { return logout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "checkAuthTimeout", function() { return checkAuthTimeout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogin", function() { return authLogin; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "signup", function() { return signup; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authSignup", function() { return authSignup; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authCheckState", function() { return authCheckState; });
-/* harmony import */ var _actionTypes__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./actionTypes */ "./frontend/src/components/store/actions/actionTypes.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _actionTypes__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./actionTypes */ "./frontend/src/components/store/actions/actionTypes.js");
 
 
 var authStart = function authStart() {
   return {
-    type: _actionTypes__WEBPACK_IMPORTED_MODULE_0__["AUTH_START"]
+    type: _actionTypes__WEBPACK_IMPORTED_MODULE_1__["AUTH_START"]
   };
 };
 var authSuccess = function authSuccess(token) {
   return {
-    type: _actionTypes__WEBPACK_IMPORTED_MODULE_0__["AUTH_SUCCESS"],
+    type: _actionTypes__WEBPACK_IMPORTED_MODULE_1__["AUTH_SUCCESS"],
     token: token
   };
 };
 var authFail = function authFail(error) {
   return {
-    type: _actionTypes__WEBPACK_IMPORTED_MODULE_0__["AUTH_FAIL"],
-    erros: error
+    type: _actionTypes__WEBPACK_IMPORTED_MODULE_1__["AUTH_FAIL"],
+    error: error
   };
 };
 var logout = function logout() {
-  localStorage.removeItem('user');
+  localStorage.removeItem('token');
   localStorage.removeItem('expirationDate');
   return {
-    type: _actionTypes__WEBPACK_IMPORTED_MODULE_0__["AUTH_LOGOUT"]
+    type: _actionTypes__WEBPACK_IMPORTED_MODULE_1__["AUTH_LOGOUT"]
   };
 };
 var checkAuthTimeout = function checkAuthTimeout(expirationTime) {
@@ -2273,43 +2273,41 @@ var checkAuthTimeout = function checkAuthTimeout(expirationTime) {
     }, expirationTime * 1000);
   };
 };
-var authLogin = function authLogin(email, password) {
+var authLogin = function authLogin(username, password) {
   return function (dispatch) {
-    dispatch(authStart);
-    axios__WEBPACK_IMPORTED_MODULE_1___default.a.post('/api/connexion/', {
-      "email": email,
-      "password": password
-    }).then(function (response) {
-      var token = response.data.key;
+    dispatch(authStart());
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('http://127.0.0.1:8000/rest-auth/login/', {
+      username: username,
+      password: password
+    }).then(function (res) {
+      var token = res.data.key;
       var expirationDate = new Date(new Date().getTime() + 3600 * 1000);
       localStorage.setItem('token', token);
       localStorage.setItem('expirationDate', expirationDate);
       dispatch(authSuccess(token));
       dispatch(checkAuthTimeout(3600));
-    })["catch"](function (error) {
-      dispatch(authFail(error));
+    })["catch"](function (err) {
+      dispatch(authFail(err));
     });
   };
 };
-var signup = function signup(nom, prenom, email, numero_tel, password, passowrd_confirm) {
+var authSignup = function authSignup(username, email, password1, password2) {
   return function (dispatch) {
-    dispatch(authStart);
-    axios__WEBPACK_IMPORTED_MODULE_1___default.a.post('/api/inscription/', {
-      "nom": nom,
-      'prenom': prenom,
-      "numero_tel": numero_tel,
-      "email": email,
-      "password": password,
-      "passowrd_confirm": passowrd_confirm
-    }).then(function (response) {
-      var token = response.data.key;
+    dispatch(authStart());
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('http://127.0.0.1:8000/rest-auth/registration/', {
+      username: username,
+      email: email,
+      password1: password1,
+      password2: password2
+    }).then(function (res) {
+      var token = res.data.key;
       var expirationDate = new Date(new Date().getTime() + 3600 * 1000);
       localStorage.setItem('token', token);
       localStorage.setItem('expirationDate', expirationDate);
       dispatch(authSuccess(token));
       dispatch(checkAuthTimeout(3600));
-    })["catch"](function (error) {
-      dispatch(authFail(error));
+    })["catch"](function (err) {
+      dispatch(authFail(err));
     });
   };
 };
@@ -2322,11 +2320,11 @@ var authCheckState = function authCheckState() {
     } else {
       var expirationDate = new Date(localStorage.getItem('expirationDate'));
 
-      if (expirationDate <= Date()) {
+      if (expirationDate <= new Date()) {
         dispatch(logout());
       } else {
         dispatch(authSuccess(token));
-        dispatch(checkAuthTimeout(expirationDate.getTime - new Date().getTime()) / 1000);
+        dispatch(checkAuthTimeout((expirationDate.getTime() - new Date().getTime()) / 1000));
       }
     }
   };
@@ -2349,7 +2347,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var initialState = {
   token: null,
-  errors: null,
+  error: null,
   loading: false
 };
 
@@ -2511,11 +2509,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _css_base_css__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_css_base_css__WEBPACK_IMPORTED_MODULE_4__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_5__);
-/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! redux */ "./node_modules/redux/es/redux.js");
-/* harmony import */ var _components_store_reducers_auth__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./components/store/reducers/auth */ "./frontend/src/components/store/reducers/auth.js");
+/* harmony import */ var _components_store_reducers_auth__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./components/store/reducers/auth */ "./frontend/src/components/store/reducers/auth.js");
+/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! redux */ "./node_modules/redux/es/redux.js");
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var react_thunk__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react-thunk */ "./node_modules/react-thunk/dist/commonjs/index.js");
-/* harmony import */ var react_thunk__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(react_thunk__WEBPACK_IMPORTED_MODULE_9__);
+/* harmony import */ var redux_thunk__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! redux-thunk */ "./node_modules/redux-thunk/es/index.js");
 
 
 
@@ -2529,12 +2526,12 @@ __webpack_require__.r(__webpack_exports__);
 axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.withCredentials = true;
 axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.xsrfCookieName = 'csrftoken';
 axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.xsrfHeaderName = "X-CSRFTOKEN";
-var composeEnhances = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || redux__WEBPACK_IMPORTED_MODULE_6__["compose"];
-var store = Object(redux__WEBPACK_IMPORTED_MODULE_6__["createStore"])(_components_store_reducers_auth__WEBPACK_IMPORTED_MODULE_7__["default"], composeEnhances(Object(redux__WEBPACK_IMPORTED_MODULE_6__["applyMiddleware"])(react_thunk__WEBPACK_IMPORTED_MODULE_9___default.a)));
+var composeEnhances = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || redux__WEBPACK_IMPORTED_MODULE_7__["compose"];
+var store = Object(redux__WEBPACK_IMPORTED_MODULE_7__["createStore"])(_components_store_reducers_auth__WEBPACK_IMPORTED_MODULE_6__["default"], composeEnhances(Object(redux__WEBPACK_IMPORTED_MODULE_7__["applyMiddleware"])(redux_thunk__WEBPACK_IMPORTED_MODULE_9__["default"])));
 var app = react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_redux__WEBPACK_IMPORTED_MODULE_8__["Provider"], {
   store: store
 }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_components_App__WEBPACK_IMPORTED_MODULE_2__["default"], null));
-react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_components_App__WEBPACK_IMPORTED_MODULE_2__["default"], null), document.getElementById('app'));
+react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(app, document.getElementById('app'));
 
 /***/ }),
 
@@ -72358,89 +72355,6 @@ if (true) {
 
 /***/ }),
 
-/***/ "./node_modules/react-thunk/dist/commonjs/index.js":
-/*!*********************************************************!*\
-  !*** ./node_modules/react-thunk/dist/commonjs/index.js ***!
-  \*********************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-Object.defineProperty(exports, "__esModule", {
-    value: true
-});
-
-var _createClass = (function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; })();
-
-var _react = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-
-var _react2 = _interopRequireDefault(_react);
-
-function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
-
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-
-function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
-
-function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
-
-var getDisplayName = function getDisplayName(component) {
-    return component.displayName || component.name || 'Component';
-};
-
-var shallowEquals = function shallowEquals(left, right) {
-    return Object.keys(left).length === Object.keys(right).length && Object.keys(left).every(function (leftKey) {
-        return left[leftKey] === right[leftKey];
-    });
-};
-
-var thunk = function thunk(component, pure) {
-    var ReactThunk = (function (_React$Component) {
-        _inherits(ReactThunk, _React$Component);
-
-        function ReactThunk(props) {
-            _classCallCheck(this, ReactThunk);
-
-            var _this = _possibleConstructorReturn(this, Object.getPrototypeOf(ReactThunk).call(this, props));
-
-            _this.componentFn = component(props);
-
-            if (typeof _this.componentFn !== 'function') {
-                throw new Error('[react-thunk] component supplied doesn\'t return a function');
-            }
-            return _this;
-        }
-
-        _createClass(ReactThunk, [{
-            key: 'shouldComponentUpdate',
-            value: function shouldComponentUpdate(nextProps) {
-                if (pure) {
-                    return !shallowEqual(this.props, nextProps);
-                }
-
-                return true;
-            }
-        }, {
-            key: 'render',
-            value: function render(props) {
-                return this.componentFn(props);
-            }
-        }]);
-
-        return ReactThunk;
-    })(_react2.default.Component);
-
-    ReactThunk.displayName = 'ReactThunk[' + getDisplayName(component) + ']';
-
-    return ReactThunk;
-};
-
-exports.default = thunk;
-
-/***/ }),
-
 /***/ "./node_modules/react-transition-group/esm/Transition.js":
 /*!***************************************************************!*\
   !*** ./node_modules/react-transition-group/esm/Transition.js ***!
@@ -75465,6 +75379,38 @@ if (false) {} else {
   module.exports = __webpack_require__(/*! ./cjs/react.development.js */ "./node_modules/react/cjs/react.development.js");
 }
 
+
+/***/ }),
+
+/***/ "./node_modules/redux-thunk/es/index.js":
+/*!**********************************************!*\
+  !*** ./node_modules/redux-thunk/es/index.js ***!
+  \**********************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+function createThunkMiddleware(extraArgument) {
+  return function (_ref) {
+    var dispatch = _ref.dispatch,
+        getState = _ref.getState;
+    return function (next) {
+      return function (action) {
+        if (typeof action === 'function') {
+          return action(dispatch, getState, extraArgument);
+        }
+
+        return next(action);
+      };
+    };
+  };
+}
+
+var thunk = createThunkMiddleware();
+thunk.withExtraArgument = createThunkMiddleware;
+
+/* harmony default export */ __webpack_exports__["default"] = (thunk);
 
 /***/ }),
 

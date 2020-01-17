@@ -23,7 +23,7 @@ class App extends Component
     return (
       <Router>
         <Header/>
-          <Switch {...this.props}>  
+          <Switch >  
             <Route  path={routes.home} exact component={Home} />
             <Route  path={routes.Ortho_panel.agenda} component={Agenda} />
             <Route  path={routes.rendezVous} component={Calendrier} />
@@ -34,17 +34,16 @@ class App extends Component
   }
 }
 
-const mapStateToProps = state =>{
+const mapStateToProps = state => {
   return {
-    isAuthenticated: state.token !== null,
+    isAuthenticated: state.token !== null
   }
 }
 
-const mapDispatchToProps = dispatch =>{
+const mapDispatchToProps = dispatch => {
   return {
     onTryAutoSignup: () => dispatch(actions.authCheckState())
   }
 }
 
-export default connect(mapStateToProps,mapDispatchToProps)(App);
-
+export default connect(mapStateToProps, mapDispatchToProps)(App);
