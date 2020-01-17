@@ -8,52 +8,52 @@ import Rendez_vousModal from "./Rendez_vousModal";
 
 
 export default class Agenda_AddModal extends Component {
-  constructor()
-  {
-    super()
-    this.state = {
-      showAbsence : false,
-      showRendez_vous : false,
-      dateDebut : '',
-      heureDebut : '',
-      dateFin: '',
-      heureFin:''
+    constructor()
+    {
+        super()
+        this.state = {
+            showAbsence : false,
+            showRendez_vous : false,
+            dateDebut : '',
+            heureDebut : '',
+            dateFin: '',
+            heureFin:''
+        }
     }
-  }
-  openAbsenceModal = () =>{
-    this.setState({
-      showAbsence : true,
-      showRendez_vous : false
-    })
-  }
-
-  openRendez_vousModal = () =>{
-    this.setState({
-      showAbsence : false,
-      showRendez_vous: true
-    })
-  }
-  componentDidMount(){
-    /* Check si c'est une range selection ou un click selection */
-    if(this.props.selectedCells && this.props.selectedCells.length == 1){
-      this.setState({
-          dateDebut : moment(this.props.selectedCells[0]).format('YYYY-MM-DD'),
-          heureDebut:  moment(this.props.selectedCells[0]).format('HH:mm'),
-          dateFin: moment(this.props.selectedCells[0]).add(this.props.cellHeight,'m').format('YYYY-MM-DD'),
-          heureFin:  moment(this.props.selectedCells[0]).add(this.props.cellHeight,'m').format('HH:mm')
-      })
+    openAbsenceModal = () =>{
+        this.setState({
+        showAbsence : true,
+        showRendez_vous : false
+        })
     }
-    else {
-      this.setState({
-        dateDebut : moment(this.props.selectedCells[0]).format('YYYY-MM-DD'),
-        heureDebut:  moment(this.props.selectedCells[0]).format('HH:mm'),
-        dateFin: moment(this.props.selectedCells[1]).format('YYYY-MM-DD'),
-        heureFin:  moment(this.props.selectedCells[1]).format('HH:mm')
-      })
+
+    openRendez_vousModal = () =>{
+        this.setState({
+        showAbsence : false,
+        showRendez_vous: true
+        })
     }
-  }
 
-
+    /**
+     * Check si c'est une range selection ou un click selection et met à jour les states en conséquence
+     */
+    componentDidMount(){
+        if(this.props.selectedCells && this.props.selectedCells.length == 1){
+            this.setState({
+                dateDebut : moment(this.props.selectedCells[0]).format('YYYY-MM-DD'),
+                heureDebut:  moment(this.props.selectedCells[0]).format('HH:mm'),
+                dateFin: moment(this.props.selectedCells[0]).add(this.props.cellHeight,'m').format('YYYY-MM-DD'),
+                heureFin:  moment(this.props.selectedCells[0]).add(this.props.cellHeight,'m').format('HH:mm')
+            })
+        } else {
+            this.setState({
+                dateDebut : moment(this.props.selectedCells[0]).format('YYYY-MM-DD'),
+                heureDebut:  moment(this.props.selectedCells[0]).format('HH:mm'),
+                dateFin: moment(this.props.selectedCells[1]).format('YYYY-MM-DD'),
+                heureFin:  moment(this.props.selectedCells[1]).format('HH:mm')
+            })
+        }
+    }
 
     render(){
         return(

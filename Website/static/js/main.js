@@ -472,22 +472,20 @@ function (_Component) {
       var startDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
       var endDateTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateFin + ' ' + _this.state.heureFin).toDate();
       var errors = [];
-      if (moment__WEBPACK_IMPORTED_MODULE_3___default()(startDateTime).toDate() >= moment__WEBPACK_IMPORTED_MODULE_3___default()(endDateTime).toDate()) errors.push('Veuillez saisir des dates correctes');
+      if (startDateTime >= endDateTime) errors.push('Veuillez saisir des dates correctes');
 
       if (errors.length > 0) {
         _this.setState({
           errors: errors
         });
-      } else _this.addAbsence(startDateTime, endDateTime);
-    };
+      } else {
+        var data = {
+          debut: startDateTime,
+          fin: endDateTime
+        };
 
-    _this.addAbsence = function (startDateTime, endDateTime) {
-      /* Parse les data pour la Database */
-      var data = {};
-      data['debut'] = startDateTime;
-      data['fin'] = endDateTime;
-
-      _this.Create_Absence(data);
+        _this.Create_Absence(data);
+      }
     };
 
     _this.handleInputChange = function (e) {
@@ -505,6 +503,11 @@ function (_Component) {
     };
     return _this;
   }
+  /**
+   * Créer une absence dans la base de donnée ou émet une erreur en cas de chevauchement
+   * @param  {} data: donnée à envoyé à la Base de donnée
+   */
+
 
   _createClass(AgendaModal, [{
     key: "Create_Absence",
@@ -527,6 +530,11 @@ function (_Component) {
         console.log("error", error);
       });
     }
+    /**
+     * Gére l'envoie du formulaire, émet une erreur si le début est après la fin ou
+     * créer les datas a envoyer ensuite à la base de déonne
+     */
+
   }, {
     key: "componentDidMount",
     value: function componentDidMount() {
@@ -675,8 +683,11 @@ function (_Component) {
 
   _createClass(Agenda_AddModal, [{
     key: "componentDidMount",
+
+    /**
+     * Check si c'est une range selection ou un click selection et met à jour les states en conséquence
+     */
     value: function componentDidMount() {
-      /* Check si c'est une range selection ou un click selection */
       if (this.props.selectedCells && this.props.selectedCells.length == 1) {
         this.setState({
           dateDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.selectedCells[0]).format('YYYY-MM-DD'),
@@ -784,19 +795,17 @@ function (_Component) {
         _this.setState({
           errors: errors
         });
-      } else _this.addRendez_vous();
-    };
+      } else {
+        var data = {
+          debut: moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate(),
+          fin: moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate(),
+          patient_id: _this.state.patient,
+          commentaire: _this.state.commentaire,
+          confirme: _this.state.confirme
+        };
 
-    _this.addRendez_vous = function () {
-      /* Parse les datas pour la database */
-      var data = {};
-      data['debut'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
-      data['fin'] = moment__WEBPACK_IMPORTED_MODULE_3___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate();
-      data['patient_id'] = _this.state.patient;
-      data['commentaire'] = _this.state.commentaire;
-      data['confirme'] = _this.state.confirme;
-
-      _this.Create_Rendez_vous(data);
+        _this.Create_Rendez_vous(data);
+      }
     };
 
     _this.handleInputChange = function (e) {
@@ -822,6 +831,11 @@ function (_Component) {
     };
     return _this;
   }
+  /**
+   * Créer un rendez-vous dans la Base de donnée
+   * @param  {} data: data a envoyer à la Base de donnée
+   */
+
 
   _createClass(Rendez_vousModal, [{
     key: "Create_Rendez_vous",
@@ -844,12 +858,15 @@ function (_Component) {
         console.log("error", error);
       });
     }
+    /**
+     * Charge les patients que l'ortho possède 
+     */
+
   }, {
     key: "load_Patients",
     value: function load_Patients() {
       var _this3 = this;
 
-      /* Charge les patients que l'ortho possède */
       axios__WEBPACK_IMPORTED_MODULE_4___default.a.get("/api/ortho/liste_patient/").then(function (response) {
         _this3.setState({
           list_patient: response.data
@@ -858,6 +875,11 @@ function (_Component) {
         console.log("error", error);
       });
     }
+    /**
+     * Gére le formulaire, envoie une erreur en cas de début avant fin ou de non selection de patient
+     * ou parse les datas à envoyer à la Base de donnée
+     */
+
   }, {
     key: "componentDidMount",
     value: function componentDidMount() {
@@ -1026,10 +1048,10 @@ function (_React$Component) {
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Agenda).call(this, props));
 
     _this.handleItemSize = function (items, item) {
-      /* Change la duration d'un rdv/absence en cas de drag and drop*/
-      var data = {};
-      data['debut'] = item.startDateTime;
-      data['fin'] = item.endDateTime;
+      var data = {
+        debut: item.startDateTime,
+        fin: item.endDateTime
+      };
 
       if ('abs_id' in item) {
         axios__WEBPACK_IMPORTED_MODULE_7___default.a.patch("/api/ortho/absence/".concat(item.abs_id, "/"), data).then(function (response) {
@@ -1047,7 +1069,6 @@ function (_React$Component) {
     };
 
     _this.setItems = function (newItem) {
-      /* Permet de mettre à jour l'agenda lors d'un ajout d'un rdv/abs */
       if ("abs_id" in newItem) {
         _this.load_Absence(newItem.abs_id);
       } else if ('rdv_id' in newItem) {
@@ -1056,7 +1077,6 @@ function (_React$Component) {
     };
 
     _this.changeView = function (days, event) {
-      /* option pour passer d'un affichage de 7,4,1 jour*/
       _this.setState({
         numberOfDays: days
       });
@@ -1134,6 +1154,12 @@ function (_React$Component) {
     _this.changeView = _this.changeView.bind(_assertThisInitialized(_this));
     return _this;
   }
+  /**
+   * Permet de charger toutes les absences ou une absence spécifique si une id
+   * est passé en paramètre
+   * @param  {} id=undefined: id de l'absence à get dans la Base de donnée
+   */
+
 
   _createClass(Agenda, [{
     key: "load_Absence",
@@ -1141,8 +1167,6 @@ function (_React$Component) {
       var _this2 = this;
 
       var id = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : undefined;
-
-      /* Permet de charger toute les absences ou une absence spécifique si on passe l'id*/
       var url = "/api/ortho/absence/";
       if (id !== undefined) url = url + id + "/";
       axios__WEBPACK_IMPORTED_MODULE_7___default.a.get(url).then(function (response) {
@@ -1170,14 +1194,18 @@ function (_React$Component) {
         console.log("error", error);
       });
     }
+    /**
+     * Permet de charger tous les rendez-vous ou un rendez-vous spécifique si une id
+     * est passé en paramètre
+     * @param  {} id=undefined: id du rendez-vous à get dans la Base de donnée
+     */
+
   }, {
     key: "load_Rendez_vous",
     value: function load_Rendez_vous() {
       var _this3 = this;
 
       var id = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : undefined;
-
-      /* Permet de charger tous les rendez-vous ou un rendez vous spécifique si on passe l'id*/
       var url = "/api/ortho/rendez_vous/";
       if (id !== undefined) url = url + id + '/';
       axios__WEBPACK_IMPORTED_MODULE_7___default.a.get(url).then(function (response) {
@@ -1207,6 +1235,13 @@ function (_React$Component) {
         console.log("error", error);
       });
     }
+    /**
+     * Supprime l'événemnt lorsque l'utilisateur clique sur le bouton de suppresoin.
+     * Affiche une fenêtre de confirmation avant suppression
+     * @param  {} items: liste de tous les événement charger sur la page de l'agenda
+     * @param  {} item: item à supprimer
+     */
+
   }, {
     key: "removeEvent",
     value: function removeEvent(items, item) {
@@ -1237,10 +1272,21 @@ function (_React$Component) {
         });
       }
     }
+    /**
+     * Met à jour la fin d'une abs/rdv en cas de drag and drop.
+     * Bug: en cas d'erreur renvoyé par la Base de donnée, l'affichage se met à jour malgré tout.
+     * @param  {} items: liste de tous les événements chargés sur la page de l'agenda
+     * @param  {} item: événement à mettre à jour
+     */
+
   }, {
     key: "handleItemEdit",
+
+    /**
+     * Permet d'ouvrir les modals d'edition : absence ou rendez-vous 
+     * @param  {} item: événemnet à éditer (quand l'utilistaeur clique sur le bouton d'edition)
+     */
     value: function handleItemEdit(item) {
-      /* permet d'ouvrir l'edit modal*/
       if ('rdv_id' in item) {
         this.setState({
           rdv_id: item.rdv_id
@@ -1255,33 +1301,51 @@ function (_React$Component) {
         this._open_AbsEditModal();
       }
     }
+    /**
+     * Permet de passer d'une semaine à l'autre et d'ouvrir les modals sans revenir à la 1er semaine
+     * @param  {} startDate: date de début
+     */
+
   }, {
     key: "handleDateRangeChange",
     value: function handleDateRangeChange(startDate) {
-      /* Permet de passer d'une semaine à l'autre et d'ouvrir le modal sans retour au début*/
       this.setState({
         startDate: startDate
       });
     }
+    /**
+     * Permet d'ouvrir le modal d'ajout (abs/rdv) quand on selectionne une zone 
+     * @param  {} selected: zone selectionné
+     */
+
   }, {
     key: "handleRangeSelection",
     value: function handleRangeSelection(selected) {
-      /* Permet d'ouvrir le modal quand on selectionne une zone*/
       this.setState({
         selected: selected
       });
 
       this._openAddModal();
     }
+    /**
+     * Permet d'ouvir le modal d'ajout (abs/rdv) en double clic sur une case
+     * @param  {} item: item selectionné
+     */
+
   }, {
     key: "handleCellSelection",
     value: function handleCellSelection(item) {
-      /* Permet d'ouvrir le modal en double clic sur une case */
       if (this.state.selected && this.state.selected[0] === item) return this._openAddModal();
       this.setState({
         selected: [item]
       });
     }
+    /**
+     * Change le nombre de jour à afficher dans l'agenda
+     * @param  {} days: nombre de jour à afficher
+     * @param  {} event
+     */
+
   }, {
     key: "componentDidMount",
     value: function componentDidMount() {
@@ -1446,6 +1510,10 @@ function (_Component) {
     };
     return _this;
   }
+  /**
+   * Charge le rendez-vous selectionné
+   */
+
 
   _createClass(InfoRdvModal, [{
     key: "load_Rendez_vous",
@@ -1555,13 +1623,20 @@ function (_Component) {
       var startDateTime = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
       var endDateTime = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateFin + ' ' + _this.state.heureFin).toDate();
       var errors = [];
-      if (moment__WEBPACK_IMPORTED_MODULE_2___default()(startDateTime).toDate() >= moment__WEBPACK_IMPORTED_MODULE_2___default()(endDateTime).toDate()) errors.push('Veuillez saisir des dates correctes');
+      if (startDateTime >= endDateTime) errors.push('Veuillez saisir des dates correctes');
 
       if (errors.length > 0) {
         _this.setState({
           errors: errors
         });
-      } else _this.editAbs(startDateTime, endDateTime);
+      } else {
+        var data = {
+          debut: startDateTime,
+          fin: endDateTime
+        };
+
+        _this.Modify_absence(data);
+      }
     };
 
     _this.handleInputChange = function (e) {
@@ -1579,6 +1654,10 @@ function (_Component) {
     };
     return _this;
   }
+  /**
+   * Charge l'absence pour pré-remplir le formulaire
+   */
+
 
   _createClass(Modify_AbsModal, [{
     key: "load_absence",
@@ -1598,6 +1677,11 @@ function (_Component) {
         console.log("error", error);
       });
     }
+    /**
+     * Met à jour l'absence dans la Base de donnée
+     * @param  {} data: data à envoyer à la Base de donnée
+     */
+
   }, {
     key: "Modify_absence",
     value: function Modify_absence(data) {
@@ -1619,15 +1703,11 @@ function (_Component) {
         console.log("error", error);
       });
     }
-  }, {
-    key: "editAbs",
-    value: function editAbs(startDateTime, endDateTime) {
-      var data = {
-        'debut': startDateTime,
-        'fin': endDateTime
-      };
-      this.Modify_absence(data);
-    }
+    /**
+     * Gére le formulaire envoie une erreur en cas de début avant fin
+     * ou créer les datas à envoyer à la Base de donnée
+     */
+
   }, {
     key: "componentDidMount",
     value: function componentDidMount() {
@@ -1749,13 +1829,22 @@ function (_Component) {
       var startDateTime = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate();
       var endDateTime = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate();
       var errors = [];
-      if (moment__WEBPACK_IMPORTED_MODULE_2___default()(startDateTime).toDate() >= moment__WEBPACK_IMPORTED_MODULE_2___default()(endDateTime).toDate()) errors.push('Veuillez saisir des heures correctes');
+      if (startDateTime >= endDateTime) errors.push('Veuillez saisir des heures correctes');
 
       if (errors.length > 0) {
         _this.setState({
           errors: errors
         });
-      } else _this.editRdv(startDateTime, endDateTime);
+      } else {
+        var data = {
+          'debut': startDateTime,
+          'fin': endDateTime,
+          'commentaire': _this.state.commentaire,
+          "confirme": _this.state.confirme
+        };
+
+        _this.Modify_Rendez_vous(data);
+      }
     };
 
     _this.handleInputChange = function (e) {
@@ -1768,7 +1857,6 @@ function (_Component) {
     };
 
     _this.handleInputClick = function (e) {
-      /* change le checkbox pour confirmer le rendez-vous */
       _this.setState({
         alert_mail: true
       });
@@ -1788,6 +1876,11 @@ function (_Component) {
     };
     return _this;
   }
+  /**
+   * Envoie les modifications du rendez-vous à la Base de donnée
+   * @param  {} data: data à envoyer à la Base de donnée
+   */
+
 
   _createClass(ModifyRdv_Modal, [{
     key: "Modify_Rendez_vous",
@@ -1810,18 +1903,11 @@ function (_Component) {
         console.log("error", error);
       });
     }
-  }, {
-    key: "editRdv",
-    value: function editRdv(startDateTime, endDateTime) {
-      var data = {
-        'debut': startDateTime,
-        'fin': endDateTime,
-        'commentaire': this.state.commentaire,
-        "confirme": this.state.confirme
-      };
-      console.log(data);
-      this.Modify_Rendez_vous(data);
-    }
+    /**
+     * Gére l'envoie du formulaire, émet une erreur si le début est avant la fin
+     * ou créer les datas à envoyer à la Base de donnée
+     */
+
   }, {
     key: "componentDidMount",
     value: function componentDidMount() {
@@ -2273,11 +2359,11 @@ var checkAuthTimeout = function checkAuthTimeout(expirationTime) {
     }, expirationTime * 1000);
   };
 };
-var authLogin = function authLogin(username, password) {
+var authLogin = function authLogin(email, password) {
   return function (dispatch) {
     dispatch(authStart());
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('http://127.0.0.1:8000/rest-auth/login/', {
-      username: username,
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/connexion/', {
+      email: email,
       password: password
     }).then(function (res) {
       var token = res.data.key;
@@ -2291,16 +2377,17 @@ var authLogin = function authLogin(username, password) {
     });
   };
 };
-var authSignup = function authSignup(username, email, password1, password2) {
+var authSignup = function authSignup(nom, prenom, email, numero_tel, password, password_confirm) {
   return function (dispatch) {
     dispatch(authStart());
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('http://127.0.0.1:8000/rest-auth/registration/', {
-      username: username,
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/inscription/', {
+      nom: nom,
+      prenom: prenom,
       email: email,
-      password1: password1,
-      password2: password2
-    }).then(function (res) {
-      var token = res.data.key;
+      password: password,
+      password_confirm: password_confirm
+    }).then(function (response) {
+      var token = response.data.key;
       var expirationDate = new Date(new Date().getTime() + 3600 * 1000);
       localStorage.setItem('token', token);
       localStorage.setItem('expirationDate', expirationDate);

@@ -39,9 +39,12 @@ class Agenda extends React.Component {
     this.changeView = this.changeView.bind(this)
   }
 
-
+  /**
+   * Permet de charger toutes les absences ou une absence spécifique si une id
+   * est passé en paramètre
+   * @param  {} id=undefined: id de l'absence à get dans la Base de donnée
+   */
   load_Absence(id=undefined) {
-    /* Permet de charger toute les absences ou une absence spécifique si on passe l'id*/
     var url = "/api/ortho/absence/";
     if (id !== undefined)
       url = url +id + "/";
@@ -72,8 +75,12 @@ class Agenda extends React.Component {
   }
 
 
+  /**
+   * Permet de charger tous les rendez-vous ou un rendez-vous spécifique si une id
+   * est passé en paramètre
+   * @param  {} id=undefined: id du rendez-vous à get dans la Base de donnée
+   */
   load_Rendez_vous(id=undefined){
-    /* Permet de charger tous les rendez-vous ou un rendez vous spécifique si on passe l'id*/
     var url = "/api/ortho/rendez_vous/";
     if (id !== undefined)
       url = url + id +'/';
@@ -106,7 +113,12 @@ class Agenda extends React.Component {
       });
   }
 
-
+/**
+ * Supprime l'événemnt lorsque l'utilisateur clique sur le bouton de suppresoin.
+ * Affiche une fenêtre de confirmation avant suppression
+ * @param  {} items: liste de tous les événement charger sur la page de l'agenda
+ * @param  {} item: item à supprimer
+ */
 removeEvent(items , item){
   /* supprimer un rdv/abs quand on appuis sur le bouton de suppression*/
     if ('abs_id'in item){
@@ -125,12 +137,14 @@ removeEvent(items , item){
     }
 }
 
-
+/**
+ * Met à jour la fin d'une abs/rdv en cas de drag and drop.
+ * Bug: en cas d'erreur renvoyé par la Base de donnée, l'affichage se met à jour malgré tout.
+ * @param  {} items: liste de tous les événements chargés sur la page de l'agenda
+ * @param  {} item: événement à mettre à jour
+ */
 handleItemSize= (items , item) =>{
-  /* Change la duration d'un rdv/absence en cas de drag and drop*/
-    var data = {}
-    data['debut'] = item.startDateTime
-    data['fin'] = item.endDateTime
+    var data = {debut: item.startDateTime, fin: item.endDateTime}
     if ('abs_id'in item){
       axios.patch(`/api/ortho/absence/${item.abs_id}/`,data)
         .then(response => {
@@ -149,9 +163,11 @@ handleItemSize= (items , item) =>{
       }
     }
 
-
+/**
+ * Permet de mettre à jour l'agenda lors d'un ajout ou modification d'une abs/rdv
+ * @param  {} newItem: nouvelle item ou item modifié
+ */
 setItems = (newItem) => {
-  /* Permet de mettre à jour l'agenda lors d'un ajout d'un rdv/abs */
   if ("abs_id" in newItem){
     this.load_Absence(newItem.abs_id)
   }
@@ -160,8 +176,11 @@ setItems = (newItem) => {
   }
 }
 
+/**
+ * Permet d'ouvrir les modals d'edition : absence ou rendez-vous 
+ * @param  {} item: événemnet à éditer (quand l'utilistaeur clique sur le bouton d'edition)
+ */
 handleItemEdit(item){
-  /* permet d'ouvrir l'edit modal*/
   if ('rdv_id' in item){
     this.setState({
       rdv_id:item.rdv_id
@@ -175,30 +194,41 @@ handleItemEdit(item){
     this._open_AbsEditModal()
   }
 }
-
+/**
+ * Permet de passer d'une semaine à l'autre et d'ouvrir les modals sans revenir à la 1er semaine
+ * @param  {} startDate: date de début
+ */
 handleDateRangeChange(startDate){
-  /* Permet de passer d'une semaine à l'autre et d'ouvrir le modal sans retour au début*/
   this.setState({startDate:startDate })
 }
-
+/**
+ * Permet d'ouvrir le modal d'ajout (abs/rdv) quand on selectionne une zone 
+ * @param  {} selected: zone selectionné
+ */
 handleRangeSelection(selected){
-  /* Permet d'ouvrir le modal quand on selectionne une zone*/
   this.setState({
     selected:selected 
   })
   this._openAddModal()
 }
 
+/**
+ * Permet d'ouvir le modal d'ajout (abs/rdv) en double clic sur une case
+ * @param  {} item: item selectionné
+ */
 handleCellSelection(item){
-  /* Permet d'ouvrir le modal en double clic sur une case */
   if(this.state.selected && this.state.selected[0] === item)
     return this._openAddModal();
 
   this.setState({selected:[item] })
 }
 
+/**
+ * Change le nombre de jour à afficher dans l'agenda
+ * @param  {} days: nombre de jour à afficher
+ * @param  {} event
+ */
 changeView  = (days , event ) =>{
-  /* option pour passer d'un affichage de 7,4,1 jour*/
   this.setState({numberOfDays:days})
   }
 

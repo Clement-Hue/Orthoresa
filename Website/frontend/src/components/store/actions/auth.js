@@ -37,11 +37,11 @@ export const checkAuthTimeout = expirationTime => {
     }
 }
 
-export const authLogin = (username, password) => {
+export const authLogin = (email, password) => {
     return dispatch => {
         dispatch(authStart());
-        axios.post('http://127.0.0.1:8000/rest-auth/login/', {
-            username: username,
+        axios.post('/api/connexion/', {
+            email: email,
             password: password
         })
         .then(res => {
@@ -53,22 +53,23 @@ export const authLogin = (username, password) => {
             dispatch(checkAuthTimeout(3600));
         })
         .catch(err => {
-            dispatch(authFail(err))
+            dispatch(authFail(err));
         })
     }
 }
 
-export const authSignup = (username, email, password1, password2) => {
+export const authSignup = (nom,prenom, email,numero_tel, password, password_confirm) => {
     return dispatch => {
         dispatch(authStart());
-        axios.post('http://127.0.0.1:8000/rest-auth/registration/', {
-            username: username,
+        axios.post('/api/inscription/', {
+            nom: nom,
+            prenom: prenom,
             email: email,
-            password1: password1,
-            password2: password2
+            password: password,
+            password_confirm: password_confirm 
         })
-        .then(res => {
-            const token = res.data.key;
+        .then(response => {
+            const token = response.data.key;
             const expirationDate = new Date(new Date().getTime() + 3600 * 1000);
             localStorage.setItem('token', token);
             localStorage.setItem('expirationDate', expirationDate);

@@ -18,6 +18,9 @@ export default class Modify_AbsModal extends Component {
         }
     }
 
+    /**
+     * Charge l'absence pour pré-remplir le formulaire
+     */
     load_absence(){
         axios.get("/api/ortho/absence/" + this.props.abs_id + "/")
             .then(response => {
@@ -30,59 +33,59 @@ export default class Modify_AbsModal extends Component {
                 })
 
             }).catch(error => {
-              console.log("error",error);
+                console.log("error",error);
             });
         }
 
+    /**
+     * Met à jour l'absence dans la Base de donnée
+     * @param  {} data: data à envoyer à la Base de donnée
+     */
     Modify_absence(data){
-    axios.patch(`/api/ortho/absence/${this.props.abs_id}/` ,data )
-        .then(response => {
-        var newItem = {'abs_id':response.data.id}
-        this.props.setItems(newItem)
-          this.props.closeModal()
+        axios.patch(`/api/ortho/absence/${this.props.abs_id}/` ,data )
+            .then(response => {
+                var newItem = {'abs_id':response.data.id}
+                this.props.setItems(newItem)
+                this.props.closeModal()
 
         }).catch(error => {
-          this.setState({errors:['Un autre événement est déjà présent à cette date']})
-          console.log("error",error);
+                this.setState({errors:['Un autre événement est déjà présent à cette date']})
+                console.log("error",error);
         });
     }
 
 
+    /**
+     * Gére le formulaire envoie une erreur en cas de début avant fin
+     * ou créer les datas à envoyer à la Base de donnée
+     */
+    handleSubmit = () => {
+        var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
+        var endDateTime = moment(this.state.dateFin +' ' + this.state.heureFin).toDate()
+        var errors = []
+        if (startDateTime >= endDateTime)
+            errors.push('Veuillez saisir des dates correctes')
+        if(errors.length > 0){
+            this.setState({
+                errors : errors
+            })
+        } else{
+            var data = {debut: startDateTime, fin: endDateTime}
+            this.Modify_absence(data)
+        }
+    }
 
-  handleSubmit = () => {
-    var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
-    var endDateTime = moment(this.state.dateFin +' ' + this.state.heureFin).toDate()
-    var errors = []
-    if (moment(startDateTime).toDate() >= moment(endDateTime).toDate())
-        errors.push('Veuillez saisir des dates correctes')
-    if(errors.length > 0){
+
+    handleInputChange = (e) =>{
+        e.preventDefault()
         this.setState({
-            errors : errors
+            [e.target.name] : e.target.value
         })
     }
-    else
-        this.editAbs(startDateTime,endDateTime)
-}
 
-editAbs(startDateTime,endDateTime){
-    var data = {
-        'debut':startDateTime, 'fin':endDateTime
+    componentDidMount(){
+        this.load_absence()
     }
-    this.Modify_absence(data)
-}
-
-
-
-handleInputChange = (e) =>{
-    e.preventDefault()
-    this.setState({
-        [e.target.name] : e.target.value
-    })
-}
-
-componentDidMount(){
-    this.load_absence()
-}
 
     render(){
         const {dateDebut} = this.state

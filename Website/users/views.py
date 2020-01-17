@@ -37,4 +37,3 @@ class PatientView(viewsets.ViewSet):
         serializer= UserSerializer(queryset,many=True)
         return Response(serializer.data)
 
-

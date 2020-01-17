@@ -21,7 +21,10 @@ export default class ModifyRdv_Modal extends Component {
         }
     }
 
-
+    /**
+     * Envoie les modifications du rendez-vous à la Base de donnée
+     * @param  {} data: data à envoyer à la Base de donnée
+     */
     Modify_Rendez_vous(data){
         axios.patch("/api/ortho/rendez_vous/" + this.props.rdv_id + "/" ,data )
           .then(response => {
@@ -37,30 +40,35 @@ export default class ModifyRdv_Modal extends Component {
 
 
     
+    /**
+     * Gére l'envoie du formulaire, émet une erreur si le début est avant la fin
+     * ou créer les datas à envoyer à la Base de donnée
+     */
     handleSubmit = () => {
         var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
         var endDateTime = moment(this.state.dateDebut +' ' + this.state.heureFin).toDate()
         var errors = []
-        if (moment(startDateTime).toDate() >= moment(endDateTime).toDate())
+        if (startDateTime >= endDateTime)
             errors.push('Veuillez saisir des heures correctes')
         if(errors.length > 0){
             this.setState({
                 errors : errors
             })
+        } else {
+            var data = {
+                'debut':startDateTime, 'fin':endDateTime, 'commentaire':this.state.commentaire,"confirme": this.state.confirme,
+            }
+            this.Modify_Rendez_vous(data)
         }
-        else
-            this.editRdv(startDateTime,endDateTime)
     }
 
-    editRdv(startDateTime,endDateTime){
-        var data = {
-            'debut':startDateTime, 'fin':endDateTime, 'commentaire':this.state.commentaire,"confirme": this.state.confirme,
-        }
-        console.log(data)
-        this.Modify_Rendez_vous(data)
-    }
 
     
+    /**
+     * Met à jour les states du formulaire en cas d'event onChange et indique qu'un mail 
+     * sera envoyé si le début du rendez-vous est modifié
+     * @param  {} e
+     */
     handleInputChange = (e) =>{
         e.preventDefault()
         if (e.target.name != "heureFin")
@@ -69,13 +77,18 @@ export default class ModifyRdv_Modal extends Component {
             [e.target.name] : e.target.value,
         })
     }
+
+    /**
+     * Change le state du checkbox "confirmer" et indique qu'un mail sera envoyé
+     * @param  {} e
+     */
     handleInputClick = (e) =>{
-        /* change le checkbox pour confirmer le rendez-vous */
         this.setState({alert_mail:true})
         this.setState({
             [e.target.name] : e.target.checked,
         })
     }
+
     componentDidMount(){
         this.setState({
             dateDebut : moment(this.props.dateDebut,'DD MMMM YYYY').format('YYYY-MM-DD'),

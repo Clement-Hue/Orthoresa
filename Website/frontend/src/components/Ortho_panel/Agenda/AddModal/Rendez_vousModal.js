@@ -21,7 +21,10 @@ export default class Rendez_vousModal extends Component {
           errors : []
         }
     }
-
+    /**
+     * Créer un rendez-vous dans la Base de donnée
+     * @param  {} data: data a envoyer à la Base de donnée
+     */
     Create_Rendez_vous(data){
       axios.post("/api/ortho/rendez_vous/",data )
         .then(response => {
@@ -35,9 +38,10 @@ export default class Rendez_vousModal extends Component {
         });
     }
 
-
+    /**
+     * Charge les patients que l'ortho possède 
+     */
     load_Patients(){
-    /* Charge les patients que l'ortho possède */
         axios.get("/api/ortho/liste_patient/")
             .then(response => {
                 this.setState({
@@ -49,6 +53,10 @@ export default class Rendez_vousModal extends Component {
             });
     }
     
+    /**
+     * Gére le formulaire, envoie une erreur en cas de début avant fin ou de non selection de patient
+     * ou parse les datas à envoyer à la Base de donnée
+     */
     handleSubmit = () => {
         var errors = []
         if (!this.state.patient)
@@ -59,22 +67,19 @@ export default class Rendez_vousModal extends Component {
             this.setState({
                 errors : errors
             })
+        } else {
+            let data = {
+                debut:  moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate(),
+                fin: moment(this.state.dateDebut +' ' + this.state.heureFin).toDate(),
+                patient_id: this.state.patient,
+                commentaire: this.state.commentaire,
+                confirme:  this.state.confirme
+            }
+            this.Create_Rendez_vous(data)
         }
-        else
-            this.addRendez_vous()
     }
 
 
-    addRendez_vous = () => {
-        /* Parse les datas pour la database */
-        let data = {}
-        data['debut'] =  moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
-        data['fin'] = moment(this.state.dateDebut +' ' + this.state.heureFin).toDate()
-        data['patient_id'] = this.state.patient
-        data['commentaire'] = this.state.commentaire
-        data['confirme'] = this.state.confirme
-        this.Create_Rendez_vous(data)
-    }
     
     handleInputChange = (e) =>{
         e.preventDefault()
