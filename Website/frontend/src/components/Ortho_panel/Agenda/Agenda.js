@@ -42,16 +42,16 @@ class Agenda extends React.Component {
 
   load_Absence(id=undefined) {
     /* Permet de charger toute les absences ou une absence spécifique si on passe l'id*/
-    var url = "/api/ortho/absence/"
+    var url = "/api/ortho/absence/";
     if (id !== undefined)
-      url = url +id + "/"
+      url = url +id + "/";
     axios.get(url)
       .then(response => {
         if (!Array.isArray(response.data))
-          response.data = Array(response.data)
+          response.data = Array(response.data);
 
-        var index = 0
-        let list_items = this.state.items 
+        var index = 0;
+        let list_items = this.state.items;
         response.data.forEach(absence => {
           var item = {'startDateTime': moment(absence.debut).toDate() ,
           "endDateTime": moment(absence.fin).toDate(),
@@ -59,9 +59,9 @@ class Agenda extends React.Component {
 
           // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
           if ((index = list_items.findIndex(x => x.abs_id == item.abs_id) ) != -1 )
-            list_items[index] = item
+            list_items[index] = item;
           else
-            list_items.push(item)
+            list_items.push(item);
         });
         this.setState({
           items : list_items,
@@ -74,29 +74,29 @@ class Agenda extends React.Component {
 
   load_Rendez_vous(id=undefined){
     /* Permet de charger tous les rendez-vous ou un rendez vous spécifique si on passe l'id*/
-    var url = "/api/ortho/rendez_vous/"
+    var url = "/api/ortho/rendez_vous/";
     if (id !== undefined)
-      url = url + id +'/'
+      url = url + id +'/';
     axios.get(url)
       .then(response => {
         if (!Array.isArray(response.data))
-          response.data = Array(response.data)
+          response.data = Array(response.data);
 
-        var index = 0
-        let list_items = this.state.items 
+        var index = 0;
+        let list_items = this.state.items ;
         response.data.forEach(rdv => {
           var item = {"name":  `${rdv.patient.prenom} ${rdv.patient.nom}`,
           'startDateTime': moment(rdv.debut).toDate() ,
           "endDateTime": moment(rdv.fin).toDate(),
-          '_id': guid() , 'rdv_id': rdv.id, "classes": 'color-4'}
+          '_id': guid() , 'rdv_id': rdv.id, "classes": 'color-4'};
           if (!rdv.confirme)
-            item.classes = 'color-1'
+            item.classes = 'color-1';
 
           // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
           if ((index = list_items.findIndex(x => x.rdv_id == item.rdv_id) )!= -1 )
-            list_items[index] = item
+            list_items[index] = item;
           else
-            list_items.push(item)
+            list_items.push(item);
         });
         this.setState({
           items : list_items,
