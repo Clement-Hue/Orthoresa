@@ -20,7 +20,9 @@ export const authFail = error => {
         error: error
     }
 }
-
+/**
+ * Action de déconnection, retire du store le token et l'expirationDate
+ */
 export const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('expirationDate');
@@ -29,6 +31,10 @@ export const logout = () => {
     };
 }
 
+/**
+ * Déconnecte automatiquement l'utilisateur après l'expriationDate 
+ * @param {*} expirationTime: Temps après lequel l'utilisateur est déconnecté
+ */
 export const checkAuthTimeout = expirationTime => {
     return dispatch => {
         setTimeout(() => {
@@ -37,6 +43,11 @@ export const checkAuthTimeout = expirationTime => {
     }
 }
 
+/**
+ * Connecte l'utilisateur à la Base de donnée et lui affecte un token
+ * @param {*} email: email de l'utilisateur
+ * @param {*} password: mot de passe de l'utilisateur
+ */
 export const authLogin = (email, password) => {
     return dispatch => {
         dispatch(authStart());
@@ -44,8 +55,8 @@ export const authLogin = (email, password) => {
             email: email,
             password: password
         })
-        .then(res => {
-            const token = res.data.key;
+        .then(response => {
+            const token = response.data.key;
             const expirationDate = new Date(new Date().getTime() + 3600 * 1000);
             localStorage.setItem('token', token);
             localStorage.setItem('expirationDate', expirationDate);
@@ -57,7 +68,15 @@ export const authLogin = (email, password) => {
         })
     }
 }
-
+/**
+ * Inscrit l'utilistaeur dans la Base de donnée et lui affecte un token
+ * @param {*} nom: nom de l'utilisateur
+ * @param {*} prenom: prénom de l'utilisateur 
+ * @param {*} email: email de l'utilisateur 
+ * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif) 
+ * @param {*} password: mot de passe de l'utilisateur 
+ * @param {*} password_confirm: mot de passe confirmé 
+ */
 export const authSignup = (nom,prenom, email,numero_tel, password, password_confirm) => {
     return dispatch => {
         dispatch(authStart());
@@ -65,6 +84,7 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
             nom: nom,
             prenom: prenom,
             email: email,
+            numero_tel: numero_tel,
             password: password,
             password_confirm: password_confirm 
         })
@@ -87,14 +107,14 @@ export const authCheckState = () => {
         const token = localStorage.getItem('token');
         if (token === undefined) {
             dispatch(logout());
-        } else {
-            const expirationDate = new Date(localStorage.getItem('expirationDate'));
-            if ( expirationDate <= new Date() ) {
-                dispatch(logout());
-            } else {
-                dispatch(authSuccess(token));
-                dispatch(checkAuthTimeout( (expirationDate.getTime() - new Date().getTime()) / 1000) );
-            }
+            return;
         }
+        const expirationDate = new Date(localStorage.getItem('expirationDate'));
+        if (expirationDate <= new Date()) {
+            dispatch(logout());
+            return;
+        }
+        dispatch(authSuccess(token));
+        dispatch(checkAuthTimeout( (expirationDate.getTime() - new Date().getTime()) / 1000) );
     }
 }

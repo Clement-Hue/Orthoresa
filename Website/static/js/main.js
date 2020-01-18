@@ -322,9 +322,8 @@ function (_Component) {
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_dom__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-dom */ "./node_modules/react-dom/index.js");
-/* harmony import */ var react_dom__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react_dom__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
+/* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
 /* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
 /* harmony import */ var _Routes__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Routes */ "./frontend/src/components/Routes.js");
 /* harmony import */ var _Users_Connexion__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Users/Connexion */ "./frontend/src/components/Users/Connexion.js");
@@ -367,34 +366,35 @@ function (_Component) {
   _createClass(NavigationBar, [{
     key: "render",
     value: function render() {
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Navbar"], {
+      console.log(this.props);
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Navbar"], {
         bg: "dark",
         expand: "lg"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Navbar"].Brand, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Navbar"].Brand, {
         as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["Link"],
         to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].home
-      }, "Accueil"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Navbar"].Toggle, {
+      }, "Accueil"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Navbar"].Toggle, {
         "aria-controls": "basic-navbar-nav"
-      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Navbar"].Collapse, {
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Navbar"].Collapse, {
         id: "basic-navbar-nav"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Nav"], {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Nav"], {
         className: "mr-auto"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Nav"].Link, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Nav"].Link, {
         as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
         to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].rendezVous
-      }, "Rendez vous"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["NavDropdown"], {
+      }, "Rendez vous"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["NavDropdown"], {
         title: "panel",
         id: "basic-nav-dropdown"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["NavDropdown"].Item, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["NavDropdown"].Item, {
         as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
         to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].Ortho_panel.listePatient
-      }, "Liste des patients"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["NavDropdown"].Item, {
+      }, "Liste des patients"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["NavDropdown"].Item, {
         as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
         to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].Ortho_panel.agenda
-      }, "Agenda")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Nav"].Link, {
+      }, "Agenda")), this.props.isAuthenticated ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Nav"].Link, {
         as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
         to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].users.deconnexion
-      }, "D\xE9connexion"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_2__["Nav"].Link, {
+      }, "D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Nav"].Link, {
         as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
         to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].users.inscription
       }, "S'inscrire "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Users_Connexion__WEBPACK_IMPORTED_MODULE_5__["default"], null))));
@@ -404,7 +404,21 @@ function (_Component) {
   return NavigationBar;
 }(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
 
-/* harmony default export */ __webpack_exports__["default"] = (NavigationBar);
+var mapStateToProps = function mapStateToProps(state) {
+  return {
+    isAuthenticated: state.token !== null
+  };
+};
+
+var mapDispatchToProps = function mapDispatchToProps(dispatch) {
+  return {
+    onTryAutoSignup: function onTryAutoSignup() {
+      return dispatch(actions.authCheckState());
+    }
+  };
+};
+
+/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_2__["connect"])(mapStateToProps, mapDispatchToProps)(NavigationBar));
 
 /***/ }),
 
@@ -686,6 +700,7 @@ function (_Component) {
 
     /**
      * Check si c'est une range selection ou un click selection et met à jour les states en conséquence
+     * pour pré-remplir les formulaire d'ajout d'absence ou de rendez-vous
      */
     value: function componentDidMount() {
       if (this.props.selectedCells && this.props.selectedCells.length == 1) {
@@ -1842,6 +1857,7 @@ function (_Component) {
           'commentaire': _this.state.commentaire,
           "confirme": _this.state.confirme
         };
+        console.log(data);
 
         _this.Modify_Rendez_vous(data);
       }
@@ -1871,8 +1887,8 @@ function (_Component) {
       patient: {},
       commentaire: '',
       errors: [],
-      confirme: undefined,
-      alert_mail: false
+      alert_mail: false,
+      confirme: undefined
     };
     return _this;
   }
@@ -1928,9 +1944,8 @@ function (_Component) {
       var heureFin = this.state.heureFin;
       var errors = this.state.errors;
       var commentaire = this.state.commentaire;
-      var confirme = this.state.confirme;
+      var confirme = this.props.confirme;
       var alert_mail = this.state.alert_mail;
-      var show_confirm = this.props.confirme;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Modifier un rendez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
@@ -1970,7 +1985,7 @@ function (_Component) {
         name: "commentaire",
         defaultValue: commentaire,
         onChange: this.handleInputChange
-      })), !show_confirm ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      })), !confirme ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "validateID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Check, {
         type: "checkbox",
@@ -2246,13 +2261,22 @@ function (_Component) {
     key: "render",
     value: function render() {
       var show = this.state.show;
+      var error = null;
+
+      if (this.props.error) {
+        react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+          className: "alert alert-danger",
+          role: "alert"
+        }, this.props.error);
+      }
+
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, this.ConnexionButton(), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"], {
         show: show,
         onHide: this.handleClose,
         animation: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Connexion")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Connexion")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, error, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "email",
@@ -2272,7 +2296,16 @@ function (_Component) {
       }, "S'enregistrer"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "secondary",
         onClick: this.handleClose
-      }, "Fermer"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      }, "Fermer"), this.props.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        disabled: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
+        as: "span",
+        animation: "border",
+        size: "sm",
+        role: "status",
+        "aria-hidden": "true"
+      }), "Chargement...") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         onClick: this.handleClose
       }, "Connexion"))));
@@ -2345,6 +2378,10 @@ var authFail = function authFail(error) {
     error: error
   };
 };
+/**
+ * Action de déconnection, retire du store le token et l'expirationDate
+ */
+
 var logout = function logout() {
   localStorage.removeItem('token');
   localStorage.removeItem('expirationDate');
@@ -2352,6 +2389,11 @@ var logout = function logout() {
     type: _actionTypes__WEBPACK_IMPORTED_MODULE_1__["AUTH_LOGOUT"]
   };
 };
+/**
+ * Déconnecte automatiquement l'utilisateur après l'expriationDate 
+ * @param {*} expirationTime: Temps après lequel l'utilisateur est déconnecté
+ */
+
 var checkAuthTimeout = function checkAuthTimeout(expirationTime) {
   return function (dispatch) {
     setTimeout(function () {
@@ -2359,14 +2401,20 @@ var checkAuthTimeout = function checkAuthTimeout(expirationTime) {
     }, expirationTime * 1000);
   };
 };
+/**
+ * Connecte l'utilisateur à la Base de donnée et lui affecte un token
+ * @param {*} email: email de l'utilisateur
+ * @param {*} password: mot de passe de l'utilisateur
+ */
+
 var authLogin = function authLogin(email, password) {
   return function (dispatch) {
     dispatch(authStart());
     axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/connexion/', {
       email: email,
       password: password
-    }).then(function (res) {
-      var token = res.data.key;
+    }).then(function (response) {
+      var token = response.data.key;
       var expirationDate = new Date(new Date().getTime() + 3600 * 1000);
       localStorage.setItem('token', token);
       localStorage.setItem('expirationDate', expirationDate);
@@ -2377,6 +2425,16 @@ var authLogin = function authLogin(email, password) {
     });
   };
 };
+/**
+ * Inscrit l'utilistaeur dans la Base de donnée et lui affecte un token
+ * @param {*} nom: nom de l'utilisateur
+ * @param {*} prenom: prénom de l'utilisateur 
+ * @param {*} email: email de l'utilisateur 
+ * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif) 
+ * @param {*} password: mot de passe de l'utilisateur 
+ * @param {*} password_confirm: mot de passe confirmé 
+ */
+
 var authSignup = function authSignup(nom, prenom, email, numero_tel, password, password_confirm) {
   return function (dispatch) {
     dispatch(authStart());
@@ -2384,6 +2442,7 @@ var authSignup = function authSignup(nom, prenom, email, numero_tel, password, p
       nom: nom,
       prenom: prenom,
       email: email,
+      numero_tel: numero_tel,
       password: password,
       password_confirm: password_confirm
     }).then(function (response) {
@@ -2404,16 +2463,18 @@ var authCheckState = function authCheckState() {
 
     if (token === undefined) {
       dispatch(logout());
-    } else {
-      var expirationDate = new Date(localStorage.getItem('expirationDate'));
-
-      if (expirationDate <= new Date()) {
-        dispatch(logout());
-      } else {
-        dispatch(authSuccess(token));
-        dispatch(checkAuthTimeout((expirationDate.getTime() - new Date().getTime()) / 1000));
-      }
+      return;
     }
+
+    var expirationDate = new Date(localStorage.getItem('expirationDate'));
+
+    if (expirationDate <= new Date()) {
+      dispatch(logout());
+      return;
+    }
+
+    dispatch(authSuccess(token));
+    dispatch(checkAuthTimeout((expirationDate.getTime() - new Date().getTime()) / 1000));
   };
 };
 
@@ -2465,8 +2526,14 @@ var authLogout = function authLogout(state, action) {
     token: null
   });
 };
+/**
+ * Met à jour le store en fonction de l'action passé en paramètre 
+ * @param {*} state: Etat du store (token, error, loading) 
+ * @param {*} action: action envoyé au reducer, celà permet de mettre à jour le store 
+ */
 
-var reducer = function reducer() {
+
+var authReducer = function authReducer() {
   var state = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : initialState;
   var action = arguments.length > 1 ? arguments[1] : undefined;
 
@@ -2488,7 +2555,7 @@ var reducer = function reducer() {
   }
 };
 
-/* harmony default export */ __webpack_exports__["default"] = (reducer);
+/* harmony default export */ __webpack_exports__["default"] = (authReducer);
 
 /***/ }),
 
@@ -2508,6 +2575,11 @@ function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { va
 
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
+/**
+ * Met à jour un objet 
+ * @param {*} oldObject: objet à mettre à jour
+ * @param {*} updatedProperties: prorpiéte de l'objet à changer
+ */
 var updateObject = function updateObject(oldObject, updatedProperties) {
   return _objectSpread({}, oldObject, {}, updatedProperties);
 };
@@ -2615,10 +2687,9 @@ axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.xsrfCookieName = 'csrftoke
 axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.xsrfHeaderName = "X-CSRFTOKEN";
 var composeEnhances = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || redux__WEBPACK_IMPORTED_MODULE_7__["compose"];
 var store = Object(redux__WEBPACK_IMPORTED_MODULE_7__["createStore"])(_components_store_reducers_auth__WEBPACK_IMPORTED_MODULE_6__["default"], composeEnhances(Object(redux__WEBPACK_IMPORTED_MODULE_7__["applyMiddleware"])(redux_thunk__WEBPACK_IMPORTED_MODULE_9__["default"])));
-var app = react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_redux__WEBPACK_IMPORTED_MODULE_8__["Provider"], {
+react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_redux__WEBPACK_IMPORTED_MODULE_8__["Provider"], {
   store: store
-}, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_components_App__WEBPACK_IMPORTED_MODULE_2__["default"], null));
-react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(app, document.getElementById('app'));
+}, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_components_App__WEBPACK_IMPORTED_MODULE_2__["default"], null)), document.getElementById('app'));
 
 /***/ }),
 

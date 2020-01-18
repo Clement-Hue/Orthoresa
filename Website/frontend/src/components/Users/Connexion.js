@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form } from 'react-bootstrap';
+import {Button,Modal,Form,Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import ReactDOM from "react-dom";
 
@@ -29,6 +29,10 @@ class Connexion extends Component
   render()
   {
     const {show} = this.state
+    let error = null;
+    if (this.props.error) {
+        <div className="alert alert-danger" role="alert" >{this.props.error}</div>
+    }
     return (
         <>
         {this.ConnexionButton()}
@@ -37,7 +41,7 @@ class Connexion extends Component
           <Modal.Title> Connexion</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-
+            {error}
           <Form>
             <Form.Group controlId="emailID">
               <Form.Label> Adresse mail</Form.Label>
@@ -51,6 +55,7 @@ class Connexion extends Component
               </Form.Text>
             </Form.Group>
           </Form>
+        
 
         </Modal.Body>
         <Modal.Footer>
@@ -60,9 +65,24 @@ class Connexion extends Component
           <Button variant="secondary" onClick={this.handleClose}>
            Fermer 
           </Button>
+          { this.props.loading ? 
+          <Button variant="primary" disabled>
+            <Spinner
+                as="span"
+                animation="border"
+                size="sm"
+                role="status"
+                aria-hidden="true"
+                />
+                Chargement...
+            </Button>
+
+            : 
+
           <Button variant="primary" onClick={this.handleClose}>
            Connexion 
           </Button>
+        }
         </Modal.Footer>
       </Modal>
       </>

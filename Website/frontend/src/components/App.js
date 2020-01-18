@@ -22,7 +22,7 @@ class App extends Component
   {
     return (
       <Router>
-        <Header/>
+        <Header />
           <Switch >  
             <Route  path={routes.home} exact component={Home} />
             <Route  path={routes.Ortho_panel.agenda} component={Agenda} />

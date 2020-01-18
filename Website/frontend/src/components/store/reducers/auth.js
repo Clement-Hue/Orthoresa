@@ -35,7 +35,12 @@ const authLogout = (state, action) => {
     });
 }
 
-const reducer = (state=initialState, action) => {
+/**
+ * Met à jour le store en fonction de l'action passé en paramètre 
+ * @param {*} state: Etat du store (token, error, loading) 
+ * @param {*} action: action envoyé au reducer, celà permet de mettre à jour le store 
+ */
+const authReducer = (state=initialState, action) => {
     switch (action.type) {
         case actionTypes.AUTH_START: return authStart(state, action);
         case actionTypes.AUTH_SUCCESS: return authSuccess(state, action);
@@ -46,4 +51,4 @@ const reducer = (state=initialState, action) => {
     }
 }
 
-export default reducer;
+export default authReducer;

@@ -11,7 +11,7 @@ class Header extends Component
   {
     return (
         <header>
-            <NavigationBar/>
+            <NavigationBar />
         </header>
     );
   }

@@ -1,10 +1,10 @@
 import React from 'react';
-import { ReactAgenda , ReactAgendaCtrl, guid } from 'react-agenda';
+import { ReactAgenda , guid } from 'react-agenda';
 import AgendaAddModal from "./AddModal/Agenda_AddModal";
 import InfoRdvModal from './EditModal/InfoRdvModal';
 import ModifyAbs_Modal from "./EditModal/ModifyAbs_Modal";
 import moment from 'moment'
-import {Modal,Button,ButtonGroup ,Glyphicon} from 'react-bootstrap';
+import {Modal,Button,ButtonGroup } from 'react-bootstrap';
 import axios from 'axios';
 import cookie from 'react-cookies';
 import   "../../../css/agenda.css";

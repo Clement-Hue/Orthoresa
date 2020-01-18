@@ -36,6 +36,7 @@ export default class Agenda_AddModal extends Component {
 
     /**
      * Check si c'est une range selection ou un click selection et met à jour les states en conséquence
+     * pour pré-remplir les formulaire d'ajout d'absence ou de rendez-vous
      */
     componentDidMount(){
         if(this.props.selectedCells && this.props.selectedCells.length == 1){
