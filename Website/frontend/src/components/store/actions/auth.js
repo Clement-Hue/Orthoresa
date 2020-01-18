@@ -26,6 +26,7 @@ export const authFail = error => {
 export const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('expirationDate');
+    localStorage.removeItem('is_ortho');
     return {
         type: actionTypes.AUTH_LOGOUT
     };
@@ -51,7 +52,7 @@ export const checkAuthTimeout = expirationTime => {
 export const authLogin = (email, password) => {
     return dispatch => {
         dispatch(authStart());
-        axios.post('/api/connexion/', {
+        axios.post('/auth/login/', {
             email: email,
             password: password
         })
@@ -60,11 +61,13 @@ export const authLogin = (email, password) => {
             const expirationDate = new Date(new Date().getTime() + 3600 * 1000);
             localStorage.setItem('token', token);
             localStorage.setItem('expirationDate', expirationDate);
+            localStorage.setItem('is_ortho',response.data.is_ortho)
             dispatch(authSuccess(token));
             dispatch(checkAuthTimeout(3600));
         })
-        .catch(err => {
-            dispatch(authFail(err));
+        .catch(error => {
+            console.log(error)
+            dispatch(authFail(error));
         })
     }
 }
@@ -80,7 +83,7 @@ export const authLogin = (email, password) => {
 export const authSignup = (nom,prenom, email,numero_tel, password, password_confirm) => {
     return dispatch => {
         dispatch(authStart());
-        axios.post('/api/inscription/', {
+        axios.post('/auth/inscription/', {
             nom: nom,
             prenom: prenom,
             email: email,
@@ -93,6 +96,7 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
             const expirationDate = new Date(new Date().getTime() + 3600 * 1000);
             localStorage.setItem('token', token);
             localStorage.setItem('expirationDate', expirationDate);
+            localStorage.setItem('is_ortho',response.data.is_ortho)
             dispatch(authSuccess(token));
             dispatch(checkAuthTimeout(3600));
         })

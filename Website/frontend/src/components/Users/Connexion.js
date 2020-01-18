@@ -1,9 +1,8 @@
 import React, { Component } from 'react';
 import {Button,Modal,Form,Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import ReactDOM from "react-dom";
-
-
+import {connect} from 'react-redux'
+import * as actions from "../store/actions/auth"
 
 class Connexion extends Component 
 {
@@ -11,9 +10,35 @@ class Connexion extends Component
     {
         super()
         this.state = {
+            eamil: '',
+            password: '',
             show:false
         }
     }
+    /**
+     * Vérifie le formulaire de connexion et envoie à la Base de donnée pour se connecté
+     * @param  {} e
+     */
+    handleSubmit = (e) => {
+        this.props.connexion(this.state.email,this.state.password)
+        if (!this.props.loading){
+            this.handleClose()
+        }
+    }
+
+
+    /**
+     * @param  {} e 
+     * Met à jour les states du formulaire en cas d'événemnt onChange 
+     */
+    handleInputChange = (e) =>{
+        e.preventDefault()
+        this.setState({
+            [e.target.name] : e.target.value
+        })
+    }
+
+
     handleClose = () => this.setState({show:false});
     handleShow = () => this.setState({show:true});
 
@@ -29,10 +54,6 @@ class Connexion extends Component
   render()
   {
     const {show} = this.state
-    let error = null;
-    if (this.props.error) {
-        <div className="alert alert-danger" role="alert" >{this.props.error}</div>
-    }
     return (
         <>
         {this.ConnexionButton()}
@@ -41,15 +62,14 @@ class Connexion extends Component
           <Modal.Title> Connexion</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-            {error}
           <Form>
             <Form.Group controlId="emailID">
               <Form.Label> Adresse mail</Form.Label>
-              <Form.Control type="email" placeholder="Enter email" />
+              <Form.Control type="email" name='email' placeholder="Enter email" onChange={this.handleInputChange} />
             </Form.Group>
             <Form.Group controlId="passwordID">
               <Form.Label>Mot de passe</Form.Label>
-              <Form.Control type="password" placeholder="Entrez votre mot de passe" />
+              <Form.Control type="password" name='password' placeholder="Entrez votre mot de passe" onChange={this.handleInputChange}/>
               <Form.Text className='text-muted'>
                 Mot de passe oublié ? <Link to=''> cliquez ici </Link> 
               </Form.Text>
@@ -79,7 +99,7 @@ class Connexion extends Component
 
             : 
 
-          <Button variant="primary" onClick={this.handleClose}>
+          <Button variant="primary" onClick={this.handleSubmit}>
            Connexion 
           </Button>
         }
@@ -90,4 +110,18 @@ class Connexion extends Component
   }
 }
 
-export default Connexion;
+const mapStateToProps = state => {
+    return {
+        loading: state.loading,
+        error: state.error
+    }
+  }
+  
+const mapDispatchToProps = dispatch => {
+    return {
+        connexion: (email,password) => dispatch(actions.authLogin(email,password)) 
+    }
+}
+
+
+export default connect(mapStateToProps,mapDispatchToProps)(Connexion);

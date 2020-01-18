@@ -23,7 +23,7 @@ class NavigationBar extends Component
                       <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.agenda}>Agenda</NavDropdown.Item>
                 </NavDropdown>
                 {(this.props.isAuthenticated) ? 
-                  <Nav.Link as={NavLink} to={routes.users.deconnexion}>Déconnexion</Nav.Link>
+                  <Button variant='link' onClick={this.props.deconnexion}> Déconnexion</Button>
                   :
                   <Nav.Link as={NavLink} to={routes.users.inscription}>S'inscrire </Nav.Link>
                 }
@@ -43,7 +43,7 @@ const mapStateToProps = state => {
 
 const mapDispatchToProps = dispatch => {
     return {
-      onTryAutoSignup: () => dispatch(actions.authCheckState())
+      deconnexion: () => dispatch(action.logout())
     }
 }
   

@@ -391,10 +391,10 @@ function (_Component) {
       }, "Liste des patients"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["NavDropdown"].Item, {
         as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
         to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].Ortho_panel.agenda
-      }, "Agenda")), this.props.isAuthenticated ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Nav"].Link, {
-        as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
-        to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].users.deconnexion
-      }, "D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Nav"].Link, {
+      }, "Agenda")), this.props.isAuthenticated ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "link",
+        onClick: this.props.deconnexion
+      }, " D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Nav"].Link, {
         as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
         to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].users.inscription
       }, "S'inscrire "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Users_Connexion__WEBPACK_IMPORTED_MODULE_5__["default"], null))));
@@ -412,8 +412,8 @@ var mapStateToProps = function mapStateToProps(state) {
 
 var mapDispatchToProps = function mapDispatchToProps(dispatch) {
   return {
-    onTryAutoSignup: function onTryAutoSignup() {
-      return dispatch(actions.authCheckState());
+    deconnexion: function deconnexion() {
+      return dispatch(action.logout());
     }
   };
 };
@@ -2194,9 +2194,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
 /* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
-/* harmony import */ var react_dom__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-dom */ "./node_modules/react-dom/index.js");
-/* harmony import */ var react_dom__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(react_dom__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
+/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
@@ -2219,6 +2221,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
+
 var Connexion =
 /*#__PURE__*/
 function (_Component) {
@@ -2230,6 +2233,20 @@ function (_Component) {
     _classCallCheck(this, Connexion);
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Connexion).call(this));
+
+    _this.handleSubmit = function (e) {
+      _this.props.connexion(_this.state.email, _this.state.password);
+
+      if (!_this.props.loading) {
+        _this.handleClose();
+      }
+    };
+
+    _this.handleInputChange = function (e) {
+      e.preventDefault();
+
+      _this.setState(_defineProperty({}, e.target.name, e.target.value));
+    };
 
     _this.handleClose = function () {
       return _this.setState({
@@ -2244,10 +2261,17 @@ function (_Component) {
     };
 
     _this.state = {
+      eamil: '',
+      password: '',
       show: false
     };
     return _this;
   }
+  /**
+   * Vérifie le formulaire de connexion et envoie à la Base de donnée pour se connecté
+   * @param  {} e
+   */
+
 
   _createClass(Connexion, [{
     key: "ConnexionButton",
@@ -2261,31 +2285,26 @@ function (_Component) {
     key: "render",
     value: function render() {
       var show = this.state.show;
-      var error = null;
-
-      if (this.props.error) {
-        react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
-          className: "alert alert-danger",
-          role: "alert"
-        }, this.props.error);
-      }
-
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, this.ConnexionButton(), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"], {
         show: show,
         onHide: this.handleClose,
         animation: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Connexion")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, error, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Connexion")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "email",
-        placeholder: "Enter email"
+        name: "email",
+        placeholder: "Enter email",
+        onChange: this.handleInputChange
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "passwordID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "password",
-        placeholder: "Entrez votre mot de passe"
+        name: "password",
+        placeholder: "Entrez votre mot de passe",
+        onChange: this.handleInputChange
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Text, {
         className: "text-muted"
       }, "Mot de passe oubli\xE9 ? ", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"], {
@@ -2307,7 +2326,7 @@ function (_Component) {
         "aria-hidden": "true"
       }), "Chargement...") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
-        onClick: this.handleClose
+        onClick: this.handleSubmit
       }, "Connexion"))));
     }
   }]);
@@ -2315,7 +2334,22 @@ function (_Component) {
   return Connexion;
 }(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
 
-/* harmony default export */ __webpack_exports__["default"] = (Connexion);
+var mapStateToProps = function mapStateToProps(state) {
+  return {
+    loading: state.loading,
+    error: state.error
+  };
+};
+
+var mapDispatchToProps = function mapDispatchToProps(dispatch) {
+  return {
+    connexion: function connexion(email, password) {
+      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_4__["authLogin"](email, password));
+    }
+  };
+};
+
+/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_3__["connect"])(mapStateToProps, mapDispatchToProps)(Connexion));
 
 /***/ }),
 
@@ -2385,6 +2419,7 @@ var authFail = function authFail(error) {
 var logout = function logout() {
   localStorage.removeItem('token');
   localStorage.removeItem('expirationDate');
+  localStorage.removeItem('is_ortho');
   return {
     type: _actionTypes__WEBPACK_IMPORTED_MODULE_1__["AUTH_LOGOUT"]
   };
@@ -2410,7 +2445,7 @@ var checkAuthTimeout = function checkAuthTimeout(expirationTime) {
 var authLogin = function authLogin(email, password) {
   return function (dispatch) {
     dispatch(authStart());
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/connexion/', {
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/login/', {
       email: email,
       password: password
     }).then(function (response) {
@@ -2418,10 +2453,12 @@ var authLogin = function authLogin(email, password) {
       var expirationDate = new Date(new Date().getTime() + 3600 * 1000);
       localStorage.setItem('token', token);
       localStorage.setItem('expirationDate', expirationDate);
+      localStorage.setItem('is_ortho', response.data.is_ortho);
       dispatch(authSuccess(token));
       dispatch(checkAuthTimeout(3600));
-    })["catch"](function (err) {
-      dispatch(authFail(err));
+    })["catch"](function (error) {
+      console.log(error);
+      dispatch(authFail(error));
     });
   };
 };
@@ -2438,7 +2475,7 @@ var authLogin = function authLogin(email, password) {
 var authSignup = function authSignup(nom, prenom, email, numero_tel, password, password_confirm) {
   return function (dispatch) {
     dispatch(authStart());
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/inscription/', {
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/inscription/', {
       nom: nom,
       prenom: prenom,
       email: email,
@@ -2450,6 +2487,7 @@ var authSignup = function authSignup(nom, prenom, email, numero_tel, password, p
       var expirationDate = new Date(new Date().getTime() + 3600 * 1000);
       localStorage.setItem('token', token);
       localStorage.setItem('expirationDate', expirationDate);
+      localStorage.setItem('is_ortho', response.data.is_ortho);
       dispatch(authSuccess(token));
       dispatch(checkAuthTimeout(3600));
     })["catch"](function (err) {

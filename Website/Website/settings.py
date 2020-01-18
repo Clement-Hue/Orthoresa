@@ -36,14 +36,25 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
     'rest_framework',
-    "debug_toolbar",
+    'rest_framework.authtoken',
+    'rest_auth',
+    'rest_auth.registration',
+    'django.contrib.sites',
+    "allauth",
+    'allauth.account',
+    'allauth.socialaccount',
     'corsheaders',
+    "debug_toolbar",
+
     'frontend',
     'calendrier',
     'users',
     'Ortho_panel',
 ]
+
+SITE_ID = 1
 
 
 AUTH_USER_MODEL = 'users.User'
@@ -61,11 +72,12 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'Website.urls'
+print([os.path.join(BASE_DIR,'templates')])
 
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR,'templates')],
+        'DIRS': [os.path.join(BASE_DIR,'frontend/templates')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -136,8 +148,11 @@ INTERNAL_IPS = [
     '127.0.0.1',
 ]
 
+ACCOUNT_AUTHENTICATION_METHOD = 'email'
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_USERNAME_REQUIRED = False
 
-DATETIME_INPUT_FORMATS="%H:%M"
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
@@ -154,6 +169,7 @@ LOGIN_URL = 'Connexion'
 LOGIN_REDIRECT_URL = 'home'
 
 CORS_URLS_REGEX = r'^/api.*'
+# a changer en prod
 CORS_ORIGIN_ALLOW_ALL = True
 CORS_ORIGIN_WHITELIST = (
 )
