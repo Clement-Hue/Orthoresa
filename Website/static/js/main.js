@@ -166,6 +166,15 @@ function (_Component) {
           return _this.props.isAuthenticated === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages_Error404__WEBPACK_IMPORTED_MODULE_4__["default"], null);
         }
       }));
+    }, _this.OrthoRoute = function (_ref2) {
+      var Componenent = _ref2.component,
+          rest = _objectWithoutProperties(_ref2, ["component"]);
+
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], _extends({}, rest, {
+        render: function render(props) {
+          return _this.props.isAuthenticated === true & _this.props.is_ortho === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages_Error404__WEBPACK_IMPORTED_MODULE_4__["default"], null);
+        }
+      }));
     }, _temp));
   }
 
@@ -181,7 +190,7 @@ function (_Component) {
         path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].home,
         exact: true,
         component: _Pages_Home__WEBPACK_IMPORTED_MODULE_3__["default"]
-      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.AuthenticateRoute, {
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.OrthoRoute, {
         path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].Ortho_panel.agenda,
         component: _Ortho_panel_Agenda_Agenda__WEBPACK_IMPORTED_MODULE_2__["default"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
@@ -198,7 +207,8 @@ function (_Component) {
 
 var mapStateToProps = function mapStateToProps(state) {
   return {
-    isAuthenticated: state.token !== null
+    isAuthenticated: state.token !== null,
+    is_ortho: state.is_ortho
   };
 };
 

@@ -22,6 +22,14 @@ class App extends Component
         )} />
     ) 
 
+    OrthoRoute = ({component: Componenent, ...rest}) => (
+        <Route {...rest} render={props=>(
+            (this.props.isAuthenticated === true  & this.props.is_ortho === true )?
+            <Componenent {...props} />
+            : <NotFoundPage />
+        )} />
+    ) 
+
     componentDidMount() {
         this.props.onTryAutoSignup();
     }
@@ -32,7 +40,7 @@ class App extends Component
             <Header />
             <Switch >  
                 <Route  path={routes.home} exact component={Home} />
-                <this.AuthenticateRoute  path={routes.Ortho_panel.agenda} component={Agenda} />
+                <this.OrthoRoute  path={routes.Ortho_panel.agenda} component={Agenda} />
                 <Route  path={routes.rendezVous} component={Calendrier} />
                 <Route  component={NotFoundPage} />
             </Switch>
@@ -43,7 +51,8 @@ class App extends Component
 
 const mapStateToProps = state => {
   return {
-    isAuthenticated: state.token !== null
+    isAuthenticated: state.token !== null,
+    is_ortho: state.is_ortho
   }
 }
 

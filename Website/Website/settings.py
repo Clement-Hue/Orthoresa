@@ -44,7 +44,7 @@ INSTALLED_APPS = [
     'django.contrib.sites',
     "allauth",
     'allauth.account',
-    'allauth.socialaccount',
+#    'allauth.socialaccount',
     'corsheaders',
     "debug_toolbar",
 
@@ -147,6 +147,7 @@ INTERNAL_IPS = [
     '127.0.0.1',
 ]
 
+# C'est pour l'authentification
 ACCOUNT_AUTHENTICATION_METHOD = 'email'
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
@@ -164,8 +165,6 @@ STATICFILES_DIRS = (
 STATIC_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'staticfiles')
 
 
-LOGIN_URL = 'Connexion'
-LOGIN_REDIRECT_URL = 'home'
 
 CORS_URLS_REGEX = r'^/api.*'
 # a changer en prod
@@ -174,3 +173,12 @@ CORS_ORIGIN_WHITELIST = (
 )
 
 
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication'
+    )
+}
