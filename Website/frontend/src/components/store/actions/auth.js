@@ -20,6 +20,12 @@ export const authFail = error => {
         error: error
     }
 }
+
+export const authLogout = () => {
+    return {
+        type: actionTypes.AUTH_LOGOUT,
+    }
+}
 /**
  * Action de déconnection, retire du store le token et l'expirationDate
  */
@@ -27,8 +33,15 @@ export const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('expirationDate');
     localStorage.removeItem('is_ortho');
-    return {
-        type: actionTypes.AUTH_LOGOUT
+    return  dispatch =>  {
+        axios.post('auth/logout/')
+        .then(response => {
+            dispatch(authLogout())
+        })
+        .catch(error => {
+            console.log(error)
+            dispatch(authFail(error))
+        })
     };
 }
 
@@ -83,7 +96,7 @@ export const authLogin = (email, password) => {
 export const authSignup = (nom,prenom, email,numero_tel, password, password_confirm) => {
     return dispatch => {
         dispatch(authStart());
-        axios.post('/auth/inscription/', {
+        axios.post('/auth/registration/', {
             nom: nom,
             prenom: prenom,
             email: email,
@@ -101,6 +114,7 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
             dispatch(checkAuthTimeout(3600));
         })
         .catch(err => {
+            console.log(error)
             dispatch(authFail(err))
         })
     }

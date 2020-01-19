@@ -72,7 +72,6 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'Website.urls'
-print([os.path.join(BASE_DIR,'templates')])
 
 TEMPLATES = [
     {

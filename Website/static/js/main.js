@@ -327,6 +327,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
 /* harmony import */ var _Routes__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Routes */ "./frontend/src/components/Routes.js");
 /* harmony import */ var _Users_Connexion__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Users/Connexion */ "./frontend/src/components/Users/Connexion.js");
+/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
@@ -352,21 +353,33 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
+
 var NavigationBar =
 /*#__PURE__*/
 function (_Component) {
   _inherits(NavigationBar, _Component);
 
   function NavigationBar() {
+    var _getPrototypeOf2;
+
+    var _temp, _this;
+
     _classCallCheck(this, NavigationBar);
 
-    return _possibleConstructorReturn(this, _getPrototypeOf(NavigationBar).apply(this, arguments));
+    for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
+      args[_key] = arguments[_key];
+    }
+
+    return _possibleConstructorReturn(_this, (_temp = _this = _possibleConstructorReturn(this, (_getPrototypeOf2 = _getPrototypeOf(NavigationBar)).call.apply(_getPrototypeOf2, [this].concat(args))), _this.handleDeconnexion = function () {
+      _this.props.deconnexion();
+
+      _this.props.history.push('/');
+    }, _temp));
   }
 
   _createClass(NavigationBar, [{
     key: "render",
     value: function render() {
-      console.log(this.props);
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Navbar"], {
         bg: "dark",
         expand: "lg"
@@ -393,11 +406,11 @@ function (_Component) {
         to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].Ortho_panel.agenda
       }, "Agenda")), this.props.isAuthenticated ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "link",
-        onClick: this.props.deconnexion
-      }, " D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Nav"].Link, {
+        onClick: this.handleDeconnexion
+      }, " D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Nav"].Link, {
         as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
         to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].users.inscription
-      }, "S'inscrire "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Users_Connexion__WEBPACK_IMPORTED_MODULE_5__["default"], null))));
+      }, "S'inscrire "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Users_Connexion__WEBPACK_IMPORTED_MODULE_5__["default"], null)))));
     }
   }]);
 
@@ -413,12 +426,12 @@ var mapStateToProps = function mapStateToProps(state) {
 var mapDispatchToProps = function mapDispatchToProps(dispatch) {
   return {
     deconnexion: function deconnexion() {
-      return dispatch(action.logout());
+      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_6__["logout"]());
     }
   };
 };
 
-/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_2__["connect"])(mapStateToProps, mapDispatchToProps)(NavigationBar));
+/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_2__["connect"])(mapStateToProps, mapDispatchToProps)(Object(react_router_dom__WEBPACK_IMPORTED_MODULE_3__["withRouter"])(NavigationBar)));
 
 /***/ }),
 
@@ -2377,7 +2390,7 @@ var AUTH_LOGOUT = 'AUTH_LOGOUT';
 /*!*******************************************************!*\
   !*** ./frontend/src/components/store/actions/auth.js ***!
   \*******************************************************/
-/*! exports provided: authStart, authSuccess, authFail, logout, checkAuthTimeout, authLogin, authSignup, authCheckState */
+/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, checkAuthTimeout, authLogin, authSignup, authCheckState */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -2385,6 +2398,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authStart", function() { return authStart; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authSuccess", function() { return authSuccess; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authFail", function() { return authFail; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogout", function() { return authLogout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "logout", function() { return logout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "checkAuthTimeout", function() { return checkAuthTimeout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogin", function() { return authLogin; });
@@ -2412,6 +2426,11 @@ var authFail = function authFail(error) {
     error: error
   };
 };
+var authLogout = function authLogout() {
+  return {
+    type: _actionTypes__WEBPACK_IMPORTED_MODULE_1__["AUTH_LOGOUT"]
+  };
+};
 /**
  * Action de déconnection, retire du store le token et l'expirationDate
  */
@@ -2420,8 +2439,13 @@ var logout = function logout() {
   localStorage.removeItem('token');
   localStorage.removeItem('expirationDate');
   localStorage.removeItem('is_ortho');
-  return {
-    type: _actionTypes__WEBPACK_IMPORTED_MODULE_1__["AUTH_LOGOUT"]
+  return function (dispatch) {
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('auth/logout/').then(function (response) {
+      dispatch(authLogout());
+    })["catch"](function (error) {
+      console.log(error);
+      dispatch(authFail(error));
+    });
   };
 };
 /**
@@ -2475,7 +2499,7 @@ var authLogin = function authLogin(email, password) {
 var authSignup = function authSignup(nom, prenom, email, numero_tel, password, password_confirm) {
   return function (dispatch) {
     dispatch(authStart());
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/inscription/', {
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/registration/', {
       nom: nom,
       prenom: prenom,
       email: email,
@@ -2491,6 +2515,7 @@ var authSignup = function authSignup(nom, prenom, email, numero_tel, password, p
       dispatch(authSuccess(token));
       dispatch(checkAuthTimeout(3600));
     })["catch"](function (err) {
+      console.log(error);
       dispatch(authFail(err));
     });
   };
@@ -2722,7 +2747,9 @@ __webpack_require__.r(__webpack_exports__);
 
 axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.withCredentials = true;
 axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.xsrfCookieName = 'csrftoken';
-axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.xsrfHeaderName = "X-CSRFTOKEN";
+axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.xsrfHeaderName = "X-CSRFTOKEN"; // à changer en production
+
+axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.baseURL = "http://localhost:8000/";
 var composeEnhances = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || redux__WEBPACK_IMPORTED_MODULE_7__["compose"];
 var store = Object(redux__WEBPACK_IMPORTED_MODULE_7__["createStore"])(_components_store_reducers_auth__WEBPACK_IMPORTED_MODULE_6__["default"], composeEnhances(Object(redux__WEBPACK_IMPORTED_MODULE_7__["applyMiddleware"])(redux_thunk__WEBPACK_IMPORTED_MODULE_9__["default"])));
 react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_redux__WEBPACK_IMPORTED_MODULE_8__["Provider"], {

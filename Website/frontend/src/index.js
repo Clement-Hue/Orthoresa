@@ -12,6 +12,8 @@ import thunk from 'redux-thunk';
 axios.defaults.withCredentials = true;
 axios.defaults.xsrfCookieName = 'csrftoken'
 axios.defaults.xsrfHeaderName = "X-CSRFTOKEN"
+// à changer en production
+axios.defaults.baseURL = "http://localhost:8000/"
 
 const composeEnhances = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose
 

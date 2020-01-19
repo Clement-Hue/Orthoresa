@@ -41,7 +41,7 @@ class UserManager(BaseUserManager):
         return super_user 
 
 
-class User(AbstractBaseUser, PermissionsMixin):
+class User(AbstractBaseUser):
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
     numero_tel = models.CharField(max_length=20,null=True,blank=True)
