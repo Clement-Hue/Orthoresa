@@ -98,8 +98,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
-/* harmony import */ var _Ortho_panel_Agenda_Agenda__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Ortho_panel/Agenda/Agenda */ "./frontend/src/components/Ortho_panel/Agenda/Agenda.js");
-/* harmony import */ var _Pages_Home__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Pages/Home */ "./frontend/src/components/Pages/Home.js");
+/* harmony import */ var _Ortho_panel_Agenda_AgendaPage__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Ortho_panel/Agenda/AgendaPage */ "./frontend/src/components/Ortho_panel/Agenda/AgendaPage.js");
+/* harmony import */ var _Pages_HomePage__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Pages/HomePage */ "./frontend/src/components/Pages/HomePage.js");
 /* harmony import */ var _Pages_Error404__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Pages/Error404 */ "./frontend/src/components/Pages/Error404.js");
 /* harmony import */ var _Header_Header__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Header/Header */ "./frontend/src/components/Header/Header.js");
 /* harmony import */ var _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Calendrier/Calendrier */ "./frontend/src/components/Calendrier/Calendrier.js");
@@ -186,13 +186,14 @@ function (_Component) {
   }, {
     key: "render",
     value: function render() {
+      console.log(this.props);
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_5__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
         path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].home,
         exact: true,
-        component: _Pages_Home__WEBPACK_IMPORTED_MODULE_3__["default"]
+        component: _Pages_HomePage__WEBPACK_IMPORTED_MODULE_3__["default"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.OrthoRoute, {
         path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].Ortho_panel.agenda,
-        component: _Ortho_panel_Agenda_Agenda__WEBPACK_IMPORTED_MODULE_2__["default"]
+        component: _Ortho_panel_Agenda_AgendaPage__WEBPACK_IMPORTED_MODULE_2__["default"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
         path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].rendezVous,
         component: _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_6__["default"]
@@ -406,7 +407,7 @@ function (_Component) {
     return _possibleConstructorReturn(_this, (_temp = _this = _possibleConstructorReturn(this, (_getPrototypeOf2 = _getPrototypeOf(NavigationBar)).call.apply(_getPrototypeOf2, [this].concat(args))), _this.handleDeconnexion = function () {
       _this.props.deconnexion();
 
-      _this.props.history.push('/');
+      _this.props.history.push(_Routes__WEBPACK_IMPORTED_MODULE_4__["default"].home);
     }, _temp));
   }
 
@@ -1025,10 +1026,10 @@ function (_Component) {
 
 /***/ }),
 
-/***/ "./frontend/src/components/Ortho_panel/Agenda/Agenda.js":
-/*!**************************************************************!*\
-  !*** ./frontend/src/components/Ortho_panel/Agenda/Agenda.js ***!
-  \**************************************************************/
+/***/ "./frontend/src/components/Ortho_panel/Agenda/AgendaPage.js":
+/*!******************************************************************!*\
+  !*** ./frontend/src/components/Ortho_panel/Agenda/AgendaPage.js ***!
+  \******************************************************************/
 /*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -1080,17 +1081,17 @@ __webpack_require__(/*! moment/locale/fr.js */ "./node_modules/moment/locale/fr.
 
 var now = new Date();
 
-var Agenda =
+var AgendaPage =
 /*#__PURE__*/
 function (_React$Component) {
-  _inherits(Agenda, _React$Component);
+  _inherits(AgendaPage, _React$Component);
 
-  function Agenda(props) {
+  function AgendaPage(props) {
     var _this;
 
-    _classCallCheck(this, Agenda);
+    _classCallCheck(this, AgendaPage);
 
-    _this = _possibleConstructorReturn(this, _getPrototypeOf(Agenda).call(this, props));
+    _this = _possibleConstructorReturn(this, _getPrototypeOf(AgendaPage).call(this, props));
 
     _this.handleItemSize = function (items, item) {
       var data = {
@@ -1206,7 +1207,7 @@ function (_React$Component) {
    */
 
 
-  _createClass(Agenda, [{
+  _createClass(AgendaPage, [{
     key: "load_Absence",
     value: function load_Absence() {
       var _this2 = this;
@@ -1476,10 +1477,10 @@ function (_React$Component) {
     }
   }]);
 
-  return Agenda;
+  return AgendaPage;
 }(react__WEBPACK_IMPORTED_MODULE_0___default.a.Component);
 
-/* harmony default export */ __webpack_exports__["default"] = (Agenda);
+/* harmony default export */ __webpack_exports__["default"] = (AgendaPage);
 
 /***/ }),
 
@@ -2046,13 +2047,13 @@ function (_Component) {
 /*!*************************************************************!*\
   !*** ./frontend/src/components/Ortho_panel/Agenda/index.js ***!
   \*************************************************************/
-/*! exports provided: Agenda, AbsenceModal, Agenda_AddModal, ModifyAbs_Modal, InfoRdvModal */
+/*! exports provided: AgendaPage, AbsenceModal, Agenda_AddModal, ModifyAbs_Modal, InfoRdvModal */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _Agenda__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Agenda */ "./frontend/src/components/Ortho_panel/Agenda/Agenda.js");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "Agenda", function() { return _Agenda__WEBPACK_IMPORTED_MODULE_0__["default"]; });
+/* harmony import */ var _AgendaPage__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./AgendaPage */ "./frontend/src/components/Ortho_panel/Agenda/AgendaPage.js");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "AgendaPage", function() { return _AgendaPage__WEBPACK_IMPORTED_MODULE_0__["default"]; });
 
 /* harmony import */ var _AddModal_AbsenceModal__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./AddModal/AbsenceModal */ "./frontend/src/components/Ortho_panel/Agenda/AddModal/AbsenceModal.js");
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "AbsenceModal", function() { return _AddModal_AbsenceModal__WEBPACK_IMPORTED_MODULE_1__["default"]; });
@@ -2140,10 +2141,10 @@ function (_Component) {
 
 /***/ }),
 
-/***/ "./frontend/src/components/Pages/Home.js":
-/*!***********************************************!*\
-  !*** ./frontend/src/components/Pages/Home.js ***!
-  \***********************************************/
+/***/ "./frontend/src/components/Pages/HomePage.js":
+/*!***************************************************!*\
+  !*** ./frontend/src/components/Pages/HomePage.js ***!
+  \***************************************************/
 /*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -2174,28 +2175,28 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
-var Home =
+var HomePage =
 /*#__PURE__*/
 function (_Component) {
-  _inherits(Home, _Component);
+  _inherits(HomePage, _Component);
 
-  function Home() {
-    _classCallCheck(this, Home);
+  function HomePage() {
+    _classCallCheck(this, HomePage);
 
-    return _possibleConstructorReturn(this, _getPrototypeOf(Home).apply(this, arguments));
+    return _possibleConstructorReturn(this, _getPrototypeOf(HomePage).apply(this, arguments));
   }
 
-  _createClass(Home, [{
+  _createClass(HomePage, [{
     key: "render",
     value: function render() {
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("p", null, " Bienvenue sur le site de prise de rendez-vous ");
     }
   }]);
 
-  return Home;
+  return HomePage;
 }(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
 
-/* harmony default export */ __webpack_exports__["default"] = (Home);
+/* harmony default export */ __webpack_exports__["default"] = (HomePage);
 
 /***/ }),
 
@@ -2559,7 +2560,7 @@ var authSignup = function authSignup(nom, prenom, email, numero_tel, password, p
       var expirationDate = new Date(new Date().getTime() + 3600 * 1000);
       localStorage.setItem('token', token);
       localStorage.setItem('expirationDate', expirationDate);
-      localStorage.setItem('is_ortho', response.data.is_ortho);
+      localStorage.setItem('is_ortho', JSON.stringify(response.data.is_ortho));
       dispatch(authSuccess(token, is_ortho));
       dispatch(checkAuthTimeout(3600));
     })["catch"](function (err) {
@@ -2571,7 +2572,7 @@ var authSignup = function authSignup(nom, prenom, email, numero_tel, password, p
 var authCheckState = function authCheckState() {
   return function (dispatch) {
     var token = localStorage.getItem('token');
-    var is_ortho = localStorage.getItem('is_ortho');
+    var is_ortho = JSON.parse(localStorage.getItem('is_ortho'));
 
     if (token === undefined) {
       dispatch(logout());

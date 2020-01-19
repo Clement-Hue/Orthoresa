@@ -111,7 +111,7 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
             const expirationDate = new Date(new Date().getTime() + 3600 * 1000);
             localStorage.setItem('token', token);
             localStorage.setItem('expirationDate', expirationDate);
-            localStorage.setItem('is_ortho',response.data.is_ortho)
+            localStorage.setItem('is_ortho',JSON.stringify(response.data.is_ortho))
             dispatch(authSuccess(token,is_ortho));
             dispatch(checkAuthTimeout(3600));
         })
@@ -125,7 +125,7 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
 export const authCheckState = () => {
     return dispatch => {
         const token = localStorage.getItem('token');
-        const is_ortho = localStorage.getItem('is_ortho');
+        const is_ortho = JSON.parse(localStorage.getItem('is_ortho'));
         if (token === undefined) {
             dispatch(logout());
             return;

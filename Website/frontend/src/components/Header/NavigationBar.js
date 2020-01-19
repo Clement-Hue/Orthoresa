@@ -1,7 +1,7 @@
-import React, { Component,useState } from 'react';
+import React, { Component } from 'react';
 import {Navbar, Nav, NavDropdown,Button} from 'react-bootstrap';
 import {connect} from 'react-redux'
-import { withRouter,Link,NavLink } from 'react-router-dom';
+import { Link,NavLink,withRouter } from 'react-router-dom';
 import routes from "../Routes";
 import Connexion from "../Users/Connexion";
 import * as actions from "../store/actions/auth"
@@ -10,7 +10,7 @@ class NavigationBar extends Component
 {
     handleDeconnexion = () => {
         this.props.deconnexion()
-        this.props.history.push('/')
+        this.props.history.push(routes.home)
     }
     
     render()
@@ -53,5 +53,5 @@ const mapDispatchToProps = dispatch => {
     }
 }
   
-export default connect(mapStateToProps,mapDispatchToProps )(withRouter(NavigationBar));
+export default connect(mapStateToProps,mapDispatchToProps )(withRouter(NavigationBar))
 
