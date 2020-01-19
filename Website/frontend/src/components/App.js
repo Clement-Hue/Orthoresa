@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {BrowserRouter as Router, Route ,Switch} from "react-router-dom";
+import {BrowserRouter as Router, Route ,Switch ,Redirect} from "react-router-dom";
 
 import Agenda from "./Ortho_panel/Agenda/Agenda";
 import Home from "./Pages/Home";
@@ -12,26 +12,33 @@ import * as actions from "./store/actions/auth"
 import routes from "./Routes";
 
 
-
 class App extends Component 
 {
-  componentDidMount() {
-    this.props.onTryAutoSignup();
-  }
-  render()
-  {
-    return (
-      <Router>
-        <Header />
-          <Switch >  
-            <Route  path={routes.home} exact component={Home} />
-            <Route  path={routes.Ortho_panel.agenda} component={Agenda} />
-            <Route  path={routes.rendezVous} component={Calendrier} />
-            <Route  component={NotFoundPage} />
-          </Switch>
-      </Router>
-    );
-  }
+    AuthenticateRoute = ({component: Componenent, ...rest}) => (
+        <Route {...rest} render={props=>(
+            this.props.isAuthenticated === true ? 
+            <Componenent {...props} />
+            : <NotFoundPage />
+        )} />
+    ) 
+
+    componentDidMount() {
+        this.props.onTryAutoSignup();
+    }
+    render()
+    {
+        return (
+        <Router>
+            <Header />
+            <Switch >  
+                <Route  path={routes.home} exact component={Home} />
+                <this.AuthenticateRoute  path={routes.Ortho_panel.agenda} component={Agenda} />
+                <Route  path={routes.rendezVous} component={Calendrier} />
+                <Route  component={NotFoundPage} />
+            </Switch>
+        </Router>
+        );
+    }
 }
 
 const mapStateToProps = state => {
