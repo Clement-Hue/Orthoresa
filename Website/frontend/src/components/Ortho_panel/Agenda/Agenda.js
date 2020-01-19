@@ -1,8 +1,6 @@
 import React from 'react';
 import { ReactAgenda , guid } from 'react-agenda';
-import AgendaAddModal from "./AddModal/Agenda_AddModal";
-import InfoRdvModal from './EditModal/InfoRdvModal';
-import ModifyAbs_Modal from "./EditModal/ModifyAbs_Modal";
+import {ModifyAbs_Modal,InfoRdvModal,Agenda_AddModal} from '.'
 import moment from 'moment'
 import {Modal,Button,ButtonGroup } from 'react-bootstrap';
 import axios from 'axios';
@@ -302,7 +300,7 @@ componentDidMount()  {
 
           <Modal show={this.state.show_AddModal} onHide={this._closeAddModal}>
 
-              <AgendaAddModal
+              <Agenda_AddModal
                 setItems={this.setItems}
                 selectedCells={this.state.selected}
                 closeModal={this._closeAddModal}

@@ -4,7 +4,8 @@ import { updateObject } from '../utility';
 const initialState = {
     token: null,
     error: null, 
-    loading: false
+    loading: false,
+    is_ortho: false
 }
 
 const authStart = (state, action) => {
@@ -18,7 +19,8 @@ const authSuccess = (state, action) => {
     return updateObject(state, {
         token: action.token,
         error: null,
-        loading: false
+        loading: false,
+        is_ortho: action.is_ortho
     });
 }
 
@@ -31,12 +33,13 @@ const authFail = (state, action) => {
 
 const authLogout = (state, action) => {
     return updateObject(state, {
-        token: null
+        token: null,
+        is_ortho:false
     });
 }
 
 /**
- * Met à jour le store en fonction de l'action passé en paramètre 
+ * Met à jour le store en fonction de l'action dispatch
  * @param {*} state: Etat du store (token, error, loading) 
  * @param {*} action: action envoyé au reducer, celà permet de mettre à jour le store 
  */

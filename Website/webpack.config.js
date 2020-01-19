@@ -3,6 +3,11 @@ const path = require('path')
 
 
 module.exports = {
+  resolve: {
+    alias: {
+      root: path.resolve(__dirname, '/frontend/src/'),
+    }
+  },
   // Which file is the entry point to the application
   entry: './frontend/src/index.jsx',
   // Which file types are in our project, and where they are located

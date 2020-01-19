@@ -1,9 +1,7 @@
 import React, { Component } from 'react';
 import {Button,Modal,Form } from 'react-bootstrap';
-import { guid } from 'react-agenda';
 import moment from 'moment';
 import axios from 'axios';
-import cookie from 'react-cookies'
 
 
 

@@ -7,10 +7,11 @@ export const authStart = () => {
     }
 }
 
-export const authSuccess = token => {
+export const authSuccess = (token,is_ortho) => {
     return {
         type: actionTypes.AUTH_SUCCESS,
-        token: token
+        token: token,
+        is_ortho: is_ortho
     }
 }
 
@@ -72,10 +73,11 @@ export const authLogin = (email, password) => {
         .then(response => {
             const token = response.data.key;
             const expirationDate = new Date(new Date().getTime() + 3600 * 1000);
+            const is_ortho = response.data.is_ortho
             localStorage.setItem('token', token);
             localStorage.setItem('expirationDate', expirationDate);
-            localStorage.setItem('is_ortho',response.data.is_ortho)
-            dispatch(authSuccess(token));
+            localStorage.setItem('is_ortho',is_ortho)
+            dispatch(authSuccess(token,is_ortho));
             dispatch(checkAuthTimeout(3600));
         })
         .catch(error => {
@@ -110,7 +112,7 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
             localStorage.setItem('token', token);
             localStorage.setItem('expirationDate', expirationDate);
             localStorage.setItem('is_ortho',response.data.is_ortho)
-            dispatch(authSuccess(token));
+            dispatch(authSuccess(token,is_ortho));
             dispatch(checkAuthTimeout(3600));
         })
         .catch(err => {
@@ -123,6 +125,7 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
 export const authCheckState = () => {
     return dispatch => {
         const token = localStorage.getItem('token');
+        const is_ortho = localStorage.getItem('is_ortho');
         if (token === undefined) {
             dispatch(logout());
             return;
@@ -132,7 +135,7 @@ export const authCheckState = () => {
             dispatch(logout());
             return;
         }
-        dispatch(authSuccess(token));
+        dispatch(authSuccess(token,is_ortho));
         dispatch(checkAuthTimeout( (expirationDate.getTime() - new Date().getTime()) / 1000) );
     }
 }
