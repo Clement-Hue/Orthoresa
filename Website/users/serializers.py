@@ -4,7 +4,7 @@ from .models import User,Patient
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model =  User
-        fields = ["id",'nom','prenom',"is_active"] 
+        fields = ["id",'nom','prenom','email',"is_active",'is_ortho'] 
 
 class PatientSerializers(serializers.ModelSerializer):
     class Meta:

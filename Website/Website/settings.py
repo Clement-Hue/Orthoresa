@@ -44,7 +44,6 @@ INSTALLED_APPS = [
     'django.contrib.sites',
     "allauth",
     'allauth.account',
-#    'allauth.socialaccount',
     'corsheaders',
     "debug_toolbar",
 
@@ -57,7 +56,6 @@ INSTALLED_APPS = [
 SITE_ID = 1
 
 
-AUTH_USER_MODEL = 'users.User'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -147,7 +145,10 @@ INTERNAL_IPS = [
     '127.0.0.1',
 ]
 
+AUTH_USER_MODEL = 'users.User'
 # C'est pour l'authentification
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_EMAIL_VERIFICATION = 'optional'
 ACCOUNT_AUTHENTICATION_METHOD = 'email'
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
@@ -178,7 +179,14 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
     'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_jwt.authentication.JSONWebTokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
-        'rest_framework.authentication.TokenAuthentication'
+        'rest_framework.authentication.BasicAuthentication',
     )
 }
+
+REST_AUTH_SERIALIZERS = { 
+    'USER_DETAILS_SERIALIZER':'users.serializers.UserSerializer' } 
+
+
+REST_USE_JWT = True

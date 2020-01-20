@@ -19,6 +19,8 @@ from django.views.generic import TemplateView
 from django.urls import path,re_path, include
 from .router import router
 
+
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path(r'api/',include(router.urls)),
