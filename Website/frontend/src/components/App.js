@@ -30,9 +30,6 @@ class App extends Component
         )} />
     ) 
 
-    componentDidMount() {
-        this.props.onTryAutoSignup();
-    }
     render()
     {
         console.log(this.props)
@@ -41,7 +38,7 @@ class App extends Component
             <Header />
             <Switch >  
                 <Route  path={routes.home} exact component={HomePage} />
-                <this.OrthoRoute  path={routes.Ortho_panel.agenda} component={AgendaPage} />
+                <Route  path={routes.Ortho_panel.agenda} component={AgendaPage} />
                 <Route  path={routes.rendezVous} component={Calendrier} />
                 <Route  component={NotFoundPage} />
             </Switch>
@@ -57,10 +54,5 @@ const mapStateToProps = state => {
   }
 }
 
-const mapDispatchToProps = dispatch => {
-  return {
-    onTryAutoSignup: () => dispatch(actions.authCheckState())
-  }
-}
 
-export default connect(mapStateToProps, mapDispatchToProps)(App);
+export default connect(mapStateToProps )(App);

@@ -3,9 +3,9 @@ import { updateObject } from '../utility';
 
 const initialState = {
     token: null,
+    refresh_token: null,
     error: null, 
     loading: false,
-    is_ortho: false
 }
 
 const authStart = (state, action) => {
@@ -18,9 +18,9 @@ const authStart = (state, action) => {
 const authSuccess = (state, action) => {
     return updateObject(state, {
         token: action.token,
+        refresh_token: action.refresh_token,
         error: null,
         loading: false,
-        is_ortho: action.is_ortho
     });
 }
 
@@ -34,6 +34,7 @@ const authFail = (state, action) => {
 const authLogout = (state, action) => {
     return updateObject(state, {
         token: null,
+        refresh_token: null,
         is_ortho:false
     });
 }

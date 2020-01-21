@@ -7,11 +7,11 @@ export const authStart = () => {
     }
 }
 
-export const authSuccess = (token,is_ortho) => {
+export const authSuccess = (token,refresh_token) => {
     return {
         type: actionTypes.AUTH_SUCCESS,
         token: token,
-        is_ortho: is_ortho
+        refresh_token :refresh_token
     }
 }
 
@@ -32,8 +32,6 @@ export const authLogout = () => {
  */
 export const logout = () => {
     localStorage.removeItem('token');
-    localStorage.removeItem('expirationDate');
-    localStorage.removeItem('is_ortho');
     return  dispatch =>  {
         axios.post('auth/logout/')
         .then(response => {
@@ -47,18 +45,6 @@ export const logout = () => {
 }
 
 /**
- * Déconnecte automatiquement l'utilisateur après l'expriationDate 
- * @param {*} expirationTime: Temps après lequel l'utilisateur est déconnecté
- */
-export const checkAuthTimeout = expirationTime => {
-    return dispatch => {
-        setTimeout(() => {
-            dispatch(logout());
-        }, expirationTime * 1000)
-    }
-}
-
-/**
  * Connecte l'utilisateur à la Base de donnée et lui affecte un token
  * @param {*} email: email de l'utilisateur
  * @param {*} password: mot de passe de l'utilisateur
@@ -66,19 +52,16 @@ export const checkAuthTimeout = expirationTime => {
 export const authLogin = (email, password) => {
     return dispatch => {
         dispatch(authStart());
-        axios.post('/auth/login/', {
+        axios.post('/auth/token/', {
             email: email,
             password: password
         })
         .then(response => {
-            const token = response.data.key;
-            const expirationDate = new Date(new Date().getTime() + 3600 * 1000);
-            const is_ortho = response.data.is_ortho
-            localStorage.setItem('token', token);
-            localStorage.setItem('expirationDate', expirationDate);
-            localStorage.setItem('is_ortho',is_ortho)
-            dispatch(authSuccess(token,is_ortho));
-            dispatch(checkAuthTimeout(3600));
+            const token = response.data.access
+            const refresh_token = response.data.refresh
+            localStorage.setItem('token',token);
+            localStorage.setItem('refresh_token',refresh_token);
+            dispatch(authSuccess(token,refresh_token));
         })
         .catch(error => {
             console.log(error)
@@ -107,13 +90,11 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
             password_confirm: password_confirm 
         })
         .then(response => {
-            const token = response.data.key;
-            const expirationDate = new Date(new Date().getTime() + 3600 * 1000);
-            localStorage.setItem('token', token);
-            localStorage.setItem('expirationDate', expirationDate);
-            localStorage.setItem('is_ortho',JSON.stringify(response.data.is_ortho))
-            dispatch(authSuccess(token,is_ortho));
-            dispatch(checkAuthTimeout(3600));
+            const token = response.data.token
+            const refresh_token = response.data.refresh
+            localStorage.setItem('token',token);
+            localStorage.setItem('refresh_token',refresh_token);
+            dispatch(authSuccess(token,refresh_token))
         })
         .catch(err => {
             console.log(error)
@@ -125,7 +106,6 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
 export const authCheckState = () => {
     return dispatch => {
         const token = localStorage.getItem('token');
-        const is_ortho = JSON.parse(localStorage.getItem('is_ortho'));
         if (token === undefined) {
             dispatch(logout());
             return;
@@ -135,7 +115,7 @@ export const authCheckState = () => {
             dispatch(logout());
             return;
         }
-        dispatch(authSuccess(token,is_ortho));
+        dispatch(authSuccess(token));
         dispatch(checkAuthTimeout( (expirationDate.getTime() - new Date().getTime()) / 1000) );
     }
 }

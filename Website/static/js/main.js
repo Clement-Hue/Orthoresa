@@ -179,11 +179,6 @@ function (_Component) {
   }
 
   _createClass(App, [{
-    key: "componentDidMount",
-    value: function componentDidMount() {
-      this.props.onTryAutoSignup();
-    }
-  }, {
     key: "render",
     value: function render() {
       console.log(this.props);
@@ -191,7 +186,7 @@ function (_Component) {
         path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].home,
         exact: true,
         component: _Pages_HomePage__WEBPACK_IMPORTED_MODULE_3__["default"]
-      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.OrthoRoute, {
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
         path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].Ortho_panel.agenda,
         component: _Ortho_panel_Agenda_AgendaPage__WEBPACK_IMPORTED_MODULE_2__["default"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
@@ -213,15 +208,7 @@ var mapStateToProps = function mapStateToProps(state) {
   };
 };
 
-var mapDispatchToProps = function mapDispatchToProps(dispatch) {
-  return {
-    onTryAutoSignup: function onTryAutoSignup() {
-      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_8__["authCheckState"]());
-    }
-  };
-};
-
-/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_7__["connect"])(mapStateToProps, mapDispatchToProps)(App));
+/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_7__["connect"])(mapStateToProps)(App));
 
 /***/ }),
 
@@ -2437,7 +2424,7 @@ var AUTH_LOGOUT = 'AUTH_LOGOUT';
 /*!*******************************************************!*\
   !*** ./frontend/src/components/store/actions/auth.js ***!
   \*******************************************************/
-/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, checkAuthTimeout, authLogin, authSignup, authCheckState */
+/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, authLogin, authSignup, authCheckState */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -2447,7 +2434,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authFail", function() { return authFail; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogout", function() { return authLogout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "logout", function() { return logout; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "checkAuthTimeout", function() { return checkAuthTimeout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogin", function() { return authLogin; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authSignup", function() { return authSignup; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authCheckState", function() { return authCheckState; });
@@ -2461,11 +2447,11 @@ var authStart = function authStart() {
     type: _actionTypes__WEBPACK_IMPORTED_MODULE_1__["AUTH_START"]
   };
 };
-var authSuccess = function authSuccess(token, is_ortho) {
+var authSuccess = function authSuccess(token, refresh_token) {
   return {
     type: _actionTypes__WEBPACK_IMPORTED_MODULE_1__["AUTH_SUCCESS"],
     token: token,
-    is_ortho: is_ortho
+    refresh_token: refresh_token
   };
 };
 var authFail = function authFail(error) {
@@ -2485,8 +2471,6 @@ var authLogout = function authLogout() {
 
 var logout = function logout() {
   localStorage.removeItem('token');
-  localStorage.removeItem('expirationDate');
-  localStorage.removeItem('is_ortho');
   return function (dispatch) {
     axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('auth/logout/').then(function (response) {
       dispatch(authLogout());
@@ -2494,18 +2478,6 @@ var logout = function logout() {
       console.log(error);
       dispatch(authFail(error));
     });
-  };
-};
-/**
- * Déconnecte automatiquement l'utilisateur après l'expriationDate 
- * @param {*} expirationTime: Temps après lequel l'utilisateur est déconnecté
- */
-
-var checkAuthTimeout = function checkAuthTimeout(expirationTime) {
-  return function (dispatch) {
-    setTimeout(function () {
-      dispatch(logout());
-    }, expirationTime * 1000);
   };
 };
 /**
@@ -2517,18 +2489,15 @@ var checkAuthTimeout = function checkAuthTimeout(expirationTime) {
 var authLogin = function authLogin(email, password) {
   return function (dispatch) {
     dispatch(authStart());
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/login/', {
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/token/', {
       email: email,
       password: password
     }).then(function (response) {
-      var token = response.data.key;
-      var expirationDate = new Date(new Date().getTime() + 3600 * 1000);
-      var is_ortho = response.data.is_ortho;
+      var token = response.data.access;
+      var refresh_token = response.data.refresh;
       localStorage.setItem('token', token);
-      localStorage.setItem('expirationDate', expirationDate);
-      localStorage.setItem('is_ortho', is_ortho);
-      dispatch(authSuccess(token, is_ortho));
-      dispatch(checkAuthTimeout(3600));
+      localStorage.setItem('refresh_token', refresh_token);
+      dispatch(authSuccess(token, refresh_token));
     })["catch"](function (error) {
       console.log(error);
       dispatch(authFail(error));
@@ -2556,13 +2525,11 @@ var authSignup = function authSignup(nom, prenom, email, numero_tel, password, p
       password: password,
       password_confirm: password_confirm
     }).then(function (response) {
-      var token = response.data.key;
-      var expirationDate = new Date(new Date().getTime() + 3600 * 1000);
+      var token = response.data.token;
+      var refresh_token = response.data.refresh;
       localStorage.setItem('token', token);
-      localStorage.setItem('expirationDate', expirationDate);
-      localStorage.setItem('is_ortho', JSON.stringify(response.data.is_ortho));
-      dispatch(authSuccess(token, is_ortho));
-      dispatch(checkAuthTimeout(3600));
+      localStorage.setItem('refresh_token', refresh_token);
+      dispatch(authSuccess(token, refresh_token));
     })["catch"](function (err) {
       console.log(error);
       dispatch(authFail(err));
@@ -2572,7 +2539,6 @@ var authSignup = function authSignup(nom, prenom, email, numero_tel, password, p
 var authCheckState = function authCheckState() {
   return function (dispatch) {
     var token = localStorage.getItem('token');
-    var is_ortho = JSON.parse(localStorage.getItem('is_ortho'));
 
     if (token === undefined) {
       dispatch(logout());
@@ -2586,7 +2552,7 @@ var authCheckState = function authCheckState() {
       return;
     }
 
-    dispatch(authSuccess(token, is_ortho));
+    dispatch(authSuccess(token));
     dispatch(checkAuthTimeout((expirationDate.getTime() - new Date().getTime()) / 1000));
   };
 };
@@ -2608,9 +2574,9 @@ __webpack_require__.r(__webpack_exports__);
 
 var initialState = {
   token: null,
+  refresh_token: null,
   error: null,
-  loading: false,
-  is_ortho: false
+  loading: false
 };
 
 var authStart = function authStart(state, action) {
@@ -2623,9 +2589,9 @@ var authStart = function authStart(state, action) {
 var authSuccess = function authSuccess(state, action) {
   return Object(_utility__WEBPACK_IMPORTED_MODULE_1__["updateObject"])(state, {
     token: action.token,
+    refresh_token: action.refresh_token,
     error: null,
-    loading: false,
-    is_ortho: action.is_ortho
+    loading: false
   });
 };
 
@@ -2639,6 +2605,7 @@ var authFail = function authFail(state, action) {
 var authLogout = function authLogout(state, action) {
   return Object(_utility__WEBPACK_IMPORTED_MODULE_1__["updateObject"])(state, {
     token: null,
+    refresh_token: null,
     is_ortho: false
   });
 };
