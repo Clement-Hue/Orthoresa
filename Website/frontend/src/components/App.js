@@ -30,6 +30,10 @@ class App extends Component
         )} />
     ) 
 
+    componentDidMount() {
+        this.props.refresh_page()
+    }
+
     render()
     {
         console.log(this.props)
@@ -54,5 +58,11 @@ const mapStateToProps = state => {
   }
 }
 
+const mapDispatchToProps = dispatch => {
+    return {
+      refresh_page: () => dispatch(actions.authCheckState())
+    }
+}
 
-export default connect(mapStateToProps )(App);
+
+export default connect(mapStateToProps,mapDispatchToProps )(App);

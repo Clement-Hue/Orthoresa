@@ -31,10 +31,10 @@ export const authLogout = () => {
  * Action de déconnection, retire du store le token et l'expirationDate
  */
 export const logout = () => {
-    localStorage.removeItem('token');
     return  dispatch =>  {
         axios.post('auth/logout/')
         .then(response => {
+            localStorage.clear()
             dispatch(authLogout())
         })
         .catch(error => {
@@ -106,16 +106,16 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
 export const authCheckState = () => {
     return dispatch => {
         const token = localStorage.getItem('token');
+        const refresh_token = localStorage.getItem('refresh_token')
         if (token === undefined) {
             dispatch(logout());
             return;
         }
-        const expirationDate = new Date(localStorage.getItem('expirationDate'));
-        if (expirationDate <= new Date()) {
-            dispatch(logout());
-            return;
-        }
-        dispatch(authSuccess(token));
-        dispatch(checkAuthTimeout( (expirationDate.getTime() - new Date().getTime()) / 1000) );
+        dispatch(authSuccess(token,refresh_token));
+    //    const expirationDate = new Date(localStorage.getItem('expirationDate'));
+    //    if (expirationDate <= new Date()) {
+    //        dispatch(logout());
+    //        return;
+    //    }
     }
 }

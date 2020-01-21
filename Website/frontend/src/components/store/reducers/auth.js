@@ -35,7 +35,6 @@ const authLogout = (state, action) => {
     return updateObject(state, {
         token: null,
         refresh_token: null,
-        is_ortho:false
     });
 }
 

@@ -28,6 +28,7 @@
   "dependencies": {
     "autoprefixer": "^9.7.3",
     "axios": "^0.19.0",
+    "axios-auth-refresh": "^2.2.1",
     "css-loader": "^3.4.1",
     "fiber": "^1.0.4",
     "fibers": "^4.0.2",

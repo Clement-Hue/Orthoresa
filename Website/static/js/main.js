@@ -179,6 +179,11 @@ function (_Component) {
   }
 
   _createClass(App, [{
+    key: "componentDidMount",
+    value: function componentDidMount() {
+      this.props.refresh_page();
+    }
+  }, {
     key: "render",
     value: function render() {
       console.log(this.props);
@@ -208,7 +213,15 @@ var mapStateToProps = function mapStateToProps(state) {
   };
 };
 
-/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_7__["connect"])(mapStateToProps)(App));
+var mapDispatchToProps = function mapDispatchToProps(dispatch) {
+  return {
+    refresh_page: function refresh_page() {
+      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_8__["authCheckState"]());
+    }
+  };
+};
+
+/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_7__["connect"])(mapStateToProps, mapDispatchToProps)(App));
 
 /***/ }),
 
@@ -2470,9 +2483,9 @@ var authLogout = function authLogout() {
  */
 
 var logout = function logout() {
-  localStorage.removeItem('token');
   return function (dispatch) {
     axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('auth/logout/').then(function (response) {
+      localStorage.clear();
       dispatch(authLogout());
     })["catch"](function (error) {
       console.log(error);
@@ -2539,21 +2552,18 @@ var authSignup = function authSignup(nom, prenom, email, numero_tel, password, p
 var authCheckState = function authCheckState() {
   return function (dispatch) {
     var token = localStorage.getItem('token');
+    var refresh_token = localStorage.getItem('refresh_token');
 
     if (token === undefined) {
       dispatch(logout());
       return;
     }
 
-    var expirationDate = new Date(localStorage.getItem('expirationDate'));
-
-    if (expirationDate <= new Date()) {
-      dispatch(logout());
-      return;
-    }
-
-    dispatch(authSuccess(token));
-    dispatch(checkAuthTimeout((expirationDate.getTime() - new Date().getTime()) / 1000));
+    dispatch(authSuccess(token, refresh_token)); //    const expirationDate = new Date(localStorage.getItem('expirationDate'));
+    //    if (expirationDate <= new Date()) {
+    //        dispatch(logout());
+    //        return;
+    //    }
   };
 };
 
@@ -2605,8 +2615,7 @@ var authFail = function authFail(state, action) {
 var authLogout = function authLogout(state, action) {
   return Object(_utility__WEBPACK_IMPORTED_MODULE_1__["updateObject"])(state, {
     token: null,
-    refresh_token: null,
-    is_ortho: false
+    refresh_token: null
   });
 };
 /**
@@ -2770,6 +2779,39 @@ axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.xsrfCookieName = 'csrftoke
 axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.xsrfHeaderName = "X-CSRFTOKEN";
 axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.baseURL = "http://localhost:8000/"; // à changer en production
 
+axios__WEBPACK_IMPORTED_MODULE_5___default.a.interceptors.request.use(function (config) {
+  var token = localStorage.getItem('token');
+  config.headers.Authorization = "Bearer ".concat(token);
+  return config;
+}, function (error) {
+  Promise.reject(error);
+}); //Add a response interceptor
+
+axios__WEBPACK_IMPORTED_MODULE_5___default.a.interceptors.response.use(function (response) {
+  return response;
+}, function (error) {
+  var originalRequest = error.config;
+
+  if (error.response.status === 401 && originalRequest.url === "".concat(axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.baseURL, "/auth/token/refresh/")) {
+    return Promise.reject(error);
+  }
+
+  if (error.response.status === 401 && !originalRequest._retry) {
+    originalRequest._retry = true;
+    var refresh_token = localStorage.getItem('refresh_token');
+    return axios__WEBPACK_IMPORTED_MODULE_5___default.a.post('/auth/token/refresh/', {
+      "refresh": refresh_token
+    }).then(function (response) {
+      if (response.status === 201) {
+        var token = response.data.access;
+        localStorage.setItem('token', token);
+        return axios__WEBPACK_IMPORTED_MODULE_5___default()(originalRequest);
+      }
+    });
+  }
+
+  return Promise.reject(error);
+});
 var composeEnhances = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || redux__WEBPACK_IMPORTED_MODULE_7__["compose"];
 var store = Object(redux__WEBPACK_IMPORTED_MODULE_7__["createStore"])(_components_store_reducers_auth__WEBPACK_IMPORTED_MODULE_6__["default"], composeEnhances(Object(redux__WEBPACK_IMPORTED_MODULE_7__["applyMiddleware"])(redux_thunk__WEBPACK_IMPORTED_MODULE_9__["default"])));
 react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_redux__WEBPACK_IMPORTED_MODULE_8__["Provider"], {
