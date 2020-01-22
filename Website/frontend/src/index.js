@@ -4,15 +4,15 @@ import App from './components/App';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import "./css/base.css";
 import axios from 'axios';
-import authReducer from "./components/store/reducers/auth";
-import { createStore, compose, applyMiddleware } from 'redux';
+import store from "./components/store/store";
 import { Provider } from 'react-redux';
-import thunk from 'redux-thunk';
+import * as actions from "./components/store/actions/auth";
+import createAuthRefreshInterceptor from 'axios-auth-refresh';
 
 
+//axios.defaults.xsrfCookieName = 'csrftoken'
+//axios.defaults.xsrfHeaderName = "X-CSRFTOKEN"
 axios.defaults.withCredentials = true;
-axios.defaults.xsrfCookieName = 'csrftoken'
-axios.defaults.xsrfHeaderName = "X-CSRFTOKEN"
 axios.defaults.baseURL = "http://localhost:8000/" // à changer en production
 
 axios.interceptors.request.use( 
@@ -25,43 +25,40 @@ axios.interceptors.request.use(
   },
 );
 
+
+
+
+// Function that will be called to refresh authorization
+const refreshAuthLogic = failedRequest => axios.post('/auth/token/refresh/',
+{'refresh': localStorage.getItem('refresh_token')}).then(response => {
+    localStorage.setItem('token', response.data.access);
+    failedRequest.response.config.headers['Authorization'] = 'Bearer ' + response.data.access;
+    return Promise.resolve();
+});
+
+// Instantiate the interceptor (you can chain it as it returns the axios instance)
+createAuthRefreshInterceptor(axios, refreshAuthLogic);
+
+
+
 //Add a response interceptor
-
-axios.interceptors.response.use((response) => {
-    return response
- }, error => {
-    const originalRequest = error.config;
- 
-    if (error.response.status === 401 && originalRequest.url === `${axios.defaults.baseURL}/auth/token/refresh/` ) {
-        return Promise.reject(error);
-    }
- 
-    if (error.response.status === 401 && !originalRequest._retry) {
- 
-        originalRequest._retry = true;
-        const refresh_token = localStorage.getItem('refresh_token') 
-        return axios.post('/auth/token/refresh/',
-            {
-                "refresh": refresh_token, 
-            })
-            .then(response => {
-                if (response.status === 201) {
-                    const token = response.data.access
-                    localStorage.setItem('token',token)
-                    return axios(originalRequest);
-                }
-            })
-    }
-    return Promise.reject(error);
- });
-
-
-
-const composeEnhances = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose
-
-const store = createStore(authReducer, composeEnhances(
-    applyMiddleware(thunk)
-));
+//axios.interceptors.response.use(
+//    response => {
+//        return response
+//    }, 
+//    error => {
+//     const {
+//         config,
+//         response: {status,data},
+//     } = error; // obtention de config et response de error
+//     const originalRequest = config;
+//     if (status == 401 && data.code === "token_not_valid"){
+//            store.dispatch(actions.refreshToken()) 
+//            axios(originalRequest)
+//        }
+//    return Promise.reject(error);
+//    }
+//);
 
 
 ReactDOM.render(

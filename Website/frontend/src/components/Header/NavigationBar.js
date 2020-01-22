@@ -43,7 +43,7 @@ class NavigationBar extends Component
 }
 const mapStateToProps = state => {
     return {
-      isAuthenticated: state.token !== null
+      isAuthenticated: state.isAuthenticated
     }
 }
 

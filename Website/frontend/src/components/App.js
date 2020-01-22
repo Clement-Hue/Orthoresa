@@ -8,7 +8,6 @@ import Header from "./Header/Header";
 import Calendrier from "./Calendrier/Calendrier";
 
 import {connect} from 'react-redux'
-import * as actions from "./store/actions/auth"
 import routes from "./Routes";
 
 
@@ -30,9 +29,6 @@ class App extends Component
         )} />
     ) 
 
-    componentDidMount() {
-        this.props.refresh_page()
-    }
 
     render()
     {
@@ -58,11 +54,6 @@ const mapStateToProps = state => {
   }
 }
 
-const mapDispatchToProps = dispatch => {
-    return {
-      refresh_page: () => dispatch(actions.authCheckState())
-    }
-}
 
 
-export default connect(mapStateToProps,mapDispatchToProps )(App);
+export default connect(mapStateToProps )(App);

@@ -7,11 +7,9 @@ export const authStart = () => {
     }
 }
 
-export const authSuccess = (token,refresh_token) => {
+export const authSuccess = () => {
     return {
         type: actionTypes.AUTH_SUCCESS,
-        token: token,
-        refresh_token :refresh_token
     }
 }
 
@@ -34,8 +32,8 @@ export const logout = () => {
     return  dispatch =>  {
         axios.post('auth/logout/')
         .then(response => {
-            localStorage.clear()
             dispatch(authLogout())
+            localStorage.clear()
         })
         .catch(error => {
             console.log(error)
@@ -61,7 +59,7 @@ export const authLogin = (email, password) => {
             const refresh_token = response.data.refresh
             localStorage.setItem('token',token);
             localStorage.setItem('refresh_token',refresh_token);
-            dispatch(authSuccess(token,refresh_token));
+            dispatch(authSuccess());
         })
         .catch(error => {
             console.log(error)
@@ -94,7 +92,7 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
             const refresh_token = response.data.refresh
             localStorage.setItem('token',token);
             localStorage.setItem('refresh_token',refresh_token);
-            dispatch(authSuccess(token,refresh_token))
+            dispatch(authSuccess())
         })
         .catch(err => {
             console.log(error)
@@ -103,19 +101,14 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
     }
 }
 
-export const authCheckState = () => {
-    return dispatch => {
-        const token = localStorage.getItem('token');
-        const refresh_token = localStorage.getItem('refresh_token')
-        if (token === undefined) {
-            dispatch(logout());
-            return;
-        }
-        dispatch(authSuccess(token,refresh_token));
-    //    const expirationDate = new Date(localStorage.getItem('expirationDate'));
-    //    if (expirationDate <= new Date()) {
-    //        dispatch(logout());
-    //        return;
-    //    }
+export const refreshToken = () => {
+    return () => {
+        axios.post('/auth/token/refresh/',{"refresh": localStorage.getItem('refresh_token'), })
+        .then(response => {
+            console.log('work')
+            const token = response.data.access
+            localStorage.setItem('token',token)
+        })
     }
 }
+

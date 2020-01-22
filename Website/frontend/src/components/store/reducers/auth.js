@@ -2,14 +2,14 @@ import * as actionTypes from '../actions/actionTypes';
 import { updateObject } from '../utility';
 
 const initialState = {
-    token: null,
-    refresh_token: null,
+    isAuthenticated: localStorage.getItem('token') ? true: false,
     error: null, 
     loading: false,
 }
 
 const authStart = (state, action) => {
     return updateObject(state, {
+        isAuthenticated: false,
         error: null,
         loading: true
     });
@@ -17,8 +17,7 @@ const authStart = (state, action) => {
 
 const authSuccess = (state, action) => {
     return updateObject(state, {
-        token: action.token,
-        refresh_token: action.refresh_token,
+        isAuthenticated: true,
         error: null,
         loading: false,
     });
@@ -26,6 +25,7 @@ const authSuccess = (state, action) => {
 
 const authFail = (state, action) => {
     return updateObject(state, {
+        isAuthenticated: false,
         error: action.error,
         loading: false
     });
@@ -33,8 +33,7 @@ const authFail = (state, action) => {
 
 const authLogout = (state, action) => {
     return updateObject(state, {
-        token: null,
-        refresh_token: null,
+        isAuthenticated: false
     });
 }
 
