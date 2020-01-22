@@ -2419,7 +2419,7 @@ var AUTH_LOGOUT = 'AUTH_LOGOUT';
 /*!*******************************************************!*\
   !*** ./frontend/src/components/store/actions/auth.js ***!
   \*******************************************************/
-/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, authLogin, authSignup, refreshToken */
+/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, authLogin, authSignup */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -2431,7 +2431,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "logout", function() { return logout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogin", function() { return authLogin; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authSignup", function() { return authSignup; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "refreshToken", function() { return refreshToken; });
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _actionTypes__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./actionTypes */ "./frontend/src/components/store/actions/actionTypes.js");
@@ -2518,7 +2517,7 @@ var authSignup = function authSignup(nom, prenom, email, numero_tel, password, p
       password: password,
       password_confirm: password_confirm
     }).then(function (response) {
-      var token = response.data.token;
+      var token = response.data.access;
       var refresh_token = response.data.refresh;
       localStorage.setItem('token', token);
       localStorage.setItem('refresh_token', refresh_token);
@@ -2526,17 +2525,6 @@ var authSignup = function authSignup(nom, prenom, email, numero_tel, password, p
     })["catch"](function (err) {
       console.log(error);
       dispatch(authFail(err));
-    });
-  };
-};
-var refreshToken = function refreshToken() {
-  return function () {
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/token/refresh/', {
-      "refresh": localStorage.getItem('refresh_token')
-    }).then(function (response) {
-      console.log('work');
-      var token = response.data.access;
-      localStorage.setItem('token', token);
     });
   };
 };
@@ -2642,6 +2630,103 @@ __webpack_require__.r(__webpack_exports__);
 var composeEnhances = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || redux__WEBPACK_IMPORTED_MODULE_1__["compose"];
 var store = Object(redux__WEBPACK_IMPORTED_MODULE_1__["createStore"])(_reducers_auth__WEBPACK_IMPORTED_MODULE_0__["default"], composeEnhances(Object(redux__WEBPACK_IMPORTED_MODULE_1__["applyMiddleware"])(redux_thunk__WEBPACK_IMPORTED_MODULE_2__["default"])));
 /* harmony default export */ __webpack_exports__["default"] = (store);
+
+/***/ }),
+
+/***/ "./frontend/src/components/store/tokenStorage.js":
+/*!*******************************************************!*\
+  !*** ./frontend/src/components/store/tokenStorage.js ***!
+  \*******************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "default", function() { return TokenStorage; });
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+
+
+var TokenStorage =
+/*#__PURE__*/
+function () {
+  function TokenStorage() {
+    _classCallCheck(this, TokenStorage);
+  }
+
+  _createClass(TokenStorage, null, [{
+    key: "isAuthenticated",
+    value: function isAuthenticated() {
+      return this.getToken() !== null;
+    }
+  }, {
+    key: "getAuthentication",
+    value: function getAuthentication() {
+      return {
+        headers: {
+          'Authorization': 'Bearer ' + this.getToken()
+        }
+      };
+    }
+  }, {
+    key: "getNewToken",
+    value: function getNewToken() {
+      var _this = this;
+
+      return new Promise(function (resolve, reject) {
+        axios__WEBPACK_IMPORTED_MODULE_0___default.a.post("/auth/token/refresh/", {
+          "refresh": _this.getRefreshToken()
+        }, _this.getAuthentication()).then(function (response) {
+          _this.storeToken(response.data.access);
+
+          _this.storeRefreshToken(response.data.refresh);
+
+          resolve(response.data.access);
+        })["catch"](function (error) {
+          reject(error);
+        });
+      });
+    }
+  }, {
+    key: "storeToken",
+    value: function storeToken(token) {
+      localStorage.setItem(TokenStorage.LOCAL_STORAGE_TOKEN, token);
+    }
+  }, {
+    key: "storeRefreshToken",
+    value: function storeRefreshToken(refreshToken) {
+      localStorage.setItem(TokenStorage.LOCAL_STORAGE_REFRESH_TOKEN, refreshToken);
+    }
+  }, {
+    key: "clear",
+    value: function clear() {
+      localStorage.removeItem(TokenStorage.LOCAL_STORAGE_TOKEN);
+      localStorage.removeItem(TokenStorage.LOCAL_STORAGE_REFRESH_TOKEN);
+    }
+  }, {
+    key: "getRefreshToken",
+    value: function getRefreshToken() {
+      return localStorage.getItem(TokenStorage.LOCAL_STORAGE_REFRESH_TOKEN);
+    }
+  }, {
+    key: "getToken",
+    value: function getToken() {
+      return localStorage.getItem(TokenStorage.LOCAL_STORAGE_TOKEN);
+    }
+  }]);
+
+  return TokenStorage;
+}();
+
+TokenStorage.LOCAL_STORAGE_TOKEN = 'token';
+TokenStorage.LOCAL_STORAGE_REFRESH_TOKEN = 'refresh_token';
+
 
 /***/ }),
 
@@ -2756,9 +2841,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_5__);
 /* harmony import */ var _components_store_store__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./components/store/store */ "./frontend/src/components/store/store.js");
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _components_store_actions_auth__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./components/store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
-/* harmony import */ var axios_auth_refresh__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! axios-auth-refresh */ "./node_modules/axios-auth-refresh/dist/index.min.js");
-/* harmony import */ var axios_auth_refresh__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(axios_auth_refresh__WEBPACK_IMPORTED_MODULE_9__);
+/* harmony import */ var _components_store_tokenStorage__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./components/store/tokenStorage */ "./frontend/src/components/store/tokenStorage.js");
+/* harmony import */ var _components_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./components/store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
 
 
 
@@ -2780,20 +2864,44 @@ axios__WEBPACK_IMPORTED_MODULE_5___default.a.interceptors.request.use(function (
   return config;
 }, function (error) {
   Promise.reject(error);
-}); // Function that will be called to refresh authorization
+});
+/* Gére le token et le refresh token */
 
-var refreshAuthLogic = function refreshAuthLogic(failedRequest) {
-  return axios__WEBPACK_IMPORTED_MODULE_5___default.a.post('/auth/token/refresh/', {
-    'refresh': localStorage.getItem('refresh_token')
-  }).then(function (response) {
-    localStorage.setItem('token', response.data.access);
-    failedRequest.response.config.headers['Authorization'] = 'Bearer ' + response.data.access;
-    return Promise.resolve();
+axios__WEBPACK_IMPORTED_MODULE_5___default.a.interceptors.response.use(function (response) {
+  // Return a successful response back to the calling service
+  return response;
+}, function (error) {
+  // Return any error which is not due to authentication back to the calling service
+  if (error.response.status !== 401) {
+    return new Promise(function (resolve, reject) {
+      reject(error);
+    });
+  } // Logout user if token refresh didn't work or user is disabled
+
+
+  if (error.config.url == '/auth/token/refresh/') {
+    _components_store_store__WEBPACK_IMPORTED_MODULE_6__["default"].dispatch(_components_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__["logout"]());
+    return new Promise(function (resolve, reject) {
+      reject(error);
+    });
+  } // Try request again with new token
+
+
+  return _components_store_tokenStorage__WEBPACK_IMPORTED_MODULE_8__["default"].getNewToken().then(function (token) {
+    var config = error.config;
+    config.headers['Authorization'] = "Bearer ".concat(token);
+    return new Promise(function (resolve, reject) {
+      axios__WEBPACK_IMPORTED_MODULE_5___default.a.request(config).then(function (response) {
+        resolve(response);
+      })["catch"](function (error) {
+        reject(error);
+      });
+    });
+  }) // New request with new token
+  ["catch"](function (error) {
+    Promise.reject(error);
   });
-}; // Instantiate the interceptor (you can chain it as it returns the axios instance)
-
-
-axios_auth_refresh__WEBPACK_IMPORTED_MODULE_9___default()(axios__WEBPACK_IMPORTED_MODULE_5___default.a, refreshAuthLogic); //Add a response interceptor
+}); //Add a response interceptor
 //axios.interceptors.response.use(
 //    response => {
 //        return response
@@ -2803,14 +2911,14 @@ axios_auth_refresh__WEBPACK_IMPORTED_MODULE_9___default()(axios__WEBPACK_IMPORTE
 //         config,
 //         response: {status,data},
 //     } = error; // obtention de config et response de error
-//     const originalRequest = config;
+//     var originalRequest = config
 //     if (status == 401 && data.code === "token_not_valid"){
-//            store.dispatch(actions.refreshToken()) 
-//            axios(originalRequest)
-//        }
+//        store.dispatch(actions.refreshToken(originalRequest)) 
+//        return axios.request(originalRequest)
+//     } 
 //    return Promise.reject(error);
 //    }
-//);
+//)
 
 react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_redux__WEBPACK_IMPORTED_MODULE_7__["Provider"], {
   store: _components_store_store__WEBPACK_IMPORTED_MODULE_6__["default"]
@@ -3357,17 +3465,6 @@ function useWillUnmount(fn) {
     };
   }, []);
 }
-
-/***/ }),
-
-/***/ "./node_modules/axios-auth-refresh/dist/index.min.js":
-/*!***********************************************************!*\
-  !*** ./node_modules/axios-auth-refresh/dist/index.min.js ***!
-  \***********************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-module.exports=function(t){var n={};function u(e){if(n[e])return n[e].exports;var r=n[e]={i:e,l:!1,exports:{}};return t[e].call(r.exports,r,r.exports,u),r.l=!0,r.exports}return u.m=t,u.c=n,u.d=function(e,r,t){u.o(e,r)||Object.defineProperty(e,r,{enumerable:!0,get:t})},u.r=function(e){"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(e,"__esModule",{value:!0})},u.t=function(r,e){if(1&e&&(r=u(r)),8&e)return r;if(4&e&&"object"==typeof r&&r&&r.__esModule)return r;var t=Object.create(null);if(u.r(t),Object.defineProperty(t,"default",{enumerable:!0,value:r}),2&e&&"string"!=typeof r)for(var n in r)u.d(t,n,function(e){return r[e]}.bind(null,n));return t},u.n=function(e){var r=e&&e.__esModule?function(){return e.default}:function(){return e};return u.d(r,"a",r),r},u.o=function(e,r){return Object.prototype.hasOwnProperty.call(e,r)},u.p="",u(u.s=0)}([function(e,o,r){"use strict";var t=this&&this.__assign||function(){return(t=Object.assign||function(e){for(var r,t=1,n=arguments.length;t<n;t++)for(var u in r=arguments[t])Object.prototype.hasOwnProperty.call(r,u)&&(e[u]=r[u]);return e}).apply(this,arguments)};Object.defineProperty(o,"__esModule",{value:!0});var n=r(1);o.defaultOptions={statusCodes:[401],skipWhileRefreshing:!0};var s={skipInstances:[],refreshCall:void 0,requestQueueInterceptorId:void 0};function i(e,r){return t(t({},e),r)}function c(e,r,t,n){return!!e&&((!e.config||!e.config.skipAuthRefresh)&&(!(!e.response||!r.statusCodes.includes(parseInt(e.response.status)))&&(!r.skipWhileRefreshing||!n.skipInstances.includes(t))))}function f(e,r,t){return t.refreshCall||(t.refreshCall=r(e),"function"==typeof t.refreshCall.then)?t.refreshCall:(console.warn("axios-auth-refresh requires `refreshTokenCall` to return a promise."),Promise.reject())}function a(e,r,t){return void 0===r.requestQueueInterceptorId&&(r.requestQueueInterceptorId=e.interceptors.request.use(function(e){return r.refreshCall.catch(function(){throw new n.default.Cancel("Request call failed")}).then(function(){return t.onRetry?t.onRetry(e):e})})),r.requestQueueInterceptorId}function l(r,e){r.interceptors.request.eject(e.requestQueueInterceptorId),e.requestQueueInterceptorId=void 0,e.refreshCall=void 0,e.skipInstances=e.skipInstances.filter(function(e){return e!==r})}function p(e,r){return r.retryInstance||e}o.default=function(n,r,u){if(void 0===u&&(u={}),"function"!=typeof r)throw new Error("axios-auth-refresh requires `refreshAuthCall` to be a function that returns a promise.");return n.interceptors.response.use(function(e){return e},function(t){if(u=i(o.defaultOptions,u),!c(t,u,n,s))return Promise.reject(t);s.skipInstances.push(n);var e=f(t,r,s);return a(n,s,u),e.finally(function(){return l(n,s)}).catch(function(e){return Promise.reject(e)}).then(function(){return e=t,r=p(n,u),e.config.skipAuthRefresh=!0,r(e.response.config);var e,r})})},o.mergeOptions=i,o.shouldInterceptError=c,o.createRefreshCall=f,o.createRequestQueueInterceptor=a,o.unsetCache=l,o.getRetryInstance=p},function(e,r){e.exports=__webpack_require__(/*! axios */ "./node_modules/axios/index.js")}]);
 
 /***/ }),
 

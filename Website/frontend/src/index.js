@@ -6,8 +6,8 @@ import "./css/base.css";
 import axios from 'axios';
 import store from "./components/store/store";
 import { Provider } from 'react-redux';
-import * as actions from "./components/store/actions/auth";
-import createAuthRefreshInterceptor from 'axios-auth-refresh';
+import TokenStorage from "./components/store/tokenStorage"
+import * as actions from "./components/store/actions/auth"
 
 
 //axios.defaults.xsrfCookieName = 'csrftoken'
@@ -25,21 +25,45 @@ axios.interceptors.request.use(
   },
 );
 
+/* Gére le token et le refresh token */
+axios.interceptors.response.use( (response) => {
+    // Return a successful response back to the calling service
+    return response;
+  }, (error) => {
+    // Return any error which is not due to authentication back to the calling service
+    if (error.response.status !== 401) {
+      return new Promise((resolve, reject) => {
+        reject(error);
+      });
+    }
 
+    // Logout user if token refresh didn't work or user is disabled
+    if (error.config.url == '/auth/token/refresh/' ) {
+        store.dispatch(actions.logout())
+      return new Promise((resolve, reject) => {
+        reject(error);
+      });
+    }
 
+    // Try request again with new token
+    return TokenStorage.getNewToken() 
+    .then(token => {
+        const config = error.config;
+        config.headers['Authorization'] = `Bearer ${token}`;
 
-// Function that will be called to refresh authorization
-const refreshAuthLogic = failedRequest => axios.post('/auth/token/refresh/',
-{'refresh': localStorage.getItem('refresh_token')}).then(response => {
-    localStorage.setItem('token', response.data.access);
-    failedRequest.response.config.headers['Authorization'] = 'Bearer ' + response.data.access;
-    return Promise.resolve();
-});
-
-// Instantiate the interceptor (you can chain it as it returns the axios instance)
-createAuthRefreshInterceptor(axios, refreshAuthLogic);
-
-
+        return new Promise((resolve, reject) => {
+          axios.request(config).then(response => {
+            resolve(response);
+          }).catch((error) => {
+            reject(error);
+          })
+        });
+    })
+        // New request with new token
+      .catch((error) => {
+      	Promise.reject(error);
+      });
+  });
 
 //Add a response interceptor
 //axios.interceptors.response.use(
@@ -51,15 +75,15 @@ createAuthRefreshInterceptor(axios, refreshAuthLogic);
 //         config,
 //         response: {status,data},
 //     } = error; // obtention de config et response de error
-//     const originalRequest = config;
+//     var originalRequest = config
 //     if (status == 401 && data.code === "token_not_valid"){
-//            store.dispatch(actions.refreshToken()) 
-//            axios(originalRequest)
-//        }
+//        store.dispatch(actions.refreshToken(originalRequest)) 
+//        return axios.request(originalRequest)
+//     } 
 //    return Promise.reject(error);
 //    }
-//);
-
+//)
+       
 
 ReactDOM.render(
   <Provider store={store} >

@@ -88,7 +88,7 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
             password_confirm: password_confirm 
         })
         .then(response => {
-            const token = response.data.token
+            const token = response.data.access
             const refresh_token = response.data.refresh
             localStorage.setItem('token',token);
             localStorage.setItem('refresh_token',refresh_token);
@@ -101,14 +101,4 @@ export const authSignup = (nom,prenom, email,numero_tel, password, password_conf
     }
 }
 
-export const refreshToken = () => {
-    return () => {
-        axios.post('/auth/token/refresh/',{"refresh": localStorage.getItem('refresh_token'), })
-        .then(response => {
-            console.log('work')
-            const token = response.data.access
-            localStorage.setItem('token',token)
-        })
-    }
-}
 
