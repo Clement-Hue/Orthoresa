@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import {Button,Modal,Form } from 'react-bootstrap';
 import moment from 'moment'
 import axios from 'axios';
+import {errorMessage} from "../handleError"
  
 
 export default class Rendez_vousModal extends Component {
@@ -31,8 +32,7 @@ export default class Rendez_vousModal extends Component {
             this.props.closeModal()
   
         }).catch(error => {
-            this.setState({errors:['Un autre événement est déjà présent à cette date']})
-          console.log("error",error);
+            this.setState({errors: errorMessage(error.response.data)})
         });
     }
 

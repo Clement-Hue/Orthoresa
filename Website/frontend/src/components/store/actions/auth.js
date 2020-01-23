@@ -73,24 +73,20 @@ export const authLogin = (email, password) => {
 export const authSignup = (nom,prenom, email,numero_tel, password, password_confirm) => {
     return dispatch => {
         dispatch(authStart());
-        axios.post('/auth/registration/', {
+        axios.post('/auth/users/', {
             nom: nom,
             prenom: prenom,
             email: email,
             numero_tel: numero_tel,
             password: password,
-            password_confirm: password_confirm 
+            re_password: password_confirm 
         })
         .then(response => {
-            const token = response.data.access
-            const refresh_token = response.data.refresh
-            localStorage.setItem('token',token);
-            localStorage.setItem('refresh_token',refresh_token);
-            dispatch(authSuccess())
+            console.log(response)
         })
-        .catch(err => {
+        .catch(error => {
             console.log(error)
-            dispatch(authFail(err))
+            dispatch(authFail(error))
         })
     }
 }

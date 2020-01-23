@@ -97,9 +97,6 @@ class Connexion extends Component
             <Button variant="link" onClick={this.handleInscription}>
             S'enregistrer 
             </Button>
-            <Button variant="secondary" onClick={this.handleClose}>
-            Fermer 
-            </Button>
             { this.props.loading ? 
             <Button variant="primary" disabled>
                 <Spinner
