@@ -25,7 +25,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path(r'api/',include(router.urls)),
     path(r'auth/', include('users.urls')),
-    path(r'auth/inscription/', include('rest_auth.registration.urls')),
     re_path(r'^(?:.*)/?',TemplateView.as_view(template_name='index.html'), name='home'), 
 ]
 

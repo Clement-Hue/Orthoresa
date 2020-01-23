@@ -6,7 +6,7 @@ from datetime import timedelta
 # Create your models here.
 
 class UserManager(BaseUserManager):
-    def create_user(self,nom,prenom, email,password= None,numero_tel =None, is_active = False, is_admin=False,is_ortho = False ,is_staff=False):
+    def create_user(self,nom,prenom, email,numero_tel =None,password= None, is_active = False, is_admin=False,is_ortho = False ,is_staff=False):
         if not email:
             raise ValueError("Une adresse mail est obligatoire")
         if not password:
@@ -25,6 +25,7 @@ class UserManager(BaseUserManager):
         user_obj.is_staff = is_staff
         user_obj.is_ortho = is_ortho
         user_obj.numero_tel = numero_tel
+        user_obj.is_superuser = True
         user_obj.save()
         return user_obj
 
@@ -36,15 +37,15 @@ class UserManager(BaseUserManager):
         ortho_user = self.create_user(nom,prenom,email,password,is_active = True,is_admin = True,is_staff = True,is_ortho = True)
         return ortho_user 
 
-    def create_superuser(self,nom,prenom,email,password):
-        super_user = self.create_user(nom,prenom,email,password,is_active = True, is_admin=True,is_ortho=True,is_staff=True)
+    def create_superuser(self,nom,prenom,email,numero_tel,password):
+        super_user = self.create_user(nom,prenom,email,numero_tel,password,is_active = True, is_admin=True,is_ortho=True,is_staff=True)
         return super_user 
 
 
 class User(AbstractBaseUser):
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
-    numero_tel = models.CharField(max_length=20,null=True,blank=True)
+    numero_tel = models.CharField(max_length=10,blank=True)
     email = models.EmailField(unique=True, max_length = 255)
     is_active = models.BooleanField(default=False)
     is_admin = models.BooleanField(default=False)
@@ -54,7 +55,7 @@ class User(AbstractBaseUser):
 
 
     USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['nom','prenom']
+    REQUIRED_FIELDS = ['nom','prenom',"numero_tel"]
 
     objects = UserManager()
 

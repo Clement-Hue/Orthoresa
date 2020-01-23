@@ -29,18 +29,12 @@ export const authLogout = () => {
  * Action de déconnection, retire du store le token et l'expirationDate
  */
 export const logout = () => {
-    return  dispatch =>  {
-        axios.post('auth/logout/')
-        .then(response => {
-            dispatch(authLogout())
-            localStorage.clear()
-        })
-        .catch(error => {
-            console.log(error)
-            dispatch(authFail(error))
-        })
-    };
+    return dispatch => {
+        localStorage.clear()
+        dispatch(authLogout())
+    }
 }
+
 
 /**
  * Connecte l'utilisateur à la Base de donnée et lui affecte un token
@@ -50,7 +44,7 @@ export const logout = () => {
 export const authLogin = (email, password) => {
     return dispatch => {
         dispatch(authStart());
-        axios.post('/auth/token/', {
+        axios.post('/auth/jwt/create/', {
             email: email,
             password: password
         })

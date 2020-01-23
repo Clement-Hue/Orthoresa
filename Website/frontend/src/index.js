@@ -37,9 +37,8 @@ axios.interceptors.response.use( (response) => {
     }
 
     // Logout user if token refresh didn't work or user is disabled
-    if (error.config.url == `${BASE_URL}auth/token/refresh/` ) {
-        store.dispatch(actions.authLogout())
-        localStorage.clear()
+    if (error.config.url == `${BASE_URL}auth/jwt/refresh/` ) {
+        store.dispatch(actions.logout())
       return new Promise((resolve, reject) => {
         reject(error);
       });

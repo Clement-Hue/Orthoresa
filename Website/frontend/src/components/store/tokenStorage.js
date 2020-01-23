@@ -18,7 +18,7 @@ export default class TokenStorage {
    static getNewToken()  {
     return new Promise((resolve, reject) => {
       axios
-        .post("/auth/token/refresh/", { "refresh": this.getRefreshToken() }, this.getAuthentication())
+        .post("/auth/jwt/refresh/", { "refresh": this.getRefreshToken() }, this.getAuthentication())
         .then(response => {
 
           this.storeToken(response.data.access);

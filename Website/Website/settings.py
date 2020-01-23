@@ -38,12 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'rest_framework',
-    'rest_framework.authtoken',
-    'rest_auth',
-    'rest_auth.registration',
-    'django.contrib.sites',
-    "allauth",
-    'allauth.account',
+    "djoser",
     'corsheaders',
     "debug_toolbar",
 
@@ -53,7 +48,6 @@ INSTALLED_APPS = [
     'Ortho_panel',
 ]
 
-SITE_ID = 1
 
 
 
@@ -146,13 +140,7 @@ INTERNAL_IPS = [
 ]
 
 AUTH_USER_MODEL = 'users.User'
-# C'est pour l'authentification
-ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_EMAIL_VERIFICATION = 'optional'
-ACCOUNT_AUTHENTICATION_METHOD = 'email'
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_USER_MODEL_USERNAME_FIELD = None
-ACCOUNT_USERNAME_REQUIRED = False
+
 
 
 # Static files (CSS, JavaScript, Images)
@@ -180,11 +168,18 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
     )
 }
 
 REST_AUTH_SERIALIZERS = { 
-    'USER_DETAILS_SERIALIZER':'users.serializers.UserSerializer' } 
+    'USER_DETAILS_SERIALIZER':'users.serializers.UserSerializer' 
+    } 
 
 
-REST_USE_JWT = True
+DJOSER = {
+    'SERIALIZERS': {
+        'user': 'users.serializers.UserSerializer',
+        'current_user': 'users.serializers.UserSerializer',
+    },
+}

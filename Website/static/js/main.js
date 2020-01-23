@@ -2501,13 +2501,8 @@ var authLogout = function authLogout() {
 
 var logout = function logout() {
   return function (dispatch) {
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('auth/logout/').then(function (response) {
-      dispatch(authLogout());
-      localStorage.clear();
-    })["catch"](function (error) {
-      console.log(error);
-      dispatch(authFail(error));
-    });
+    localStorage.clear();
+    dispatch(authLogout());
   };
 };
 /**
@@ -2519,7 +2514,7 @@ var logout = function logout() {
 var authLogin = function authLogin(email, password) {
   return function (dispatch) {
     dispatch(authStart());
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/token/', {
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/jwt/create/', {
       email: email,
       password: password
     }).then(function (response) {
@@ -2718,7 +2713,7 @@ function () {
       var _this = this;
 
       return new Promise(function (resolve, reject) {
-        axios__WEBPACK_IMPORTED_MODULE_0___default.a.post("/auth/token/refresh/", {
+        axios__WEBPACK_IMPORTED_MODULE_0___default.a.post("/auth/jwt/refresh/", {
           "refresh": _this.getRefreshToken()
         }, _this.getAuthentication()).then(function (response) {
           _this.storeToken(response.data.access);
@@ -2914,9 +2909,8 @@ axios__WEBPACK_IMPORTED_MODULE_5___default.a.interceptors.response.use(function 
   } // Logout user if token refresh didn't work or user is disabled
 
 
-  if (error.config.url == "".concat(BASE_URL, "auth/token/refresh/")) {
-    _components_store_store__WEBPACK_IMPORTED_MODULE_6__["default"].dispatch(_components_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__["authLogout"]());
-    localStorage.clear();
+  if (error.config.url == "".concat(BASE_URL, "auth/jwt/refresh/")) {
+    _components_store_store__WEBPACK_IMPORTED_MODULE_6__["default"].dispatch(_components_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__["logout"]());
     return new Promise(function (resolve, reject) {
       reject(error);
     });
