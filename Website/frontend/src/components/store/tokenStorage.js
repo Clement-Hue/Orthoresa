@@ -22,7 +22,6 @@ export default class TokenStorage {
         .then(response => {
 
           this.storeToken(response.data.access);
-          this.storeRefreshToken(response.data.refresh);
 
           resolve(response.data.access);
         })

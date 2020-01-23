@@ -2685,8 +2685,6 @@ function () {
         }, _this.getAuthentication()).then(function (response) {
           _this.storeToken(response.data.access);
 
-          _this.storeRefreshToken(response.data.refresh);
-
           resolve(response.data.access);
         })["catch"](function (error) {
           reject(error);
@@ -2852,12 +2850,11 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
- //axios.defaults.xsrfCookieName = 'csrftoken'
-//axios.defaults.xsrfHeaderName = "X-CSRFTOKEN"
+
+var BASE_URL = "http://localhost:8000/"; // à changer en production
 
 axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.withCredentials = true;
-axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.baseURL = "http://localhost:8000/"; // à changer en production
-
+axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.baseURL = BASE_URL;
 axios__WEBPACK_IMPORTED_MODULE_5___default.a.interceptors.request.use(function (config) {
   var token = localStorage.getItem('token');
   config.headers.Authorization = "Bearer ".concat(token);
@@ -2879,8 +2876,9 @@ axios__WEBPACK_IMPORTED_MODULE_5___default.a.interceptors.response.use(function 
   } // Logout user if token refresh didn't work or user is disabled
 
 
-  if (error.config.url == '/auth/token/refresh/') {
-    _components_store_store__WEBPACK_IMPORTED_MODULE_6__["default"].dispatch(_components_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__["logout"]());
+  if (error.config.url == "".concat(BASE_URL, "auth/token/refresh/")) {
+    _components_store_store__WEBPACK_IMPORTED_MODULE_6__["default"].dispatch(_components_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__["authLogout"]());
+    localStorage.clear();
     return new Promise(function (resolve, reject) {
       reject(error);
     });
@@ -2901,25 +2899,7 @@ axios__WEBPACK_IMPORTED_MODULE_5___default.a.interceptors.response.use(function 
   ["catch"](function (error) {
     Promise.reject(error);
   });
-}); //Add a response interceptor
-//axios.interceptors.response.use(
-//    response => {
-//        return response
-//    }, 
-//    error => {
-//     const {
-//         config,
-//         response: {status,data},
-//     } = error; // obtention de config et response de error
-//     var originalRequest = config
-//     if (status == 401 && data.code === "token_not_valid"){
-//        store.dispatch(actions.refreshToken(originalRequest)) 
-//        return axios.request(originalRequest)
-//     } 
-//    return Promise.reject(error);
-//    }
-//)
-
+});
 react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_redux__WEBPACK_IMPORTED_MODULE_7__["Provider"], {
   store: _components_store_store__WEBPACK_IMPORTED_MODULE_6__["default"]
 }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_components_App__WEBPACK_IMPORTED_MODULE_2__["default"], null)), document.getElementById('app'));

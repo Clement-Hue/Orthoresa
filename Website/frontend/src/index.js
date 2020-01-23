@@ -9,11 +9,10 @@ import { Provider } from 'react-redux';
 import TokenStorage from "./components/store/tokenStorage"
 import * as actions from "./components/store/actions/auth"
 
+const BASE_URL = "http://localhost:8000/"  // à changer en production
 
-//axios.defaults.xsrfCookieName = 'csrftoken'
-//axios.defaults.xsrfHeaderName = "X-CSRFTOKEN"
 axios.defaults.withCredentials = true;
-axios.defaults.baseURL = "http://localhost:8000/" // à changer en production
+axios.defaults.baseURL = BASE_URL
 
 axios.interceptors.request.use( 
     config => {
@@ -38,8 +37,9 @@ axios.interceptors.response.use( (response) => {
     }
 
     // Logout user if token refresh didn't work or user is disabled
-    if (error.config.url == '/auth/token/refresh/' ) {
-        store.dispatch(actions.logout())
+    if (error.config.url == `${BASE_URL}auth/token/refresh/` ) {
+        store.dispatch(actions.authLogout())
+        localStorage.clear()
       return new Promise((resolve, reject) => {
         reject(error);
       });
@@ -65,24 +65,6 @@ axios.interceptors.response.use( (response) => {
       });
   });
 
-//Add a response interceptor
-//axios.interceptors.response.use(
-//    response => {
-//        return response
-//    }, 
-//    error => {
-//     const {
-//         config,
-//         response: {status,data},
-//     } = error; // obtention de config et response de error
-//     var originalRequest = config
-//     if (status == 401 && data.code === "token_not_valid"){
-//        store.dispatch(actions.refreshToken(originalRequest)) 
-//        return axios.request(originalRequest)
-//     } 
-//    return Promise.reject(error);
-//    }
-//)
        
 
 ReactDOM.render(
