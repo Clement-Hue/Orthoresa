@@ -4,7 +4,6 @@ import {ModifyAbs_Modal,InfoRdvModal,Agenda_AddModal} from '.'
 import moment from 'moment'
 import {Modal,Button,ButtonGroup } from 'react-bootstrap';
 import axios from 'axios';
-import cookie from 'react-cookies';
 import   "../../../css/agenda.css";
  
 require('moment/locale/fr.js'); // this is important for traduction purpose
@@ -37,79 +36,115 @@ class AgendaPage extends React.Component {
     this.changeView = this.changeView.bind(this)
   }
 
+
   /**
-   * Permet de charger toutes les absences ou une absence spécifique si une id
-   * est passé en paramètre
-   * @param  {} id=undefined: id de l'absence à get dans la Base de donnée
+   * Charge les rendez-vous et les absences dès le chargement du componenet
    */
-  load_Absence(id=undefined) {
-    var url = "/api/ortho/absence/";
-    if (id !== undefined)
-      url = url +id + "/";
-    axios.get(url)
-      .then(response => {
-        if (!Array.isArray(response.data))
-          response.data = Array(response.data);
+  loadingAll() {
+    axios.all([
+        axios.get('/api/ortho/absence/'),
+        axios.get('/api/ortho/rendez_vous/')
+    ]).then(axios.spread((abs,rdv) => {
+        if (!Array.isArray(abs.data))
+        abs.data = Array(abs.data);
 
-        var index = 0;
         let list_items = this.state.items;
-        response.data.forEach(absence => {
-          var item = {'startDateTime': moment(absence.debut).toDate() ,
-          "endDateTime": moment(absence.fin).toDate(),
-          '_id': guid() , 'abs_id': absence.id, "classes": 'color-2'}
-
-          // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
-          if ((index = list_items.findIndex(x => x.abs_id == item.abs_id) ) != -1 )
-            list_items[index] = item;
-          else
+        abs.data.forEach(absence_data => {
+            let item = this.create_absItem(absence_data)
             list_items.push(item);
-        });
+        })
+
+        if (!Array.isArray(rdv.data))
+          rdv.data = Array(rdv.data);
+
+        rdv.data.forEach(rdv_data => {
+            let item = this.create_rdvItem(rdv_data)
+            list_items.push(item);
+        })
+
+        this.setState({
+            items : list_items,
+        }) 
+    })).catch(error => {
+        console.log(error)
+    })
+}
+  
+  /**
+   * Permet de charger une absence spécifique qui a été modifié ou ajouté 
+   * @param  {} id: id de l'absence à get dans la Base de donnée
+   */
+  load_Absence(id) {
+    axios.get(`/api/ortho/absence/${id}/`)
+      .then(response => {
+        let list_items = this.state.items;
+        let index = 0;
+        var item = this.create_absItem(response.data)
+        // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
+        if ((index = list_items.findIndex(x => x.abs_id == item.abs_id) ) != -1 )
+            list_items[index] = item;
+        else
+          list_items.push(item)
+
         this.setState({
           items : list_items,
         })
-      }).catch(error => {
-        console.log("error",error);
-      });
-  }
+    }).catch(error => {
+        console.log(error)
+    })
+}
+    
 
 
   /**
-   * Permet de charger tous les rendez-vous ou un rendez-vous spécifique si une id
-   * est passé en paramètre
+   * Permet de charger un rendez-vous spécifique qui a été modifié ou ajouté
    * @param  {} id=undefined: id du rendez-vous à get dans la Base de donnée
    */
-  load_Rendez_vous(id=undefined){
-    var url = "/api/ortho/rendez_vous/";
-    if (id !== undefined)
-      url = url + id +'/';
-    axios.get(url)
+  load_Rendez_vous(id){
+    axios.get(`/api/ortho/rendez_vous/${id}/`)
       .then(response => {
-        if (!Array.isArray(response.data))
-          response.data = Array(response.data);
-
         var index = 0;
         let list_items = this.state.items ;
-        response.data.forEach(rdv => {
-          var item = {"name":  `${rdv.patient.prenom} ${rdv.patient.nom}`,
-          'startDateTime': moment(rdv.debut).toDate() ,
-          "endDateTime": moment(rdv.fin).toDate(),
-          '_id': guid() , 'rdv_id': rdv.id, "classes": 'color-4'};
-          if (!rdv.confirme)
-            item.classes = 'color-1';
-
-          // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
-          if ((index = list_items.findIndex(x => x.rdv_id == item.rdv_id) )!= -1 )
+        let item = this.create_rdvItem(response.data)
+        // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
+        if ((index = list_items.findIndex(x => x.rdv_id == item.rdv_id) )!= -1 )
             list_items[index] = item;
-          else
-            list_items.push(item);
-        });
+        else
+          list_items.push(item)
         this.setState({
           items : list_items,
         })
       }).catch(error => {
         console.log("error",error);
       });
+}
+
+/**
+ * Créer l'item absence qui va servir à l'affichage sur l'agenda
+ * @param {*} absence_data: objet absence provenant de la Base de donnée
+ */
+  create_absItem(absence_data) {
+    let item = {'startDateTime': moment(absence_data.debut).toDate() ,
+    "endDateTime": moment(absence_data.fin).toDate(),
+    '_id': guid() , 'abs_id': absence_data.id, "classes": 'color-2'} 
+    return item
   }
+
+/**
+ * Créer l'item rendez-vous qui va servir à l'affichage sur l'agenda
+ * @param {*} rdv_data: objet rendez-vous provenant de la Base de donnée
+ */
+  create_rdvItem(rdv_data) {
+    var item = {"name":  `${rdv_data.patient.prenom} ${rdv_data.patient.nom}`,
+    'startDateTime': moment(rdv_data.debut).toDate() ,
+    "endDateTime": moment(rdv_data.fin).toDate(),
+    '_id': guid() , 'rdv_id': rdv_data.id, "classes": 'color-4'};
+    if (!rdv_data.confirme)
+      item.classes = 'color-1';
+    return item
+  }
+
+
 
 /**
  * Supprime l'événemnt lorsque l'utilisateur clique sur le bouton de suppresoin.
@@ -253,13 +288,11 @@ _open_AbsEditModal = () => {this.setState({show_AbsEditModal:true})}
 
 
 componentDidMount()  {
-  this.load_Absence()
-  this.load_Rendez_vous()
+    this.loadingAll()
   }
 
 
   render() {
-    const csrfToken = cookie.load('csrftoken')
     return (
       <div className="content-expanded ">
 

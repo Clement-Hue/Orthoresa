@@ -1030,10 +1030,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_5__);
-/* harmony import */ var react_cookies__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react-cookies */ "./node_modules/react-cookies/build/cookie.js");
-/* harmony import */ var react_cookies__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(react_cookies__WEBPACK_IMPORTED_MODULE_6__);
-/* harmony import */ var _css_agenda_css__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../css/agenda.css */ "./frontend/src/css/agenda.css");
-/* harmony import */ var _css_agenda_css__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(_css_agenda_css__WEBPACK_IMPORTED_MODULE_7__);
+/* harmony import */ var _css_agenda_css__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../css/agenda.css */ "./frontend/src/css/agenda.css");
+/* harmony import */ var _css_agenda_css__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_css_agenda_css__WEBPACK_IMPORTED_MODULE_6__);
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
@@ -1051,7 +1049,6 @@ function _assertThisInitialized(self) { if (self === void 0) { throw new Referen
 function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
 
 function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
-
 
 
 
@@ -1186,39 +1183,87 @@ function (_React$Component) {
     return _this;
   }
   /**
-   * Permet de charger toutes les absences ou une absence spécifique si une id
-   * est passé en paramètre
-   * @param  {} id=undefined: id de l'absence à get dans la Base de donnée
+   * Charge les rendez-vous et les absences dès le chargement du componenet
    */
 
 
   _createClass(AgendaPage, [{
-    key: "load_Absence",
-    value: function load_Absence() {
+    key: "loadingAll",
+    value: function loadingAll() {
       var _this2 = this;
 
-      var id = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : undefined;
-      var url = "/api/ortho/absence/";
-      if (id !== undefined) url = url + id + "/";
-      axios__WEBPACK_IMPORTED_MODULE_5___default.a.get(url).then(function (response) {
-        if (!Array.isArray(response.data)) response.data = Array(response.data);
-        var index = 0;
+      axios__WEBPACK_IMPORTED_MODULE_5___default.a.all([axios__WEBPACK_IMPORTED_MODULE_5___default.a.get('/api/ortho/absence/'), axios__WEBPACK_IMPORTED_MODULE_5___default.a.get('/api/ortho/rendez_vous/')]).then(axios__WEBPACK_IMPORTED_MODULE_5___default.a.spread(function (abs, rdv) {
+        if (!Array.isArray(abs.data)) abs.data = Array(abs.data);
         var list_items = _this2.state.items;
-        response.data.forEach(function (absence) {
-          var item = {
-            'startDateTime': moment__WEBPACK_IMPORTED_MODULE_3___default()(absence.debut).toDate(),
-            "endDateTime": moment__WEBPACK_IMPORTED_MODULE_3___default()(absence.fin).toDate(),
-            '_id': Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])(),
-            'abs_id': absence.id,
-            "classes": 'color-2'
-          }; // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
+        abs.data.forEach(function (absence_data) {
+          var item = _this2.create_absItem(absence_data);
 
-          if ((index = list_items.findIndex(function (x) {
-            return x.abs_id == item.abs_id;
-          })) != -1) list_items[index] = item;else list_items.push(item);
+          list_items.push(item);
+        });
+        if (!Array.isArray(rdv.data)) rdv.data = Array(rdv.data);
+        rdv.data.forEach(function (rdv_data) {
+          var item = _this2.create_rdvItem(rdv_data);
+
+          list_items.push(item);
         });
 
         _this2.setState({
+          items: list_items
+        });
+      }))["catch"](function (error) {
+        console.log(error);
+      });
+    }
+    /**
+     * Permet de charger une absence spécifique qui a été modifié ou ajouté 
+     * @param  {} id: id de l'absence à get dans la Base de donnée
+     */
+
+  }, {
+    key: "load_Absence",
+    value: function load_Absence(id) {
+      var _this3 = this;
+
+      axios__WEBPACK_IMPORTED_MODULE_5___default.a.get("/api/ortho/absence/".concat(id, "/")).then(function (response) {
+        var list_items = _this3.state.items;
+        var index = 0;
+
+        var item = _this3.create_absItem(response.data); // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
+
+
+        if ((index = list_items.findIndex(function (x) {
+          return x.abs_id == item.abs_id;
+        })) != -1) list_items[index] = item;else list_items.push(item);
+
+        _this3.setState({
+          items: list_items
+        });
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    }
+    /**
+     * Permet de charger un rendez-vous spécifique qui a été modifié ou ajouté
+     * @param  {} id=undefined: id du rendez-vous à get dans la Base de donnée
+     */
+
+  }, {
+    key: "load_Rendez_vous",
+    value: function load_Rendez_vous(id) {
+      var _this4 = this;
+
+      axios__WEBPACK_IMPORTED_MODULE_5___default.a.get("/api/ortho/rendez_vous/".concat(id, "/")).then(function (response) {
+        var index = 0;
+        var list_items = _this4.state.items;
+
+        var item = _this4.create_rdvItem(response.data); // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
+
+
+        if ((index = list_items.findIndex(function (x) {
+          return x.rdv_id == item.rdv_id;
+        })) != -1) list_items[index] = item;else list_items.push(item);
+
+        _this4.setState({
           items: list_items
         });
       })["catch"](function (error) {
@@ -1226,45 +1271,40 @@ function (_React$Component) {
       });
     }
     /**
-     * Permet de charger tous les rendez-vous ou un rendez-vous spécifique si une id
-     * est passé en paramètre
-     * @param  {} id=undefined: id du rendez-vous à get dans la Base de donnée
+     * Créer l'item absence qui va servir à l'affichage sur l'agenda
+     * @param {*} absence_data: objet absence provenant de la Base de donnée
      */
 
   }, {
-    key: "load_Rendez_vous",
-    value: function load_Rendez_vous() {
-      var _this3 = this;
+    key: "create_absItem",
+    value: function create_absItem(absence_data) {
+      var item = {
+        'startDateTime': moment__WEBPACK_IMPORTED_MODULE_3___default()(absence_data.debut).toDate(),
+        "endDateTime": moment__WEBPACK_IMPORTED_MODULE_3___default()(absence_data.fin).toDate(),
+        '_id': Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])(),
+        'abs_id': absence_data.id,
+        "classes": 'color-2'
+      };
+      return item;
+    }
+    /**
+     * Créer l'item rendez-vous qui va servir à l'affichage sur l'agenda
+     * @param {*} rdv_data: objet rendez-vous provenant de la Base de donnée
+     */
 
-      var id = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : undefined;
-      var url = "/api/ortho/rendez_vous/";
-      if (id !== undefined) url = url + id + '/';
-      axios__WEBPACK_IMPORTED_MODULE_5___default.a.get(url).then(function (response) {
-        if (!Array.isArray(response.data)) response.data = Array(response.data);
-        var index = 0;
-        var list_items = _this3.state.items;
-        response.data.forEach(function (rdv) {
-          var item = {
-            "name": "".concat(rdv.patient.prenom, " ").concat(rdv.patient.nom),
-            'startDateTime': moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.debut).toDate(),
-            "endDateTime": moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.fin).toDate(),
-            '_id': Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])(),
-            'rdv_id': rdv.id,
-            "classes": 'color-4'
-          };
-          if (!rdv.confirme) item.classes = 'color-1'; // Vérifie si l'item n'est pas déjà dans la liste (en cas de mise à jour)
-
-          if ((index = list_items.findIndex(function (x) {
-            return x.rdv_id == item.rdv_id;
-          })) != -1) list_items[index] = item;else list_items.push(item);
-        });
-
-        _this3.setState({
-          items: list_items
-        });
-      })["catch"](function (error) {
-        console.log("error", error);
-      });
+  }, {
+    key: "create_rdvItem",
+    value: function create_rdvItem(rdv_data) {
+      var item = {
+        "name": "".concat(rdv_data.patient.prenom, " ").concat(rdv_data.patient.nom),
+        'startDateTime': moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv_data.debut).toDate(),
+        "endDateTime": moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv_data.fin).toDate(),
+        '_id': Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])(),
+        'rdv_id': rdv_data.id,
+        "classes": 'color-4'
+      };
+      if (!rdv_data.confirme) item.classes = 'color-1';
+      return item;
     }
     /**
      * Supprime l'événemnt lorsque l'utilisateur clique sur le bouton de suppresoin.
@@ -1276,7 +1316,7 @@ function (_React$Component) {
   }, {
     key: "removeEvent",
     value: function removeEvent(items, item) {
-      var _this4 = this;
+      var _this5 = this;
 
       /* supprimer un rdv/abs quand on appuis sur le bouton de suppression*/
       if ('abs_id' in item) {
@@ -1286,7 +1326,7 @@ function (_React$Component) {
             'id': item.abs_id
           }
         }).then(function (response) {
-          _this4.setState({
+          _this5.setState({
             items: items
           });
         });
@@ -1297,7 +1337,7 @@ function (_React$Component) {
             'id': item.rdv_id
           }
         }).then(function (response) {
-          _this4.setState({
+          _this5.setState({
             items: items
           });
         });
@@ -1380,13 +1420,11 @@ function (_React$Component) {
   }, {
     key: "componentDidMount",
     value: function componentDidMount() {
-      this.load_Absence();
-      this.load_Rendez_vous();
+      this.loadingAll();
     }
   }, {
     key: "render",
     value: function render() {
-      var csrfToken = react_cookies__WEBPACK_IMPORTED_MODULE_6___default.a.load('csrftoken');
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
         className: "content-expanded "
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
@@ -5302,213 +5340,6 @@ var __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*!
 				__WEBPACK_AMD_DEFINE_RESULT__ !== undefined && (module.exports = __WEBPACK_AMD_DEFINE_RESULT__));
 	} else {}
 }());
-
-
-/***/ }),
-
-/***/ "./node_modules/cookie/index.js":
-/*!**************************************!*\
-  !*** ./node_modules/cookie/index.js ***!
-  \**************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-/*!
- * cookie
- * Copyright(c) 2012-2014 Roman Shtylman
- * Copyright(c) 2015 Douglas Christopher Wilson
- * MIT Licensed
- */
-
-
-
-/**
- * Module exports.
- * @public
- */
-
-exports.parse = parse;
-exports.serialize = serialize;
-
-/**
- * Module variables.
- * @private
- */
-
-var decode = decodeURIComponent;
-var encode = encodeURIComponent;
-var pairSplitRegExp = /; */;
-
-/**
- * RegExp to match field-content in RFC 7230 sec 3.2
- *
- * field-content = field-vchar [ 1*( SP / HTAB ) field-vchar ]
- * field-vchar   = VCHAR / obs-text
- * obs-text      = %x80-FF
- */
-
-var fieldContentRegExp = /^[\u0009\u0020-\u007e\u0080-\u00ff]+$/;
-
-/**
- * Parse a cookie header.
- *
- * Parse the given cookie header string into an object
- * The object has the various cookies as keys(names) => values
- *
- * @param {string} str
- * @param {object} [options]
- * @return {object}
- * @public
- */
-
-function parse(str, options) {
-  if (typeof str !== 'string') {
-    throw new TypeError('argument str must be a string');
-  }
-
-  var obj = {}
-  var opt = options || {};
-  var pairs = str.split(pairSplitRegExp);
-  var dec = opt.decode || decode;
-
-  for (var i = 0; i < pairs.length; i++) {
-    var pair = pairs[i];
-    var eq_idx = pair.indexOf('=');
-
-    // skip things that don't look like key=value
-    if (eq_idx < 0) {
-      continue;
-    }
-
-    var key = pair.substr(0, eq_idx).trim()
-    var val = pair.substr(++eq_idx, pair.length).trim();
-
-    // quoted values
-    if ('"' == val[0]) {
-      val = val.slice(1, -1);
-    }
-
-    // only assign once
-    if (undefined == obj[key]) {
-      obj[key] = tryDecode(val, dec);
-    }
-  }
-
-  return obj;
-}
-
-/**
- * Serialize data into a cookie header.
- *
- * Serialize the a name value pair into a cookie string suitable for
- * http headers. An optional options object specified cookie parameters.
- *
- * serialize('foo', 'bar', { httpOnly: true })
- *   => "foo=bar; httpOnly"
- *
- * @param {string} name
- * @param {string} val
- * @param {object} [options]
- * @return {string}
- * @public
- */
-
-function serialize(name, val, options) {
-  var opt = options || {};
-  var enc = opt.encode || encode;
-
-  if (typeof enc !== 'function') {
-    throw new TypeError('option encode is invalid');
-  }
-
-  if (!fieldContentRegExp.test(name)) {
-    throw new TypeError('argument name is invalid');
-  }
-
-  var value = enc(val);
-
-  if (value && !fieldContentRegExp.test(value)) {
-    throw new TypeError('argument val is invalid');
-  }
-
-  var str = name + '=' + value;
-
-  if (null != opt.maxAge) {
-    var maxAge = opt.maxAge - 0;
-    if (isNaN(maxAge)) throw new Error('maxAge should be a Number');
-    str += '; Max-Age=' + Math.floor(maxAge);
-  }
-
-  if (opt.domain) {
-    if (!fieldContentRegExp.test(opt.domain)) {
-      throw new TypeError('option domain is invalid');
-    }
-
-    str += '; Domain=' + opt.domain;
-  }
-
-  if (opt.path) {
-    if (!fieldContentRegExp.test(opt.path)) {
-      throw new TypeError('option path is invalid');
-    }
-
-    str += '; Path=' + opt.path;
-  }
-
-  if (opt.expires) {
-    if (typeof opt.expires.toUTCString !== 'function') {
-      throw new TypeError('option expires is invalid');
-    }
-
-    str += '; Expires=' + opt.expires.toUTCString();
-  }
-
-  if (opt.httpOnly) {
-    str += '; HttpOnly';
-  }
-
-  if (opt.secure) {
-    str += '; Secure';
-  }
-
-  if (opt.sameSite) {
-    var sameSite = typeof opt.sameSite === 'string'
-      ? opt.sameSite.toLowerCase() : opt.sameSite;
-
-    switch (sameSite) {
-      case true:
-        str += '; SameSite=Strict';
-        break;
-      case 'lax':
-        str += '; SameSite=Lax';
-        break;
-      case 'strict':
-        str += '; SameSite=Strict';
-        break;
-      default:
-        throw new TypeError('option sameSite is invalid');
-    }
-  }
-
-  return str;
-}
-
-/**
- * Try decoding a string using a decoding function.
- *
- * @param {string} str
- * @param {function} decode
- * @private
- */
-
-function tryDecode(str, decode) {
-  try {
-    return decode(str);
-  } catch (e) {
-    return str;
-  }
-}
 
 
 /***/ }),
@@ -37886,190 +37717,6 @@ function useWrappedRefWithWarning(ref, componentName) {
 
   return Object(_restart_hooks_useMergedRefs__WEBPACK_IMPORTED_MODULE_2__["default"])(warningRef, ref);
 }
-
-/***/ }),
-
-/***/ "./node_modules/react-cookies/build/cookie.js":
-/*!****************************************************!*\
-  !*** ./node_modules/react-cookies/build/cookie.js ***!
-  \****************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-/* WEBPACK VAR INJECTION */(function(process) {
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-
-var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol" ? function (obj) { return typeof obj; } : function (obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; };
-
-exports.load = load;
-exports.loadAll = loadAll;
-exports.select = select;
-exports.save = save;
-exports.remove = remove;
-exports.setRawCookie = setRawCookie;
-exports.plugToRequest = plugToRequest;
-
-var _cookie = __webpack_require__(/*! cookie */ "./node_modules/cookie/index.js");
-
-var _cookie2 = _interopRequireDefault(_cookie);
-
-var _objectAssign = __webpack_require__(/*! object-assign */ "./node_modules/object-assign/index.js");
-
-var _objectAssign2 = _interopRequireDefault(_objectAssign);
-
-function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
-
-var IS_NODE = typeof document === 'undefined' || typeof process !== 'undefined' && process.env && "development" === 'test';
-var _rawCookie = {};
-var _res = void 0;
-
-function _isResWritable() {
-  return _res && !_res.headersSent;
-}
-
-function load(name, doNotParse) {
-  var cookies = IS_NODE ? _rawCookie : _cookie2.default.parse(document.cookie);
-  var cookieVal = cookies && cookies[name];
-
-  if (typeof doNotParse === 'undefined') {
-    doNotParse = !cookieVal || cookieVal[0] !== '{' && cookieVal[0] !== '[';
-  }
-
-  if (!doNotParse) {
-    try {
-      cookieVal = JSON.parse(cookieVal);
-    } catch (err) {
-      // Not serialized object
-    }
-  }
-
-  return cookieVal;
-}
-
-function loadAll(doNotParse) {
-  var cookies = IS_NODE ? _rawCookie : _cookie2.default.parse(document.cookie);
-  var cookieVal = cookies;
-
-  if (typeof doNotParse === 'undefined') {
-    doNotParse = !cookieVal || cookieVal[0] !== '{' && cookieVal[0] !== '[';
-  }
-
-  if (!doNotParse) {
-    try {
-      cookieVal = JSON.parse(cookieVal);
-    } catch (err) {
-      // Not serialized object
-    }
-  }
-
-  return cookieVal;
-}
-
-function select(regex) {
-  var cookies = IS_NODE ? _rawCookie : _cookie2.default.parse(document.cookie);
-
-  if (!cookies) {
-    return {};
-  }
-
-  if (!regex) {
-    return cookies;
-  }
-
-  return Object.keys(cookies).reduce(function (accumulator, name) {
-    if (!regex.test(name)) {
-      return accumulator;
-    }
-
-    var newCookie = {};
-    newCookie[name] = cookies[name];
-    return (0, _objectAssign2.default)({}, accumulator, newCookie);
-  }, {});
-}
-
-function save(name, val, opt) {
-  _rawCookie[name] = val;
-
-  // Allow you to work with cookies as objects.
-  if ((typeof val === 'undefined' ? 'undefined' : _typeof(val)) === 'object') {
-    _rawCookie[name] = JSON.stringify(val);
-  }
-
-  // Cookies only work in the browser
-  if (!IS_NODE) {
-    document.cookie = _cookie2.default.serialize(name, _rawCookie[name], opt);
-  }
-
-  if (_isResWritable() && _res.cookie) {
-    _res.cookie(name, val, opt);
-  }
-}
-
-function remove(name, opt) {
-  delete _rawCookie[name];
-
-  if (typeof opt === 'undefined') {
-    opt = {};
-  } else if (typeof opt === 'string') {
-    // Will be deprecated in future versions
-    opt = { path: opt };
-  } else {
-    // Prevent mutation of opt below
-    opt = (0, _objectAssign2.default)({}, opt);
-  }
-
-  if (typeof document !== 'undefined') {
-    opt.expires = new Date(1970, 1, 1, 0, 0, 1);
-    opt.maxAge = 0;
-    document.cookie = _cookie2.default.serialize(name, '', opt);
-  }
-
-  if (_isResWritable() && _res.clearCookie) {
-    _res.clearCookie(name, opt);
-  }
-}
-
-function setRawCookie(rawCookie) {
-  if (rawCookie) {
-    _rawCookie = _cookie2.default.parse(rawCookie);
-  } else {
-    _rawCookie = {};
-  }
-}
-
-function plugToRequest(req, res) {
-  if (req.cookie) {
-    _rawCookie = req.cookie;
-  } else if (req.cookies) {
-    _rawCookie = req.cookies;
-  } else if (req.headers && req.headers.cookie) {
-    setRawCookie(req.headers.cookie);
-  } else {
-    _rawCookie = {};
-  }
-
-  _res = res;
-
-  return function unplug() {
-    _res = null;
-    _rawCookie = {};
-  };
-}
-
-exports.default = {
-  setRawCookie: setRawCookie,
-  load: load,
-  loadAll: loadAll,
-  select: select,
-  save: save,
-  remove: remove,
-  plugToRequest: plugToRequest
-};
-/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../../process/browser.js */ "./node_modules/process/browser.js")))
 
 /***/ }),
 
