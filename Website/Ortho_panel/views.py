@@ -3,7 +3,7 @@ from rest_framework import generics,permissions,viewsets
 from .models import Absence
 from .serializers import  AbsenceSerializer
 from Website.permissions import IsOrtho
-from .models import Rendez_vous 
+from .models import Rendez_vous, Absence
 from .serializers import Rendez_vousSerializer 
 
 # Create your views here.
@@ -11,9 +11,12 @@ from .serializers import Rendez_vousSerializer
 
 class AbsenceView(viewsets.ModelViewSet):
     """Absence management pour l'ortho dans son agenda"""
-    queryset = Absence.objects.all()
     serializer_class = AbsenceSerializer 
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+    
+    def get_queryset(self):
+        queryset = Absence.objects.filter(ortho=self.request.user)
+        return queryset
 
     def perform_create(self, serializer):
         serializer.save(ortho=self.request.user)
