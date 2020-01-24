@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import {Button,Modal,Form } from 'react-bootstrap';
 import moment from 'moment';
-import axios from 'axios';
+import axiosAuth from  "../../../Axios"
 import {errorMessage} from "../handleError"
 
 
@@ -25,7 +25,7 @@ export default class AgendaModal extends Component {
      * @param  {} data: donnée à envoyé à la Base de donnée
      */
     Create_Absence(data){
-        axios.post("/api/ortho/absence/",data )
+        axiosAuth.post("/api/ortho/absence/",data )
         .then(response => {
             var newItem = {'abs_id':response.data.id}
             this.props.setItems(newItem)

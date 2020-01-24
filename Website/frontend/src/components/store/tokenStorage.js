@@ -1,4 +1,4 @@
-import axios  from 'axios';
+import axiosAuth  from "../Axios"
 
 export default class TokenStorage {
 
@@ -17,7 +17,7 @@ export default class TokenStorage {
 
    static getNewToken()  {
     return new Promise((resolve, reject) => {
-      axios
+      axiosAuth
         .post("/auth/jwt/refresh/", { "refresh": this.getRefreshToken() }, this.getAuthentication())
         .then(response => {
 

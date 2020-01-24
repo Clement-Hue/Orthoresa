@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import {Button,Modal,ListGroup } from 'react-bootstrap';
-import axios from 'axios';
+import axiosAuth from "../../../Axios"
 import moment from 'moment'
 import ModifyRdv_Modal from "./ModifyRdv_Modal";
 
@@ -23,7 +23,7 @@ export default class InfoRdvModal extends Component {
      * Charge le rendez-vous selectionné
      */
     load_Rendez_vous(){
-        axios.get(`/api/ortho/rendez_vous/${this.props.rdv_id}/`)
+        axiosAuth.get(`/api/ortho/rendez_vous/${this.props.rdv_id}/`)
           .then(response => {
               var rdv = response.data
               this.setState({

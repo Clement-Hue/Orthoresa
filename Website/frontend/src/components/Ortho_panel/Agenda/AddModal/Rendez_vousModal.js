@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import {Button,Modal,Form } from 'react-bootstrap';
 import moment from 'moment'
-import axios from 'axios';
+import axiosAuth from "../../../Axios"
 import {errorMessage} from "../handleError"
  
 
@@ -25,7 +25,7 @@ export default class Rendez_vousModal extends Component {
      * @param  {} data: data a envoyer à la Base de donnée
      */
     Create_Rendez_vous(data){
-      axios.post("/api/ortho/rendez_vous/",data )
+      axiosAuth.post("/api/ortho/rendez_vous/",data )
         .then(response => {
             var newItem = {"rdv_id":response.data.id}
             this.props.setItems(newItem)
@@ -40,7 +40,7 @@ export default class Rendez_vousModal extends Component {
      * Charge les patients que l'ortho possède 
      */
     load_Patients(){
-        axios.get("/api/ortho/liste_patient/")
+        axiosAuth.get("/api/ortho/liste_patient/")
             .then(response => {
                 this.setState({
                     list_patient:response.data

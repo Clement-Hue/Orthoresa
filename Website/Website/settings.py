@@ -116,9 +116,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
-    {
-        'NAME':'Website.password_validation.MajusculehValidator',
-    },
+  #  {
+  #      'NAME':'Website.password_validation.MajusculehValidator',
+  #  },
 ]
 
 

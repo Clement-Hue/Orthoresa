@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import {Button,Modal,Form } from 'react-bootstrap';
 import moment from 'moment'
-import axios from 'axios';
+import axiosAuth from "../../../Axios"
 import {errorMessage} from "../handleError"
  
 
@@ -27,7 +27,7 @@ export default class ModifyRdv_Modal extends Component {
      * @param  {} data: data à envoyer à la Base de donnée
      */
     Modify_Rendez_vous(data){
-        axios.patch("/api/ortho/rendez_vous/" + this.props.rdv_id + "/" ,data )
+        axiosAuth.patch("/api/ortho/rendez_vous/" + this.props.rdv_id + "/" ,data )
           .then(response => {
             var newItem = {'rdv_id':response.data.id}
             this.props.setItems(newItem)

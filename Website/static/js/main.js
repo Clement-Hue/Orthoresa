@@ -210,6 +210,78 @@ var mapStateToProps = function mapStateToProps(state) {
 
 /***/ }),
 
+/***/ "./frontend/src/components/Axios.js":
+/*!******************************************!*\
+  !*** ./frontend/src/components/Axios.js ***!
+  \******************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _store_store__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./store/store */ "./frontend/src/components/store/store.js");
+/* harmony import */ var _store_tokenStorage__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./store/tokenStorage */ "./frontend/src/components/store/tokenStorage.js");
+/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
+
+
+
+
+var BASE_URL = "http://localhost:8000/"; // à changer en production
+
+var axiosAuth = axios__WEBPACK_IMPORTED_MODULE_0___default.a.create({
+  baseUrl: BASE_URL,
+  withCredentials: true
+});
+axiosAuth.interceptors.request.use(function (config) {
+  var token = localStorage.getItem('token');
+  config.headers.Authorization = "Bearer ".concat(token);
+  return config;
+}, function (error) {
+  Promise.reject(error);
+});
+/* Gére le token et le refresh token */
+
+axiosAuth.interceptors.response.use(function (response) {
+  // Return a successful response back to the calling service
+  return response;
+}, function (error) {
+  // Return any error which is not due to authentication back to the calling service
+  if (error.response.status !== 401) {
+    return new Promise(function (resolve, reject) {
+      reject(error);
+    });
+  } // Logout user if token refresh didn't work or user is disabled
+
+
+  if (error.response.data.detail == 'Token is invalid or expired') {
+    _store_store__WEBPACK_IMPORTED_MODULE_1__["default"].dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_3__["logout"]());
+    return new Promise(function (resolve, reject) {
+      reject(error);
+    });
+  } // Try request again with new token
+
+
+  return _store_tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].getNewToken().then(function (token) {
+    var config = error.config;
+    config.headers['Authorization'] = "Bearer ".concat(token);
+    return new Promise(function (resolve, reject) {
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.request(config).then(function (response) {
+        resolve(response);
+      })["catch"](function (error) {
+        reject(error);
+      });
+    });
+  }) // New request with new token
+  ["catch"](function (error) {
+    Promise.reject(error);
+  });
+});
+/* harmony default export */ __webpack_exports__["default"] = (axiosAuth);
+
+/***/ }),
+
 /***/ "./frontend/src/components/Calendrier/Calendrier.js":
 /*!**********************************************************!*\
   !*** ./frontend/src/components/Calendrier/Calendrier.js ***!
@@ -469,8 +541,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Axios */ "./frontend/src/components/Axios.js");
 /* harmony import */ var _handleError__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../handleError */ "./frontend/src/components/Ortho_panel/Agenda/handleError.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
@@ -556,7 +627,7 @@ function (_Component) {
     value: function Create_Absence(data) {
       var _this2 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_3___default.a.post("/api/ortho/absence/", data).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].post("/api/ortho/absence/", data).then(function (response) {
         var newItem = {
           'abs_id': response.data.id
         };
@@ -782,8 +853,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Axios */ "./frontend/src/components/Axios.js");
 /* harmony import */ var _handleError__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../handleError */ "./frontend/src/components/Ortho_panel/Agenda/handleError.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
@@ -879,7 +949,7 @@ function (_Component) {
     value: function Create_Rendez_vous(data) {
       var _this2 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_3___default.a.post("/api/ortho/rendez_vous/", data).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].post("/api/ortho/rendez_vous/", data).then(function (response) {
         var newItem = {
           "rdv_id": response.data.id
         };
@@ -902,7 +972,7 @@ function (_Component) {
     value: function load_Patients() {
       var _this3 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_3___default.a.get("/api/ortho/liste_patient/").then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/api/ortho/liste_patient/").then(function (response) {
         _this3.setState({
           list_patient: response.data
         });
@@ -1028,8 +1098,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../Axios */ "./frontend/src/components/Axios.js");
 /* harmony import */ var _css_agenda_css__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../css/agenda.css */ "./frontend/src/css/agenda.css");
 /* harmony import */ var _css_agenda_css__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_css_agenda_css__WEBPACK_IMPORTED_MODULE_6__);
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
@@ -1082,13 +1151,13 @@ function (_React$Component) {
       };
 
       if ('abs_id' in item) {
-        axios__WEBPACK_IMPORTED_MODULE_5___default.a.patch("/api/ortho/absence/".concat(item.abs_id, "/"), data).then(function (response) {
+        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].patch("/api/ortho/absence/".concat(item.abs_id, "/"), data).then(function (response) {
           _this.load_Absence(item.abs_id);
         })["catch"](function (error) {
           console.log("error", error);
         });
       } else if ('rdv_id' in item) {
-        axios__WEBPACK_IMPORTED_MODULE_5___default.a.patch("/api/ortho/rendez_vous/".concat(item.rdv_id, "/"), data).then(function (response) {
+        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].patch("/api/ortho/rendez_vous/".concat(item.rdv_id, "/"), data).then(function (response) {
           _this.load_Rendez_vous(item.rdv_id);
         })["catch"](function (error) {
           console.log("error", error);
@@ -1192,7 +1261,9 @@ function (_React$Component) {
     value: function loadingAll() {
       var _this2 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_5___default.a.all([axios__WEBPACK_IMPORTED_MODULE_5___default.a.get('/api/ortho/absence/'), axios__WEBPACK_IMPORTED_MODULE_5___default.a.get('/api/ortho/rendez_vous/')]).then(axios__WEBPACK_IMPORTED_MODULE_5___default.a.spread(function (abs, rdv) {
+      Promise.all([_Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/api/ortho/absence/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/api/ortho/rendez_vous/')]).then(function (data) {
+        var abs = data[0],
+            rdv = data[1];
         if (!Array.isArray(abs.data)) abs.data = Array(abs.data);
         var list_items = _this2.state.items;
         abs.data.forEach(function (absence_data) {
@@ -1210,7 +1281,7 @@ function (_React$Component) {
         _this2.setState({
           items: list_items
         });
-      }))["catch"](function (error) {
+      })["catch"](function (error) {
         console.log(error);
       });
     }
@@ -1224,7 +1295,7 @@ function (_React$Component) {
     value: function load_Absence(id) {
       var _this3 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_5___default.a.get("/api/ortho/absence/".concat(id, "/")).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get("/api/ortho/absence/".concat(id, "/")).then(function (response) {
         var list_items = _this3.state.items;
         var index = 0;
 
@@ -1252,7 +1323,7 @@ function (_React$Component) {
     value: function load_Rendez_vous(id) {
       var _this4 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_5___default.a.get("/api/ortho/rendez_vous/".concat(id, "/")).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get("/api/ortho/rendez_vous/".concat(id, "/")).then(function (response) {
         var index = 0;
         var list_items = _this4.state.items;
 
@@ -1321,7 +1392,7 @@ function (_React$Component) {
       /* supprimer un rdv/abs quand on appuis sur le bouton de suppression*/
       if ('abs_id' in item) {
         if (!confirm("Etes-vous sûr de vouloir supprimer cette absence ?")) return;
-        axios__WEBPACK_IMPORTED_MODULE_5___default.a["delete"]("/api/ortho/absence/".concat(item.abs_id, "/"), {
+        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"]["delete"]("/api/ortho/absence/".concat(item.abs_id, "/"), {
           data: {
             'id': item.abs_id
           }
@@ -1332,7 +1403,7 @@ function (_React$Component) {
         });
       } else if ('rdv_id' in item) {
         if (!confirm("Etes-vous s\xFBr de vouloir supprimer le rendez-vous avec ".concat(item.name, "?"))) return;
-        axios__WEBPACK_IMPORTED_MODULE_5___default.a["delete"]("/api/ortho/rendez_vous/".concat(item.rdv_id, "/"), {
+        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"]["delete"]("/api/ortho/rendez_vous/".concat(item.rdv_id, "/"), {
           data: {
             'id': item.rdv_id
           }
@@ -1520,8 +1591,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../Axios */ "./frontend/src/components/Axios.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var _ModifyRdv_Modal__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./ModifyRdv_Modal */ "./frontend/src/components/Ortho_panel/Agenda/EditModal/ModifyRdv_Modal.js");
@@ -1589,7 +1659,7 @@ function (_Component) {
     value: function load_Rendez_vous() {
       var _this2 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.get("/api/ortho/rendez_vous/".concat(this.props.rdv_id, "/")).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/api/ortho/rendez_vous/".concat(this.props.rdv_id, "/")).then(function (response) {
         var rdv = response.data;
 
         _this2.setState({
@@ -1649,8 +1719,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Axios */ "./frontend/src/components/Axios.js");
 /* harmony import */ var _handleError__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../handleError */ "./frontend/src/components/Ortho_panel/Agenda/handleError.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
@@ -1735,7 +1804,7 @@ function (_Component) {
     value: function load_absence() {
       var _this2 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_3___default.a.get("/api/ortho/absence/" + this.props.abs_id + "/").then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/api/ortho/absence/" + this.props.abs_id + "/").then(function (response) {
         var abs = response.data;
 
         _this2.setState({
@@ -1758,7 +1827,7 @@ function (_Component) {
     value: function Modify_absence(data) {
       var _this3 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_3___default.a.patch("/api/ortho/absence/".concat(this.props.abs_id, "/"), data).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].patch("/api/ortho/absence/".concat(this.props.abs_id, "/"), data).then(function (response) {
         var newItem = {
           'abs_id': response.data.id
         };
@@ -1855,8 +1924,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Axios */ "./frontend/src/components/Axios.js");
 /* harmony import */ var _handleError__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../handleError */ "./frontend/src/components/Ortho_panel/Agenda/handleError.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
@@ -1959,7 +2027,7 @@ function (_Component) {
     value: function Modify_Rendez_vous(data) {
       var _this2 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_3___default.a.patch("/api/ortho/rendez_vous/" + this.props.rdv_id + "/", data).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].patch("/api/ortho/rendez_vous/" + this.props.rdv_id + "/", data).then(function (response) {
         var newItem = {
           'rdv_id': response.data.id
         };
@@ -2478,8 +2546,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_2__);
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
@@ -2504,7 +2572,6 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
-
 var Inscription =
 /*#__PURE__*/
 function (_Component) {
@@ -2518,7 +2585,13 @@ function (_Component) {
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Inscription).call(this));
 
     _this.handleInscription = function (e) {
-      _this.props.inscription(_this.state.nom, _this.state.prenom, _this.state.email, _this.state.numero_tel, _this.state.password, _this.state.password_confirm);
+      if (_this.state.password_confirm != _this.state.password) _this.setState({
+        errors: {
+          password: true
+        }
+      });
+
+      _this.inscription(_this.state.nom, _this.state.prenom, _this.state.email, _this.state.numero_tel, _this.state.password, _this.state.password_confirm);
     };
 
     _this.handleInputChange = function (e) {
@@ -2531,24 +2604,106 @@ function (_Component) {
       eamil: '',
       password: '',
       password_confirm: '',
+      errors: {
+        password: false
+      },
       nom: '',
       prenom: '',
-      numero_tel: ''
+      numero_tel: '',
+      inscription_reussi: false,
+      liste_ortho: [],
+      ortho: 0
     };
     return _this;
   }
   /**
-   * Vérifie le formulaire de connexion et envoie à la Base de donnée pour se connecté
-   * @param  {} e
+   * Inscrit l'utilistaeur dans la Base de donnée et lui affecte un token
+   * @param {*} nom: nom de l'utilisateur
+   * @param {*} prenom: prénom de l'utilisateur 
+   * @param {*} email: email de l'utilisateur 
+   * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif) 
+   * @param {*} password: mot de passe de l'utilisateur 
+   * @param {*} password_confirm: mot de passe confirmé 
    */
 
 
   _createClass(Inscription, [{
+    key: "inscription",
+    value: function inscription(nom, prenom, email, numero_tel, password, password_confirm) {
+      var _this2 = this;
+
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/auth/users/', {
+        nom: nom,
+        prenom: prenom,
+        email: email,
+        numero_tel: numero_tel,
+        password: password,
+        re_password: password_confirm
+      }).then(function (response) {
+        _this2.setState({
+          inscription_reussi: true
+        });
+      })["catch"](function (error) {
+        console.log(error.response);
+      });
+    }
+  }, {
+    key: "load_ortho",
+    value: function load_ortho() {
+      var _this3 = this;
+
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.get('/api/liste_ortho/').then(function (response) {
+        var liste_ortho = response.data;
+
+        _this3.setState({
+          liste_ortho: liste_ortho,
+          ortho: liste_ortho[0].id
+        });
+      })["catch"](function (error) {
+        return console.log(error);
+      });
+    }
+    /**
+     * Vérifie le formulaire de connexion et envoie à la Base de donnée pour se connecté
+     * @param  {} e
+     */
+
+  }, {
+    key: "componentDidMount",
+    value: function componentDidMount() {
+      this.load_ortho();
+    }
+  }, {
     key: "render",
     value: function render() {
+      var errors = this.state.errors;
+      console.log(errors.password);
+      var inscription_reussi = this.state.inscription_reussi;
+      var liste_ortho = this.state.liste_ortho.map(function (ortho, key) {
+        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("option", {
+          value: ortho.id,
+          key: key
+        }, " ", ortho.prenom, " ", ortho.nom, " ");
+      });
+
+      if (inscription_reussi) {
+        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+          closeButton: true
+        }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscription r\xE9ussie")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Un email vous sera envoy\xE9 lorsque votre orthophoniste aura valid\xE9 votre inscription"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+          variant: "primary",
+          onClick: this.props.handleClose
+        }, "Fermer")));
+      }
+
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscrivez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "patientID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Selectionnez votre orthophoniste "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        as: "select",
+        name: "ortho",
+        onChange: this.handleInputChange
+      }, liste_ortho)), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "nomID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Nom"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "text",
@@ -2579,6 +2734,7 @@ function (_Component) {
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "passwordID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        className: errors.password ? 'is-invalid' : "",
         type: "password",
         name: "password",
         placeholder: "Entrez votre mot de passe",
@@ -2586,6 +2742,7 @@ function (_Component) {
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "passwordID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Confirmer votre mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        className: errors.password ? 'is-invalid' : "",
         type: "password",
         name: "password_confirm",
         placeholder: "Confirmer votre mot de passe",
@@ -2600,21 +2757,7 @@ function (_Component) {
   return Inscription;
 }(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
 
-var mapStateToProps = function mapStateToProps(state) {
-  return {
-    error: state.error
-  };
-};
-
-var mapDispatchToProps = function mapDispatchToProps(dispatch) {
-  return {
-    inscription: function inscription(nom, prenom, email, numero_tel, password, password_confirm) {
-      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_3__["authSignup"](nom, prenom, email, numero_tel, password, password_confirm));
-    }
-  };
-};
-
-/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_2__["connect"])(mapStateToProps, mapDispatchToProps)(Inscription));
+/* harmony default export */ __webpack_exports__["default"] = (Inscription);
 
 /***/ }),
 
@@ -2642,7 +2785,7 @@ var AUTH_LOGOUT = 'AUTH_LOGOUT';
 /*!*******************************************************!*\
   !*** ./frontend/src/components/store/actions/auth.js ***!
   \*******************************************************/
-/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, authLogin, authSignup */
+/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, authLogin */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -2653,9 +2796,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogout", function() { return authLogout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "logout", function() { return logout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogin", function() { return authLogin; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authSignup", function() { return authSignup; });
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Axios */ "./frontend/src/components/Axios.js");
 /* harmony import */ var _actionTypes__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./actionTypes */ "./frontend/src/components/store/actions/actionTypes.js");
 
 
@@ -2699,7 +2840,7 @@ var logout = function logout() {
 var authLogin = function authLogin(email, password) {
   return function (dispatch) {
     dispatch(authStart());
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/jwt/create/', {
+    _Axios__WEBPACK_IMPORTED_MODULE_0__["default"].post('/auth/jwt/create/', {
       email: email,
       password: password
     }).then(function (response) {
@@ -2708,34 +2849,6 @@ var authLogin = function authLogin(email, password) {
       localStorage.setItem('token', token);
       localStorage.setItem('refresh_token', refresh_token);
       dispatch(authSuccess());
-    })["catch"](function (error) {
-      console.log(error);
-      dispatch(authFail(error));
-    });
-  };
-};
-/**
- * Inscrit l'utilistaeur dans la Base de donnée et lui affecte un token
- * @param {*} nom: nom de l'utilisateur
- * @param {*} prenom: prénom de l'utilisateur 
- * @param {*} email: email de l'utilisateur 
- * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif) 
- * @param {*} password: mot de passe de l'utilisateur 
- * @param {*} password_confirm: mot de passe confirmé 
- */
-
-var authSignup = function authSignup(nom, prenom, email, numero_tel, password, password_confirm) {
-  return function (dispatch) {
-    dispatch(authStart());
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/users/', {
-      nom: nom,
-      prenom: prenom,
-      email: email,
-      numero_tel: numero_tel,
-      password: password,
-      re_password: password_confirm
-    }).then(function (response) {
-      console.log(response);
     })["catch"](function (error) {
       console.log(error);
       dispatch(authFail(error));
@@ -2857,8 +2970,7 @@ var store = Object(redux__WEBPACK_IMPORTED_MODULE_1__["createStore"])(_reducers_
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "default", function() { return TokenStorage; });
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Axios */ "./frontend/src/components/Axios.js");
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
 function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
@@ -2894,7 +3006,7 @@ function () {
       var _this = this;
 
       return new Promise(function (resolve, reject) {
-        axios__WEBPACK_IMPORTED_MODULE_0___default.a.post("/auth/jwt/refresh/", {
+        _Axios__WEBPACK_IMPORTED_MODULE_0__["default"].post("/auth/jwt/refresh/", {
           "refresh": _this.getRefreshToken()
         }, _this.getAuthentication()).then(function (response) {
           _this.storeToken(response.data.access);
@@ -3049,12 +3161,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var bootstrap_dist_css_bootstrap_min_css__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(bootstrap_dist_css_bootstrap_min_css__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var _css_base_css__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./css/base.css */ "./frontend/src/css/base.css");
 /* harmony import */ var _css_base_css__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_css_base_css__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_5__);
-/* harmony import */ var _components_store_store__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./components/store/store */ "./frontend/src/components/store/store.js");
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _components_store_tokenStorage__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./components/store/tokenStorage */ "./frontend/src/components/store/tokenStorage.js");
-/* harmony import */ var _components_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./components/store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
+/* harmony import */ var _components_store_store__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./components/store/store */ "./frontend/src/components/store/store.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
 
 
 
@@ -3062,59 +3170,8 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-
-
-
-var BASE_URL = "http://localhost:8000/"; // à changer en production
-
-axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.withCredentials = true;
-axios__WEBPACK_IMPORTED_MODULE_5___default.a.defaults.baseURL = BASE_URL;
-axios__WEBPACK_IMPORTED_MODULE_5___default.a.interceptors.request.use(function (config) {
-  var token = localStorage.getItem('token');
-  config.headers.Authorization = "Bearer ".concat(token);
-  return config;
-}, function (error) {
-  Promise.reject(error);
-});
-/* Gére le token et le refresh token */
-
-axios__WEBPACK_IMPORTED_MODULE_5___default.a.interceptors.response.use(function (response) {
-  // Return a successful response back to the calling service
-  return response;
-}, function (error) {
-  // Return any error which is not due to authentication back to the calling service
-  if (error.response.status !== 401) {
-    return new Promise(function (resolve, reject) {
-      reject(error);
-    });
-  } // Logout user if token refresh didn't work or user is disabled
-
-
-  if (error.config.url == "".concat(BASE_URL, "auth/jwt/refresh/")) {
-    _components_store_store__WEBPACK_IMPORTED_MODULE_6__["default"].dispatch(_components_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__["logout"]());
-    return new Promise(function (resolve, reject) {
-      reject(error);
-    });
-  } // Try request again with new token
-
-
-  return _components_store_tokenStorage__WEBPACK_IMPORTED_MODULE_8__["default"].getNewToken().then(function (token) {
-    var config = error.config;
-    config.headers['Authorization'] = "Bearer ".concat(token);
-    return new Promise(function (resolve, reject) {
-      axios__WEBPACK_IMPORTED_MODULE_5___default.a.request(config).then(function (response) {
-        resolve(response);
-      })["catch"](function (error) {
-        reject(error);
-      });
-    });
-  }) // New request with new token
-  ["catch"](function (error) {
-    Promise.reject(error);
-  });
-});
-react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_redux__WEBPACK_IMPORTED_MODULE_7__["Provider"], {
-  store: _components_store_store__WEBPACK_IMPORTED_MODULE_6__["default"]
+react_dom__WEBPACK_IMPORTED_MODULE_1___default.a.render(react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_redux__WEBPACK_IMPORTED_MODULE_6__["Provider"], {
+  store: _components_store_store__WEBPACK_IMPORTED_MODULE_5__["default"]
 }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_components_App__WEBPACK_IMPORTED_MODULE_2__["default"], null)), document.getElementById('app'));
 
 /***/ }),

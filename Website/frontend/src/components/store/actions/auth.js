@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axiosAuth from "../../Axios";
 import * as actionTypes from './actionTypes';
 
 export const authStart = () => {
@@ -44,7 +44,7 @@ export const logout = () => {
 export const authLogin = (email, password) => {
     return dispatch => {
         dispatch(authStart());
-        axios.post('/auth/jwt/create/', {
+        axiosAuth.post('/auth/jwt/create/', {
             email: email,
             password: password
         })
@@ -58,35 +58,6 @@ export const authLogin = (email, password) => {
         .catch(error => {
             console.log(error)
             dispatch(authFail(error));
-        })
-    }
-}
-/**
- * Inscrit l'utilistaeur dans la Base de donnée et lui affecte un token
- * @param {*} nom: nom de l'utilisateur
- * @param {*} prenom: prénom de l'utilisateur 
- * @param {*} email: email de l'utilisateur 
- * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif) 
- * @param {*} password: mot de passe de l'utilisateur 
- * @param {*} password_confirm: mot de passe confirmé 
- */
-export const authSignup = (nom,prenom, email,numero_tel, password, password_confirm) => {
-    return dispatch => {
-        dispatch(authStart());
-        axios.post('/auth/users/', {
-            nom: nom,
-            prenom: prenom,
-            email: email,
-            numero_tel: numero_tel,
-            password: password,
-            re_password: password_confirm 
-        })
-        .then(response => {
-            console.log(response)
-        })
-        .catch(error => {
-            console.log(error)
-            dispatch(authFail(error))
         })
     }
 }

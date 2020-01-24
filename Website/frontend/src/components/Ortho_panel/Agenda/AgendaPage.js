@@ -3,7 +3,7 @@ import { ReactAgenda , guid } from 'react-agenda';
 import {ModifyAbs_Modal,InfoRdvModal,Agenda_AddModal} from '.'
 import moment from 'moment'
 import {Modal,Button,ButtonGroup } from 'react-bootstrap';
-import axios from 'axios';
+import axiosAuth from "../../Axios"
 import   "../../../css/agenda.css";
  
 require('moment/locale/fr.js'); // this is important for traduction purpose
@@ -41,10 +41,11 @@ class AgendaPage extends React.Component {
    * Charge les rendez-vous et les absences dès le chargement du componenet
    */
   loadingAll() {
-    axios.all([
-        axios.get('/api/ortho/absence/'),
-        axios.get('/api/ortho/rendez_vous/')
-    ]).then(axios.spread((abs,rdv) => {
+    Promise.all([
+        axiosAuth.get('/api/ortho/absence/'),
+        axiosAuth.get('/api/ortho/rendez_vous/')
+    ]).then(data => {
+        var abs = data[0], rdv = data[1];
         if (!Array.isArray(abs.data))
         abs.data = Array(abs.data);
 
@@ -65,7 +66,7 @@ class AgendaPage extends React.Component {
         this.setState({
             items : list_items,
         }) 
-    })).catch(error => {
+    }).catch(error => {
         console.log(error)
     })
 }
@@ -75,7 +76,7 @@ class AgendaPage extends React.Component {
    * @param  {} id: id de l'absence à get dans la Base de donnée
    */
   load_Absence(id) {
-    axios.get(`/api/ortho/absence/${id}/`)
+    axiosAuth.get(`/api/ortho/absence/${id}/`)
       .then(response => {
         let list_items = this.state.items;
         let index = 0;
@@ -101,7 +102,7 @@ class AgendaPage extends React.Component {
    * @param  {} id=undefined: id du rendez-vous à get dans la Base de donnée
    */
   load_Rendez_vous(id){
-    axios.get(`/api/ortho/rendez_vous/${id}/`)
+    axiosAuth.get(`/api/ortho/rendez_vous/${id}/`)
       .then(response => {
         var index = 0;
         let list_items = this.state.items ;
@@ -157,14 +158,14 @@ removeEvent(items , item){
     if ('abs_id'in item){
       if (!confirm("Etes-vous sûr de vouloir supprimer cette absence ?"))
         return
-      axios.delete(`/api/ortho/absence/${item.abs_id}/`,{data:{'id':item.abs_id}} ).then(response=>{
+      axiosAuth.delete(`/api/ortho/absence/${item.abs_id}/`,{data:{'id':item.abs_id}} ).then(response=>{
             this.setState({items:items})
       })
     }
     else if ('rdv_id' in item){
       if (!confirm(`Etes-vous sûr de vouloir supprimer le rendez-vous avec ${item.name}?`))
         return
-      axios.delete(`/api/ortho/rendez_vous/${item.rdv_id}/`,{data:{'id':item.rdv_id}}).then(response=>{
+      axiosAuth.delete(`/api/ortho/rendez_vous/${item.rdv_id}/`,{data:{'id':item.rdv_id}}).then(response=>{
           this.setState({items:items})
       })
     }
@@ -179,7 +180,7 @@ removeEvent(items , item){
 handleItemSize= (items , item) =>{
     var data = {debut: item.startDateTime, fin: item.endDateTime}
     if ('abs_id'in item){
-      axios.patch(`/api/ortho/absence/${item.abs_id}/`,data)
+      axiosAuth.patch(`/api/ortho/absence/${item.abs_id}/`,data)
         .then(response => {
           this.load_Absence(item.abs_id)
         }).catch(error => {
@@ -187,7 +188,7 @@ handleItemSize= (items , item) =>{
         });
       }
     else if ('rdv_id' in item){
-      axios.patch(`/api/ortho/rendez_vous/${item.rdv_id}/`,data)
+      axiosAuth.patch(`/api/ortho/rendez_vous/${item.rdv_id}/`,data)
         .then(response => {
           this.load_Rendez_vous(item.rdv_id)
         }).catch(error => {

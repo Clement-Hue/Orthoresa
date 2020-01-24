@@ -25,7 +25,6 @@ class UserManager(BaseUserManager):
         user_obj.is_staff = is_staff
         user_obj.is_ortho = is_ortho
         user_obj.numero_tel = numero_tel
-        user_obj.is_superuser = True
         user_obj.save()
         return user_obj
 
@@ -39,6 +38,7 @@ class UserManager(BaseUserManager):
 
     def create_superuser(self,nom,prenom,email,numero_tel,password):
         super_user = self.create_user(nom,prenom,email,numero_tel,password,is_active = True, is_admin=True,is_ortho=True,is_staff=True)
+        super_user.is_superuser = True
         return super_user 
 
 
@@ -100,4 +100,4 @@ class Patient(models.Model):
 
 
     def __str__(self):
-        return self.patient.nom + ' Ortho:' + self.ortho.nom
+        return self.patient.nom
