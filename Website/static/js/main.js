@@ -498,10 +498,7 @@ function (_Component) {
       }, "Agenda")), this.props.isAuthenticated ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "link",
         onClick: this.handleDeconnexion
-      }, " D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Nav"].Link, {
-        as: react_router_dom__WEBPACK_IMPORTED_MODULE_3__["NavLink"],
-        to: _Routes__WEBPACK_IMPORTED_MODULE_4__["default"].users.inscription
-      }, "S'inscrire "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Users_Connexion__WEBPACK_IMPORTED_MODULE_5__["default"], null)))));
+      }, " D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Users_Connexion__WEBPACK_IMPORTED_MODULE_5__["default"], null)))));
     }
   }]);
 
@@ -902,17 +899,19 @@ function (_Component) {
         _this.setState({
           errors: errors
         });
-      } else {
-        var data = {
-          debut: moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate(),
-          fin: moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate(),
-          patient_id: _this.state.patient,
-          commentaire: _this.state.commentaire,
-          confirme: _this.state.confirme
-        };
 
-        _this.Create_Rendez_vous(data);
+        return;
       }
+
+      var data = {
+        debut: moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate(),
+        fin: moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate(),
+        patient_id: _this.state.patient,
+        commentaire: _this.state.commentaire,
+        confirme: _this.state.confirme
+      };
+
+      _this.Create_Rendez_vous(data);
     };
 
     _this.handleInputChange = function (e) {
@@ -2480,7 +2479,7 @@ function (_Component) {
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "email",
         name: "email",
-        placeholder: "Enter email",
+        placeholder: "Entrez votre adresse mail",
         onChange: this.handleInputChange
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "passwordID"
@@ -2585,13 +2584,24 @@ function (_Component) {
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Inscription).call(this));
 
     _this.handleInscription = function (e) {
-      if (_this.state.password_confirm != _this.state.password) _this.setState({
-        errors: {
-          password: true
-        }
+      var errors = [];
+      var password_not_equal = false;
+
+      if (_this.state.password_confirm != _this.state.password) {
+        password_not_equal = true;
+        errors.push("Les mots de passe ne correspondent pas");
+      }
+
+      _this.setState({
+        password_not_equal: password_not_equal,
+        errors: errors
       });
 
-      _this.inscription(_this.state.nom, _this.state.prenom, _this.state.email, _this.state.numero_tel, _this.state.password, _this.state.password_confirm);
+      if (errors.length > 0) {
+        return;
+      }
+
+      _this.inscription(_this.state.nom, _this.state.prenom, _this.state.email, _this.state.numero_tel, _this.state.ortho, _this.state.password, _this.state.password_confirm);
     };
 
     _this.handleInputChange = function (e) {
@@ -2604,9 +2614,8 @@ function (_Component) {
       eamil: '',
       password: '',
       password_confirm: '',
-      errors: {
-        password: false
-      },
+      errors: [],
+      password_not_equal: false,
       nom: '',
       prenom: '',
       numero_tel: '',
@@ -2629,14 +2638,15 @@ function (_Component) {
 
   _createClass(Inscription, [{
     key: "inscription",
-    value: function inscription(nom, prenom, email, numero_tel, password, password_confirm) {
+    value: function inscription(nom, prenom, email, numero_tel, ortho, password, password_confirm) {
       var _this2 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/auth/users/', {
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/auth/registration/', {
         nom: nom,
         prenom: prenom,
         email: email,
         numero_tel: numero_tel,
+        ortho: ortho,
         password: password,
         re_password: password_confirm
       }).then(function (response) {
@@ -2664,6 +2674,20 @@ function (_Component) {
       });
     }
     /**
+     * Message affiché quand l'utilisateur a réussi son inscription
+     */
+
+  }, {
+    key: "successMessage",
+    value: function successMessage() {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+        closeButton: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscription r\xE9ussie")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Un email vous sera envoy\xE9 lorsque votre orthophoniste aura valid\xE9 votre inscription"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        onClick: this.props.handleClose
+      }, "Fermer")));
+    }
+    /**
      * Vérifie le formulaire de connexion et envoie à la Base de donnée pour se connecté
      * @param  {} e
      */
@@ -2676,9 +2700,9 @@ function (_Component) {
   }, {
     key: "render",
     value: function render() {
-      var errors = this.state.errors;
-      console.log(errors.password);
+      var password_not_equal = this.state.password_not_equal;
       var inscription_reussi = this.state.inscription_reussi;
+      var errors = this.state.errors;
       var liste_ortho = this.state.liste_ortho.map(function (ortho, key) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("option", {
           value: ortho.id,
@@ -2687,17 +2711,18 @@ function (_Component) {
       });
 
       if (inscription_reussi) {
-        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
-          closeButton: true
-        }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscription r\xE9ussie")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Un email vous sera envoy\xE9 lorsque votre orthophoniste aura valid\xE9 votre inscription"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
-          variant: "primary",
-          onClick: this.props.handleClose
-        }, "Fermer")));
+        return this.successMessage();
       }
 
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscrivez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscrivez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
+        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+          className: "alert alert-danger",
+          role: "alert",
+          key: error
+        }, error);
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "patientID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Selectionnez votre orthophoniste "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         as: "select",
@@ -2708,33 +2733,33 @@ function (_Component) {
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Nom"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "text",
         name: "nom",
-        placeholder: "Entrer votre nom",
+        placeholder: "Entrez votre nom",
         onChange: this.handleInputChange
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "nomID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Pr\xE9nom"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "text",
         name: "prenom",
-        placeholder: "Entrer votre pr\xE9nom",
+        placeholder: "Entrez votre pr\xE9nom",
         onChange: this.handleInputChange
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "email",
         name: "email",
-        placeholder: "Enter email",
+        placeholder: "Entrez votre adresse mail",
         onChange: this.handleInputChange
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Num\xE9ro de t\xE9l\xE9phone"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "text",
         name: "numero_tel",
-        placeholder: "Enter votre num\xE9ro de t\xE9l\xE9phone",
+        placeholder: "Entrez votre num\xE9ro de t\xE9l\xE9phone",
         onChange: this.handleInputChange
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "passwordID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
-        className: errors.password ? 'is-invalid' : "",
+        className: password_not_equal ? 'is-invalid' : "",
         type: "password",
         name: "password",
         placeholder: "Entrez votre mot de passe",
@@ -2742,10 +2767,10 @@ function (_Component) {
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "passwordID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Confirmer votre mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
-        className: errors.password ? 'is-invalid' : "",
+        className: password_not_equal ? 'is-invalid' : "",
         type: "password",
         name: "password_confirm",
-        placeholder: "Confirmer votre mot de passe",
+        placeholder: "Confirmez votre mot de passe",
         onChange: this.handleInputChange
       })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",

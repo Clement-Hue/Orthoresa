@@ -17,4 +17,6 @@ class OrthoSerializer(serializers.ModelSerializer):
         model =  User
         fields = ["id",'nom','prenom','email',"numero_tel"] 
 
+    
+
 

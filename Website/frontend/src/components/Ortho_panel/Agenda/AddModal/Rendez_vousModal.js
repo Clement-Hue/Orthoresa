@@ -65,16 +65,16 @@ export default class Rendez_vousModal extends Component {
             this.setState({
                 errors : errors
             })
-        } else {
-            let data = {
-                debut:  moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate(),
-                fin: moment(this.state.dateDebut +' ' + this.state.heureFin).toDate(),
-                patient_id: this.state.patient,
-                commentaire: this.state.commentaire,
-                confirme:  this.state.confirme
-            }
-            this.Create_Rendez_vous(data)
+            return
         }
+        let data = {
+            debut:  moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate(),
+            fin: moment(this.state.dateDebut +' ' + this.state.heureFin).toDate(),
+            patient_id: this.state.patient,
+            commentaire: this.state.commentaire,
+            confirme:  this.state.confirme
+            }
+        this.Create_Rendez_vous(data)
     }
 
 

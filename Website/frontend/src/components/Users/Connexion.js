@@ -80,7 +80,7 @@ class Connexion extends Component
             <Form>
                 <Form.Group controlId="emailID">
                 <Form.Label> Adresse mail</Form.Label>
-                <Form.Control type="email" name='email' placeholder="Enter email" onChange={this.handleInputChange} />
+                <Form.Control type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
                 </Form.Group>
                 <Form.Group controlId="passwordID">
                 <Form.Label>Mot de passe</Form.Label>

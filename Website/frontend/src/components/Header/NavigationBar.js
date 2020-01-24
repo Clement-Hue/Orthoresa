@@ -30,7 +30,6 @@ class NavigationBar extends Component
                     <Button variant='link' onClick={this.handleDeconnexion}> Déconnexion</Button>
                     :
                     <>
-                    <Nav.Link as={NavLink} to={routes.users.inscription}>S'inscrire </Nav.Link>
                     <Connexion  />
                     </>
                     }

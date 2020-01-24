@@ -1,12 +1,16 @@
-from rest_framework import generics,permissions,viewsets
+from rest_framework import generics,permissions,viewsets,status
 from rest_framework.response import Response
 from rest_framework.generics import (ListCreateAPIView,RetrieveUpdateDestroyAPIView,)
 from .serializers import UserSerializer,OrthoSerializer
 from .models import User,Patient
 from Website.permissions import IsOrtho,IsOwnerProfileOrReadOnly
-from rest_auth.views import LoginView
+from rest_framework.views import APIView
+from djoser import serializers
 
 class PatientView(viewsets.ViewSet):
+    """
+    Liste des patients que l'orthophoniste connecté possède
+    """
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
 
     def list(self,request):
@@ -14,14 +18,42 @@ class PatientView(viewsets.ViewSet):
         serializer= UserSerializer(queryset,many=True)
         return Response(serializer.data)
 
-
 class OrthoView(viewsets.ViewSet):
+    """
+    Liste des orthophonistes disponilbe pour l'inscription
+    """
     permission_classes  = [permissions.AllowAny]
 
     def list(self,request):
         queryset = User.objects.filter(is_ortho=True)
         serializer= OrthoSerializer(queryset,many=True)
         return Response(serializer.data)
+
+
+class UserRegistration(APIView):
+    """
+    Endpoint pour l'inscription des utilistaeurs
+    """
+    permission_classes = [permissions.AllowAny]
+
+    def post(self,request):
+        data = request.data 
+        userData = {
+            'nom':data['nom'],
+            'prenom':data['prenom'],
+            'email':data['email'],
+            'numero_tel':data['numero_tel'],
+            'password':data['password'],
+        }
+        serializer =  serializers.UserCreateSerializer(data = userData)
+        if serializer.is_valid():
+            user = serializer.save()
+            Patient.objects.create(patient=user,ortho_id=data['ortho'])
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
 
 
 class UserProfileListCreateView(ListCreateAPIView):
