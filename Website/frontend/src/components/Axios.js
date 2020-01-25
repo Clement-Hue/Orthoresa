@@ -33,14 +33,14 @@ axiosAuth.interceptors.request.use(
  * @param {*} failedRequest Requête échoué à retry
  */
 const refreshAuthLogic = failedRequest => axios.post('/auth/jwt/refresh/',{
-  'refresh': localStorage.getItem('refresh_token')
-}).then(response => {
-    TokenStorage.storeToken(response.data.access)
-    failedRequest.response.config.headers['Authorization'] = 'Bearer ' + TokenStorage.getToken()
-    return Promise.resolve();
-}).catch(error => {
-    store.dispatch(actions.logout())
-    return Promise.reject()
+    'refresh': TokenStorage.getRefreshToken()
+    }).then(response => {
+        TokenStorage.storeToken(response.data.access)
+        failedRequest.response.config.headers['Authorization'] = 'Bearer ' + TokenStorage.getToken()
+        return Promise.resolve();
+    }).catch(error => {
+        store.dispatch(actions.logout())
+        return Promise.reject()
 });
 
 createAuthRefreshInterceptor(axiosAuth, refreshAuthLogic,  {

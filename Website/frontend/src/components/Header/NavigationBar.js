@@ -3,7 +3,7 @@ import {Navbar, Nav, NavDropdown,Button} from 'react-bootstrap';
 import {connect} from 'react-redux'
 import { Link,NavLink,withRouter } from 'react-router-dom';
 import routes from "../Routes";
-import Connexion from "../Users/Connexion";
+import ConnectModal from "../Users/ConnectModal";
 import * as actions from "../store/actions/auth"
 
 class NavigationBar extends Component 
@@ -34,7 +34,7 @@ class NavigationBar extends Component
                     <Button variant='link' onClick={this.handleDeconnexion}> Déconnexion</Button>
                     :
                     <>
-                    <Connexion  />
+                    <ConnectModal />
                     </>
                     }
                 </Nav>

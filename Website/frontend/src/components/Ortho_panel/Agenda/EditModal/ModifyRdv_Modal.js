@@ -58,7 +58,6 @@ export default class ModifyRdv_Modal extends Component {
             var data = {
                 'debut':startDateTime, 'fin':endDateTime, 'commentaire':this.state.commentaire,"confirme": this.state.confirme,
             }
-            console.log(data)
             this.Modify_Rendez_vous(data)
         }
     }

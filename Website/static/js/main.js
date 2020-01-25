@@ -179,7 +179,6 @@ function (_Component) {
   _createClass(App, [{
     key: "render",
     value: function render() {
-      console.log(this.props);
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_5__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
         path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].home,
         exact: true,
@@ -256,7 +255,7 @@ axiosAuth.interceptors.request.use(function (config) {
 
 var refreshAuthLogic = function refreshAuthLogic(failedRequest) {
   return axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/auth/jwt/refresh/', {
-    'refresh': localStorage.getItem('refresh_token')
+    'refresh': _store_tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].getRefreshToken()
   }).then(function (response) {
     _store_tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].storeToken(response.data.access);
     failedRequest.response.config.headers['Authorization'] = 'Bearer ' + _store_tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].getToken();
@@ -410,7 +409,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
 /* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
 /* harmony import */ var _Routes__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Routes */ "./frontend/src/components/Routes.js");
-/* harmony import */ var _Users_Connexion__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Users/Connexion */ "./frontend/src/components/Users/Connexion.js");
+/* harmony import */ var _Users_ConnectModal__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Users/ConnectModal */ "./frontend/src/components/Users/ConnectModal.js");
 /* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
@@ -491,7 +490,7 @@ function (_Component) {
       }, "Agenda")), this.props.isAuthenticated ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "link",
         onClick: this.handleDeconnexion
-      }, " D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Users_Connexion__WEBPACK_IMPORTED_MODULE_5__["default"], null)))));
+      }, " D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Users_ConnectModal__WEBPACK_IMPORTED_MODULE_5__["default"], null)))));
     }
   }]);
 
@@ -1973,7 +1972,6 @@ function (_Component) {
           'commentaire': _this.state.commentaire,
           "confirme": _this.state.confirme
         };
-        console.log(data);
 
         _this.Modify_Rendez_vous(data);
       }
@@ -2350,10 +2348,10 @@ var routes = {
 
 /***/ }),
 
-/***/ "./frontend/src/components/Users/Connexion.js":
-/*!****************************************************!*\
-  !*** ./frontend/src/components/Users/Connexion.js ***!
-  \****************************************************/
+/***/ "./frontend/src/components/Users/ConnectModal.js":
+/*!*******************************************************!*\
+  !*** ./frontend/src/components/Users/ConnectModal.js ***!
+  \*******************************************************/
 /*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -2362,10 +2360,129 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
-/* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
-/* harmony import */ var _Inscription__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Inscription */ "./frontend/src/components/Users/Inscription.js");
+/* harmony import */ var _SousModal_Connexion__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./SousModal/Connexion */ "./frontend/src/components/Users/SousModal/Connexion.js");
+/* harmony import */ var _SousModal_Inscription__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./SousModal/Inscription */ "./frontend/src/components/Users/SousModal/Inscription.js");
+/* harmony import */ var _SousModal_ResetPassword__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./SousModal/ResetPassword */ "./frontend/src/components/Users/SousModal/ResetPassword.js");
+function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } return _assertThisInitialized(self); }
+
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
+
+function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
+
+function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+
+
+
+
+
+
+
+var ConnectModal =
+/*#__PURE__*/
+function (_Component) {
+  _inherits(ConnectModal, _Component);
+
+  function ConnectModal() {
+    var _this;
+
+    _classCallCheck(this, ConnectModal);
+
+    _this = _possibleConstructorReturn(this, _getPrototypeOf(ConnectModal).call(this));
+
+    _this.showModal = function (modalName) {
+      _this.setState({
+        modalName: modalName
+      });
+    };
+
+    _this.switchModal = function (_ref) {
+      var modal = _ref.modal;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, _this.SOUS_MODAL[modal]);
+    };
+
+    _this.handleClose = function () {
+      return _this.setState({
+        show: false
+      });
+    };
+
+    _this.handleShow = function () {
+      return _this.setState({
+        modalName: 'connexion',
+        show: true
+      });
+    };
+
+    _this.state = {
+      show: false,
+      modalName: 'connexion'
+    };
+    _this.SOUS_MODAL = {
+      connexion: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_SousModal_Connexion__WEBPACK_IMPORTED_MODULE_2__["default"], {
+        showModal: _this.showModal
+      }),
+      inscription: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_SousModal_Inscription__WEBPACK_IMPORTED_MODULE_3__["default"], {
+        handleClose: _this.handleClose
+      }),
+      resetPassword: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_SousModal_ResetPassword__WEBPACK_IMPORTED_MODULE_4__["default"], null)
+    };
+    return _this;
+  }
+  /**
+   * Définie le modal à afficher
+   * @param modalNameœ: nom du modal à afficher selon l'énum SOUS_MODAL
+   */
+
+
+  _createClass(ConnectModal, [{
+    key: "render",
+    value: function render() {
+      var show = this.state.show;
+      var modalName = this.state.modalName;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        onClick: this.handleShow
+      }, "Connexion"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"], {
+        show: show,
+        onHide: this.handleClose,
+        animation: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.switchModal, {
+        modal: modalName
+      })));
+    }
+  }]);
+
+  return ConnectModal;
+}(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
+
+/* harmony default export */ __webpack_exports__["default"] = (ConnectModal);
+
+/***/ }),
+
+/***/ "./frontend/src/components/Users/SousModal/Connexion.js":
+/*!**************************************************************!*\
+  !*** ./frontend/src/components/Users/SousModal/Connexion.js ***!
+  \**************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
+/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
@@ -2391,8 +2508,6 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
-
-
 var Connexion =
 /*#__PURE__*/
 function (_Component) {
@@ -2405,18 +2520,10 @@ function (_Component) {
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Connexion).call(this));
 
-    _this.handleInscription = function () {
-      _this.setState({
-        showInscription: true
-      });
-    };
-
     _this.handleSubmit = function (e) {
       var errors = [];
 
-      _this.props.connexion(_this.state.email, _this.state.password).then(function (response) {
-        if (!_this.props.loading) _this.handleClose();
-      })["catch"](function (error) {
+      _this.props.authLogin(_this.state.email, _this.state.password)["catch"](function (error) {
         console.log(error.response);
         errors.push("L'adresse mail ou le mot de passe est incorrect");
 
@@ -2432,55 +2539,26 @@ function (_Component) {
       _this.setState(_defineProperty({}, e.target.name, e.target.value));
     };
 
-    _this.handleClose = function () {
-      return _this.setState({
-        show: false
-      });
-    };
-
-    _this.handleShow = function () {
-      return _this.setState({
-        errors: [],
-        showInscription: false,
-        show: true
-      });
-    };
-
     _this.state = {
       eamil: '',
       password: '',
-      show: false,
-      showInscription: false,
       errors: []
     };
     return _this;
   }
   /**
-   * Permet de basculer sur le modal d'inscription
+   * Vérifie le formulaire de authLogin et envoie à la Base de donnée pour se connecté
+   * @param  {} e
    */
 
 
   _createClass(Connexion, [{
-    key: "ConnexionButton",
-    value: function ConnexionButton() {
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
-        variant: "primary",
-        onClick: this.handleShow
-      }, "Connexion");
-    }
-  }, {
     key: "render",
     value: function render() {
-      var show = this.state.show;
-      var showInscription = this.state.showInscription;
+      var _this2 = this;
+
       var errors = this.state.errors;
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, this.ConnexionButton(), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"], {
-        show: show,
-        onHide: this.handleClose,
-        animation: true
-      }, showInscription ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Inscription__WEBPACK_IMPORTED_MODULE_5__["default"], {
-        handleClose: this.handleClose
-      }) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Connexion")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
@@ -2504,11 +2582,17 @@ function (_Component) {
         onChange: this.handleInputChange
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Text, {
         className: "text-muted"
-      }, "Mot de passe oubli\xE9 ? ", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"], {
-        to: ""
-      }, " cliquez ici "))))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      }, "Mot de passe oubli\xE9 ?", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        size: "sm",
         variant: "link",
-        onClick: this.handleInscription
+        onClick: function onClick() {
+          return _this2.props.showModal('resetPassword');
+        }
+      }, "cliquez ici"))))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "link",
+        onClick: function onClick() {
+          return _this2.props.showModal('inscription');
+        }
       }, "S'enregistrer"), this.props.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         disabled: true
@@ -2521,7 +2605,7 @@ function (_Component) {
       }), "Chargement...") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         onClick: this.handleSubmit
-      }, "Connexion")))));
+      }, "Connexion")));
     }
   }]);
 
@@ -2538,20 +2622,20 @@ var mapStateToProps = function mapStateToProps(state) {
 
 var mapDispatchToProps = function mapDispatchToProps(dispatch) {
   return {
-    connexion: function connexion(email, password) {
-      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_4__["authLogin"](email, password));
+    authLogin: function authLogin(email, password) {
+      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_3__["authLogin"](email, password));
     }
   };
 };
 
-/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_3__["connect"])(mapStateToProps, mapDispatchToProps)(Connexion));
+/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_2__["connect"])(mapStateToProps, mapDispatchToProps)(Connexion));
 
 /***/ }),
 
-/***/ "./frontend/src/components/Users/Inscription.js":
-/*!******************************************************!*\
-  !*** ./frontend/src/components/Users/Inscription.js ***!
-  \******************************************************/
+/***/ "./frontend/src/components/Users/SousModal/Inscription.js":
+/*!****************************************************************!*\
+  !*** ./frontend/src/components/Users/SousModal/Inscription.js ***!
+  \****************************************************************/
 /*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -2597,6 +2681,15 @@ function (_Component) {
     _classCallCheck(this, Inscription);
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Inscription).call(this));
+
+    _this.successMessage = function () {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+        closeButton: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscription r\xE9ussie")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Un email vous sera envoy\xE9 lorsque votre orthophoniste aura valid\xE9 votre inscription"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        onClick: _this.props.handleClose
+      }, "Fermer")));
+    };
 
     _this.handleInscription = function (e) {
       e.preventDefault();
@@ -2733,23 +2826,6 @@ function (_Component) {
      */
 
   }, {
-    key: "successMessage",
-    value: function successMessage() {
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
-        closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscription r\xE9ussie")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Un email vous sera envoy\xE9 lorsque votre orthophoniste aura valid\xE9 votre inscription"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
-        variant: "primary",
-        onClick: this.props.handleClose
-      }, "Fermer")));
-    }
-    /**
-     * Vérifie le formulaire de connexion et envoie au serveur pour se connecté.
-     * Emet une erreur si les mots de passes ne correspondent pas ou si tous les champs
-     * ne sont pas remplis 
-     * @param  {} e
-     */
-
-  }, {
     key: "componentDidMount",
     value: function componentDidMount() {
       this.load_ortho();
@@ -2768,7 +2844,7 @@ function (_Component) {
       });
 
       if (inscription_reussi) {
-        return this.successMessage();
+        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.successMessage, null);
       }
 
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
@@ -2826,7 +2902,7 @@ function (_Component) {
         onChange: this.handleInputChange
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "passwordID"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Confirmer votre mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Confirmez votre mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         className: errorIndicator.password ? 'is-invalid' : "",
         type: "password",
         name: "password_confirm",
@@ -2843,6 +2919,66 @@ function (_Component) {
 }(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
 
 /* harmony default export */ __webpack_exports__["default"] = (Inscription);
+
+/***/ }),
+
+/***/ "./frontend/src/components/Users/SousModal/ResetPassword.js":
+/*!******************************************************************!*\
+  !*** ./frontend/src/components/Users/SousModal/ResetPassword.js ***!
+  \******************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
+function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } return _assertThisInitialized(self); }
+
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
+
+function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
+
+function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+
+
+
+
+var ResetPassword =
+/*#__PURE__*/
+function (_Component) {
+  _inherits(ResetPassword, _Component);
+
+  function ResetPassword() {
+    _classCallCheck(this, ResetPassword);
+
+    return _possibleConstructorReturn(this, _getPrototypeOf(ResetPassword).call(this));
+  }
+
+  _createClass(ResetPassword, [{
+    key: "render",
+    value: function render() {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+        closeButton: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, "R\xE9cup\xE9ration de mot de passe")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Entrez votre nouveau mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], null, "Enregistrer")));
+    }
+  }]);
+
+  return ResetPassword;
+}(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
+
+/* harmony default export */ __webpack_exports__["default"] = (ResetPassword);
 
 /***/ }),
 
@@ -2963,7 +3099,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 var initialState = {
-  isAuthenticated: _tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].getToken() ? true : false,
+  isAuthenticated: _tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].isAuthenticated(),
   error: null,
   loading: false
 };

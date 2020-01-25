@@ -3,7 +3,7 @@ import { updateObject } from '../utility';
 import TokenStorage from "../tokenStorage"
 
 const initialState = {
-    isAuthenticated: TokenStorage.getToken() ? true: false,
+    isAuthenticated: TokenStorage.isAuthenticated(),
     error: null, 
     loading: false,
 }

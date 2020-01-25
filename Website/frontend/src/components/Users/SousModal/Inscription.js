@@ -80,26 +80,26 @@ load_ortho() {
         }).catch(error => console.log(error))
 }
 
-/**
- * Message affiché quand l'utilisateur a réussi son inscription
- */
-successMessage() {
-    return (
-        <>
-        <Modal.Header closeButton>
-            <Modal.Title> Inscription réussie</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-            Un email vous sera envoyé lorsque votre orthophoniste aura validé votre inscription
-        </Modal.Body>
-        <Modal.Footer>
-            <Button variant="primary" onClick={this.props.handleClose}>
-                Fermer
-            </Button>
-        </Modal.Footer>
-        </>
-    )
-}
+    /**
+     * Message affiché quand l'utilisateur a réussi son inscription
+     */
+    successMessage = () => {
+        return (
+            <>
+            <Modal.Header closeButton>
+                <Modal.Title> Inscription réussie</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+                Un email vous sera envoyé lorsque votre orthophoniste aura validé votre inscription
+            </Modal.Body>
+            <Modal.Footer>
+                <Button variant="primary" onClick={this.props.handleClose}>
+                    Fermer
+                </Button>
+            </Modal.Footer>
+            </>
+        )
+    }
 
 
     /**
@@ -163,7 +163,7 @@ successMessage() {
             return (<option value={ortho.id} key={key}> {ortho.prenom} {ortho.nom} </option>)
         })
         if (inscription_reussi){
-            return this.successMessage()
+            return <this.successMessage/>
         }
         return (
             <>
@@ -202,7 +202,7 @@ successMessage() {
                     <Form.Control className={(errorIndicator.password) ?'is-invalid':""} type="password" name='password' placeholder="Entrez votre mot de passe" onChange={this.handleInputChange}/>
                 </Form.Group>
                 <Form.Group controlId="passwordID">
-                    <Form.Label>Confirmer votre mot de passe</Form.Label>
+                    <Form.Label>Confirmez votre mot de passe</Form.Label>
                     <Form.Control  className={(errorIndicator.password)?'is-invalid':""} type="password" name='password_confirm' placeholder="Confirmez votre mot de passe" onChange={this.handleInputChange}/>
                 </Form.Group>
             </Form>
