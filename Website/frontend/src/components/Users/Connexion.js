@@ -14,7 +14,8 @@ class Connexion extends Component
             eamil: '',
             password: '',
             show:false,
-            showInscription: false
+            showInscription: false,
+            errors : []
         }
     }
 
@@ -32,10 +33,18 @@ class Connexion extends Component
      * @param  {} e
      */
     handleSubmit = (e) => {
-        this.props.connexion(this.state.email,this.state.password)
-        if (!this.props.loading){
-            this.handleClose()
-        }
+        let errors = []
+        this.props.connexion(this.state.email,this.state.password).then( response  => {
+            if (!this.props.loading )
+                this.handleClose()
+            }
+        ).catch(error => {
+            console.log(error.response)
+            errors.push("L'adresse mail ou le mot de passe est incorrect")
+            this.setState({
+                errors,
+            })
+        })
     }
 
 
@@ -52,7 +61,7 @@ class Connexion extends Component
 
 
     handleClose = () => this.setState({show:false});
-    handleShow = () => this.setState({showInscription:false,show:true});
+    handleShow = () => this.setState({errors: [],showInscription:false,show:true});
 
     ConnexionButton()
     {
@@ -67,6 +76,7 @@ class Connexion extends Component
   {
     const {show} = this.state
     const {showInscription} = this.state
+    const {errors} = this.state
     return (
         <>
         {this.ConnexionButton()}
@@ -78,6 +88,9 @@ class Connexion extends Component
             </Modal.Header>
             <Modal.Body>
             <Form>
+                {errors.map(error => (
+                <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                ))}
                 <Form.Group controlId="emailID">
                 <Form.Label> Adresse mail</Form.Label>
                 <Form.Control type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
@@ -122,8 +135,10 @@ class Connexion extends Component
   }
 }
 
+
 const mapStateToProps = state => {
     return {
+        isAuthenticated : state.isAuthenticated, 
         loading: state.loading,
         error: state.error
     }

@@ -2414,11 +2414,18 @@ function (_Component) {
     };
 
     _this.handleSubmit = function (e) {
-      _this.props.connexion(_this.state.email, _this.state.password);
+      var errors = [];
 
-      if (!_this.props.loading) {
-        _this.handleClose();
-      }
+      _this.props.connexion(_this.state.email, _this.state.password).then(function (response) {
+        if (!_this.props.loading) _this.handleClose();
+      })["catch"](function (error) {
+        console.log(error.response);
+        errors.push("L'adresse mail ou le mot de passe est incorrect");
+
+        _this.setState({
+          errors: errors
+        });
+      });
     };
 
     _this.handleInputChange = function (e) {
@@ -2435,6 +2442,7 @@ function (_Component) {
 
     _this.handleShow = function () {
       return _this.setState({
+        errors: [],
         showInscription: false,
         show: true
       });
@@ -2444,7 +2452,8 @@ function (_Component) {
       eamil: '',
       password: '',
       show: false,
-      showInscription: false
+      showInscription: false,
+      errors: []
     };
     return _this;
   }
@@ -2466,6 +2475,7 @@ function (_Component) {
     value: function render() {
       var show = this.state.show;
       var showInscription = this.state.showInscription;
+      var errors = this.state.errors;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, this.ConnexionButton(), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"], {
         show: show,
         onHide: this.handleClose,
@@ -2474,7 +2484,13 @@ function (_Component) {
         handleClose: this.handleClose
       }) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Connexion")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Connexion")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
+        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+          className: "alert alert-danger",
+          role: "alert",
+          key: error
+        }, error);
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "email",
@@ -2516,6 +2532,7 @@ function (_Component) {
 
 var mapStateToProps = function mapStateToProps(state) {
   return {
+    isAuthenticated: state.isAuthenticated,
     loading: state.loading,
     error: state.error
   };
@@ -2626,7 +2643,7 @@ function (_Component) {
     return _this;
   }
   /**
-   * Inscrit l'utilistaeur dans la Base de donnée et lui affecte un token
+   * Inscrit l'utilistaeur dans la Base de donnée 
    * @param {*} nom: nom de l'utilisateur
    * @param {*} prenom: prénom de l'utilisateur 
    * @param {*} email: email de l'utilisateur 
@@ -2657,6 +2674,11 @@ function (_Component) {
         console.log(error.response);
       });
     }
+    /**
+     * Charge la liste des orthophonistes disponible que le patient
+     * doit choisir lors de l'inscription
+     */
+
   }, {
     key: "load_ortho",
     value: function load_ortho() {
@@ -2823,6 +2845,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogin", function() { return authLogin; });
 /* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Axios */ "./frontend/src/components/Axios.js");
 /* harmony import */ var _actionTypes__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./actionTypes */ "./frontend/src/components/store/actions/actionTypes.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_2__);
+
 
 
 var authStart = function authStart() {
@@ -2864,19 +2889,22 @@ var logout = function logout() {
 
 var authLogin = function authLogin(email, password) {
   return function (dispatch) {
-    dispatch(authStart());
-    _Axios__WEBPACK_IMPORTED_MODULE_0__["default"].post('/auth/jwt/create/', {
-      email: email,
-      password: password
-    }).then(function (response) {
-      var token = response.data.access;
-      var refresh_token = response.data.refresh;
-      localStorage.setItem('token', token);
-      localStorage.setItem('refresh_token', refresh_token);
-      dispatch(authSuccess());
-    })["catch"](function (error) {
-      console.log(error);
-      dispatch(authFail(error));
+    return new Promise(function (resolve, reject) {
+      dispatch(authStart());
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/auth/jwt/create/', {
+        email: email,
+        password: password
+      }).then(function (response) {
+        var token = response.data.access;
+        var refresh_token = response.data.refresh;
+        localStorage.setItem('token', token);
+        localStorage.setItem('refresh_token', refresh_token);
+        dispatch(authSuccess());
+        resolve(response);
+      })["catch"](function (error) {
+        reject(error);
+        dispatch(authFail(error));
+      });
     });
   };
 };

@@ -79,7 +79,7 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
 
     def update(self,instance,validated_data):
         if instance.confirme == True and validated_data.get('confirme') == False:
-            raise serializers.ValidationError('la fin ne peut être avant le début')
+            raise serializers.ValidationError('On ne peut déconfirmer un rendez-vous')
         [setattr(instance, key, value) for key, value in validated_data.items()]
 
         ortho =  self.context['ortho']

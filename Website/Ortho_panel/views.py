@@ -10,7 +10,10 @@ from .serializers import Rendez_vousSerializer
 
 
 class AbsenceView(viewsets.ModelViewSet):
-    """Absence management pour l'ortho dans son agenda"""
+    """
+    Permet l'affichage, la modification et la création d'absence
+    dans l'agenda de l'orthophoniste connecté
+    """
     serializer_class = AbsenceSerializer 
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
     
@@ -22,10 +25,16 @@ class AbsenceView(viewsets.ModelViewSet):
         serializer.save(ortho=self.request.user)
 
     def get_serializer_context(self):
+        """
+        Envoie l'utilisateur en cours au sérialiser
+        """
         return {'ortho':self.request.user}
 
 class Rendez_vousView(viewsets.ModelViewSet):
-    """Rendez vous management pour l'ortho dans son agenda"""
+    """
+    Permet l'affichage, la modification et la création de rendez-vous
+    dans l'agenda de l'orthophoniste connecté
+    """
     serializer_class = Rendez_vousSerializer
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
 
@@ -34,6 +43,9 @@ class Rendez_vousView(viewsets.ModelViewSet):
         return queryset
 
     def get_serializer_context(self):
+        """
+        Envoie l'utilisateur en cours au sérialiser
+        """
         return {'ortho':self.request.user}
 
 

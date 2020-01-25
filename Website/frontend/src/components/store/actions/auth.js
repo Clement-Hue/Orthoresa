@@ -1,5 +1,6 @@
 import axiosAuth from "../../Axios";
 import * as actionTypes from './actionTypes';
+import axios from 'axios';
 
 export const authStart = () => {
     return {
@@ -42,9 +43,9 @@ export const logout = () => {
  * @param {*} password: mot de passe de l'utilisateur
  */
 export const authLogin = (email, password) => {
-    return dispatch => {
+    return dispatch => new Promise((resolve,reject) => {
         dispatch(authStart());
-        axiosAuth.post('/auth/jwt/create/', {
+        axios.post('/auth/jwt/create/', {
             email: email,
             password: password
         })
@@ -54,12 +55,13 @@ export const authLogin = (email, password) => {
             localStorage.setItem('token',token);
             localStorage.setItem('refresh_token',refresh_token);
             dispatch(authSuccess());
+            resolve(response)
         })
         .catch(error => {
-            console.log(error)
+            reject(error)
             dispatch(authFail(error));
         })
-    }
+    })
 }
 
 

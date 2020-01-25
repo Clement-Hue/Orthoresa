@@ -9,7 +9,8 @@ from djoser import serializers
 
 class PatientView(viewsets.ViewSet):
     """
-    Liste des patients que l'orthophoniste connecté possède
+    Liste des patients que l'orthophoniste connecté possède, pour la prise de rendez-vous
+    dans l'agenda
     """
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
 
@@ -32,7 +33,7 @@ class OrthoView(viewsets.ViewSet):
 
 class UserRegistration(APIView):
     """
-    Endpoint pour l'inscription des utilistaeurs
+    Endpoint pour l'inscription des utilistaeurs (Post uniquement)
     """
     permission_classes = [permissions.AllowAny]
 
@@ -51,6 +52,7 @@ class UserRegistration(APIView):
             Patient.objects.create(patient=user,ortho_id=data['ortho'])
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 
 
