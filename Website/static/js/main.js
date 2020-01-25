@@ -2601,16 +2601,26 @@ function (_Component) {
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Inscription).call(this));
 
     _this.handleInscription = function (e) {
+      e.preventDefault();
       var errors = [];
-      var password_not_equal = false;
+      var errorIndicator = {
+        password: false
+      };
 
       if (_this.state.password_confirm != _this.state.password) {
-        password_not_equal = true;
+        errorIndicator.password = true;
         errors.push("Les mots de passe ne correspondent pas");
       }
 
+      ["email", "nom", "prenom", "password"].forEach(function (field) {
+        if (_this.state[field] == '') {
+          errorIndicator[field] = true;
+          if (!errors.includes("Veuillez remplir tous les champs obligatoires")) errors.push("Veuillez remplir tous les champs obligatoires");
+        }
+      });
+
       _this.setState({
-        password_not_equal: password_not_equal,
+        errorIndicator: errorIndicator,
         errors: errors
       });
 
@@ -2618,7 +2628,7 @@ function (_Component) {
         return;
       }
 
-      _this.inscription(_this.state.nom, _this.state.prenom, _this.state.email, _this.state.numero_tel, _this.state.ortho, _this.state.password, _this.state.password_confirm);
+      _this.inscription(_this.state.nom, _this.state.prenom, _this.state.email, _this.state.numero_tel, _this.state.ortho, _this.state.password);
     };
 
     _this.handleInputChange = function (e) {
@@ -2628,14 +2638,19 @@ function (_Component) {
     };
 
     _this.state = {
-      eamil: '',
+      email: '',
       password: '',
       password_confirm: '',
-      errors: [],
-      password_not_equal: false,
       nom: '',
       prenom: '',
       numero_tel: '',
+      errors: [],
+      errorIndicator: {
+        password: false,
+        email: false,
+        nom: false,
+        prenom: false
+      },
       inscription_reussi: false,
       liste_ortho: [],
       ortho: 0
@@ -2643,35 +2658,55 @@ function (_Component) {
     return _this;
   }
   /**
-   * Inscrit l'utilistaeur dans la Base de donnée 
+   * Inscrit l'utilistaeur dans la Base de donnée ou émet un erreur en cas
+   * d'adresse mail déjà utilisé
    * @param {*} nom: nom de l'utilisateur
    * @param {*} prenom: prénom de l'utilisateur 
    * @param {*} email: email de l'utilisateur 
    * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif) 
    * @param {*} password: mot de passe de l'utilisateur 
-   * @param {*} password_confirm: mot de passe confirmé 
    */
 
 
   _createClass(Inscription, [{
     key: "inscription",
-    value: function inscription(nom, prenom, email, numero_tel, ortho, password, password_confirm) {
+    value: function inscription(nom, prenom, email, numero_tel, ortho, password) {
       var _this2 = this;
 
+      var errors = [];
       axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/auth/registration/', {
         nom: nom,
         prenom: prenom,
         email: email,
         numero_tel: numero_tel,
         ortho: ortho,
-        password: password,
-        re_password: password_confirm
+        password: password
       }).then(function (response) {
         _this2.setState({
           inscription_reussi: true
         });
       })["catch"](function (error) {
-        console.log(error.response);
+        var errorIndicator = {
+          email: false,
+          password: false
+        };
+
+        if (error.response.data.email !== undefined) {
+          errorIndicator.email = true;
+          errors.push("Cette adresse mail existe déjà");
+        }
+
+        if (error.response.data.password !== undefined) {
+          errorIndicator.password = true;
+          errors.push("Le mot de passe est trop faible (il doit contenir au moins 5 caractères)");
+        }
+
+        _this2.setState({
+          errorIndicator: errorIndicator,
+          errors: errors
+        });
+
+        console.log(error);
       });
     }
     /**
@@ -2710,7 +2745,9 @@ function (_Component) {
       }, "Fermer")));
     }
     /**
-     * Vérifie le formulaire de connexion et envoie à la Base de donnée pour se connecté
+     * Vérifie le formulaire de connexion et envoie à la Base de donnée pour se connecté.
+     * Emet une erreur si les mots de passes ne correspondent pas ou si tous les champs
+     * ne sont pas remplis 
      * @param  {} e
      */
 
@@ -2722,7 +2759,7 @@ function (_Component) {
   }, {
     key: "render",
     value: function render() {
-      var password_not_equal = this.state.password_not_equal;
+      var errorIndicator = this.state.errorIndicator;
       var inscription_reussi = this.state.inscription_reussi;
       var errors = this.state.errors;
       var liste_ortho = this.state.liste_ortho.map(function (ortho, key) {
@@ -2753,6 +2790,7 @@ function (_Component) {
       }, liste_ortho)), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "nomID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Nom"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        className: errorIndicator.nom ? 'is-invalid' : "",
         type: "text",
         name: "nom",
         placeholder: "Entrez votre nom",
@@ -2760,6 +2798,7 @@ function (_Component) {
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "nomID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Pr\xE9nom"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        className: errorIndicator.prenom ? 'is-invalid' : "",
         type: "text",
         name: "prenom",
         placeholder: "Entrez votre pr\xE9nom",
@@ -2767,13 +2806,14 @@ function (_Component) {
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        className: errorIndicator.email ? 'is-invalid' : "",
         type: "email",
         name: "email",
         placeholder: "Entrez votre adresse mail",
         onChange: this.handleInputChange
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Num\xE9ro de t\xE9l\xE9phone"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Num\xE9ro de t\xE9l\xE9phone (Optionnel)"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "text",
         name: "numero_tel",
         placeholder: "Entrez votre num\xE9ro de t\xE9l\xE9phone",
@@ -2781,7 +2821,7 @@ function (_Component) {
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "passwordID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
-        className: password_not_equal ? 'is-invalid' : "",
+        className: errorIndicator.password ? 'is-invalid' : "",
         type: "password",
         name: "password",
         placeholder: "Entrez votre mot de passe",
@@ -2789,7 +2829,7 @@ function (_Component) {
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "passwordID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Confirmer votre mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
-        className: password_not_equal ? 'is-invalid' : "",
+        className: errorIndicator.password ? 'is-invalid' : "",
         type: "password",
         name: "password_confirm",
         placeholder: "Confirmez votre mot de passe",
