@@ -1,5 +1,3 @@
-import axiosAuth  from "../Axios"
-
 export default class TokenStorage {
 
    static  LOCAL_STORAGE_TOKEN = 'token';
@@ -9,27 +7,6 @@ export default class TokenStorage {
     return this.getToken() !== null;
   }
 
-   static getAuthentication()  {
-    return {
-      headers: { 'Authorization': 'Bearer ' + this.getToken() }
-    };
-  }
-
-   static getNewToken()  {
-    return new Promise((resolve, reject) => {
-      axiosAuth
-        .post("/auth/jwt/refresh/", { "refresh": this.getRefreshToken() }, this.getAuthentication())
-        .then(response => {
-
-          this.storeToken(response.data.access);
-
-          resolve(response.data.access);
-        })
-        .catch((error) => {
-          reject(error);
-        });
-    });
-  }
 
   static storeToken(token )  {
     localStorage.setItem(TokenStorage.LOCAL_STORAGE_TOKEN, token);

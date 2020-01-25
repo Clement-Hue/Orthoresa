@@ -8,6 +8,10 @@ import * as actions from "../store/actions/auth"
 
 class NavigationBar extends Component 
 {
+    /**
+     * Déconnecte l'utilisateur lors du clique sur déconnexion et le renvoie
+     * sur la page d'accueil
+     */
     handleDeconnexion = () => {
         this.props.deconnexion()
         this.props.history.push(routes.home)
@@ -40,6 +44,7 @@ class NavigationBar extends Component
         );
     }
 }
+
 const mapStateToProps = state => {
     return {
       isAuthenticated: state.isAuthenticated

@@ -1,6 +1,6 @@
-import axiosAuth from "../../Axios";
 import * as actionTypes from './actionTypes';
 import axios from 'axios';
+import TokenStorage from "../tokenStorage"
 
 export const authStart = () => {
     return {
@@ -31,14 +31,14 @@ export const authLogout = () => {
  */
 export const logout = () => {
     return dispatch => {
-        localStorage.clear()
+        TokenStorage.clear()
         dispatch(authLogout())
     }
 }
 
 
 /**
- * Connecte l'utilisateur à la Base de donnée et lui affecte un token
+ * Connecte l'utilisateur au serveur et lui affecte un token
  * @param {*} email: email de l'utilisateur
  * @param {*} password: mot de passe de l'utilisateur
  */
@@ -50,10 +50,8 @@ export const authLogin = (email, password) => {
             password: password
         })
         .then(response => {
-            const token = response.data.access
-            const refresh_token = response.data.refresh
-            localStorage.setItem('token',token);
-            localStorage.setItem('refresh_token',refresh_token);
+            TokenStorage.storeToken(response.data.access)
+            TokenStorage.storeRefreshToken(response.data.refresh)
             dispatch(authSuccess());
             resolve(response)
         })

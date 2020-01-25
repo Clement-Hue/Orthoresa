@@ -1,0 +1,221 @@
+import React, { Component } from 'react';
+import {Button,Modal,Form } from 'react-bootstrap';
+import axios from 'axios'
+
+
+class Inscription extends Component
+{
+    constructor()
+    {
+        super()
+        this.state = {
+            email: '',
+            password: '',
+            password_confirm: '',
+            nom: '',
+            prenom: '',
+            numero_tel:'',
+            errors: [],
+            errorIndicator : {password:false,email:false,nom:false,prenom:false},
+            inscription_reussi: false,
+            liste_ortho: [],
+            ortho:0
+        }
+    }
+
+/**
+ * Inscrit l'utilistaeur dans la Base de donnée ou émet un erreur en cas
+ * d'adresse mail déjà utilisé, ou mot de passe trop faible
+ * @param {*} nom: nom de l'utilisateur
+ * @param {*} prenom: prénom de l'utilisateur 
+ * @param {*} email: email de l'utilisateur 
+ * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif) 
+ * @param {*} password: mot de passe de l'utilisateur 
+ */
+inscription  (nom,prenom, email,numero_tel,ortho,password )  {
+    let errors = []
+    axios.post('/auth/registration/', {
+        nom: nom,
+        prenom: prenom,
+        email: email,
+        numero_tel: numero_tel,
+        ortho: ortho,
+        password: password,
+    })
+    .then(response => {
+        this.setState({
+            inscription_reussi:true,
+        })
+    })
+    .catch(error => {
+        let errorIndicator= {email:false,password:false}
+        if (error.response.data.email !== undefined){
+            errorIndicator.email = true
+            errors.push("Cette adresse mail existe déjà")
+        }
+        if (error.response.data.password !== undefined){
+            errorIndicator.password = true
+            errors.push("Le mot de passe est trop faible (il doit contenir au moins 5 caractères)")
+        }
+        this.setState({
+            errorIndicator,
+            errors,
+        })
+        console.log(error)
+    })
+}
+
+/**
+ * Charge la liste des orthophonistes disponible que le patient
+ * doit choisir lors de l'inscription
+ */
+load_ortho() {
+    axios.get('/api/liste_ortho/')
+        .then(response => {
+            const liste_ortho = response.data
+            this.setState({
+                liste_ortho: liste_ortho,
+                ortho: liste_ortho[0].id
+            })
+        }).catch(error => console.log(error))
+}
+
+/**
+ * Message affiché quand l'utilisateur a réussi son inscription
+ */
+successMessage() {
+    return (
+        <>
+        <Modal.Header closeButton>
+            <Modal.Title> Inscription réussie</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+            Un email vous sera envoyé lorsque votre orthophoniste aura validé votre inscription
+        </Modal.Body>
+        <Modal.Footer>
+            <Button variant="primary" onClick={this.props.handleClose}>
+                Fermer
+            </Button>
+        </Modal.Footer>
+        </>
+    )
+}
+
+
+    /**
+     * Vérifie le formulaire de connexion et envoie au serveur pour se connecté.
+     * Emet une erreur si les mots de passes ne correspondent pas ou si tous les champs
+     * ne sont pas remplis 
+     * @param  {} e
+     */
+    handleInscription = (e) => {
+        e.preventDefault()
+        let errors = []
+        let errorIndicator = {password:false}
+        if (this.state.password_confirm != this.state.password){
+            errorIndicator.password = true 
+            errors.push("Les mots de passe ne correspondent pas")
+        }
+        ["email","nom","prenom","password"].forEach(field => {
+            if (this.state[field] == ''){
+                errorIndicator[field] = true
+                if (!errors.includes("Veuillez remplir tous les champs obligatoires"))
+                    errors.push("Veuillez remplir tous les champs obligatoires")
+            }
+        })
+        this.setState({
+            errorIndicator,
+            errors,
+        })
+        if (errors.length > 0){
+            return
+        }
+        this.inscription(
+            this.state.nom,
+            this.state.prenom,
+            this.state.email,
+            this.state.numero_tel,
+            this.state.ortho,
+            this.state.password,
+            )
+        }
+
+    /**
+     * @param  {} e 
+     * Met à jour les states du formulaire en cas d'événemnt onChange 
+     */
+    handleInputChange = (e) =>{
+        e.preventDefault()
+        this.setState({
+            [e.target.name] : e.target.value
+        })
+    }
+
+    componentDidMount(){
+        this.load_ortho()
+    }
+
+    render() {
+        const {errorIndicator} = this.state
+        const {inscription_reussi} = this.state
+        const {errors} = this.state
+        const liste_ortho = this.state.liste_ortho.map((ortho,key) => {
+            return (<option value={ortho.id} key={key}> {ortho.prenom} {ortho.nom} </option>)
+        })
+        if (inscription_reussi){
+            return this.successMessage()
+        }
+        return (
+            <>
+            <Modal.Header closeButton>
+                <Modal.Title> Inscrivez-vous</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+            <Form>
+                {errors.map(error => (
+                <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                ))}
+                <Form.Group controlId="patientID">
+                    <Form.Label> Selectionnez votre orthophoniste </Form.Label>
+                    <Form.Control as="select"   name='ortho'  onChange={this.handleInputChange}>
+                    {liste_ortho}
+                    </Form.Control>
+                </Form.Group>
+                <Form.Group  controlId="nomID" >
+                    <Form.Label> Nom</Form.Label>
+                    <Form.Control className={(errorIndicator.nom) ?'is-invalid':""}   type="text" name='nom' placeholder="Entrez votre nom" onChange={this.handleInputChange} />
+                </Form.Group>
+                <Form.Group controlId="nomID">
+                    <Form.Label> Prénom</Form.Label>
+                    <Form.Control className={(errorIndicator.prenom) ?'is-invalid':""} type="text" name='prenom' placeholder="Entrez votre prénom" onChange={this.handleInputChange} />
+                </Form.Group>
+                <Form.Group controlId="emailID">
+                    <Form.Label> Adresse mail</Form.Label>
+                    <Form.Control className={(errorIndicator.email) ?'is-invalid':""}  type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
+                </Form.Group>
+                <Form.Group controlId="emailID">
+                    <Form.Label> Numéro de téléphone (Optionnel)</Form.Label>
+                    <Form.Control type="text" name='numero_tel' placeholder="Entrez votre numéro de téléphone" onChange={this.handleInputChange} />
+                </Form.Group>
+                <Form.Group controlId="passwordID">
+                    <Form.Label>Mot de passe</Form.Label>
+                    <Form.Control className={(errorIndicator.password) ?'is-invalid':""} type="password" name='password' placeholder="Entrez votre mot de passe" onChange={this.handleInputChange}/>
+                </Form.Group>
+                <Form.Group controlId="passwordID">
+                    <Form.Label>Confirmer votre mot de passe</Form.Label>
+                    <Form.Control  className={(errorIndicator.password)?'is-invalid':""} type="password" name='password_confirm' placeholder="Confirmez votre mot de passe" onChange={this.handleInputChange}/>
+                </Form.Group>
+            </Form>
+
+            </Modal.Body>
+            <Modal.Footer>
+                <Button variant="primary" onClick={this.handleInscription}>
+                S'enregistrer 
+                </Button>
+            </Modal.Footer>
+            </>
+        )
+    }
+}
+
+export default Inscription; 

@@ -1,8 +1,9 @@
 import * as actionTypes from '../actions/actionTypes';
 import { updateObject } from '../utility';
+import TokenStorage from "../tokenStorage"
 
 const initialState = {
-    isAuthenticated: localStorage.getItem('token') ? true: false,
+    isAuthenticated: TokenStorage.getToken() ? true: false,
     error: null, 
     loading: false,
 }
