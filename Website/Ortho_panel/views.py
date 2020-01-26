@@ -48,17 +48,38 @@ class Rendez_vousView(viewsets.ModelViewSet):
         return {'ortho':self.request.user}
 
 
-class DefaultHoraireView(viewsets.ModelViewSet):
+class DefaultHoraireView(viewsets.GenericViewSet):
     """
     GET: affiche les horaires de l'ortho connecté
     POST: Créer de nouveau horaire pour l'ortho connecté
     """
-    serializer_class = DefaultHoraireSerializer
+    serializer_class = DefaultHoraireSerializer 
     permission_classes = [permissions.IsAuthenticated & IsOrtho]
 
     def get_queryset(self):
-        queryset = DefaultHoraire.objects.filter(ortho=self.request.user)
+        queryset = DefaultHoraire.objects.all()
         return queryset
 
-    def perform_create(self, serializer):
-        serializer.save(ortho=self.request.user)
+    def create(self, request, *args, **kwargs):
+        serializer = DefaultHoraireSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def retrieve(self, request, *args,**kwargs):
+        instance = self.get_object() 
+        serializer = DefaultHoraireSerializer(instance=instance)
+        return Response(serializer.data)
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = DefaultHoraireSerializer(
+            instance=instance,
+            data=request.data,
+            partial=True
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+
