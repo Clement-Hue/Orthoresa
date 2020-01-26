@@ -62,9 +62,3 @@ class DefaultHoraireView(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(ortho=self.request.user)
-
-    def get_serializer_context(self):
-        """
-        Envoie l'utilisateur en cours au sérialiser
-        """
-        return {'ortho':self.request.user}

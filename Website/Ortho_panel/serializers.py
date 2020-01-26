@@ -99,15 +99,6 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
 class DefaultHoraireSerializer(serializers.ModelSerializer):
     class Meta:
         model = DefaultHoraire
-        fields = '__all__'
+        fields = ["debut_jour","fin_jour","debutPause_midi","finPause_midi",
+        "lundi","mardi","mercredi","jeudi","vendredi","samedi"] 
 
-
-    def update(self,instance,validated_data):
-        """
-        Lors d'un changement d'horaire on s'assure que c'est bien les horaires de 
-        l'ortho connecté qui sont changé
-        """
-        [setattr(instance, key, value) for key, value in validated_data.items()]
-        instance.ortho = self.context['ortho']
-        instance.save()
-        return instance
