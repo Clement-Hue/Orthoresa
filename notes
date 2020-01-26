@@ -1,5 +1,0 @@
-- Faire inscription pour orthophoniste only
-- Gérer les différentes erreurs de mots de passe lors de l'inscription
-- Serializer du model patient pour vérifier si l'ortho selectionné est bien  ortho 
-- L'affichage de l'agenda en mobile doit être de 1 jour et sans la barre de menu agenda
-- Bloquer les endpoints useless de djoser

@@ -67,7 +67,8 @@ inscription  (nom,prenom, email,numero_tel,ortho,password )  {
 
 /**
  * Charge la liste des orthophonistes disponible que le patient
- * doit choisir lors de l'inscription
+ * doit choisir lors de l'inscription. 
+ * Par défault le premier de la liste affiché est selectionné (affecté au state ortho)
  */
 load_ortho() {
     axios.get('/api/liste_ortho/')
@@ -171,6 +172,7 @@ load_ortho() {
                 <Modal.Title> Inscrivez-vous</Modal.Title>
             </Modal.Header>
             <Modal.Body>
+
             <Form>
                 {errors.map(error => (
                 <div className="alert alert-danger" role="alert" key={error}>{error}</div>

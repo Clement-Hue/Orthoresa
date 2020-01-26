@@ -1,10 +1,9 @@
 from django.shortcuts import render, get_object_or_404
 from rest_framework import generics,permissions,viewsets
-from .models import Absence
-from .serializers import  AbsenceSerializer
+from rest_framework.response import Response
+from .serializers import  AbsenceSerializer,Rendez_vousSerializer,DefaultHoraireSerializer
 from Website.permissions import IsOrtho
-from .models import Rendez_vous, Absence
-from .serializers import Rendez_vousSerializer 
+from .models import Rendez_vous, Absence, DefaultHoraire
 
 # Create your views here.
 
@@ -49,3 +48,23 @@ class Rendez_vousView(viewsets.ModelViewSet):
         return {'ortho':self.request.user}
 
 
+class DefaultHoraireView(viewsets.ModelViewSet):
+    """
+    GET: affiche les horaires de l'ortho connecté
+    POST: Créer de nouveau horaire pour l'ortho connecté
+    """
+    serializer_class = DefaultHoraireSerializer
+    permission_classes = [permissions.IsAuthenticated & IsOrtho]
+
+    def get_queryset(self):
+        queryset = DefaultHoraire.objects.filter(ortho=self.request.user)
+        return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(ortho=self.request.user)
+
+    def get_serializer_context(self):
+        """
+        Envoie l'utilisateur en cours au sérialiser
+        """
+        return {'ortho':self.request.user}

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Absence,Rendez_vous
+from .models import Absence,Rendez_vous,DefaultHoraire
 from users.serializers import UserSerializer
 from django.db.models import Q
 
@@ -88,10 +88,26 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
         instance.save()
         return instance
         
-        
 
     def create(self,validated_data):
         ortho =  self.context['ortho']
         if overlapping(Rendez_vous,validated_data,ortho):
             raise serializers.ValidationError('les dates se chevauchent')
         return Rendez_vous.objects.create(**validated_data)
+
+
+class DefaultHoraireSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DefaultHoraire
+        fields = '__all__'
+
+
+    def update(self,instance,validated_data):
+        """
+        Lors d'un changement d'horaire on s'assure que c'est bien les horaires de 
+        l'ortho connecté qui sont changé
+        """
+        [setattr(instance, key, value) for key, value in validated_data.items()]
+        instance.ortho = self.context['ortho']
+        instance.save()
+        return instance

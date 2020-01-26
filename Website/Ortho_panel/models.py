@@ -21,3 +21,21 @@ class Rendez_vous(models.Model):
 
     def __str__(self):
         return  self.patient
+
+
+class DefaultHoraire(models.Model):
+    """
+    Définie les horaires par défault de l'orthophoniste: début,fin de jouréne / pause du
+    midi / jour de travail
+    """
+    debut_jour = models.TimeField(default='09:00')
+    fin_jour = models.TimeField(default='18:00')
+    debutPause_midi = models.TimeField(default='12:00')
+    finPause_midi = models.TimeField(default='14:00')
+    lundi = models.BooleanField(default=True)
+    mardi = models.BooleanField(default=True)
+    mercredi = models.BooleanField(default=True)
+    jeudi = models.BooleanField(default=True)
+    vendredi = models.BooleanField(default=True)
+    samedi = models.BooleanField(default=False)
+    ortho = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True)
