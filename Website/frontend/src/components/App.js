@@ -9,6 +9,7 @@ import Calendrier from "./Calendrier/Calendrier";
 
 import {connect} from 'react-redux'
 import routes from "./Routes";
+import * as actions from "./store/actions/auth"
 
 
 class App extends Component 
@@ -28,6 +29,10 @@ class App extends Component
             : <NotFoundPage />
         )} />
     ) 
+
+    componentDidMount(){
+        this.props.autoLogin()
+    }
 
 
     render()
@@ -53,6 +58,11 @@ const mapStateToProps = state => {
   }
 }
 
+const mapDispatchToProps = dispatch => {
+    return {
+        autoLogin: () => dispatch(actions.autoLogin())
+    }
+}
 
 
-export default connect(mapStateToProps )(App);
+export default connect(mapStateToProps,mapDispatchToProps )(App);

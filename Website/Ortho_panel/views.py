@@ -67,7 +67,7 @@ class HoraireView(generics.ListCreateAPIView):
         return Response(serializer.data)
 
     def list(self, request):
-        serializer = DefaultHoraireSerializer(self.get_queryset() )
+        serializer = DefaultHoraireSerializer(self.get_queryset())
         return Response(serializer.data)
 
 

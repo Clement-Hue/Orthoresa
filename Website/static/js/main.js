@@ -105,6 +105,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Calendrier/Calendrier */ "./frontend/src/components/Calendrier/Calendrier.js");
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
 /* harmony import */ var _Routes__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Routes */ "./frontend/src/components/Routes.js");
+/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _extends() { _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
@@ -128,6 +129,7 @@ function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.g
 function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
 
 function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+
 
 
 
@@ -177,6 +179,11 @@ function (_Component) {
   }
 
   _createClass(App, [{
+    key: "componentDidMount",
+    value: function componentDidMount() {
+      this.props.autoLogin();
+    }
+  }, {
     key: "render",
     value: function render() {
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_5__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
@@ -205,7 +212,15 @@ var mapStateToProps = function mapStateToProps(state) {
   };
 };
 
-/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_7__["connect"])(mapStateToProps)(App));
+var mapDispatchToProps = function mapDispatchToProps(dispatch) {
+  return {
+    autoLogin: function autoLogin() {
+      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__["autoLogin"]());
+    }
+  };
+};
+
+/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_7__["connect"])(mapStateToProps, mapDispatchToProps)(App));
 
 /***/ }),
 
@@ -454,7 +469,7 @@ function (_Component) {
     }
 
     return _possibleConstructorReturn(_this, (_temp = _this = _possibleConstructorReturn(this, (_getPrototypeOf2 = _getPrototypeOf(NavigationBar)).call.apply(_getPrototypeOf2, [this].concat(args))), _this.handleDeconnexion = function () {
-      _this.props.deconnexion();
+      _this.props.logout();
 
       _this.props.history.push(_Routes__WEBPACK_IMPORTED_MODULE_4__["default"].home);
     }, _temp));
@@ -505,7 +520,7 @@ var mapStateToProps = function mapStateToProps(state) {
 
 var mapDispatchToProps = function mapDispatchToProps(dispatch) {
   return {
-    deconnexion: function deconnexion() {
+    logout: function logout() {
       return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_6__["logout"]());
     }
   };
@@ -2802,7 +2817,8 @@ function (_Component) {
     }
     /**
      * Charge la liste des orthophonistes disponible que le patient
-     * doit choisir lors de l'inscription
+     * doit choisir lors de l'inscription. 
+     * Par défault le premier de la liste affiché est selectionné (affecté au state ortho)
      */
 
   }, {
@@ -3006,7 +3022,7 @@ var AUTH_LOGOUT = 'AUTH_LOGOUT';
 /*!*******************************************************!*\
   !*** ./frontend/src/components/store/actions/auth.js ***!
   \*******************************************************/
-/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, authLogin */
+/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, authLogin, autoLogin */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -3017,10 +3033,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogout", function() { return authLogout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "logout", function() { return logout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogin", function() { return authLogin; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "autoLogin", function() { return autoLogin; });
 /* harmony import */ var _actionTypes__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./actionTypes */ "./frontend/src/components/store/actions/actionTypes.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _tokenStorage__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../tokenStorage */ "./frontend/src/components/store/tokenStorage.js");
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Axios */ "./frontend/src/components/Axios.js");
+
 
 
 
@@ -3077,6 +3096,16 @@ var authLogin = function authLogin(email, password) {
         reject(error);
         dispatch(authFail(error));
       });
+    });
+  };
+};
+var autoLogin = function autoLogin() {
+  return function (dispatch) {
+    axios__WEBPACK_IMPORTED_MODULE_1___default.a.post('/auth/jwt/verify/', {
+      token: _tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].getRefreshToken()
+    })["catch"](function (error) {
+      console.log(error.response);
+      dispatch(logout());
     });
   };
 };

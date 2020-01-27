@@ -13,7 +13,7 @@ class NavigationBar extends Component
      * sur la page d'accueil
      */
     handleDeconnexion = () => {
-        this.props.deconnexion()
+        this.props.logout()
         this.props.history.push(routes.home)
     }
     
@@ -53,7 +53,7 @@ const mapStateToProps = state => {
 
 const mapDispatchToProps = dispatch => {
     return {
-      deconnexion: () => dispatch(actions.logout())
+      logout: () => dispatch(actions.logout())
     }
 }
   

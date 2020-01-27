@@ -58,17 +58,17 @@ class UserRegistration(APIView):
 
 
 
-class UserProfileListCreateView(ListCreateAPIView):
-    queryset=User.objects.all()
-    serializer_class=UserSerializer
-    permission_classes=[permissions.IsAuthenticated]
-
-    def perform_create(self, serializer):
-        user=self.request.user
-        serializer.save(user=user)
-
-
-class userProfileDetailView(RetrieveUpdateDestroyAPIView):
-    queryset=User.objects.all()
-    serializer_class=UserSerializer
-    permission_classes=[IsOwnerProfileOrReadOnly,permissions.IsAuthenticated]
+#class UserProfileListCreateView(ListCreateAPIView):
+#    queryset=User.objects.all()
+#    serializer_class=UserSerializer
+#    permission_classes=[permissions.IsAuthenticated]
+#
+#    def perform_create(self, serializer):
+#        user=self.request.user
+#        serializer.save(user=user)
+#
+#
+#class userProfileDetailView(RetrieveUpdateDestroyAPIView):
+#    queryset=User.objects.all()
+#    serializer_class=UserSerializer
+#    permission_classes=[IsOwnerProfileOrReadOnly,permissions.IsAuthenticated]

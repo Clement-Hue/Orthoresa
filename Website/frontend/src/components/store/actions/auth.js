@@ -1,6 +1,7 @@
 import * as actionTypes from './actionTypes';
 import axios from 'axios';
-import TokenStorage from "../tokenStorage"
+import TokenStorage from "../tokenStorage";
+import axiosAuth from "../../Axios";
 
 export const authStart = () => {
     return {
@@ -63,3 +64,14 @@ export const authLogin = (email, password) => {
 }
 
 
+export const autoLogin = () => {
+    return dispatch => {
+        axios.post('/auth/jwt/verify/',{
+            token:TokenStorage.getRefreshToken()
+        })
+        .catch(error => {
+            console.log(error.response)
+            dispatch(logout());
+        })
+    }
+}
