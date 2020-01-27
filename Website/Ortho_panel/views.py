@@ -57,7 +57,7 @@ class DefaultHoraireView(viewsets.GenericViewSet):
     permission_classes = [permissions.IsAuthenticated & IsOrtho]
 
     def get_queryset(self):
-        queryset = DefaultHoraire.objects.all()
+        queryset = DefaultHoraire.objects.get(ortho=self.request.user)
         return queryset
 
     def create(self, request, *args, **kwargs):
@@ -66,9 +66,8 @@ class DefaultHoraireView(viewsets.GenericViewSet):
         serializer.save()
         return Response(serializer.data)
 
-    def retrieve(self, request, *args,**kwargs):
-        instance = self.get_object() 
-        serializer = DefaultHoraireSerializer(instance=instance)
+    def list(self, request):
+        serializer = DefaultHoraireSerializer(self.get_queryset() )
         return Response(serializer.data)
 
     def partial_update(self, request, *args, **kwargs):
