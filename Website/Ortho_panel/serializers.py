@@ -102,3 +102,12 @@ class DefaultHoraireSerializer(serializers.ModelSerializer):
         fields = ["debut_jour","fin_jour","debutPause_midi","finPause_midi",
         "lundi","mardi","mercredi","jeudi","vendredi","samedi"] 
 
+
+    def validate(self,data):
+        """
+        Vérifie si la date de début, fin de jour et la pause du midi sont bien dans 
+        le bon ordre
+        """
+        if not data['debut_jour'] < data['debutPause_midi'] < data['finPause_midi'] < data['fin_jour']:
+            raise serializers.ValidationError('Heures incorrectes')
+        return data 

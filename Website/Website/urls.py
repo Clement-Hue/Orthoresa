@@ -24,6 +24,7 @@ from .router import router
 urlpatterns = [
     path('admin/', admin.site.urls),
     path(r'api/',include(router.urls)),
+    path(r'api/',include("Ortho_panel.urls")),
     path(r'auth/', include('users.urls')),
     re_path(r'^(?:.*)/?',TemplateView.as_view(template_name='index.html'), name='home'), 
 ]

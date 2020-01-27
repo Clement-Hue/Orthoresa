@@ -48,7 +48,7 @@ class Rendez_vousView(viewsets.ModelViewSet):
         return {'ortho':self.request.user}
 
 
-class DefaultHoraireView(viewsets.GenericViewSet):
+class HoraireView(generics.ListCreateAPIView):
     """
     GET: affiche les horaires de l'ortho connecté
     POST: Créer de nouveau horaire pour l'ortho connecté
@@ -63,22 +63,22 @@ class DefaultHoraireView(viewsets.GenericViewSet):
     def create(self, request, *args, **kwargs):
         serializer = DefaultHoraireSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        serializer.save(ortho=self.request.user)
         return Response(serializer.data)
 
     def list(self, request):
         serializer = DefaultHoraireSerializer(self.get_queryset() )
         return Response(serializer.data)
 
-    def partial_update(self, request, *args, **kwargs):
-        instance = self.get_object()
-        serializer = DefaultHoraireSerializer(
-            instance=instance,
-            data=request.data,
-            partial=True
-        )
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
+
+class HoraireUpdateView(generics.UpdateAPIView):
+    """
+    PUT: permet de mettre à jour les horaires
+    """
+    serializer_class = DefaultHoraireSerializer 
+
+    def get_object(self):
+        obj = get_object_or_404(DefaultHoraire, ortho=self.request.user)
+        return obj
 
 
