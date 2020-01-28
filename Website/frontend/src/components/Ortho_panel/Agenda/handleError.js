@@ -7,7 +7,8 @@ export  const errorMessage = (error) => {
     let errorMessage = []
     if (error.dates !== undefined){
         errorMessage.push('Un autre événement est déjà présent à cette date')
-    }else{
+    }
+    else {
         errorMessage.push("Une erreur s'est produite")
     }
     return errorMessage
