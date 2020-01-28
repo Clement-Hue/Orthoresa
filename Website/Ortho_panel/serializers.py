@@ -35,7 +35,7 @@ class AbsenceSerializer(serializers.ModelSerializer):
     def validate(self,data):
         ortho =  self.context['ortho']
         if overlapping(Rendez_vous,data,ortho):
-            raise serializers.ValidationError('les dates se chevauchent')
+            raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         if data['debut'] >= data['fin']:
             raise serializers.ValidationError('la fin ne peut être avant le début')
         return data 
@@ -46,7 +46,7 @@ class AbsenceSerializer(serializers.ModelSerializer):
 
         ortho =  self.context['ortho']
         if overlapping(Absence,validated_data,ortho,instance):
-            raise serializers.ValidationError('les dates se chevauchent')
+            raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         instance.save()
         return instance
 
@@ -55,7 +55,7 @@ class AbsenceSerializer(serializers.ModelSerializer):
         #ovrelapping test 
         ortho =  self.context['ortho']
         if overlapping(Absence,validated_data,ortho):
-            raise serializers.ValidationError('les dates se chevauchent')
+            raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         return Absence.objects.create(**validated_data)
 
 
@@ -72,7 +72,7 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
     def validate(self,data):
         ortho =  self.context['ortho']
         if overlapping(Absence,data,ortho):
-            raise serializers.ValidationError('les dates se chevauchent')
+            raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         if data['debut'] >= data['fin']:
             raise serializers.ValidationError('la fin ne peut être avant le début')
         return data 
@@ -84,7 +84,7 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
 
         ortho =  self.context['ortho']
         if overlapping(Rendez_vous,validated_data,ortho,instance):
-            raise serializers.ValidationError('les dates se chevauchent')
+            raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         instance.save()
         return instance
         
@@ -92,7 +92,7 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
     def create(self,validated_data):
         ortho =  self.context['ortho']
         if overlapping(Rendez_vous,validated_data,ortho):
-            raise serializers.ValidationError('les dates se chevauchent')
+            raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         return Rendez_vous.objects.create(**validated_data)
 
 

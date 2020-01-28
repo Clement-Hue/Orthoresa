@@ -2157,7 +2157,7 @@ __webpack_require__.r(__webpack_exports__);
 var errorMessage = function errorMessage(error) {
   var errorMessage = [];
 
-  if (error.includes('les dates se chevauchent')) {
+  if (error.dates !== undefined) {
     errorMessage.push('Un autre événement est déjà présent à cette date');
   } else {
     errorMessage.push("Une erreur s'est produite");
