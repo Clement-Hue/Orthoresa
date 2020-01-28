@@ -2807,12 +2807,17 @@ function (_Component) {
           errors.push("Le mot de passe est trop faible (il doit contenir au moins 5 caractères)");
         }
 
+        if (error.response.data.numero_tel !== undefined) {
+          errorIndicator.numero_tel = true;
+          errors.push("Le numéro de téléphone est incorrect");
+        }
+
         _this2.setState({
           errorIndicator: errorIndicator,
           errors: errors
         });
 
-        console.log(error);
+        console.log(error.response);
       });
     }
     /**
@@ -2904,6 +2909,7 @@ function (_Component) {
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Num\xE9ro de t\xE9l\xE9phone (Optionnel)"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        className: errorIndicator.numero_tel ? 'is-invalid' : "",
         type: "text",
         name: "numero_tel",
         placeholder: "Entrez votre num\xE9ro de t\xE9l\xE9phone",

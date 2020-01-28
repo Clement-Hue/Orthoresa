@@ -57,11 +57,15 @@ inscription  (nom,prenom, email,numero_tel,ortho,password )  {
             errorIndicator.password = true
             errors.push("Le mot de passe est trop faible (il doit contenir au moins 5 caractères)")
         }
+        if (error.response.data.numero_tel !== undefined){
+            errorIndicator.numero_tel = true
+            errors.push("Le numéro de téléphone est incorrect")
+        }
         this.setState({
             errorIndicator,
             errors,
         })
-        console.log(error)
+        console.log(error.response)
     })
 }
 
@@ -197,7 +201,7 @@ load_ortho() {
                 </Form.Group>
                 <Form.Group controlId="emailID">
                     <Form.Label> Numéro de téléphone (Optionnel)</Form.Label>
-                    <Form.Control type="text" name='numero_tel' placeholder="Entrez votre numéro de téléphone" onChange={this.handleInputChange} />
+                    <Form.Control className={(errorIndicator.numero_tel) ?'is-invalid':""}  type="text" name='numero_tel' placeholder="Entrez votre numéro de téléphone" onChange={this.handleInputChange} />
                 </Form.Group>
                 <Form.Group controlId="passwordID">
                     <Form.Label>Mot de passe</Form.Label>

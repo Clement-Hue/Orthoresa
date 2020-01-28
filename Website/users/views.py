@@ -1,11 +1,10 @@
 from rest_framework import generics,permissions,viewsets,status
 from rest_framework.response import Response
 from rest_framework.generics import (ListCreateAPIView,RetrieveUpdateDestroyAPIView,)
-from .serializers import UserSerializer,OrthoSerializer
+from .serializers import UserSerializer,OrthoSerializer,UserCreateSerializer
 from .models import User,Patient
 from Website.permissions import IsOrtho,IsOwnerProfileOrReadOnly
 from rest_framework.views import APIView
-from djoser import serializers
 
 class PatientView(viewsets.ViewSet):
     """
@@ -46,7 +45,7 @@ class UserRegistration(APIView):
             'numero_tel':data['numero_tel'],
             'password':data['password'],
         }
-        serializer =  serializers.UserCreateSerializer(data = userData)
+        serializer =  UserCreateSerializer(data = userData)
         if serializer.is_valid():
             user = serializer.save()
             Patient.objects.create(patient=user,ortho_id=data['ortho'])
