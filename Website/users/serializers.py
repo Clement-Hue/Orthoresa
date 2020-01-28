@@ -40,27 +40,22 @@ class UserCreateSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         user = User(**attrs)
         password = attrs.get("password")
+        errors = {}
         try:
             validate_password(password, user)
         except exceptions.ValidationError as e:
             errors['password'] = list(e.messages)
             if errors:
-                raise serializers.ValidationError(erros)
+                raise serializers.ValidationError(errors)
 
-        if not attrs['numero_tel'].isdigit():
+        if not attrs['numero_tel'] != "" and attrs['numero_tel'].isdigit(): 
             raise serializers.ValidationError({
                 'numero_tel':'le numéro de téélphone ne doit contenir que des chiffres'
             })
         return attrs
 
     def create(self, validated_data):
-        try:
-            user = self.perform_create(validated_data)
-        except IntegrityError:
-            self.fail("cannot_create_user")
-        return user
-
-    def perform_create(self, validated_data):
         user = User.objects.create_user(**validated_data)
         return user
+
 

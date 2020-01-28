@@ -2804,7 +2804,7 @@ function (_Component) {
 
         if (error.response.data.password !== undefined) {
           errorIndicator.password = true;
-          errors.push("Le mot de passe est trop faible (il doit contenir au moins 5 caractères)");
+          errors.push(error.response.data.password[0]); // Renvoie le message d'erreur du serveur
         }
 
         if (error.response.data.numero_tel !== undefined) {
