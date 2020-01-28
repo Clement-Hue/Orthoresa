@@ -1,10 +1,12 @@
 from rest_framework import generics,permissions,viewsets,status
+from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.generics import (ListCreateAPIView,RetrieveUpdateDestroyAPIView,)
+from rest_framework.generics import ListCreateAPIView,RetrieveUpdateDestroyAPIView, GenericAPIView
 from .serializers import UserSerializer,OrthoSerializer,UserCreateSerializer
 from .models import User,Patient
 from Website.permissions import IsOrtho,IsOwnerProfileOrReadOnly
 from rest_framework.views import APIView
+from django.core.mail import send_mail
 
 class PatientView(viewsets.ViewSet):
     """
@@ -53,7 +55,21 @@ class UserRegistration(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+class PasswordResetView(GenericAPIView):
+    serializer_class = UserSerializer 
+    permission_classes = (permissions.AllowAny)
 
+    def post(self, request, *args, **kwargs):
+        # Create a serializer with request.data
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        serializer.save()
+        # Return the success message with OK HTTP status
+        return Response(
+            {"detail": _("Password reset e-mail has been sent.")},
+            status=status.HTTP_200_OK
+        )
 
 
 

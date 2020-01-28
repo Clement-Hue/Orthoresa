@@ -51,7 +51,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
 
     def validate_numero_tel(self,value):
-        print(value)
         if value != "" and not value.isdigit(): 
             raise serializers.ValidationError({
                 'numero_tel':'le numéro de téélphone ne doit contenir que des chiffres'

@@ -38,7 +38,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'rest_framework',
-    "djoser",
     'corsheaders',
     "debug_toolbar",
 
@@ -172,14 +171,10 @@ REST_FRAMEWORK = {
     )
 }
 
-REST_AUTH_SERIALIZERS = { 
-    'USER_DETAILS_SERIALIZER':'users.serializers.UserSerializer' 
-    } 
 
-
-DJOSER = {
-    'SERIALIZERS': {
-        'user': 'users.serializers.UserSerializer',
-        'current_user': 'users.serializers.UserSerializer',
-    },
-}
+EMAIL_HOST = "smtp.live.com"
+EMAIL_PORT = 587
+EMAIL_HOST_USER = "clementhue@hotmail.fr"
+EMAIL_HOST_PASSWORD = "clematome"
+EMAIL_USE_TLS = True
+EMAIL_USE_SSL = True
