@@ -20,7 +20,7 @@ class Rendez_vous(models.Model):
 
 
     def __str__(self):
-        return  self.patient
+        return  self.patient.nom
 
 
 class DefaultHoraire(models.Model):

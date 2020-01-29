@@ -8,27 +8,38 @@ from Website.permissions import IsOrtho,IsOwnerProfileOrReadOnly
 from rest_framework.views import APIView
 from django.core.mail import send_mail
 
-class PatientView(viewsets.ViewSet):
+class PatientView(viewsets.GenericViewSet):
     """
     Liste des patients que l'orthophoniste connecté possède, pour la prise de rendez-vous
     dans l'agenda
     """
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+    serializer_class = UserSerializer
+
+    def get_queryset(self):
+        queryset = User.objects.filter(is_active=True,Patient__ortho=self.request.user) 
+        return queryset
 
     def list(self,request):
-        queryset = User.objects.filter(is_active=True,Patient__ortho=request.user) 
-        serializer= UserSerializer(queryset,many=True)
+        queryset = self.filter_queryset(self.get_queryset())
+        serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
-class OrthoView(viewsets.ViewSet):
+class OrthoView(viewsets.GenericViewSet):
     """
     Liste des orthophonistes disponilbe pour l'inscription
     """
     permission_classes  = [permissions.AllowAny]
+    serializer_class = OrthoSerializer
+
+    def get_queryset(self):
+        queryset = User.objects.filter(is_ortho=True)
+        return queryset
+
 
     def list(self,request):
-        queryset = User.objects.filter(is_ortho=True)
-        serializer= OrthoSerializer(queryset,many=True)
+        queryset = self.filter_queryset(self.get_queryset())
+        serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
 
