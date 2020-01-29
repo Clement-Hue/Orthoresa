@@ -8,7 +8,8 @@ from users.models import User
 from django.core.mail import send_mail 
 from django.template.loader import render_to_string
 from django.core.mail import EmailMessage
-import time ,locale
+import datetime ,locale
+from pytz import timezone
 
 # Create your views here.
 
@@ -52,15 +53,21 @@ class Rendez_vousView(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         patient = User.objects.get(id=request.data.get('patient_id'))
-        date_rdv = time.strptime(request.data.get("debut"),"%Y-%m-%dT%H:%M:%S.%fZ")
-        locale.setlocale(locale.LC_ALL, 'fr_FR,UTF-8') 
-        print(time.strftime("%A",date_rdv))
-       # self.email_patient(patient,request.data)
+        self.email_patient(patient,request.data)
         return Response(serializer.data)
 
     def email_patient(self,patient,data):
+        """
+        Envoie un mail au patient pour le prévenir du rendez-vous quand l'ortophoniste valide ou 
+        créer un rendez-vous
+        """
+        locale.setlocale(locale.LC_ALL, "fr_FR.UTF-8")  # Pour traduire les jours (vendredi...)
         sujet = "Rendez-vous avec votre orthophoniste"
-        html_message = render_to_string('email_patient.html', {'patient': patient, "rdv":data})
+        # formatage de la date de rendez-vous
+        date_rdv = datetime.datetime.strptime(data.get("debut"),"%Y-%m-%dT%H:%M:%S.%fZ")
+        date_rdv = date_rdv.astimezone(timezone('Europe/Paris')) 
+        date_rdv = date_rdv.strftime('%A %d %B %Y à %H:%M')
+        html_message = render_to_string('email_rdv.html', {'patient': patient, "date_rdv":date_rdv})
         email = EmailMessage(sujet,html_message,to=[patient.email])
         email.content_subtype = 'html'
         return email.send()
