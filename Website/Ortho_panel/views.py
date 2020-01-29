@@ -8,7 +8,7 @@ from users.models import User
 from django.core.mail import send_mail 
 from django.template.loader import render_to_string
 from django.core.mail import EmailMessage
-
+import time ,locale
 
 # Create your views here.
 
@@ -52,7 +52,10 @@ class Rendez_vousView(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         patient = User.objects.get(id=request.data.get('patient_id'))
-        self.email_patient(patient,request.data)
+        date_rdv = time.strptime(request.data.get("debut"),"%Y-%m-%dT%H:%M:%S.%fZ")
+        locale.setlocale(locale.LC_ALL, 'fr_FR,UTF-8') 
+        print(time.strftime("%A",date_rdv))
+       # self.email_patient(patient,request.data)
         return Response(serializer.data)
 
     def email_patient(self,patient,data):
