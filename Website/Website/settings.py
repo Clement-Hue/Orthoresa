@@ -67,7 +67,7 @@ ROOT_URLCONF = 'Website.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR,'templates')],
+        'DIRS': [os.path.join(BASE_DIR,'frontend/templates')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -175,6 +175,7 @@ REST_FRAMEWORK = {
 EMAIL_HOST = "smtp.live.com"
 EMAIL_PORT = 587
 EMAIL_HOST_USER = "clementhue@hotmail.fr"
+DEFAULT_FROM_EMAIL = "clementhue@hotmail.fr"
 EMAIL_HOST_PASSWORD = "clematome"
 EMAIL_USE_TLS = True
 EMAIL_USE_SSL = False 

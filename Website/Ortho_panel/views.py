@@ -4,18 +4,15 @@ from rest_framework.response import Response
 from .serializers import  AbsenceSerializer,Rendez_vousSerializer,DefaultHoraireSerializer
 from Website.permissions import IsOrtho
 from .models import Rendez_vous, Absence, DefaultHoraire
+from users.models import User
 from django.core.mail import send_mail 
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
+from django.core.mail import EmailMessage
 
 
 # Create your views here.
 
-def email_patient(request):
-    sujet = "Rendez-vous avec votre orthophoniste"
-    html_message = render_to_string('email_patient.html', {'patient': "michel"})
-    template_email_text = strip_tags(html_message)
-    return send_mail(sujet, template_email_text, 'clementhue@hotmail.fr', ['clementhuee@gmail.com'], html_message=html_message, fail_silently=False)
+
 
 class AbsenceView(viewsets.ModelViewSet):
     """
@@ -54,9 +51,16 @@ class Rendez_vousView(viewsets.ModelViewSet):
         serializer = self.serializer_class(data=request.data,context=self.get_serializer_context())
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        email_patient(request)
+        patient = User.objects.get(id=request.data.get('patient_id'))
+        self.email_patient(patient,request.data)
         return Response(serializer.data)
 
+    def email_patient(self,patient,data):
+        sujet = "Rendez-vous avec votre orthophoniste"
+        html_message = render_to_string('email_patient.html', {'patient': patient, "rdv":data})
+        email = EmailMessage(sujet,html_message,to=[patient.email])
+        email.content_subtype = 'html'
+        return email.send()
 
 
     def get_serializer_context(self):
