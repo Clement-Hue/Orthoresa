@@ -2771,7 +2771,7 @@ function (_Component) {
       var _this2 = this;
 
       var errors = [];
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/auth/registration/', {
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/api/registration/', {
         nom: nom,
         prenom: prenom,
         email: email,

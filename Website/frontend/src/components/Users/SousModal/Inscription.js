@@ -34,7 +34,7 @@ class Inscription extends Component
  */
 inscription  (nom,prenom, email,numero_tel,ortho,password )  {
     let errors = []
-    axios.post('/auth/registration/', {
+    axios.post('/api/registration/', {
         nom: nom,
         prenom: prenom,
         email: email,

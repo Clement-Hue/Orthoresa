@@ -1,4 +1,4 @@
-from rest_framework import generics,permissions,viewsets,status
+from rest_framework import generics,permissions,viewsets,status,mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from .serializers import UserSerializer,OrthoSerializer,UserCreateSerializer
@@ -41,20 +41,16 @@ class OrthoView(viewsets.GenericViewSet):
         return Response(serializer.data)
 
 
-class UserRegistration(generics.CreateAPIView):
+class UserRegistrationView(viewsets.GenericViewSet,mixins.CreateModelMixin):
     """
     Endpoint pour l'inscription des utilistaeurs (Post uniquement)
     """
     permission_classes = [permissions.AllowAny]
     serializer_class = UserCreateSerializer 
 
-    def post(self,request):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+    def perform_create(self, serializer):
         user = serializer.save()
-        Patient.objects.create(patient=user,ortho_id=request.data['ortho'])
-        headers = self.get_success_headers(serializer.data)
-        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+        Patient.objects.create(patient=user,ortho_id=self.request.data['ortho'])
 
 # A refaire
 class PasswordResetView(generics.GenericAPIView):
