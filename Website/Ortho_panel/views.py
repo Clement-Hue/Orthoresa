@@ -29,6 +29,17 @@ class AbsenceView(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(ortho=self.request.user)
 
+    def get_serializer_context(self):
+        """
+        Extra context provided to the serializer class.
+        """
+        return {
+            'request': self.request,
+            'format': self.format_kwarg,
+            'view': self,
+            'ortho':self.request.user
+        }
+
 class Rendez_vousView(viewsets.ModelViewSet):
     """
     Permet l'affichage, la modification et la création de rendez-vous
@@ -60,7 +71,7 @@ class Rendez_vousView(viewsets.ModelViewSet):
         if instance.confirme is False and rdv.confirme is True:
             patient = User.objects.get(id=rdv.patient_id)
             self.email_patient("email_rdv.html",patient,rdv.debut,self.request.user)
-        elif instance.debut != rdv.debut:
+        elif instance.confirme is True and instance.debut != rdv.debut:
             patient = User.objects.get(id=rdv.patient_id)
             self.email_patient("email_rdvChange.html",patient,rdv.debut,self.request.user)
 
@@ -79,6 +90,16 @@ class Rendez_vousView(viewsets.ModelViewSet):
         email.content_subtype = 'html'
         return email.send()
 
+    def get_serializer_context(self):
+        """
+        Extra context provided to the serializer class.
+        """
+        return {
+            'request': self.request,
+            'format': self.format_kwarg,
+            'view': self,
+            'ortho':self.request.user
+        }
 
 class HoraireView(generics.ListCreateAPIView):
     """

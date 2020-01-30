@@ -1,11 +1,9 @@
 from rest_framework import generics,permissions,viewsets,status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.generics import ListCreateAPIView,RetrieveUpdateDestroyAPIView, GenericAPIView
 from .serializers import UserSerializer,OrthoSerializer,UserCreateSerializer
 from .models import User,Patient
 from Website.permissions import IsOrtho,IsOwnerProfileOrReadOnly
-from rest_framework.views import APIView
 from django.core.mail import send_mail
 
 class PatientView(viewsets.GenericViewSet):
@@ -43,30 +41,23 @@ class OrthoView(viewsets.GenericViewSet):
         return Response(serializer.data)
 
 
-class UserRegistration(APIView):
+class UserRegistration(generics.CreateAPIView):
     """
     Endpoint pour l'inscription des utilistaeurs (Post uniquement)
     """
     permission_classes = [permissions.AllowAny]
+    serializer_class = UserCreateSerializer 
 
     def post(self,request):
-        data = request.data 
-        userData = {
-            'nom':data['nom'],
-            'prenom':data['prenom'],
-            'email':data['email'],
-            'numero_tel':data['numero_tel'],
-            'password':data['password'],
-        }
-        serializer =  UserCreateSerializer(data = userData)
-        if serializer.is_valid():
-            user = serializer.save()
-            Patient.objects.create(patient=user,ortho_id=data['ortho'])
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        Patient.objects.create(patient=user,ortho_id=request.data['ortho'])
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
-
-class PasswordResetView(GenericAPIView):
+# A refaire
+class PasswordResetView(generics.GenericAPIView):
     serializer_class = UserSerializer 
     permission_classes = (permissions.AllowAny)
 
@@ -84,7 +75,7 @@ class PasswordResetView(GenericAPIView):
 
 
 
-#class UserProfileListCreateView(ListCreateAPIView):
+#class UserProfileListCreateView(generics.ListCreateAPIView):
 #    queryset=User.objects.all()
 #    serializer_class=UserSerializer
 #    permission_classes=[permissions.IsAuthenticated]
@@ -94,7 +85,7 @@ class PasswordResetView(GenericAPIView):
 #        serializer.save(user=user)
 #
 #
-#class userProfileDetailView(RetrieveUpdateDestroyAPIView):
+#class userProfileDetailView(generics.RetrieveUpdateDestroyAPIView):
 #    queryset=User.objects.all()
 #    serializer_class=UserSerializer
 #    permission_classes=[IsOwnerProfileOrReadOnly,permissions.IsAuthenticated]

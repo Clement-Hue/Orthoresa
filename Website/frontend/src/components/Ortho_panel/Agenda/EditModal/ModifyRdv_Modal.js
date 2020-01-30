@@ -71,7 +71,7 @@ export default class ModifyRdv_Modal extends Component {
      */
     handleInputChange = (e) =>{
         e.preventDefault()
-        if (e.target.name != "heureFin")
+        if (e.target.name != "heureFin" && this.state.confirme === true)
             this.setState({alert_mail:true})
         this.setState({
             [e.target.name] : e.target.value,

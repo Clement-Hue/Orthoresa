@@ -33,7 +33,7 @@ class AbsenceSerializer(serializers.ModelSerializer):
         fields = ["id",'debut','fin'] 
     
     def validate(self,data):
-        ortho =  self.context['request'].user
+        ortho =  self.context['ortho']
         if overlapping(Rendez_vous,data,ortho):
             raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         if data['debut'] >= data['fin']:
@@ -42,8 +42,8 @@ class AbsenceSerializer(serializers.ModelSerializer):
 
 
     def update(self,instance,validated_data):
-        [setattr(instance, key, value) for key, value in validated_data.items()]
-        ortho =  self.context['request'].user
+        [setattr(instance, attr, value) for attr, value in validated_data.items()]
+        ortho =  self.context['ortho']
 
         if overlapping(Absence,validated_data,ortho,instance):
             raise serializers.ValidationError({'dates':'les dates se chevauchent'})
@@ -53,7 +53,7 @@ class AbsenceSerializer(serializers.ModelSerializer):
 
     def create(self,validated_data):
         #ovrelapping test 
-        ortho =  self.context['request'].user
+        ortho =  self.context['ortho']
         if overlapping(Absence,validated_data,ortho):
             raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         return Absence.objects.create(**validated_data)
@@ -70,7 +70,7 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
         fields = ['id','debut','fin','commentaire','patient_id',"confirme",'patient']
 
     def validate(self,data):
-        ortho =  self.context['request'].user
+        ortho =  self.context['ortho']
         if overlapping(Absence,data,ortho):
             raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         if data['debut'] >= data['fin']:
@@ -80,9 +80,9 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
     def update(self,instance,validated_data):
         if instance.confirme == True and validated_data.get('confirme') == False:
             raise serializers.ValidationError('On ne peut déconfirmer un rendez-vous')
-        [setattr(instance, key, value) for key, value in validated_data.items()]
+        [setattr(instance, attr, value) for attr, value in validated_data.items()]
 
-        ortho =  self.context['request'].user
+        ortho =  self.context['ortho']
         if overlapping(Rendez_vous,validated_data,ortho,instance):
             raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         instance.save()
@@ -90,7 +90,7 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
         
 
     def create(self,validated_data):
-        ortho =  self.context['request'].user
+        ortho =  self.context['ortho']
         if overlapping(Rendez_vous,validated_data,ortho):
             raise serializers.ValidationError({'dates':'les dates se chevauchent'})
         return Rendez_vous.objects.create(**validated_data)

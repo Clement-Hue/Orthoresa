@@ -1994,7 +1994,7 @@ function (_Component) {
 
     _this.handleInputChange = function (e) {
       e.preventDefault();
-      if (e.target.name != "heureFin") _this.setState({
+      if (e.target.name != "heureFin" && _this.state.confirme === true) _this.setState({
         alert_mail: true
       });
 
