@@ -1651,7 +1651,8 @@ function (_Component) {
       patient: {},
       commentaire: '',
       dateDebut: '',
-      showModifyModal: false
+      showModifyModal: false,
+      confirme: false
     };
     return _this;
   }
@@ -1964,6 +1965,8 @@ function (_Component) {
   _inherits(ModifyRdv_Modal, _Component);
 
   function ModifyRdv_Modal(props) {
+    var _this$state;
+
     var _this;
 
     _classCallCheck(this, ModifyRdv_Modal);
@@ -1994,31 +1997,31 @@ function (_Component) {
 
     _this.handleInputChange = function (e) {
       e.preventDefault();
-      if (e.target.name != "heureFin" && _this.state.confirme === true) _this.setState({
-        alert_mail: true
-      });
+
+      if (_this.state.confirme === true && (_this.propsDateDebut != _this.state.dateDebut || _this.props.heureDebut != _this.state.heureDebut)) {
+        _this.setState({
+          alert_mail: true
+        });
+      }
 
       _this.setState(_defineProperty({}, e.target.name, e.target.value));
     };
 
     _this.handleInputClick = function (e) {
-      _this.setState({
-        alert_mail: true
-      });
+      var _this$setState2;
 
-      _this.setState(_defineProperty({}, e.target.name, e.target.checked));
+      _this.setState((_this$setState2 = {}, _defineProperty(_this$setState2, e.target.name, e.target.checked), _defineProperty(_this$setState2, "alert_mail", e.target.checked), _this$setState2));
     };
 
-    _this.state = {
-      dateDebut: '',
-      heureDebut: '',
-      heureFin: '',
-      patient: {},
-      commentaire: '',
-      errors: [],
-      alert_mail: false,
-      confirme: undefined
-    };
+    _this.propsDateDebut = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.props.dateDebut, 'DD MMMM YYYY').format('YYYY-MM-DD');
+    _this.state = (_this$state = {
+      dateDebut: _this.propsDateDebut,
+      heureDebut: _this.props.heureDebut,
+      heureFin: _this.props.heureFin,
+      patient: _this.props.patient,
+      commentaire: _this.props.commentaire,
+      confirme: _this.props.confirme
+    }, _defineProperty(_this$state, "commentaire", ''), _defineProperty(_this$state, "errors", []), _defineProperty(_this$state, "alert_mail", false), _this$state);
     return _this;
   }
   /**
@@ -2051,18 +2054,6 @@ function (_Component) {
      * ou créer les datas à envoyer à la Base de donnée
      */
 
-  }, {
-    key: "componentDidMount",
-    value: function componentDidMount() {
-      this.setState({
-        dateDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(this.props.dateDebut, 'DD MMMM YYYY').format('YYYY-MM-DD'),
-        heureDebut: this.props.heureDebut,
-        heureFin: this.props.heureFin,
-        patient: this.props.patient,
-        commentaire: this.props.commentaire,
-        confirme: this.props.confirme
-      });
-    }
   }, {
     key: "render",
     value: function render() {

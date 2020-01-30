@@ -10,15 +10,17 @@ export default class ModifyRdv_Modal extends Component {
     constructor(props)
     {
         super(props)
+        this.propsDateDebut = moment(this.props.dateDebut,'DD MMMM YYYY').format('YYYY-MM-DD')
         this.state = {
-          dateDebut : '',
-          heureDebut : '',
-          heureFin:'',
-          patient : {},
-          commentaire : '',
-          errors : [],
-          alert_mail: false,
-          confirme: undefined,
+            dateDebut : this.propsDateDebut,
+            heureDebut: this.props.heureDebut, 
+            heureFin: this.props.heureFin,
+            patient : this.props.patient,
+            commentaire: this.props.commentaire,
+            confirme : this.props.confirme,
+            commentaire : '',
+            errors : [],
+            alert_mail: false,
         }
     }
 
@@ -65,14 +67,14 @@ export default class ModifyRdv_Modal extends Component {
 
     
     /**
-     * Met à jour les states du formulaire en cas d'event onChange et indique qu'un mail 
-     * sera envoyé si le début du rendez-vous est modifié
+     * Met à jour les states du formulaire en cas d'event onChange 
      * @param  {} e
      */
     handleInputChange = (e) =>{
         e.preventDefault()
-        if (e.target.name != "heureFin" && this.state.confirme === true)
+        if (this.state.confirme === true && (this.propsDateDebut != this.state.dateDebut || this.props.heureDebut != this.state.heureDebut)){
             this.setState({alert_mail:true})
+        }
         this.setState({
             [e.target.name] : e.target.value,
         })
@@ -83,22 +85,14 @@ export default class ModifyRdv_Modal extends Component {
      * @param  {} e
      */
     handleInputClick = (e) =>{
-        this.setState({alert_mail:true})
         this.setState({
             [e.target.name] : e.target.checked,
+            alert_mail: e.target.checked
         })
     }
 
-    componentDidMount(){
-        this.setState({
-            dateDebut : moment(this.props.dateDebut,'DD MMMM YYYY').format('YYYY-MM-DD'),
-            heureDebut: this.props.heureDebut, 
-            heureFin: this.props.heureFin,
-            patient : this.props.patient,
-            commentaire: this.props.commentaire,
-            confirme : this.props.confirme
-        })
-    }
+
+
 
     render(){
         const {dateDebut} = this.state

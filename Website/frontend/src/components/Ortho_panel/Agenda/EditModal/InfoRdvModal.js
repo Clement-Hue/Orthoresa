@@ -16,7 +16,8 @@ export default class InfoRdvModal extends Component {
           patient : {},
           commentaire : '',
           dateDebut:'',
-          showModifyModal : false
+          showModifyModal : false,
+          confirme : false, 
         }
     }
     /**
