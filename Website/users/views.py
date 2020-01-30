@@ -82,7 +82,7 @@ class PasswordResetView(viewsets.GenericViewSet):
         context['user'] = user
         context["uid"] = encode_uid(user.pk)
         context["token"] = default_token_generator.make_token(user)
-        context["url"] = settings.BASE_URL + '{uid}/{token}'.format(**context) 
+        context["url"] = settings.BASE_URL + 'user/reset_password/{uid}/{token}'.format(**context) 
         html_message = render_to_string("email_resetPassword.html", context)
         email = EmailMessage(sujet,html_message,to=[user.email])
         email.content_subtype = 'html'

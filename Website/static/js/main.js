@@ -100,12 +100,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
 /* harmony import */ var _Ortho_panel_Agenda_AgendaPage__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Ortho_panel/Agenda/AgendaPage */ "./frontend/src/components/Ortho_panel/Agenda/AgendaPage.js");
 /* harmony import */ var _Pages_HomePage__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Pages/HomePage */ "./frontend/src/components/Pages/HomePage.js");
-/* harmony import */ var _Pages_Error404__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Pages/Error404 */ "./frontend/src/components/Pages/Error404.js");
-/* harmony import */ var _Header_Header__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Header/Header */ "./frontend/src/components/Header/Header.js");
-/* harmony import */ var _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Calendrier/Calendrier */ "./frontend/src/components/Calendrier/Calendrier.js");
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _Routes__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Routes */ "./frontend/src/components/Routes.js");
-/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
+/* harmony import */ var _Users_ResetPasswordPage__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Users/ResetPasswordPage */ "./frontend/src/components/Users/ResetPasswordPage.js");
+/* harmony import */ var _Pages_Error404__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Pages/Error404 */ "./frontend/src/components/Pages/Error404.js");
+/* harmony import */ var _Header_Header__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Header/Header */ "./frontend/src/components/Header/Header.js");
+/* harmony import */ var _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Calendrier/Calendrier */ "./frontend/src/components/Calendrier/Calendrier.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
+/* harmony import */ var _Routes__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./Routes */ "./frontend/src/components/Routes.js");
+/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _extends() { _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
@@ -141,6 +142,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
+
 var App =
 /*#__PURE__*/
 function (_Component) {
@@ -163,7 +165,7 @@ function (_Component) {
 
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], _extends({}, rest, {
         render: function render(props) {
-          return _this.props.isAuthenticated === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages_Error404__WEBPACK_IMPORTED_MODULE_4__["default"], null);
+          return _this.props.isAuthenticated === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages_Error404__WEBPACK_IMPORTED_MODULE_5__["default"], null);
         }
       }));
     }, _this.OrthoRoute = function (_ref2) {
@@ -172,7 +174,7 @@ function (_Component) {
 
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], _extends({}, rest, {
         render: function render(props) {
-          return _this.props.isAuthenticated === true & _this.props.is_ortho === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages_Error404__WEBPACK_IMPORTED_MODULE_4__["default"], null);
+          return _this.props.isAuthenticated === true & _this.props.is_ortho === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages_Error404__WEBPACK_IMPORTED_MODULE_5__["default"], null);
         }
       }));
     }, _temp));
@@ -186,18 +188,21 @@ function (_Component) {
   }, {
     key: "render",
     value: function render() {
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_5__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
-        path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].home,
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_6__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
+        path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].home,
         exact: true,
         component: _Pages_HomePage__WEBPACK_IMPORTED_MODULE_3__["default"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
-        path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].Ortho_panel.agenda,
+        path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].Ortho_panel.agenda,
         component: _Ortho_panel_Agenda_AgendaPage__WEBPACK_IMPORTED_MODULE_2__["default"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
-        path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].rendezVous,
-        component: _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_6__["default"]
+        path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].rendezVous,
+        component: _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_7__["default"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
-        component: _Pages_Error404__WEBPACK_IMPORTED_MODULE_4__["default"]
+        path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].resetPassword,
+        component: _Users_ResetPasswordPage__WEBPACK_IMPORTED_MODULE_4__["default"]
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
+        component: _Pages_Error404__WEBPACK_IMPORTED_MODULE_5__["default"]
       })));
     }
   }]);
@@ -215,12 +220,12 @@ var mapStateToProps = function mapStateToProps(state) {
 var mapDispatchToProps = function mapDispatchToProps(dispatch) {
   return {
     autoLogin: function autoLogin() {
-      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__["autoLogin"]());
+      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_10__["autoLogin"]());
     }
   };
 };
 
-/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_7__["connect"])(mapStateToProps, mapDispatchToProps)(App));
+/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_8__["connect"])(mapStateToProps, mapDispatchToProps)(App));
 
 /***/ }),
 
@@ -2335,20 +2340,15 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-var users = {
-  connexion: '/Connexion',
-  inscription: 'Inscription',
-  deconnexion: 'Déconnexion'
-};
 var Ortho_panel = {
   listePatient: "/panel/listePatient",
   agenda: "/panel/agenda"
 };
 var routes = {
-  users: users,
   Ortho_panel: Ortho_panel,
   home: "/",
-  rendezVous: "/Rendez_vous"
+  rendezVous: "/Rendez_vous",
+  resetPassword: "/user/reset_password/:uid/:token"
 };
 /* harmony default export */ __webpack_exports__["default"] = (routes);
 
@@ -2472,6 +2472,63 @@ function (_Component) {
 }(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
 
 /* harmony default export */ __webpack_exports__["default"] = (ConnectModal);
+
+/***/ }),
+
+/***/ "./frontend/src/components/Users/ResetPasswordPage.js":
+/*!************************************************************!*\
+  !*** ./frontend/src/components/Users/ResetPasswordPage.js ***!
+  \************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } return _assertThisInitialized(self); }
+
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
+
+function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
+
+function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+
+
+
+var ResetPasswordPage =
+/*#__PURE__*/
+function (_Component) {
+  _inherits(ResetPasswordPage, _Component);
+
+  function ResetPasswordPage() {
+    _classCallCheck(this, ResetPasswordPage);
+
+    return _possibleConstructorReturn(this, _getPrototypeOf(ResetPasswordPage).apply(this, arguments));
+  }
+
+  _createClass(ResetPasswordPage, [{
+    key: "render",
+    value: function render() {
+      console.log(this.props.match.params);
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, "Resaisissez un mot de passe");
+    }
+  }]);
+
+  return ResetPasswordPage;
+}(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
+
+/* harmony default export */ __webpack_exports__["default"] = (ResetPasswordPage);
 
 /***/ }),
 

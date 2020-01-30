@@ -1,18 +1,13 @@
-const users = {
-    connexion: '/Connexion',
-    inscription: 'Inscription',
-    deconnexion: 'Déconnexion',
-}
-
 
 const Ortho_panel = {
     listePatient: "/panel/listePatient",
     agenda: "/panel/agenda",
 }
 
-const routes = {users , Ortho_panel ,
+const routes = { Ortho_panel ,
     home: "/",
     rendezVous: "/Rendez_vous",
+    resetPassword: "/user/reset_password/:uid/:token"
 }
 
 export default routes 

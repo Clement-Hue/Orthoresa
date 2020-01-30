@@ -3,6 +3,7 @@ import {BrowserRouter as Router, Route ,Switch ,Redirect} from "react-router-dom
 
 import AgendaPage from "./Ortho_panel/Agenda/AgendaPage";
 import HomePage from "./Pages/HomePage";
+import ResetPasswordPage from "./Users/ResetPasswordPage";
 import NotFoundPage from './Pages/Error404';
 import Header from "./Header/Header";
 import Calendrier from "./Calendrier/Calendrier";
@@ -44,6 +45,7 @@ class App extends Component
                 <Route  path={routes.home} exact component={HomePage} />
                 <Route  path={routes.Ortho_panel.agenda} component={AgendaPage} />
                 <Route  path={routes.rendezVous} component={Calendrier} />
+                <Route  path={routes.resetPassword} component={ResetPasswordPage} />
                 <Route  component={NotFoundPage} />
             </Switch>
         </Router>
