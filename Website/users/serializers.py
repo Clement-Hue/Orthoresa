@@ -35,7 +35,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
         fields = ['nom','prenom',"email","numero_tel","password"]
 
     def validate(self, attrs):
-        print(self.data)
         user = User(**attrs)
         password = attrs.get("password")
         errors = {}
@@ -66,6 +65,7 @@ class SendEmailResetSerializer(serializers.Serializer ):
 
     def get_user(self ):
         user = get_object_or_404(User,email=self.data.get('email'))
-        if user.has_usable_password():
-            return user
+        if not user.has_usable_password():
+            raise serializers.ValidationError('password invalide')
+        return user
 
