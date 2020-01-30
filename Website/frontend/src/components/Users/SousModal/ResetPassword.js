@@ -1,11 +1,25 @@
 import React, { Component } from 'react';
 import {Button,Modal,Form} from 'react-bootstrap';
-
+import axios from "axios";
 
 class ResetPassword extends Component{
     constructor(){
         super()
+        this.state = {
+            email: "",
+        }
     }
+
+
+    resetPassword (data) {
+        axios.post("/api/user/password/reset_password/",data)
+            .then(response => {
+                console.log(response)
+            })
+            .catch(error => {
+                console.log(error.response)
+            })
+        }
 
     /**
      * @param  {} e 
@@ -18,6 +32,12 @@ class ResetPassword extends Component{
         })
     }
 
+    handleResetPassword = (e) => {
+        e.preventDefault()
+        let data = {email:this.state.email}
+        this.resetPassword(data)
+    }
+
 
     render(){
         return(
@@ -28,14 +48,14 @@ class ResetPassword extends Component{
             <Modal.Body>
             <Form> 
             <Form.Group controlId="emailID">
-                    <Form.Label> Adresse mail</Form.Label>
+                    <Form.Label> Veuillez saisir votre adresse mail</Form.Label>
                     <Form.Control type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
                 </Form.Group>
             </Form>
             </Modal.Body>
             <Modal.Footer>
-                <Button>
-                    Enregistrer 
+                <Button onClick={this.handleResetPassword}>
+                    Envoyer 
                 </Button>
             </Modal.Footer>
             </>

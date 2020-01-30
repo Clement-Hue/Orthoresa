@@ -2725,7 +2725,16 @@ function (_Component) {
         return;
       }
 
-      _this.inscription(_this.state.nom, _this.state.prenom, _this.state.email, _this.state.numero_tel, _this.state.ortho, _this.state.password);
+      var data = {
+        nom: _this.state.nom,
+        prenom: _this.state.prenom,
+        email: _this.state.email,
+        numero_tel: _this.state.numero_tel,
+        ortho: _this.state.ortho,
+        password: _this.state.password
+      };
+
+      _this.inscription(data);
     };
 
     _this.handleInputChange = function (e) {
@@ -2767,18 +2776,11 @@ function (_Component) {
 
   _createClass(Inscription, [{
     key: "inscription",
-    value: function inscription(nom, prenom, email, numero_tel, ortho, password) {
+    value: function inscription(data) {
       var _this2 = this;
 
       var errors = [];
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/api/registration/', {
-        nom: nom,
-        prenom: prenom,
-        email: email,
-        numero_tel: numero_tel,
-        ortho: ortho,
-        password: password
-      }).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/api/user/registration/', data).then(function (response) {
         _this2.setState({
           inscription_reussi: true
         });
@@ -2947,6 +2949,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_2__);
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
@@ -2970,6 +2974,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
+
 var ResetPassword =
 /*#__PURE__*/
 function (_Component) {
@@ -2988,27 +2993,50 @@ function (_Component) {
       _this.setState(_defineProperty({}, e.target.name, e.target.value));
     };
 
+    _this.handleResetPassword = function (e) {
+      e.preventDefault();
+      var data = {
+        email: _this.state.email
+      };
+
+      _this.resetPassword(data);
+    };
+
+    _this.state = {
+      email: ""
+    };
     return _this;
   }
-  /**
-   * @param  {} e 
-   * Met à jour les states du formulaire en cas d'événemnt onChange 
-   */
-
 
   _createClass(ResetPassword, [{
+    key: "resetPassword",
+    value: function resetPassword(data) {
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post("/api/user/password/reset_password/", data).then(function (response) {
+        console.log(response);
+      })["catch"](function (error) {
+        console.log(error.response);
+      });
+    }
+    /**
+     * @param  {} e 
+     * Met à jour les states du formulaire en cas d'événemnt onChange 
+     */
+
+  }, {
     key: "render",
     value: function render() {
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, "R\xE9cup\xE9ration de mot de passe")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Veuillez saisir votre adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "email",
         name: "email",
         placeholder: "Entrez votre adresse mail",
         onChange: this.handleInputChange
-      })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], null, "Enregistrer")));
+      })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        onClick: this.handleResetPassword
+      }, "Envoyer")));
     }
   }]);
 
@@ -3125,7 +3153,6 @@ var autoLogin = function autoLogin() {
     axios__WEBPACK_IMPORTED_MODULE_1___default.a.post('/auth/jwt/verify/', {
       token: _tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].getRefreshToken()
     })["catch"](function (error) {
-      console.log(error.response);
       dispatch(logout());
     });
   };

@@ -11,8 +11,6 @@ from django.core.mail import EmailMessage
 import datetime ,locale
 from pytz import timezone
 
-# Create your views here.
-
 
 class AbsenceView(viewsets.ModelViewSet):
     """
@@ -58,7 +56,7 @@ class Rendez_vousView(viewsets.ModelViewSet):
         """
         rdv = serializer.save()
         if rdv.confirme is True:
-            patient = User.objects.get(id=rdv.patient_id)
+            patient = get_object_or_404(User,id=rdv.patient_id)
             self.email_patient('email_rdv.html',patient,rdv.debut,self.request.user)
 
     def perform_update(self, serializer):
@@ -69,10 +67,10 @@ class Rendez_vousView(viewsets.ModelViewSet):
         instance = self.get_object()
         rdv = serializer.save()
         if instance.confirme is False and rdv.confirme is True:
-            patient = User.objects.get(id=rdv.patient_id)
+            patient = get_object_or_404(User,id=rdv.patient_id)
             self.email_patient("email_rdv.html",patient,rdv.debut,self.request.user)
         elif instance.confirme is True and instance.debut != rdv.debut:
-            patient = User.objects.get(id=rdv.patient_id)
+            patient = get_object_or_404(User,id=rdv.patient_id)
             self.email_patient("email_rdvChange.html",patient,rdv.debut,self.request.user)
 
     def email_patient(self,template,patient,date_rdv,ortho):
@@ -110,7 +108,7 @@ class HoraireView(generics.ListCreateAPIView):
     permission_classes = [permissions.IsAuthenticated & IsOrtho]
 
     def get_queryset(self):
-        queryset = DefaultHoraire.objects.get(ortho=self.request.user)
+        queryset = get_object_or_404(DefaultHoraire,ortho=self.request.user)
         return queryset
 
     def perform_create(self, serializer):

@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.shortcuts import  get_object_or_404
 from django.core import exceptions
 from .models import User,Patient 
 from django.contrib.auth.password_validation import validate_password 
@@ -12,18 +13,14 @@ class PatientSerializers(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     """
     Utilisé pour l'affichage des patientns que possède l'orthophoniste 
-    connecté
+    connecté.
+    Et pour l'affichage des orthophoniste disponible lors de l'inscription
     """
     class Meta:
         model =  User
         fields = ["id",'nom','prenom','email',"numero_tel","is_active",'is_ortho'] 
 
-class OrthoSerializer(serializers.ModelSerializer):
-    class Meta:
-        model =  User
-        fields = ["id",'nom','prenom','email',"numero_tel"] 
-
-    
+ 
 
 
 class UserCreateSerializer(serializers.ModelSerializer):
@@ -38,6 +35,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
         fields = ['nom','prenom',"email","numero_tel","password"]
 
     def validate(self, attrs):
+        print(self.data)
         user = User(**attrs)
         password = attrs.get("password")
         errors = {}
@@ -62,4 +60,12 @@ class UserCreateSerializer(serializers.ModelSerializer):
         user = User.objects.create_user(**validated_data)
         return user
 
+
+class SendEmailResetSerializer(serializers.Serializer ):
+    email = serializers.EmailField()
+
+    def get_user(self ):
+        user = get_object_or_404(User,email=self.data.get('email'))
+        if user.has_usable_password():
+            return user
 

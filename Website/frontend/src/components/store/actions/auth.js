@@ -70,7 +70,6 @@ export const autoLogin = () => {
             token:TokenStorage.getRefreshToken()
         })
         .catch(error => {
-            console.log(error.response)
             dispatch(logout());
         })
     }

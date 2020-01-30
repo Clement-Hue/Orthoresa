@@ -32,16 +32,9 @@ class Inscription extends Component
  * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif) 
  * @param {*} password: mot de passe de l'utilisateur 
  */
-inscription  (nom,prenom, email,numero_tel,ortho,password )  {
+inscription  (data) {
     let errors = []
-    axios.post('/api/registration/', {
-        nom: nom,
-        prenom: prenom,
-        email: email,
-        numero_tel: numero_tel,
-        ortho: ortho,
-        password: password,
-    })
+    axios.post('/api/user/registration/',data) 
     .then(response => {
         this.setState({
             inscription_reussi:true,
@@ -135,19 +128,20 @@ load_ortho() {
         if (errors.length > 0){
             return
         }
-        this.inscription(
-            this.state.nom,
-            this.state.prenom,
-            this.state.email,
-            this.state.numero_tel,
-            this.state.ortho,
-            this.state.password,
-            )
+        let data = {
+            nom: this.state.nom,
+            prenom: this.state.prenom,
+            email: this.state.email,
+            numero_tel: this.state.numero_tel,
+            ortho: this.state.ortho,
+            password: this.state.password, 
+        }
+        this.inscription(data)
         }
 
     /**
-     * @param  {} e 
      * Met à jour les states du formulaire en cas d'événemnt onChange 
+     * @param  {} e 
      */
     handleInputChange = (e) =>{
         e.preventDefault()
