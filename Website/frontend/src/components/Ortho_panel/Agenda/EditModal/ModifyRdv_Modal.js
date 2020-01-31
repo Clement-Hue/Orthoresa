@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form } from 'react-bootstrap';
+import {Button,Modal,Form,Spinner } from 'react-bootstrap';
 import moment from 'moment'
 import axiosAuth from "../../../Axios"
 import {errorMessage} from "../handleError"
@@ -21,6 +21,7 @@ export default class ModifyRdv_Modal extends Component {
             commentaire : '',
             errors : [],
             alert_mail: false,
+            loading:false
         }
     }
 
@@ -29,6 +30,7 @@ export default class ModifyRdv_Modal extends Component {
      * @param  {} data: data à envoyer à la Base de donnée
      */
     Modify_Rendez_vous(data){
+        this.setState({loading:true})
         axiosAuth.patch("/api/ortho/rendez_vous/" + this.props.rdv_id + "/" ,data )
           .then(response => {
             var newItem = {'rdv_id':response.data.id}
@@ -36,7 +38,10 @@ export default class ModifyRdv_Modal extends Component {
             this.props.closeModal()
     
           }).catch(error => {
-                this.setState({errors: errorMessage(error.response.data)})
+                this.setState({
+                    errors: errorMessage(error.response.data),
+                    loading: false
+                })
           });
       }
 
@@ -139,7 +144,14 @@ export default class ModifyRdv_Modal extends Component {
             <Modal.Footer>
                 <div className='row'>
                   {(!alert_mail) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
+                  {!this.state.loading ? (
                     <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
+                  ):(
+                    <Button variant="primary" disabled>
+                        <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                            Chargement...
+                    </Button>
+                  )}
                 </div>
             </Modal.Footer>
             </>

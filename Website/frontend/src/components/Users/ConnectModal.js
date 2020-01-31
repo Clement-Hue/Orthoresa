@@ -31,7 +31,7 @@ class ConnectModal extends Component{
     }
 
     switchModal = ({modal}) =>(
-            <>{this.SOUS_MODAL[modal]}</>
+        <>{this.SOUS_MODAL[modal]}</>
     )
 
 

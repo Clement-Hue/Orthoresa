@@ -20,48 +20,47 @@ class ResetPassword extends Component{
      * @param {*} data: adresse mail a envoyé au serveur
      */
     resetPassword (data) {
-        this.setState({item:"chargement"})
+        this.setState({item:"loading"});
         axios.post("/api/user/password/reset_password/",data)
             .then(response => {
                 this.setState({
-                    success:true,
                     item:"successMessage"
-                })
+                });
             })
             .catch(error => {
                 let errors = []
                 if (error.response.status == 404){
-                    errors.push("Adresse mail non trouvé")
+                    errors.push("Adresse mail non trouvé");
                 }
-                else{
-                    errors.push("Une erreur inconnue est survenue")
+                else if (error.response.data.email !== undefined) {
+                    errors.push(error.response.data.email);
                 }
                 this.setState({
                     errors,
                     item:"form"
-                })
-                console.log(error)
+                });
+                console.log(error.response);
             })
-        }
+    }
 
     /**
      * Vérifie le formulaire de reset password.
      * Emet une erreur si le champ est envoyé vide
      */
     handleResetPassword = (e) => {
-        e.preventDefault()
-        let errors = []
-        let data = {email:this.state.email}
+        e.preventDefault();
+        let errors = [];
+        let data = {email:this.state.email};
         if (this.state.email == ""){
-            errors.push("Veuillez saisir une adresse mail")
+            errors.push("Veuillez saisir une adresse mail");
         }
         if (errors.length >0){
             this.setState({
                 errors,
-            })
+            });
             return
         }
-        this.resetPassword(data)
+        this.resetPassword(data);
     }
 
 
@@ -71,16 +70,16 @@ class ResetPassword extends Component{
      * Met à jour les states du formulaire en cas d'événemnt onChange 
      */
     handleInputChange = (e) =>{
-        e.preventDefault()
+        e.preventDefault();
         this.setState({
             [e.target.name] : e.target.value
-        })
+        });
     }
 
     /**
      * Permet de switch l'affichage: 
      * Affiche le formulaire par défault
-     * Spinner de chargement lors de la requéte au serveur
+     * Spinner de loading lors de la requéte au serveur
      * Message de succé si l'adresse mail a été trouvé
      * @param item: item à afficher
      */
@@ -90,7 +89,7 @@ class ResetPassword extends Component{
             {
             form: <this.resetPasswordForm/>,
             successMessage:  <this.successMessage/>,
-            chargement: <Modal.Body className="d-flex justify-content-center"><Spinner animation="border"/>,</Modal.Body>
+            loading: <Modal.Body className="d-flex justify-content-center"><Spinner animation="border"/>,</Modal.Body>
             }[item]
         }
         </>

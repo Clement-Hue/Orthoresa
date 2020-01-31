@@ -77,16 +77,16 @@ class Connexion extends Component
                 <Button variant="link" onClick={() => this.props.showModal('inscription')}>
                 S'enregistrer 
                 </Button>
-            { this.props.loading ? 
+            { this.props.loading ? (
             <Button variant="primary" disabled>
                 <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
                     Chargement...
                 </Button>
-                : 
+            ):(
                 <Button variant="primary" onClick={this.handleSubmit}>
                 Connexion 
                 </Button>
-                }
+            )}
             </Modal.Footer>
         </>
     );

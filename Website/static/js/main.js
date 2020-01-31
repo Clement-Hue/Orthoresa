@@ -945,7 +945,8 @@ function (_Component) {
       commentaire: '',
       list_patient: [],
       confirme: true,
-      errors: []
+      errors: [],
+      loading: false
     };
     return _this;
   }
@@ -960,6 +961,9 @@ function (_Component) {
     value: function Create_Rendez_vous(data) {
       var _this2 = this;
 
+      this.setState({
+        loading: true
+      });
       _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].post("/api/ortho/rendez_vous/", data).then(function (response) {
         var newItem = {
           "rdv_id": response.data.id
@@ -970,7 +974,8 @@ function (_Component) {
         _this2.props.closeModal();
       })["catch"](function (error) {
         _this2.setState({
-          errors: Object(_handleError__WEBPACK_IMPORTED_MODULE_4__["errorMessage"])(error.response.data)
+          errors: Object(_handleError__WEBPACK_IMPORTED_MODULE_4__["errorMessage"])(error.response.data),
+          loading: false
         });
       });
     }
@@ -1078,10 +1083,19 @@ function (_Component) {
         className: "row"
       }, !confirme ? "" : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
         className: "col text-muted"
-      }, "Un email sera envoy\xE9 au patient"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      }, "Un email sera envoy\xE9 au patient"), !this.state.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         onClick: this.handleSubmit
-      }, "Enregistrer "))));
+      }, "Enregistrer ") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        disabled: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
+        as: "span",
+        animation: "border",
+        size: "sm",
+        role: "status",
+        "aria-hidden": "true"
+      }), "Chargement..."))));
     }
   }]);
 
@@ -2026,7 +2040,7 @@ function (_Component) {
       patient: _this.props.patient,
       commentaire: _this.props.commentaire,
       confirme: _this.props.confirme
-    }, _defineProperty(_this$state, "commentaire", ''), _defineProperty(_this$state, "errors", []), _defineProperty(_this$state, "alert_mail", false), _this$state);
+    }, _defineProperty(_this$state, "commentaire", ''), _defineProperty(_this$state, "errors", []), _defineProperty(_this$state, "alert_mail", false), _defineProperty(_this$state, "loading", false), _this$state);
     return _this;
   }
   /**
@@ -2040,6 +2054,9 @@ function (_Component) {
     value: function Modify_Rendez_vous(data) {
       var _this2 = this;
 
+      this.setState({
+        loading: true
+      });
       _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].patch("/api/ortho/rendez_vous/" + this.props.rdv_id + "/", data).then(function (response) {
         var newItem = {
           'rdv_id': response.data.id
@@ -2050,7 +2067,8 @@ function (_Component) {
         _this2.props.closeModal();
       })["catch"](function (error) {
         _this2.setState({
-          errors: Object(_handleError__WEBPACK_IMPORTED_MODULE_4__["errorMessage"])(error.response.data)
+          errors: Object(_handleError__WEBPACK_IMPORTED_MODULE_4__["errorMessage"])(error.response.data),
+          loading: false
         });
       });
     }
@@ -2121,10 +2139,19 @@ function (_Component) {
         className: "row"
       }, !alert_mail ? "" : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
         className: "col text-muted"
-      }, "Un email sera envoy\xE9 au patient"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      }, "Un email sera envoy\xE9 au patient"), !this.state.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         onClick: this.handleSubmit
-      }, "Enregistrer "))));
+      }, "Enregistrer ") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        disabled: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
+        as: "span",
+        animation: "border",
+        size: "sm",
+        role: "status",
+        "aria-hidden": "true"
+      }), "Chargement..."))));
     }
   }]);
 
@@ -3081,7 +3108,7 @@ function (_Component) {
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, {
         form: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_this2.resetPasswordForm, null),
         successMessage: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_this2.successMessage, null),
-        chargement: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, {
+        loading: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, {
           className: "d-flex justify-content-center"
         }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
           animation: "border"
@@ -3137,11 +3164,10 @@ function (_Component) {
       var _this3 = this;
 
       this.setState({
-        item: "chargement"
+        item: "loading"
       });
       axios__WEBPACK_IMPORTED_MODULE_2___default.a.post("/api/user/password/reset_password/", data).then(function (response) {
         _this3.setState({
-          success: true,
           item: "successMessage"
         });
       })["catch"](function (error) {
@@ -3149,8 +3175,8 @@ function (_Component) {
 
         if (error.response.status == 404) {
           errors.push("Adresse mail non trouvé");
-        } else {
-          errors.push("Une erreur inconnue est survenue");
+        } else if (error.response.data.email !== undefined) {
+          errors.push(error.response.data.email);
         }
 
         _this3.setState({
@@ -3158,7 +3184,7 @@ function (_Component) {
           item: "form"
         });
 
-        console.log(error);
+        console.log(error.response);
       });
     }
     /**

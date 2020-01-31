@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form } from 'react-bootstrap';
+import {Button,Modal,Form,Spinner } from 'react-bootstrap';
 import moment from 'moment'
 import axiosAuth from "../../../Axios"
 import {errorMessage} from "../handleError"
@@ -17,7 +17,8 @@ export default class Rendez_vousModal extends Component {
           commentaire : '',
           list_patient:[],
           confirme: true,
-          errors : []
+          errors : [],
+          loading:false,
         }
     }
     /**
@@ -25,15 +26,19 @@ export default class Rendez_vousModal extends Component {
      * @param  {} data: data a envoyer à la Base de donnée
      */
     Create_Rendez_vous(data){
-      axiosAuth.post("/api/ortho/rendez_vous/",data )
-        .then(response => {
-            var newItem = {"rdv_id":response.data.id}
-            this.props.setItems(newItem)
-            this.props.closeModal()
-  
-        }).catch(error => {
-            this.setState({errors: errorMessage(error.response.data)})
-        });
+        this.setState({loading:true})
+        axiosAuth.post("/api/ortho/rendez_vous/",data )
+            .then(response => {
+                var newItem = {"rdv_id":response.data.id}
+                this.props.setItems(newItem)
+                this.props.closeModal()
+    
+            }).catch(error => {
+                this.setState({
+                    errors: errorMessage(error.response.data),
+                    loading:false
+                })
+            });
     }
 
     /**
@@ -150,7 +155,14 @@ export default class Rendez_vousModal extends Component {
             <Modal.Footer>
                 <div className='row'>
                   {(!confirme) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
+                  {!this.state.loading ? ( 
                     <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
+                  ):(
+                    <Button variant="primary" disabled>
+                        <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                            Chargement...
+                    </Button>
+                  )}
                 </div>
             </Modal.Footer>
             </>
