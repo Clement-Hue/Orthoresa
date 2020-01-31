@@ -5,11 +5,8 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from .serializers import UserSerializer,UserCreateSerializer,SendEmailResetSerializer
 from .models import User,Patient
-from .utils import encode_uid
-from django.contrib.auth.tokens import default_token_generator
 from Website.permissions import IsOrtho
-from django.template.loader import render_to_string
-from django.core.mail import EmailMessage
+from .emails import PasswordResetEmail
 
 class ListPatientView(viewsets.GenericViewSet,mixins.ListModelMixin):
     """
@@ -69,24 +66,9 @@ class PasswordResetView(viewsets.GenericViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.get_user()
-        self.email_resetPassword(user)
-        return Response(status=status.HTTP_202_ACCEPTED)
-
-    def email_resetPassword(self,user):
-        """
-        Envoie un email de reset password
-        Envoie dans l'url l'id transformé et un token
-        """
-        sujet = "Rénitialisation de mot de passe"
-        context = {}
-        context['user'] = user
-        context["uid"] = encode_uid(user.pk)
-        context["token"] = default_token_generator.make_token(user)
-        context["url"] = settings.BASE_URL + 'user/reset_password/{uid}/{token}'.format(**context) 
-        html_message = render_to_string("email_resetPassword.html", context)
-        email = EmailMessage(sujet,html_message,to=[user.email])
-        email.content_subtype = 'html'
-        return email.send()
+        context = {"user":user}
+        PasswordResetEmail(request,context).send(to=[user.email])
+        return Response(serializer.data)
 
  #   @action(["post"], detail=False)
  #   def reset_password_confirm(self, request, *args, **kwargs):

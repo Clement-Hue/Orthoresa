@@ -5,11 +5,7 @@ from .serializers import  AbsenceSerializer,Rendez_vousSerializer,DefaultHoraire
 from Website.permissions import IsOrtho
 from .models import Rendez_vous, Absence, DefaultHoraire
 from users.models import User
-from django.core.mail import send_mail 
-from django.template.loader import render_to_string
-from django.core.mail import EmailMessage
-import datetime ,locale
-from pytz import timezone
+from .emails import RendezVousEmail,RendezVousChangeEmail
 
 
 class AbsenceView(viewsets.ModelViewSet):
@@ -57,7 +53,12 @@ class Rendez_vousView(viewsets.ModelViewSet):
         rdv = serializer.save()
         if rdv.confirme is True:
             patient = get_object_or_404(User,id=rdv.patient_id)
-            self.email_patient('email_rdv.html',patient,rdv.debut,self.request.user)
+            context = {
+                "patient": patient,
+                "ortho": self.request.user,
+                "date_rdv": rdv.debut
+            }
+            RendezVousEmail(self.request,context).send(to=[patient.email])
 
     def perform_update(self, serializer):
         """
@@ -68,25 +69,21 @@ class Rendez_vousView(viewsets.ModelViewSet):
         rdv = serializer.save()
         if instance.confirme is False and rdv.confirme is True:
             patient = get_object_or_404(User,id=rdv.patient_id)
-            self.email_patient("email_rdv.html",patient,rdv.debut,self.request.user)
+            context = {
+                "patient": patient,
+                "ortho": self.request.user,
+                "date_rdv": rdv.debut
+            }
+            RendezVousEmail(self.request,context).send(to=[patient.email])
         elif instance.confirme is True and instance.debut != rdv.debut:
             patient = get_object_or_404(User,id=rdv.patient_id)
-            self.email_patient("email_rdvChange.html",patient,rdv.debut,self.request.user)
-
-    def email_patient(self,template,patient,date_rdv,ortho):
-        """
-        Envoie un mail au patient pour le prévenir du rendez-vous quand l'ortophoniste valide ou 
-        créer un rendez-vous
-        """
-        locale.setlocale(locale.LC_ALL, "fr_FR.UTF-8")  # Pour traduire les jours (vendredi...)
-        sujet = "Rendez-vous avec votre orthophoniste"
-        # formatage de la date de rendez-vous
-        date_rdv = date_rdv.astimezone(timezone('Europe/Paris')) 
-        date_rdv = date_rdv.strftime('%A %d %B %Y à %H:%M')
-        html_message = render_to_string(template, {'patient': patient,"ortho":ortho, "date_rdv":date_rdv})
-        email = EmailMessage(sujet,html_message,to=[patient.email])
-        email.content_subtype = 'html'
-        return email.send()
+            context = {
+                "patient": patient,
+                "ortho": self.request.user,
+                "date_rdv": rdv.debut,
+                "date_ancien_rdv":instance.debut
+            }
+            RendezVousChangeEmail(self.request,context).send(to=[patient.email])
 
     def get_serializer_context(self):
         """
