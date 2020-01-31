@@ -79,13 +79,18 @@ class Rendez_vousView(viewsets.ModelViewSet):
             RendezVousChangeEmail(self.request,context).send(to=[rdv.patient.email])
 
     def perform_destroy(self, instance):
+        """
+        Supprime le rendez-vous et envoie un mail au patient pour le prévenir, si ce 
+        rendez-vous avait été confirmé
+        """
         instance.delete()
-        context = {
-            "ortho": self.request.user,
-            "patient": instance.patient,
-            "date_rdv": instance.debut,
-        }
-        RendezVousSupprime(self.request,context).send(to=[instance.patient.email])
+        if instance.confirme is True:
+            context = {
+                "ortho": self.request.user,
+                "patient": instance.patient,
+                "date_rdv": instance.debut,
+            }
+            RendezVousSupprime(self.request,context).send(to=[instance.patient.email])
         
 
     def get_serializer_context(self):

@@ -1413,7 +1413,7 @@ function (_React$Component) {
           });
         });
       } else if ('rdv_id' in item) {
-        if (!confirm("Etes-vous s\xFBr de vouloir supprimer le rendez-vous avec ".concat(item.name, "?\n (Un email sera envoy\xE9 au patient)"))) return;
+        if (!confirm("Etes-vous s\xFBr de vouloir supprimer le rendez-vous avec ".concat(item.name, "?\n ").concat(item.classes == "color-4" ? "(Un email sera envoyé au patient)" : ""))) return;
         _Axios__WEBPACK_IMPORTED_MODULE_5__["default"]["delete"]("/api/ortho/rendez_vous/".concat(item.rdv_id, "/"), {
           data: {
             'id': item.rdv_id
