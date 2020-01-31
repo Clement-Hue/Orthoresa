@@ -3040,21 +3040,13 @@ function (_Component) {
   _inherits(ResetPassword, _Component);
 
   function ResetPassword() {
+    var _this2 = this;
+
     var _this;
 
     _classCallCheck(this, ResetPassword);
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(ResetPassword).call(this));
-
-    _this.handleInputChange = function (e) {
-      e.preventDefault();
-
-      _this.setState(_defineProperty({}, e.target.name, e.target.value));
-    };
-
-    _this.successMessage = function () {
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, "Un email a \xE9t\xE9 envoy\xE9 \xE0 votre adresse mail pour r\xE9nitialiser votre mot de passe");
-    };
 
     _this.handleResetPassword = function (e) {
       e.preventDefault();
@@ -3078,54 +3070,33 @@ function (_Component) {
       _this.resetPassword(data);
     };
 
-    _this.state = {
-      email: "",
-      errors: [],
-      success: false
+    _this.handleInputChange = function (e) {
+      e.preventDefault();
+
+      _this.setState(_defineProperty({}, e.target.name, e.target.value));
     };
-    return _this;
-  }
 
-  _createClass(ResetPassword, [{
-    key: "resetPassword",
-    value: function resetPassword(data) {
-      var _this2 = this;
+    _this.switchAffichage = function (_ref) {
+      var item = _ref.item;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, {
+        form: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_this2.resetPasswordForm, null),
+        successMessage: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_this2.successMessage, null),
+        chargement: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, {
+          className: "d-flex justify-content-center"
+        }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
+          animation: "border"
+        }), ",")
+      }[item]);
+    };
 
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post("/api/user/password/reset_password/", data).then(function (response) {
-        _this2.setState({
-          success: true
-        });
+    _this.successMessage = function () {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Un email a \xE9t\xE9 envoy\xE9 \xE0 votre adresse mail pour r\xE9nitialiser votre mot de passe");
+    };
 
-        console.log(response);
-      })["catch"](function (error) {
-        var errors = [];
-
-        if (error.response.status == 404) {
-          errors.push("Adresse mail non trouvé");
-        } else {
-          errors.push("Une erreur inconnue est survenue");
-        }
-
-        _this2.setState({
-          errors: errors
-        });
-
-        console.log(error.response);
-      });
-    }
-    /**
-     * @param  {} e 
-     * Met à jour les states du formulaire en cas d'événemnt onChange 
-     */
-
-  }, {
-    key: "render",
-    value: function render() {
-      var errors = this.state.errors;
-      var success = this.state.success;
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
-        closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, "R\xE9cup\xE9ration de mot de passe")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, success ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.successMessage, null) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
+    _this.resetPasswordForm = function () {
+      var errors = _this.state.errors;
+      var email = _this.state.email;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
           className: "alert alert-danger",
           role: "alert",
@@ -3135,13 +3106,75 @@ function (_Component) {
         controlId: "emailID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Veuillez saisir votre adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         className: errors.length ? 'is-invalid' : "",
+        defaultValue: email,
         type: "email",
         name: "email",
         placeholder: "Entrez votre adresse mail",
-        onChange: this.handleInputChange
+        onChange: _this.handleInputChange
       })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
-        onClick: this.handleResetPassword
+        onClick: _this.handleResetPassword
       }, "Envoyer")));
+    };
+
+    _this.state = {
+      email: "",
+      errors: [],
+      item: "form"
+    };
+    return _this;
+  }
+  /**
+   * Envoie l'adresse mail au serveur
+   * Affiche message d'erreur si l'adresse mail est non trouvé ou autre problème
+   * Affiche le message de succé si tout c'est bien passé 
+   * @param {*} data: adresse mail a envoyé au serveur
+   */
+
+
+  _createClass(ResetPassword, [{
+    key: "resetPassword",
+    value: function resetPassword(data) {
+      var _this3 = this;
+
+      this.setState({
+        item: "chargement"
+      });
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post("/api/user/password/reset_password/", data).then(function (response) {
+        _this3.setState({
+          success: true,
+          item: "successMessage"
+        });
+      })["catch"](function (error) {
+        var errors = [];
+
+        if (error.response.status == 404) {
+          errors.push("Adresse mail non trouvé");
+        } else {
+          errors.push("Une erreur inconnue est survenue");
+        }
+
+        _this3.setState({
+          errors: errors,
+          item: "form"
+        });
+
+        console.log(error);
+      });
+    }
+    /**
+     * Vérifie le formulaire de reset password.
+     * Emet une erreur si le champ est envoyé vide
+     */
+
+  }, {
+    key: "render",
+    value: function render() {
+      var item = this.state.item;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+        closeButton: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, "R\xE9cup\xE9ration de mot de passe")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.switchAffichage, {
+        item: item
+      }));
     }
   }]);
 

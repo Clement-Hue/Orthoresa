@@ -30,11 +30,9 @@ class ConnectModal extends Component{
         })
     }
 
-    switchModal = ({modal}) =>{
-        return (
+    switchModal = ({modal}) =>(
             <>{this.SOUS_MODAL[modal]}</>
-        );
-    }
+    )
 
 
     handleClose = () => this.setState({show:false});
