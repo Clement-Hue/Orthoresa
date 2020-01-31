@@ -163,7 +163,7 @@ removeEvent(items , item){
       })
     }
     else if ('rdv_id' in item){
-      if (!confirm(`Etes-vous sûr de vouloir supprimer le rendez-vous avec ${item.name}?`))
+      if (!confirm(`Etes-vous sûr de vouloir supprimer le rendez-vous avec ${item.name}? (Un email sera envoyé au patient)`))
         return
       axiosAuth.delete(`/api/ortho/rendez_vous/${item.rdv_id}/`,{data:{'id':item.rdv_id}}).then(response=>{
           this.setState({items:items})
