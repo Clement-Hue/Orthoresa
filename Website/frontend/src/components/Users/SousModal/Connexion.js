@@ -61,11 +61,11 @@ class Connexion extends Component
 
                 <Form.Group controlId="emailID">
                     <Form.Label> Adresse mail</Form.Label>
-                    <Form.Control type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
+                    <Form.Control className={errors.length ?'is-invalid':""}  type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
                 </Form.Group>
                 <Form.Group controlId="passwordID">
                     <Form.Label>Mot de passe</Form.Label>
-                    <Form.Control type="password" name='password' placeholder="Entrez votre mot de passe" onChange={this.handleInputChange}/>
+                    <Form.Control className={errors.length ?'is-invalid':""} type="password" name='password' placeholder="Entrez votre mot de passe" onChange={this.handleInputChange}/>
                 <Form.Text className='text-muted'>
                     Mot de passe oublié ?<Button size='sm' variant='link' onClick={() => this.props.showModal('resetPassword')}>cliquez ici</Button>
                 </Form.Text>

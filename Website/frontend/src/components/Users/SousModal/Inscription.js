@@ -121,11 +121,11 @@ load_ortho() {
                     errors.push("Veuillez remplir tous les champs obligatoires")
             }
         })
-        this.setState({
-            errorIndicator,
-            errors,
-        })
         if (errors.length > 0){
+            this.setState({
+                errorIndicator,
+                errors,
+            })
             return
         }
         let data = {

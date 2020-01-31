@@ -2632,6 +2632,7 @@ function (_Component) {
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        className: errors.length ? 'is-invalid' : "",
         type: "email",
         name: "email",
         placeholder: "Entrez votre adresse mail",
@@ -2639,6 +2640,7 @@ function (_Component) {
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "passwordID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        className: errors.length ? 'is-invalid' : "",
         type: "password",
         name: "password",
         placeholder: "Entrez votre mot de passe",
@@ -2773,12 +2775,12 @@ function (_Component) {
         }
       });
 
-      _this.setState({
-        errorIndicator: errorIndicator,
-        errors: errors
-      });
-
       if (errors.length > 0) {
+        _this.setState({
+          errorIndicator: errorIndicator,
+          errors: errors
+        });
+
         return;
       }
 
@@ -3050,17 +3052,36 @@ function (_Component) {
       _this.setState(_defineProperty({}, e.target.name, e.target.value));
     };
 
+    _this.successMessage = function () {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, "Un email a \xE9t\xE9 envoy\xE9 \xE0 votre adresse mail pour r\xE9nitialiser votre mot de passe");
+    };
+
     _this.handleResetPassword = function (e) {
       e.preventDefault();
+      var errors = [];
       var data = {
         email: _this.state.email
       };
+
+      if (_this.state.email == "") {
+        errors.push("Veuillez saisir une adresse mail");
+      }
+
+      if (errors.length > 0) {
+        _this.setState({
+          errors: errors
+        });
+
+        return;
+      }
 
       _this.resetPassword(data);
     };
 
     _this.state = {
-      email: ""
+      email: "",
+      errors: [],
+      success: false
     };
     return _this;
   }
@@ -3068,9 +3089,27 @@ function (_Component) {
   _createClass(ResetPassword, [{
     key: "resetPassword",
     value: function resetPassword(data) {
+      var _this2 = this;
+
       axios__WEBPACK_IMPORTED_MODULE_2___default.a.post("/api/user/password/reset_password/", data).then(function (response) {
+        _this2.setState({
+          success: true
+        });
+
         console.log(response);
       })["catch"](function (error) {
+        var errors = [];
+
+        if (error.response.status == 404) {
+          errors.push("Adresse mail non trouvé");
+        } else {
+          errors.push("Une erreur inconnue est survenue");
+        }
+
+        _this2.setState({
+          errors: errors
+        });
+
         console.log(error.response);
       });
     }
@@ -3082,11 +3121,20 @@ function (_Component) {
   }, {
     key: "render",
     value: function render() {
+      var errors = this.state.errors;
+      var success = this.state.success;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, "R\xE9cup\xE9ration de mot de passe")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, "R\xE9cup\xE9ration de mot de passe")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, success ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.successMessage, null) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
+        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+          className: "alert alert-danger",
+          role: "alert",
+          key: error
+        }, error);
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "emailID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Veuillez saisir votre adresse mail"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        className: errors.length ? 'is-invalid' : "",
         type: "email",
         name: "email",
         placeholder: "Entrez votre adresse mail",
