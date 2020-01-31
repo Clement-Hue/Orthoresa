@@ -5,7 +5,7 @@ from .serializers import  AbsenceSerializer,Rendez_vousSerializer,DefaultHoraire
 from Website.permissions import IsOrtho
 from .models import Rendez_vous, Absence, DefaultHoraire
 from users.models import User
-from .emails import RendezVousEmail,RendezVousChangeEmail
+from .emails import RendezVousEmail,RendezVousChangeEmail,RendezVousSupprime
 
 
 class AbsenceView(viewsets.ModelViewSet):
@@ -52,38 +52,41 @@ class Rendez_vousView(viewsets.ModelViewSet):
         """
         rdv = serializer.save()
         if rdv.confirme is True:
-            patient = get_object_or_404(User,id=rdv.patient_id)
             context = {
-                "patient": patient,
+                "patient": rdv.patient,
                 "ortho": self.request.user,
                 "date_rdv": rdv.debut
             }
-            RendezVousEmail(self.request,context).send(to=[patient.email])
+            RendezVousEmail(self.request,context).send(to=[rdv.patient.email])
 
     def perform_update(self, serializer):
         """
-        Envoie un mail si la date de début du rendez-vous a été changé.
+        Envoie un mail si la date de début du rendez-vous a été changé et que le rendez-vous été 
+        confirmé.
         Ou envoie un mail si le rendez-vous vient d'être confirmé
         """
         instance = self.get_object()
         rdv = serializer.save()
-        if instance.confirme is False and rdv.confirme is True:
-            patient = get_object_or_404(User,id=rdv.patient_id)
-            context = {
-                "patient": patient,
-                "ortho": self.request.user,
-                "date_rdv": rdv.debut
-            }
-            RendezVousEmail(self.request,context).send(to=[patient.email])
-        elif instance.confirme is True and instance.debut != rdv.debut:
-            patient = get_object_or_404(User,id=rdv.patient_id)
-            context = {
-                "patient": patient,
-                "ortho": self.request.user,
-                "date_rdv": rdv.debut,
-                "date_ancien_rdv":instance.debut
-            }
-            RendezVousChangeEmail(self.request,context).send(to=[patient.email])
+        context = {
+            "ortho": self.request.user,
+            "patient": rdv.patient,
+            "date_rdv": rdv.debut,
+            "date_ancien_rdv":instance.debut
+        }
+        if rdv.confirme is True and instance.confirme is False:
+            RendezVousEmail(self.request,context).send(to=[rdv.patient.email])
+        elif rdv.confirme is True and instance.debut != rdv.debut:
+            RendezVousChangeEmail(self.request,context).send(to=[rdv.patient.email])
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        context = {
+            "ortho": self.request.user,
+            "patient": instance.patient,
+            "date_rdv": instance.debut,
+        }
+        RendezVousSupprime(self.request,context).send(to=[instance.patient.email])
+        
 
     def get_serializer_context(self):
         """

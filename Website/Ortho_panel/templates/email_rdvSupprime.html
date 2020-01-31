@@ -1,0 +1,9 @@
+{% block subject %}Annulation de votre rendez-vous avec votre orthophoniste {{ortho.nom}} {{ortho.prenom}} {% endblock %}
+
+{% block html_body %}
+
+Bonjour {{patient.prenom}} {{patient.nom}}
+
+<p>Votre rendez-vous avec votre orthophoniste {{ortho.nom}} {{ortho.prenom}} le {{date_rdv}}
+a été annulé. </p>
+{% endblock %}
