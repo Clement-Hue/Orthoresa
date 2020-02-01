@@ -2259,6 +2259,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Axios */ "./frontend/src/components/Axios.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
+function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _nonIterableSpread(); }
+
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance"); }
+
+function _iterableToArray(iter) { if (Symbol.iterator in Object(iter) || Object.prototype.toString.call(iter) === "[object Arguments]") return Array.from(iter); }
+
+function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) { for (var i = 0, arr2 = new Array(arr.length); i < arr.length; i++) { arr2[i] = arr[i]; } return arr2; } }
+
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
 function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
@@ -2267,9 +2275,9 @@ function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _d
 
 function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } return _assertThisInitialized(self); }
 
-function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
-
 function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
 
 function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
 
@@ -2291,6 +2299,27 @@ function (_Component) {
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(listePatientPage).call(this));
 
+    _this.supprime_patient = function (e) {
+      var patient_id = e.target.value;
+      if (!confirm("\xCAtes-vous s\xFBr de vouloir supprimer ce patient ?")) return;
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"]["delete"]("/api/ortho/patient_management/".concat(patient_id, "/")).then(function (response) {
+        var index = _this.state.liste_patient.findIndex(function (patient) {
+          return patient.id == patient_id;
+        });
+
+        var liste_patient = _toConsumableArray(_this.state.liste_patient);
+
+        liste_patient.splice(index, 1);
+
+        _this.setState({
+          liste_patient: liste_patient
+        });
+      })["catch"](function (error) {
+        alert("Une erreur s'est produite");
+        console.log(error);
+      });
+    };
+
     _this.listPatient_nonActive = function () {
       var liste_patient = _this.state.liste_patient;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Table"], {
@@ -2308,7 +2337,18 @@ function (_Component) {
           style: {
             width: "50%"
           }
-        }, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], null, "Activer")));
+        }, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, _this.state.activatedPatient_id == patient.id && _this.state.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+          variant: "primary",
+          disabled: true
+        }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
+          as: "span",
+          animation: "border",
+          size: "sm",
+          role: "status",
+          "aria-hidden": "true"
+        }), "Envoie du mail d'activation...") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+          onClick: _this.activate_patient.bind(_assertThisInitialized(_this), patient.id)
+        }, "Activer")));
       })));
     };
 
@@ -2329,12 +2369,17 @@ function (_Component) {
           style: {
             width: "50%"
           }
-        }, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], null, "Supprimer")));
+        }, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+          value: patient.id,
+          onClick: _this.supprime_patient
+        }, "Supprimer")));
       })));
     };
 
     _this.state = {
-      liste_patient: []
+      liste_patient: [],
+      activatedPatient_id: -1,
+      loading: false
     };
     return _this;
   }
@@ -2350,6 +2395,38 @@ function (_Component) {
         _this2.setState({
           liste_patient: response.data
         });
+      });
+    }
+  }, {
+    key: "activate_patient",
+    value: function activate_patient(patient_id) {
+      var _this3 = this;
+
+      this.setState({
+        activatedPatient_id: patient_id,
+        loading: true
+      });
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].patch("/api/ortho/patient_management/".concat(patient_id, "/"), {
+        is_active: true
+      }).then(function (response) {
+        var index = _this3.state.liste_patient.findIndex(function (patient) {
+          return patient.id == patient_id;
+        });
+
+        var liste_patient = _toConsumableArray(_this3.state.liste_patient);
+
+        liste_patient[index].is_active = true;
+
+        _this3.setState({
+          liste_patient: liste_patient
+        });
+      })["catch"](function (error) {
+        _this3.setState({
+          loading: false
+        });
+
+        alert("Une erreur s'est produite");
+        console.log(error);
       });
     }
   }, {

@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from .serializers import UserSerializer,UserCreateSerializer,SendEmailResetSerializer, PasswordResetConfirmSerializer
 from .models import User,Patient
 from Website.permissions import IsOrtho
-from .emails import PasswordResetEmail
+from .emails import PasswordResetEmail,ActivationEmail
 
 class ListPatientAgendaView(viewsets.GenericViewSet,mixins.ListModelMixin):
     """
@@ -32,6 +32,16 @@ class PatientManagementView(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = User.objects.filter(Patient__ortho=self.request.user)
         return queryset
+
+    def perform_update(self, serializer):
+        instance = self.get_object()
+        patient = serializer.save()
+        context = {
+            "patient": patient,
+            "ortho": self.request.user
+        }
+        if instance.is_active is False and patient.is_active is True:
+            ActivationEmail(self.request,context).send(to=[patient.email])
 
 
 class ListOrthoView(viewsets.GenericViewSet,mixins.ListModelMixin):

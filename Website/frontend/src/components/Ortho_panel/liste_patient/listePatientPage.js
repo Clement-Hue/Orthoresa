@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Table,Row,Col,Button,ButtonGroup } from 'react-bootstrap';
+import {Table,Button,Spinner } from 'react-bootstrap';
 import axiosAuth from "../../Axios"
 
 
@@ -10,6 +10,8 @@ class listePatientPage extends Component
         super()
         this.state = {
             liste_patient: [],
+            activatedPatient_id : -1,
+            loading: false,
         }
     }
 
@@ -21,6 +23,49 @@ class listePatientPage extends Component
                     liste_patient: response.data
                 })
             })
+    }
+
+    activate_patient (patient_id) {
+        this.setState({
+            activatedPatient_id: patient_id,
+            loading:true
+        })
+        axiosAuth.patch(`/api/ortho/patient_management/${patient_id}/`,{is_active:true})
+            .then(response => {
+                let index = this.state.liste_patient.findIndex(patient => patient.id == patient_id)
+                let liste_patient = [...this.state.liste_patient]
+                liste_patient[index].is_active = true
+                this.setState({
+                    liste_patient,
+                })
+            })
+            .catch(error => {
+                this.setState({
+                    loading:false
+                })
+                alert("Une erreur s'est produite")
+                console.log(error)
+            })
+    }
+
+    supprime_patient = (e) => {
+        const patient_id = e.target.value
+        if (!confirm(`Êtes-vous sûr de vouloir supprimer ce patient ?`))
+            return
+        axiosAuth.delete(`/api/ortho/patient_management/${patient_id}/`)
+            .then(response => {
+                let index = this.state.liste_patient.findIndex(patient => patient.id == patient_id);
+                let liste_patient = [...this.state.liste_patient];
+                liste_patient.splice(index,1);
+                this.setState({
+                    liste_patient,
+                })
+            })
+            .catch(error => {
+                alert("Une erreur s'est produite")
+                console.log(error)
+            })
+
     }
 
     listPatient_nonActive = () => {
@@ -40,9 +85,16 @@ class listePatientPage extends Component
                             {patient.nom} {patient.prenom}
                         </td>
                         <td>
-                            <Button>
+                            {(this.state.activatedPatient_id == patient.id && this.state.loading)?
+                            <Button variant="primary" disabled>
+                                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                                    Envoie du mail d'activation...
+                            </Button>
+                            :
+                            <Button  onClick={this.activate_patient.bind(this,patient.id)}>
                                 Activer
                             </Button>
+                            }
                         </td>
                     </tr>
                 })}
@@ -69,7 +121,7 @@ class listePatientPage extends Component
                                 {patient.nom} {patient.prenom}
                             </td>
                             <td>
-                                <Button>
+                                <Button value={patient.id} onClick={this.supprime_patient}>
                                    Supprimer 
                                 </Button>
                             </td>

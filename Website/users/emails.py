@@ -15,3 +15,7 @@ class PasswordResetEmail(BaseEmailMessage):
         context["token"] = default_token_generator.make_token(user)
         context["url"] = 'user/reset_password/{uid}/{token}/'.format(**context)
         return context
+
+
+class ActivationEmail(BaseEmailMessage):
+    template_name = "email_activation.html"
