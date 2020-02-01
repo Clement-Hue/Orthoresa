@@ -95,40 +95,41 @@ export default class Modify_AbsModal extends Component {
         const {errors} = this.state
         return(
             <>
-          <Modal.Header closeButton>
-              <Modal.Title> Modifier une absence</Modal.Title>
-          </Modal.Header>
-        <Modal.Body>
-          <Form>
-              {errors.map(error => (
-                <div className="alert alert-danger" role="alert" key={error}>{error}</div>
-                ))}
-            <Form.Group controlId="debutID">
-              <Form.Label> Date de début</Form.Label>
-              <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
-            </Form.Group>
-            <Form.Group controlId="debutID">
-              <Form.Label> Heure de début</Form.Label>
-              <Form.Control type="time" name='heureDebut' defaultValue={heureDebut} onChange={this.handleInputChange} />
-            </Form.Group>
+            <Modal.Header closeButton>
+                <Modal.Title> Modifier une absence</Modal.Title>
+            </Modal.Header>
 
-            <Form.Group controlId="finID">
-              <Form.Label> Date de fin</Form.Label>
-              <Form.Control type="date" name='dateFin' defaultValue = {dateFin}  onChange={this.handleInputChange}/>
-            </Form.Group>
-            <Form.Group controlId="finID">
-              <Form.Label> Heure de fin</Form.Label>
-              <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
-            </Form.Group>
-          </Form>
+            <Modal.Body>
+                <Form>
+                    {errors.map(error => (
+                        <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                    ))}
+                    <Form.Group controlId="debutID">
+                        <Form.Label> Date de début</Form.Label>
+                        <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
+                    </Form.Group>
+                    <Form.Group controlId="debutID">
+                        <Form.Label> Heure de début</Form.Label>
+                        <Form.Control type="time" name='heureDebut' defaultValue={heureDebut} onChange={this.handleInputChange} />
+                    </Form.Group>
 
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="primary" onClick={this.handleSubmit}>
-            Enregistrer 
-          </Button>
-        </Modal.Footer>
-        </>
+                    <Form.Group controlId="finID">
+                        <Form.Label> Date de fin</Form.Label>
+                        <Form.Control type="date" name='dateFin' defaultValue = {dateFin}  onChange={this.handleInputChange}/>
+                    </Form.Group>
+                    <Form.Group controlId="finID">
+                        <Form.Label> Heure de fin</Form.Label>
+                        <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
+                    </Form.Group>
+                </Form>
+
+            </Modal.Body>
+            <Modal.Footer>
+                <Button variant="primary" onClick={this.handleSubmit}>
+                    Enregistrer 
+                </Button>
+            </Modal.Footer>
+            </>
         )
     }
 

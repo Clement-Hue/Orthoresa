@@ -56,7 +56,7 @@ class Connexion extends Component
             <Modal.Body>
             <Form>
                 {errors.map(error => (
-                <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                    <div className="alert alert-danger" role="alert" key={error}>{error}</div>
                 ))}
 
                 <Form.Group controlId="emailID">

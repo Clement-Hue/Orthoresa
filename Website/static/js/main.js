@@ -510,7 +510,7 @@ function (_Component) {
       }, "Agenda")), this.props.isAuthenticated ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "link",
         onClick: this.handleDeconnexion
-      }, " D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Users_ConnectModal__WEBPACK_IMPORTED_MODULE_5__["default"], null)))));
+      }, " D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Users_ConnectModal__WEBPACK_IMPORTED_MODULE_5__["default"], null))));
     }
   }]);
 
@@ -1083,10 +1083,7 @@ function (_Component) {
         className: "row"
       }, !confirme ? "" : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
         className: "col text-muted"
-      }, "Un email sera envoy\xE9 au patient"), !this.state.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
-        variant: "primary",
-        onClick: this.handleSubmit
-      }, "Enregistrer ") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      }, "Un email sera envoy\xE9 au patient"), this.state.loading && confirme ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         disabled: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
@@ -1095,7 +1092,10 @@ function (_Component) {
         size: "sm",
         role: "status",
         "aria-hidden": "true"
-      }), "Chargement..."))));
+      }), "Envoie du mail...") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        onClick: this.handleSubmit
+      }, "Enregistrer "))));
     }
   }]);
 
@@ -2139,10 +2139,7 @@ function (_Component) {
         className: "row"
       }, !alert_mail ? "" : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
         className: "col text-muted"
-      }, "Un email sera envoy\xE9 au patient"), !this.state.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
-        variant: "primary",
-        onClick: this.handleSubmit
-      }, "Enregistrer ") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      }, "Un email sera envoy\xE9 au patient"), this.state.loading && alert_mail ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         disabled: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
@@ -2151,7 +2148,10 @@ function (_Component) {
         size: "sm",
         role: "status",
         "aria-hidden": "true"
-      }), "Chargement..."))));
+      }), "Envoie du mail...") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        onClick: this.handleSubmit
+      }, "Enregistrer "))));
     }
   }]);
 
@@ -3109,7 +3109,7 @@ function (_Component) {
         form: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_this2.resetPasswordForm, null),
         successMessage: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_this2.successMessage, null),
         loading: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, {
-          className: "d-flex justify-content-center"
+          className: "d-flex py-5 justify-content-center"
         }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
           animation: "border"
         }), ",")
@@ -3184,7 +3184,7 @@ function (_Component) {
           item: "form"
         });
 
-        console.log(error.response);
+        console.log(error);
       });
     }
     /**

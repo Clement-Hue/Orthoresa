@@ -122,7 +122,7 @@ export default class Rendez_vousModal extends Component {
                 <Modal.Title>Ajouter un rendez vous</Modal.Title>
                 <Form>
                     {errors.map(error => (
-                    <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                        <div className="alert alert-danger" role="alert" key={error}>{error}</div>
                     ))}
                 <Form.Group controlId="patientID">
                     <Form.Label> Choix du patient</Form.Label>
@@ -155,13 +155,13 @@ export default class Rendez_vousModal extends Component {
             <Modal.Footer>
                 <div className='row'>
                   {(!confirme) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
-                  {!this.state.loading ? ( 
-                    <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
-                  ):(
+                  {(this.state.loading && confirme) ? ( 
                     <Button variant="primary" disabled>
                         <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                            Chargement...
+                        Envoie du mail...
                     </Button>
+                  ):(
+                    <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
                   )}
                 </div>
             </Modal.Footer>

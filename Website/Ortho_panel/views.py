@@ -61,6 +61,7 @@ class Rendez_vousView(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         """
+        Modifie un rendez-vous existant.
         Envoie un mail si la date de début du rendez-vous a été changé et que le rendez-vous été 
         confirmé.
         Ou envoie un mail si le rendez-vous vient d'être confirmé

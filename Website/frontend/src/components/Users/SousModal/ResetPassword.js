@@ -39,7 +39,7 @@ class ResetPassword extends Component{
                     errors,
                     item:"form"
                 });
-                console.log(error.response);
+                console.log(error);
             })
     }
 
@@ -89,7 +89,7 @@ class ResetPassword extends Component{
             {
             form: <this.resetPasswordForm/>,
             successMessage:  <this.successMessage/>,
-            loading: <Modal.Body className="d-flex justify-content-center"><Spinner animation="border"/>,</Modal.Body>
+            loading: <Modal.Body className="d-flex py-5 justify-content-center"><Spinner animation="border"/>,</Modal.Body>
             }[item]
         }
         </>
@@ -115,10 +115,10 @@ class ResetPassword extends Component{
             <>
             <Modal.Body>
                 <Form> 
-                {errors.map(error => (
-                    <div className="alert alert-danger" role="alert" key={error}>{error}</div>
-                ))}
-                <Form.Group controlId="emailID">
+                    {errors.map(error => (
+                        <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                    ))}
+                    <Form.Group controlId="emailID">
                         <Form.Label> Veuillez saisir votre adresse mail</Form.Label>
                         <Form.Control className={errors.length ?'is-invalid':""}  defaultValue={email} type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
                     </Form.Group>

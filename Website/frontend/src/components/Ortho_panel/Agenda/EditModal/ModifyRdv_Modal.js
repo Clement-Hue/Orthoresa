@@ -116,7 +116,7 @@ export default class ModifyRdv_Modal extends Component {
                 <Form>
                 {errors.map(error => (
                     <div className="alert alert-danger" role="alert" key={error}>{error}</div>
-                    ))}
+                ))}
                 <Form.Group controlId="debutID">
                     <Form.Label> Jour</Form.Label>
                     <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
@@ -144,13 +144,13 @@ export default class ModifyRdv_Modal extends Component {
             <Modal.Footer>
                 <div className='row'>
                   {(!alert_mail) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
-                  {!this.state.loading ? (
-                    <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
-                  ):(
+                  {(this.state.loading && alert_mail) ? (
                     <Button variant="primary" disabled>
                         <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                            Chargement...
+                        Envoie du mail...
                     </Button>
+                  ):(
+                    <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
                   )}
                 </div>
             </Modal.Footer>

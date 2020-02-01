@@ -1,9 +1,10 @@
 from django.shortcuts import  get_object_or_404
+from django.utils.timezone import now
 from django.conf import settings
 from rest_framework import generics,permissions,viewsets,status,mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from .serializers import UserSerializer,UserCreateSerializer,SendEmailResetSerializer
+from .serializers import UserSerializer,UserCreateSerializer,SendEmailResetSerializer, PasswordResetConfirmSerializer
 from .models import User,Patient
 from Website.permissions import IsOrtho
 from .emails import PasswordResetEmail
@@ -52,8 +53,8 @@ class PasswordResetView(viewsets.GenericViewSet):
     def get_serializer_class(self):
         if self.action == 'reset_password':
             return SendEmailResetSerializer
- #       elif self.action == "reset_password_confirm":
- #           return 
+        elif self.action == "reset_password_confirm":
+            return PasswordResetConfirmSerializer
         return self.serializer_class
 
     @action(['post'],detail=False,url_name="reset_password")
@@ -70,19 +71,15 @@ class PasswordResetView(viewsets.GenericViewSet):
         PasswordResetEmail(request,context).send(to=[user.email])
         return Response(serializer.data)
 
- #   @action(["post"], detail=False)
- #   def reset_password_confirm(self, request, *args, **kwargs):
- #       serializer = self.get_serializer(data=request.data)
- #       serializer.is_valid(raise_exception=True)
+    @action(["post"], detail=False)
+    def reset_password_confirm(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
- #       serializer.user.set_password(serializer.data["new_password"])
- #       if hasattr(serializer.user, "last_login"):
- #           serializer.user.last_login = now()
- #       serializer.user.save()
+        serializer.user.set_password(serializer.data["new_password"])
+        serializer.user.last_login = now()
+        serializer.user.save()
 
- #       if settings.PASSWORD_CHANGED_EMAIL_CONFIRMATION:
- #           context = {"user": serializer.user}
- #           to = [get_user_email(serializer.user)]
- #           settings.EMAIL.password_changed_confirmation(self.request, context).send(to)
- #       return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 

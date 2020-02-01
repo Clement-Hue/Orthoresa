@@ -31,11 +31,9 @@ class NavigationBar extends Component
                         <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.agenda}>Agenda</NavDropdown.Item>
                     </NavDropdown>
                     {(this.props.isAuthenticated) ? 
-                    <Button variant='link' onClick={this.handleDeconnexion}> Déconnexion</Button>
+                        <Button variant='link' onClick={this.handleDeconnexion}> Déconnexion</Button>
                     :
-                    <>
-                    <ConnectModal />
-                    </>
+                        <ConnectModal />
                     }
                 </Nav>
             </Navbar.Collapse>

@@ -26,8 +26,10 @@ def overlapping(Model,validated_data,ortho,instance=None):
     return overlapping.count() > 0
 
 class AbsenceSerializer(serializers.ModelSerializer):
-    """Vérifie si l'absence prise ne chevauche pas d'autre absence dans l'agenda de l'ortho
-    utilisatrice"""
+    """
+    Vérifie si l'absence prise est correct et ne chevauche pas 
+    d'autre absence ou d'autre rendez-vous
+    """
     class Meta:
         model = Absence 
         fields = ["id",'debut','fin'] 
@@ -61,6 +63,10 @@ class AbsenceSerializer(serializers.ModelSerializer):
 
 
 class Rendez_vousSerializer(serializers.ModelSerializer):
+    """
+    Vérifie si le rendez-vous pris est correct et ne chevauche
+    pas d'autre rendez-vous ou absence
+    """
     patient = UserSerializer(read_only=True) 
     patient_id = serializers.IntegerField()
     confirme = serializers.BooleanField(required=False)
@@ -97,6 +103,9 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
 
 
 class DefaultHoraireSerializer(serializers.ModelSerializer):
+    """
+    Utilisé pour définir les horaires par défault de l'orthophoniste connecté
+    """
     class Meta:
         model = DefaultHoraire
         fields = ["debut_jour","fin_jour","debutPause_midi","finPause_midi",

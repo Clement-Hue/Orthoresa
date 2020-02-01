@@ -1,4 +1,3 @@
-
 const Ortho_panel = {
     listePatient: "/panel/listePatient",
     agenda: "/panel/agenda",

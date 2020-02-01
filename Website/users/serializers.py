@@ -3,6 +3,8 @@ from django.shortcuts import  get_object_or_404
 from django.core import exceptions
 from .models import User,Patient 
 from django.contrib.auth.password_validation import validate_password 
+from django.contrib.auth.tokens import default_token_generator
+from .utils import decode_uid
 
 class PatientSerializers(serializers.ModelSerializer):
     class Meta:
@@ -24,6 +26,11 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class UserCreateSerializer(serializers.ModelSerializer):
+    """
+    Utilisé lors de l'inscription.
+    Vérifie si le mot de passe est valide, si il n'y a pas d'erreur d'intégrité
+    et si le numéro de téléphone est correct
+    """
     password = serializers.CharField(style={"input_type": "password"}, write_only=True)
 
     default_error_messages = {
@@ -37,13 +44,10 @@ class UserCreateSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         user = User(**attrs)
         password = attrs.get("password")
-        errors = {}
         try:
             validate_password(password, user)
         except exceptions.ValidationError as e:
-            errors['password'] = list(e.messages)
-            if errors:
-                raise serializers.ValidationError(errors)
+            raise serializers.ValidationError({"password": list(e.messages)})
         return attrs
 
 
@@ -61,6 +65,10 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
 
 class SendEmailResetSerializer(serializers.Serializer ):
+    """
+    Utilisé pour le reset de password.
+    Vérifie si le mail entré existe
+    """
     email = serializers.EmailField()
 
     def get_user(self ):
@@ -69,3 +77,49 @@ class SendEmailResetSerializer(serializers.Serializer ):
             raise serializers.ValidationError('password invalide')
         return user
 
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    """
+    Utlisié quand l'utilisateur a entré son nouveau mot de passe.
+    Vérifie si le nouveau mot de passe, l'uid et le token passé
+    sont corrects.
+    """
+    new_password = serializers.CharField(style={"input_type": "password"})
+    uid = serializers.CharField()
+    token = serializers.CharField()
+
+    default_error_messages = {
+        "invalid_token": "Le token est invalide" ,
+        "invalid_uid": "L'id de cet utilisateur n'existe pas" 
+    }
+
+    def validate(self, attrs):
+        # vérification du nouveau mot de passe
+        user = self.context["request"].user 
+        password = attrs.get("new_password")
+        try:
+            validate_password(password, user)
+        except exceptions.ValidationError as e:
+            raise serializers.ValidationError({"new_password": list(e.messages)})
+
+            
+        # Vérification de l'uid
+        try:
+            uid = decode_uid(self.initial_data.get("uid", ""))
+            self.user = User.objects.get(pk=uid)
+        except (User.DoesNotExist, ValueError, TypeError, OverflowError):
+            key_error = "invalid_uid"
+            raise serializers.ValidationError(
+                {"uid": [self.error_messages[key_error]]}, code=key_error
+            )
+
+        # Vérification du token
+        is_token_valid = default_token_generator.check_token(
+            self.user, attrs.get("token", "")
+        )
+        if not is_token_valid:
+            key_error = "invalid_token"
+            raise serializers.ValidationError(
+                {"token": [self.error_messages[key_error]]}, code=key_error
+            )
+        return attrs 

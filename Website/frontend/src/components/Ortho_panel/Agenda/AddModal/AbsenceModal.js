@@ -91,7 +91,7 @@ export default class AgendaModal extends Component {
             <Form>
                 {errors.map(error => (
                     <div className="alert alert-danger" role="alert" key={error}>{error}</div>
-                    ))}
+                ))}
                 <Form.Group controlId="debutID">
                     <Form.Label> Date de début</Form.Label>
                     <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
