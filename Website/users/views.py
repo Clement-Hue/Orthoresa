@@ -9,9 +9,9 @@ from .models import User,Patient
 from Website.permissions import IsOrtho
 from .emails import PasswordResetEmail
 
-class ListPatientView(viewsets.GenericViewSet,mixins.ListModelMixin):
+class ListPatientAgendaView(viewsets.GenericViewSet,mixins.ListModelMixin):
     """
-    Liste des patients que l'orthophoniste connecté possède, pour la prise de rendez-vous
+    Liste des patients activé que l'orthophoniste connecté possède, pour la prise de rendez-vous
     dans l'agenda
     """
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
@@ -19,6 +19,18 @@ class ListPatientView(viewsets.GenericViewSet,mixins.ListModelMixin):
 
     def get_queryset(self):
         queryset = User.objects.filter(is_active=True,Patient__ortho=self.request.user) 
+        return queryset
+
+class PatientManagementView(viewsets.ModelViewSet):
+    """
+    Vue permettant d'activer ou de supprimé des patients (voir fichie patient dans le future)
+    dans le panel de l'orthophoniste connecté
+    """
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+    serializer_class = UserSerializer
+
+    def get_queryset(self):
+        queryset = User.objects.filter(Patient__ortho=self.request.user)
         return queryset
 
 
@@ -37,7 +49,7 @@ class ListOrthoView(viewsets.GenericViewSet,mixins.ListModelMixin):
 
 class UserRegistrationView(viewsets.GenericViewSet,mixins.CreateModelMixin):
     """
-    Endpoint pour l'inscription des utilistaeurs (Post uniquement)
+    POST: Endpoint pour l'inscription des utilistaeurs 
     """
     permission_classes = [permissions.AllowAny]
     serializer_class = UserCreateSerializer 

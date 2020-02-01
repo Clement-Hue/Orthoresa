@@ -98,15 +98,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
-/* harmony import */ var _Ortho_panel_Agenda_AgendaPage__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Ortho_panel/Agenda/AgendaPage */ "./frontend/src/components/Ortho_panel/Agenda/AgendaPage.js");
-/* harmony import */ var _Pages_HomePage__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Pages/HomePage */ "./frontend/src/components/Pages/HomePage.js");
+/* harmony import */ var _Ortho_panel___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Ortho_panel/ */ "./frontend/src/components/Ortho_panel/index.js");
+/* harmony import */ var _Pages___WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Pages/ */ "./frontend/src/components/Pages/index.js");
 /* harmony import */ var _Users_ResetPasswordPage__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Users/ResetPasswordPage */ "./frontend/src/components/Users/ResetPasswordPage.js");
-/* harmony import */ var _Pages_Error404__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Pages/Error404 */ "./frontend/src/components/Pages/Error404.js");
-/* harmony import */ var _Header_Header__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Header/Header */ "./frontend/src/components/Header/Header.js");
-/* harmony import */ var _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Calendrier/Calendrier */ "./frontend/src/components/Calendrier/Calendrier.js");
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _Routes__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./Routes */ "./frontend/src/components/Routes.js");
-/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
+/* harmony import */ var _Header_Header__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Header/Header */ "./frontend/src/components/Header/Header.js");
+/* harmony import */ var _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Calendrier/Calendrier */ "./frontend/src/components/Calendrier/Calendrier.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
+/* harmony import */ var _Routes__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Routes */ "./frontend/src/components/Routes.js");
+/* harmony import */ var _store_actions_auth__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./store/actions/auth */ "./frontend/src/components/store/actions/auth.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _extends() { _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
@@ -142,7 +141,6 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
-
 var App =
 /*#__PURE__*/
 function (_Component) {
@@ -165,7 +163,7 @@ function (_Component) {
 
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], _extends({}, rest, {
         render: function render(props) {
-          return _this.props.isAuthenticated === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages_Error404__WEBPACK_IMPORTED_MODULE_5__["default"], null);
+          return _this.props.isAuthenticated === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages___WEBPACK_IMPORTED_MODULE_3__["NotFoundPage"], null);
         }
       }));
     }, _this.OrthoRoute = function (_ref2) {
@@ -174,7 +172,7 @@ function (_Component) {
 
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], _extends({}, rest, {
         render: function render(props) {
-          return _this.props.isAuthenticated === true & _this.props.is_ortho === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages_Error404__WEBPACK_IMPORTED_MODULE_5__["default"], null);
+          return _this.props.isAuthenticated === true & _this.props.is_ortho === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages___WEBPACK_IMPORTED_MODULE_3__["NotFoundPage"], null);
         }
       }));
     }, _temp));
@@ -188,21 +186,24 @@ function (_Component) {
   }, {
     key: "render",
     value: function render() {
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_6__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
-        path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].home,
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_5__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
+        path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].home,
         exact: true,
-        component: _Pages_HomePage__WEBPACK_IMPORTED_MODULE_3__["default"]
+        component: _Pages___WEBPACK_IMPORTED_MODULE_3__["HomePage"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
-        path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].Ortho_panel.agenda,
-        component: _Ortho_panel_Agenda_AgendaPage__WEBPACK_IMPORTED_MODULE_2__["default"]
+        path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].Ortho_panel.agenda,
+        component: _Ortho_panel___WEBPACK_IMPORTED_MODULE_2__["AgendaPage"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
-        path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].rendezVous,
-        component: _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_7__["default"]
+        path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].Ortho_panel.listePatient,
+        component: _Ortho_panel___WEBPACK_IMPORTED_MODULE_2__["listePatientPage"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
-        path: _Routes__WEBPACK_IMPORTED_MODULE_9__["default"].resetPassword,
+        path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].rendezVous,
+        component: _Calendrier_Calendrier__WEBPACK_IMPORTED_MODULE_6__["default"]
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
+        path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].resetPassword,
         component: _Users_ResetPasswordPage__WEBPACK_IMPORTED_MODULE_4__["default"]
       }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
-        component: _Pages_Error404__WEBPACK_IMPORTED_MODULE_5__["default"]
+        component: _Pages___WEBPACK_IMPORTED_MODULE_3__["NotFoundPage"]
       })));
     }
   }]);
@@ -220,12 +221,12 @@ var mapStateToProps = function mapStateToProps(state) {
 var mapDispatchToProps = function mapDispatchToProps(dispatch) {
   return {
     autoLogin: function autoLogin() {
-      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_10__["autoLogin"]());
+      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_9__["autoLogin"]());
     }
   };
 };
 
-/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_8__["connect"])(mapStateToProps, mapDispatchToProps)(App));
+/* harmony default export */ __webpack_exports__["default"] = (Object(react_redux__WEBPACK_IMPORTED_MODULE_7__["connect"])(mapStateToProps, mapDispatchToProps)(App));
 
 /***/ }),
 
@@ -988,7 +989,7 @@ function (_Component) {
     value: function load_Patients() {
       var _this3 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/api/ortho/liste_patient/").then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/api/ortho/agenda/liste_patient/").then(function (response) {
         _this3.setState({
           list_patient: response.data
         });
@@ -2223,10 +2224,30 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./frontend/src/components/Pages/Error404.js":
-/*!***************************************************!*\
-  !*** ./frontend/src/components/Pages/Error404.js ***!
-  \***************************************************/
+/***/ "./frontend/src/components/Ortho_panel/index.js":
+/*!******************************************************!*\
+  !*** ./frontend/src/components/Ortho_panel/index.js ***!
+  \******************************************************/
+/*! exports provided: AgendaPage, listePatientPage */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _Agenda_AgendaPage__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Agenda/AgendaPage */ "./frontend/src/components/Ortho_panel/Agenda/AgendaPage.js");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "AgendaPage", function() { return _Agenda_AgendaPage__WEBPACK_IMPORTED_MODULE_0__["default"]; });
+
+/* harmony import */ var _liste_patient_listePatientPage__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./liste_patient/listePatientPage */ "./frontend/src/components/Ortho_panel/liste_patient/listePatientPage.js");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "listePatientPage", function() { return _liste_patient_listePatientPage__WEBPACK_IMPORTED_MODULE_1__["default"]; });
+
+
+
+
+/***/ }),
+
+/***/ "./frontend/src/components/Ortho_panel/liste_patient/listePatientPage.js":
+/*!*******************************************************************************!*\
+  !*** ./frontend/src/components/Ortho_panel/liste_patient/listePatientPage.js ***!
+  \*******************************************************************************/
 /*! exports provided: default */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -2234,9 +2255,8 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
-/* harmony import */ var react_dom__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-dom */ "./node_modules/react-dom/index.js");
-/* harmony import */ var react_dom__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_dom__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Axios */ "./frontend/src/components/Axios.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
@@ -2259,33 +2279,96 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
-var NotFoundPage =
+var listePatientPage =
 /*#__PURE__*/
 function (_Component) {
-  _inherits(NotFoundPage, _Component);
+  _inherits(listePatientPage, _Component);
 
-  function NotFoundPage() {
-    _classCallCheck(this, NotFoundPage);
+  function listePatientPage() {
+    var _this;
 
-    return _possibleConstructorReturn(this, _getPrototypeOf(NotFoundPage).apply(this, arguments));
+    _classCallCheck(this, listePatientPage);
+
+    _this = _possibleConstructorReturn(this, _getPrototypeOf(listePatientPage).call(this));
+
+    _this.listPatient_nonActive = function () {
+      var liste_patient = _this.state.liste_patient;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Table"], {
+        responsive: true,
+        striped: true,
+        bordered: true,
+        hover: true,
+        size: "sm"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("thead", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", {
+        colSpan: "2"
+      }, " Liste des patients non activ\xE9"))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tbody", null, liste_patient.map(function (patient) {
+        if (!patient.is_active) return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", {
+          key: patient.id
+        }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", {
+          style: {
+            width: "50%"
+          }
+        }, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], null, "Activer")));
+      })));
+    };
+
+    _this.listPatient_Active = function () {
+      var liste_patient = _this.state.liste_patient;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Table"], {
+        responsive: true,
+        striped: true,
+        bordered: true,
+        hover: true,
+        size: "sm"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("thead", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", {
+        colSpan: "2"
+      }, " Liste des patients "))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tbody", null, liste_patient.map(function (patient) {
+        if (patient.is_active) return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", {
+          key: patient.id
+        }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", {
+          style: {
+            width: "50%"
+          }
+        }, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], null, "Supprimer")));
+      })));
+    };
+
+    _this.state = {
+      liste_patient: []
+    };
+    return _this;
   }
 
-  _createClass(NotFoundPage, [{
+  _createClass(listePatientPage, [{
+    key: "load_patient",
+    value: function load_patient() {
+      var _this2 = this;
+
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/api/ortho/patient_management/").then(function (response) {
+        console.log(response);
+
+        _this2.setState({
+          liste_patient: response.data
+        });
+      });
+    }
+  }, {
+    key: "componentDidMount",
+    value: function componentDidMount() {
+      this.load_patient();
+    }
+  }, {
     key: "render",
     value: function render() {
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("img", {
-        src: __webpack_require__(/*! ./img/logo404.jpg */ "./frontend/src/components/Pages/img/logo404.jpg"),
-        alt: ""
-      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("p", null, "Page non trouv\xE9 ", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("br", null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Link"], {
-        to: "/"
-      }, " Retour \xE0 l'accueil ")));
+      var liste_patient = this.state.liste_patient;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.listPatient_nonActive, null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.listPatient_Active, null));
     }
   }]);
 
-  return NotFoundPage;
+  return listePatientPage;
 }(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
 
-/* harmony default export */ __webpack_exports__["default"] = (NotFoundPage);
+/* harmony default export */ __webpack_exports__["default"] = (listePatientPage);
 
 /***/ }),
 
@@ -2345,6 +2428,69 @@ function (_Component) {
 
 /***/ }),
 
+/***/ "./frontend/src/components/Pages/NotFoundPage.js":
+/*!*******************************************************!*\
+  !*** ./frontend/src/components/Pages/NotFoundPage.js ***!
+  \*******************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var react_router_dom__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/esm/react-router-dom.js");
+function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } return _assertThisInitialized(self); }
+
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
+
+function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
+
+function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+
+
+
+
+var NotFoundPage =
+/*#__PURE__*/
+function (_Component) {
+  _inherits(NotFoundPage, _Component);
+
+  function NotFoundPage() {
+    _classCallCheck(this, NotFoundPage);
+
+    return _possibleConstructorReturn(this, _getPrototypeOf(NotFoundPage).apply(this, arguments));
+  }
+
+  _createClass(NotFoundPage, [{
+    key: "render",
+    value: function render() {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("img", {
+        src: __webpack_require__(/*! ./img/logo404.jpg */ "./frontend/src/components/Pages/img/logo404.jpg"),
+        alt: ""
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("p", null, "Page non trouv\xE9 ", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("br", null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Link"], {
+        to: "/"
+      }, " Retour \xE0 l'accueil ")));
+    }
+  }]);
+
+  return NotFoundPage;
+}(react__WEBPACK_IMPORTED_MODULE_0__["Component"]);
+
+/* harmony default export */ __webpack_exports__["default"] = (NotFoundPage);
+
+/***/ }),
+
 /***/ "./frontend/src/components/Pages/img/logo404.jpg":
 /*!*******************************************************!*\
   !*** ./frontend/src/components/Pages/img/logo404.jpg ***!
@@ -2355,6 +2501,26 @@ function (_Component) {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = (__webpack_require__.p + "419b45388b591cb76de2a07891df90f2.jpg");
+
+/***/ }),
+
+/***/ "./frontend/src/components/Pages/index.js":
+/*!************************************************!*\
+  !*** ./frontend/src/components/Pages/index.js ***!
+  \************************************************/
+/*! exports provided: HomePage, NotFoundPage */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _HomePage__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./HomePage */ "./frontend/src/components/Pages/HomePage.js");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "HomePage", function() { return _HomePage__WEBPACK_IMPORTED_MODULE_0__["default"]; });
+
+/* harmony import */ var _NotFoundPage__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./NotFoundPage */ "./frontend/src/components/Pages/NotFoundPage.js");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "NotFoundPage", function() { return _NotFoundPage__WEBPACK_IMPORTED_MODULE_1__["default"]; });
+
+
+
 
 /***/ }),
 
