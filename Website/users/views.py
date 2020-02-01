@@ -73,6 +73,10 @@ class PasswordResetView(viewsets.GenericViewSet):
 
     @action(["post"], detail=False)
     def reset_password_confirm(self, request, *args, **kwargs):
+        """
+        Permet à l'utilisateur de rentrer son nouveau mot de passe.
+        Check si l'uid et le token envoyé sont correct.
+        """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
