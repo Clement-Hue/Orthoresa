@@ -10,7 +10,4 @@ urlpatterns = [
     path('jwt/create/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('jwt/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('jwt/verify/', TokenVerifyView.as_view(), name='token_verify'),
-#    path("all-profiles/",UserProfileListCreateView.as_view(),name="all-profiles"),
-#   # retrieves profile details of the currently logged in user
-#    path("profile/<int:pk>",userProfileDetailView.as_view(),name="profile")
 ]

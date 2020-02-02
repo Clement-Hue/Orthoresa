@@ -45,7 +45,7 @@ export default class Rendez_vousModal extends Component {
      * Charge les patients que l'ortho possède 
      */
     load_Patients(){
-        axiosAuth.get("/api/ortho/agenda/liste_patient/")
+        axiosAuth.get("/api/ortho/patient_management/liste_Patient_active/")
             .then(response => {
                 this.setState({
                     list_patient:response.data

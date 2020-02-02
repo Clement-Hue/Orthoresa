@@ -989,7 +989,7 @@ function (_Component) {
     value: function load_Patients() {
       var _this3 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/api/ortho/agenda/liste_patient/").then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/api/ortho/patient_management/liste_Patient_active/").then(function (response) {
         _this3.setState({
           list_patient: response.data
         });

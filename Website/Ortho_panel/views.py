@@ -146,6 +146,7 @@ class PatientManagementView(viewsets.ModelViewSet):
     """
     Vue permettant d'activer ou de supprimé des patients (voir fichie patient dans le future)
     dans le panel de l'orthophoniste connecté
+    Plus modification de la duré de rendez-vous par défault pour chaque patient
     """
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
     serializer_class = PatientManagementSerializer 
@@ -153,7 +154,9 @@ class PatientManagementView(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action == 'rdv_patient_duration':
             return PatientSerializers 
-        if self.action == "update":
+        elif self.action == "update":
+            return UserSerializer
+        elif self.action == "liste_Patient_active":
             return UserSerializer
         return self.serializer_class
 
@@ -174,9 +177,11 @@ class PatientManagementView(viewsets.ModelViewSet):
         if instance.is_active is False and patient.is_active is True:
             ActivationEmail(self.request,context).send(to=[patient.email])
 
-
     @action(["put",'patch'],detail=True)
     def rdv_patient_duration(self, request, *args, **kwargs):
+        """
+        Permet de modifier la duré par défault de rendez-vous pour un patient donné
+        """
         partial = kwargs.pop('partial', False)
         patient = get_object_or_404(Patient,patient=kwargs['pk'])
         serializer = self.get_serializer(patient, data=request.data, partial=partial)
@@ -184,15 +189,13 @@ class PatientManagementView(viewsets.ModelViewSet):
         serializer.save()
         return Response(serializer.data)
 
-
-class ListPatientAgendaView(viewsets.GenericViewSet,mixins.ListModelMixin):
-    """
-    Liste des patients activé que l'orthophoniste connecté possède, pour la prise de rendez-vous
-    dans l'agenda
-    """
-    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
-    serializer_class = UserSerializer
-
-    def get_queryset(self):
+    @action(['get'],detail=False)
+    def liste_Patient_active(self,request,*args,**kwargs):
+        """
+        Permet d'afficher les patient active pour la prise de rendez-vous 
+        dans l'agenda
+        """
         queryset = User.objects.filter(is_active=True,Patient__ortho=self.request.user) 
-        return queryset
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
