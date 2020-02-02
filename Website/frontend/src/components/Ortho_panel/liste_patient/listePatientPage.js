@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import {Table,Button,Spinner,Container,Row,Col } from 'react-bootstrap';
-import axiosAuth from "../../Axios"
+import axiosAuth from "../../Axios";
+import Select from "react-select";
 
 
 
@@ -18,7 +19,6 @@ class listePatientPage extends Component
     load_patient(){
         axiosAuth.get("/api/ortho/patient_management/")
             .then(response => {
-                console.log(response)
                 this.setState({
                     liste_patient: response.data
                 })
@@ -81,7 +81,7 @@ class listePatientPage extends Component
                 {liste_patient.map(patient => {
                     if (!patient.is_active) 
                     return <tr key={patient.id}>
-                        <td style={{width: "70%"}}>
+                        <td style={{width: "75%"}}>
                             {patient.nom} {patient.prenom}
                         </td>
                         <td>
@@ -106,19 +106,33 @@ class listePatientPage extends Component
 
     listPatient_Active= () => {
         const {liste_patient} = this.state
+        const options = [
+            {label:"15 min", value:"00:15:00"},
+            {label:"30 min", value:"00:30:00"},
+            {label:"45 min", value:"00:45:00"},
+            {label:"60 min", value:"01:00:00"},
+        ]
         return (
             <Table responsive striped bordered hover size="sm">
                 <thead>
                     <tr>
-                        <th colSpan="2"> Liste des patients </th>
+                        <th> Liste des patients </th>
+                        <th>Durée rendez-vous</th>
                     </tr>
                 </thead>
                 <tbody>
                     {liste_patient.map(patient => {
                         if (patient.is_active) 
                         return <tr key={patient.id}>
-                            <td style={{width: "70%"}}>
-                                {patient.nom} {patient.prenom}
+                            <td>
+                                {patient.nom} {patient.prenom} 
+                            </td>
+                            <td >
+                                <Select
+                                    options={options}
+                                    menuPortalTarget={document.body}
+                                    defaultValue={options.find(option => option.value == patient.patient_info.rdv_duration)}
+                                />
                             </td>
                             <td>
                                 <Button value={patient.id} onClick={this.supprime_patient} variant="danger">
@@ -144,7 +158,7 @@ class listePatientPage extends Component
             <>
                 <Container>
                     <Row className="justify-content-md-center">
-                        <Col md="6">
+                        <Col md="8">
                             <this.listPatient_nonActive/>
                             <this.listPatient_Active/>
                         </Col>

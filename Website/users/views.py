@@ -4,7 +4,7 @@ from django.conf import settings
 from rest_framework import generics,permissions,viewsets,status,mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from .serializers import UserSerializer,UserCreateSerializer,SendEmailResetSerializer, PasswordResetConfirmSerializer
+from .serializers import UserSerializer,UserCreateSerializer,SendEmailResetSerializer, PasswordResetConfirmSerializer,PatientSerializers,PatientManagementSerializer
 from .models import User,Patient
 from Website.permissions import IsOrtho
 from .emails import PasswordResetEmail,ActivationEmail
@@ -27,13 +27,21 @@ class PatientManagementView(viewsets.ModelViewSet):
     dans le panel de l'orthophoniste connecté
     """
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
-    serializer_class = UserSerializer
+    serializer_class = PatientManagementSerializer 
+
+    def get_serializer_class(self):
+        if self.action == 'rdv_patient_duration':
+            return PatientSerializers 
+        return self.serializer_class
 
     def get_queryset(self):
         queryset = User.objects.filter(Patient__ortho=self.request.user)
         return queryset
 
     def perform_update(self, serializer):
+        """
+        Permet d'activer le patient est envoie un mail pour l'avertir
+        """
         instance = self.get_object()
         patient = serializer.save()
         context = {
@@ -43,6 +51,15 @@ class PatientManagementView(viewsets.ModelViewSet):
         if instance.is_active is False and patient.is_active is True:
             ActivationEmail(self.request,context).send(to=[patient.email])
 
+
+    @action(["put",'patch'],detail=True)
+    def rdv_patient_duration(self, request, *args, **kwargs):
+        partial = kwargs.pop('partial', False)
+        patient = get_object_or_404(Patient,patient=kwargs['pk'])
+        serializer = self.get_serializer(patient, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
 
 class ListOrthoView(viewsets.GenericViewSet,mixins.ListModelMixin):
     """

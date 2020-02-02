@@ -12,6 +12,19 @@ class PatientSerializers(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class PatientManagementSerializer(serializers.ModelSerializer):
+    patient_info =  serializers.SerializerMethodField()
+    class Meta:
+        model =  User
+        fields = ["id",'nom','prenom','email',"numero_tel","is_active","patient_info"] 
+
+
+    def get_patient_info(self, obj):
+        print(obj)
+        patient = PatientSerializers(obj.Patient, many=False).data
+        return patient 
+
+
 class UserSerializer(serializers.ModelSerializer):
     """
     Utilisé pour l'affichage des patientns que possède l'orthophoniste 
