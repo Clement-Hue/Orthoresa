@@ -89,8 +89,7 @@ class DefaultHoraireSerializer(serializers.ModelSerializer):
     """
     class Meta:
         model = DefaultHoraire
-        fields = ["debut_jour","fin_jour","debutPause_midi","finPause_midi",
-        "lundi","mardi","mercredi","jeudi","vendredi","samedi"] 
+        fields = "__all__"
 
 
     def validate(self,data):
@@ -108,14 +107,11 @@ class PatientManagementSerializer(serializers.ModelSerializer):
     """
     Serialiser utilisé pour gérer les patients de l'orthophoniste connecté
     """
-    details =  serializers.SerializerMethodField()
+    Patient = PatientSerializers()
 
     class Meta:
         model =  User
-        fields = ["id",'nom','prenom','email',"numero_tel","is_active","details"] 
+        fields = ["id",'nom','prenom','email',"numero_tel","is_active","Patient"] 
 
 
-    def get_details(self, obj):
-        details_patient = PatientSerializers(obj.Patient, many=False).data
-        return details_patient 
 

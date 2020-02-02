@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404
-from rest_framework import generics,permissions,viewsets,mixins
+from rest_framework import generics,permissions,viewsets,mixins,status
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from .serializers import  AbsenceSerializer,Rendez_vousSerializer,DefaultHoraireSerializer,PatientManagementSerializer
@@ -154,8 +154,6 @@ class PatientManagementView(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action == 'rdv_patient_duration':
             return PatientSerializers 
-        elif self.action == "update":
-            return UserSerializer
         elif self.action == "liste_Patient_active":
             return UserSerializer
         return self.serializer_class
@@ -164,18 +162,24 @@ class PatientManagementView(viewsets.ModelViewSet):
         queryset = User.objects.select_related("Patient").filter(Patient__ortho=self.request.user)
         return queryset
 
-    def perform_update(self, serializer):
+    @action(['post'],detail=False)
+    def active_patient(self,request,*args, **kwargs):
         """
-        Permet d'activer le patient est envoie un mail pour l'avertir
+        Permet d'activer le patient envoyé en data
+        Et lui envoie un mail pour l'avertir
         """
-        instance = self.get_object()
-        patient = serializer.save()
+        patient = get_object_or_404(User,id=request.data['patient_id'])
+        if patient.is_active is True:
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+        patient.is_active = True
+        patient.save()
         context = {
             "patient": patient,
             "ortho": self.request.user
         }
-        if instance.is_active is False and patient.is_active is True:
-            ActivationEmail(self.request,context).send(to=[patient.email])
+        ActivationEmail(self.request,context).send(to=[patient.email])
+        return Response(status=status.HTTP_202_ACCEPTED)
+
 
     @action(["put",'patch'],detail=True)
     def rdv_patient_duration(self, request, *args, **kwargs):

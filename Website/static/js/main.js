@@ -2382,7 +2382,7 @@ function (_Component) {
         }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_select__WEBPACK_IMPORTED_MODULE_3__["default"], {
           options: options,
           defaultValue: options.find(function (option) {
-            return option.value == patient.details.rdv_duration;
+            return option.value == patient.Patient.rdv_duration;
           }),
           menuPortalTarget: document.body
         })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
@@ -2421,8 +2421,8 @@ function (_Component) {
         activatedPatient_id: patient_id,
         loading: true
       });
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].patch("/api/ortho/patient_management/".concat(patient_id, "/"), {
-        is_active: true
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].post("/api/ortho/patient_management/active_patient/", {
+        patient_id: patient_id
       }).then(function (response) {
         var index = _this3.state.liste_patient.findIndex(function (patient) {
           return patient.id == patient_id;

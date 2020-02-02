@@ -30,7 +30,7 @@ class listePatientPage extends Component
             activatedPatient_id: patient_id,
             loading:true
         })
-        axiosAuth.patch(`/api/ortho/patient_management/${patient_id}/`,{is_active:true})
+        axiosAuth.post(`/api/ortho/patient_management/active_patient/`,{patient_id: patient_id})
             .then(response => {
                 let index = this.state.liste_patient.findIndex(patient => patient.id == patient_id)
                 let liste_patient = [...this.state.liste_patient]
@@ -130,7 +130,7 @@ class listePatientPage extends Component
                             <td >
                                 <Select
                                     options={options}
-                                    defaultValue={options.find(option => option.value == patient.details.rdv_duration)}
+                                    defaultValue={options.find(option => option.value == patient.Patient.rdv_duration)}
                                     menuPortalTarget={document.body}
                                 />
                             </td>
