@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Table,Button,Spinner } from 'react-bootstrap';
+import {Table,Button,Spinner,Container,Row,Col } from 'react-bootstrap';
 import axiosAuth from "../../Axios"
 
 
@@ -81,17 +81,17 @@ class listePatientPage extends Component
                 {liste_patient.map(patient => {
                     if (!patient.is_active) 
                     return <tr key={patient.id}>
-                        <td style={{width: "50%"}}>
+                        <td style={{width: "70%"}}>
                             {patient.nom} {patient.prenom}
                         </td>
                         <td>
                             {(this.state.activatedPatient_id == patient.id && this.state.loading)?
                             <Button variant="primary" disabled>
-                                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
                                     Envoie du mail d'activation...
                             </Button>
                             :
-                            <Button  onClick={this.activate_patient.bind(this,patient.id)}>
+                            <Button  onClick={this.activate_patient.bind(this,patient.id)} variant="success">
                                 Activer
                             </Button>
                             }
@@ -117,11 +117,11 @@ class listePatientPage extends Component
                     {liste_patient.map(patient => {
                         if (patient.is_active) 
                         return <tr key={patient.id}>
-                            <td style={{width: "50%"}}>
+                            <td style={{width: "70%"}}>
                                 {patient.nom} {patient.prenom}
                             </td>
                             <td>
-                                <Button value={patient.id} onClick={this.supprime_patient}>
+                                <Button value={patient.id} onClick={this.supprime_patient} variant="danger">
                                    Supprimer 
                                 </Button>
                             </td>
@@ -142,8 +142,14 @@ class listePatientPage extends Component
         const {liste_patient} = this.state
         return (
             <>
-                <this.listPatient_nonActive/>
-                <this.listPatient_Active/>
+                <Container>
+                    <Row className="justify-content-md-center">
+                        <Col md="6">
+                            <this.listPatient_nonActive/>
+                            <this.listPatient_Active/>
+                        </Col>
+                    </Row>
+                </Container>
             </>
         );
     }

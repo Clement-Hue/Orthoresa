@@ -158,12 +158,9 @@ load_ortho() {
         const {errorIndicator} = this.state
         const {inscription_reussi} = this.state
         const {errors} = this.state
-        const liste_ortho = this.state.liste_ortho.map((ortho,key) => {
-            return (<option value={ortho.id} key={key}> {ortho.prenom} {ortho.nom} </option>)
-        })
-        if (inscription_reussi){
+        const {liste_ortho} = this.state
+        if (inscription_reussi)
             return <this.successMessage/>
-        }
         return (
             <>
             <Modal.Header closeButton>
@@ -178,7 +175,9 @@ load_ortho() {
                 <Form.Group controlId="patientID">
                     <Form.Label> Selectionnez votre orthophoniste </Form.Label>
                     <Form.Control as="select"   name='ortho'  onChange={this.handleInputChange}>
-                    {liste_ortho}
+                    {liste_ortho.map((ortho,key) => (
+                        <option value={ortho.id} key={key}> {ortho.prenom} {ortho.nom} </option>
+                    ))}
                     </Form.Control>
                 </Form.Group>
                 <Form.Group  controlId="nomID" >

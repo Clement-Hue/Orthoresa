@@ -2335,7 +2335,7 @@ function (_Component) {
           key: patient.id
         }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", {
           style: {
-            width: "50%"
+            width: "70%"
           }
         }, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, _this.state.activatedPatient_id == patient.id && _this.state.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
           variant: "primary",
@@ -2347,7 +2347,8 @@ function (_Component) {
           role: "status",
           "aria-hidden": "true"
         }), "Envoie du mail d'activation...") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
-          onClick: _this.activate_patient.bind(_assertThisInitialized(_this), patient.id)
+          onClick: _this.activate_patient.bind(_assertThisInitialized(_this), patient.id),
+          variant: "success"
         }, "Activer")));
       })));
     };
@@ -2367,11 +2368,12 @@ function (_Component) {
           key: patient.id
         }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", {
           style: {
-            width: "50%"
+            width: "70%"
           }
         }, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
           value: patient.id,
-          onClick: _this.supprime_patient
+          onClick: _this.supprime_patient,
+          variant: "danger"
         }, "Supprimer")));
       })));
     };
@@ -2438,7 +2440,11 @@ function (_Component) {
     key: "render",
     value: function render() {
       var liste_patient = this.state.liste_patient;
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.listPatient_nonActive, null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.listPatient_Active, null));
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Container"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Row"], {
+        className: "justify-content-md-center"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
+        md: "6"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.listPatient_nonActive, null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.listPatient_Active, null)))));
     }
   }]);
 
@@ -3294,17 +3300,8 @@ function (_Component) {
       var errorIndicator = this.state.errorIndicator;
       var inscription_reussi = this.state.inscription_reussi;
       var errors = this.state.errors;
-      var liste_ortho = this.state.liste_ortho.map(function (ortho, key) {
-        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("option", {
-          value: ortho.id,
-          key: key
-        }, " ", ortho.prenom, " ", ortho.nom, " ");
-      });
-
-      if (inscription_reussi) {
-        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.successMessage, null);
-      }
-
+      var liste_ortho = this.state.liste_ortho;
+      if (inscription_reussi) return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.successMessage, null);
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscrivez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
@@ -3319,7 +3316,12 @@ function (_Component) {
         as: "select",
         name: "ortho",
         onChange: this.handleInputChange
-      }, liste_ortho)), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      }, liste_ortho.map(function (ortho, key) {
+        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("option", {
+          value: ortho.id,
+          key: key
+        }, " ", ortho.prenom, " ", ortho.nom, " ");
+      }))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "nomID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Nom"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         className: errorIndicator.nom ? 'is-invalid' : "",
