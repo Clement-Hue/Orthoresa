@@ -1,29 +1,10 @@
 from rest_framework import serializers
 from .models import Absence,Rendez_vous,DefaultHoraire
-from users.serializers import UserSerializer
+from users.serializers import UserSerializer,PatientSerializers
+from users.models import User
+from .utils import overlapping
 from django.db.models import Q
 
-def overlapping(Model,validated_data,ortho,instance=None):
-    """
-    Check si il n'y a pas chevauchement avec une absence ou rdv avec l'agenda de l'ortho
-    :param Model: models de la base de donnée (Absence ou Rendez_vous)
-    :param validated_data: data envoyé au serveur lors de création ou update
-    :param ortho: orthophoniste lié à l'absence / rendez-vous en question
-    :param instance: instance à mettre à jour lors d'update
-    :retunrs: True si il y'a overlap, False sinon
-    """
-    if Model is Absence:
-        ortho = Q(ortho=ortho)
-    elif Model is Rendez_vous:
-        ortho = Q(patient__Patient__ortho=ortho)
-    overlapping = Model.objects.filter(
-        ortho,
-        Q(debut__gt=validated_data['debut'], debut__lt=validated_data['fin']) |
-        Q(fin__gt=validated_data['debut'], fin__lt=validated_data['fin']) |
-        Q(debut__lte=validated_data['debut'],fin__gte=validated_data['fin']))
-    if instance is not None:
-        overlapping = overlapping.exclude(id=instance.id)
-    return overlapping.count() > 0
 
 class AbsenceSerializer(serializers.ModelSerializer):
     """
@@ -120,3 +101,21 @@ class DefaultHoraireSerializer(serializers.ModelSerializer):
         if not data['debut_jour'] < data['debutPause_midi'] < data['finPause_midi'] < data['fin_jour']:
             raise serializers.ValidationError('Heures incorrectes')
         return data 
+
+
+
+class PatientManagementSerializer(serializers.ModelSerializer):
+    """
+    Serialiser utilisé pour gérer les patients de l'orthophoniste connecté
+    """
+    details =  serializers.SerializerMethodField()
+
+    class Meta:
+        model =  User
+        fields = ["id",'nom','prenom','email',"numero_tel","is_active","details"] 
+
+
+    def get_details(self, obj):
+        details_patient = PatientSerializers(obj.Patient, many=False).data
+        return details_patient 
+

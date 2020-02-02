@@ -2381,10 +2381,10 @@ function (_Component) {
           key: patient.id
         }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_select__WEBPACK_IMPORTED_MODULE_3__["default"], {
           options: options,
-          menuPortalTarget: document.body,
           defaultValue: options.find(function (option) {
-            return option.value == patient.patient_info.rdv_duration;
-          })
+            return option.value == patient.details.rdv_duration;
+          }),
+          menuPortalTarget: document.body
         })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
           value: patient.id,
           onClick: _this.supprime_patient,

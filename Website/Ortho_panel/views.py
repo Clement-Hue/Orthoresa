@@ -1,11 +1,14 @@
 from django.shortcuts import render, get_object_or_404
-from rest_framework import generics,permissions,viewsets
+from rest_framework import generics,permissions,viewsets,mixins
 from rest_framework.response import Response
-from .serializers import  AbsenceSerializer,Rendez_vousSerializer,DefaultHoraireSerializer
+from rest_framework.decorators import action
+from .serializers import  AbsenceSerializer,Rendez_vousSerializer,DefaultHoraireSerializer,PatientManagementSerializer
 from Website.permissions import IsOrtho
 from .models import Rendez_vous, Absence, DefaultHoraire
 from users.models import User
+from users.serializers import PatientSerializers,UserSerializer
 from .emails import RendezVousEmail,RendezVousChangeEmail,RendezVousSupprime
+from users.emails import ActivationEmail
 
 
 class AbsenceView(viewsets.ModelViewSet):
@@ -138,3 +141,58 @@ class HoraireUpdateView(generics.UpdateAPIView):
         return obj
 
 
+
+class PatientManagementView(viewsets.ModelViewSet):
+    """
+    Vue permettant d'activer ou de supprimé des patients (voir fichie patient dans le future)
+    dans le panel de l'orthophoniste connecté
+    """
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+    serializer_class = PatientManagementSerializer 
+
+    def get_serializer_class(self):
+        if self.action == 'rdv_patient_duration':
+            return PatientSerializers 
+        if self.action == "update":
+            return UserSerializer
+        return self.serializer_class
+
+    def get_queryset(self):
+        queryset = User.objects.select_related("Patient").filter(Patient__ortho=self.request.user)
+        return queryset
+
+    def perform_update(self, serializer):
+        """
+        Permet d'activer le patient est envoie un mail pour l'avertir
+        """
+        instance = self.get_object()
+        patient = serializer.save()
+        context = {
+            "patient": patient,
+            "ortho": self.request.user
+        }
+        if instance.is_active is False and patient.is_active is True:
+            ActivationEmail(self.request,context).send(to=[patient.email])
+
+
+    @action(["put",'patch'],detail=True)
+    def rdv_patient_duration(self, request, *args, **kwargs):
+        partial = kwargs.pop('partial', False)
+        patient = get_object_or_404(Patient,patient=kwargs['pk'])
+        serializer = self.get_serializer(patient, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+
+class ListPatientAgendaView(viewsets.GenericViewSet,mixins.ListModelMixin):
+    """
+    Liste des patients activé que l'orthophoniste connecté possède, pour la prise de rendez-vous
+    dans l'agenda
+    """
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+    serializer_class = UserSerializer
+
+    def get_queryset(self):
+        queryset = User.objects.filter(is_active=True,Patient__ortho=self.request.user) 
+        return queryset

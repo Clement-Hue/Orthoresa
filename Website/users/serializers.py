@@ -6,34 +6,24 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from .utils import decode_uid
 
-class PatientSerializers(serializers.ModelSerializer):
-    class Meta:
-        model =  Patient 
-        fields = '__all__'
-
-
-class PatientManagementSerializer(serializers.ModelSerializer):
-    patient_info =  serializers.SerializerMethodField()
-    class Meta:
-        model =  User
-        fields = ["id",'nom','prenom','email',"numero_tel","is_active","patient_info"] 
-
-
-    def get_patient_info(self, obj):
-        print(obj)
-        patient = PatientSerializers(obj.Patient, many=False).data
-        return patient 
-
 
 class UserSerializer(serializers.ModelSerializer):
     """
-    Utilisé pour l'affichage des patientns que possède l'orthophoniste 
-    connecté.
-    Et pour l'affichage des orthophoniste disponible lors de l'inscription
+    Serialiser par défault pour le modèle User
     """
     class Meta:
         model =  User
         fields = ["id",'nom','prenom','email',"numero_tel","is_active",'is_ortho'] 
+
+
+class PatientSerializers(serializers.ModelSerializer):
+    """
+    Serialiser par défault pour le modèle Patient
+    """
+    class Meta:
+        model =  Patient 
+        fields = '__all__'
+
 
  
 

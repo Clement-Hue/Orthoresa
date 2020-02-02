@@ -1,5 +1,5 @@
-from Ortho_panel.views import AbsenceView,Rendez_vousView,HoraireView
-from users.views import ListPatientAgendaView,PatientManagementView,ListOrthoView,UserRegistrationView,PasswordResetView
+from Ortho_panel.views import AbsenceView,Rendez_vousView,HoraireView,PatientManagementView,ListPatientAgendaView
+from users.views import ListOrthoView,UserRegistrationView,PasswordResetView
 from rest_framework import routers
 
 

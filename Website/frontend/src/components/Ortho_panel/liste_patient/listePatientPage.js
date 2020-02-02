@@ -130,8 +130,8 @@ class listePatientPage extends Component
                             <td >
                                 <Select
                                     options={options}
+                                    defaultValue={options.find(option => option.value == patient.details.rdv_duration)}
                                     menuPortalTarget={document.body}
-                                    defaultValue={options.find(option => option.value == patient.patient_info.rdv_duration)}
                                 />
                             </td>
                             <td>
