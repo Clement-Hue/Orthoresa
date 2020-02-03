@@ -6,24 +6,25 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from .utils import decode_uid
 
+class PatientCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Patient
+        fields = ['ortho']
 
-class UserSerializer(serializers.ModelSerializer):
+    def validate(self,data):
+        ortho = data.get("ortho")
+        if ortho.is_ortho is not True:
+            raise serializers.ValidationError("Veuillez choisir une orthophoniste") 
+        return data
+
+class ListeOrthoSerializer(serializers.ModelSerializer):
     """
-    Serialiser par défault pour le modèle User
+    Permet l'affichage des orthos disponible lors de l'inscritpion
     """
     class Meta:
-        model =  User
-        fields = ["id",'nom','prenom','email',"numero_tel","is_active",'is_ortho'] 
-
-
-class PatientSerializers(serializers.ModelSerializer):
-    """
-    Serialiser par défault pour le modèle Patient
-    """
-    class Meta:
-        model =  Patient 
-        fields = '__all__'
-
+        model = User
+        fields = ['id','nom','prenom']
+        read_only_fields = ["id","nom","prenom"]
 
  
 

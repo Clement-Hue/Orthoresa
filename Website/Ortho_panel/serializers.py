@@ -1,9 +1,41 @@
 from rest_framework import serializers
 from .models import Absence,Rendez_vous,DefaultHoraire
-from users.serializers import UserSerializer,PatientSerializers
-from users.models import User
+from users.models import User,Patient
 from .utils import overlapping
 from django.db.models import Q
+
+class ModelPatientSerializer(serializers.ModelSerializer):
+    """
+    Serializer par défault du modèle Patient
+    """
+    class Meta:
+        model = Patient
+        fields = "__all__"
+
+
+class ListePatientSerializer(serializers.ModelSerializer):
+    """
+    Serializer pour l'affichage de la liste des patients que possède l'orthophoniste
+    connecté dans l'agenda
+    """
+    class Meta:
+        model = User
+        fields = ['id','nom',"prenom","email","numero_tel"]
+        read_only_fields = ["id","nom","prenom"]
+
+
+class PatientManagementSerializer(serializers.ModelSerializer):
+    """
+    Serialiser utilisé pour gérer les patients de l'orthophoniste connecté
+    Notamment leur durée de rendez-vous par défault
+    """
+    Patient = ModelPatientSerializer()
+
+    class Meta:
+        model =  User
+        fields = ["id",'nom','prenom',"is_active","Patient"] 
+        read_only_fields = ["id","nom","prenom"]
+
 
 
 class AbsenceSerializer(serializers.ModelSerializer):
@@ -48,7 +80,7 @@ class Rendez_vousSerializer(serializers.ModelSerializer):
     Vérifie si le rendez-vous pris est correct et ne chevauche
     pas d'autre rendez-vous ou absence
     """
-    patient = UserSerializer(read_only=True) 
+    patient = ListePatientSerializer(read_only=True) 
     patient_id = serializers.IntegerField()
     confirme = serializers.BooleanField(required=False)
 
@@ -102,17 +134,6 @@ class DefaultHoraireSerializer(serializers.ModelSerializer):
         return data 
 
 
-
-class PatientManagementSerializer(serializers.ModelSerializer):
-    """
-    Serialiser utilisé pour gérer les patients de l'orthophoniste connecté
-    """
-    Patient = PatientSerializers()
-
-    class Meta:
-        model =  User
-        fields = ["id",'nom','prenom',"is_active","Patient"] 
-        read_only_fields = ["id","nom","prenom"]
 
 
 

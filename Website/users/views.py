@@ -4,35 +4,45 @@ from django.conf import settings
 from rest_framework import generics,permissions,viewsets,status,mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from .serializers import UserSerializer,UserCreateSerializer,SendEmailResetSerializer, PasswordResetConfirmSerializer,PatientSerializers
+from .serializers import ListeOrthoSerializer,UserCreateSerializer,SendEmailResetSerializer, PasswordResetConfirmSerializer,\
+    PatientCreateSerializer
 from .models import User,Patient
 from Website.permissions import IsOrtho
 from .emails import PasswordResetEmail,ActivationEmail
 
 
-class ListOrthoView(viewsets.GenericViewSet,mixins.ListModelMixin):
-    """
-    Liste des orthophonistes disponilbe pour l'inscription
-    """
-    permission_classes  = [permissions.AllowAny]
-    serializer_class = UserSerializer
-
-    def get_queryset(self):
-        queryset = User.objects.filter(is_ortho=True)
-        return queryset
-
-
-
-class UserRegistrationView(viewsets.GenericViewSet,mixins.CreateModelMixin):
+class PatientRegistrationView(viewsets.GenericViewSet,mixins.CreateModelMixin):
     """
     POST: Endpoint pour l'inscription des utilistaeurs 
     """
     permission_classes = [permissions.AllowAny]
     serializer_class = UserCreateSerializer 
+    queryset = User.objects.filter(is_ortho=True)
 
-    def perform_create(self, serializer):
-        user = serializer.save()
-        Patient.objects.create(patient=user,ortho_id=self.request.data['ortho'])
+    def get_serializer_class(self):
+        if self.action == 'liste_ortho':
+            return ListeOrthoSerializer
+        return self.serializer_class
+
+
+    def perform_create(self, ModelUser_serializer):
+        """
+        Enregistre le patient dans la table User et la table Patient
+        """
+        ortho = self.request.data['ortho']
+        ModelPatient_serializer = PatientCreateSerializer(data={"ortho":ortho})
+        ModelPatient_serializer.is_valid(raise_exception=True)
+        user = ModelUser_serializer.save()
+        ModelPatient_serializer.save(patient=user)
+
+    @action(['get'],detail=False)
+    def liste_ortho(self,request,*args,**kwargs):
+        """
+        Liste des orthophonistes disponilbe pour l'inscription
+        """
+        queryset = self.filter_queryset(self.get_queryset())
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
 
 class PasswordResetView(viewsets.GenericViewSet):

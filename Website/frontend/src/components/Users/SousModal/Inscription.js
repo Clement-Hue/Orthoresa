@@ -68,7 +68,7 @@ inscription  (data) {
  * Par défault le premier de la liste affiché est selectionné (affecté au state ortho)
  */
 load_ortho() {
-    axios.get('/api/liste_ortho/')
+    axios.get('/api/user/registration/liste_ortho/')
         .then(response => {
             const liste_ortho = response.data
             this.setState({

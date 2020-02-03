@@ -2,11 +2,11 @@ from django.shortcuts import render, get_object_or_404
 from rest_framework import generics,permissions,viewsets,mixins,status
 from rest_framework.response import Response
 from rest_framework.decorators import action
-from .serializers import  AbsenceSerializer,Rendez_vousSerializer,DefaultHoraireSerializer,PatientManagementSerializer
+from .serializers import  AbsenceSerializer,Rendez_vousSerializer,\
+DefaultHoraireSerializer,PatientManagementSerializer,ModelPatientSerializer, ListePatientSerializer
 from Website.permissions import IsOrtho
 from .models import Rendez_vous, Absence, DefaultHoraire
 from users.models import User
-from users.serializers import PatientSerializers,UserSerializer
 from .emails import RendezVousEmail,RendezVousChangeEmail,RendezVousSupprime
 from users.emails import ActivationEmail
 
@@ -153,9 +153,9 @@ class PatientManagementView(viewsets.ModelViewSet):
 
     def get_serializer_class(self):
         if self.action == 'rdv_patient_duration':
-            return PatientSerializers 
+            return ModelPatientSerializer 
         elif self.action == "liste_Patient_active":
-            return UserSerializer
+            return ListePatientSerializer 
         return self.serializer_class
 
     def get_queryset(self):

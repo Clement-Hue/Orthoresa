@@ -3287,7 +3287,7 @@ function (_Component) {
     value: function load_ortho() {
       var _this3 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.get('/api/liste_ortho/').then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.get('/api/user/registration/liste_ortho/').then(function (response) {
         var liste_ortho = response.data;
 
         _this3.setState({
