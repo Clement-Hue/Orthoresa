@@ -111,7 +111,8 @@ class PatientManagementSerializer(serializers.ModelSerializer):
 
     class Meta:
         model =  User
-        fields = ["id",'nom','prenom','email',"numero_tel","is_active","Patient"] 
+        fields = ["id",'nom','prenom',"is_active","Patient"] 
+        read_only_fields = ["id","nom","prenom"]
 
 
 
