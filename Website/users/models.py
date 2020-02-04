@@ -32,15 +32,13 @@ class UserManager(BaseUserManager):
         ortho_user = self.create_user(nom,prenom,email,password,is_active = True,is_ortho = True)
         return ortho_user 
 
-    def create_admin(self,nom,prenom,email,password):
-        ortho_user = self.create_user(nom,prenom,email,password,is_active = True,is_admin = True,is_staff = True,is_ortho = True)
-        return ortho_user 
-
     def create_superuser(self,nom,prenom,email,numero_tel,password):
         super_user = self.create_user(nom,prenom,email,numero_tel,password,is_active = True, is_admin=True,is_ortho=True,is_staff=True)
         super_user.is_superuser = True
         return super_user 
 
+    def create(self,**kwargs):
+        return self.create_user(**kwargs)
 
 class User(AbstractBaseUser):
     nom = models.CharField(max_length=20)

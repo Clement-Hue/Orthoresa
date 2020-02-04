@@ -25,4 +25,4 @@ def overlapping(Model,validated_data,ortho,instance=None):
         Q(debut__lte=validated_data['debut'],fin__gte=validated_data['fin']))
     if instance is not None:
         overlapping = overlapping.exclude(id=instance.id)
-    return overlapping.count() > 0
+    return overlapping.exists()

@@ -3193,7 +3193,7 @@ function (_Component) {
         prenom: _this.state.prenom,
         email: _this.state.email,
         numero_tel: _this.state.numero_tel,
-        ortho: _this.state.ortho,
+        ortho_id: _this.state.ortho,
         password: _this.state.password
       };
 
@@ -3243,7 +3243,7 @@ function (_Component) {
       var _this2 = this;
 
       var errors = [];
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/api/user/registration/', data).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/auth/registration/', data).then(function (response) {
         _this2.setState({
           inscription_reussi: true
         });
@@ -3287,7 +3287,7 @@ function (_Component) {
     value: function load_ortho() {
       var _this3 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.get('/api/user/registration/liste_ortho/').then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.get('/auth/liste_ortho/').then(function (response) {
         var liste_ortho = response.data;
 
         _this3.setState({

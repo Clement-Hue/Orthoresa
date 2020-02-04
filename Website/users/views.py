@@ -1,4 +1,7 @@
 from django.shortcuts import  get_object_or_404
+from rest_framework.views import APIView 
+from rest_framework.generics import ListAPIView
+from rest_framework import serializers
 from django.utils.timezone import now
 from django.conf import settings
 from rest_framework import generics,permissions,viewsets,status,mixins
@@ -9,40 +12,48 @@ from .serializers import ListeOrthoSerializer,UserCreateSerializer,SendEmailRese
 from .models import User,Patient
 from Website.permissions import IsOrtho
 from .emails import PasswordResetEmail,ActivationEmail
+from .services import create_patient 
 
 
-class PatientRegistrationView(viewsets.GenericViewSet,mixins.CreateModelMixin):
+class PatientRegistrationView(APIView):
     """
     POST: Endpoint pour l'inscription des utilistaeurs 
     """
+
     permission_classes = [permissions.AllowAny]
-    serializer_class = UserCreateSerializer 
+
+    class InputSerializer(serializers.Serializer):
+        nom = serializers.CharField()
+        prenom = serializers.CharField()
+        numero_tel = serializers.CharField(required=False,allow_blank=True)
+        email = serializers.EmailField()
+        password = serializers.CharField()
+        ortho_id = serializers.IntegerField()
+
+    def post(self,request,*args, **kwargs):
+        data = request.data 
+        serializer = self.InputSerializer(data=data)
+        serializer.is_valid(raise_exception=True) 
+        patient = create_patient(**serializer.validated_data)
+        data = {
+            "nom": patient.nom,
+            "prenom": patient.prenom
+        }
+        return Response(data=data, status=status.HTTP_201_CREATED)
+        
+
+
+class ListeOrthoView(ListAPIView):
+    class OutputSerializer(serializers.ModelSerializer):
+        class Meta:
+            model = User
+            fields = ['id','nom','prenom']
+    
+    serializer_class = OutputSerializer
+    permission_classes = [permissions.AllowAny]
     queryset = User.objects.filter(is_ortho=True)
+    
 
-    def get_serializer_class(self):
-        if self.action == 'liste_ortho':
-            return ListeOrthoSerializer
-        return self.serializer_class
-
-
-    def perform_create(self, ModelUser_serializer):
-        """
-        Enregistre le patient dans la table User et la table Patient
-        """
-        ortho = self.request.data['ortho']
-        ModelPatient_serializer = PatientCreateSerializer(data={"ortho":ortho})
-        ModelPatient_serializer.is_valid(raise_exception=True)
-        user = ModelUser_serializer.save()
-        ModelPatient_serializer.save(patient=user)
-
-    @action(['get'],detail=False)
-    def liste_ortho(self,request,*args,**kwargs):
-        """
-        Liste des orthophonistes disponilbe pour l'inscription
-        """
-        queryset = self.filter_queryset(self.get_queryset())
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
 
 
 class PasswordResetView(viewsets.GenericViewSet):
