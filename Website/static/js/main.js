@@ -2833,7 +2833,7 @@ function (_Component) {
       }
 
       var data = {
-        new_password: _this.state.new_password,
+        password: _this.state.new_password,
         uid: _this.props.match.params.uid,
         token: _this.props.match.params.token
       };
@@ -2869,7 +2869,7 @@ function (_Component) {
     value: function sendNewPassword(data) {
       var _this2 = this;
 
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post("/api/user/password/reset_password_confirm/", data).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post("/auth/reset_password/", data).then(function (response) {
         _this2.setState({
           resetPassword_reussi: true
         });
@@ -3539,7 +3539,7 @@ function (_Component) {
       this.setState({
         item: "loading"
       });
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post("/api/user/password/reset_password/", data).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post("/auth/initiate_reset_password/", data).then(function (response) {
         _this3.setState({
           item: "successMessage"
         });

@@ -61,13 +61,18 @@ class User(AbstractBaseUser):
     def __str__(self):
         return self.nom
 
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
+    def is_patient(self):
+        return hasattr(self, 'patient')
+       
     def has_perm(self,perm,obj=None):
         return True
 
     def has_module_perms(self,app_label):
         return True
-       
 
     def clean(self):
         super(User, self).clean()
@@ -84,11 +89,6 @@ class User(AbstractBaseUser):
         "Returns the short name for the user."
         return self.prenom
 
-    def email_user(self, subject, message, from_email=None, **kwargs):
-        """
-        Sends an email to this User.
-        """
-        send_mail(subject, message, from_email, [self.email], **kwargs)
 
 
 class Patient(models.Model):
@@ -96,6 +96,9 @@ class Patient(models.Model):
     ortho = models.ForeignKey(User,on_delete=models.CASCADE,related_name='Ortho')
     rdv_duration = models.DurationField(default=timedelta(minutes=30))
 
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.patient.nom

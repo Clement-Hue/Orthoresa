@@ -2,24 +2,17 @@ from django.shortcuts import  get_object_or_404
 from rest_framework.views import APIView 
 from rest_framework.generics import ListAPIView
 from rest_framework import serializers
-from django.utils.timezone import now
-from django.conf import settings
 from rest_framework import generics,permissions,viewsets,status,mixins
-from rest_framework.decorators import action
 from rest_framework.response import Response
-from .serializers import ListeOrthoSerializer,UserCreateSerializer,SendEmailResetSerializer, PasswordResetConfirmSerializer,\
-    PatientCreateSerializer
 from .models import User,Patient
-from Website.permissions import IsOrtho
-from .emails import PasswordResetEmail,ActivationEmail
-from .services import create_patient 
+from .services import create_patient, initiate_reset_password, reset_password 
+from Website.mixins import ApiErrorsMixin
 
 
-class PatientRegistrationView(APIView):
+class PatientRegistrationView(ApiErrorsMixin,APIView):
     """
-    POST: Endpoint pour l'inscription des utilistaeurs 
+    Endpoint pour l'inscription des patients 
     """
-
     permission_classes = [permissions.AllowAny]
 
     class InputSerializer(serializers.Serializer):
@@ -35,15 +28,15 @@ class PatientRegistrationView(APIView):
         serializer = self.InputSerializer(data=data)
         serializer.is_valid(raise_exception=True) 
         patient = create_patient(**serializer.validated_data)
-        data = {
-            "nom": patient.nom,
-            "prenom": patient.prenom
-        }
-        return Response(data=data, status=status.HTTP_201_CREATED)
+        return Response(status=status.HTTP_201_CREATED)
         
 
 
-class ListeOrthoView(ListAPIView):
+class ListeOrthoView(ApiErrorsMixin,ListAPIView):
+    """
+    Liste des orthophoniste disponible que le patient doit selectionner lors
+    de l'inscription
+    """
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = User
@@ -55,44 +48,41 @@ class ListeOrthoView(ListAPIView):
     
 
 
-
-class PasswordResetView(viewsets.GenericViewSet):
+class InitiateResetPasswordView(ApiErrorsMixin,APIView):
+    """
+    Check si l'email envoyé est correct si oui envoie un mail de rénitialisation 
+    de mot de passe
+    """
     permission_classes = [permissions.AllowAny]
+    class InputSerializer(serializers.Serializer):
+        email = serializers.EmailField()
 
-    def get_serializer_class(self):
-        if self.action == 'reset_password':
-            return SendEmailResetSerializer
-        elif self.action == "reset_password_confirm":
-            return PasswordResetConfirmSerializer
-        return self.serializer_class
-
-    @action(['post'],detail=False,url_name="reset_password")
-    def reset_password(self, request, *args, **kwargs):
-        """
-        Route: /api/user/password/reset_password/
-        Check si l'email envoyé est correct si oui envoie un mail de rénitialisation 
-        de mot de passe
-        """
-        serializer = self.get_serializer(data=request.data)
+        def get_user(self ):
+            user = get_object_or_404(User,email=self.data.get('email'))
+            if not user.has_usable_password():
+                raise serializers.ValidationError('password invalide')
+            return user
+    
+    def post(self,request,*args, **kwargs):
+        serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.get_user()
-        context = {"user":user}
-        PasswordResetEmail(request,context).send(to=[user.email])
-        return Response(serializer.data)
+        initiate_reset_password(request=request,**serializer.validated_data)
+        return Response(status=status.HTTP_202_ACCEPTED)
 
-    @action(["post"], detail=False)
-    def reset_password_confirm(self, request, *args, **kwargs):
-        """
-        Permet à l'utilisateur de rentrer son nouveau mot de passe.
-        Check si l'uid et le token envoyé sont correct.
-        """
-        serializer = self.get_serializer(data=request.data)
+class ResetPasswordView(ApiErrorsMixin,APIView):
+    """
+    Permet à l'utilisateur de rentrer son nouveau mot de passe.
+    Check si l'uid et le token envoyé sont correct.
+    """
+    permission_classes = [permissions.AllowAny]
+    class InputSerializer(serializers.Serializer):
+        password = serializers.CharField()
+        uid = serializers.CharField()
+        token = serializers.CharField()
+
+    def post(self,request,*args, **kwargs):
+        serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-
-        serializer.user.set_password(serializer.data["new_password"])
-        serializer.user.last_login = now()
-        serializer.user.save()
-
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
+        reset_password(**serializer.validated_data)
+        return Response(status=status.HTTP_202_ACCEPTED)
+        

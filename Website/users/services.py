@@ -1,10 +1,11 @@
 from django.db import transaction
+from django.contrib.auth.tokens import default_token_generator
 from django.shortcuts import  get_object_or_404
 from django.contrib.auth.password_validation import validate_password 
-from django.db.models import Q
-from rest_framework.exceptions import ValidationError
-from django.core import exceptions 
+from django.core.exceptions import ValidationError 
 from .models import User,Patient
+from .emails import PasswordResetEmail
+from .utils import decode_uid
 
 def create_user(*,
                 email: str,
@@ -18,10 +19,10 @@ def create_user(*,
         raise ValidationError({"email":"Adresse mail déjà existante"})
 
     if numero_tel != "" and not numero_tel.isdigit(): 
-        raise ValidationError('le numéro de téélphone ne doit contenir que des chiffres')
+        raise ValidationError({"numero_tel":'le numéro de téélphone ne doit contenir que des chiffres'})
     try:
         validate_password(password)
-    except exceptions.ValidationError as e:
+    except ValidationError as e:
         raise ValidationError({"password": list(e.messages)})
     
     user = User.objects.create(email=email, password=password,numero_tel=numero_tel,nom=nom,prenom=prenom)
@@ -40,7 +41,41 @@ def create_patient(*,
     if ortho.is_ortho is not True:
         raise ValidationError("Veuillez choisir une orthophoniste")  
     user = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel)
-    patient = Patient(patient=user,ortho=ortho)
-    patient.full_clean()
-    patient.save()
+    patient = Patient.objects.create(patient=user,ortho=ortho)
+    return user 
+
+
+def initiate_reset_password(*,
+                    email:str,
+                    request
+                    ) -> User:
+    user = get_object_or_404(User,email=email)
+    if not user.has_usable_password():
+        raise ValidationError('password invalide')
+    context = {"user":user}
+    PasswordResetEmail(request,context).send(to=[user.email])
+    return user
+
+def reset_password(*,
+                    password:str,
+                    uid:str,
+                    token:str
+                    ) -> User:
+    try:
+        uid = decode_uid(uid)
+        user = User.objects.get(pk=uid)
+    except (User.DoesNotExist, ValueError, TypeError, OverflowError):
+        raise ValidationError({"uid":"L'utilisateur n'existe pas"})
+
+    is_token_valid = default_token_generator.check_token(user,token)
+    if not is_token_valid:
+        raise ValidationError({"token":"Le token est invalide"})
+
+    try:
+        validate_password(password, user)
+    except ValidationError as e:
+        raise ValidationError({"new_password": list(e.messages)})
+    
+    user.set_password(password)
+    user.save()
     return user 

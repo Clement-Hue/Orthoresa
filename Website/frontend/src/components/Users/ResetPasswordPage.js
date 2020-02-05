@@ -16,7 +16,7 @@ class ResetPasswordPage extends Component{
     }
 
     sendNewPassword(data) {
-        axios.post("/api/user/password/reset_password_confirm/",data)
+        axios.post("/auth/reset_password/",data)
             .then(response => {
                 this.setState({
                     resetPassword_reussi:true
@@ -53,7 +53,7 @@ class ResetPasswordPage extends Component{
             return
         }
         let data = {
-            new_password: this.state.new_password,
+            password: this.state.new_password,
             uid: this.props.match.params.uid,
             token: this.props.match.params.token
         }

@@ -5,8 +5,9 @@ def get_first_matching_attr(obj, *attrs, default=None):
     for attr in attrs:
         if hasattr(obj, attr):
             return getattr(obj, attr)
-
+    print(default)
     return default
+
 
 def get_error_message(exc):
     if hasattr(exc, 'message_dict'):
@@ -20,6 +21,7 @@ def get_error_message(exc):
         error_msg = str(exc)
 
     return error_msg
+
 
 class ApiErrorsMixin:
     """
