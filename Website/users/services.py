@@ -1,7 +1,9 @@
 from django.db import transaction
 from django.shortcuts import  get_object_or_404
+from django.contrib.auth.password_validation import validate_password 
 from django.db.models import Q
-from django.core.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError
+from django.core import exceptions 
 from .models import User,Patient
 
 def create_user(*,
@@ -13,14 +15,16 @@ def create_user(*,
                 ) -> User:
 
     if User.objects.filter(email=email).exists():
-        raise ValidationError("Utilisateur déjà existant")
+        raise ValidationError({"email":"Adresse mail déjà existante"})
 
     if numero_tel != "" and not numero_tel.isdigit(): 
         raise ValidationError('le numéro de téélphone ne doit contenir que des chiffres')
-        
+    try:
+        validate_password(password)
+    except exceptions.ValidationError as e:
+        raise ValidationError({"password": list(e.messages)})
+    
     user = User.objects.create(email=email, password=password,numero_tel=numero_tel,nom=nom,prenom=prenom)
-    user.full_clean()
-    user.save()
     return user
 
 def create_patient(*,
@@ -36,5 +40,7 @@ def create_patient(*,
     if ortho.is_ortho is not True:
         raise ValidationError("Veuillez choisir une orthophoniste")  
     user = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel)
-    Patient.objects.create(patient=user,ortho=ortho)
+    patient = Patient(patient=user,ortho=ortho)
+    patient.full_clean()
+    patient.save()
     return user 
