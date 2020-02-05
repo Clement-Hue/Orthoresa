@@ -17,7 +17,7 @@ class listePatientPage extends Component
     }
 
     load_patient(){
-        axiosAuth.get("/api/ortho/patient_management/")
+        axiosAuth.get("/ortho/liste_patient_details/")
             .then(response => {
                 this.setState({
                     liste_patient: response.data
@@ -130,7 +130,7 @@ class listePatientPage extends Component
                             <td >
                                 <Select
                                     options={options}
-                                    defaultValue={options.find(option => option.value == patient.Patient.rdv_duration)}
+                                    defaultValue={options.find(option => option.value == patient.details.rdv_duration)}
                                     menuPortalTarget={document.body}
                                 />
                             </td>

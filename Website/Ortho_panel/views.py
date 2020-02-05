@@ -1,5 +1,7 @@
 from django.shortcuts import render, get_object_or_404
 from rest_framework import generics,permissions,viewsets,mixins,status
+from rest_framework.views import APIView 
+from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from .serializers import  AbsenceSerializer,Rendez_vousSerializer,\
@@ -8,7 +10,11 @@ from Website.permissions import IsOrtho
 from .models import Rendez_vous, Absence, DefaultHoraire
 from users.models import User
 from .emails import RendezVousEmail,RendezVousChangeEmail,RendezVousSupprime
+from rest_framework import serializers
 from users.emails import ActivationEmail
+from Website.mixins import ApiErrorsMixin
+from Website.utils import inline_serializer
+from .services import active_patient, change_rdv_duration
 
 
 class AbsenceView(viewsets.ModelViewSet):
@@ -142,64 +148,64 @@ class HoraireUpdateView(generics.UpdateAPIView):
 
 
 
-class PatientManagementView(viewsets.ModelViewSet):
-    """
-    Vue permettant d'activer ou de supprimé des patients (voir fichie patient dans le future)
-    dans le panel de l'orthophoniste connecté
-    Plus modification de la duré de rendez-vous par défault pour chaque patient
-    """
-    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
-    serializer_class = PatientManagementSerializer 
 
-    def get_serializer_class(self):
-        if self.action == 'rdv_patient_duration':
-            return ModelPatientSerializer 
-        elif self.action == "liste_Patient_active":
-            return ListePatientSerializer 
-        return self.serializer_class
+class ListePatientDetailsView(ApiErrorsMixin,ListAPIView):
+    """
+    Affichage des patient et de leur duré de rendez-vous par défault dans le panel ortho
+    """
+    class OutputSerializer(serializers.ModelSerializer):
+        details = inline_serializer(source="Patient",many=False, fields={
+            "rdv_duration": serializers.DurationField()
+        })
+        class Meta:
+            model = User
+            fields = ['id','nom',"prenom","is_active","details"]
+    
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+    serializer_class = OutputSerializer
 
     def get_queryset(self):
-        queryset = User.objects.select_related("Patient").filter(Patient__ortho=self.request.user)
-        return queryset
+        return User.objects.select_related("Patient").filter(Patient__ortho=self.request.user)
+    
+class ListePatientActive(ApiErrorsMixin,ListAPIView):
+    """
+    Liste des patient active pour prendre rendez-vous dans l'agenda
+    """
+    class OutputSerializer(serializers.ModelSerializer):
+        class Meta:
+            model = User
+            fields = ["id","nom","prenom"]
+        
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+    serializer_class = OutputSerializer
+     
+    def get_queryset(self):
+        return User.objects.filter(is_active=True,Patient__ortho=self.request.user) 
+     
 
-    @action(['post'],detail=False)
-    def active_patient(self,request,*args, **kwargs):
-        """
-        Permet d'activer le patient envoyé en data
-        Et lui envoie un mail pour l'avertir
-        """
-        patient = get_object_or_404(User,id=request.data['patient_id'])
-        if patient.is_active is True:
-            return Response(status=status.HTTP_400_BAD_REQUEST)
-        patient.is_active = True
-        patient.save()
-        context = {
-            "patient": patient,
-            "ortho": self.request.user
-        }
-        ActivationEmail(self.request,context).send(to=[patient.email])
+class ActivatePatientView(ApiErrorsMixin,APIView):
+    class OutputSerializer(serializers.Serializer):
+        patient_id = serializers.IntegerField()
+
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+
+    def post(self,request,*args, **kwargs):
+        serializer = self.OutputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        active_patient(ortho=self.request.user, **serializer.validated_data)
+        return Response(status=status.HTTP_202_ACCEPTED)
+        
+
+class ChangePatientDetailsView(ApiErrorsMixin,APIView):
+    class InputSerializer(serializers.Serializer):
+        rdv_duration = serializers.DurationField()
+
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+
+    def post(self,request,*args, **kwargs):
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        change_rdv_duration(**serializer.validated_data)
         return Response(status=status.HTTP_202_ACCEPTED)
 
-
-    @action(["put",'patch'],detail=True)
-    def rdv_patient_duration(self, request, *args, **kwargs):
-        """
-        Permet de modifier la duré par défault de rendez-vous pour un patient donné
-        """
-        partial = kwargs.pop('partial', False)
-        patient = get_object_or_404(Patient,patient=kwargs['pk'])
-        serializer = self.get_serializer(patient, data=request.data, partial=partial)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
-
-    @action(['get'],detail=False)
-    def liste_Patient_active(self,request,*args,**kwargs):
-        """
-        Permet d'afficher les patient active pour la prise de rendez-vous 
-        dans l'agenda
-        """
-        queryset = User.objects.filter(is_active=True,Patient__ortho=self.request.user) 
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
 

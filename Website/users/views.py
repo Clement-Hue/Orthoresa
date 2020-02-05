@@ -54,19 +54,14 @@ class InitiateResetPasswordView(ApiErrorsMixin,APIView):
     de mot de passe
     """
     permission_classes = [permissions.AllowAny]
+
     class InputSerializer(serializers.Serializer):
         email = serializers.EmailField()
-
-        def get_user(self ):
-            user = get_object_or_404(User,email=self.data.get('email'))
-            if not user.has_usable_password():
-                raise serializers.ValidationError('password invalide')
-            return user
     
     def post(self,request,*args, **kwargs):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        initiate_reset_password(request=request,**serializer.validated_data)
+        initiate_reset_password(**serializer.validated_data)
         return Response(status=status.HTTP_202_ACCEPTED)
 
 class ResetPasswordView(ApiErrorsMixin,APIView):
@@ -75,6 +70,7 @@ class ResetPasswordView(ApiErrorsMixin,APIView):
     Check si l'uid et le token envoyé sont correct.
     """
     permission_classes = [permissions.AllowAny]
+
     class InputSerializer(serializers.Serializer):
         password = serializers.CharField()
         uid = serializers.CharField()

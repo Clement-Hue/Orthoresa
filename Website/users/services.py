@@ -47,13 +47,12 @@ def create_patient(*,
 
 def initiate_reset_password(*,
                     email:str,
-                    request
                     ) -> User:
     user = get_object_or_404(User,email=email)
     if not user.has_usable_password():
         raise ValidationError('password invalide')
     context = {"user":user}
-    PasswordResetEmail(request,context).send(to=[user.email])
+    PasswordResetEmail(context=context).send(to=[user.email])
     return user
 
 def reset_password(*,

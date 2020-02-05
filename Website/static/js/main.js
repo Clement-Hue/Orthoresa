@@ -989,7 +989,7 @@ function (_Component) {
     value: function load_Patients() {
       var _this3 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/api/ortho/patient_management/liste_Patient_active/").then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/ortho/liste_patient_active/").then(function (response) {
         _this3.setState({
           list_patient: response.data
         });
@@ -2382,7 +2382,7 @@ function (_Component) {
         }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_select__WEBPACK_IMPORTED_MODULE_3__["default"], {
           options: options,
           defaultValue: options.find(function (option) {
-            return option.value == patient.Patient.rdv_duration;
+            return option.value == patient.details.rdv_duration;
           }),
           menuPortalTarget: document.body
         })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
@@ -2406,7 +2406,7 @@ function (_Component) {
     value: function load_patient() {
       var _this2 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/api/ortho/patient_management/").then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/ortho/liste_patient_details/").then(function (response) {
         _this2.setState({
           liste_patient: response.data
         });
