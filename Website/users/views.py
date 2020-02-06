@@ -27,7 +27,9 @@ class PatientRegistrationView(ApiErrorsMixin,APIView):
         data = request.data 
         serializer = self.InputSerializer(data=data)
         serializer.is_valid(raise_exception=True) 
-        patient = create_patient(**serializer.validated_data)
+        ortho_id = serializer.validated_data.pop('ortho_id')
+        ortho = get_object_or_404(User,id=ortho_id)
+        create_patient(ortho=ortho,**serializer.validated_data)
         return Response(status=status.HTTP_201_CREATED)
         
 
@@ -61,7 +63,9 @@ class InitiateResetPasswordView(ApiErrorsMixin,APIView):
     def post(self,request,*args, **kwargs):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        initiate_reset_password(**serializer.validated_data)
+        email = serializer.validated_data.pop('email')
+        user = get_object_or_404(User,email=email)
+        initiate_reset_password(user=user,**serializer.validated_data)
         return Response(status=status.HTTP_202_ACCEPTED)
 
 class ResetPasswordView(ApiErrorsMixin,APIView):

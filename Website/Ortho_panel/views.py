@@ -8,13 +8,13 @@ from .serializers import  AbsenceSerializer,Rendez_vousSerializer,\
 DefaultHoraireSerializer,PatientManagementSerializer,ModelPatientSerializer, ListePatientSerializer
 from Website.permissions import IsOrtho
 from .models import Rendez_vous, Absence, DefaultHoraire
-from users.models import User
+from users.models import User, Patient
 from .emails import RendezVousEmail,RendezVousChangeEmail,RendezVousSupprime
 from rest_framework import serializers
 from users.emails import ActivationEmail
 from Website.mixins import ApiErrorsMixin
 from Website.utils import inline_serializer
-from .services import active_patient, change_rdv_duration
+from .services import active_patient, change_rdv_duration, supprime_patient
 
 
 class AbsenceView(viewsets.ModelViewSet):
@@ -184,28 +184,38 @@ class ListePatientActive(ApiErrorsMixin,ListAPIView):
      
 
 class ActivatePatientView(ApiErrorsMixin,APIView):
-    class OutputSerializer(serializers.Serializer):
-        patient_id = serializers.IntegerField()
-
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
 
-    def post(self,request,*args, **kwargs):
-        serializer = self.OutputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        active_patient(ortho=self.request.user, **serializer.validated_data)
-        return Response(status=status.HTTP_202_ACCEPTED)
+    def put(self,request,patient_id):
+        patient = get_object_or_404(User,id=patient_id)
+        active_patient(ortho=self.request.user,patient=patient)
+        return Response(status=status.HTTP_200_OK)
         
 
+class SupprimePatientView(ApiErrorsMixin,APIView):
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+
+    def delete(self,request,patient_id):
+        patient = get_object_or_404(User,id=patient_id)
+        supprime_patient(ortho=self.request.user,patient=patient)
+        return Response(status=status.HTTP_200_OK)
+
+
+
 class ChangePatientDetailsView(ApiErrorsMixin,APIView):
+    """
+    Permet de changer les infos du patient du model patient
+    """
     class InputSerializer(serializers.Serializer):
         rdv_duration = serializers.DurationField()
 
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
 
-    def post(self,request,*args, **kwargs):
+    def put(self,request,patient_id):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        change_rdv_duration(**serializer.validated_data)
-        return Response(status=status.HTTP_202_ACCEPTED)
+        patient = get_object_or_404(Patient,patient=patient_id)
+        change_rdv_duration(patient=patient,**serializer.validated_data)
+        return Response(status=status.HTTP_200_OK)
 
 

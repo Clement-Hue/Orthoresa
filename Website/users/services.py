@@ -1,6 +1,5 @@
 from django.db import transaction
 from django.contrib.auth.tokens import default_token_generator
-from django.shortcuts import  get_object_or_404
 from django.contrib.auth.password_validation import validate_password 
 from django.core.exceptions import ValidationError 
 from .models import User,Patient
@@ -34,21 +33,19 @@ def create_patient(*,
                     nom: str,
                     prenom:str,
                     numero_tel:str,
-                    ortho_id:int
+                    ortho:User
                     ) -> User:
 
-    ortho = get_object_or_404(User,id=ortho_id)
     if ortho.is_ortho is not True:
         raise ValidationError("Veuillez choisir une orthophoniste")  
     user = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel)
-    patient = Patient.objects.create(patient=user,ortho=ortho)
+    Patient.objects.create(patient=user,ortho=ortho)
     return user 
 
 
 def initiate_reset_password(*,
-                    email:str,
+                    user: User
                     ) -> User:
-    user = get_object_or_404(User,email=email)
     if not user.has_usable_password():
         raise ValidationError('password invalide')
     context = {"user":user}

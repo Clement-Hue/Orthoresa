@@ -2304,7 +2304,7 @@ function (_Component) {
     _this.supprime_patient = function (e) {
       var patient_id = e.target.value;
       if (!confirm("\xCAtes-vous s\xFBr de vouloir supprimer ce patient ?")) return;
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"]["delete"]("/api/ortho/patient_management/".concat(patient_id, "/")).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"]["delete"]("/ortho/".concat(patient_id, "/supprime_patient/")).then(function (response) {
         var index = _this.state.liste_patient.findIndex(function (patient) {
           return patient.id == patient_id;
         });
@@ -2318,7 +2318,15 @@ function (_Component) {
         });
       })["catch"](function (error) {
         alert("Une erreur s'est produite");
-        console.log(error);
+        console.log(error.response);
+      });
+    };
+
+    _this.change_rdv_duration = function (patient_id, selectRdvDuration) {
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].put("/ortho/".concat(patient_id, "/change_patient_details/"), {
+        rdv_duration: selectRdvDuration.value
+      })["catch"](function (error) {
+        console.log(error.response);
       });
     };
 
@@ -2357,6 +2365,7 @@ function (_Component) {
 
     _this.listPatient_Active = function () {
       var liste_patient = _this.state.liste_patient;
+      var selectRdvDuration = _this.state.selectRdvDuration;
       var options = [{
         label: "15 min",
         value: "00:15:00"
@@ -2380,6 +2389,7 @@ function (_Component) {
         if (patient.is_active) return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", {
           key: patient.id
         }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, patient.nom, " ", patient.prenom), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_select__WEBPACK_IMPORTED_MODULE_3__["default"], {
+          onChange: _this.change_rdv_duration.bind(_assertThisInitialized(_this), patient.id),
           options: options,
           defaultValue: options.find(function (option) {
             return option.value == patient.details.rdv_duration;
@@ -2421,9 +2431,7 @@ function (_Component) {
         activatedPatient_id: patient_id,
         loading: true
       });
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].post("/api/ortho/patient_management/active_patient/", {
-        patient_id: patient_id
-      }).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].put("/ortho/".concat(patient_id, "/active_patient/")).then(function (response) {
         var index = _this3.state.liste_patient.findIndex(function (patient) {
           return patient.id == patient_id;
         });
