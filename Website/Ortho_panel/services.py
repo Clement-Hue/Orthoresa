@@ -1,6 +1,8 @@
 from django.db import transaction
 from django.core.exceptions import ValidationError 
 from users.models import User,Patient
+from .models import Absence, Rendez_vous
+from .utils import overlapping
 from users.emails import ActivationEmail
 import datetime
 
@@ -47,6 +49,40 @@ def change_rdv_duration(*,
     return patient
     
 
+def create_absence(*,
+                    debut,
+                    fin,
+                    ortho: User
+                    ) -> Absence:
+    if overlapping(Rendez_vous,debut,fin,ortho):
+        raise ValidationError({'dates':'Chevauche un rendez-vous'})
+    if overlapping(Absence,debut,fin,ortho):
+        raise ValidationError({'dates':'Chevauche une absence'})
+    absence = Absence.objects.create(debut=debut,fin=fin)
+    return absence 
+
+def update_absence(*,
+                    debut,
+                    fin,
+                    ortho:User,
+                    absence: Absence 
+                    ) -> Absence:
+    if overlapping(Absence,debut,fin,ortho,absence):
+        raise ValidationError({'dates':'Chevauche une absence'})
+    if overlapping(Rendez_vous,debut,fin,ortho):
+        raise ValidationError({'dates':'Chevauche un rendez-vous'})
+    absence.debut = debut
+    absence.fin = fin 
+    absence.save()
+    return absence 
 
 
-
+def supprime_absence(*,
+                    ortho: User,
+                    absence: Absence 
+                    ) -> User:
+    # à changer
+    if absence.ortho != ortho:
+        raise ValidationError("Vous ne pouvez supprimer que vos absences")
+    absence.delete()
+    return ortho 

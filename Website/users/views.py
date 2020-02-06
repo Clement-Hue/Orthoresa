@@ -24,8 +24,7 @@ class PatientRegistrationView(ApiErrorsMixin,APIView):
         ortho_id = serializers.IntegerField()
 
     def post(self,request,*args, **kwargs):
-        data = request.data 
-        serializer = self.InputSerializer(data=data)
+        serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True) 
         ortho_id = serializer.validated_data.pop('ortho_id')
         ortho = get_object_or_404(User,id=ortho_id)

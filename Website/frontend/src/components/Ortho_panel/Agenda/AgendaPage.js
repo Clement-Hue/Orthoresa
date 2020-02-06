@@ -42,7 +42,7 @@ class AgendaPage extends React.Component {
    */
   loadingAll() {
     Promise.all([
-        axiosAuth.get('/api/ortho/absence/'),
+        axiosAuth.get('/ortho/absence/'),
         axiosAuth.get('/api/ortho/rendez_vous/')
     ]).then(data => {
         var abs = data[0], rdv = data[1];
@@ -76,7 +76,7 @@ class AgendaPage extends React.Component {
    * @param  {} id: id de l'absence à get dans la Base de donnée
    */
   load_Absence(id) {
-    axiosAuth.get(`/api/ortho/absence/${id}/`)
+    axiosAuth.get(`/ortho/absence/${id}/`)
       .then(response => {
         let list_items = this.state.items;
         let index = 0;
@@ -158,7 +158,7 @@ removeEvent(items , item){
     if ('abs_id'in item){
       if (!confirm("Etes-vous sûr de vouloir supprimer cette absence ?"))
         return
-      axiosAuth.delete(`/api/ortho/absence/${item.abs_id}/`,{data:{'id':item.abs_id}} ).then(response=>{
+      axiosAuth.delete(`/ortho/absence/${item.abs_id}/supprime/` ).then(response=>{
             this.setState({items:items})
       })
     }
@@ -180,7 +180,7 @@ removeEvent(items , item){
 handleItemSize= (items , item) =>{
     var data = {debut: item.startDateTime, fin: item.endDateTime}
     if ('abs_id'in item){
-      axiosAuth.patch(`/api/ortho/absence/${item.abs_id}/`,data)
+      axiosAuth.put(`/ortho/absence/${item.abs_id}/update/`,data)
         .then(response => {
           this.load_Absence(item.abs_id)
         }).catch(error => {

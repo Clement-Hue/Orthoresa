@@ -1,5 +1,6 @@
 from django.db import models
 from users.models import User,Patient
+from django.core.exceptions import ValidationError 
 import datetime
 
 class Absence(models.Model):
@@ -7,6 +8,13 @@ class Absence(models.Model):
     fin = models.DateTimeField(db_index=True)  
     ortho = models.ForeignKey(User,on_delete=models.CASCADE, default=1)
 
+    def clean(self):
+        if self.debut >= self.fin:
+            raise ValidationError("La fin ne peut être avant le début")
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
     
     def __str__(self):
         return self.debut.strftime('%H:%M') + '-' + self.fin.strftime('%H:%M')
@@ -18,6 +26,13 @@ class Rendez_vous(models.Model):
     patient = models.ForeignKey(User,on_delete=models.CASCADE)
     confirme = models.BooleanField(default=False)
 
+    def clean(self):
+        if self.debut >= self.fin:
+            raise ValidationError("La fin ne peut être avant le début")
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return  self.patient.nom

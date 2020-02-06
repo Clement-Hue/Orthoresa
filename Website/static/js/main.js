@@ -637,7 +637,7 @@ function (_Component) {
     value: function Create_Absence(data) {
       var _this2 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].post("/api/ortho/absence/", data).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].post("/ortho/absence/create/", data).then(function (response) {
         var newItem = {
           'abs_id': response.data.id
         };
@@ -989,7 +989,7 @@ function (_Component) {
     value: function load_Patients() {
       var _this3 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/ortho/liste_patient_active/").then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/ortho/patient/active/").then(function (response) {
         _this3.setState({
           list_patient: response.data
         });
@@ -1177,7 +1177,7 @@ function (_React$Component) {
       };
 
       if ('abs_id' in item) {
-        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].patch("/api/ortho/absence/".concat(item.abs_id, "/"), data).then(function (response) {
+        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].put("/ortho/absence/".concat(item.abs_id, "/update/"), data).then(function (response) {
           _this.load_Absence(item.abs_id);
         })["catch"](function (error) {
           console.log("error", error);
@@ -1287,7 +1287,7 @@ function (_React$Component) {
     value: function loadingAll() {
       var _this2 = this;
 
-      Promise.all([_Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/api/ortho/absence/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/api/ortho/rendez_vous/')]).then(function (data) {
+      Promise.all([_Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/absence/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/api/ortho/rendez_vous/')]).then(function (data) {
         var abs = data[0],
             rdv = data[1];
         if (!Array.isArray(abs.data)) abs.data = Array(abs.data);
@@ -1321,7 +1321,7 @@ function (_React$Component) {
     value: function load_Absence(id) {
       var _this3 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get("/api/ortho/absence/".concat(id, "/")).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get("/ortho/absence/".concat(id, "/")).then(function (response) {
         var list_items = _this3.state.items;
         var index = 0;
 
@@ -1418,11 +1418,7 @@ function (_React$Component) {
       /* supprimer un rdv/abs quand on appuis sur le bouton de suppression*/
       if ('abs_id' in item) {
         if (!confirm("Etes-vous sûr de vouloir supprimer cette absence ?")) return;
-        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"]["delete"]("/api/ortho/absence/".concat(item.abs_id, "/"), {
-          data: {
-            'id': item.abs_id
-          }
-        }).then(function (response) {
+        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"]["delete"]("/ortho/absence/".concat(item.abs_id, "/supprime/")).then(function (response) {
           _this5.setState({
             items: items
           });
@@ -1854,7 +1850,7 @@ function (_Component) {
     value: function Modify_absence(data) {
       var _this3 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].patch("/api/ortho/absence/".concat(this.props.abs_id, "/"), data).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].put("/ortho/absence/".concat(this.props.abs_id, "/update/"), data).then(function (response) {
         var newItem = {
           'abs_id': response.data.id
         };
@@ -2304,7 +2300,7 @@ function (_Component) {
     _this.supprime_patient = function (e) {
       var patient_id = e.target.value;
       if (!confirm("\xCAtes-vous s\xFBr de vouloir supprimer ce patient ?")) return;
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"]["delete"]("/ortho/".concat(patient_id, "/supprime_patient/")).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"]["delete"]("/ortho/patient/".concat(patient_id, "/supprime/")).then(function (response) {
         var index = _this.state.liste_patient.findIndex(function (patient) {
           return patient.id == patient_id;
         });
@@ -2323,7 +2319,7 @@ function (_Component) {
     };
 
     _this.change_rdv_duration = function (patient_id, selectRdvDuration) {
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].put("/ortho/".concat(patient_id, "/change_patient_details/"), {
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].put("/ortho/patient/".concat(patient_id, "/update/"), {
         rdv_duration: selectRdvDuration.value
       })["catch"](function (error) {
         console.log(error.response);
@@ -2416,7 +2412,7 @@ function (_Component) {
     value: function load_patient() {
       var _this2 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/ortho/liste_patient_details/").then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/ortho/patient/").then(function (response) {
         _this2.setState({
           liste_patient: response.data
         });
@@ -2431,7 +2427,7 @@ function (_Component) {
         activatedPatient_id: patient_id,
         loading: true
       });
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].put("/ortho/".concat(patient_id, "/active_patient/")).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].put("/ortho/patient/".concat(patient_id, "/activation/")).then(function (response) {
         var index = _this3.state.liste_patient.findIndex(function (patient) {
           return patient.id == patient_id;
         });

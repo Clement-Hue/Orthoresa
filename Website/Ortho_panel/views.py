@@ -3,8 +3,7 @@ from rest_framework import generics,permissions,viewsets,mixins,status
 from rest_framework.views import APIView 
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
-from rest_framework.decorators import action
-from .serializers import  AbsenceSerializer,Rendez_vousSerializer,\
+from .serializers import  Rendez_vousSerializer,\
 DefaultHoraireSerializer,PatientManagementSerializer,ModelPatientSerializer, ListePatientSerializer
 from Website.permissions import IsOrtho
 from .models import Rendez_vous, Absence, DefaultHoraire
@@ -14,34 +13,80 @@ from rest_framework import serializers
 from users.emails import ActivationEmail
 from Website.mixins import ApiErrorsMixin
 from Website.utils import inline_serializer
-from .services import active_patient, change_rdv_duration, supprime_patient
+from .services import (active_patient, change_rdv_duration, supprime_patient, 
+    create_absence, update_absence, supprime_absence)
+from .selectors import get_absence
 
 
-class AbsenceView(viewsets.ModelViewSet):
-    """
-    Permet l'affichage, la modification et la création d'absence
-    dans l'agenda de l'orthophoniste connecté
-    """
-    serializer_class = AbsenceSerializer 
+class AbsenceListeView(ApiErrorsMixin,ListAPIView):
+    class OutputSerializer(serializers.ModelSerializer):
+        class Meta:
+            model = Absence
+            fields = ["id","debut","fin"]
+
+    serializer_class = OutputSerializer 
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
-    
+
     def get_queryset(self):
-        queryset = Absence.objects.filter(ortho=self.request.user)
-        return queryset
+        return get_absence(ortho=self.request.user)   
 
-    def perform_create(self, serializer):
-        serializer.save(ortho=self.request.user)
+class AbsenceDetailView(ApiErrorsMixin,APIView):
+    class OutputSerializer(serializers.ModelSerializer):
+        class Meta:
+            model = Absence
+            fields = ["id","debut","fin"]
 
-    def get_serializer_context(self):
-        """
-        Extra context provided to the serializer class.
-        """
-        return {
-            'request': self.request,
-            'format': self.format_kwarg,
-            'view': self,
-            'ortho':self.request.user
-        }
+    serializer_class = OutputSerializer 
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+
+    def get_queryset(self):
+        return get_absence(ortho=self.request.user)   
+
+    def get(self,request,abs_id):
+        absence = get_object_or_404(self.get_queryset(),pk=abs_id)
+        serializer = self.OutputSerializer(absence)
+        return Response(serializer.data)
+
+
+class AbsenceCreateView(ApiErrorsMixin,APIView):
+    class InputSerializer(serializers.Serializer):
+        debut = serializers.DateTimeField()
+        fin = serializers.DateTimeField()
+
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+
+    def post(self,request):
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        absence = create_absence(ortho=self.request.user,**serializer.validated_data)
+        data = {"id":absence.id}
+        return Response(data=data,status=status.HTTP_201_CREATED)
+ 
+class AbsenceUpdateView(ApiErrorsMixin,APIView):
+    class InputSerializer(serializers.Serializer):
+        debut = serializers.DateTimeField()
+        fin = serializers.DateTimeField()
+
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+
+    def put(self,request,abs_id):
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        absence = get_object_or_404(Absence,pk=abs_id)
+        update_absence(ortho=self.request.user,absence=absence,**serializer.validated_data)
+        data = {"id":abs_id}
+        return Response(data=data,status=status.HTTP_200_OK)
+
+
+class AbsenceSupprimeView(ApiErrorsMixin,APIView):
+    permission_classes  = [permissions.IsAuthenticated & IsOrtho]
+
+    def delete(self,request,abs_id):
+        absence = get_object_or_404(Absence,pk=abs_id)
+        supprime_absence(absence=absence,ortho=self.request.user)
+        return Response(status=status.HTTP_200_OK)
+
+
 
 class Rendez_vousView(viewsets.ModelViewSet):
     """
@@ -149,7 +194,7 @@ class HoraireUpdateView(generics.UpdateAPIView):
 
 
 
-class ListePatientDetailsView(ApiErrorsMixin,ListAPIView):
+class PatientListeView(ApiErrorsMixin,ListAPIView):
     """
     Affichage des patient et de leur duré de rendez-vous par défault dans le panel ortho
     """
@@ -167,7 +212,7 @@ class ListePatientDetailsView(ApiErrorsMixin,ListAPIView):
     def get_queryset(self):
         return User.objects.select_related("Patient").filter(Patient__ortho=self.request.user)
     
-class ListePatientActive(ApiErrorsMixin,ListAPIView):
+class PatientActiveListeView(ApiErrorsMixin,ListAPIView):
     """
     Liste des patient active pour prendre rendez-vous dans l'agenda
     """
@@ -183,7 +228,7 @@ class ListePatientActive(ApiErrorsMixin,ListAPIView):
         return User.objects.filter(is_active=True,Patient__ortho=self.request.user) 
      
 
-class ActivatePatientView(ApiErrorsMixin,APIView):
+class PatientActivationView(ApiErrorsMixin,APIView):
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
 
     def put(self,request,patient_id):
@@ -192,7 +237,7 @@ class ActivatePatientView(ApiErrorsMixin,APIView):
         return Response(status=status.HTTP_200_OK)
         
 
-class SupprimePatientView(ApiErrorsMixin,APIView):
+class PatientSupprimeView(ApiErrorsMixin,APIView):
     permission_classes  = [permissions.IsAuthenticated & IsOrtho]
 
     def delete(self,request,patient_id):
@@ -202,7 +247,7 @@ class SupprimePatientView(ApiErrorsMixin,APIView):
 
 
 
-class ChangePatientDetailsView(ApiErrorsMixin,APIView):
+class PatientUpdateView(ApiErrorsMixin,APIView):
     """
     Permet de changer les infos du patient du model patient
     """

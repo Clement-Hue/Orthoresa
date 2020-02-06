@@ -38,42 +38,6 @@ class PatientManagementSerializer(serializers.ModelSerializer):
 
 
 
-class AbsenceSerializer(serializers.ModelSerializer):
-    """
-    Vérifie si l'absence prise est correct et ne chevauche pas 
-    d'autre absence ou d'autre rendez-vous
-    """
-    class Meta:
-        model = Absence 
-        fields = ["id",'debut','fin'] 
-    
-    def validate(self,data):
-        ortho =  self.context['ortho']
-        if overlapping(Rendez_vous,data,ortho):
-            raise serializers.ValidationError({'dates':'les dates se chevauchent'})
-        if data['debut'] >= data['fin']:
-            raise serializers.ValidationError('la fin ne peut être avant le début')
-        return data 
-
-
-    def update(self,instance,validated_data):
-        [setattr(instance, attr, value) for attr, value in validated_data.items()]
-        ortho =  self.context['ortho']
-
-        if overlapping(Absence,validated_data,ortho,instance):
-            raise serializers.ValidationError({'dates':'les dates se chevauchent'})
-        instance.save()
-        return instance
-
-
-    def create(self,validated_data):
-        #ovrelapping test 
-        ortho =  self.context['ortho']
-        if overlapping(Absence,validated_data,ortho):
-            raise serializers.ValidationError({'dates':'les dates se chevauchent'})
-        return Absence.objects.create(**validated_data)
-
-
 
 class Rendez_vousSerializer(serializers.ModelSerializer):
     """

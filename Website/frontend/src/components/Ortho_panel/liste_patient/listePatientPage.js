@@ -17,7 +17,7 @@ class listePatientPage extends Component
     }
 
     load_patient(){
-        axiosAuth.get("/ortho/liste_patient_details/")
+        axiosAuth.get("/ortho/patient/")
             .then(response => {
                 this.setState({
                     liste_patient: response.data
@@ -30,7 +30,7 @@ class listePatientPage extends Component
             activatedPatient_id: patient_id,
             loading:true
         })
-        axiosAuth.put(`/ortho/${patient_id}/active_patient/`)
+        axiosAuth.put(`/ortho/patient/${patient_id}/activation/`)
             .then(response => {
                 let index = this.state.liste_patient.findIndex(patient => patient.id == patient_id)
                 let liste_patient = [...this.state.liste_patient]
@@ -52,7 +52,7 @@ class listePatientPage extends Component
         const patient_id = e.target.value
         if (!confirm(`Êtes-vous sûr de vouloir supprimer ce patient ?`))
             return
-        axiosAuth.delete(`/ortho/${patient_id}/supprime_patient/`)
+        axiosAuth.delete(`/ortho/patient/${patient_id}/supprime/`)
             .then(response => {
                 let index = this.state.liste_patient.findIndex(patient => patient.id == patient_id);
                 let liste_patient = [...this.state.liste_patient];
@@ -69,7 +69,7 @@ class listePatientPage extends Component
     }
 
     change_rdv_duration = (patient_id,selectRdvDuration) => {
-        axiosAuth.put(`/ortho/${patient_id}/change_patient_details/`,{
+        axiosAuth.put(`/ortho/patient/${patient_id}/update/`,{
             rdv_duration: selectRdvDuration.value
         })
         .catch(error => {

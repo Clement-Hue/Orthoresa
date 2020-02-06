@@ -43,7 +43,7 @@ export default class Modify_AbsModal extends Component {
      * @param  {} data: data à envoyer à la Base de donnée
      */
     Modify_absence(data){
-        axiosAuth.patch(`/api/ortho/absence/${this.props.abs_id}/` ,data )
+        axiosAuth.put(`/ortho/absence/${this.props.abs_id}/update/` ,data )
             .then(response => {
                 var newItem = {'abs_id':response.data.id}
                 this.props.setItems(newItem)
