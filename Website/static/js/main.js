@@ -1827,7 +1827,7 @@ function (_Component) {
     value: function load_absence() {
       var _this2 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/api/ortho/absence/" + this.props.abs_id + "/").then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/ortho/absence/".concat(this.props.abs_id, "/")).then(function (response) {
         var abs = response.data;
 
         _this2.setState({

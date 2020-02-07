@@ -25,8 +25,6 @@ def supprime_patient(*,
                     ortho: User,
                     patient: User
                     ) -> User:
-    if patient.Patient.ortho != ortho:
-        raise ValidationError("Vous ne pouvez supprimer que vos patients")
     patient.delete()
     return ortho
     
@@ -81,8 +79,5 @@ def supprime_absence(*,
                     ortho: User,
                     absence: Absence 
                     ) -> User:
-    # à changer
-    if absence.ortho != ortho:
-        raise ValidationError("Vous ne pouvez supprimer que vos absences")
     absence.delete()
     return ortho 

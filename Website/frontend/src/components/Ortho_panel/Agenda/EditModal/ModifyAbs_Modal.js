@@ -23,7 +23,7 @@ export default class Modify_AbsModal extends Component {
      * Charge l'absence pour pré-remplir le formulaire
      */
     load_absence(){
-        axiosAuth.get("/api/ortho/absence/" + this.props.abs_id + "/")
+        axiosAuth.get(`/ortho/absence/${this.props.abs_id}/`)
             .then(response => {
                 var abs = response.data
                 this.setState({
