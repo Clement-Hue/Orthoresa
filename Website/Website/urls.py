@@ -17,13 +17,11 @@ from django.contrib import admin
 from django.conf import settings
 from django.views.generic import TemplateView
 from django.urls import path,re_path, include
-from .router import router
 
 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path(r'api/',include(router.urls)),
     path(r'ortho/',include("Ortho_panel.urls")),
     path(r'auth/', include('users.urls')),
     re_path(r'^(?:.*)/?',TemplateView.as_view(template_name='index.html'), name='home'), 

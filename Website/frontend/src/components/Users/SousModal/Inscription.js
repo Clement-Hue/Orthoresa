@@ -133,7 +133,7 @@ load_ortho() {
             prenom: this.state.prenom,
             email: this.state.email,
             numero_tel: this.state.numero_tel,
-            ortho_id: this.state.ortho,
+            ortho: this.state.ortho,
             password: this.state.password, 
         }
         this.inscription(data)

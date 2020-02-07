@@ -43,7 +43,7 @@ class AgendaPage extends React.Component {
   loadingAll() {
     Promise.all([
         axiosAuth.get('/ortho/absence/'),
-        axiosAuth.get('/api/ortho/rendez_vous/')
+        axiosAuth.get('/ortho/rendez_vous/')
     ]).then(data => {
         var abs = data[0], rdv = data[1];
         if (!Array.isArray(abs.data))
@@ -102,7 +102,7 @@ class AgendaPage extends React.Component {
    * @param  {} id=undefined: id du rendez-vous à get dans la Base de donnée
    */
   load_Rendez_vous(id){
-    axiosAuth.get(`/api/ortho/rendez_vous/${id}/`)
+    axiosAuth.get(`/ortho/rendez_vous/${id}/`)
       .then(response => {
         var index = 0;
         let list_items = this.state.items ;
@@ -165,7 +165,7 @@ removeEvent(items , item){
     else if ('rdv_id' in item){
       if (!confirm(`Etes-vous sûr de vouloir supprimer le rendez-vous avec ${item.name}?\n ${item.classes == "color-4" ? "(Un email sera envoyé au patient)" : "" }`))
         return
-      axiosAuth.delete(`/api/ortho/rendez_vous/${item.rdv_id}/`,{data:{'id':item.rdv_id}}).then(response=>{
+      axiosAuth.delete(`/ortho/rendez_vous/${item.rdv_id}/supprime/`).then(response=>{
           this.setState({items:items})
       })
     }

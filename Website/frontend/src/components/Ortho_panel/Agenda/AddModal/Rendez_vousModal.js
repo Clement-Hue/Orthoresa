@@ -27,7 +27,7 @@ export default class Rendez_vousModal extends Component {
      */
     Create_Rendez_vous(data){
         this.setState({loading:true})
-        axiosAuth.post("/api/ortho/rendez_vous/",data )
+        axiosAuth.post("/ortho/rendez_vous/create/",data )
             .then(response => {
                 var newItem = {"rdv_id":response.data.id}
                 this.props.setItems(newItem)
@@ -75,7 +75,7 @@ export default class Rendez_vousModal extends Component {
         let data = {
             debut:  moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate(),
             fin: moment(this.state.dateDebut +' ' + this.state.heureFin).toDate(),
-            patient_id: this.state.patient,
+            patient: this.state.patient,
             commentaire: this.state.commentaire,
             confirme:  this.state.confirme
             }

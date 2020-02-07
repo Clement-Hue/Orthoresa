@@ -1,7 +1,9 @@
 from django.urls import path,re_path, include
 from .views import (HoraireView, HoraireUpdateView, PatientListeView, PatientActiveListeView,
     PatientUpdateView, PatientActivationView, PatientSupprimeView,
-    AbsenceDetailView, AbsenceListeView, AbsenceCreateView, AbsenceUpdateView, AbsenceSupprimeView )
+    AbsenceDetailView, AbsenceListeView, AbsenceCreateView, AbsenceUpdateView, AbsenceSupprimeView ,
+    Rendez_vousListeView,Rendez_vousDetailView,Rendez_vousCreateView, Rendez_vousUpdateView,
+    Rendez_vousSupprimeView)
 
 
 urlpatterns = [
@@ -16,6 +18,12 @@ urlpatterns = [
     path("absence/<int:abs_id>/",AbsenceDetailView.as_view(),name="detail_absence"),
     path("absence/<int:abs_id>/update/",AbsenceUpdateView.as_view(),name="update_absence"),
     path("absence/<int:abs_id>/supprime/",AbsenceSupprimeView.as_view(),name="supprime_absence"),
+
+    path("rendez_vous/",Rendez_vousListeView.as_view(),name="liste_rendez_vous"),
+    path("rendez_vous/create/",Rendez_vousCreateView.as_view(),name="create_rendez_vous"),
+    path("rendez_vous/<int:rdv_id>/",Rendez_vousDetailView.as_view(),name="detail_rendez_vous"),
+    path("rendez_vous/<int:rdv_id>/update/",Rendez_vousUpdateView.as_view(),name="update_rendez_vous"),
+    path("rendez_vous/<int:rdv_id>/supprime/",Rendez_vousSupprimeView.as_view(),name="supprime_rendez_vous"),
 
     path("Horaire/Update/",HoraireUpdateView.as_view(),name="horaire_update"),
     path("Horaire/",HoraireView.as_view(),name="horaire")

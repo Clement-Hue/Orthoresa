@@ -919,7 +919,7 @@ function (_Component) {
       var data = {
         debut: moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureDebut).toDate(),
         fin: moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.state.dateDebut + ' ' + _this.state.heureFin).toDate(),
-        patient_id: _this.state.patient,
+        patient: _this.state.patient,
         commentaire: _this.state.commentaire,
         confirme: _this.state.confirme
       };
@@ -965,7 +965,7 @@ function (_Component) {
       this.setState({
         loading: true
       });
-      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].post("/api/ortho/rendez_vous/", data).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].post("/ortho/rendez_vous/create/", data).then(function (response) {
         var newItem = {
           "rdv_id": response.data.id
         };
@@ -1287,7 +1287,7 @@ function (_React$Component) {
     value: function loadingAll() {
       var _this2 = this;
 
-      Promise.all([_Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/absence/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/api/ortho/rendez_vous/')]).then(function (data) {
+      Promise.all([_Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/absence/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/rendez_vous/')]).then(function (data) {
         var abs = data[0],
             rdv = data[1];
         if (!Array.isArray(abs.data)) abs.data = Array(abs.data);
@@ -1349,7 +1349,7 @@ function (_React$Component) {
     value: function load_Rendez_vous(id) {
       var _this4 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get("/api/ortho/rendez_vous/".concat(id, "/")).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get("/ortho/rendez_vous/".concat(id, "/")).then(function (response) {
         var index = 0;
         var list_items = _this4.state.items;
 
@@ -1425,11 +1425,7 @@ function (_React$Component) {
         });
       } else if ('rdv_id' in item) {
         if (!confirm("Etes-vous s\xFBr de vouloir supprimer le rendez-vous avec ".concat(item.name, "?\n ").concat(item.classes == "color-4" ? "(Un email sera envoyé au patient)" : ""))) return;
-        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"]["delete"]("/api/ortho/rendez_vous/".concat(item.rdv_id, "/"), {
-          data: {
-            'id': item.rdv_id
-          }
-        }).then(function (response) {
+        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"]["delete"]("/ortho/rendez_vous/".concat(item.rdv_id, "/supprime/")).then(function (response) {
           _this5.setState({
             items: items
           });
@@ -1682,7 +1678,7 @@ function (_Component) {
     value: function load_Rendez_vous() {
       var _this2 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/api/ortho/rendez_vous/".concat(this.props.rdv_id, "/")).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/ortho/rendez_vous/".concat(this.props.rdv_id, "/")).then(function (response) {
         var rdv = response.data;
 
         _this2.setState({
@@ -2054,7 +2050,7 @@ function (_Component) {
       this.setState({
         loading: true
       });
-      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].patch("/api/ortho/rendez_vous/" + this.props.rdv_id + "/", data).then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].put("/ortho/rendez_vous/".concat(this.props.rdv_id, "/update/"), data).then(function (response) {
         var newItem = {
           'rdv_id': response.data.id
         };
@@ -3197,7 +3193,7 @@ function (_Component) {
         prenom: _this.state.prenom,
         email: _this.state.email,
         numero_tel: _this.state.numero_tel,
-        ortho_id: _this.state.ortho,
+        ortho: _this.state.ortho,
         password: _this.state.password
       };
 

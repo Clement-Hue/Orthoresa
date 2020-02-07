@@ -21,14 +21,12 @@ class PatientRegistrationView(ApiErrorsMixin,APIView):
         numero_tel = serializers.CharField(required=False,allow_blank=True)
         email = serializers.EmailField()
         password = serializers.CharField()
-        ortho_id = serializers.IntegerField()
+        ortho = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
 
-    def post(self,request,*args, **kwargs):
+    def post(self,request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True) 
-        ortho_id = serializer.validated_data.pop('ortho_id')
-        ortho = get_object_or_404(User,id=ortho_id)
-        create_patient(ortho=ortho,**serializer.validated_data)
+        create_patient(**serializer.validated_data)
         return Response(status=status.HTTP_201_CREATED)
         
 
