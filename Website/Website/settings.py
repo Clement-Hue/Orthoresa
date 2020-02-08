@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'corsheaders',
     "debug_toolbar",
 
+    'Website',
     'frontend',
     'calendrier',
     'users',
@@ -60,6 +61,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'corsheaders.middleware.CorsMiddleware',
+    'Website.middleware.Fix_XMLHttpRequest',
     'debug_toolbar.middleware.DebugToolbarMiddleware',
 ]
 
