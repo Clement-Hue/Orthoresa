@@ -121,17 +121,17 @@ def update_rendezVous(*,
         raise ValidationError({'dates':'Chevauche un rendez-vous'})
     rdv_confirm = rendez_vous.confirme
     rdv_debut = rendez_vous.debut
+    rendez_vous.fin = fin
+    rendez_vous.commentaire = commentaire
+    rendez_vous.debut = debut
+    rendez_vous.confirme = confirme
+    rendez_vous.save()
     context = {
     "ortho": ortho,
     "patient": rendez_vous.patient,
     "date_rdv": debut,
     "date_ancien_rdv": rdv_debut
     }
-    rendez_vous.fin = fin
-    rendez_vous.commentaire = commentaire
-    rendez_vous.debut = debut
-    rendez_vous.confirme = confirme
-    rendez_vous.save()
     if confirme is True and rdv_confirm is False:
         RendezVousEmail(context=context).send(to=[rendez_vous.patient.email])
     elif rendez_vous.confirme is True and rdv_debut != debut:
