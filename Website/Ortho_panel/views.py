@@ -170,7 +170,7 @@ class Rendez_vousSupprimeView(ApiErrorsMixin,APIView):
     permission_classes  = [IsOrthoPermission]
 
     def delete(self,request,rdv_id):
-        rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,ortho=self.request.user)
+        rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,patient__Patient__ortho=self.request.user)
         supprime_rendezVous(rendez_vous=rendez_vous,ortho=request.user)
         return Response(status=status.HTTP_200_OK)
 
