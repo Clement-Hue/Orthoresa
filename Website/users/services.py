@@ -14,9 +14,6 @@ def create_user(*,
                 numero_tel:str,
                 ) -> User:
 
-    if User.objects.filter(email=email).exists():
-        raise ValidationError({"email":"Adresse mail déjà existante"})
-
     if numero_tel != "" and not numero_tel.isdigit(): 
         raise ValidationError({"numero_tel":'le numéro de téélphone ne doit contenir que des chiffres'})
     try:
@@ -36,8 +33,6 @@ def create_patient(*,
                     ortho:User
                     ) -> User:
 
-    if ortho.is_ortho is not True:
-        raise ValidationError("Veuillez choisir une orthophoniste")  
     user = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel)
     Patient.objects.create(patient=user,ortho=ortho)
     return user 

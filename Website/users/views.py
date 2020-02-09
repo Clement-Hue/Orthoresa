@@ -21,7 +21,7 @@ class PatientRegistrationView(ApiErrorsMixin,APIView):
         numero_tel = serializers.CharField(required=False,allow_blank=True)
         email = serializers.EmailField()
         password = serializers.CharField()
-        ortho = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
+        ortho = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_ortho=True))
 
     def post(self,request):
         serializer = self.InputSerializer(data=request.data)
