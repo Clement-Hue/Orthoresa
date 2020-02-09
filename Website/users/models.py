@@ -21,7 +21,7 @@ class UserManager(BaseUserManager):
         return user_obj
 
     def create_ortho(self,nom,prenom,email,password):
-        ortho_user = self.create_user(nom,prenom,email,password,is_active = True,is_ortho = True)
+        ortho_user = self.create_user(nom=nom,prenom=prenom,email=email,password=password,is_ortho = True)
         return ortho_user 
 
     def create_superuser(self,nom,prenom,email,numero_tel,password):
@@ -57,8 +57,6 @@ class User(AbstractBaseUser):
         self.full_clean()
         super().save(*args, **kwargs)
 
-    def is_patient(self):
-        return hasattr(self, 'patient')
        
     def has_perm(self,perm,obj=None):
         return True
@@ -87,10 +85,6 @@ class Patient(models.Model):
     patient = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name='Patient')
     ortho = models.ForeignKey(User,on_delete=models.CASCADE,related_name='Ortho')
     rdv_duration = models.DurationField(default=timedelta(minutes=30))
-
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.patient.nom
