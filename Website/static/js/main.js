@@ -346,9 +346,12 @@ function (_Component) {
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Calendrier).call(this));
 
-    _this.handleClickDate = function (date) {
+    _this.handleClickHeure = function () {};
+
+    _this.handleClickJour = function (date) {
       _this.setState({
-        showHoraire: true
+        showHoraire: true,
+        horaire: date.toString()
       });
     };
 
@@ -361,7 +364,8 @@ function (_Component) {
 
     _this.state = {
       showHoraire: false,
-      date: new Date()
+      date: new Date(),
+      horaire: ""
     };
     return _this;
   }
@@ -370,12 +374,13 @@ function (_Component) {
     key: "render",
     value: function render() {
       var showHoraire = this.state.showHoraire;
+      var horaire = this.state.horaire;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Container"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Row"], {
         className: "justify-content-md-center"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
         md: "4"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_calendar__WEBPACK_IMPORTED_MODULE_2___default.a, {
-        onClickDay: this.handleClickDate,
+        onClickDay: this.handleClickJour,
         minDetail: "month",
         tileDisabled: this.disableWeekend,
         minDate: new Date(),
@@ -383,7 +388,10 @@ function (_Component) {
         value: this.state.date
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
         md: "4"
-      }, showHoraire ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, "Horaire disponible:") : ""))));
+      }, showHoraire ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, "Horaire disponible:", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, {
+        action: true,
+        onClick: this.handleClickHeure
+      }, " ", horaire, " "))) : ""))));
     }
   }]);
 

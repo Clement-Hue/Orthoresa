@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Container,Col,Row,Button,Form } from 'react-bootstrap';
+import {Container,Col,Row,ListGroup } from 'react-bootstrap';
 import Calendar from 'react-calendar'
 import moment from 'moment'
 
@@ -11,13 +11,18 @@ class Calendrier extends Component
         super()
         this.state = {
             showHoraire:false,
-            date: new Date
+            date: new Date,
+            horaire: ""
         }
     }
 
-    handleClickDate = date => {
+    handleClickHeure = () => {
+    }
+
+    handleClickJour = date => {
         this.setState({
-            showHoraire: true
+            showHoraire: true,
+            horaire: date.toString()
         })
     }
 
@@ -28,12 +33,13 @@ class Calendrier extends Component
   render()
   {
     const {showHoraire} = this.state
+    const {horaire} = this.state
     return ( <>
             <Container>
                 <Row className="justify-content-md-center">
                     <Col md="4">
                         <Calendar
-                            onClickDay = {this.handleClickDate}
+                            onClickDay = {this.handleClickJour}
                             minDetail = "month"
                             tileDisabled = {this.disableWeekend}
                             minDate = {new Date}
@@ -44,7 +50,10 @@ class Calendrier extends Component
                     <Col md="4">
                     {showHoraire ? 
                         <div>
-                            Horaire disponible:
+                            Horaire disponible: 
+                            <ListGroup>
+                                <ListGroup.Item action onClick={this.handleClickHeure}> {horaire} </ListGroup.Item>
+                            </ListGroup>
                         </div>
                     : ""}
                     </Col>

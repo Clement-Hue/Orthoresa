@@ -53,4 +53,4 @@ class DefaultHoraire(models.Model):
     jeudi = models.BooleanField(default=True)
     vendredi = models.BooleanField(default=True)
     samedi = models.BooleanField(default=False)
-    ortho = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True)
+    ortho = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name="horaire")
