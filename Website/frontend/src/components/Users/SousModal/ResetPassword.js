@@ -21,7 +21,7 @@ class ResetPassword extends Component{
      */
     resetPassword (data) {
         this.setState({item:"loading"});
-        axios.post("/api/user/password/reset_password/",data)
+        axios.post("/auth/initiate_reset_password/",data)
             .then(response => {
                 this.setState({
                     item:"successMessage"

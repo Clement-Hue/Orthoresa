@@ -17,7 +17,7 @@ class listePatientPage extends Component
     }
 
     load_patient(){
-        axiosAuth.get("/api/ortho/patient_management/")
+        axiosAuth.get("/ortho/patient/")
             .then(response => {
                 this.setState({
                     liste_patient: response.data
@@ -30,7 +30,7 @@ class listePatientPage extends Component
             activatedPatient_id: patient_id,
             loading:true
         })
-        axiosAuth.post(`/api/ortho/patient_management/active_patient/`,{patient_id: patient_id})
+        axiosAuth.put(`/ortho/patient/${patient_id}/activation/`)
             .then(response => {
                 let index = this.state.liste_patient.findIndex(patient => patient.id == patient_id)
                 let liste_patient = [...this.state.liste_patient]
@@ -52,7 +52,7 @@ class listePatientPage extends Component
         const patient_id = e.target.value
         if (!confirm(`Êtes-vous sûr de vouloir supprimer ce patient ?`))
             return
-        axiosAuth.delete(`/api/ortho/patient_management/${patient_id}/`)
+        axiosAuth.delete(`/ortho/patient/${patient_id}/supprime/`)
             .then(response => {
                 let index = this.state.liste_patient.findIndex(patient => patient.id == patient_id);
                 let liste_patient = [...this.state.liste_patient];
@@ -63,9 +63,18 @@ class listePatientPage extends Component
             })
             .catch(error => {
                 alert("Une erreur s'est produite")
-                console.log(error)
+                console.log(error.response)
             })
 
+    }
+
+    change_rdv_duration = (patient_id,selectRdvDuration) => {
+        axiosAuth.put(`/ortho/patient/${patient_id}/update/`,{
+            rdv_duration: selectRdvDuration.value
+        })
+        .catch(error => {
+            console.log(error.response)
+        })
     }
 
     listPatient_nonActive = () => {
@@ -106,6 +115,7 @@ class listePatientPage extends Component
 
     listPatient_Active= () => {
         const {liste_patient} = this.state
+        const {selectRdvDuration} = this.state
         const options = [
             {label:"15 min", value:"00:15:00"},
             {label:"30 min", value:"00:30:00"},
@@ -129,8 +139,9 @@ class listePatientPage extends Component
                             </td>
                             <td >
                                 <Select
+                                    onChange = {this.change_rdv_duration.bind(this,patient.id)}
                                     options={options}
-                                    defaultValue={options.find(option => option.value == patient.Patient.rdv_duration)}
+                                    defaultValue={options.find(option => option.value == patient.details.rdv_duration)}
                                     menuPortalTarget={document.body}
                                 />
                             </td>

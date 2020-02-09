@@ -42,7 +42,7 @@ INSTALLED_APPS = [
     'corsheaders',
     "debug_toolbar",
 
-    'Website',
+    "Website",
     'frontend',
     'calendrier',
     'users',

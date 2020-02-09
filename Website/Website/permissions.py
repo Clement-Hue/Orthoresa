@@ -1,20 +1,18 @@
 from rest_framework import permissions
-from rest_framework.permissions import BasePermission,SAFE_METHODS
+from rest_framework.permissions import BasePermission,SAFE_METHODS, IsAuthenticated
+from users.models import User,Patient
+from Ortho_panel.models import Absence, Rendez_vous
 
-
-
-class IsOrtho(permissions.BasePermission):
-    """
-    Vérifie si l'utilisateur est une orthophoniste
-    """
-
+class IoOrtho(BasePermission):
     def has_permission(self, request, view):
         return request.user.is_ortho
+    
 
-
-class IsOwnerProfileOrReadOnly(BasePermission):
-    def has_object_permission(self, request, view, obj):
-        if request.method in SAFE_METHODS:
-            return True
-        return obj==request.user
+class IsOrthoPermission(IsAuthenticated):
+    """
+    Vérifie si l'utilisateur est une orthophoniste et que les patient,absence et rendez-vous
+    modifié lui appartient
+    """
+    def get_permissions(self):
+        return super().get_permissions() + [IsOrtho()]
 

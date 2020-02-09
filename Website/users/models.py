@@ -7,14 +7,6 @@ from datetime import timedelta
 
 class UserManager(BaseUserManager):
     def create_user(self,nom,prenom, email,numero_tel =None,password= None, is_active = False, is_admin=False,is_ortho = False ,is_staff=False):
-        if not email:
-            raise ValueError("Une adresse mail est obligatoire")
-        if not password:
-            raise ValueError("Un mot de passe est obligatoire")
-        if not nom:
-            raise ValueError('Le nom est obligatoire')
-        if not prenom:
-            raise ValueError('Le prénom est obligatoire')
         user_obj = self.model()
         user_obj.email = self.normalize_email(email)
         user_obj.nom = nom
@@ -29,11 +21,7 @@ class UserManager(BaseUserManager):
         return user_obj
 
     def create_ortho(self,nom,prenom,email,password):
-        ortho_user = self.create_user(nom,prenom,email,password,is_active = True,is_ortho = True)
-        return ortho_user 
-
-    def create_admin(self,nom,prenom,email,password):
-        ortho_user = self.create_user(nom,prenom,email,password,is_active = True,is_admin = True,is_staff = True,is_ortho = True)
+        ortho_user = self.create_user(nom=nom,prenom=prenom,email=email,password=password,is_ortho = True)
         return ortho_user 
 
     def create_superuser(self,nom,prenom,email,numero_tel,password):
@@ -41,6 +29,8 @@ class UserManager(BaseUserManager):
         super_user.is_superuser = True
         return super_user 
 
+    def create(self,**kwargs):
+        return self.create_user(**kwargs)
 
 class User(AbstractBaseUser):
     nom = models.CharField(max_length=20)
@@ -63,13 +53,16 @@ class User(AbstractBaseUser):
     def __str__(self):
         return self.nom
 
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
+       
     def has_perm(self,perm,obj=None):
         return True
 
     def has_module_perms(self,app_label):
         return True
-       
 
     def clean(self):
         super(User, self).clean()
@@ -86,18 +79,12 @@ class User(AbstractBaseUser):
         "Returns the short name for the user."
         return self.prenom
 
-    def email_user(self, subject, message, from_email=None, **kwargs):
-        """
-        Sends an email to this User.
-        """
-        send_mail(subject, message, from_email, [self.email], **kwargs)
 
 
 class Patient(models.Model):
     patient = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name='Patient')
     ortho = models.ForeignKey(User,on_delete=models.CASCADE,related_name='Ortho')
     rdv_duration = models.DurationField(default=timedelta(minutes=30))
-
 
     def __str__(self):
         return self.patient.nom

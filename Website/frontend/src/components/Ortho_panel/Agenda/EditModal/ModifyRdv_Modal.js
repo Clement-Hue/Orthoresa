@@ -31,7 +31,7 @@ export default class ModifyRdv_Modal extends Component {
      */
     Modify_Rendez_vous(data){
         this.setState({loading:true})
-        axiosAuth.patch("/api/ortho/rendez_vous/" + this.props.rdv_id + "/" ,data )
+        axiosAuth.put(`/ortho/rendez_vous/${this.props.rdv_id}/update/`,data )
           .then(response => {
             var newItem = {'rdv_id':response.data.id}
             this.props.setItems(newItem)

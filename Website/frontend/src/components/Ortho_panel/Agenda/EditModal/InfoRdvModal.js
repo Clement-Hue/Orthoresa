@@ -24,7 +24,7 @@ export default class InfoRdvModal extends Component {
      * Charge le rendez-vous selectionné
      */
     load_Rendez_vous(){
-        axiosAuth.get(`/api/ortho/rendez_vous/${this.props.rdv_id}/`)
+        axiosAuth.get(`/ortho/rendez_vous/${this.props.rdv_id}/`)
           .then(response => {
               var rdv = response.data
               this.setState({

@@ -25,7 +25,7 @@ export default class AgendaModal extends Component {
      * @param  {} data: donnée à envoyé à la Base de donnée
      */
     Create_Absence(data){
-        axiosAuth.post("/api/ortho/absence/",data )
+        axiosAuth.post("/ortho/absence/create/",data )
         .then(response => {
             var newItem = {'abs_id':response.data.id}
             this.props.setItems(newItem)
