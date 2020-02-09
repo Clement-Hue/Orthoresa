@@ -132,9 +132,9 @@ def update_rendezVous(*,
     "date_rdv": debut,
     "date_ancien_rdv": rdv_debut
     }
-    if confirme is True and rdv_confirm is False:
+    if confirme is True and rdv_confirm is False: # vérifie si le rdv n'était pas confirmé
         RendezVousEmail(context=context).send(to=[rendez_vous.patient.email])
-    elif rendez_vous.confirme is True and rdv_debut != debut:
+    elif rendez_vous.confirme is True and rdv_debut != debut: # vérifie si la date de début à changé
         RendezVousChangeEmail(context=context).send(to=[rendez_vous.patient.email])
     return rendez_vous
 
@@ -144,7 +144,7 @@ def supprime_rendezVous(*,
                         ortho: User
                         ): 
     rendez_vous.delete()
-    if rendez_vous.confirme is True:
+    if rendez_vous.confirme is True: # Si le rdv était confirmé, on envoie un mail pour prévenir le patient
         context = {
             "ortho": ortho,
             "patient": rendez_vous.patient,

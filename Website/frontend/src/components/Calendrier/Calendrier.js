@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
-import ReactDOM from "react-dom";
+import {Container,Col,Row,Button,Form } from 'react-bootstrap';
+import Calendar from 'react-calendar'
 
 
 
@@ -9,9 +10,15 @@ class Calendrier extends Component
   render()
   {
     return (
-        <div>
-            Hello world
-        </div>
+        <>
+            <Container>
+                <Row className="justify-content-md-center">
+                    <Col md="4">
+                        <Calendar/>
+                    </Col>
+                </Row>
+            </Container>
+        </>
     );
   }
 }
