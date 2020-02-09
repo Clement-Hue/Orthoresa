@@ -309,6 +309,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
 /* harmony import */ var react_calendar__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-calendar */ "./node_modules/react-calendar/dist/entry.js");
 /* harmony import */ var react_calendar__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_calendar__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
@@ -331,25 +333,57 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
+
 var Calendrier =
 /*#__PURE__*/
 function (_Component) {
   _inherits(Calendrier, _Component);
 
   function Calendrier() {
+    var _this;
+
     _classCallCheck(this, Calendrier);
 
-    return _possibleConstructorReturn(this, _getPrototypeOf(Calendrier).apply(this, arguments));
+    _this = _possibleConstructorReturn(this, _getPrototypeOf(Calendrier).call(this));
+
+    _this.handleClickDate = function (date) {
+      _this.setState({
+        showHoraire: true
+      });
+    };
+
+    _this.disableWeekend = function (_ref) {
+      var activeStartDate = _ref.activeStartDate,
+          date = _ref.date,
+          view = _ref.view;
+      return date.getDay() === 6 || date.getDay() === 0;
+    };
+
+    _this.state = {
+      showHoraire: false,
+      date: new Date()
+    };
+    return _this;
   }
 
   _createClass(Calendrier, [{
     key: "render",
     value: function render() {
+      var showHoraire = this.state.showHoraire;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Container"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Row"], {
         className: "justify-content-md-center"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
         md: "4"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_calendar__WEBPACK_IMPORTED_MODULE_2___default.a, null)))));
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_calendar__WEBPACK_IMPORTED_MODULE_2___default.a, {
+        onClickDay: this.handleClickDate,
+        minDetail: "month",
+        tileDisabled: this.disableWeekend,
+        minDate: new Date(),
+        maxDate: new Date(Date.now() + 18140e5),
+        value: this.state.date
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
+        md: "4"
+      }, showHoraire ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, "Horaire disponible:") : ""))));
     }
   }]);
 
