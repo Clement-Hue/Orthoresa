@@ -15,7 +15,7 @@ from Website.utils import inline_serializer
 from .services import (active_patient, change_rdv_duration, supprime_patient, 
     create_absence, update_absence, supprime_absence, create_rendezVous,update_rendezVous,
     supprime_rendezVous)
-from .selectors import get_absence
+from .querysets import get_absence
 
 
 class AbsenceListeView(ApiErrorsMixin,ListAPIView):

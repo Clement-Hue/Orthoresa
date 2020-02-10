@@ -3,5 +3,5 @@ from .views import HoraireDisponibleView
 
 
 urlpatterns = [
-    path("heureDisponible/",HoraireDisponibleView.as_view(),name="heure_disponible")
+    path("heureDisponible/<int:annee>/<int:mois>/<int:jour>/",HoraireDisponibleView.as_view(),name="heure_disponible")
 ]
