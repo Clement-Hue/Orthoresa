@@ -16,7 +16,7 @@ def time_to_datetime(time_object,annee,mois,jour):
                     day=jour,
                     hour=time_object.hour,
                     minute=time_object.minute,
-                    second=time_object.second).astimezone(timezone('Europe/Paris'))
+                    second=time_object.second)
 
 
 def seconds_to_time(total_secondes):
@@ -34,7 +34,7 @@ def seconds_to_string(total_secondes):
     :param total_secondes: nombre de seconde total
     :return:  chaine de caractère formaté en heure:minute:seconde dans le timezone de la France
     """
-    return datetime.fromtimestamp(total_secondes).astimezone(timezone('Europe/Paris')).strftime("%H:%M:%S")
+    return datetime.fromtimestamp(total_secondes,tz=timezone('Europe/Paris')).strftime("%H:%M:%S")
 
 
 def date_with_timezone(annee,mois,jour):
@@ -45,7 +45,7 @@ def date_with_timezone(annee,mois,jour):
     :param jour: jour du datetime
     :return: datetime objet dans le timezone de France
     """
-    return  datetime(year=annee,month=mois,day=jour).astimezone(timezone('Europe/Paris'))
+    return  datetime(year=annee,month=mois,day=jour,tzinfo=timezone('Europe/Paris'))
 
 
 def seconds_to_datetime(total_secondes,annee,mois,jour):
@@ -59,4 +59,12 @@ def seconds_to_datetime(total_secondes,annee,mois,jour):
     passé en paramètre
     """
     time_object = seconds_to_time(total_secondes)
-    return time_to_datetime(time_object,annee,mois,jour)
+    return  datetime(
+                    year=annee,
+                    month=mois,
+                    day=jour,
+                    hour=time_object.hour,
+                    minute=time_object.minute,
+                    second=time_object.second,
+                    tzinfo=timezone('Europe/Paris'))
+

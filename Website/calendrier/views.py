@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from Ortho_panel.models import DefaultHoraire, Absence, Rendez_vous
 from django.db.models import Q
 from .utils import (time_to_seconds, seconds_to_time,seconds_to_string, date_with_timezone,
-    seconds_to_datetime,time_to_datetime)
+    seconds_to_datetime)
 from datetime import datetime, timedelta
 from pytz import timezone
 from .services import check_absences

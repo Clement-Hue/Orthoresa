@@ -1,6 +1,7 @@
 from Ortho_panel.models import Absence
-from .utils import seconds_to_datetime
+from .utils import seconds_to_datetime, seconds_to_time
 from datetime import timedelta
+from pytz import timezone
 
 
 def check_absences(*,
@@ -12,7 +13,8 @@ def check_absences(*,
                    ) -> bool:
     heure = seconds_to_datetime(heure,annee,mois,jour)
     for absence in liste_absence:
-        if absence.debut - timedelta(minutes=30) < heure < absence.fin:
+        # à remplacer avec le temps de rdv du patient au lieu de 30 min
+        if (absence.debut - timedelta(minutes=30)) < heure < absence.fin:
             return True
     return False
     

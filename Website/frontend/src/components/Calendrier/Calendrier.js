@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import {Container,Col,Row,ListGroup } from 'react-bootstrap';
 import Calendar from 'react-calendar'
 import moment from 'moment'
+import axiosAuth from "../Axios"
 
 
 
@@ -12,7 +13,7 @@ class Calendrier extends Component
         this.state = {
             showHoraire:false,
             date: new Date,
-            horaire: ""
+            horaires: [] 
         }
     }
 
@@ -20,10 +21,13 @@ class Calendrier extends Component
     }
 
     handleClickJour = date => {
-        this.setState({
-            showHoraire: true,
-            horaire: date.toString()
-        })
+        axiosAuth.get(`/calendrier/heureDisponible/${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}/`)
+            .then(response => {
+                this.setState({
+                    showHoraire: true,
+                    horaires: response.data.heure
+                })
+            })
     }
 
     disableWeekend = ({activeStartDate, date, view }) =>(
@@ -33,7 +37,7 @@ class Calendrier extends Component
   render()
   {
     const {showHoraire} = this.state
-    const {horaire} = this.state
+    const {horaires} = this.state
     return ( <>
             <Container>
                 <Row className="justify-content-md-center">
@@ -52,7 +56,9 @@ class Calendrier extends Component
                         <div>
                             Horaire disponible: 
                             <ListGroup>
-                                <ListGroup.Item action onClick={this.handleClickHeure}> {horaire} </ListGroup.Item>
+                                {horaires.map(horaire => (
+                                    <ListGroup.Item key={horaire} action onClick={this.handleClickHeure}> {horaire} </ListGroup.Item>
+                                ))}
                             </ListGroup>
                         </div>
                     : ""}
