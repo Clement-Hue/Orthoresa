@@ -34,7 +34,7 @@ def seconds_to_string(total_secondes):
     :param total_secondes: nombre de seconde total
     :return:  chaine de caractère formaté en heure:minute:seconde dans le timezone de la France
     """
-    return datetime.fromtimestamp(total_secondes,tz=timezone('Europe/Paris')).strftime("%H:%M:%S")
+    return datetime.fromtimestamp(total_secondes).strftime("%H:%M:%S")
 
 
 def date_with_timezone(annee,mois,jour):
