@@ -9,14 +9,6 @@ def time_to_seconds(time_object):
     """
     return int(time_object.hour) * 3600 + int(time_object.minute) * 60 + int(time_object.second) 
 
-def time_to_datetime(time_object,annee,mois,jour):
-    return  datetime(
-                    year=annee,
-                    month=mois,
-                    day=jour,
-                    hour=time_object.hour,
-                    minute=time_object.minute,
-                    second=time_object.second)
 
 
 def seconds_to_time(total_secondes):
@@ -68,3 +60,11 @@ def seconds_to_datetime(total_secondes,annee,mois,jour):
                     second=time_object.second,
                     tzinfo=timezone('Europe/Paris'))
 
+
+def timedelta_to_minutes(timedelta):
+    """
+    Convertie un timedelta en nombre de minute
+    :param timedleta
+    :return: nombre de minutes
+    """
+    return (timedelta.seconds%3600) // 60 

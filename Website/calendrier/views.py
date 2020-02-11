@@ -29,20 +29,19 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
         ortho = self.request.user.Patient.ortho
         if ortho is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
-
+        patient_rdv_duration = self.request.user.Patient.rdv_duration
         debut_jour = ortho.horaire.debut_jour
         fin_jour = ortho.horaire.fin_jour
         debut_pause_midi = ortho.horaire.debutPause_midi
         fin_pause_midi = ortho.horaire.finPause_midi
-        date_borne_inf = date_with_timezone(annee=annee,mois=mois,jour=jour)
-        date_borne_sup = date_with_timezone(annee=annee,mois=mois,jour=jour+1)
-        liste_absence = liste_daily_absences(ortho,date_borne_inf,date_borne_sup)
+
+        liste_absence = liste_daily_absences(ortho=ortho,annee=annee,mois=mois,jour=jour)
 
         for heure in range(time_to_seconds(debut_jour),time_to_seconds(fin_jour),30*60):
             if debut_pause_midi <=  seconds_to_time(heure) < fin_pause_midi: # convert heure to datetime.time
                 continue
             
-            if (check_absences(liste_absence=liste_absence,annee=annee,mois=mois,jour=jour,heure=heure)):
+            if (check_absences(liste_absence=liste_absence,annee=annee,mois=mois,jour=jour,heure=heure,patient_rdv_duration=patient_rdv_duration)):
                 continue
 
             liste_heure.append(seconds_to_string(heure))

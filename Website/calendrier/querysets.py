@@ -1,9 +1,11 @@
 from Ortho_panel.models import Absence
 from django.db.models import Q
 from users.models import User
-from datetime import datetime
+from .utils import date_with_timezone
 
-def liste_daily_absences(ortho: User,date_borne_inf: datetime, date_borne_sup: datetime) -> Absence: 
+def liste_daily_absences(*,ortho: User,annee:int,mois:int,jour:int ) -> Absence: 
+    date_borne_inf = date_with_timezone(annee=annee,mois=mois,jour=jour)
+    date_borne_sup = date_with_timezone(annee=annee,mois=mois,jour=jour+1)
     liste_absence = Absence.objects.filter(
         Q(ortho=ortho),
         Q(debut__gt=date_borne_inf,debut__lt=date_borne_sup) 
