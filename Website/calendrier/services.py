@@ -1,5 +1,5 @@
 from Ortho_panel.models import Absence
-from .utils import seconds_to_datetime, timedelta_to_minutes
+from .utils import seconds_to_datetime, timedelta_to_minutes, datetime_to_string
 from datetime import timedelta
 from pytz import timezone
 
@@ -18,6 +18,7 @@ def check_absences(*,
         absence.debut = absence.debut.astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
         absence.fin = absence.fin.astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
         if absence.debut - timedelta(minutes=patient_rdv_duration) < heure < absence.fin:
-            return True
+            heure = datetime_to_string(absence.fin)
+            return True 
     return False
     

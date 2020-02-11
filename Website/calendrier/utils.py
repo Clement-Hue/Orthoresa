@@ -28,6 +28,8 @@ def seconds_to_string(total_secondes):
     """
     return datetime.fromtimestamp(total_secondes).strftime("%H:%M:%S")
 
+def datetime_to_string(datetime_object):
+    return datetime_object.strftime("%H:%M:%S")
 
 def date_with_timezone(annee,mois,jour):
     """
