@@ -3,6 +3,7 @@ import {Container,Col,Row,ListGroup } from 'react-bootstrap';
 import Calendar from 'react-calendar'
 import moment from 'moment'
 import axiosAuth from "../Axios"
+import "./Calendrier.css"
 
 
 
@@ -55,7 +56,7 @@ class Calendrier extends Component
                     {showHoraire ? 
                         <div>
                             Horaire disponible: 
-                            <ListGroup>
+                            <ListGroup >
                                 {horaires.map(horaire => (
                                     <ListGroup.Item key={horaire} action onClick={this.handleClickHeure}> {horaire} </ListGroup.Item>
                                 ))}

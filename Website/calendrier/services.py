@@ -1,6 +1,6 @@
 from Ortho_panel.models import Absence
 from .utils import seconds_to_datetime, timedelta_to_minutes
-from datetime import timedelta,datetime
+from datetime import timedelta
 from pytz import timezone
 
 
@@ -10,10 +10,9 @@ def check_absences(*,
                    mois: int,
                    jour: int,
                    heure: int,
-                   patient_rdv_duration:datetime
+                   patient_rdv_duration:int
                    ) -> bool:
     heure = seconds_to_datetime(heure,annee,mois,jour)
-    patient_rdv_duration = timedelta_to_minutes(patient_rdv_duration)
     for absence in liste_absence:
         # met les heures des absences au timezone de France et enlève l'offset de 1h
         absence.debut = absence.debut.astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))

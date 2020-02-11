@@ -67,4 +67,4 @@ def timedelta_to_minutes(timedelta):
     :param timedleta
     :return: nombre de minutes
     """
-    return (timedelta.seconds%3600) // 60 
+    return timedelta.seconds // 60 

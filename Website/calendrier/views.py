@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from Ortho_panel.models import DefaultHoraire, Absence, Rendez_vous
 from django.db.models import Q
 from .utils import (time_to_seconds, seconds_to_time,seconds_to_string, date_with_timezone,
-    seconds_to_datetime)
+    seconds_to_datetime, timedelta_to_minutes)
 from datetime import datetime, timedelta
 from pytz import timezone
 from .services import check_absences
@@ -29,7 +29,7 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
         ortho = self.request.user.Patient.ortho
         if ortho is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        patient_rdv_duration = self.request.user.Patient.rdv_duration
+        patient_rdv_duration = timedelta_to_minutes(self.request.user.Patient.rdv_duration)
         debut_jour = ortho.horaire.debut_jour
         fin_jour = ortho.horaire.fin_jour
         debut_pause_midi = ortho.horaire.debutPause_midi
@@ -37,7 +37,7 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
 
         liste_absence = liste_daily_absences(ortho=ortho,annee=annee,mois=mois,jour=jour)
 
-        for heure in range(time_to_seconds(debut_jour),time_to_seconds(fin_jour),30*60):
+        for heure in range(time_to_seconds(debut_jour),time_to_seconds(fin_jour),patient_rdv_duration*60):
             if debut_pause_midi <=  seconds_to_time(heure) < fin_pause_midi: # convert heure to datetime.time
                 continue
             
