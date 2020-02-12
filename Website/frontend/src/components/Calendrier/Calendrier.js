@@ -19,13 +19,15 @@ class Calendrier extends Component
     }
 
     handleClickHeure  (horaire) {
-        horaire = moment(horaire,"HH:mm:ss")
-//        axiosAuth.post("")
+        const date = this.state.date
+        horaire = moment(`${date.getFullYear()}-${date.getMonth()}-${date.getDate()} ${horaire}`).toDate()
+        console.log(horaire)
+//        axiosAuth.post("/calendrier/rendez_vous/",{debut: horaire})
 //            .then(response => {
-//
+//                console.log(response.data)
 //            })
 //            .catch(error => {
-//                console.log(error)
+//                console.log(error.response)
 //            })
     }
 
@@ -34,7 +36,8 @@ class Calendrier extends Component
             .then(response => {
                 this.setState({
                     showHoraire: true,
-                    horaires: response.data.heure
+                    horaires: response.data.heure,
+                    date: date
                 })
             })
     }
@@ -57,7 +60,6 @@ class Calendrier extends Component
                             tileDisabled = {this.disableWeekend}
                             minDate = {new Date}
                             maxDate = {new Date(Date.now() + 18140e5)}
-                            value = {this.state.date}
                         />
                     </Col>
                     <Col md="4">

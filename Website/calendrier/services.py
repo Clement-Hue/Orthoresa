@@ -1,6 +1,7 @@
-from Ortho_panel.models import Absence, DefaultHoraire
+from Ortho_panel.models import Absence, DefaultHoraire, Rendez_vous
 from users.models import User
-from .utils import timedelta_to_minutes, time_to_string, time_to_datetime
+from Ortho_panel.services import create_rendezVous
+from .utils import  time_to_string, time_to_datetime
 from datetime import timedelta, datetime
 from .querysets import liste_events
 from pytz import timezone
@@ -12,7 +13,7 @@ def check_overlap_event(*,
                    mois: int,
                    jour: int,
                    heure: datetime,
-                   patient_rdv_duration:int
+                   patient_rdv_duration:timedelta
                    ) -> datetime:
     """
     Parcour toutes les absences et rendez-vous et décale l'heure si celle-ci chevauche
@@ -22,7 +23,7 @@ def check_overlap_event(*,
         # met les heures des absences au timezone de France et enlève l'offset de 1h
         event['debut'] = event['debut'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
         event['fin'] = event['fin'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
-        if event['debut'] - timedelta(minutes=patient_rdv_duration) < heure < event['fin']:
+        if event['debut'] - patient_rdv_duration < heure < event['fin']:
             heure = event['fin']
     return heure
     
@@ -30,7 +31,7 @@ def check_overlap_event(*,
 def liste_horaire(*,
                     ortho:User,
                     ortho_horaire: DefaultHoraire,
-                    rdv_duration:int,
+                    rdv_duration:timedelta,
                     annee:int,
                     mois:int,
                     jour:int
@@ -41,7 +42,6 @@ def liste_horaire(*,
     :return: liste d'horaire disponible pour un rendez-vous
     """
     liste_heure = list()
-    patient_rdv_duration = timedelta_to_minutes(rdv_duration)
     # On convertie tout en datetime car c'est plus simple
     debut_jour = time_to_datetime(ortho_horaire.debut_jour,annee,mois,jour)
     fin_jour = time_to_datetime(ortho_horaire.fin_jour,annee,mois,jour)
@@ -51,13 +51,24 @@ def liste_horaire(*,
     liste_RdvAbs = liste_events(ortho=ortho,annee=annee,mois=mois,jour=jour)
 
     heure = debut_jour
-    while heure <= fin_jour - timedelta(minutes= patient_rdv_duration):
-        heure = check_overlap_event(liste_event=liste_RdvAbs ,annee=annee,mois=mois,jour=jour,heure=heure,patient_rdv_duration=patient_rdv_duration)
-        if debut_pause_midi - timedelta(minutes=patient_rdv_duration) < heure < fin_pause_midi:
+    while heure <= fin_jour - rdv_duration:
+        heure = check_overlap_event(liste_event=liste_RdvAbs ,annee=annee,mois=mois,jour=jour,heure=heure,patient_rdv_duration=rdv_duration)
+        if debut_pause_midi - rdv_duration < heure < fin_pause_midi:
             heure = fin_pause_midi
-        if heure <= fin_jour - timedelta(minutes= patient_rdv_duration):
+        if heure <= fin_jour - rdv_duration:
             liste_heure.append(time_to_string(heure))
             
-        heure = heure + timedelta(minutes=patient_rdv_duration)
+        heure = heure + rdv_duration
     return liste_heure
             
+
+def prise_de_rendez_vous(*,
+                        ortho:User,
+                        patient:User,
+                        rdv_duration:timedelta,
+                        debut: datetime
+                        ) -> Rendez_vous:
+    fin = debut + rdv_duration
+    rendez_vous = create_rendezVous(ortho=ortho,patient=patient,debut=debut,
+        fin=fin,confirme=False,commentaire="")
+    return rendez_vous
