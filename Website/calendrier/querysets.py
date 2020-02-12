@@ -10,7 +10,7 @@ def liste_daily_absences(*,ortho: User,annee:int,mois:int,jour:int ) -> Absence:
         Q(ortho=ortho),
         Q(debut__gt=date_borne_inf,debut__lt=date_borne_sup) 
         | Q(fin__gt=date_borne_inf,fin__lt=date_borne_sup)
-        | Q(debut__lt=date_borne_inf,fin__gt=date_borne_sup))
+        | Q(debut__lt=date_borne_inf,fin__gt=date_borne_sup)).values("debut","fin")
     return liste_absence 
 
 
@@ -21,5 +21,11 @@ def liste_daily_rendezVous(*,ortho: User,annee:int,mois:int,jour:int ) -> Rendez
         Q(patient__Patient__ortho=ortho),
         Q(debut__gt=date_borne_inf,debut__lt=date_borne_sup) 
         | Q(fin__gt=date_borne_inf,fin__lt=date_borne_sup)
-        | Q(debut__lt=date_borne_inf,fin__gt=date_borne_sup))
+        | Q(debut__lt=date_borne_inf,fin__gt=date_borne_sup)).values("debut","fin")
     return liste_rendez_vous 
+
+def liste_events(*,ortho: User,annee:int,mois:int,jour:int):
+    liste_absence = liste_daily_absences(ortho=ortho,annee=annee,mois=mois,jour=jour)
+    liste_rendezVous = liste_daily_rendezVous(ortho=ortho,annee=annee,mois=mois,jour=jour)
+    liste_event = liste_absence.union(liste_rendezVous).order_by("debut")
+    return liste_event

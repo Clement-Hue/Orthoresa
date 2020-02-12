@@ -15,8 +15,9 @@ from django.core.exceptions import ObjectDoesNotExist
 from datetime import datetime, timedelta
 from pytz import timezone
 from .services import check_overlap_event 
-from .querysets import liste_daily_absences, liste_daily_rendezVous
-
+from .querysets import liste_events
+from operator import attrgetter
+from itertools import chain
 
 
 class HoraireDisponibleView(ApiErrorsMixin,APIView):
@@ -28,6 +29,7 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
 
     def get(self,request,annee,mois,jour):
         liste_heure = list()
+        # Renvoie une erreur si l'user n'a pas d'ortho ou si l'ortho n'a pas d'horaire par défault déifnis
         try:
             ortho = self.request.user.Patient.ortho
         except ObjectDoesNotExist:
@@ -43,21 +45,16 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
         debut_pause_midi = time_to_datetime(ortho_horaire.debutPause_midi, annee,mois,jour)
         fin_pause_midi = time_to_datetime(ortho_horaire.finPause_midi,annee,mois,jour)
 
-        liste_absence = liste_daily_absences(ortho=ortho,annee=annee,mois=mois,jour=jour)
-        liste_rendezVous = liste_daily_rendezVous(ortho=ortho,annee=annee,mois=mois,jour=jour)
+        liste_RdvAbs = liste_events(ortho=ortho,annee=annee,mois=mois,jour=jour)
+
         heure = debut_jour
         while heure <= fin_jour - timedelta(minutes= patient_rdv_duration):
+            heure = check_overlap_event(liste_event=liste_RdvAbs ,annee=annee,mois=mois,jour=jour,heure=heure,patient_rdv_duration=patient_rdv_duration)
             if debut_pause_midi - timedelta(minutes=patient_rdv_duration) < heure < fin_pause_midi:
                 heure = fin_pause_midi
-                continue
-            heure, overlap = check_overlap_event(liste_event=liste_absence,annee=annee,mois=mois,jour=jour,heure=heure,patient_rdv_duration=patient_rdv_duration)
-            if overlap: # si il y'a overlap l'heure prend la fin de l'absence, donc on recheck si cette heure est bonne grâce au continue
-                continue
-            heure, overlap = check_overlap_event(liste_event=liste_rendezVous,annee=annee,mois=mois,jour=jour,heure=heure,patient_rdv_duration=patient_rdv_duration)
-            if overlap: # si il y'a overlap l'heure prend la fin du rendez-vous, donc on recheck si cette heure est bonne grâce au continue
-                continue
-            
-            liste_heure.append(time_to_string(heure))
+            if heure <= fin_jour - timedelta(minutes= patient_rdv_duration):
+                liste_heure.append(time_to_string(heure))
+                
             heure = heure + timedelta(minutes=patient_rdv_duration)
 
         serializer = self.OutputSerializer({"heure":liste_heure})
