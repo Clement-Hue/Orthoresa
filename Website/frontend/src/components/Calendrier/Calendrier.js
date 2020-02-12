@@ -18,7 +18,15 @@ class Calendrier extends Component
         }
     }
 
-    handleClickHeure = () => {
+    handleClickHeure  (horaire) {
+        horaire = moment(horaire,"HH:mm:ss")
+//        axiosAuth.post("")
+//            .then(response => {
+//
+//            })
+//            .catch(error => {
+//                console.log(error)
+//            })
     }
 
     handleClickJour = date => {
@@ -58,7 +66,7 @@ class Calendrier extends Component
                             Horaire disponible: 
                             <ListGroup >
                                 {horaires.map(horaire => (
-                                    <ListGroup.Item key={horaire} action onClick={this.handleClickHeure}> {horaire} </ListGroup.Item>
+                                    <ListGroup.Item key={horaire} action onClick={this.handleClickHeure.bind(this,horaire)}> {moment(horaire,"HH:mm:ss").format("HH:mm")} </ListGroup.Item>
                                 ))}
                             </ListGroup>
                         </div>

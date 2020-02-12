@@ -382,8 +382,6 @@ function (_Component) {
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Calendrier).call(this));
 
-    _this.handleClickHeure = function () {};
-
     _this.handleClickJour = function (date) {
       _Axios__WEBPACK_IMPORTED_MODULE_4__["default"].get("/calendrier/heureDisponible/".concat(date.getFullYear(), "/").concat(date.getMonth() + 1, "/").concat(date.getDate(), "/")).then(function (response) {
         _this.setState({
@@ -409,6 +407,17 @@ function (_Component) {
   }
 
   _createClass(Calendrier, [{
+    key: "handleClickHeure",
+    value: function handleClickHeure(horaire) {
+      horaire = moment__WEBPACK_IMPORTED_MODULE_3___default()(horaire, "HH:mm:ss"); //        axiosAuth.post("")
+      //            .then(response => {
+      //
+      //            })
+      //            .catch(error => {
+      //                console.log(error)
+      //            })
+    }
+  }, {
     key: "render",
     value: function render() {
       var _this2 = this;
@@ -432,8 +441,8 @@ function (_Component) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, {
           key: horaire,
           action: true,
-          onClick: _this2.handleClickHeure
-        }, " ", horaire, " ");
+          onClick: _this2.handleClickHeure.bind(_this2, horaire)
+        }, " ", moment__WEBPACK_IMPORTED_MODULE_3___default()(horaire, "HH:mm:ss").format("HH:mm"), " ");
       }))) : ""))));
     }
   }]);
