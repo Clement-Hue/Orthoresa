@@ -33,7 +33,7 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
         return Response(serializer.data)
 
 
-class PriseDeRendezVousVIew(ApiErrorsMixin,APIView):
+class PriseDeRendezVousView(ApiErrorsMixin,APIView):
     permission_classes  = [permissions.IsAuthenticated]
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
@@ -48,7 +48,7 @@ class PriseDeRendezVousVIew(ApiErrorsMixin,APIView):
         patient_rdv_duration = self.request.user.Patient.rdv_duration
         rendez_vous = prise_de_rendez_vous(ortho=ortho,patient=self.request.user,
             rdv_duration=patient_rdv_duration,debut=serializer.validated_data['debut'])
-        data = {"id":rendez_vous}
+        data = {"id":rendez_vous.id}
         return Response(data=data,status=status.HTTP_201_CREATED)
 
         

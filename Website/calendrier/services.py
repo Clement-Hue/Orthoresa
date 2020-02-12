@@ -12,19 +12,23 @@ def check_overlap_event(*,
                    annee: int,
                    mois: int,
                    jour: int,
+                   debut_pause_midi:datetime,
+                   fin_pause_midi: datetime,
                    heure: datetime,
-                   patient_rdv_duration:timedelta
+                   rdv_duration:timedelta
                    ) -> datetime:
     """
     Parcour toutes les absences et rendez-vous et décale l'heure si celle-ci chevauche
-    une absence ou un rendez-vous
+    une absence ou un rendez-vous, ou si elle chevauche la pause du midi
     """
     for event in liste_event:
         # met les heures des absences au timezone de France et enlève l'offset de 1h
         event['debut'] = event['debut'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
         event['fin'] = event['fin'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
-        if event['debut'] - patient_rdv_duration < heure < event['fin']:
+        if event['debut'] - rdv_duration < heure < event['fin']:
             heure = event['fin']
+        if debut_pause_midi - rdv_duration < heure < fin_pause_midi:
+            heure = fin_pause_midi
     return heure
     
 
@@ -39,6 +43,7 @@ def liste_horaire(*,
     """
     Créer la liste des heures disponibles en fonctionn du début et fin de journée, de la durée
     de la pause du midi, et des absences ou rendez-vous présent pour un jour et une ortho donnée
+    :param rdv_duration: duré du rendez-vous d'un patient donné
     :return: liste d'horaire disponible pour un rendez-vous
     """
     liste_heure = list()
@@ -52,9 +57,9 @@ def liste_horaire(*,
 
     heure = debut_jour
     while heure <= fin_jour - rdv_duration:
-        heure = check_overlap_event(liste_event=liste_RdvAbs ,annee=annee,mois=mois,jour=jour,heure=heure,patient_rdv_duration=rdv_duration)
-        if debut_pause_midi - rdv_duration < heure < fin_pause_midi:
-            heure = fin_pause_midi
+        heure = check_overlap_event(liste_event=liste_RdvAbs ,annee=annee,mois=mois,jour=jour,
+        heure=heure,debut_pause_midi=debut_pause_midi,fin_pause_midi=fin_pause_midi,
+        rdv_duration=rdv_duration)
         if heure <= fin_jour - rdv_duration:
             liste_heure.append(time_to_string(heure))
             
@@ -68,6 +73,13 @@ def prise_de_rendez_vous(*,
                         rdv_duration:timedelta,
                         debut: datetime
                         ) -> Rendez_vous:
+    """
+    Créer un rendez-vous, lorsque le patient choisit une heure dans le calendrier,
+    mais ce rendez-vous n'est pas confirmé, et la date de fin est calculé à partir
+    de la durée de rendez-vous du patient
+    :param rdv_duration: durée de rendez-vous d'un patient donné
+    :return: rendez-vous créé mais non confirmé
+    """
     fin = debut + rdv_duration
     rendez_vous = create_rendezVous(ortho=ortho,patient=patient,debut=debut,
         fin=fin,confirme=False,commentaire="")
