@@ -2,7 +2,7 @@ from django.db import transaction
 from django.core.exceptions import ValidationError 
 from users.models import User,Patient
 from .models import Absence, Rendez_vous
-from .utils import overlapping
+from .querysets import overlapping
 from users.emails import ActivationEmail
 from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime
 import datetime

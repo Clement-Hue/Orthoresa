@@ -1,7 +1,6 @@
 from rest_framework import serializers
 from .models import Absence,Rendez_vous,DefaultHoraire
 from users.models import User,Patient
-from .utils import overlapping
 from django.db.models import Q
 
 

@@ -14,8 +14,8 @@ from .utils import (time_to_seconds, seconds_to_time,seconds_to_string, date_wit
 from django.core.exceptions import ObjectDoesNotExist
 from datetime import datetime, timedelta
 from pytz import timezone
-from .services import check_absences
-from .querysets import liste_daily_absences
+from .services import check_overlap_event 
+from .querysets import liste_daily_absences, liste_daily_rendezVous
 
 
 
@@ -44,13 +44,17 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
         fin_pause_midi = time_to_datetime(ortho_horaire.finPause_midi,annee,mois,jour)
 
         liste_absence = liste_daily_absences(ortho=ortho,annee=annee,mois=mois,jour=jour)
+        liste_rendezVous = liste_daily_rendezVous(ortho=ortho,annee=annee,mois=mois,jour=jour)
         heure = debut_jour
         while heure <= fin_jour - timedelta(minutes= patient_rdv_duration):
             if debut_pause_midi - timedelta(minutes=patient_rdv_duration) < heure < fin_pause_midi:
                 heure = fin_pause_midi
                 continue
-            heure, overlap = check_absences(liste_absence=liste_absence,annee=annee,mois=mois,jour=jour,heure=heure,patient_rdv_duration=patient_rdv_duration)
+            heure, overlap = check_overlap_event(liste_event=liste_absence,annee=annee,mois=mois,jour=jour,heure=heure,patient_rdv_duration=patient_rdv_duration)
             if overlap: # si il y'a overlap l'heure prend la fin de l'absence, donc on recheck si cette heure est bonne grâce au continue
+                continue
+            heure, overlap = check_overlap_event(liste_event=liste_rendezVous,annee=annee,mois=mois,jour=jour,heure=heure,patient_rdv_duration=patient_rdv_duration)
+            if overlap: # si il y'a overlap l'heure prend la fin du rendez-vous, donc on recheck si cette heure est bonne grâce au continue
                 continue
             
             liste_heure.append(time_to_string(heure))
