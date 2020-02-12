@@ -32,12 +32,16 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
             ortho = self.request.user.Patient.ortho
         except ObjectDoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
+        try:
+            ortho_horaire = ortho.horaire
+        except ObjectDoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
         patient_rdv_duration = timedelta_to_minutes(self.request.user.Patient.rdv_duration)
         # On convertie tout en datetime car c'est plus simple
-        debut_jour = time_to_datetime(ortho.horaire.debut_jour,annee,mois,jour)
-        fin_jour = time_to_datetime(ortho.horaire.fin_jour,annee,mois,jour)
-        debut_pause_midi = time_to_datetime(ortho.horaire.debutPause_midi, annee,mois,jour)
-        fin_pause_midi = time_to_datetime(ortho.horaire.finPause_midi,annee,mois,jour)
+        debut_jour = time_to_datetime(ortho_horaire.debut_jour,annee,mois,jour)
+        fin_jour = time_to_datetime(ortho_horaire.fin_jour,annee,mois,jour)
+        debut_pause_midi = time_to_datetime(ortho_horaire.debutPause_midi, annee,mois,jour)
+        fin_pause_midi = time_to_datetime(ortho_horaire.finPause_midi,annee,mois,jour)
 
         liste_absence = liste_daily_absences(ortho=ortho,annee=annee,mois=mois,jour=jour)
         heure = debut_jour
