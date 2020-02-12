@@ -11,7 +11,7 @@ from django.db.models import Q
 from .utils import (time_to_seconds, seconds_to_time,seconds_to_string, date_with_timezone,
     seconds_to_datetime, timedelta_to_minutes, time_to_string,
     time_to_datetime)
-
+from django.core.exceptions import ObjectDoesNotExist
 from datetime import datetime, timedelta
 from pytz import timezone
 from .services import check_absences
@@ -28,8 +28,9 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
 
     def get(self,request,annee,mois,jour):
         liste_heure = list()
-        ortho = self.request.user.Patient.ortho
-        if ortho is None:
+        try:
+            ortho = self.request.user.Patient.ortho
+        except ObjectDoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
         patient_rdv_duration = timedelta_to_minutes(self.request.user.Patient.rdv_duration)
         # On convertie tout en datetime car c'est plus simple
