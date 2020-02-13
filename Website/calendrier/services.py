@@ -21,11 +21,13 @@ def check_overlap_event(*,
     Parcour toutes les absences et rendez-vous et décale l'heure si celle-ci chevauche
     une absence ou un rendez-vous, ou si elle chevauche la pause du midi
     """
+    if debut_pause_midi - rdv_duration < heure < fin_pause_midi:  # évite les horaires durant la pause du midi si on ne rentre pas dans la boucle
+        heure = fin_pause_midi
     for event in liste_event:
         # met les heures des absences au timezone de France et enlève l'offset de 1h
         event['debut'] = event['debut'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
         event['fin'] = event['fin'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
-        if debut_pause_midi - rdv_duration < heure < fin_pause_midi: # permet de limiter le nombre de boucle
+        if debut_pause_midi - rdv_duration < heure < fin_pause_midi: 
             heure = fin_pause_midi
         if event['debut'] - rdv_duration < heure < event['fin']:
             heure = event['fin']
@@ -58,11 +60,10 @@ def liste_horaire(*,
     heure = debut_jour
     while heure <= fin_jour - rdv_duration:
         heure = check_overlap_event(liste_event=liste_RdvAbs ,annee=annee,mois=mois,jour=jour,
-        heure=heure,debut_pause_midi=debut_pause_midi,fin_pause_midi=fin_pause_midi,
-        rdv_duration=rdv_duration)
-        if (heure <= fin_jour - rdv_duration) and not(debut_pause_midi - rdv_duration < heure < fin_pause_midi):  
+            heure=heure,debut_pause_midi=debut_pause_midi,fin_pause_midi=fin_pause_midi,
+            rdv_duration=rdv_duration)
+        if heure <= fin_jour - rdv_duration :
             liste_heure.append(time_to_string(heure))
-            
         heure = heure + rdv_duration
     return liste_heure
             
