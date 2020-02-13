@@ -21,8 +21,6 @@ def check_overlap_event(*,
     Parcour toutes les absences et rendez-vous et décale l'heure si celle-ci chevauche
     une absence ou un rendez-vous, ou si elle chevauche la pause du midi
     """
-    if debut_pause_midi - rdv_duration < heure < fin_pause_midi:  # évite les horaires durant la pause du midi si on ne rentre pas dans la boucle
-        heure = fin_pause_midi
     for event in liste_event:
         # met les heures des absences au timezone de France et enlève l'offset de 1h
         event['debut'] = event['debut'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
@@ -31,6 +29,8 @@ def check_overlap_event(*,
             heure = fin_pause_midi
         if event['debut'] - rdv_duration < heure < event['fin']:
             heure = event['fin']
+    if debut_pause_midi - rdv_duration < heure < fin_pause_midi:  # évite les horaires durant la pause du midi si on ne rentre pas dans la boucle
+        heure = fin_pause_midi
     return heure
     
 

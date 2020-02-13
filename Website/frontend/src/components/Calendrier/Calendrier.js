@@ -78,6 +78,7 @@ class Calendrier extends Component
         <>
         <Modal.Body>
             Demande de rendez-vous effectué avec succès
+           <p>Vous recevrez prochainement un email de confirmation</p> 
         </Modal.Body>
         <Modal.Footer>
         <Button variant="secondary" onClick={this.handleClose}>
