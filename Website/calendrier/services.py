@@ -25,10 +25,10 @@ def check_overlap_event(*,
         # met les heures des absences au timezone de France et enlève l'offset de 1h
         event['debut'] = event['debut'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
         event['fin'] = event['fin'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
+        if debut_pause_midi - rdv_duration < heure < fin_pause_midi: # permet de limiter le nombre de boucle
+            heure = fin_pause_midi
         if event['debut'] - rdv_duration < heure < event['fin']:
             heure = event['fin']
-        if debut_pause_midi - rdv_duration < heure < fin_pause_midi:
-            heure = fin_pause_midi
     return heure
     
 
@@ -60,7 +60,7 @@ def liste_horaire(*,
         heure = check_overlap_event(liste_event=liste_RdvAbs ,annee=annee,mois=mois,jour=jour,
         heure=heure,debut_pause_midi=debut_pause_midi,fin_pause_midi=fin_pause_midi,
         rdv_duration=rdv_duration)
-        if heure <= fin_jour - rdv_duration:
+        if (heure <= fin_jour - rdv_duration) and not(debut_pause_midi - rdv_duration < heure < fin_pause_midi):  
             liste_heure.append(time_to_string(heure))
             
         heure = heure + rdv_duration
