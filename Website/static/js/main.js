@@ -376,13 +376,33 @@ function (_Component) {
   _inherits(Calendrier, _Component);
 
   function Calendrier() {
+    var _this2 = this;
+
     var _this;
 
     _classCallCheck(this, Calendrier);
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Calendrier).call(this));
 
-    _this.handleClickJour = function (date) {
+    _this.Create_Rendez_vous = function () {
+      _Axios__WEBPACK_IMPORTED_MODULE_4__["default"].post("/calendrier/rendez_vous/", _this.state.data).then(function (response) {
+        console.log(response.data);
+
+        _this.setState({
+          messageModal: "confirmation"
+        });
+      })["catch"](function (error) {
+        console.log(error.response);
+        alert("Impossible de prendre ce rendez-vous");
+      });
+
+      _this.setState({
+        showHoraire: false,
+        data: []
+      });
+    };
+
+    _this.load_listeHoraire = function (date) {
       _Axios__WEBPACK_IMPORTED_MODULE_4__["default"].get("/calendrier/heureDisponible/".concat(date.getFullYear(), "/").concat(date.getMonth() + 1, "/").concat(date.getDate(), "/")).then(function (response) {
         _this.setState({
           showHoraire: true,
@@ -399,10 +419,65 @@ function (_Component) {
       return date.getDay() === 6 || date.getDay() === 0;
     };
 
+    _this.switchMessageModal = function (_ref2) {
+      var message = _ref2.message;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, {
+        confirmation: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_this2.confirmationMessage, null),
+        validation: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_this2.validationMessage, null)
+      }[message]);
+    };
+
+    _this.confirmationMessage = function () {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Demande de rendez-vous effectu\xE9 avec succ\xE8s"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "secondary",
+        onClick: _this.handleClose
+      }, "Fermer")));
+    };
+
+    _this.validationMessage = function () {
+      var heure = _this.state.data.debut;
+      heure = moment__WEBPACK_IMPORTED_MODULE_3___default()(heure).format("DD MMMM à HH:mm");
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Voulez-vous prendre rendez-vous avec votre orthophoniste le ", heure, " ?", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("p", null, " (Un email vous sera envoy\xE9 quand votre orthophoniste aura confirm\xE9 votre rendez-vous)")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+        className: "text-muted"
+      }, "   Notez: Votre rendez-vous peut \xEAtre repouss\xE9 ou avanc\xE9 d'un quart d'heure "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        onClick: _this.Create_Rendez_vous
+      }, "Valider"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "secondary",
+        onClick: _this.handleClose
+      }, "Annuler")));
+    };
+
+    _this.modalValidationRdv = function () {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"], {
+        show: _this.state.showModalValidation,
+        onHide: _this.handleClose,
+        size: "lg",
+        "aria-labelledby": "contained-modal-title-vcenter",
+        centered: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
+        closeButton: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, {
+        id: "contained-modal-title-vcenter"
+      }, "Prise de rendez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_this2.switchMessageModal, {
+        message: _this.state.messageModal
+      }));
+    };
+
+    _this.handleClose = function () {
+      return _this.setState({
+        showModalValidation: false
+      });
+    };
+
     _this.state = {
       showHoraire: false,
       date: new Date(),
-      horaires: []
+      horaires: [],
+      data: {},
+      showModalValidation: false,
+      messageModal: "validation",
+      dayOff: 0
     };
     return _this;
   }
@@ -412,27 +487,28 @@ function (_Component) {
     value: function handleClickHeure(horaire) {
       var date = this.state.date;
       horaire = moment__WEBPACK_IMPORTED_MODULE_3___default()("".concat(date.getFullYear(), "-").concat(date.getMonth() + 1, "-").concat(date.getDate(), " ").concat(horaire)).toDate();
-      _Axios__WEBPACK_IMPORTED_MODULE_4__["default"].post("/calendrier/rendez_vous/", {
+      var data = {
         debut: horaire
-      }).then(function (response) {
-        console.log(response.data);
-      })["catch"](function (error) {
-        console.log(error.response);
+      };
+      this.setState({
+        showModalValidation: true,
+        messageModal: "validation",
+        data: data
       });
     }
   }, {
     key: "render",
     value: function render() {
-      var _this2 = this;
+      var _this3 = this;
 
       var showHoraire = this.state.showHoraire;
       var horaires = this.state.horaires;
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Container"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Row"], {
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.modalValidationRdv, null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Container"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Row"], {
         className: "justify-content-md-center"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
         md: "4"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_calendar__WEBPACK_IMPORTED_MODULE_2___default.a, {
-        onClickDay: this.handleClickJour,
+        onClickDay: this.load_listeHoraire,
         minDetail: "month",
         tileDisabled: this.disableWeekend,
         minDate: new Date(),
@@ -443,7 +519,7 @@ function (_Component) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["ListGroup"].Item, {
           key: horaire,
           action: true,
-          onClick: _this2.handleClickHeure.bind(_this2, horaire)
+          onClick: _this3.handleClickHeure.bind(_this3, horaire)
         }, " ", moment__WEBPACK_IMPORTED_MODULE_3___default()(horaire, "HH:mm:ss").format("HH:mm"), " ");
       }))) : ""))));
     }
