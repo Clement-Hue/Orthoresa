@@ -393,6 +393,10 @@ function (_Component) {
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Calendrier).call(this));
 
     _this.Create_Rendez_vous = function () {
+      _this.setState({
+        loading: true
+      });
+
       _Axios__WEBPACK_IMPORTED_MODULE_4__["default"].post("/calendrier/rendez_vous/create/", _this.state.data_create_rdv).then(function (response) {
         // Met à jour la liste d'horaire et la liste de futur rendez-vous
         var nouveau_rdv = response.data;
@@ -400,7 +404,8 @@ function (_Component) {
 
         _this.setState({
           messageModal: "confirmation",
-          liste_futurRdv: [].concat(_toConsumableArray(_this.state.liste_futurRdv), [nouveau_rdv])
+          liste_futurRdv: [].concat(_toConsumableArray(_this.state.liste_futurRdv), [nouveau_rdv]),
+          loading: false
         });
       })["catch"](function (error) {
         console.log(error.response);
@@ -446,7 +451,16 @@ function (_Component) {
       heure = moment__WEBPACK_IMPORTED_MODULE_3___default()(heure).format("DD MMMM à HH:mm");
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Voulez-vous prendre rendez-vous avec votre orthophoniste le ", heure, " ?", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("p", null, " (Un email vous sera envoy\xE9 quand votre orthophoniste aura confirm\xE9 votre rendez-vous)")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
         className: "text-muted"
-      }, "   Notez: Votre rendez-vous peut \xEAtre repouss\xE9 ou avanc\xE9 d'un quart d'heure "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      }, "   Notez: Votre rendez-vous peut \xEAtre repouss\xE9 ou avanc\xE9 d'un quart d'heure "), _this.state.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        disabled: true
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
+        as: "span",
+        animation: "border",
+        size: "sm",
+        role: "status",
+        "aria-hidden": "true"
+      }), "Validation...") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         onClick: _this.Create_Rendez_vous
       }, "Valider"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
@@ -484,7 +498,9 @@ function (_Component) {
       data_create_rdv: {},
       showModalValidation: false,
       messageModal: "validation",
-      dayOff: 0
+      dayOff: 0,
+      loading: false,
+      rdv_id_annule: undefined
     };
     return _this;
   }
@@ -492,6 +508,7 @@ function (_Component) {
    * Créer un rendez-vous lorsque le patient confirme sa prise de rendez-vous en cliquant sur
    * valider dans le messageModal : "validation".
    * Puis met à jour la liste d'horaire et de rendez-vous
+   * Les data sont accessible via le state data_create_rdv
    */
 
 
@@ -505,7 +522,11 @@ function (_Component) {
     value: function Annule_Rendez_vous(rdv_id) {
       var _this3 = this;
 
-      if (!confirm("\xCAtes-vous s\xFBr de vouloir supprimer ce rendez-vous ?")) return;
+      if (!confirm("\xCAtes-vous s\xFBr de vouloir annuler ce rendez-vous ?")) return;
+      this.setState({
+        loading: true,
+        rdv_id_annule: rdv_id
+      });
       _Axios__WEBPACK_IMPORTED_MODULE_4__["default"]["delete"]("/calendrier/rendez_vous/".concat(rdv_id, "/annulation/")).then(function (response) {
         // Suppression du rendez-vous de la liste
         var index = _this3.state.liste_futurRdv.findIndex(function (rdv) {
@@ -519,7 +540,8 @@ function (_Component) {
         if (_this3.state.date !== undefined) _this3.load_listeHoraire(_this3.state.date);
 
         _this3.setState({
-          liste_futurRdv: liste_futurRdv
+          liste_futurRdv: liste_futurRdv,
+          loading: false
         });
       })["catch"](function (error) {
         console.log(error);
@@ -600,10 +622,23 @@ function (_Component) {
         bordered: true,
         hover: true,
         size: "sm"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("thead", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", null, "Rendez-vous pris"))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tbody", null, liste_futurRdv.map(function (rdv) {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("thead", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", null, "Rendez-vous"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", null, "Status"))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tbody", null, liste_futurRdv.map(function (rdv) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", {
           key: rdv.id
-        }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.debut).format("DD MMMM à HH:mm")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, moment__WEBPACK_IMPORTED_MODULE_3___default()(rdv.debut).format("DD MMMM à HH:mm")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, rdv.confirme ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+          className: "text-success"
+        }, " Confirm\xE9") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+          className: "text-warning"
+        }, " Non confirm\xE9")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, _this5.state.rdv_id_annule == rdv.id && _this5.state.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+          variant: "danger",
+          disabled: true
+        }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
+          as: "span",
+          animation: "border",
+          size: "sm",
+          role: "status",
+          "aria-hidden": "true"
+        }), "Annulation...") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
           value: rdv.id,
           variant: "danger",
           onClick: _this5.Annule_Rendez_vous.bind(_this5, rdv.id)

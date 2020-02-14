@@ -4,6 +4,7 @@ from Ortho_panel.services import create_rendezVous
 from .utils import  time_to_string, time_to_datetime
 from datetime import timedelta, datetime
 from .querysets import liste_events
+from .emails import RendezVousAnnule, RendezVousPatientEmail 
 from pytz import timezone
 
 
@@ -86,10 +87,21 @@ def prise_de_rendez_vous(*,
     fin = debut + rdv_duration
     rendez_vous = create_rendezVous(ortho=ortho,patient=patient,debut=debut,
         fin=fin,confirme=False,commentaire="")
+    context = {
+        "patient": patient,
+        "date_rdv": debut,
+    }
+    RendezVousPatientEmail(context=context).send(to=[patient.Patient.ortho.email])
     return rendez_vous
 
 def annulation_rendezVous(*,
-                        rendez_vous:Rendez_vous
+                        rendez_vous:Rendez_vous,
+                        patient:User
                         ):
     rendez_vous.delete()
+    context = {
+        "patient": patient,
+        "date_rdv": rendez_vous.debut,
+    }
+    RendezVousAnnule(context=context).send(to=[patient.Patient.ortho.email])
     return

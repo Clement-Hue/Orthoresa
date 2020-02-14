@@ -52,7 +52,7 @@ class PriseDeRendezVousView(ApiErrorsMixin,APIView):
         patient_rdv_duration = self.request.user.Patient.rdv_duration
         rendez_vous = prise_de_rendez_vous(ortho=ortho,patient=self.request.user,
             rdv_duration=patient_rdv_duration,debut=serializer.validated_data['debut'])
-        data = {"id":rendez_vous.id,"debut":rendez_vous.debut}
+        data = {"id":rendez_vous.id,"debut":rendez_vous.debut,"confirme":rendez_vous.confirme}
         return Response(data=data,status=status.HTTP_201_CREATED)
 
         
@@ -61,7 +61,7 @@ class Rendez_vousPatientListView(ApiErrorsMixin,ListAPIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = Rendez_vous
-            fields = ['id',"debut"]
+            fields = ['id',"debut","confirme"]
     
     serializer_class = OutputSerializer
 
@@ -73,7 +73,7 @@ class Rendez_vousAnnulationView(ApiErrorsMixin,ListAPIView):
 
     def delete(self,request,rdv_id):
         rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,patient=self.request.user)
-        annulation_rendezVous(rendez_vous=rendez_vous)
+        annulation_rendezVous(rendez_vous=rendez_vous,patient=request.user)
         return Response(status=status.HTTP_200_OK)
 
 

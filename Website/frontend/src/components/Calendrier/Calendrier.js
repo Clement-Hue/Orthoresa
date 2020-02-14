@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Container,Col,Row,ListGroup, Modal,Button,Table} from 'react-bootstrap';
+import {Container,Col,Row,Spinner, Modal,Button,Table} from 'react-bootstrap';
 import Calendar from 'react-calendar'
 import moment from 'moment'
 import axiosAuth from "../Axios"
@@ -19,6 +19,8 @@ class Calendrier extends Component
             showModalValidation: false,
             messageModal : "validation",
             dayOff : 0,
+            loading: false,
+            rdv_id_annule: undefined,
         }
     }
 
@@ -26,8 +28,10 @@ class Calendrier extends Component
      * Créer un rendez-vous lorsque le patient confirme sa prise de rendez-vous en cliquant sur
      * valider dans le messageModal : "validation".
      * Puis met à jour la liste d'horaire et de rendez-vous
+     * Les data sont accessible via le state data_create_rdv
      */
     Create_Rendez_vous = () => {
+        this.setState({loading:true})
         axiosAuth.post("/calendrier/rendez_vous/create/",this.state.data_create_rdv)
             .then(response => {
                 // Met à jour la liste d'horaire et la liste de futur rendez-vous
@@ -36,7 +40,8 @@ class Calendrier extends Component
                     this.load_listeHoraire(this.state.date)
                 this.setState({
                     messageModal: "confirmation",
-                    liste_futurRdv: [...this.state.liste_futurRdv,nouveau_rdv]
+                    liste_futurRdv: [...this.state.liste_futurRdv,nouveau_rdv],
+                    loading:false
                 })
             })
             .catch(error => {
@@ -52,6 +57,7 @@ class Calendrier extends Component
     Annule_Rendez_vous (rdv_id) {
         if (!confirm(`Êtes-vous sûr de vouloir annuler ce rendez-vous ?`))
             return
+        this.setState({loading:true, rdv_id_annule: rdv_id})
         axiosAuth.delete(`/calendrier/rendez_vous/${rdv_id}/annulation/`)
             .then(response => {
                 // Suppression du rendez-vous de la liste
@@ -63,6 +69,7 @@ class Calendrier extends Component
                     this.load_listeHoraire(this.state.date)
                 this.setState({
                     liste_futurRdv,
+                    loading:false
                 })
             })
             .catch(error => {
@@ -173,9 +180,16 @@ class Calendrier extends Component
 
         <Modal.Footer>
          <div className="text-muted">   Notez: Votre rendez-vous peut être repoussé ou avancé d'un quart d'heure </div>
+         {this.state.loading ?  
+            <Button variant="primary" disabled>
+                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
+                    Validation...
+            </Button>
+            :
           <Button variant="primary" onClick={this.Create_Rendez_vous}>
               Valider
           </Button>
+            }
           <Button variant="secondary" onClick={this.handleClose}>
               Annuler
           </Button>
@@ -217,7 +231,8 @@ class Calendrier extends Component
                         <Table striped bordered hover size="sm">
                             <thead>
                                 <tr>
-                                    <th>Rendez-vous pris</th>
+                                    <th>Rendez-vous</th>
+                                    <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -227,9 +242,22 @@ class Calendrier extends Component
                                         {moment(rdv.debut).format("DD MMMM à HH:mm")} 
                                     </td>
                                     <td>
+                                        {rdv.confirme ?
+                                           <div className="text-success"> Confirmé</div> 
+                                          : <div className="text-warning"> Non confirmé</div> 
+                                        }
+                                    </td>
+                                    <td>
+                                    {(this.state.rdv_id_annule == rdv.id && this.state.loading)?
+                                        <Button variant="danger" disabled>
+                                            <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
+                                                Annulation...
+                                        </Button>
+                                        :
                                         <Button value={rdv.id} variant="danger"  onClick={this.Annule_Rendez_vous.bind(this,rdv.id)}>
                                             Annuler
                                         </Button>
+                                        }
                                     </td>
                                 </tr>
                                 ))}

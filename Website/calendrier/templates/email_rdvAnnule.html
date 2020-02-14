@@ -1,0 +1,9 @@
+{% block subject %} Votre patient {{patient.nom}} {{patient.prenom}} a annulé un rendez-vous {% endblock %}
+
+{% block html_body %}
+
+Bonjour
+
+<p>Votre patient {{patient.nom}} {{patient.prenom}} a annulé le rendez-vous du {{date_rdv}}
+ </p>
+{% endblock %}

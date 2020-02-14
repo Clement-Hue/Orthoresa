@@ -1,0 +1,10 @@
+{% block subject %} Demande de rendez-vous de votre patient {{patient.nom}} {{patient.prenom}} {% endblock %}
+
+{% block html_body %}
+
+Bonjour
+
+<p>Votre patient {{patient.nom}} {{patient.prenom}} demande un rendez-vous le {{date_rdv}}.
+Aller dans votre agenda pour confirmer ce rendez-vous. </p>
+
+{% endblock %}
