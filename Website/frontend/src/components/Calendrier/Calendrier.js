@@ -50,6 +50,8 @@ class Calendrier extends Component
      * @param {int} rdv_id: id du rendez-vous à annuler
      */
     Annule_Rendez_vous (rdv_id) {
+        if (!confirm(`Êtes-vous sûr de vouloir supprimer ce rendez-vous ?`))
+            return
         axiosAuth.delete(`/calendrier/rendez_vous/${rdv_id}/annulation/`)
             .then(response => {
                 // Suppression du rendez-vous de la liste

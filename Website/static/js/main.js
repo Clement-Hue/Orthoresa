@@ -505,6 +505,7 @@ function (_Component) {
     value: function Annule_Rendez_vous(rdv_id) {
       var _this3 = this;
 
+      if (!confirm("\xCAtes-vous s\xFBr de vouloir supprimer ce rendez-vous ?")) return;
       _Axios__WEBPACK_IMPORTED_MODULE_4__["default"]["delete"]("/calendrier/rendez_vous/".concat(rdv_id, "/annulation/")).then(function (response) {
         // Suppression du rendez-vous de la liste
         var index = _this3.state.liste_futurRdv.findIndex(function (rdv) {
@@ -2582,6 +2583,7 @@ function (_Component) {
       var patient_id = e.target.value;
       if (!confirm("\xCAtes-vous s\xFBr de vouloir supprimer ce patient ?")) return;
       _Axios__WEBPACK_IMPORTED_MODULE_2__["default"]["delete"]("/ortho/patient/".concat(patient_id, "/supprime/")).then(function (response) {
+        // Suppression du patient de la liste des patient
         var index = _this.state.liste_patient.findIndex(function (patient) {
           return patient.id == patient_id;
         });
@@ -2687,6 +2689,10 @@ function (_Component) {
     };
     return _this;
   }
+  /**
+   * Liste de tous les patient (actif ou non) que possède l'orthophoniste
+   */
+
 
   _createClass(listePatientPage, [{
     key: "load_patient",
@@ -2699,6 +2705,12 @@ function (_Component) {
         });
       });
     }
+    /**
+     * Active le patient lorsqu'on a cliqué sur le bouton activé et met à jour la liste des
+     * patient affiché
+     * @param {int} patient_id: id du patient à activer
+     */
+
   }, {
     key: "activate_patient",
     value: function activate_patient(patient_id) {
@@ -2729,6 +2741,12 @@ function (_Component) {
         console.log(error);
       });
     }
+    /**
+     * Supprime un patient lorsqu'on a cliqué sur supprimé, et met à jour la liste des patient
+     * affiché.
+     * Demande à l'orthophoniste confirmation avant suppresion
+     */
+
   }, {
     key: "componentDidMount",
     value: function componentDidMount() {
