@@ -1,6 +1,7 @@
 from django.db import models
 from users.models import User,Patient
 from django.core.exceptions import ValidationError 
+from django.core.validators import MaxValueValidator, MinValueValidator
 from datetime import timedelta
 
 class Absence(models.Model):
@@ -49,6 +50,7 @@ class DefaultHoraire(models.Model):
     fin_jour = models.TimeField(default='18:00')
     debutPause_midi = models.TimeField(default='12:00')
     finPause_midi = models.TimeField(default='14:00')
+    nb_semaineOuverte_rdv = models.PositiveSmallIntegerField(MaxValueValidator(4),default=3)
     lundi = models.BooleanField(default=True)
     mardi = models.BooleanField(default=True)
     mercredi = models.BooleanField(default=True)
@@ -56,3 +58,7 @@ class DefaultHoraire(models.Model):
     vendredi = models.BooleanField(default=True)
     samedi = models.BooleanField(default=False)
     ortho = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name="horaire")
+
+
+    def __str__(self):
+        return  self.ortho

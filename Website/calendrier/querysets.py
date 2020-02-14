@@ -3,6 +3,7 @@ from django.db.models import Q
 from users.models import User
 from .utils import date_with_timezone
 from datetime import datetime
+from pytz import timezone
 
 def liste_daily_absences(*,ortho: User,annee:int,mois:int,jour:int ) -> Absence: 
     """
@@ -68,5 +69,5 @@ def get_patient_rdv(*,
     :param patient: patient
     :return: liste des futurs rendez-vous du patient
     """
-    liste_rendezVous = Rendez_vous.objects.filter(patient=patient,debut__gte=datetime.now()).order_by("debut")
+    liste_rendezVous = Rendez_vous.objects.filter(patient=patient,debut__gte=datetime.now(tz=timezone('Europe/Paris'))).order_by("debut")
     return liste_rendezVous

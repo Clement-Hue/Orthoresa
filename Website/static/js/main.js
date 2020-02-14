@@ -500,7 +500,8 @@ function (_Component) {
       messageModal: "validation",
       dayOff: 0,
       loading: false,
-      rdv_id_annule: undefined
+      rdv_id_annule: undefined,
+      maxDate: new Date()
     };
     return _this;
   }
@@ -570,6 +571,21 @@ function (_Component) {
         console.log(error);
       });
     }
+  }, {
+    key: "load_jourOuvert",
+    value: function load_jourOuvert() {
+      var _this5 = this;
+
+      _Axios__WEBPACK_IMPORTED_MODULE_4__["default"].get("/calendrier/jour_ouvert/").then(function (response) {
+        var nb_semaineOuverte_rdv = response.data.nb_semaineOuverte_rdv;
+
+        _this5.setState({
+          maxDate: new Date(Date.now() + 6050e5 * nb_semaineOuverte_rdv)
+        });
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    }
     /**
      * Désactive la possiblité de prendre rendez-vous le dimanche dans l'agenda
      */
@@ -605,11 +621,12 @@ function (_Component) {
     key: "componentDidMount",
     value: function componentDidMount() {
       this.load_listeFutureRdv();
+      this.load_jourOuvert();
     }
   }, {
     key: "render",
     value: function render() {
-      var _this5 = this;
+      var _this6 = this;
 
       var liste_horaire = this.state.liste_horaire;
       var liste_futurRdv = this.state.liste_futurRdv;
@@ -629,7 +646,7 @@ function (_Component) {
           className: "text-success"
         }, " Confirm\xE9") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
           className: "text-warning"
-        }, " Non confirm\xE9")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, _this5.state.rdv_id_annule == rdv.id && _this5.state.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        }, " Non confirm\xE9")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, _this6.state.rdv_id_annule == rdv.id && _this6.state.loading ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
           variant: "danger",
           disabled: true
         }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Spinner"], {
@@ -641,7 +658,7 @@ function (_Component) {
         }), "Annulation...") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
           value: rdv.id,
           variant: "danger",
-          onClick: _this5.Annule_Rendez_vous.bind(_this5, rdv.id)
+          onClick: _this6.Annule_Rendez_vous.bind(_this6, rdv.id)
         }, "Annuler")));
       })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
         md: "4"
@@ -650,7 +667,7 @@ function (_Component) {
         minDetail: "month",
         tileDisabled: this.disableWeekend,
         minDate: new Date(Date.now() + 8e7),
-        maxDate: new Date(Date.now() + 18140e5)
+        maxDate: this.state.maxDate
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
         md: "4"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Table"], {
@@ -662,7 +679,7 @@ function (_Component) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", {
           key: horaire,
           className: "cursor-pointer",
-          onClick: _this5.handleClickHeure.bind(_this5, horaire)
+          onClick: _this6.handleClickHeure.bind(_this6, horaire)
         }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, " ", moment__WEBPACK_IMPORTED_MODULE_3___default()(horaire, "HH:mm:ss").format("HH:mm"), " "));
       })))))));
     }

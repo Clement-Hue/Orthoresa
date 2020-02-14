@@ -21,6 +21,7 @@ class Calendrier extends Component
             dayOff : 0,
             loading: false,
             rdv_id_annule: undefined,
+            maxDate: new Date() 
         }
     }
 
@@ -103,6 +104,19 @@ class Calendrier extends Component
             .then(response => {
                 this.setState({
                     liste_futurRdv: response.data
+                })
+            })
+            .catch(error => {
+                console.log(error)
+            })
+    }
+
+    load_jourOuvert (){
+        axiosAuth.get("/calendrier/jour_ouvert/")
+            .then(response => {
+                const {nb_semaineOuverte_rdv} = response.data
+                this.setState({
+                    maxDate: new Date(Date.now() + 6050e5*nb_semaineOuverte_rdv),
                 })
             })
             .catch(error => {
@@ -216,6 +230,7 @@ class Calendrier extends Component
 
     componentDidMount(){
         this.load_listeFutureRdv()
+        this.load_jourOuvert()
     }
 
   render()
@@ -271,7 +286,7 @@ class Calendrier extends Component
                             minDetail = "month"
                             tileDisabled = {this.disableWeekend}
                             minDate = {new Date(Date.now() + 8e7)}
-                            maxDate = {new Date(Date.now() + 18140e5)}
+                            maxDate = {this.state.maxDate}
                         />
                     </Col>
 
