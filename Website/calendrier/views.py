@@ -1,11 +1,14 @@
 from django.shortcuts import  get_object_or_404, render
 from rest_framework import generics,permissions,status
 from rest_framework.views import APIView
+from rest_framework.generics import ListAPIView
 from Website.mixins import ApiErrorsMixin
 from rest_framework import serializers
 from rest_framework.response import Response
 from django.core.exceptions import ObjectDoesNotExist
-from .services import liste_horaire, prise_de_rendez_vous
+from Ortho_panel.models import Rendez_vous
+from .querysets import get_patient_rdv
+from .services import (liste_horaire, prise_de_rendez_vous, annulation_rendezVous)
 
 
 class HoraireDisponibleView(ApiErrorsMixin,APIView):
@@ -33,6 +36,7 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
         return Response(serializer.data)
 
 
+
 class PriseDeRendezVousView(ApiErrorsMixin,APIView):
     permission_classes  = [permissions.IsAuthenticated]
     class InputSerializer(serializers.Serializer):
@@ -48,9 +52,31 @@ class PriseDeRendezVousView(ApiErrorsMixin,APIView):
         patient_rdv_duration = self.request.user.Patient.rdv_duration
         rendez_vous = prise_de_rendez_vous(ortho=ortho,patient=self.request.user,
             rdv_duration=patient_rdv_duration,debut=serializer.validated_data['debut'])
-        data = {"id":rendez_vous.id}
+        data = {"id":rendez_vous.id,"debut":rendez_vous.debut}
         return Response(data=data,status=status.HTTP_201_CREATED)
 
         
-
+class Rendez_vousPatientListView(ApiErrorsMixin,ListAPIView):
+    permission_classes  = [permissions.IsAuthenticated]
+    class OutputSerializer(serializers.ModelSerializer):
+        class Meta:
+            model = Rendez_vous
+            fields = ['id',"debut"]
     
+    serializer_class = OutputSerializer
+
+    def get_queryset(self):
+        return get_patient_rdv(patient=self.request.user)   
+
+class Rendez_vousAnnulationView(ApiErrorsMixin,ListAPIView):
+    permission_classes  = [permissions.IsAuthenticated]
+
+    def delete(self,request,rdv_id):
+        rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,patient=self.request.user)
+        annulation_rendezVous(rendez_vous=rendez_vous)
+        return Response(status=status.HTTP_200_OK)
+
+
+
+
+

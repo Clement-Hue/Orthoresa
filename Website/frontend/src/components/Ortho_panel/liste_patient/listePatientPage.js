@@ -16,6 +16,9 @@ class listePatientPage extends Component
         }
     }
 
+    /**
+     * Liste de tous les patient (actif ou non) que possède l'orthophoniste
+     */
     load_patient(){
         axiosAuth.get("/ortho/patient/")
             .then(response => {
@@ -25,6 +28,11 @@ class listePatientPage extends Component
             })
     }
 
+    /**
+     * Active le patient lorsqu'on a cliqué sur le bouton activé et met à jour la liste des
+     * patient affiché
+     * @param {int} patient_id: id du patient à activer
+     */
     activate_patient (patient_id) {
         this.setState({
             activatedPatient_id: patient_id,
@@ -48,12 +56,18 @@ class listePatientPage extends Component
             })
     }
 
+    /**
+     * Supprime un patient lorsqu'on a cliqué sur supprimé, et met à jour la liste des patient
+     * affiché.
+     * Demande à l'orthophoniste confirmation avant suppresion
+     */
     supprime_patient = (e) => {
         const patient_id = e.target.value
         if (!confirm(`Êtes-vous sûr de vouloir supprimer ce patient ?`))
             return
         axiosAuth.delete(`/ortho/patient/${patient_id}/supprime/`)
             .then(response => {
+                // Suppression du patient de la liste des patient
                 let index = this.state.liste_patient.findIndex(patient => patient.id == patient_id);
                 let liste_patient = [...this.state.liste_patient];
                 liste_patient.splice(index,1);
@@ -68,6 +82,11 @@ class listePatientPage extends Component
 
     }
 
+    /**
+     * Change la durée de rendez-vous d'un patient donnée
+     * @param {int} patient_id: id du patient à changer la durée de rendez-vous
+     * @param {str} selectRdvDuration: durée de rendez-vous selectionné
+     */
     change_rdv_duration = (patient_id,selectRdvDuration) => {
         axiosAuth.put(`/ortho/patient/${patient_id}/update/`,{
             rdv_duration: selectRdvDuration.value
@@ -77,6 +96,10 @@ class listePatientPage extends Component
         })
     }
 
+    /**
+     * liste des patients non active représenté sous forme de tableau.
+     * Bouton d'activation présent pour pouvoir activé le patient
+     */
     listPatient_nonActive = () => {
         const {liste_patient} = this.state
         return (
@@ -113,11 +136,16 @@ class listePatientPage extends Component
     } 
 
 
+    /**
+     * Liste des patients active représenté sous forme de tableau.
+     * Bouton de suppression disponbile pour supprimé le patient
+     * SelectBox disponible pour changer la durée de rendez-vous d'un patient donné
+     */
     listPatient_Active= () => {
         const {liste_patient} = this.state
         const {selectRdvDuration} = this.state
         const options = [
-            {label:"20 min", value:"00:20:00"},
+            {label:"15 min", value:"00:15:00"},
             {label:"30 min", value:"00:30:00"},
             {label:"45 min", value:"00:45:00"},
             {label:"60 min", value:"01:00:00"},

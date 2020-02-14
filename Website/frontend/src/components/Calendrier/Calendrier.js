@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Container,Col,Row,ListGroup, Modal,Button} from 'react-bootstrap';
+import {Container,Col,Row,ListGroup, Modal,Button,Table} from 'react-bootstrap';
 import Calendar from 'react-calendar'
 import moment from 'moment'
 import axiosAuth from "../Axios"
@@ -12,59 +12,124 @@ class Calendrier extends Component
     constructor(){
         super()
         this.state = {
-            showHoraire:false,
-            date: new Date,
-            horaires: [],
-            data : {},
+            date: undefined,
+            liste_horaire: [],
+            liste_futurRdv: [],
+            data_create_rdv : {},
             showModalValidation: false,
             messageModal : "validation",
             dayOff : 0,
         }
     }
 
+    /**
+     * Créer un rendez-vous lorsque le patient confirme sa prise de rendez-vous en cliquant sur
+     * valider dans le messageModal : "validation".
+     * Puis met à jour la liste d'horaire et de rendez-vous
+     */
     Create_Rendez_vous = () => {
-        axiosAuth.post("/calendrier/rendez_vous/",this.state.data)
+        axiosAuth.post("/calendrier/rendez_vous/create/",this.state.data_create_rdv)
             .then(response => {
-                console.log(response.data)
-                this.setState({messageModal:"confirmation"})
+                // Met à jour la liste d'horaire et la liste de futur rendez-vous
+                const nouveau_rdv = response.data
+                if (this.state.date !== undefined)
+                    this.load_listeHoraire(this.state.date)
+                this.setState({
+                    messageModal: "confirmation",
+                    liste_futurRdv: [...this.state.liste_futurRdv,nouveau_rdv]
+                })
             })
             .catch(error => {
                 console.log(error.response)
                 alert("Impossible de prendre ce rendez-vous")
             })
-        this.setState({
-            showHoraire: false,
-            data: []
-        })
     }
 
-    handleClickHeure  (horaire) {
-        const date = this.state.date
-        horaire = moment(`${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${horaire}`).toDate()
-        const data = {debut: horaire}
-        this.setState({
-            showModalValidation: true,
-            messageModal: "validation",
-            data
-        })
+    /**
+     *  Annule un rendez-vous, et réaffiche la liste des rendez-vous et horaire mis à jour 
+     * @param {int} rdv_id: id du rendez-vous à annuler
+     */
+    Annule_Rendez_vous (rdv_id) {
+        axiosAuth.delete(`/calendrier/rendez_vous/${rdv_id}/annulation/`)
+            .then(response => {
+                // Suppression du rendez-vous de la liste
+                let index = this.state.liste_futurRdv.findIndex(rdv => rdv.id == rdv_id);
+                let liste_futurRdv = [...this.state.liste_futurRdv];
+                liste_futurRdv.splice(index,1);
+                // Met à jour les horaires
+                if (this.state.date !== undefined)
+                    this.load_listeHoraire(this.state.date)
+                this.setState({
+                    liste_futurRdv,
+                })
+            })
+            .catch(error => {
+                console.log(error)
+            })
     }
 
+    /**
+     * Charge la liste des horaires disponbile pour un jour donnée
+     * @param {Date} date:  jour sur lequel l'utilisateur à cliqué
+     */
     load_listeHoraire = date => {
         axiosAuth.get(`/calendrier/heureDisponible/${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}/`)
             .then(response => {
                 this.setState({
-                    showHoraire: true,
-                    horaires: response.data.heure,
+                    liste_horaire: response.data.heure,
                     date: date
                 })
             })
+            .catch(error => {
+                console.log(error)
+            })
     }
 
+    /**
+     * Liste des rendez-vous que le patient a déjà avec son orthophoniste dans les jours qui 
+     * viennent
+     */
+    load_listeFutureRdv (){
+        axiosAuth.get("/calendrier/rendez_vous/")
+            .then(response => {
+                this.setState({
+                    liste_futurRdv: response.data
+                })
+            })
+            .catch(error => {
+                console.log(error)
+            })
+    }
+
+    /**
+     * Désactive la possiblité de prendre rendez-vous le dimanche dans l'agenda
+     */
     disableWeekend = ({activeStartDate, date, view }) =>(
-        date.getDay() === 6 || date.getDay() === 0
+        date.getDay() === 0
     )
 
+    /**
+     * Créer les data a envoyé au serveur pour la création de rendez-vous et affiche le modal
+     * de validation 
+     * @param {Date} horaire 
+     */
+    handleClickHeure  (horaire) {
+        const date = this.state.date
+        horaire = moment(`${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${horaire}`).toDate()
+        const data_create_rdv = {debut: horaire}
+        this.setState({
+            showModalValidation: true,
+            messageModal: "validation",
+            data_create_rdv
+        })
+    }
 
+    /**
+     * Permet de switch de message dans le modal:
+     * validation: Demande validation de prise de rendez-vous au patient
+     * confirmation: Confirme au patient que le rendez-vous a été pris
+     * @param {str} message: permet de switcher entre les deux messages
+     */
     switchMessageModal = ({message}) =>(
         <>{
              { 
@@ -74,6 +139,9 @@ class Calendrier extends Component
         }</>
     )
 
+    /**
+     * Message de confirmation que le rendez-vous a bien été pris
+     */
     confirmationMessage = () => (
         <>
         <Modal.Body>
@@ -88,8 +156,11 @@ class Calendrier extends Component
         </>
     )
 
+    /**
+     * Demande au patient si il est vraiment sûr de prendre rendez-vous à une date donnée
+     */
     validationMessage = () => {
-        let heure = this.state.data.debut
+        let heure = this.state.data_create_rdv.debut
         heure = moment(heure).format("DD MMMM à HH:mm")
         return (
             <>
@@ -111,6 +182,9 @@ class Calendrier extends Component
         )
     }
 
+    /**
+     * Modal affiché lorsque le patient clique sur une heure
+     */
     modalValidationRdv = () => (
         <Modal show={this.state.showModalValidation} onHide={this.handleClose} size="lg"
                 aria-labelledby="contained-modal-title-vcenter"
@@ -124,34 +198,68 @@ class Calendrier extends Component
 
     handleClose = () => this.setState({showModalValidation:false});
 
+    componentDidMount(){
+        this.load_listeFutureRdv()
+    }
+
   render()
   {
-    const {showHoraire} = this.state
-    const {horaires} = this.state
+    const {liste_horaire} = this.state
+    const {liste_futurRdv} = this.state
     return ( <>
             <this.modalValidationRdv/>
             <Container>
                 <Row className="justify-content-md-center">
+
+                    <Col md="4">
+                        <Table striped bordered hover size="sm">
+                            <thead>
+                                <tr>
+                                    <th>Rendez-vous pris</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {liste_futurRdv.map(rdv => (
+                                <tr key={rdv.id}>
+                                    <td>
+                                        {moment(rdv.debut).format("DD MMMM à HH:mm")} 
+                                    </td>
+                                    <td>
+                                        <Button value={rdv.id} variant="danger"  onClick={this.Annule_Rendez_vous.bind(this,rdv.id)}>
+                                            Annuler
+                                        </Button>
+                                    </td>
+                                </tr>
+                                ))}
+                            </tbody>
+                        </Table>
+                    </Col>
+
                     <Col md="4">
                         <Calendar
                             onClickDay = {this.load_listeHoraire}
                             minDetail = "month"
                             tileDisabled = {this.disableWeekend}
-                            minDate = {new Date}
+                            minDate = {new Date(Date.now() + 8e7)}
                             maxDate = {new Date(Date.now() + 18140e5)}
                         />
                     </Col>
+
                     <Col md="4">
-                    {showHoraire ? 
-                        <div>
-                            Horaire disponible: 
-                            <ListGroup >
-                                {horaires.map(horaire => (
-                                    <ListGroup.Item key={horaire} action onClick={this.handleClickHeure.bind(this,horaire)}> {moment(horaire,"HH:mm:ss").format("HH:mm")} </ListGroup.Item>
+                        <Table striped bordered hover size="sm">
+                            <thead>
+                                <tr>
+                                    <th>Horaire disponible </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {liste_horaire.map(horaire => (
+                                    <tr key={horaire} className="cursor-pointer" onClick={this.handleClickHeure.bind(this,horaire)}>
+                                        <td> {moment(horaire,"HH:mm:ss").format("HH:mm")} </td>
+                                    </tr>
                                 ))}
-                            </ListGroup>
-                        </div>
-                    : ""}
+                            </tbody>
+                        </Table>
                     </Col>
                 </Row>
             </Container>

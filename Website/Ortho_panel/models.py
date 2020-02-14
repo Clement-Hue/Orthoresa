@@ -1,7 +1,7 @@
 from django.db import models
 from users.models import User,Patient
 from django.core.exceptions import ValidationError 
-import datetime
+from datetime import timedelta
 
 class Absence(models.Model):
     debut = models.DateTimeField(db_index=True)  
@@ -26,7 +26,7 @@ class Rendez_vous(models.Model):
     patient = models.ForeignKey(User,on_delete=models.CASCADE)
     confirme = models.BooleanField(default=False)
 
-    DUREE_RDV_MINIMAL = 20
+    DUREE_RDV_DEFAULT = timedelta(minutes=30) 
 
     def clean(self):
         if self.debut >= self.fin:

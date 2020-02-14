@@ -5,7 +5,7 @@ from .models import Absence, Rendez_vous
 from .querysets import overlapping
 from users.emails import ActivationEmail
 from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime
-import datetime
+from datetime import timedelta
 
 
 
@@ -35,13 +35,13 @@ def supprime_patient(*,
 
 def change_rdv_duration(*,
                         patient:Patient,
-                        rdv_duration:datetime.timedelta
+                        rdv_duration:timedelta
                         ) -> Patient :
     durations = [
-        datetime.timedelta(minutes=Rendez_vous.DUREE_RDV_MINIMAL),
-        datetime.timedelta(minutes=30),
-        datetime.timedelta(minutes=45),
-        datetime.timedelta(minutes=60)
+        timedelta(minutes=15),
+        Rendez_vous.DUREE_RDV_DEFAULT,
+        timedelta(minutes=45),
+        timedelta(minutes=60)
     ]
     if  rdv_duration not in durations:
         raise ValidationError({"rdv_duration":"Durée invalide"})

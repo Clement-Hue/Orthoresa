@@ -2,6 +2,7 @@ from Ortho_panel.models import Absence, Rendez_vous
 from django.db.models import Q
 from users.models import User
 from .utils import date_with_timezone
+from datetime import datetime
 
 def liste_daily_absences(*,ortho: User,annee:int,mois:int,jour:int ) -> Absence: 
     """
@@ -57,3 +58,15 @@ def liste_events(*,ortho: User,annee:int,mois:int,jour:int):
     liste_rendezVous = liste_daily_rendezVous(ortho=ortho,annee=annee,mois=mois,jour=jour)
     liste_event = liste_absence.union(liste_rendezVous).order_by("debut")
     return liste_event
+
+
+def get_patient_rdv(*,
+                    patient:User,
+                    ) -> Rendez_vous:
+    """
+    Liste des rendez-vous que le patient aura prochainement
+    :param patient: patient
+    :return: liste des futurs rendez-vous du patient
+    """
+    liste_rendezVous = Rendez_vous.objects.filter(patient=patient,debut__gte=datetime.now()).order_by("debut")
+    return liste_rendezVous
