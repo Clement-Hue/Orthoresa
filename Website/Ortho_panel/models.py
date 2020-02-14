@@ -26,6 +26,8 @@ class Rendez_vous(models.Model):
     patient = models.ForeignKey(User,on_delete=models.CASCADE)
     confirme = models.BooleanField(default=False)
 
+    DUREE_RDV_MINIMAL = 20
+
     def clean(self):
         if self.debut >= self.fin:
             raise ValidationError("La fin ne peut être avant le début")

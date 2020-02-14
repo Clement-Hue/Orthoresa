@@ -2537,8 +2537,8 @@ function (_Component) {
       var liste_patient = _this.state.liste_patient;
       var selectRdvDuration = _this.state.selectRdvDuration;
       var options = [{
-        label: "15 min",
-        value: "00:15:00"
+        label: "20 min",
+        value: "00:20:00"
       }, {
         label: "30 min",
         value: "00:30:00"

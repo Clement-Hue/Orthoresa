@@ -1,11 +1,13 @@
 from django.db import transaction
 from django.core.exceptions import ValidationError 
 from users.models import User,Patient
-from .models import Absence, Rendez_vous
+from .models import Absence, Rendez_vous  
 from .querysets import overlapping
 from users.emails import ActivationEmail
 from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime
 import datetime
+
+
 
 def active_patient(*,
                     ortho: User,
@@ -36,7 +38,7 @@ def change_rdv_duration(*,
                         rdv_duration:datetime.timedelta
                         ) -> Patient :
     durations = [
-        datetime.timedelta(minutes=15),
+        datetime.timedelta(minutes=Rendez_vous.DUREE_RDV_MINIMAL),
         datetime.timedelta(minutes=30),
         datetime.timedelta(minutes=45),
         datetime.timedelta(minutes=60)

@@ -29,7 +29,7 @@ def check_overlap_event(*,
             heure = fin_pause_midi
         if event['debut'] - rdv_duration < heure < event['fin']:
             heure = event['fin']
-        if timedelta(minutes=0) < event['debut'] - (heure + rdv_duration) < timedelta(minutes=30):
+        if timedelta(minutes=0) < event['debut'] - (heure + rdv_duration) < timedelta(minutes=Rendez_vous.DUREE_RDV_MINIMAL):
             heure = event['fin']
     if debut_pause_midi - rdv_duration < heure < fin_pause_midi:  # évite les horaires durant la pause du midi si on ne rentre pas dans la boucle
         heure = fin_pause_midi

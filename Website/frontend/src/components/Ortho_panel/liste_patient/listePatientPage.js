@@ -117,7 +117,7 @@ class listePatientPage extends Component
         const {liste_patient} = this.state
         const {selectRdvDuration} = this.state
         const options = [
-            {label:"15 min", value:"00:15:00"},
+            {label:"20 min", value:"00:20:00"},
             {label:"30 min", value:"00:30:00"},
             {label:"45 min", value:"00:45:00"},
             {label:"60 min", value:"01:00:00"},
