@@ -41,7 +41,7 @@ class CalendrierJourOuvertView(ApiErrorsMixin,ListAPIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = DefaultHoraire 
-            fields = ['nb_semaineOuverte_rdv',"lundi","mardi","mercredi","jeudi","vendredi"]
+            fields = ['nb_semaineOuverte_rdv',"lundi","mardi","mercredi","jeudi","vendredi","samedi"]
 
     serializer_class = OutputSerializer
 

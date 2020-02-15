@@ -424,11 +424,11 @@ function (_Component) {
       });
     };
 
-    _this.disableWeekend = function (_ref) {
+    _this.disableDays = function (_ref) {
       var activeStartDate = _ref.activeStartDate,
           date = _ref.date,
           view = _ref.view;
-      return date.getDay() === 0;
+      return date.getDate() === new Date().getDate() || _this.state.jourOuvert.includes(date.getDay());
     };
 
     _this.switchMessageModal = function (_ref2) {
@@ -501,7 +501,9 @@ function (_Component) {
       dayOff: 0,
       loading: false,
       rdv_id_annule: undefined,
-      maxDate: new Date()
+      minDate: new Date(),
+      maxDate: undefined,
+      jourOuvert: []
     };
     return _this;
   }
@@ -577,10 +579,25 @@ function (_Component) {
       var _this5 = this;
 
       _Axios__WEBPACK_IMPORTED_MODULE_4__["default"].get("/calendrier/jour_ouvert/").then(function (response) {
+        var jourOuvert = [];
+        var data = response.data; // Construction du tableau des jours ouvert
+
+        jourOuvert.push(0); // ajout de dimanche
+
+        if (data.lundi === false) jourOuvert.push(1);
+        if (data.mardi === false) jourOuvert.push(2);
+        if (data.mercredi === false) jourOuvert.push(3);
+        if (data.jeudi === false) jourOuvert.push(4);
+        if (data.vendredi === false) jourOuvert.push(5);
+        if (data.samedi === false) jourOuvert.push(6);
         var nb_semaineOuverte_rdv = response.data.nb_semaineOuverte_rdv;
+        var maxDate = new Date(_this5.state.minDate); // Assigne le nombre de semaine ouverte à maxDate
+
+        maxDate.setDate(maxDate.getDate() + 7 * nb_semaineOuverte_rdv);
 
         _this5.setState({
-          maxDate: new Date(Date.now() + 6050e5 * nb_semaineOuverte_rdv)
+          maxDate: maxDate,
+          jourOuvert: jourOuvert
         });
       })["catch"](function (error) {
         console.log(error);
@@ -665,8 +682,8 @@ function (_Component) {
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_calendar__WEBPACK_IMPORTED_MODULE_2___default.a, {
         onClickDay: this.load_listeHoraire,
         minDetail: "month",
-        tileDisabled: this.disableWeekend,
-        minDate: new Date(Date.now() + 8e7),
+        tileDisabled: this.disableDays,
+        minDate: this.state.minDate,
         maxDate: this.state.maxDate
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
         md: "4"
