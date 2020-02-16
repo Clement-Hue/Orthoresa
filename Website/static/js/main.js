@@ -2358,8 +2358,6 @@ function (_Component) {
   _inherits(ModifyRdv_Modal, _Component);
 
   function ModifyRdv_Modal(props) {
-    var _this$state;
-
     var _this;
 
     _classCallCheck(this, ModifyRdv_Modal);
@@ -2407,14 +2405,17 @@ function (_Component) {
     };
 
     _this.propsDateDebut = moment__WEBPACK_IMPORTED_MODULE_2___default()(_this.props.dateDebut, 'DD MMMM YYYY').format('YYYY-MM-DD');
-    _this.state = (_this$state = {
+    _this.state = {
       dateDebut: _this.propsDateDebut,
       heureDebut: _this.props.heureDebut,
       heureFin: _this.props.heureFin,
       patient: _this.props.patient,
       commentaire: _this.props.commentaire,
-      confirme: _this.props.confirme
-    }, _defineProperty(_this$state, "commentaire", ''), _defineProperty(_this$state, "errors", []), _defineProperty(_this$state, "alert_mail", false), _defineProperty(_this$state, "loading", false), _this$state);
+      confirme: _this.props.confirme,
+      errors: [],
+      alert_mail: false,
+      loading: false
+    };
     return _this;
   }
   /**

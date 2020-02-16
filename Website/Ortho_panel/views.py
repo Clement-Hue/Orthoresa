@@ -158,11 +158,13 @@ class Rendez_vousUpdateView(ApiErrorsMixin,APIView):
 
     permission_classes  = [IsOrthoPermission]
 
-    def put(self,request):
+    def put(self,request,rdv_id):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        parametre = get_object_or_404(ParametreOrtho,ortho=self.request.user)
-        return Response(status=status.HTTP_200_OK)
+        rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,patient__Patient__ortho=self.request.user)
+        update_rendezVous(ortho=self.request.user,rendez_vous=rendez_vous,**serializer.validated_data)
+        data = {"id":rdv_id}
+        return Response(data=data,status=status.HTTP_200_OK)
 
 
 class Rendez_vousSupprimeView(ApiErrorsMixin,APIView):

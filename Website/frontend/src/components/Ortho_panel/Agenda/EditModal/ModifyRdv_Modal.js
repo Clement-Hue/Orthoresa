@@ -18,7 +18,6 @@ export default class ModifyRdv_Modal extends Component {
             patient : this.props.patient,
             commentaire: this.props.commentaire,
             confirme : this.props.confirme,
-            commentaire : '',
             errors : [],
             alert_mail: false,
             loading:false
