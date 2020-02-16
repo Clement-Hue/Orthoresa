@@ -7,6 +7,7 @@ from datetime import timedelta
 class Absence(models.Model):
     debut = models.DateTimeField(db_index=True)  
     fin = models.DateTimeField(db_index=True)  
+    raison = models.CharField(max_length=40,blank= True)
     ortho = models.ForeignKey(User,on_delete=models.CASCADE, default=1)
 
     def clean(self):

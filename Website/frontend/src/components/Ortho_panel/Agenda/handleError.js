@@ -8,6 +8,9 @@ export  const errorMessage = (error) => {
     if (error.dates !== undefined){
         errorMessage.push('Un autre événement est déjà présent à cette date')
     }
+    else if (error.raison !== undefined){
+        errorMessage.push('La raison ne peut faire plus de 40 caractères')
+    }
     else {
         errorMessage.push("Une erreur s'est produite")
     }

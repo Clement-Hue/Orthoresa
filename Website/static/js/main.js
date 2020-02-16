@@ -959,7 +959,8 @@ function (_Component) {
       } else {
         var data = {
           debut: startDateTime,
-          fin: endDateTime
+          fin: endDateTime,
+          raison: _this.state.raison
         };
 
         _this.Create_Absence(data);
@@ -977,6 +978,7 @@ function (_Component) {
       heureDebut: '',
       dateFin: '',
       heureFin: '',
+      raison: '',
       errors: []
     };
     return _this;
@@ -1062,6 +1064,13 @@ function (_Component) {
         type: "time",
         name: "heureFin",
         defaultValue: heureFin,
+        onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "raisonID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Raison (Optionnel)"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        type: "text",
+        name: "raison",
+        placeholder: "Entrez une raison d'absence",
         onChange: this.handleInputChange
       })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
@@ -1525,27 +1534,6 @@ function (_React$Component) {
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(AgendaPage).call(this, props));
 
-    _this.handleItemSize = function (items, item) {
-      var data = {
-        debut: item.startDateTime,
-        fin: item.endDateTime
-      };
-
-      if ('abs_id' in item) {
-        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].put("/ortho/absence/".concat(item.abs_id, "/update/"), data).then(function (response) {
-          _this.load_Absence(item.abs_id);
-        })["catch"](function (error) {
-          console.log("error", error);
-        });
-      } else if ('rdv_id' in item) {
-        _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].patch("/api/ortho/rendez_vous/".concat(item.rdv_id, "/"), data).then(function (response) {
-          _this.load_Rendez_vous(item.rdv_id);
-        })["catch"](function (error) {
-          console.log("error", error);
-        });
-      }
-    };
-
     _this.setItems = function (newItem) {
       if ("abs_id" in newItem) {
         _this.load_Absence(newItem.abs_id);
@@ -1731,6 +1719,7 @@ function (_React$Component) {
     key: "create_absItem",
     value: function create_absItem(absence_data) {
       var item = {
+        'name': absence_data.raison,
         'startDateTime': moment__WEBPACK_IMPORTED_MODULE_3___default()(absence_data.debut).toDate(),
         "endDateTime": moment__WEBPACK_IMPORTED_MODULE_3___default()(absence_data.fin).toDate(),
         '_id': Object(react_agenda__WEBPACK_IMPORTED_MODULE_1__["guid"])(),
@@ -1788,10 +1777,8 @@ function (_React$Component) {
       }
     }
     /**
-     * Met à jour la fin d'une abs/rdv en cas de drag and drop.
-     * Bug: en cas d'erreur renvoyé par la Base de donnée, l'affichage se met à jour malgré tout.
-     * @param  {} items: liste de tous les événements chargés sur la page de l'agenda
-     * @param  {} item: événement à mettre à jour
+     * Permet de mettre à jour l'agenda lors d'un ajout ou modification d'une abs/rdv
+     * @param  {} newItem: nouvelle item ou item modifié
      */
 
   }, {
@@ -1914,7 +1901,6 @@ function (_React$Component) {
         helper: true,
         onItemEdit: this.handleItemEdit.bind(this),
         onCellSelect: this.handleCellSelection.bind(this),
-        onChangeDuration: this.handleItemSize.bind(this),
         onItemRemove: this.removeEvent.bind(this),
         onRangeSelection: this.handleRangeSelection.bind(this),
         onDateRangeChange: this.handleDateRangeChange.bind(this)
@@ -2146,7 +2132,8 @@ function (_Component) {
       } else {
         var data = {
           debut: startDateTime,
-          fin: endDateTime
+          fin: endDateTime,
+          raison: _this.state.raison
         };
 
         _this.Modify_absence(data);
@@ -2164,6 +2151,7 @@ function (_Component) {
       dateFin: '',
       heureDebut: '',
       heureFin: '',
+      raison: '',
       errors: []
     };
     return _this;
@@ -2185,7 +2173,8 @@ function (_Component) {
           dateDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(abs.debut).format('YYYY-MM-DD'),
           dateFin: moment__WEBPACK_IMPORTED_MODULE_2___default()(abs.fin).format('YYYY-MM-DD'),
           heureDebut: moment__WEBPACK_IMPORTED_MODULE_2___default()(abs.debut).format('HH:mm'),
-          heureFin: moment__WEBPACK_IMPORTED_MODULE_2___default()(abs.fin).format('HH:mm')
+          heureFin: moment__WEBPACK_IMPORTED_MODULE_2___default()(abs.fin).format('HH:mm'),
+          raison: abs.raison
         });
       })["catch"](function (error) {
         console.log("error", error);
@@ -2232,6 +2221,7 @@ function (_Component) {
       var dateFin = this.state.dateFin;
       var heureDebut = this.state.heureDebut;
       var heureFin = this.state.heureFin;
+      var raison = this.state.raison;
       var errors = this.state.errors;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
@@ -2268,6 +2258,14 @@ function (_Component) {
         type: "time",
         name: "heureFin",
         defaultValue: heureFin,
+        onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "raisonID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Raison (Optionnel)"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        type: "text",
+        name: "raison",
+        defaultValue: raison,
+        placeholder: "Entrez une raison d'absence",
         onChange: this.handleInputChange
       })))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
@@ -2530,6 +2528,8 @@ var errorMessage = function errorMessage(error) {
 
   if (error.dates !== undefined) {
     errorMessage.push('Un autre événement est déjà présent à cette date');
+  } else if (error.raison !== undefined) {
+    errorMessage.push('La raison ne peut faire plus de 40 caractères');
   } else {
     errorMessage.push("Une erreur s'est produite");
   }

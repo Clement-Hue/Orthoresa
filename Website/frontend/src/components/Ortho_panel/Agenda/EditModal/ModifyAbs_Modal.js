@@ -15,6 +15,7 @@ export default class Modify_AbsModal extends Component {
           dateFin: '',
           heureDebut : '',
           heureFin:'',
+          raison: '',
           errors : []
         }
     }
@@ -31,6 +32,7 @@ export default class Modify_AbsModal extends Component {
                     dateFin:  moment(abs.fin).format('YYYY-MM-DD'),
                     heureDebut: moment(abs.debut).format('HH:mm'),
                     heureFin: moment(abs.fin).format('HH:mm'),
+                    raison: abs.raison
                 })
 
             }).catch(error => {
@@ -70,7 +72,7 @@ export default class Modify_AbsModal extends Component {
                 errors : errors
             })
         } else{
-            var data = {debut: startDateTime, fin: endDateTime}
+            var data = {debut: startDateTime, fin: endDateTime,raison: this.state.raison}
             this.Modify_absence(data)
         }
     }
@@ -92,6 +94,7 @@ export default class Modify_AbsModal extends Component {
         const {dateFin} = this.state
         const {heureDebut} = this.state
         const {heureFin} = this.state
+        const {raison} = this.state
         const {errors} = this.state
         return(
             <>
@@ -120,6 +123,10 @@ export default class Modify_AbsModal extends Component {
                     <Form.Group controlId="finID">
                         <Form.Label> Heure de fin</Form.Label>
                         <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
+                    </Form.Group>
+                    <Form.Group controlId="raisonID">
+                        <Form.Label> Raison (Optionnel)</Form.Label>
+                        <Form.Control type="text" name='raison' defaultValue = {raison} placeholder="Entrez une raison d'absence" onChange={this.handleInputChange} />
                     </Form.Group>
                 </Form>
 

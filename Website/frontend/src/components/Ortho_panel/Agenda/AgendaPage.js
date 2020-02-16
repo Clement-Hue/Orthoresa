@@ -125,7 +125,8 @@ class AgendaPage extends React.Component {
  * @param {*} absence_data: objet absence provenant de la Base de donnée
  */
   create_absItem(absence_data) {
-    let item = {'startDateTime': moment(absence_data.debut).toDate() ,
+    let item = {'name': absence_data.raison,
+      'startDateTime': moment(absence_data.debut).toDate() ,
     "endDateTime": moment(absence_data.fin).toDate(),
     '_id': guid() , 'abs_id': absence_data.id, "classes": 'color-2'} 
     return item
@@ -171,31 +172,7 @@ removeEvent(items , item){
     }
 }
 
-/**
- * Met à jour la fin d'une abs/rdv en cas de drag and drop.
- * Bug: en cas d'erreur renvoyé par la Base de donnée, l'affichage se met à jour malgré tout.
- * @param  {} items: liste de tous les événements chargés sur la page de l'agenda
- * @param  {} item: événement à mettre à jour
- */
-handleItemSize= (items , item) =>{
-    var data = {debut: item.startDateTime, fin: item.endDateTime}
-    if ('abs_id'in item){
-      axiosAuth.put(`/ortho/absence/${item.abs_id}/update/`,data)
-        .then(response => {
-          this.load_Absence(item.abs_id)
-        }).catch(error => {
-          console.log("error",error);
-        });
-      }
-    else if ('rdv_id' in item){
-      axiosAuth.patch(`/api/ortho/rendez_vous/${item.rdv_id}/`,data)
-        .then(response => {
-          this.load_Rendez_vous(item.rdv_id)
-        }).catch(error => {
-          console.log("error",error);
-        });
-      }
-    }
+
 
 /**
  * Permet de mettre à jour l'agenda lors d'un ajout ou modification d'une abs/rdv
@@ -326,7 +303,6 @@ componentDidMount()  {
           helper  = {true}
           onItemEdit={this.handleItemEdit.bind(this)}
           onCellSelect={this.handleCellSelection.bind(this)}
-          onChangeDuration={this.handleItemSize.bind(this)}
           onItemRemove={this.removeEvent.bind(this)}
           onRangeSelection={this.handleRangeSelection.bind(this)}
           onDateRangeChange={this.handleDateRangeChange.bind(this)} />

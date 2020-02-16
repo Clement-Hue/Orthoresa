@@ -16,6 +16,7 @@ export default class AgendaModal extends Component {
             heureDebut : '',
             dateFin: '',
             heureFin:'',
+            raison: '',
             errors:[]
         }
     }
@@ -51,7 +52,7 @@ export default class AgendaModal extends Component {
                 errors : errors
             })
         }else {
-            let data  = {debut: startDateTime, fin: endDateTime}
+            let data  = {debut: startDateTime, fin: endDateTime,raison:this.state.raison}
             this.Create_Absence(data)
         }
     }
@@ -108,6 +109,10 @@ export default class AgendaModal extends Component {
                 <Form.Group controlId="finID">
                     <Form.Label> Heure de fin</Form.Label>
                     <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
+                </Form.Group>
+                <Form.Group controlId="raisonID">
+                    <Form.Label> Raison (Optionnel)</Form.Label>
+                    <Form.Control type="text" name='raison' placeholder="Entrez une raison d'absence" onChange={this.handleInputChange} />
                 </Form.Group>
             </Form>
 

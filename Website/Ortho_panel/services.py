@@ -5,7 +5,7 @@ from .models import Absence, Rendez_vous
 from .querysets import overlapping
 from users.emails import ActivationEmail
 from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime
-from datetime import timedelta
+from datetime import timedelta,datetime
 
 
 
@@ -51,20 +51,22 @@ def change_rdv_duration(*,
     
 
 def create_absence(*,
-                    debut,
-                    fin,
+                    debut: datetime,
+                    fin: datetime,
+                    raison:str,
                     ortho: User
                     ) -> Absence:
     if overlapping(Rendez_vous,debut,fin,ortho):
         raise ValidationError({'dates':'Chevauche un rendez-vous'})
     if overlapping(Absence,debut,fin,ortho):
         raise ValidationError({'dates':'Chevauche une absence'})
-    absence = Absence.objects.create(debut=debut,fin=fin,ortho=ortho)
+    absence = Absence.objects.create(debut=debut,fin=fin,ortho=ortho,raison=raison)
     return absence 
 
 def update_absence(*,
-                    debut,
-                    fin,
+                    debut: datetime,
+                    fin: datetime,
+                    raison:str,
                     ortho:User,
                     absence: Absence 
                     ) -> Absence:
@@ -74,6 +76,7 @@ def update_absence(*,
         raise ValidationError({'dates':'Chevauche un rendez-vous'})
     absence.debut = debut
     absence.fin = fin 
+    absence.raison = raison
     absence.save()
     return absence 
 

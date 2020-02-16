@@ -22,7 +22,7 @@ class AbsenceListeView(ApiErrorsMixin,ListAPIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = Absence
-            fields = ["id","debut","fin"]
+            fields = ["id","debut","fin","raison"]
 
     serializer_class = OutputSerializer 
     permission_classes  = [IsOrthoPermission]
@@ -35,7 +35,7 @@ class AbsenceDetailView(ApiErrorsMixin,APIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = Absence
-            fields = ["id","debut","fin"]
+            fields = ["id","debut","fin","raison"]
 
     serializer_class = OutputSerializer 
     permission_classes  = [IsOrthoPermission]
@@ -53,6 +53,7 @@ class AbsenceCreateView(ApiErrorsMixin,APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
+        raison = serializers.CharField(allow_blank=True)
 
     permission_classes  = [IsOrthoPermission]
 
@@ -68,6 +69,7 @@ class AbsenceUpdateView(ApiErrorsMixin,APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
+        raison = serializers.CharField(allow_blank=True)
 
     permission_classes  = [IsOrthoPermission]
 
