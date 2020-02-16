@@ -1,4 +1,4 @@
-from Ortho_panel.models import Absence, DefaultHoraire, Rendez_vous
+from Ortho_panel.models import Absence, ParametreOrtho, Rendez_vous
 from django.core.exceptions import ValidationError
 from users.models import User
 from Ortho_panel.services import create_rendezVous
@@ -40,7 +40,7 @@ def check_overlap_event(*,
 
 def liste_horaire(*,
                     ortho:User,
-                    ortho_horaire: DefaultHoraire,
+                    ortho_horaire: ParametreOrtho,
                     rdv_duration:timedelta,
                     annee:int,
                     mois:int,

@@ -6,7 +6,7 @@ from Website.mixins import ApiErrorsMixin
 from rest_framework import serializers
 from rest_framework.response import Response
 from django.core.exceptions import ObjectDoesNotExist
-from Ortho_panel.models import Rendez_vous, DefaultHoraire
+from Ortho_panel.models import Rendez_vous, ParametreOrtho
 from .querysets import get_patient_rdv
 from .services import (liste_horaire, prise_de_rendez_vous, annulation_rendezVous)
 
@@ -40,13 +40,13 @@ class CalendrierJourOuvertView(ApiErrorsMixin,ListAPIView):
     permission_classes  = [permissions.IsAuthenticated]
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
-            model = DefaultHoraire 
+            model = ParametreOrtho 
             fields = ['nb_semaineOuverte_rdv',"lundi","mardi","mercredi","jeudi","vendredi","samedi"]
 
     serializer_class = OutputSerializer
 
     def list(self, request, *args, **kwargs):
-        queryset = get_object_or_404(DefaultHoraire,ortho=request.user.Patient.ortho)
+        queryset = get_object_or_404(ParametreOrtho,ortho=request.user.Patient.ortho)
         serializer = self.get_serializer(queryset, many=False)
         return Response(serializer.data)
 

@@ -3,9 +3,8 @@ from rest_framework import generics,permissions,viewsets,mixins,status
 from rest_framework.views import APIView 
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
-from .serializers import  DefaultHoraireSerializer
 from Website.permissions import IsOrthoPermission
-from .models import Rendez_vous, Absence, DefaultHoraire
+from .models import Rendez_vous, Absence, ParametreOrtho
 from users.models import User, Patient
 from .emails import RendezVousEmail,RendezVousChangeEmail,RendezVousSupprime
 from rest_framework import serializers
@@ -14,7 +13,7 @@ from Website.mixins import ApiErrorsMixin
 from Website.utils import inline_serializer
 from .services import (active_patient, change_rdv_duration, supprime_patient, 
     create_absence, update_absence, supprime_absence, create_rendezVous,update_rendezVous,
-    supprime_rendezVous)
+    supprime_rendezVous, update_parametre)
 from .querysets import get_absence
 
 
@@ -159,13 +158,11 @@ class Rendez_vousUpdateView(ApiErrorsMixin,APIView):
 
     permission_classes  = [IsOrthoPermission]
 
-    def put(self,request,rdv_id):
+    def put(self,request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,patient__Patient__ortho=self.request.user)
-        update_rendezVous(ortho=self.request.user,rendez_vous=rendez_vous,**serializer.validated_data)
-        data = {"id":rdv_id}
-        return Response(data=data,status=status.HTTP_200_OK)
+        parametre = get_object_or_404(ParametreOrtho,ortho=self.request.user)
+        return Response(status=status.HTTP_200_OK)
 
 
 class Rendez_vousSupprimeView(ApiErrorsMixin,APIView):
@@ -180,7 +177,7 @@ class Rendez_vousSupprimeView(ApiErrorsMixin,APIView):
 class ParametreListView(ApiErrorsMixin,ListAPIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
-            model = DefaultHoraire
+            model = ParametreOrtho
             fields = ["debut_jour","fin_jour","debutPause_midi","finPause_midi","nb_semaineOuverte_rdv",
                     "lundi","mardi","mercredi","jeudi","vendredi","samedi"]
 
@@ -188,9 +185,32 @@ class ParametreListView(ApiErrorsMixin,ListAPIView):
     permission_classes = [IsOrthoPermission]
 
     def list(self, request, *args, **kwargs):
-        queryset = get_object_or_404(DefaultHoraire,ortho=self.request.user)
+        queryset = get_object_or_404(ParametreOrtho,ortho=self.request.user)
         serializer = self.get_serializer(queryset, many=False)
         return Response(serializer.data)
+
+class ParametreUpdateView(ApiErrorsMixin,APIView):
+    class InputSerializer(serializers.Serializer):
+        debut_jour = serializers.TimeField()
+        fin_jour = serializers.TimeField()
+        debutPause_midi = serializers.TimeField()
+        finPause_midi = serializers.TimeField()
+        nb_semaineOuverte_rdv = serializers.IntegerField(min_value=0,max_value=4)
+        lundi = serializers.BooleanField()
+        mardi = serializers.BooleanField()
+        mercredi = serializers.BooleanField()
+        jeudi = serializers.BooleanField()
+        vendredi = serializers.BooleanField()
+        samedi = serializers.BooleanField()
+
+    permission_classes  = [IsOrthoPermission]
+
+    def put(self,request,abs_id):
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        parametre = get_object_or_404(ParametreOrtho,ortho=self.request.user)
+        update_parametre(parametre=parametre,**serializer.validated_data)
+        return Response(status=status.HTTP_200_OK)
 
 
 

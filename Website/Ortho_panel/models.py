@@ -42,7 +42,7 @@ class Rendez_vous(models.Model):
         return  self.patient.nom
 
 
-class DefaultHoraire(models.Model):
+class ParametreOrtho(models.Model):
     """
     Définie les horaires par défault de l'orthophoniste: début,fin de jouréne / pause du
     midi / jour de travail

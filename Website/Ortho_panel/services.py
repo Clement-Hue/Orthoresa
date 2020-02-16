@@ -1,11 +1,11 @@
 from django.db import transaction
 from django.core.exceptions import ValidationError 
 from users.models import User,Patient
-from .models import Absence, Rendez_vous  
+from .models import Absence, Rendez_vous, ParametreOrtho
 from .querysets import overlapping
 from users.emails import ActivationEmail
 from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime
-from datetime import timedelta,datetime
+from datetime import timedelta,datetime, time
 
 
 
@@ -157,3 +157,20 @@ def supprime_rendezVous(*,
         }
         RendezVousSupprime(context=context).send(to=[rendez_vous.patient.email])
     return
+
+def update_parametre(*,
+                    parametre: ParametreOrtho,
+                    debut_jour: time,
+                    fin_jour: time ,
+                    debutPause_midi: time ,
+                    finPause_midi: time, 
+                    nb_semaineOuverte_rdv: int,
+                    lundi: bool, 
+                    mardi: bool, 
+                    mercredi: bool,
+                    jeudi: bool, 
+                    vendredi: bool, 
+                    samedi: bool,
+                    **kwargs
+                    ) -> ParametreOrtho:
+    print(**kwargs)
