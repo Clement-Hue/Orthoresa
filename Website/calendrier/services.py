@@ -48,7 +48,8 @@ def liste_horaire(*,
                     ) -> list():
     """
     Créer la liste des heures disponibles en fonctionn du début et fin de journée, de la durée
-    de la pause du midi, et des absences ou rendez-vous présent pour un jour et une ortho donnée
+    de la pause du midi, et des absences ou rendez-vous présent pour un jour et une ortho donnée.
+    Vérifie si le jour choisit est bien dans la plage horaire définis par l'ortho
     :param rdv_duration: duré du rendez-vous d'un patient donné
     :return: liste d'horaire disponible pour un rendez-vous
     """
@@ -60,7 +61,7 @@ def liste_horaire(*,
     fin_pause_midi = time_to_datetime(ortho_horaire.finPause_midi,annee,mois,jour)
 
     # On vérfiie que le jour choisit est bien dans les plage horaires
-    if debut_jour > (datetime.now(tz=timezone('Europe/Paris')) + timedelta( 7 * ortho_horaire.nb_semaineOuverte_rdv )):
+    if debut_jour > (datetime.now(tz=timezone('Europe/Paris')) + timedelta(weeks=ortho_horaire.nb_semaineOuverte_rdv )):
         raise ValidationError({'horaire':'plage horaire non ouverte'})
 
     liste_RdvAbs = liste_events(ortho=ortho,annee=annee,mois=mois,jour=jour)
@@ -103,6 +104,8 @@ def annulation_rendezVous(*,
                         rendez_vous:Rendez_vous,
                         patient:User
                         ):
+    if rendez_vous.confirme is True and (datetime.now(tz=timezone("Europe/Paris")) + timedelta(days=2) )> rendez_vous.debut:
+        raise ValidationError({"annulation":"Vous ne pouvez annuler un rendez-vous 48h avant"})
     rendez_vous.delete()
     context = {
         "patient": patient,

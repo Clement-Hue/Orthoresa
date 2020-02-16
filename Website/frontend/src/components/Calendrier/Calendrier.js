@@ -76,7 +76,11 @@ class Calendrier extends Component
                 })
             })
             .catch(error => {
-                console.log(error)
+                this.setState({
+                    loading:false
+                })
+                if (error.response.data.annulation !== undefined)
+                    alert("Vous ne pouvez annuler un rendez-vous confirmé 48h avant.\n\tVeuillez contacter directement votre orthophoniste.")
             })
     }
 

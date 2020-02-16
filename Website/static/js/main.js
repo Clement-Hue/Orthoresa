@@ -547,7 +547,11 @@ function (_Component) {
           loading: false
         });
       })["catch"](function (error) {
-        console.log(error);
+        _this3.setState({
+          loading: false
+        });
+
+        if (error.response.data.annulation !== undefined) alert("Vous ne pouvez annuler un rendez-vous confirmé 48h avant.\n\tVeuillez contacter directement votre orthophoniste.");
       });
     }
     /**
