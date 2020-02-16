@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import {BrowserRouter as Router, Route ,Switch } from "react-router-dom";
 
-import {AgendaPage,listePatientPage} from "./Ortho_panel/";
+import {AgendaPage,listePatientPage,ParametrePage} from "./Ortho_panel/";
 import {HomePage,NotFoundPage} from "./Pages/";
 import ResetPasswordPage from "./Users/ResetPasswordPage";
 import Header from "./Header/Header";
@@ -44,6 +44,7 @@ class App extends Component
                 <Route  path={routes.home} exact component={HomePage} />
                 <Route  path={routes.Ortho_panel.agenda} component={AgendaPage} />
                 <Route  path={routes.Ortho_panel.listePatient} component={listePatientPage} />
+                <Route  path={routes.Ortho_panel.parametre} component={ParametrePage} />
                 <Route  path={routes.rendezVous} component={Calendrier} />
                 <Route  path={routes.resetPassword} component={ResetPasswordPage} />
                 <Route  component={NotFoundPage} />

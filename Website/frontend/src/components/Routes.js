@@ -1,6 +1,7 @@
 const Ortho_panel = {
     listePatient: "/panel/listePatient",
     agenda: "/panel/agenda",
+    parametre : "/panel/parametre"
 }
 
 const routes = { Ortho_panel ,

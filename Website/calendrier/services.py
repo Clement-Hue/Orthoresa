@@ -59,9 +59,9 @@ def liste_horaire(*,
     fin_jour = time_to_datetime(ortho_horaire.fin_jour,annee,mois,jour)
     debut_pause_midi = time_to_datetime(ortho_horaire.debutPause_midi, annee,mois,jour)
     fin_pause_midi = time_to_datetime(ortho_horaire.finPause_midi,annee,mois,jour)
-
+    today =  datetime.now(tz=timezone('Europe/Paris'))
     # On vérfiie que le jour choisit est bien dans les plage horaires
-    if debut_jour > (datetime.now(tz=timezone('Europe/Paris')) + timedelta(weeks=ortho_horaire.nb_semaineOuverte_rdv )):
+    if not today < debut_jour < today + timedelta(weeks=ortho_horaire.nb_semaineOuverte_rdv ):
         raise ValidationError({'horaire':'plage horaire non ouverte'})
 
     liste_RdvAbs = liste_events(ortho=ortho,annee=annee,mois=mois,jour=jour)
@@ -107,9 +107,10 @@ def annulation_rendezVous(*,
     if rendez_vous.confirme is True and (datetime.now(tz=timezone("Europe/Paris")) + timedelta(days=2) )> rendez_vous.debut:
         raise ValidationError({"annulation":"Vous ne pouvez annuler un rendez-vous 48h avant"})
     rendez_vous.delete()
-    context = {
-        "patient": patient,
-        "date_rdv": rendez_vous.debut,
-    }
-    RendezVousAnnule(context=context).send(to=[patient.Patient.ortho.email])
+    if rendez_vous.confirme is True:
+        context = {
+            "patient": patient,
+            "date_rdv": rendez_vous.debut,
+        }
+        RendezVousAnnule(context=context).send(to=[patient.Patient.ortho.email])
     return

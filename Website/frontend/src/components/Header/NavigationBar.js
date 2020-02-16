@@ -27,8 +27,9 @@ class NavigationBar extends Component
                 <Nav className="mr-auto">
                     <Nav.Link as={NavLink} to={routes.rendezVous}>Rendez vous</Nav.Link>
                     <NavDropdown title="panel" id="basic-nav-dropdown">
-                        <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.listePatient}>Liste des patients</NavDropdown.Item>
                         <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.agenda}>Agenda</NavDropdown.Item>
+                        <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.listePatient}>Liste des patients</NavDropdown.Item>
+                        <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.parametre}>Paramètres</NavDropdown.Item>
                     </NavDropdown>
                     {(this.props.isAuthenticated) ? 
                         <Button variant='link' onClick={this.handleDeconnexion}> Déconnexion</Button>
