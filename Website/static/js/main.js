@@ -580,6 +580,11 @@ function (_Component) {
         console.log(error);
       });
     }
+    /**
+     * Charge la plage horaire d'ouverture des rendez-vous et créer un tableau des jours off
+     * pour les afficher grisé
+     */
+
   }, {
     key: "load_jourOuvert",
     value: function load_jourOuvert() {
@@ -1622,6 +1627,8 @@ function (_React$Component) {
       numberOfDays: 7,
       rdv_id: 0,
       abs_id: 0,
+      startAtTime: 8,
+      endAtTime: 18,
       startDate: moment__WEBPACK_IMPORTED_MODULE_3___default()().startOf('week')
     };
     _this.handleCellSelection = _this.handleCellSelection.bind(_assertThisInitialized(_this));
@@ -1640,25 +1647,36 @@ function (_React$Component) {
     value: function loadingAll() {
       var _this2 = this;
 
-      Promise.all([_Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/absence/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/rendez_vous/')]).then(function (data) {
+      Promise.all([_Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/absence/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/rendez_vous/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/parametre/')]).then(function (data) {
         var abs = data[0],
-            rdv = data[1];
+            rdv = data[1],
+            parametre = data[2]; // --------------------------
+        // absence request
+
         if (!Array.isArray(abs.data)) abs.data = Array(abs.data);
         var list_items = _this2.state.items;
         abs.data.forEach(function (absence_data) {
           var item = _this2.create_absItem(absence_data);
 
           list_items.push(item);
-        });
+        }); // --------------------------
+        // rendez-vous request
+
         if (!Array.isArray(rdv.data)) rdv.data = Array(rdv.data);
         rdv.data.forEach(function (rdv_data) {
           var item = _this2.create_rdvItem(rdv_data);
 
           list_items.push(item);
-        });
+        }); // --------------------------
+        // parametre request 
+
+        var startAtTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(parametre.data.debut_jour, "HH:mm:ss").hours();
+        var endAtTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(parametre.data.fin_jour, "HH:mm:ss").hours() + 1; // --------------------------
 
         _this2.setState({
-          items: list_items
+          items: list_items,
+          startAtTime: startAtTime,
+          endAtTime: endAtTime
         });
       })["catch"](function (error) {
         console.log(error);
@@ -1899,8 +1917,8 @@ function (_React$Component) {
         maxDate: new Date(now.getFullYear(), now.getMonth() + 3),
         disablePrevButton: false,
         startDate: this.state.startDate,
-        startAtTime: 9,
-        endAtTime: 19,
+        startAtTime: this.state.startAtTime,
+        endAtTime: this.state.endAtTime,
         cellHeight: this.state.cellHeight,
         locale: this.state.locale,
         items: this.state.items,

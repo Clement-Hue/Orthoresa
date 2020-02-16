@@ -27,6 +27,8 @@ class AgendaPage extends React.Component {
       numberOfDays:7,
       rdv_id:0,
       abs_id:0,
+      startAtTime: 8,
+      endAtTime: 18,
       startDate: moment().startOf('week'),
 
     }
@@ -43,9 +45,12 @@ class AgendaPage extends React.Component {
   loadingAll() {
     Promise.all([
         axiosAuth.get('/ortho/absence/'),
-        axiosAuth.get('/ortho/rendez_vous/')
+        axiosAuth.get('/ortho/rendez_vous/'),
+        axiosAuth.get('/ortho/parametre/')
     ]).then(data => {
-        var abs = data[0], rdv = data[1];
+        var abs = data[0], rdv = data[1], parametre = data[2];
+        // --------------------------
+        // absence request
         if (!Array.isArray(abs.data))
         abs.data = Array(abs.data);
 
@@ -54,7 +59,8 @@ class AgendaPage extends React.Component {
             let item = this.create_absItem(absence_data)
             list_items.push(item);
         })
-
+        // --------------------------
+        // rendez-vous request
         if (!Array.isArray(rdv.data))
           rdv.data = Array(rdv.data);
 
@@ -62,9 +68,15 @@ class AgendaPage extends React.Component {
             let item = this.create_rdvItem(rdv_data)
             list_items.push(item);
         })
-
+        // --------------------------
+        // parametre request 
+        const startAtTime = moment(parametre.data.debut_jour,"HH:mm:ss").hours()
+        const endAtTime = moment(parametre.data.fin_jour,"HH:mm:ss").hours() + 1
+        // --------------------------
         this.setState({
             items : list_items,
+            startAtTime,
+            endAtTime
         }) 
     }).catch(error => {
         console.log(error)
@@ -291,8 +303,8 @@ componentDidMount()  {
           maxDate={new Date(now.getFullYear(), now.getMonth()+3)}
           disablePrevButton={false}
           startDate={this.state.startDate}
-          startAtTime ={9}
-          endAtTime = {19}
+          startAtTime ={this.state.startAtTime}
+          endAtTime = {this.state.endAtTime}
           cellHeight={this.state.cellHeight}
           locale={this.state.locale}
           items={this.state.items}

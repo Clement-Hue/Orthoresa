@@ -177,37 +177,20 @@ class Rendez_vousSupprimeView(ApiErrorsMixin,APIView):
         return Response(status=status.HTTP_200_OK)
 
 
-class HoraireView(generics.ListCreateAPIView):
-    """
-    GET: affiche les horaires de l'ortho connecté
-    POST: Créer de nouveau horaire pour l'ortho connecté
-    """
-    serializer_class = DefaultHoraireSerializer 
+class ParametreListView(ApiErrorsMixin,ListAPIView):
+    class OutputSerializer(serializers.ModelSerializer):
+        class Meta:
+            model = DefaultHoraire
+            fields = ["debut_jour","fin_jour","debutPause_midi","finPause_midi","nb_semaineOuverte_rdv",
+                    "lundi","mardi","mercredi","jeudi","vendredi","samedi"]
+
+    serializer_class = OutputSerializer 
     permission_classes = [IsOrthoPermission]
 
-    def get_queryset(self):
+    def list(self, request, *args, **kwargs):
         queryset = get_object_or_404(DefaultHoraire,ortho=self.request.user)
-        return queryset
-
-    def perform_create(self, serializer):
-        serializer.save(ortho=self.request.user)
-
-    def list(self, request):
-        queryset = self.filter_queryset(self.get_queryset())
         serializer = self.get_serializer(queryset, many=False)
         return Response(serializer.data)
-
-
-class HoraireUpdateView(generics.UpdateAPIView):
-    """
-    PUT: permet de mettre à jour les horaires
-    """
-    serializer_class = DefaultHoraireSerializer 
-
-    def get_object(self):
-        obj = get_object_or_404(DefaultHoraire, ortho=self.request.user)
-        self.check_object_permissions(self.request, obj)
-        return obj
 
 
 

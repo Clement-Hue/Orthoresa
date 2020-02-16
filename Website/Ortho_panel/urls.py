@@ -1,5 +1,5 @@
 from django.urls import path,re_path, include
-from .views import (HoraireView, HoraireUpdateView, PatientListeView, PatientActiveListeView,
+from .views import (ParametreListView, PatientListeView, PatientActiveListeView,
     PatientUpdateView, PatientActivationView, PatientSupprimeView,
     AbsenceDetailView, AbsenceListeView, AbsenceCreateView, AbsenceUpdateView, AbsenceSupprimeView ,
     Rendez_vousListeView,Rendez_vousDetailView,Rendez_vousCreateView, Rendez_vousUpdateView,
@@ -25,6 +25,5 @@ urlpatterns = [
     path("rendez_vous/<int:rdv_id>/update/",Rendez_vousUpdateView.as_view(),name="update_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/supprime/",Rendez_vousSupprimeView.as_view(),name="supprime_rendez_vous"),
 
-    path("Horaire/Update/",HoraireUpdateView.as_view(),name="horaire_update"),
-    path("Horaire/",HoraireView.as_view(),name="horaire")
+    path("parametre/",ParametreListView.as_view(),name="liste_parametre")
 ]

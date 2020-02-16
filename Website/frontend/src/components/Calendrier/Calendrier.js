@@ -117,6 +117,10 @@ class Calendrier extends Component
             })
     }
 
+    /**
+     * Charge la plage horaire d'ouverture des rendez-vous et créer un tableau des jours off
+     * pour les afficher grisé
+     */
     load_jourOuvert (){
         axiosAuth.get("/calendrier/jour_ouvert/")
             .then(response => {

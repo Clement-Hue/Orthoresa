@@ -60,6 +60,13 @@ class DefaultHoraire(models.Model):
     samedi = models.BooleanField(default=False)
     ortho = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name="horaire")
 
+    def clean(self):
+        if not self.debut_jour < self.debutPause_midi < self.finPause_midi < self.fin_jour:
+            raise ValidationError('Heures incorrectes')
+
+    def save(self, *args, **kwargs):
+        self.full_clean(exclude=['ortho'])
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return  self.ortho
