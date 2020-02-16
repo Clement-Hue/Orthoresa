@@ -1,4 +1,5 @@
 from Ortho_panel.models import Absence, DefaultHoraire, Rendez_vous
+from django.core.exceptions import ValidationError
 from users.models import User
 from Ortho_panel.services import create_rendezVous
 from .utils import  time_to_string, time_to_datetime
@@ -57,6 +58,10 @@ def liste_horaire(*,
     fin_jour = time_to_datetime(ortho_horaire.fin_jour,annee,mois,jour)
     debut_pause_midi = time_to_datetime(ortho_horaire.debutPause_midi, annee,mois,jour)
     fin_pause_midi = time_to_datetime(ortho_horaire.finPause_midi,annee,mois,jour)
+
+    # On vérfiie que le jour choisit est bien dans les plage horaires
+    if debut_jour > (datetime.now(tz=timezone('Europe/Paris')) + timedelta( 7 * ortho_horaire.nb_semaineOuverte_rdv )):
+        raise ValidationError({'horaire':'plage horaire non ouverte'})
 
     liste_RdvAbs = liste_events(ortho=ortho,annee=annee,mois=mois,jour=jour)
 
