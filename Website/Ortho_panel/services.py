@@ -171,6 +171,17 @@ def update_parametre(*,
                     jeudi: bool, 
                     vendredi: bool, 
                     samedi: bool,
-                    **kwargs
                     ) -> ParametreOrtho:
-    print(**kwargs)
+    parametre.debut_jour = debut_jour
+    parametre.fin_jour = fin_jour
+    parametre.debutPause_midi = debutPause_midi
+    parametre.finPause_midi = finPause_midi
+    parametre.nb_semaineOuverte_rdv = nb_semaineOuverte_rdv
+    parametre.lundi = lundi
+    parametre.mardi = mardi
+    parametre.mercredi = mercredi
+    parametre.jeudi = jeudi
+    parametre.vendredi = vendredi
+    parametre.samedi = samedi
+    parametre.save()
+    return parametre

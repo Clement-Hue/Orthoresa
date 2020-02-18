@@ -2861,7 +2861,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-bootstrap */ "./node_modules/react-bootstrap/esm/index.js");
-/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Axios */ "./frontend/src/components/Axios.js");
+/* harmony import */ var react_select__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-select */ "./node_modules/react-select/dist/react-select.browser.esm.js");
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../Axios */ "./frontend/src/components/Axios.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
@@ -2890,6 +2891,7 @@ function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || func
 
 
 
+
 var ParametrePage =
 /*#__PURE__*/
 function (_Component) {
@@ -2902,9 +2904,43 @@ function (_Component) {
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(ParametrePage).call(this));
 
+    _this.handleInputChange = function (e) {
+      var _this$setState;
+
+      e.preventDefault();
+
+      _this.setState((_this$setState = {}, _defineProperty(_this$setState, e.target.name, e.target.value), _defineProperty(_this$setState, "changement", true), _this$setState));
+    };
+
+    _this.handleSubmit = function () {
+      var data = {
+        debut_jour: _this.state.debut_jour,
+        fin_jour: _this.state.fin_jour,
+        debutPause_midi: _this.state.debut_pause,
+        finPause_midi: _this.state.fin_pause,
+        nb_semaineOuverte_rdv: _this.state.nb_semaineOuverte_rdv,
+        lundi: _this.state.jourOuvert.lundi,
+        mardi: _this.state.jourOuvert.mardi,
+        mercredi: _this.state.jourOuvert.mercredi,
+        jeudi: _this.state.jourOuvert.jeudi,
+        vendredi: _this.state.jourOuvert.vendredi,
+        samedi: _this.state.jourOuvert.samedi
+      };
+
+      _this.update_parametre(data);
+    };
+
+    _this.handleSelectSemaine = function (nb_semainesSelected) {
+      _this.setState({
+        nb_semaineOuverte_rdv: nb_semainesSelected.value,
+        changement: true
+      });
+    };
+
     _this.handleInputCheckbox = function (e) {
       _this.setState({
-        jourOuvert: _objectSpread({}, _this.state.jourOuvert, _defineProperty({}, e.target.name, e.target.checked))
+        jourOuvert: _objectSpread({}, _this.state.jourOuvert, _defineProperty({}, e.target.name, e.target.checked)),
+        changement: true
       });
     };
 
@@ -2916,7 +2952,13 @@ function (_Component) {
         jeudi: false,
         vendredi: false,
         samedi: false
-      }
+      },
+      changement: false,
+      nb_semaineOuverte_rdv: 3,
+      debut_jour: "",
+      fin_jour: "",
+      debut_pause: "",
+      fin_pause: ""
     };
     return _this;
   }
@@ -2926,7 +2968,7 @@ function (_Component) {
     value: function load_orthoParametre() {
       var _this2 = this;
 
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/ortho/parametre/").then(function (response) {
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].get("/ortho/parametre/").then(function (response) {
         var data = response.data;
 
         _this2.setState({
@@ -2937,7 +2979,12 @@ function (_Component) {
             jeudi: data.jeudi,
             vendredi: data.vendredi,
             samedi: data.samedi
-          }
+          },
+          debut_jour: data.debut_jour,
+          fin_jour: data.fin_jour,
+          debut_pause: data.debutPause_midi,
+          fin_pause: data.finPause_midi,
+          nb_semaineOuverte_rdv: data.nb_semaineOuverte_rdv
         });
       })["catch"](function (error) {
         console.log(error.response);
@@ -2945,9 +2992,13 @@ function (_Component) {
     }
   }, {
     key: "update_parametre",
-    value: function update_parametre() {
-      _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].put("/ortho/parametre/update/").then(function (response) {
-        console.log(response);
+    value: function update_parametre(data) {
+      var _this3 = this;
+
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].put("/ortho/parametre/update/", data).then(function (response) {
+        _this3.setState({
+          success: true
+        });
       })["catch"](function (error) {
         console.log(error.response);
       });
@@ -2965,8 +3016,72 @@ function (_Component) {
   }, {
     key: "render",
     value: function render() {
+      var _this4 = this;
+
       var jourOuvert = this.state.jourOuvert;
-      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      var debut_jour = this.state.debut_jour;
+      var fin_jour = this.state.fin_jour;
+      var debut_pause = this.state.debut_pause;
+      var fin_pause = this.state.fin_pause;
+      var changement = this.state.changement;
+      var options = [{
+        label: "Fermé",
+        value: 0
+      }, {
+        label: "1 semaine",
+        value: 1
+      }, {
+        label: "2 semaines",
+        value: 2
+      }, {
+        label: "3 semaines",
+        value: 3
+      }, {
+        label: "1 mois",
+        value: 4
+      }];
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Container"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Row"], {
+        className: "justify-content-md-center"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
+        md: "6"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("h1", null, " Param\xE8tres"), this.state.success ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Alert"], {
+        variant: "success"
+      }, "Les modifications ont \xE9t\xE9 effectu\xE9") : "", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, "Ouverture de la plage de rendez-vous:", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_select__WEBPACK_IMPORTED_MODULE_2__["default"], {
+        onChange: this.handleSelectSemaine,
+        options: options,
+        value: options.find(function (option) {
+          return option.value == _this4.state.nb_semaineOuverte_rdv;
+        }),
+        menuPortalTarget: document.body
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "debut_jourID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " D\xE9but de journ\xE9e:"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        type: "time",
+        name: "debut_jour",
+        defaultValue: debut_jour,
+        onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "fin_jourID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Fin de journ\xE9e: "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        type: "time",
+        name: "fin_jour",
+        defaultValue: fin_jour,
+        onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "debut_pauseID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " D\xE9but de pause du midi:"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        type: "time",
+        name: "debut_pause",
+        defaultValue: debut_pause,
+        onChange: this.handleInputChange
+      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+        controlId: "fin_pauseID"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Fin de pause du midi: "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+        type: "time",
+        name: "fin_pause",
+        defaultValue: fin_pause,
+        onChange: this.handleInputChange
+      })), "Liste des jours de travail:", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "lundiBox"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Check, {
         type: "checkbox",
@@ -3014,7 +3129,13 @@ function (_Component) {
         label: "Samedi",
         checked: jourOuvert.samedi,
         onChange: this.handleInputCheckbox
-      })));
+      }))), changement ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        onClick: this.handleSubmit
+      }, "Enregistrer") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "primary",
+        disabled: true
+      }, "Enregistrer"))), ">"));
     }
   }]);
 

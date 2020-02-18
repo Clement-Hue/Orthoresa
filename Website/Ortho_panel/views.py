@@ -207,11 +207,11 @@ class ParametreUpdateView(ApiErrorsMixin,APIView):
 
     permission_classes  = [IsOrthoPermission]
 
-    def put(self,request,abs_id):
+    def put(self,request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         parametre = get_object_or_404(ParametreOrtho,ortho=self.request.user)
-        update_parametre(parametre=parametre,**serializer.validated_data)
+        paramaetre = update_parametre(parametre=parametre,**serializer.validated_data)
         return Response(status=status.HTTP_200_OK)
 
 
