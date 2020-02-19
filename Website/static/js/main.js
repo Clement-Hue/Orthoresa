@@ -172,7 +172,7 @@ function (_Component) {
 
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], _extends({}, rest, {
         render: function render(props) {
-          return _this.props.isAuthenticated === true ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages___WEBPACK_IMPORTED_MODULE_3__["NotFoundPage"], null);
+          return _this.props.isAuthenticated === true && JSON.parse(localStorage.getItem("is_ortho")) ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages___WEBPACK_IMPORTED_MODULE_3__["NotFoundPage"], null);
         }
       }));
     }, _temp));
