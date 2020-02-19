@@ -5,7 +5,7 @@ from rest_framework import serializers
 from rest_framework import generics,permissions,viewsets,status,mixins
 from rest_framework.response import Response
 from .models import User,Patient
-from .services import create_patient, initiate_reset_password, reset_password 
+from .services import create_patient, create_ortho, initiate_reset_password, reset_password 
 from Website.mixins import ApiErrorsMixin
 
 
@@ -29,6 +29,24 @@ class PatientRegistrationView(ApiErrorsMixin,APIView):
         create_patient(**serializer.validated_data)
         return Response(status=status.HTTP_201_CREATED)
         
+class OrthoRegistrationView(ApiErrorsMixin,APIView):
+    """
+    Endpoint pour l'inscription des orthos
+    """
+    permission_classes = [permissions.AllowAny]
+
+    class InputSerializer(serializers.Serializer):
+        nom = serializers.CharField()
+        prenom = serializers.CharField()
+        numero_tel = serializers.CharField(required=False,allow_blank=True)
+        email = serializers.EmailField()
+        password = serializers.CharField()
+
+    def post(self,request):
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True) 
+        create_ortho(**serializer.validated_data)
+        return Response(status=status.HTTP_201_CREATED)
 
 
 class ListeOrthoView(ApiErrorsMixin,ListAPIView):
@@ -43,7 +61,7 @@ class ListeOrthoView(ApiErrorsMixin,ListAPIView):
     
     serializer_class = OutputSerializer
     permission_classes = [permissions.AllowAny]
-    queryset = User.objects.filter(is_ortho=True)
+    queryset = User.objects.filter(is_ortho=True,is_active=True)
     
 
 

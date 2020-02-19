@@ -1,6 +1,7 @@
 from django.urls import path,re_path, include
 from rest_framework_simplejwt import views as jwt_views
-from .views import PatientRegistrationView, ListeOrthoView, InitiateResetPasswordView, ResetPasswordView
+from .views import (PatientRegistrationView, ListeOrthoView, InitiateResetPasswordView, ResetPasswordView,
+    OrthoRegistrationView)
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -12,6 +13,7 @@ urlpatterns = [
     path('jwt/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('jwt/verify/', TokenVerifyView.as_view(), name='token_verify'),
     path("registration/",PatientRegistrationView.as_view(), name="patient_registration"), 
+    path("registration/ortho/",OrthoRegistrationView.as_view(), name="ortho_registration"), 
     path("liste_ortho/",ListeOrthoView.as_view(), name="liste_ortho"),
     path("initiate_reset_password/",InitiateResetPasswordView.as_view(), name="initiate_reset_password"),
     path("reset_password/",ResetPasswordView.as_view(), name="reset_password") 

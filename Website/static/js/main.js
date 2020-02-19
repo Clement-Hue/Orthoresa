@@ -298,37 +298,6 @@ axios_auth_refresh__WEBPACK_IMPORTED_MODULE_4___default()(axiosAuth, refreshAuth
 
 /***/ }),
 
-/***/ "./frontend/src/components/Calendrier/Calendrier.css":
-/*!***********************************************************!*\
-  !*** ./frontend/src/components/Calendrier/Calendrier.css ***!
-  \***********************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-var api = __webpack_require__(/*! ../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
-            var content = __webpack_require__(/*! !../../../../node_modules/css-loader/dist/cjs.js!./Calendrier.css */ "./node_modules/css-loader/dist/cjs.js!./frontend/src/components/Calendrier/Calendrier.css");
-
-            content = content.__esModule ? content.default : content;
-
-            if (typeof content === 'string') {
-              content = [[module.i, content, '']];
-            }
-
-var options = {};
-
-options.insert = "head";
-options.singleton = false;
-
-var update = api(module.i, content, options);
-
-var exported = content.locals ? content.locals : {};
-
-
-
-module.exports = exported;
-
-/***/ }),
-
 /***/ "./frontend/src/components/Calendrier/Calendrier.js":
 /*!**********************************************************!*\
   !*** ./frontend/src/components/Calendrier/Calendrier.js ***!
@@ -346,8 +315,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Axios */ "./frontend/src/components/Axios.js");
-/* harmony import */ var _Calendrier_css__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Calendrier.css */ "./frontend/src/components/Calendrier/Calendrier.css");
-/* harmony import */ var _Calendrier_css__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_Calendrier_css__WEBPACK_IMPORTED_MODULE_5__);
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _nonIterableSpread(); }
@@ -373,7 +340,6 @@ function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.g
 function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
 
 function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
-
 
 
 
@@ -2997,7 +2963,8 @@ function (_Component) {
 
       _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].put("/ortho/parametre/update/", data).then(function (response) {
         _this3.setState({
-          success: true
+          success: true,
+          changement: false
         });
       })["catch"](function (error) {
         console.log(error.response);
@@ -3855,12 +3822,19 @@ function (_Component) {
     _this = _possibleConstructorReturn(this, _getPrototypeOf(Inscription).call(this));
 
     _this.successMessage = function () {
+      var orthoIsncription = _this.state.orthoIsncription;
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscription r\xE9ussie")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Un email vous sera envoy\xE9 lorsque votre orthophoniste aura valid\xE9 votre inscription"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscription r\xE9ussie")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, "Un email vous sera envoy\xE9 lorsque ", orthoIsncription ? "l'administrateur" : "votre orthophoniste ", " aura valid\xE9 votre inscription"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Footer, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",
         onClick: _this.props.handleClose
       }, "Fermer")));
+    };
+
+    _this.handleOrthoInscription = function () {
+      _this.setState({
+        orthoIsncription: true
+      });
     };
 
     _this.handleInscription = function (e) {
@@ -3924,6 +3898,7 @@ function (_Component) {
         prenom: false
       },
       inscription_reussi: false,
+      orthoIsncription: false,
       liste_ortho: [],
       ortho: 0
     };
@@ -3946,7 +3921,14 @@ function (_Component) {
       var _this2 = this;
 
       var errors = [];
-      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post('/auth/registration/', data).then(function (response) {
+      var url = "/auth/registration/";
+
+      if (this.state.orthoIsncription) {
+        url = "/auth/registration/ortho/";
+        delete data.ortho;
+      }
+
+      axios__WEBPACK_IMPORTED_MODULE_2___default.a.post(url, data).then(function (response) {
         _this2.setState({
           inscription_reussi: true
         });
@@ -4017,16 +3999,23 @@ function (_Component) {
       var inscription_reussi = this.state.inscription_reussi;
       var errors = this.state.errors;
       var liste_ortho = this.state.liste_ortho;
+      var orthoIsncription = this.state.orthoIsncription;
       if (inscription_reussi) return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.successMessage, null);
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Header, {
         closeButton: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, " Inscrivez-vous")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Title, null, "Inscrivez-vous", orthoIsncription ? "" : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+        className: "small-text text-muted "
+      }, "Vous \xEAtes orthophoniste ?", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
+        variant: "link",
+        className: "py-0",
+        onClick: this.handleOrthoInscription
+      }, "cliquez ici")))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Modal"].Body, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, errors.map(function (error) {
         return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
           className: "alert alert-danger",
           role: "alert",
           key: error
         }, error);
-      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      }), orthoIsncription ? "" : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "patientID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Selectionnez votre orthophoniste "), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         as: "select",
@@ -10430,24 +10419,6 @@ module.exports = factory(
 
 /***/ }),
 
-/***/ "./node_modules/css-loader/dist/cjs.js!./frontend/src/components/Calendrier/Calendrier.css":
-/*!*************************************************************************************************!*\
-  !*** ./node_modules/css-loader/dist/cjs.js!./frontend/src/components/Calendrier/Calendrier.css ***!
-  \*************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-// Imports
-var ___CSS_LOADER_API_IMPORT___ = __webpack_require__(/*! ../../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
-exports = ___CSS_LOADER_API_IMPORT___(false);
-// Module
-exports.push([module.i, ".cursor-pointer{\n    cursor: pointer;\n}\n\n\n", ""]);
-// Exports
-module.exports = exports;
-
-
-/***/ }),
-
 /***/ "./node_modules/css-loader/dist/cjs.js!./frontend/src/css/agenda.css":
 /*!***************************************************************************!*\
   !*** ./node_modules/css-loader/dist/cjs.js!./frontend/src/css/agenda.css ***!
@@ -10479,7 +10450,7 @@ module.exports = exports;
 var ___CSS_LOADER_API_IMPORT___ = __webpack_require__(/*! ../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
 exports = ___CSS_LOADER_API_IMPORT___(false);
 // Module
-exports.push([module.i, "@media only screen and (max-width: 767px) {\n    .btn-group {\n      display: block;\n    }\n    \n    .btn-group .btn {\n      display: block;\n      float: none;\n      width: 100%;\n    }\n  }", ""]);
+exports.push([module.i, "@media only screen and (max-width: 767px) {\n    .btn-group {\n      display: block;\n    }\n    \n    .btn-group .btn {\n      display: block;\n      float: none;\n      width: 100%;\n    }\n  }\n\n\n.cursor-pointer{\n    cursor: pointer;\n}\n\n.small-text {\n  font-size: small;\n}", ""]);
 // Exports
 module.exports = exports;
 

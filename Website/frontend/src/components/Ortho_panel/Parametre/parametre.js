@@ -43,7 +43,8 @@ class ParametrePage extends Component
         axiosAuth.put("/ortho/parametre/update/",data)
             .then(response => {
                 this.setState({
-                    success: true
+                    success: true,
+                    changement: false
                 })
             })
             .catch(error => {

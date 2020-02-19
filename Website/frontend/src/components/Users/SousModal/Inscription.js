@@ -18,6 +18,7 @@ class Inscription extends Component
             errors: [],
             errorIndicator : {password:false,email:false,nom:false,prenom:false},
             inscription_reussi: false,
+            orthoIsncription : false,
             liste_ortho: [],
             ortho:0
         }
@@ -34,7 +35,12 @@ class Inscription extends Component
  */
 inscription  (data) {
     let errors = []
-    axios.post('/auth/registration/',data) 
+    let url = "/auth/registration/"
+    if (this.state.orthoIsncription){
+        url = "/auth/registration/ortho/"
+        delete data.ortho
+    }
+    axios.post(url,data) 
     .then(response => {
         this.setState({
             inscription_reussi:true,
@@ -82,13 +88,14 @@ load_ortho() {
      * Message affiché quand l'utilisateur a réussi son inscription
      */
     successMessage = () => {
+        const {orthoIsncription} = this.state
         return (
             <>
             <Modal.Header closeButton>
                 <Modal.Title> Inscription réussie</Modal.Title>
             </Modal.Header>
             <Modal.Body>
-                Un email vous sera envoyé lorsque votre orthophoniste aura validé votre inscription
+                Un email vous sera envoyé lorsque {orthoIsncription ? "l'administrateur" : "votre orthophoniste " } aura validé votre inscription
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="primary" onClick={this.props.handleClose}>
@@ -99,6 +106,11 @@ load_ortho() {
         )
     }
 
+    handleOrthoInscription = () => {
+        this.setState({
+            orthoIsncription: true
+        })
+    }
 
     /**
      * Vérifie le formulaire de connexion et envoie au serveur pour se connecté.
@@ -159,12 +171,22 @@ load_ortho() {
         const {inscription_reussi} = this.state
         const {errors} = this.state
         const {liste_ortho} = this.state
+        const {orthoIsncription} = this.state
         if (inscription_reussi)
             return <this.successMessage/>
         return (
             <>
             <Modal.Header closeButton>
-                <Modal.Title> Inscrivez-vous</Modal.Title>
+                <Modal.Title>
+                    Inscrivez-vous
+                    {orthoIsncription ? "" : 
+                    <div className="small-text text-muted ">Vous êtes orthophoniste ? 
+                    <Button variant="link" className="py-0" onClick={this.handleOrthoInscription} >
+                        cliquez ici
+                    </Button>
+                    </div>
+                    }
+                </Modal.Title>
             </Modal.Header>
             <Modal.Body>
 
@@ -172,6 +194,7 @@ load_ortho() {
                 {errors.map(error => (
                 <div className="alert alert-danger" role="alert" key={error}>{error}</div>
                 ))}
+                {orthoIsncription ? "" :  
                 <Form.Group controlId="patientID">
                     <Form.Label> Selectionnez votre orthophoniste </Form.Label>
                     <Form.Control as="select"   name='ortho'  onChange={this.handleInputChange}>
@@ -180,6 +203,7 @@ load_ortho() {
                     ))}
                     </Form.Control>
                 </Form.Group>
+                }
                 <Form.Group  controlId="nomID" >
                     <Form.Label> Nom</Form.Label>
                     <Form.Control className={(errorIndicator.nom) ?'is-invalid':""}   type="text" name='nom' placeholder="Entrez votre nom" onChange={this.handleInputChange} />

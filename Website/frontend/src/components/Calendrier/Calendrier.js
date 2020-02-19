@@ -3,7 +3,6 @@ import {Container,Col,Row,Spinner, Modal,Button,Table} from 'react-bootstrap';
 import Calendar from 'react-calendar'
 import moment from 'moment'
 import axiosAuth from "../Axios"
-import "./Calendrier.css"
 
 
 
