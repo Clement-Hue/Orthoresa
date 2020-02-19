@@ -32,11 +32,11 @@ class NavigationBar extends Component
                     {!is_ortho ? 
                     <Nav.Link as={NavLink} to={routes.rendezVous}>Rendez vous</Nav.Link>
                     :
-                    <NavDropdown title="panel" id="basic-nav-dropdown">
-                        <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.agenda}>Agenda</NavDropdown.Item>
-                        <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.listePatient}>Liste des patients</NavDropdown.Item>
-                        <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.parametre}>Paramètres</NavDropdown.Item>
-                    </NavDropdown>
+                    <>
+                    <Nav.Link as={NavLink} to={routes.Ortho_panel.agenda}>Agenda</Nav.Link>
+                    <Nav.Link as={NavLink} to={routes.Ortho_panel.listePatient}>Liste des patients</Nav.Link>
+                    <Nav.Link as={NavLink} to={routes.Ortho_panel.parametre}>Paramètres</Nav.Link>
+                    </>
                     }
                         <Button variant='link' onClick={this.handleDeconnexion}> Déconnexion</Button>
                     </>
