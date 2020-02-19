@@ -84,8 +84,8 @@ def prise_de_rendez_vous(*,
                         debut: datetime
                         ) -> Rendez_vous:
     """
-    Créer un rendez-vous, lorsque le patient choisit une heure dans le calendrier,
-    mais ce rendez-vous n'est pas confirmé, et la date de fin est calculé à partir
+    Créer un rendez-vous non confirmé, lorsque le patient choisit une heure dans le calendrier,
+    et la date de fin est calculé à partir
     de la durée de rendez-vous du patient
     :param rdv_duration: durée de rendez-vous d'un patient donné
     :return: rendez-vous créé mais non confirmé

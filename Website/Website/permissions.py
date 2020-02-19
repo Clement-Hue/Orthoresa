@@ -3,7 +3,7 @@ from rest_framework.permissions import BasePermission,SAFE_METHODS, IsAuthentica
 from users.models import User,Patient
 from Ortho_panel.models import Absence, Rendez_vous
 
-class IoOrtho(BasePermission):
+class IsOrtho(BasePermission):
     def has_permission(self, request, view):
         return request.user.is_ortho
     

@@ -17,27 +17,25 @@ from .services import (active_patient, change_rdv_duration, supprime_patient,
 from .querysets import get_absence
 
 
-class AbsenceListeView(ApiErrorsMixin,ListAPIView):
+class AbsenceListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = Absence
             fields = ["id","debut","fin","raison"]
 
     serializer_class = OutputSerializer 
-    permission_classes  = [IsOrthoPermission]
 
     def get_queryset(self):
         return get_absence(ortho=self.request.user)   
 
 
-class AbsenceDetailView(ApiErrorsMixin,APIView):
+class AbsenceDetailView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = Absence
             fields = ["id","debut","fin","raison"]
 
     serializer_class = OutputSerializer 
-    permission_classes  = [IsOrthoPermission]
 
     def get_queryset(self):
         return get_absence(ortho=self.request.user)   
@@ -48,13 +46,12 @@ class AbsenceDetailView(ApiErrorsMixin,APIView):
         return Response(serializer.data)
 
 
-class AbsenceCreateView(ApiErrorsMixin,APIView):
+class AbsenceCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
         raison = serializers.CharField(allow_blank=True)
 
-    permission_classes  = [IsOrthoPermission]
 
     def post(self,request):
         serializer = self.InputSerializer(data=request.data)
@@ -64,13 +61,12 @@ class AbsenceCreateView(ApiErrorsMixin,APIView):
         return Response(data=data,status=status.HTTP_201_CREATED)
  
 
-class AbsenceUpdateView(ApiErrorsMixin,APIView):
+class AbsenceUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
         raison = serializers.CharField(allow_blank=True)
 
-    permission_classes  = [IsOrthoPermission]
 
     def put(self,request,abs_id):
         serializer = self.InputSerializer(data=request.data)
@@ -81,8 +77,7 @@ class AbsenceUpdateView(ApiErrorsMixin,APIView):
         return Response(data=data,status=status.HTTP_200_OK)
 
 
-class AbsenceSupprimeView(ApiErrorsMixin,APIView):
-    permission_classes  = [IsOrthoPermission]
+class AbsenceSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
     def delete(self,request,abs_id):
         absence = get_object_or_404(Absence,pk=abs_id,ortho=self.request.user)
@@ -90,7 +85,7 @@ class AbsenceSupprimeView(ApiErrorsMixin,APIView):
         return Response(status=status.HTTP_200_OK)
 
 
-class Rendez_vousListeView(ApiErrorsMixin,ListAPIView):
+class Rendez_vousListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
     class OutputSerializer(serializers.ModelSerializer):
         patient = inline_serializer(many= False, fields={
             "nom": serializers.CharField(),
@@ -100,7 +95,6 @@ class Rendez_vousListeView(ApiErrorsMixin,ListAPIView):
             model = Rendez_vous
             fields = ['id','debut','fin',"confirme",'patient']
 
-    permission_classes = [IsOrthoPermission]
     serializer_class = OutputSerializer
 
     def get_queryset(self):
@@ -108,7 +102,7 @@ class Rendez_vousListeView(ApiErrorsMixin,ListAPIView):
         return queryset
 
 
-class Rendez_vousDetailView(ApiErrorsMixin,ListAPIView):
+class Rendez_vousDetailView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
     class OutputSerializer(serializers.ModelSerializer):
         patient = inline_serializer(many= False, fields={
             "nom": serializers.CharField(),
@@ -118,7 +112,6 @@ class Rendez_vousDetailView(ApiErrorsMixin,ListAPIView):
             model = Rendez_vous
             fields = ['id','debut','fin','commentaire',"confirme",'patient']
 
-    permission_classes = [IsOrthoPermission]
     serializer_class = OutputSerializer
 
     def get_queryset(self):
@@ -131,7 +124,7 @@ class Rendez_vousDetailView(ApiErrorsMixin,ListAPIView):
         return Response(serializer.data)
 
 
-class Rendez_vousCreateView(ApiErrorsMixin,APIView):
+class Rendez_vousCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
@@ -139,7 +132,6 @@ class Rendez_vousCreateView(ApiErrorsMixin,APIView):
         commentaire = serializers.CharField(allow_blank= True)
         confirme = serializers.BooleanField()
 
-    permission_classes = [IsOrthoPermission]
 
     def post(self,request):
         serializer = self.InputSerializer(data=request.data)
@@ -149,14 +141,13 @@ class Rendez_vousCreateView(ApiErrorsMixin,APIView):
         return Response(data=data,status=status.HTTP_201_CREATED)
 
 
-class Rendez_vousUpdateView(ApiErrorsMixin,APIView):
+class Rendez_vousUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
         commentaire = serializers.CharField(allow_blank= True)
         confirme = serializers.BooleanField()
 
-    permission_classes  = [IsOrthoPermission]
 
     def put(self,request,rdv_id):
         serializer = self.InputSerializer(data=request.data)
@@ -167,8 +158,7 @@ class Rendez_vousUpdateView(ApiErrorsMixin,APIView):
         return Response(data=data,status=status.HTTP_200_OK)
 
 
-class Rendez_vousSupprimeView(ApiErrorsMixin,APIView):
-    permission_classes  = [IsOrthoPermission]
+class Rendez_vousSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
     def delete(self,request,rdv_id):
         rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,patient__Patient__ortho=self.request.user)
@@ -176,7 +166,7 @@ class Rendez_vousSupprimeView(ApiErrorsMixin,APIView):
         return Response(status=status.HTTP_200_OK)
 
 
-class ParametreListView(ApiErrorsMixin,ListAPIView):
+class ParametreListView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = ParametreOrtho
@@ -184,14 +174,13 @@ class ParametreListView(ApiErrorsMixin,ListAPIView):
                     "lundi","mardi","mercredi","jeudi","vendredi","samedi"]
 
     serializer_class = OutputSerializer 
-    permission_classes = [IsOrthoPermission]
 
     def list(self, request, *args, **kwargs):
         queryset = get_object_or_404(ParametreOrtho,ortho=self.request.user)
         serializer = self.get_serializer(queryset, many=False)
         return Response(serializer.data)
 
-class ParametreUpdateView(ApiErrorsMixin,APIView):
+class ParametreUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class InputSerializer(serializers.Serializer):
         debut_jour = serializers.TimeField()
         fin_jour = serializers.TimeField()
@@ -205,19 +194,18 @@ class ParametreUpdateView(ApiErrorsMixin,APIView):
         vendredi = serializers.BooleanField()
         samedi = serializers.BooleanField()
 
-    permission_classes  = [IsOrthoPermission]
 
     def put(self,request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         parametre = get_object_or_404(ParametreOrtho,ortho=self.request.user)
-        paramaetre = update_parametre(parametre=parametre,**serializer.validated_data)
+        parametre = update_parametre(parametre=parametre,**serializer.validated_data)
         return Response(status=status.HTTP_200_OK)
 
 
 
 
-class PatientListeView(ApiErrorsMixin,ListAPIView):
+class PatientListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
     """
     Affichage des patient et de leur duré de rendez-vous par défault dans le panel ortho
     """
@@ -229,14 +217,13 @@ class PatientListeView(ApiErrorsMixin,ListAPIView):
             model = User
             fields = ['id','nom',"prenom","is_active","details"]
     
-    permission_classes  = [IsOrthoPermission]
     serializer_class = OutputSerializer
 
     def get_queryset(self):
         return User.objects.select_related("Patient").filter(Patient__ortho=self.request.user)
     
 
-class PatientActiveListeView(ApiErrorsMixin,ListAPIView):
+class PatientActiveListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
     """
     Liste des patient active pour prendre rendez-vous dans l'agenda
     """
@@ -245,15 +232,13 @@ class PatientActiveListeView(ApiErrorsMixin,ListAPIView):
             model = User
             fields = ["id","nom","prenom"]
         
-    permission_classes  = [IsOrthoPermission]
     serializer_class = OutputSerializer
      
     def get_queryset(self):
         return User.objects.filter(is_active=True,Patient__ortho=self.request.user) 
      
 
-class PatientActivationView(ApiErrorsMixin,APIView):
-    permission_classes  = [IsOrthoPermission]
+class PatientActivationView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
     def put(self,request,patient_id):
         patient = get_object_or_404(User,id=patient_id,Patient__ortho=self.request.user)
@@ -261,8 +246,7 @@ class PatientActivationView(ApiErrorsMixin,APIView):
         return Response(status=status.HTTP_200_OK)
         
 
-class PatientSupprimeView(ApiErrorsMixin,APIView):
-    permission_classes  = [IsOrthoPermission]
+class PatientSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
     def delete(self,request,patient_id):
         patient = get_object_or_404(User,id=patient_id,Patient__ortho=self.request.user)
@@ -271,14 +255,13 @@ class PatientSupprimeView(ApiErrorsMixin,APIView):
 
 
 
-class PatientUpdateView(ApiErrorsMixin,APIView):
+class PatientUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
     """
     Permet de changer les infos du patient du model patient
     """
     class InputSerializer(serializers.Serializer):
         rdv_duration = serializers.DurationField()
 
-    permission_classes  = [IsOrthoPermission]
 
     def put(self,request,patient_id):
         serializer = self.InputSerializer(data=request.data)

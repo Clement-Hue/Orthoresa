@@ -19,20 +19,27 @@ class NavigationBar extends Component
     
     render()
     {
+        const is_ortho = JSON.parse(localStorage.getItem("is_ortho"))
+        console.log(is_ortho)
         return (
             <Navbar  bg="dark" expand="lg" >
             <Navbar.Brand as={Link} to={routes.home}>Accueil</Navbar.Brand>
             <Navbar.Toggle aria-controls="basic-navbar-nav" />
             <Navbar.Collapse id="basic-navbar-nav">
                 <Nav className="mr-auto">
+                    {this.props.isAuthenticated ? 
+                    <>
+                    {!is_ortho ? 
                     <Nav.Link as={NavLink} to={routes.rendezVous}>Rendez vous</Nav.Link>
+                    :
                     <NavDropdown title="panel" id="basic-nav-dropdown">
                         <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.agenda}>Agenda</NavDropdown.Item>
                         <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.listePatient}>Liste des patients</NavDropdown.Item>
                         <NavDropdown.Item as={NavLink} to={routes.Ortho_panel.parametre}>Paramètres</NavDropdown.Item>
                     </NavDropdown>
-                    {(this.props.isAuthenticated) ? 
+                    }
                         <Button variant='link' onClick={this.handleDeconnexion}> Déconnexion</Button>
+                    </>
                     :
                         <ConnectModal />
                     }

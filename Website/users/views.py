@@ -7,7 +7,25 @@ from rest_framework.response import Response
 from .models import User,Patient
 from .services import create_patient, create_ortho, initiate_reset_password, reset_password 
 from Website.mixins import ApiErrorsMixin
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.views import TokenObtainPairView
 
+
+class MyTokenObtainPairView(TokenObtainPairView):
+    """
+    Permet l'authentification et renvoie le token, le refresh token et le role de l'utilisateur
+    """
+    serializer_class = TokenObtainPairSerializer 
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError as e:
+            raise InvalidToken(e.args[0])
+        data = serializer.validated_data 
+        data["is_ortho"] = serializer.user.is_ortho
+        return Response(data=data, status=status.HTTP_200_OK)
 
 class PatientRegistrationView(ApiErrorsMixin,APIView):
     """

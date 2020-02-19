@@ -24,7 +24,7 @@ class App extends Component
 
     OrthoRoute = ({component: Componenent, ...rest}) => (
         <Route {...rest} render={props=>(
-            (this.props.isAuthenticated === true  & this.props.is_ortho === true )?
+            this.props.isAuthenticated === true ?
             <Componenent {...props} />
             : <NotFoundPage />
         )} />
@@ -37,15 +37,16 @@ class App extends Component
 
     render()
     {
+        console.log(this.props.isAuthenticated)
         return (
         <Router> 
             <Header />
             <Switch >  
                 <Route  path={routes.home} exact component={HomePage} />
-                <Route  path={routes.Ortho_panel.agenda} component={AgendaPage} />
-                <Route  path={routes.Ortho_panel.listePatient} component={listePatientPage} />
-                <Route  path={routes.Ortho_panel.parametre} component={ParametrePage} />
-                <Route  path={routes.rendezVous} component={Calendrier} />
+                <this.OrthoRoute  path={routes.Ortho_panel.agenda} component={AgendaPage} />
+                <this.OrthoRoute  path={routes.Ortho_panel.listePatient} component={listePatientPage} />
+                <this.OrthoRoute  path={routes.Ortho_panel.parametre} component={ParametrePage} />
+                <this.AuthenticateRoute  path={routes.rendezVous} component={Calendrier} />
                 <Route  path={routes.resetPassword} component={ResetPasswordPage} />
                 <Route  component={NotFoundPage} />
             </Switch>
@@ -56,7 +57,7 @@ class App extends Component
 
 const mapStateToProps = state => {
   return {
-    isAuthenticated: state.token !== null,
+    isAuthenticated: state.isAuthenticated,
     is_ortho: state.is_ortho
   }
 }

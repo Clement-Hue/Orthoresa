@@ -53,6 +53,7 @@ export const authLogin = (email, password) => {
         .then(response => {
             TokenStorage.storeToken(response.data.access)
             TokenStorage.storeRefreshToken(response.data.refresh)
+            localStorage.setItem("is_ortho", response.data.is_ortho)
             dispatch(authSuccess());
             resolve(response)
         })
