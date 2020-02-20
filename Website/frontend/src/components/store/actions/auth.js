@@ -32,7 +32,7 @@ export const authLogout = () => {
  */
 export const logout = () => {
     return dispatch => {
-        TokenStorage.clear()
+        localStorage.clear()
         dispatch(authLogout())
     }
 }
@@ -53,7 +53,7 @@ export const authLogin = (email, password) => {
         .then(response => {
             TokenStorage.storeToken(response.data.access)
             TokenStorage.storeRefreshToken(response.data.refresh)
-            localStorage.setItem("is_ortho", response.data.is_ortho)
+            localStorage.setItem("role",(response.data.is_ortho) ? "orthophoniste" : "patient")
             dispatch(authSuccess());
             resolve(response)
         })

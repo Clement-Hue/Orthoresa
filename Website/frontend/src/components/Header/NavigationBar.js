@@ -19,8 +19,7 @@ class NavigationBar extends Component
     
     render()
     {
-        const is_ortho = JSON.parse(localStorage.getItem("is_ortho"))
-        console.log(is_ortho)
+        const is_ortho = (localStorage.getItem("role") === "orthophoniste")
         return (
             <Navbar  bg="dark" expand="lg" >
             <Navbar.Brand as={Link} to={routes.home}>Accueil</Navbar.Brand>

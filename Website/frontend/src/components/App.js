@@ -24,7 +24,7 @@ class App extends Component
 
     OrthoRoute = ({component: Componenent, ...rest}) => (
         <Route {...rest} render={props=>(
-            this.props.isAuthenticated === true && JSON.parse(localStorage.getItem("is_ortho"))?
+            this.props.isAuthenticated === true && (localStorage.getItem("role") === "orthophoniste")?
             <Componenent {...props} />
             : <NotFoundPage />
         )} />
@@ -37,7 +37,6 @@ class App extends Component
 
     render()
     {
-        console.log(this.props.isAuthenticated)
         return (
         <Router> 
             <Header />

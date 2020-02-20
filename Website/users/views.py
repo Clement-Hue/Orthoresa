@@ -19,10 +19,7 @@ class MyTokenObtainPairView(TokenObtainPairView):
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
-        try:
-            serializer.is_valid(raise_exception=True)
-        except TokenError as e:
-            raise InvalidToken(e.args[0])
+        serializer.is_valid(raise_exception=True)
         data = serializer.validated_data 
         data["is_ortho"] = serializer.user.is_ortho
         return Response(data=data, status=status.HTTP_200_OK)

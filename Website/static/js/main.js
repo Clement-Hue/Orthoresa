@@ -172,7 +172,7 @@ function (_Component) {
 
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], _extends({}, rest, {
         render: function render(props) {
-          return _this.props.isAuthenticated === true && JSON.parse(localStorage.getItem("is_ortho")) ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages___WEBPACK_IMPORTED_MODULE_3__["NotFoundPage"], null);
+          return _this.props.isAuthenticated === true && localStorage.getItem("role") === "orthophoniste" ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(Componenent, props) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Pages___WEBPACK_IMPORTED_MODULE_3__["NotFoundPage"], null);
         }
       }));
     }, _temp));
@@ -186,7 +186,6 @@ function (_Component) {
   }, {
     key: "render",
     value: function render() {
-      console.log(this.props.isAuthenticated);
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["BrowserRouter"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_Header_Header__WEBPACK_IMPORTED_MODULE_5__["default"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Switch"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_router_dom__WEBPACK_IMPORTED_MODULE_1__["Route"], {
         path: _Routes__WEBPACK_IMPORTED_MODULE_8__["default"].home,
         exact: true,
@@ -818,8 +817,7 @@ function (_Component) {
   _createClass(NavigationBar, [{
     key: "render",
     value: function render() {
-      var is_ortho = JSON.parse(localStorage.getItem("is_ortho"));
-      console.log(is_ortho);
+      var is_ortho = localStorage.getItem("role") === "orthophoniste";
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Navbar"], {
         bg: "dark",
         expand: "lg"
@@ -4348,7 +4346,7 @@ var authLogout = function authLogout() {
 
 var logout = function logout() {
   return function (dispatch) {
-    _tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].clear();
+    localStorage.clear();
     dispatch(authLogout());
   };
 };
@@ -4368,7 +4366,7 @@ var authLogin = function authLogin(email, password) {
       }).then(function (response) {
         _tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].storeToken(response.data.access);
         _tokenStorage__WEBPACK_IMPORTED_MODULE_2__["default"].storeRefreshToken(response.data.refresh);
-        localStorage.setItem("is_ortho", response.data.is_ortho);
+        localStorage.setItem("role", response.data.is_ortho ? "orthophoniste" : "patient");
         dispatch(authSuccess());
         resolve(response);
       })["catch"](function (error) {
