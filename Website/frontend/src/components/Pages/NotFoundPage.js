@@ -9,10 +9,9 @@ class NotFoundPage extends Component
   {
     return (
         <div>
-          <img src={require('./img/logo404.jpg')}  alt=""/>
-        <p>Page non trouvé <br></br> 
-          <Link to="/"> Retour à l'accueil </Link>
-        </p>
+          <p>Page non trouvé <br></br> 
+            <Link to="/"> Retour à l'accueil </Link>
+          </p>
         </div>
     );
   }
