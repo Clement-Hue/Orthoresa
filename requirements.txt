@@ -1,7 +1,7 @@
 Babel==2.4.0
 Brlapi==0.6.6
 defusedxml==0.6.0
-Django==3.0.2
+Django==3.0.3
 django-allauth==0.41.0
 django-cors-headers==3.2.1
 django-debug-panel==0.8.3
