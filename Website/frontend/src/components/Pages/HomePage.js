@@ -12,7 +12,7 @@ class HomePage extends Component
     return (
         <Container>
             <Row className="justify-content-md-center">
-                <Col className="mt-2" md="4" >
+                <Col className="mt-2" md="6" >
                     <img src={banniere} />
                     <p>
                          Bienvenue sur le site de prise de rendez-vous 

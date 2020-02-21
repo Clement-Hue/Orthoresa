@@ -45,8 +45,10 @@
     "react-select": "^3.0.8",
     "react-thunk": "^1.0.0",
     "redux": "^4.0.5",
+    "redux-persist": "^6.0.0",
     "redux-thunk": "^2.3.0",
     "sass-loader": "^8.0.0",
+    "secure-ls": "^1.2.6",
     "style-loader": "^1.1.2",
     "whatwg-fetch": "^3.0.0"
   }

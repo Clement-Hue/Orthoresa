@@ -2,6 +2,7 @@ import * as actionTypes from './actionTypes';
 import axios from 'axios';
 import TokenStorage from "../tokenStorage";
 import axiosAuth from "../../Axios";
+import SecureLS from 'secure-ls';
 
 export const authStart = () => {
     return {
@@ -51,9 +52,10 @@ export const authLogin = (email, password) => {
             password: password
         })
         .then(response => {
+            var ls = new SecureLS()
             TokenStorage.storeToken(response.data.access)
             TokenStorage.storeRefreshToken(response.data.refresh)
-            localStorage.setItem("role",(response.data.is_ortho) ? "orthophoniste" : "patient")
+            ls.set("role",(response.data.is_ortho) ? "orthophoniste" : "patient")
             dispatch(authSuccess());
             resolve(response)
         })

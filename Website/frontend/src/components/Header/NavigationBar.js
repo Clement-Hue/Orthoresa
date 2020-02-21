@@ -5,6 +5,7 @@ import { Link,NavLink,withRouter } from 'react-router-dom';
 import routes from "../Routes";
 import ConnectModal from "../Users/ConnectModal";
 import * as actions from "../store/actions/auth"
+import SecureLS from 'secure-ls';
 
 class NavigationBar extends Component 
 {
@@ -19,7 +20,8 @@ class NavigationBar extends Component
     
     render()
     {
-        const is_ortho = (localStorage.getItem("role") === "orthophoniste")
+        let ls = new SecureLS()
+        const is_ortho = ls.get("role") === "orthophoniste"
         return (
             <Navbar  bg="dark" expand="lg" >
             <Navbar.Brand as={Link} to={routes.home}>Accueil</Navbar.Brand>
