@@ -41,7 +41,9 @@ def change_rdv_duration(*,
         timedelta(minutes=15),
         Rendez_vous.DUREE_RDV_DEFAULT,
         timedelta(minutes=45),
-        timedelta(minutes=60)
+        timedelta(minutes=60),
+        timedelta(hours=1, minutes=30),
+        timedelta(hours=2)
     ]
     if  rdv_duration not in durations:
         raise ValidationError({"rdv_duration":"Durée invalide"})

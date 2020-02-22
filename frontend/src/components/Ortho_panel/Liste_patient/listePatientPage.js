@@ -149,6 +149,8 @@ class listePatientPage extends Component
             {label:"30 min", value:"00:30:00"},
             {label:"45 min", value:"00:45:00"},
             {label:"60 min", value:"01:00:00"},
+            {label:"90 min", value:"01:30:00"},
+            {label:"120 min", value:"02:00:00"},
         ]
         return (
             <Table responsive striped bordered hover size="sm">

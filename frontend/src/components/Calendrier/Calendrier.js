@@ -158,7 +158,6 @@ class Calendrier extends Component
      */
     disableDays = ({activeStartDate, date, view }) =>{
         return (
-            date.getDate() ===new Date().getDate() || 
             this.state.jourOuvert.includes(date.getDay()) 
         )
     }

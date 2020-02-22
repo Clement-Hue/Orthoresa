@@ -59,8 +59,8 @@ def liste_horaire(*,
     fin_pause_midi = time_to_datetime(ortho_horaire.finPause_midi,annee,mois,jour)
     today =  datetime.now(tz=timezone('Europe/Paris'))
     # On vérfiie que le jour choisit est bien dans les plage horaires
-    if not today < debut_jour < today + timedelta(weeks=ortho_horaire.nb_semaineOuverte_rdv ):
-        raise ValidationError({'horaire':'plage horaire non ouverte'})
+    if not today + timedelta(days=1) < debut_jour < today + timedelta(weeks=ortho_horaire.nb_semaineOuverte_rdv ):
+        return liste_heure
 
     liste_RdvAbs = liste_events(ortho=ortho,annee=annee,mois=mois,jour=jour)
 
