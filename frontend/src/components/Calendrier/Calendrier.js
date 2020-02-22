@@ -79,7 +79,7 @@ class Calendrier extends Component
                     loading:false
                 })
                 if (error.response.data.annulation !== undefined)
-                    alert("Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\n\tVeuillez contacter directement votre orthophoniste.")
+                    alert("Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\nVeuillez contacter directement votre orthophoniste.")
             })
     }
 

@@ -58,14 +58,18 @@ def liste_horaire(*,
     debut_pause_midi = time_to_datetime(ortho_horaire.debutPause_midi, annee,mois,jour)
     fin_pause_midi = time_to_datetime(ortho_horaire.finPause_midi,annee,mois,jour)
     today =  datetime.now(tz=timezone('Europe/Paris'))
-    # On vérfiie que le jour choisit est bien dans les plage horaires
-    if not today + timedelta(days=1) < debut_jour < today + timedelta(weeks=ortho_horaire.nb_semaineOuverte_rdv ):
-        return liste_heure
 
     liste_RdvAbs = liste_events(ortho=ortho,annee=annee,mois=mois,jour=jour)
 
     heure = debut_jour
     while heure <= fin_jour - rdv_duration:
+        # On vérfiie que le jour choisit est bien dans les plage horaires
+        if not today < heure < today + timedelta(weeks=ortho_horaire.nb_semaineOuverte_rdv ):
+            break
+        # Affichage des rendez-vous 24h avant
+        if heure < today + timedelta(days=1):
+            heure = heure + Rendez_vous.DUREE_RDV_DEFAULT 
+            continue
         heure = check_overlap_event(liste_event=liste_RdvAbs ,annee=annee,mois=mois,jour=jour,
             heure=heure,debut_pause_midi=debut_pause_midi,fin_pause_midi=fin_pause_midi,
             rdv_duration=rdv_duration)

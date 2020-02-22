@@ -523,7 +523,7 @@ function (_Component) {
           loading: false
         });
 
-        if (error.response.data.annulation !== undefined) alert("Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\n\tVeuillez contacter directement votre orthophoniste.");
+        if (error.response.data.annulation !== undefined) alert("Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\nVeuillez contacter directement votre orthophoniste.");
       });
     }
     /**
@@ -3216,7 +3216,7 @@ function (_Component) {
         md: "6"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("img", {
         src: _img_banniere_jpg__WEBPACK_IMPORTED_MODULE_2__["default"]
-      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("p", null, "Bienvenue sur le site de prise de rendez-vous"))));
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("p", null, "Bienvenue sur Orthoresa !"))));
     }
   }]);
 

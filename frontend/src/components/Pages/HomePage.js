@@ -15,7 +15,7 @@ class HomePage extends Component
                 <Col className="mt-2" md="6" >
                     <img src={banniere} />
                     <p>
-                         Bienvenue sur le site de prise de rendez-vous 
+                         Bienvenue sur Orthoresa !
                     </p>
                 </Col>
             </Row>
