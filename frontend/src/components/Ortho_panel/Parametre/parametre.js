@@ -126,7 +126,7 @@ class ParametrePage extends Component
                     <h1> Paramètres</h1>
                     {this.state.success ? 
                         <Alert variant="success">
-                            Les modifications ont été effectué
+                            Les modifications ont été enregistrées
                         </Alert>
                     :""}
                     <Form>

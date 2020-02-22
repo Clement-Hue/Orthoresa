@@ -79,7 +79,7 @@ class Calendrier extends Component
                     loading:false
                 })
                 if (error.response.data.annulation !== undefined)
-                    alert("Vous ne pouvez annuler un rendez-vous confirmé 48h avant.\n\tVeuillez contacter directement votre orthophoniste.")
+                    alert("Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\n\tVeuillez contacter directement votre orthophoniste.")
             })
     }
 
@@ -202,7 +202,7 @@ class Calendrier extends Component
     confirmationMessage = () => (
         <>
         <Modal.Body>
-            Demande de rendez-vous effectué avec succès
+            Demande de rendez-vous effectuée avec succès
            <p>Vous recevrez prochainement un email de confirmation</p> 
         </Modal.Body>
         <Modal.Footer>
@@ -223,11 +223,10 @@ class Calendrier extends Component
             <>
         <Modal.Body>
             Voulez-vous prendre rendez-vous avec votre orthophoniste le {heure} ?
-            <p> (Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous)</p>
+            <p> (Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous )</p>
         </Modal.Body>
 
         <Modal.Footer>
-         <div className="text-muted">   Notez: Votre rendez-vous peut être repoussé ou avancé d'un quart d'heure </div>
          {this.state.loading ?  
             <Button variant="primary" disabled>
                 <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
@@ -281,7 +280,7 @@ class Calendrier extends Component
                             <thead>
                                 <tr>
                                     <th>Rendez-vous</th>
-                                    <th>Status</th>
+                                    <th>Statut</th>
                                 </tr>
                             </thead>
                             <tbody>
