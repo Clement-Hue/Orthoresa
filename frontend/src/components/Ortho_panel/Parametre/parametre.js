@@ -116,7 +116,11 @@ class ParametrePage extends Component
             {label:"1 semaine", value:1},
             {label:"2 semaines", value:2},
             {label:"3 semaines", value:3},
-            {label:"1 mois", value:4},
+            {label:"4 semaines", value:4},
+            {label:"5 semaines", value:5},
+            {label:"6 semaines", value:6},
+            {label:"7 semaines", value:7},
+            {label:"8 semaines", value:8},
         ]
         return (
             <>

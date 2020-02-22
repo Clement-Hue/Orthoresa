@@ -3015,8 +3015,20 @@ function (_Component) {
         label: "3 semaines",
         value: 3
       }, {
-        label: "1 mois",
+        label: "4 semaines",
         value: 4
+      }, {
+        label: "5 semaines",
+        value: 5
+      }, {
+        label: "6 semaines",
+        value: 6
+      }, {
+        label: "7 semaines",
+        value: 7
+      }, {
+        label: "8 semaines",
+        value: 8
       }];
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Container"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Row"], {
         className: "justify-content-md-center"

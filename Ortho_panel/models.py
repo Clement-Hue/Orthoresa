@@ -51,7 +51,7 @@ class ParametreOrtho(models.Model):
     fin_jour = models.TimeField(default='18:00')
     debutPause_midi = models.TimeField(default='12:00')
     finPause_midi = models.TimeField(default='14:00')
-    nb_semaineOuverte_rdv = models.PositiveSmallIntegerField(MaxValueValidator(4),default=3)
+    nb_semaineOuverte_rdv = models.PositiveSmallIntegerField(MaxValueValidator(8),default=3)
     lundi = models.BooleanField(default=True)
     mardi = models.BooleanField(default=True)
     mercredi = models.BooleanField(default=True)

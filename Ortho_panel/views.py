@@ -186,7 +186,7 @@ class ParametreUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         fin_jour = serializers.TimeField()
         debutPause_midi = serializers.TimeField()
         finPause_midi = serializers.TimeField()
-        nb_semaineOuverte_rdv = serializers.IntegerField(min_value=0,max_value=4)
+        nb_semaineOuverte_rdv = serializers.IntegerField(min_value=0,max_value=8)
         lundi = serializers.BooleanField()
         mardi = serializers.BooleanField()
         mercredi = serializers.BooleanField()
