@@ -22,7 +22,6 @@ class Calendrier extends Component
             rdv_id_annule: undefined,
             minDate: new Date(),
             maxDate: undefined,
-            jourOuvert : [] 
         }
     }
 
@@ -123,29 +122,12 @@ class Calendrier extends Component
     load_jourOuvert (){
         axiosAuth.get("/calendrier/jour_ouvert/")
             .then(response => {
-                let jourOuvert = []
-                const {data} = response
-                // Construction du tableau des jours ouvert
-                jourOuvert.push(0) // ajout de dimanche
-                if (data.lundi === false)
-                    jourOuvert.push(1)
-                if (data.mardi === false)
-                    jourOuvert.push(2)
-                if (data.mercredi === false)
-                    jourOuvert.push(3)
-                if (data.jeudi === false)
-                    jourOuvert.push(4)
-                if (data.vendredi === false)
-                    jourOuvert.push(5)
-                if (data.samedi === false)
-                    jourOuvert.push(6)
                 const {nb_semaineOuverte_rdv} = response.data
                 let maxDate = new Date(this.state.minDate)
                 // Assigne le nombre de semaine ouverte à maxDate
                 maxDate.setDate(maxDate.getDate() + 7*nb_semaineOuverte_rdv)
                 this.setState({
                     maxDate,
-                    jourOuvert 
                 })
             })
             .catch(error => {
@@ -157,9 +139,7 @@ class Calendrier extends Component
      * Désactive la possiblité de prendre rendez-vous le dimanche dans l'agenda
      */
     disableDays = ({activeStartDate, date, view }) =>{
-        return (
-            this.state.jourOuvert.includes(date.getDay()) 
-        )
+        return
     }
 
     

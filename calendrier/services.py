@@ -62,6 +62,9 @@ def liste_horaire(*,
     # On vérfiie que le jour choisit est bien dans les plage horaires
     if not today < debut_jour < today + timedelta(weeks=param['nb_semaineOuverte_rdv'] ):
         return liste_heure
+    # On vérifie que le jour choisit n'est pas un jour off
+    if param['horaire'].jourOnOff is False:
+        return liste_heure
 
     liste_RdvAbs = liste_events(ortho=ortho,annee=annee,mois=mois,jour=jour)
 
