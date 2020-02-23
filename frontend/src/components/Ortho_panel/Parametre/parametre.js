@@ -10,7 +10,7 @@ class ParametrePage extends Component
         this.state = {
             jours: [],
             changement: false,
-            nb_semaineOuverte_rdv: 3,
+            nb_semaineOuverte_rdv: 0,
             errors : []
         }
     }
@@ -28,6 +28,7 @@ class ParametrePage extends Component
                 jours.push(data.samedi)
                 this.setState({
                     jours,
+                    nb_semaineOuverte_rdv: data.nb_semaineOuverte_rdv
                 })
             })
             .catch(error => {

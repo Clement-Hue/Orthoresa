@@ -2926,7 +2926,7 @@ function (_Component) {
     _this.state = {
       jours: [],
       changement: false,
-      nb_semaineOuverte_rdv: 3,
+      nb_semaineOuverte_rdv: 0,
       errors: []
     };
     return _this;
@@ -2948,7 +2948,8 @@ function (_Component) {
         jours.push(data.samedi);
 
         _this2.setState({
-          jours: jours
+          jours: jours,
+          nb_semaineOuverte_rdv: data.nb_semaineOuverte_rdv
         });
       })["catch"](function (error) {
         console.log(error.response);
