@@ -57,10 +57,8 @@ class ParametrePage extends Component
      */
     handleInputHoraireChange = (jour_id,horaire_name,e) =>{
         e.preventDefault()
-        console.log(horaire_name)
-        console.log(e)
         let {jours} = this.state
-        let jour = jours.find(jour => jour.id == jour_id).jourOnOff 
+        let jour = jours.find(jour => jour.id == jour_id)
         switch(horaire_name){
             case "debut_jour":
                 jour.debut_jour = e.target.value
@@ -84,17 +82,8 @@ class ParametrePage extends Component
     
     handleSubmit = () => {
         const data = {
-            debut_jour: this.state.debut_jour,
-            fin_jour: this.state.fin_jour,
-            debutPause_midi: this.state.debut_pause,
-            finPause_midi: this.state.fin_pause,
+            jours : this.state.jours,
             nb_semaineOuverte_rdv: this.state.nb_semaineOuverte_rdv,
-            lundi: this.state.jours.lundi, 
-            mardi : this.state.jours.mardi, 
-            mercredi : this.state.jours.mercredi, 
-            jeudi : this.state.jours.jeudi, 
-            vendredi : this.state.jours.vendredi, 
-            samedi : this.state.jours.samedi 
         }
         this.update_parametre(data)
     }
@@ -138,7 +127,6 @@ class ParametrePage extends Component
             {label:"7 semaines", value:7},
             {label:"8 semaines", value:8},
         ]
-        console.log(this.state.jours)
         return (
             <>
             <Container>

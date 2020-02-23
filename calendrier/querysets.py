@@ -1,4 +1,4 @@
-from Ortho_panel.models import Absence, Rendez_vous
+from Ortho_panel.models import Absence, Rendez_vous, HoraireJour
 from django.db.models import Q
 from users.models import User
 from .utils import date_with_timezone
@@ -71,3 +71,27 @@ def get_patient_rdv(*,
     """
     liste_rendezVous = Rendez_vous.objects.filter(patient=patient,debut__gte=datetime.now(tz=timezone('Europe/Paris'))).order_by("debut")
     return liste_rendezVous
+
+
+def get_horaireJour(*,
+                    ortho: User
+                    jour: int,
+                    mois: int,
+                    annee: int
+                    ) -> HoraireJour:
+    date = date_with_timezone(annee,mois,jour)    
+    if date.weekday == 0:
+        return ortho.param.lundi    
+    elif date.weekday == 1:
+        return ortho.param.mardi    
+    elif date.weekday == 2:
+        return ortho.param.mercredi    
+    elif date.weekday == 3:
+        return ortho.param.jeudi    
+    elif date.weekday == 4:
+        return ortho.param.vendredi    
+    elif date.weekday == 5:
+        return ortho.param.samedi    
+
+
+

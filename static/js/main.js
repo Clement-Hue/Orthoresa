@@ -2870,12 +2870,10 @@ function (_Component) {
 
     _this.handleInputHoraireChange = function (jour_id, horaire_name, e) {
       e.preventDefault();
-      console.log(horaire_name);
-      console.log(e);
       var jours = _this.state.jours;
       var jour = jours.find(function (jour) {
         return jour.id == jour_id;
-      }).jourOnOff;
+      });
 
       switch (horaire_name) {
         case "debut_jour":
@@ -2906,17 +2904,8 @@ function (_Component) {
 
     _this.handleSubmit = function () {
       var data = {
-        debut_jour: _this.state.debut_jour,
-        fin_jour: _this.state.fin_jour,
-        debutPause_midi: _this.state.debut_pause,
-        finPause_midi: _this.state.fin_pause,
-        nb_semaineOuverte_rdv: _this.state.nb_semaineOuverte_rdv,
-        lundi: _this.state.jours.lundi,
-        mardi: _this.state.jours.mardi,
-        mercredi: _this.state.jours.mercredi,
-        jeudi: _this.state.jours.jeudi,
-        vendredi: _this.state.jours.vendredi,
-        samedi: _this.state.jours.samedi
+        jours: _this.state.jours,
+        nb_semaineOuverte_rdv: _this.state.nb_semaineOuverte_rdv
       };
 
       _this.update_parametre(data);
@@ -3034,7 +3023,6 @@ function (_Component) {
         label: "8 semaines",
         value: 8
       }];
-      console.log(this.state.jours);
       return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Container"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Row"], {
         className: "justify-content-md-center"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Col"], {
