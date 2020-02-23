@@ -41,32 +41,43 @@ class Rendez_vous(models.Model):
     def __str__(self):
         return  self.patient.nom
 
-
-class ParametreOrtho(models.Model):
-    """
-    Définie les horaires par défault de l'orthophoniste: début,fin de jouréne / pause du
-    midi / jour de travail
-    """
+class HoraireJour(models.Model):
+    jourOnOff =  models.BooleanField(default=True)
     debut_jour = models.TimeField(default='09:00')
     fin_jour = models.TimeField(default='18:00')
     debutPause_midi = models.TimeField(default='12:00')
     finPause_midi = models.TimeField(default='14:00')
-    nb_semaineOuverte_rdv = models.PositiveSmallIntegerField(MaxValueValidator(8),default=3)
-    lundi = models.BooleanField(default=True)
-    mardi = models.BooleanField(default=True)
-    mercredi = models.BooleanField(default=True)
-    jeudi = models.BooleanField(default=True)
-    vendredi = models.BooleanField(default=True)
-    samedi = models.BooleanField(default=False)
-    ortho = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name="horaire")
 
     def clean(self):
         if not self.debut_jour < self.debutPause_midi < self.finPause_midi < self.fin_jour:
             raise ValidationError('Heures incorrectes')
 
     def save(self, *args, **kwargs):
-        self.full_clean(exclude=['ortho'])
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return  self.id
+
+class ParametreOrtho(models.Model):
+    """
+    Définie les horaires par défault de l'orthophoniste: début,fin de jouréne / pause du
+    midi / jour de travail
+    """
+    nb_semaineOuverte_rdv = models.PositiveSmallIntegerField(MaxValueValidator(8),default=3)
+    lundi =  models.OneToOneField(HoraireJour,on_delete=models.CASCADE, related_name="lundi")
+    mardi =  models.OneToOneField(HoraireJour,on_delete=models.CASCADE, related_name="mardi")
+    mercredi = models.OneToOneField(HoraireJour,on_delete=models.CASCADE, related_name="mercredi")
+    jeudi =  models.OneToOneField(HoraireJour,on_delete=models.CASCADE, related_name="jeudi")
+    vendredi =  models.OneToOneField(HoraireJour,on_delete=models.CASCADE,related_name="vendredi")
+    samedi = models.OneToOneField(HoraireJour,on_delete=models.CASCADE,related_name="samedi")
+    ortho = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name="param")
+
+
+    def save(self, *args, **kwargs):
+        self.full_clean(exclude=["ortho","lundi","mardi","mercredi","jeudi","vendredi","samedi"])
         super().save(*args, **kwargs)
 
     def __str__(self):
         return  self.ortho
+

@@ -1,16 +1,18 @@
 from django.shortcuts import render, get_object_or_404
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import generics,permissions,viewsets,mixins,status
 from rest_framework.views import APIView 
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from Website.permissions import IsOrthoPermission
-from .models import Rendez_vous, Absence, ParametreOrtho
+from .models import Rendez_vous, Absence, ParametreOrtho, HoraireJour
 from users.models import User, Patient
 from .emails import RendezVousEmail,RendezVousChangeEmail,RendezVousSupprime
 from rest_framework import serializers
 from users.emails import ActivationEmail
 from Website.mixins import ApiErrorsMixin
 from Website.utils import inline_serializer
+from .serializers import InputParametreSerializer 
 from .services import (active_patient, change_rdv_duration, supprime_patient, 
     create_absence, update_absence, supprime_absence, create_rendezVous,update_rendezVous,
     supprime_rendezVous, update_parametre)
@@ -167,33 +169,36 @@ class Rendez_vousSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
 
 class ParametreListView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
+
     class OutputSerializer(serializers.ModelSerializer):
+        class HoraireJourSerializer(serializers.ModelSerializer):
+            class Meta:
+                model = HoraireJour 
+                fields = ['jourOnOff', 'debut_jour', 'fin_jour',"debutPause_midi","finPause_midi"]
+        lundi = HoraireJourSerializer()
+        mardi = HoraireJourSerializer()
+        mercredi = HoraireJourSerializer()
+        jeudi = HoraireJourSerializer()
+        vendredi = HoraireJourSerializer()
+        samedi = HoraireJourSerializer()
         class Meta:
             model = ParametreOrtho
-            fields = ["debut_jour","fin_jour","debutPause_midi","finPause_midi","nb_semaineOuverte_rdv",
+            fields = ["nb_semaineOuverte_rdv",
                     "lundi","mardi","mercredi","jeudi","vendredi","samedi"]
 
     serializer_class = OutputSerializer 
 
     def list(self, request, *args, **kwargs):
-        queryset = get_object_or_404(ParametreOrtho,ortho=self.request.user)
+        try:
+            queryset = ParametreOrtho.objects.select_related("lundi","mardi","mercredi","jeudi","vendredi","samedi").get(ortho=self.request.user)
+        except ObjectDoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
         serializer = self.get_serializer(queryset, many=False)
         return Response(serializer.data)
 
 class ParametreUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
-    class InputSerializer(serializers.Serializer):
-        debut_jour = serializers.TimeField()
-        fin_jour = serializers.TimeField()
-        debutPause_midi = serializers.TimeField()
-        finPause_midi = serializers.TimeField()
-        nb_semaineOuverte_rdv = serializers.IntegerField(min_value=0,max_value=8)
-        lundi = serializers.BooleanField()
-        mardi = serializers.BooleanField()
-        mercredi = serializers.BooleanField()
-        jeudi = serializers.BooleanField()
-        vendredi = serializers.BooleanField()
-        samedi = serializers.BooleanField()
-
+    serializer_class = InputParametreSerializer
 
     def put(self,request):
         serializer = self.InputSerializer(data=request.data)

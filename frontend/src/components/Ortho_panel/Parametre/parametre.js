@@ -8,9 +8,7 @@ class ParametrePage extends Component
     constructor(){
         super()
         this.state = {
-            jourOuvert: {
-                lundi: false,mardi: false, mercredi: false, jeudi: false, vendredi: false, samedi: false
-            },
+            jours: {},
             changement: false,
             nb_semaineOuverte_rdv: 3,
             debut_jour: "",
@@ -25,13 +23,7 @@ class ParametrePage extends Component
             .then(response => {
                 const {data} = response
                 this.setState({
-                    jourOuvert: {lundi: data.lundi, mardi: data.mardi, mercredi: data.mercredi,
-                    jeudi: data.jeudi, vendredi: data.vendredi, samedi: data.samedi},
-                    debut_jour: data.debut_jour,
-                    fin_jour: data.fin_jour,
-                    debut_pause: data.debutPause_midi,
-                    fin_pause: data.finPause_midi,
-                    nb_semaineOuverte_rdv: data.nb_semaineOuverte_rdv
+                    jours: data
                 })
             })
             .catch(error => {
@@ -71,12 +63,12 @@ class ParametrePage extends Component
             debutPause_midi: this.state.debut_pause,
             finPause_midi: this.state.fin_pause,
             nb_semaineOuverte_rdv: this.state.nb_semaineOuverte_rdv,
-            lundi: this.state.jourOuvert.lundi, 
-            mardi : this.state.jourOuvert.mardi, 
-            mercredi : this.state.jourOuvert.mercredi, 
-            jeudi : this.state.jourOuvert.jeudi, 
-            vendredi : this.state.jourOuvert.vendredi, 
-            samedi : this.state.jourOuvert.samedi 
+            lundi: this.state.jours.lundi, 
+            mardi : this.state.jours.mardi, 
+            mercredi : this.state.jours.mercredi, 
+            jeudi : this.state.jours.jeudi, 
+            vendredi : this.state.jours.vendredi, 
+            samedi : this.state.jours.samedi 
         }
         this.update_parametre(data)
     }
@@ -94,7 +86,7 @@ class ParametrePage extends Component
      */
     handleInputCheckbox = (e) =>{
         this.setState({
-            jourOuvert: {...this.state.jourOuvert,[e.target.name]: e.target.checked},
+            jours: {...this.state.jours,[e.target.name]: e.target.checked},
             changement: true
         })
     }
@@ -105,7 +97,7 @@ class ParametrePage extends Component
     
     render()
     {
-        const {jourOuvert} = this.state
+        const {jours} = this.state
         const {debut_jour} = this.state
         const {fin_jour} = this.state
         const {debut_pause} = this.state
@@ -159,22 +151,22 @@ class ParametrePage extends Component
                         </Form.Group>
                         Liste des jours de travail:
                         <Form.Group controlId="lundiBox">
-                            <Form.Check type="checkbox" name="lundi" label="Lundi" checked={jourOuvert.lundi} onChange={this.handleInputCheckbox} />
+                            <Form.Check type="checkbox" name="lundi" label="Lundi" checked={jours.lundi} onChange={this.handleInputCheckbox} />
                         </Form.Group>
                         <Form.Group controlId="mardiBox">
-                            <Form.Check type="checkbox" name="mardi" label="Mardi" checked={jourOuvert.mardi} onChange={this.handleInputCheckbox} />
+                            <Form.Check type="checkbox" name="mardi" label="Mardi" checked={jours.mardi} onChange={this.handleInputCheckbox} />
                         </Form.Group>
                         <Form.Group controlId="mercrediBox">
-                            <Form.Check type="checkbox" name="mercredi" label="Mercredi" checked={jourOuvert.mercredi} onChange={this.handleInputCheckbox} />
+                            <Form.Check type="checkbox" name="mercredi" label="Mercredi" checked={jours.mercredi} onChange={this.handleInputCheckbox} />
                         </Form.Group>
                         <Form.Group controlId="jeudiBox">
-                            <Form.Check type="checkbox" name="jeudi" label="Jeudi" checked={jourOuvert.jeudi} onChange={this.handleInputCheckbox} />
+                            <Form.Check type="checkbox" name="jeudi" label="Jeudi" checked={jours.jeudi} onChange={this.handleInputCheckbox} />
                         </Form.Group>
                         <Form.Group controlId="vendrediBox">
-                            <Form.Check type="checkbox" name="vendredi" label="Vendredi" checked={jourOuvert.vendredi} onChange={this.handleInputCheckbox} />
+                            <Form.Check type="checkbox" name="vendredi" label="Vendredi" checked={jours.vendredi} onChange={this.handleInputCheckbox} />
                         </Form.Group>
                         <Form.Group controlId="samediBox">
-                            <Form.Check type="checkbox" name="samedi" label="Samedi" checked={jourOuvert.samedi} onChange={this.handleInputCheckbox} />
+                            <Form.Check type="checkbox" name="samedi" label="Samedi" checked={jours.samedi} onChange={this.handleInputCheckbox} />
                         </Form.Group>
                     </Form>
                 {changement ? 

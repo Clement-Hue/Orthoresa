@@ -3,7 +3,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.password_validation import validate_password 
 from django.core.exceptions import ValidationError 
 from .models import User,Patient
-from Ortho_panel.models import ParametreOrtho
+from Ortho_panel.models import ParametreOrtho, HoraireJour
 from .emails import PasswordResetEmail
 from .utils import decode_uid
 
@@ -47,7 +47,15 @@ def create_ortho(*,
                 numero_tel:str,
                 ) -> User:
     ortho = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel, is_ortho=True)
-    ParametreOrtho.objects.create(ortho=ortho)
+    lundi = HoraireJour.objects.create()
+    mardi = HoraireJour.objects.create()
+    mercredi = HoraireJour.objects.create()
+    jeudi = HoraireJour.objects.create()
+    vendredi = HoraireJour.objects.create()
+    samedi = HoraireJour.objects.create()
+    ParametreOrtho.objects.create(
+        lundi=lundi,mardi=mardi,mercredi=mercredi,jeudi=jeudi,vendredi=vendredi,
+        samedi=samedi,ortho=ortho)
     return ortho 
 
 

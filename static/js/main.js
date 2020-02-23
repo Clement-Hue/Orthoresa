@@ -1599,7 +1599,7 @@ function (_React$Component) {
       rdv_id: 0,
       abs_id: 0,
       startAtTime: 8,
-      endAtTime: 18,
+      endAtTime: 19,
       startDate: moment__WEBPACK_IMPORTED_MODULE_3___default()().startOf('week')
     };
     _this.handleCellSelection = _this.handleCellSelection.bind(_assertThisInitialized(_this));
@@ -1618,10 +1618,9 @@ function (_React$Component) {
     value: function loadingAll() {
       var _this2 = this;
 
-      Promise.all([_Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/absence/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/rendez_vous/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/parametre/')]).then(function (data) {
+      Promise.all([_Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/absence/'), _Axios__WEBPACK_IMPORTED_MODULE_5__["default"].get('/ortho/rendez_vous/')]).then(function (data) {
         var abs = data[0],
-            rdv = data[1],
-            parametre = data[2]; // --------------------------
+            rdv = data[1]; // --------------------------
         // absence request
 
         if (!Array.isArray(abs.data)) abs.data = Array(abs.data);
@@ -1639,15 +1638,9 @@ function (_React$Component) {
 
           list_items.push(item);
         }); // --------------------------
-        // parametre request 
-
-        var startAtTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(parametre.data.debut_jour, "HH:mm:ss").hours();
-        var endAtTime = moment__WEBPACK_IMPORTED_MODULE_3___default()(parametre.data.fin_jour, "HH:mm:ss").hours() + 1; // --------------------------
 
         _this2.setState({
-          items: list_items,
-          startAtTime: startAtTime,
-          endAtTime: endAtTime
+          items: list_items
         });
       })["catch"](function (error) {
         console.log(error);
@@ -2896,12 +2889,12 @@ function (_Component) {
         debutPause_midi: _this.state.debut_pause,
         finPause_midi: _this.state.fin_pause,
         nb_semaineOuverte_rdv: _this.state.nb_semaineOuverte_rdv,
-        lundi: _this.state.jourOuvert.lundi,
-        mardi: _this.state.jourOuvert.mardi,
-        mercredi: _this.state.jourOuvert.mercredi,
-        jeudi: _this.state.jourOuvert.jeudi,
-        vendredi: _this.state.jourOuvert.vendredi,
-        samedi: _this.state.jourOuvert.samedi
+        lundi: _this.state.jours.lundi,
+        mardi: _this.state.jours.mardi,
+        mercredi: _this.state.jours.mercredi,
+        jeudi: _this.state.jours.jeudi,
+        vendredi: _this.state.jours.vendredi,
+        samedi: _this.state.jours.samedi
       };
 
       _this.update_parametre(data);
@@ -2916,20 +2909,13 @@ function (_Component) {
 
     _this.handleInputCheckbox = function (e) {
       _this.setState({
-        jourOuvert: _objectSpread({}, _this.state.jourOuvert, _defineProperty({}, e.target.name, e.target.checked)),
+        jours: _objectSpread({}, _this.state.jours, _defineProperty({}, e.target.name, e.target.checked)),
         changement: true
       });
     };
 
     _this.state = {
-      jourOuvert: {
-        lundi: false,
-        mardi: false,
-        mercredi: false,
-        jeudi: false,
-        vendredi: false,
-        samedi: false
-      },
+      jours: {},
       changement: false,
       nb_semaineOuverte_rdv: 3,
       debut_jour: "",
@@ -2949,19 +2935,7 @@ function (_Component) {
         var data = response.data;
 
         _this2.setState({
-          jourOuvert: {
-            lundi: data.lundi,
-            mardi: data.mardi,
-            mercredi: data.mercredi,
-            jeudi: data.jeudi,
-            vendredi: data.vendredi,
-            samedi: data.samedi
-          },
-          debut_jour: data.debut_jour,
-          fin_jour: data.fin_jour,
-          debut_pause: data.debutPause_midi,
-          fin_pause: data.finPause_midi,
-          nb_semaineOuverte_rdv: data.nb_semaineOuverte_rdv
+          jours: data
         });
       })["catch"](function (error) {
         console.log(error.response);
@@ -2996,7 +2970,7 @@ function (_Component) {
     value: function render() {
       var _this4 = this;
 
-      var jourOuvert = this.state.jourOuvert;
+      var jours = this.state.jours;
       var debut_jour = this.state.debut_jour;
       var fin_jour = this.state.fin_jour;
       var debut_pause = this.state.debut_pause;
@@ -3077,7 +3051,7 @@ function (_Component) {
         type: "checkbox",
         name: "lundi",
         label: "Lundi",
-        checked: jourOuvert.lundi,
+        checked: jours.lundi,
         onChange: this.handleInputCheckbox
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "mardiBox"
@@ -3085,7 +3059,7 @@ function (_Component) {
         type: "checkbox",
         name: "mardi",
         label: "Mardi",
-        checked: jourOuvert.mardi,
+        checked: jours.mardi,
         onChange: this.handleInputCheckbox
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "mercrediBox"
@@ -3093,7 +3067,7 @@ function (_Component) {
         type: "checkbox",
         name: "mercredi",
         label: "Mercredi",
-        checked: jourOuvert.mercredi,
+        checked: jours.mercredi,
         onChange: this.handleInputCheckbox
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "jeudiBox"
@@ -3101,7 +3075,7 @@ function (_Component) {
         type: "checkbox",
         name: "jeudi",
         label: "Jeudi",
-        checked: jourOuvert.jeudi,
+        checked: jours.jeudi,
         onChange: this.handleInputCheckbox
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "vendrediBox"
@@ -3109,7 +3083,7 @@ function (_Component) {
         type: "checkbox",
         name: "vendredi",
         label: "Vendredi",
-        checked: jourOuvert.vendredi,
+        checked: jours.vendredi,
         onChange: this.handleInputCheckbox
       })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "samediBox"
@@ -3117,7 +3091,7 @@ function (_Component) {
         type: "checkbox",
         name: "samedi",
         label: "Samedi",
-        checked: jourOuvert.samedi,
+        checked: jours.samedi,
         onChange: this.handleInputCheckbox
       }))), changement ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
         variant: "primary",

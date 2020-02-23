@@ -28,7 +28,7 @@ class AgendaPage extends React.Component {
       rdv_id:0,
       abs_id:0,
       startAtTime: 8,
-      endAtTime: 18,
+      endAtTime: 19,
       startDate: moment().startOf('week'),
 
     }
@@ -46,9 +46,8 @@ class AgendaPage extends React.Component {
     Promise.all([
         axiosAuth.get('/ortho/absence/'),
         axiosAuth.get('/ortho/rendez_vous/'),
-        axiosAuth.get('/ortho/parametre/')
     ]).then(data => {
-        var abs = data[0], rdv = data[1], parametre = data[2];
+        var abs = data[0], rdv = data[1]
         // --------------------------
         // absence request
         if (!Array.isArray(abs.data))
@@ -69,14 +68,8 @@ class AgendaPage extends React.Component {
             list_items.push(item);
         })
         // --------------------------
-        // parametre request 
-        const startAtTime = moment(parametre.data.debut_jour,"HH:mm:ss").hours()
-        const endAtTime = moment(parametre.data.fin_jour,"HH:mm:ss").hours() + 1
-        // --------------------------
         this.setState({
             items : list_items,
-            startAtTime,
-            endAtTime
         }) 
     }).catch(error => {
         console.log(error)
