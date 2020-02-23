@@ -11,10 +11,7 @@ class ParametrePage extends Component
             jours: [],
             changement: false,
             nb_semaineOuverte_rdv: 3,
-            debut_jour: "",
-            fin_jour: "",
-            debut_pause: "",
-            fin_pause: ""
+            errors : []
         }
     }
 
@@ -47,7 +44,12 @@ class ParametrePage extends Component
                 })
             })
             .catch(error => {
-                console.log(error.response)
+                let {errors} = this.state
+                errors.push("Heure incorrecte")
+                this.setState({
+                    errors,
+                    changement: false
+                })
             })
     }
 
@@ -81,8 +83,14 @@ class ParametrePage extends Component
     }
     
     handleSubmit = () => {
+        const {jours} = this.state
         const data = {
-            jours : this.state.jours,
+            lundi : jours[0],
+            mardi : jours[1],
+            mercredi : jours[2],
+            jeudi : jours[3],
+            vendredi : jours[4],
+            samedi : jours[5],
             nb_semaineOuverte_rdv: this.state.nb_semaineOuverte_rdv,
         }
         this.update_parametre(data)
@@ -116,6 +124,7 @@ class ParametrePage extends Component
     {
         const {jours} = this.state
         const {changement} = this.state
+        const {errors} = this.state
         const options = [
             {label:"Fermé", value:0},
             {label:"1 semaine", value:1},
@@ -138,6 +147,9 @@ class ParametrePage extends Component
                             Les modifications ont été enregistrées
                         </Alert>
                     :""}
+                    {errors.map(error => (
+                        <Alert variant="danger" key={error}>{error}</Alert>
+                    ))}
                     <Form>
                         Ouverture de la plage de rendez-vous:
                         <Select

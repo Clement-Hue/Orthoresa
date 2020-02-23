@@ -49,7 +49,7 @@ class HoraireJour(models.Model):
     finPause_midi = models.TimeField(default='14:00')
 
     def clean(self):
-        if not self.debut_jour < self.debutPause_midi < self.finPause_midi < self.fin_jour:
+        if not self.debut_jour <= self.debutPause_midi <= self.finPause_midi <= self.fin_jour:
             raise ValidationError('Heures incorrectes')
 
     def save(self, *args, **kwargs):
@@ -57,7 +57,7 @@ class HoraireJour(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return  self.id
+        return  str(self.id)
 
 class ParametreOrtho(models.Model):
     """
@@ -79,5 +79,5 @@ class ParametreOrtho(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return  self.ortho
+        return  self.ortho.nom
 

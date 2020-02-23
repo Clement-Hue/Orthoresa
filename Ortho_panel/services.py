@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.core.exceptions import ValidationError 
 from users.models import User,Patient
-from .models import Absence, Rendez_vous, ParametreOrtho
+from .models import Absence, Rendez_vous, ParametreOrtho, HoraireJour
 from .querysets import overlapping
 from users.emails import ActivationEmail
 from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime
@@ -160,30 +160,35 @@ def supprime_rendezVous(*,
         RendezVousSupprime(context=context).send(to=[rendez_vous.patient.email])
     return
 
+@transaction.atomic
 def update_parametre(*,
                     parametre: ParametreOrtho,
-                    debut_jour: time,
-                    fin_jour: time ,
-                    debutPause_midi: time ,
-                    finPause_midi: time, 
                     nb_semaineOuverte_rdv: int,
-                    lundi: bool, 
-                    mardi: bool, 
-                    mercredi: bool,
-                    jeudi: bool, 
-                    vendredi: bool, 
-                    samedi: bool,
+                    lundi: HoraireJour, 
+                    mardi: HoraireJour, 
+                    mercredi: HoraireJour,
+                    jeudi: HoraireJour, 
+                    vendredi: HoraireJour, 
+                    samedi: HoraireJour,
                     ) -> ParametreOrtho:
-    parametre.debut_jour = debut_jour
-    parametre.fin_jour = fin_jour
-    parametre.debutPause_midi = debutPause_midi
-    parametre.finPause_midi = finPause_midi
     parametre.nb_semaineOuverte_rdv = nb_semaineOuverte_rdv
-    parametre.lundi = lundi
-    parametre.mardi = mardi
-    parametre.mercredi = mercredi
-    parametre.jeudi = jeudi
-    parametre.vendredi = vendredi
-    parametre.samedi = samedi
+    for key,value in lundi.items():
+        setattr(parametre.lundi,key,value)
+    for key,value in mardi.items():
+        setattr(parametre.mardi,key,value)
+    for key,value in mercredi.items():
+        setattr(parametre.mercredi,key,value)
+    for key,value in jeudi.items():
+        setattr(parametre.jeudi,key,value)
+    for key,value in vendredi.items():
+        setattr(parametre.vendredi,key,value)
+    for key,value in samedi.items():
+        setattr(parametre.samedi,key,value)
+    parametre.lundi.save()
+    parametre.mardi.save()
+    parametre.mercredi.save()
+    parametre.jeudi.save()
+    parametre.vendredi.save()
+    parametre.samedi.save()
     parametre.save()
     return parametre

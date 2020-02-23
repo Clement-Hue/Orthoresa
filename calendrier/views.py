@@ -7,7 +7,7 @@ from rest_framework import serializers
 from rest_framework.response import Response
 from django.core.exceptions import ObjectDoesNotExist
 from Ortho_panel.models import Rendez_vous, ParametreOrtho
-from .querysets import get_patient_rdv, get_horaireJour
+from .querysets import get_patient_rdv, get_paramOrtho 
 from .services import (liste_horaire, prise_de_rendez_vous, annulation_rendezVous)
 
 
@@ -20,17 +20,15 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
 
 
     def get(self,request,annee,mois,jour):
-        # Renvoie une erreur si l'user n'a pas d'ortho ou si l'ortho n'a pas d'horaire par défault déifnis
         try:
             ortho = self.request.user.Patient.ortho
         except ObjectDoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        try:
-            ortho_horaire = get_horaireJour(ortho=ortho,jour=jour,mois=mois,annee=annee)
-        except ObjectDoesNotExist:
+        param = get_paramOrtho(ortho=ortho,jour=jour,mois=mois,annee=annee)
+        if param is None: # à revoir en cas d'erreur
             return Response(status=status.HTTP_404_NOT_FOUND)
         patient_rdv_duration = self.request.user.Patient.rdv_duration
-        liste_heure = liste_horaire(ortho=ortho,ortho_horaire=ortho_horaire,rdv_duration=patient_rdv_duration,
+        liste_heure = liste_horaire(ortho=ortho,param=param,rdv_duration=patient_rdv_duration,
             annee=annee,mois=mois,jour=jour)
         serializer = self.OutputSerializer({"heure":liste_heure})
         return Response(serializer.data)

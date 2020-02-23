@@ -26,6 +26,7 @@ def create_user(*,
     user = User.objects.create(email=email, password=password,numero_tel=numero_tel,nom=nom,prenom=prenom,is_ortho=is_ortho)
     return user
 
+@transaction.atomic
 def create_patient(*,
                     email: str,
                     password: str,
@@ -39,6 +40,7 @@ def create_patient(*,
     Patient.objects.create(patient=patient,ortho=ortho)
     return patient 
 
+@transaction.atomic
 def create_ortho(*,
                 email: str,
                 password: str,

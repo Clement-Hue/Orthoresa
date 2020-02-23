@@ -1,4 +1,5 @@
-from Ortho_panel.models import Absence, ParametreOrtho, Rendez_vous
+from Ortho_panel.models import Absence, ParametreOrtho, Rendez_vous, HoraireJour
+from django.db import transaction
 from django.core.exceptions import ValidationError
 from users.models import User
 from Ortho_panel.services import create_rendezVous
@@ -38,7 +39,7 @@ def check_overlap_event(*,
 
 def liste_horaire(*,
                     ortho:User,
-                    ortho_horaire: ParametreOrtho,
+                    param: dict,
                     rdv_duration:timedelta,
                     annee:int,
                     mois:int,
@@ -53,13 +54,13 @@ def liste_horaire(*,
     """
     liste_heure = list()
     # On convertie tout en datetime car c'est plus simple
-    debut_jour = time_to_datetime(ortho_horaire.debut_jour,annee,mois,jour)
-    fin_jour = time_to_datetime(ortho_horaire.fin_jour,annee,mois,jour)
-    debut_pause_midi = time_to_datetime(ortho_horaire.debutPause_midi, annee,mois,jour)
-    fin_pause_midi = time_to_datetime(ortho_horaire.finPause_midi,annee,mois,jour)
+    debut_jour = time_to_datetime(param['horaire'].debut_jour,annee,mois,jour)
+    fin_jour = time_to_datetime(param['horaire'].fin_jour,annee,mois,jour)
+    debut_pause_midi = time_to_datetime(param['horaire'].debutPause_midi, annee,mois,jour)
+    fin_pause_midi = time_to_datetime(param['horaire'].finPause_midi,annee,mois,jour)
     today =  datetime.now(tz=timezone('Europe/Paris'))
     # On vérfiie que le jour choisit est bien dans les plage horaires
-    if not today < debut_jour < today + timedelta(weeks=ortho_horaire.nb_semaineOuverte_rdv ):
+    if not today < debut_jour < today + timedelta(weeks=param['nb_semaineOuverte_rdv'] ):
         return liste_heure
 
     liste_RdvAbs = liste_events(ortho=ortho,annee=annee,mois=mois,jour=jour)

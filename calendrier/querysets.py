@@ -1,4 +1,4 @@
-from Ortho_panel.models import Absence, Rendez_vous, HoraireJour
+from Ortho_panel.models import Absence, Rendez_vous, HoraireJour,ParametreOrtho
 from django.db.models import Q
 from users.models import User
 from .utils import date_with_timezone
@@ -73,25 +73,42 @@ def get_patient_rdv(*,
     return liste_rendezVous
 
 
-def get_horaireJour(*,
-                    ortho: User
+def get_paramOrtho(*,
+                    ortho: User,
                     jour: int,
                     mois: int,
                     annee: int
-                    ) -> HoraireJour:
+                    ) -> ParametreOrtho:
+    """
+    Renvoie le nombre de semaine ouverte et les horaires du jour passé en paramètre
+    :param ortho: orthophoniste 
+    :param jour: jour de la data
+    :param mois: mois de la data
+    :param annee: annee de la data
+    return: dict
+    """
     date = date_with_timezone(annee,mois,jour)    
-    if date.weekday == 0:
-        return ortho.param.lundi    
-    elif date.weekday == 1:
-        return ortho.param.mardi    
-    elif date.weekday == 2:
-        return ortho.param.mercredi    
-    elif date.weekday == 3:
-        return ortho.param.jeudi    
-    elif date.weekday == 4:
-        return ortho.param.vendredi    
-    elif date.weekday == 5:
-        return ortho.param.samedi    
+    result = dict()
+    if date.weekday() == 0:
+        query = ParametreOrtho.objects.select_related("lundi").get(ortho=ortho)
+        result['horaire'] = query.lundi
+    elif date.weekday() == 1:
+        query = ParametreOrtho.objects.select_related("mardi").get(ortho=ortho)
+        result['horaire'] = query.mardi
+    elif date.weekday() == 2:
+        query = ParametreOrtho.objects.select_related("mercredi").get(ortho=ortho)
+        result['horaire'] = query.mercredi
+    elif date.weekday() == 3:
+        query = ParametreOrtho.objects.select_related("jeudi").get(ortho=ortho)
+        result['horaire'] = query.jeudi
+    elif date.weekday() == 4:
+        query = ParametreOrtho.objects.select_related("vendredi").get(ortho=ortho)
+        result['horaire'] = query.vendredi
+    elif date.weekday() == 5:
+        query = ParametreOrtho.objects.select_related("samedi").get(ortho=ortho)
+        result['horaire'] = query.samedi
+    result['nb_semaineOuverte_rdv'] = query.nb_semaineOuverte_rdv
+    return result
 
 
 

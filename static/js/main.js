@@ -2903,8 +2903,14 @@ function (_Component) {
     };
 
     _this.handleSubmit = function () {
+      var jours = _this.state.jours;
       var data = {
-        jours: _this.state.jours,
+        lundi: jours[0],
+        mardi: jours[1],
+        mercredi: jours[2],
+        jeudi: jours[3],
+        vendredi: jours[4],
+        samedi: jours[5],
         nb_semaineOuverte_rdv: _this.state.nb_semaineOuverte_rdv
       };
 
@@ -2934,10 +2940,7 @@ function (_Component) {
       jours: [],
       changement: false,
       nb_semaineOuverte_rdv: 3,
-      debut_jour: "",
-      fin_jour: "",
-      debut_pause: "",
-      fin_pause: ""
+      errors: []
     };
     return _this;
   }
@@ -2975,7 +2978,13 @@ function (_Component) {
           changement: false
         });
       })["catch"](function (error) {
-        console.log(error.response);
+        var errors = _this3.state.errors;
+        errors.push("Heure incorrecte");
+
+        _this3.setState({
+          errors: errors,
+          changement: false
+        });
       });
     }
     /**
@@ -2995,6 +3004,7 @@ function (_Component) {
 
       var jours = this.state.jours;
       var changement = this.state.changement;
+      var errors = this.state.errors;
       var options = [{
         label: "Fermé",
         value: 0
@@ -3029,7 +3039,12 @@ function (_Component) {
         md: "11"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("h1", null, " Param\xE8tres"), this.state.success ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Alert"], {
         variant: "success"
-      }, "Les modifications ont \xE9t\xE9 enregistr\xE9es") : "", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, "Ouverture de la plage de rendez-vous:", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_select__WEBPACK_IMPORTED_MODULE_2__["default"], {
+      }, "Les modifications ont \xE9t\xE9 enregistr\xE9es") : "", errors.map(function (error) {
+        return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Alert"], {
+          variant: "danger",
+          key: error
+        }, error);
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, "Ouverture de la plage de rendez-vous:", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_select__WEBPACK_IMPORTED_MODULE_2__["default"], {
         onChange: this.handleSelectSemaine,
         options: options,
         value: options.find(function (option) {
