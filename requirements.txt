@@ -8,6 +8,7 @@ django-cors-headers
 djangorestframework
 django-debug-toolbar
 djangorestframework-simplejwt
+django-templated-mail
 mysqlclient
 enum34==1.1.6
 idna==2.6
