@@ -23,8 +23,8 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = 'ys%mhct3ouw0^yk6hej1*_bma9v3k@4@)03%a@atxmk_-nxt^!'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True # à changer en production 
-DOMAIN = "localhost:8000" # à changer en production
+DEBUG = False # à changer en production 
+DOMAIN = "orthoresa.fr" # à changer en production
 
 ALLOWED_HOSTS = ["localhost"] 
 CSRF_COOKIE_SECURE = True
@@ -92,6 +92,7 @@ WSGI_APPLICATION = 'Website.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
+# automatiquement changé par django_heroku
 
 DATABASES = {
     'default': {
@@ -179,13 +180,9 @@ REST_FRAMEWORK = {
     )
 }
 
-
-EMAIL_HOST = "smtp.live.com"
-EMAIL_PORT = 587
-EMAIL_HOST_USER = "clementhue@hotmail.fr"
-DEFAULT_FROM_EMAIL = "clementhue@hotmail.fr"
-EMAIL_HOST_PASSWORD = "clematome"
-EMAIL_USE_TLS = True
-EMAIL_USE_SSL = False 
+EMAIL_HOST = os.environ.get('MAILGUN_SMTP_SERVER', '')
+EMAIL_PORT = os.environ.get('MAILGUN_SMTP_PORT', '')
+EMAIL_HOST_USER = os.environ.get('MAILGUN_SMTP_LOGIN', '')
+EMAIL_HOST_PASSWORD = os.environ.get('MAILGUN_SMTP_PASSWORD', '')
 
 django_heroku.settings(locals())
