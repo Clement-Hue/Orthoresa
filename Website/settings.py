@@ -26,10 +26,13 @@ SECRET_KEY = 'ys%mhct3ouw0^yk6hej1*_bma9v3k@4@)03%a@atxmk_-nxt^!'
 DEBUG = False # à changer en production 
 DOMAIN = "orthoresa.fr" # à changer en production
 
-ALLOWED_HOSTS = ["www.orthoresa.fr","localhost"] 
+
+ADMINS = [('clement', 'clementhuee@gmail.com')]
+
+ALLOWED_HOSTS = ["www.orthoresa.fr","localhost:8000"] 
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
-SECURE_SSL_REDIRECT = True #à changer en production 
+#SECURE_SSL_REDIRECT = True #à changer en production 
 
 
 # Application definition
@@ -57,6 +60,7 @@ INSTALLED_APPS = [
 
 
 MIDDLEWARE = [
+    'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -66,8 +70,10 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'Website.middleware.Fix_XMLHttpRequest',
-    'debug_toolbar.middleware.DebugToolbarMiddleware',
 ]
+
+if DEBUG is False:
+    del MIDDLEWARE[0]
 
 ROOT_URLCONF = 'Website.urls'
 
@@ -159,7 +165,6 @@ STATICFILES_DIRS = (
     os.path.join(BASE_DIR,'static'),
 )
 STATIC_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'staticfiles')
-
 
 
 # a changer en prod
