@@ -25,7 +25,7 @@ SECRET_KEY = 'ys%mhct3ouw0^yk6hej1*_bma9v3k@4@)03%a@atxmk_-nxt^!'
 DEBUG = True 
 DOMAIN = "localhost:8000" # à changer en production
 
-ALLOWED_HOSTS = ["0.0.0.0", "localhost"] 
+ALLOWED_HOSTS = ["safe-spire-56359.herokuapp.com", "localhost"] 
 
 
 # Application definition
