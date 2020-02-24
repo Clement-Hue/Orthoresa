@@ -32,7 +32,7 @@ ADMINS = [('clement', 'clementhuee@gmail.com')]
 ALLOWED_HOSTS = ["www.orthoresa.fr","localhost:8000"] 
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
-#SECURE_SSL_REDIRECT = True #à changer en production 
+SECURE_SSL_REDIRECT = True #à changer en production 
 
 
 # Application definition
