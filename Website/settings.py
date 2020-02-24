@@ -26,7 +26,7 @@ SECRET_KEY = 'ys%mhct3ouw0^yk6hej1*_bma9v3k@4@)03%a@atxmk_-nxt^!'
 DEBUG = False # à changer en production 
 DOMAIN = "orthoresa.fr" # à changer en production
 
-ALLOWED_HOSTS = ["localhost"] 
+ALLOWED_HOSTS = ["www.orthoresa.fr","localhost"] 
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
 SECURE_SSL_REDIRECT = True #à changer en production 
@@ -166,7 +166,7 @@ STATIC_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'staticfiles')
 CORS_ORIGIN_ALLOW_ALL = False 
 CORS_ORIGIN_WHITELIST = (
     "http://localhost:8080",
-    "https://orthoresa.fr",
+    "https://www.orthoresa.fr",
 )
 
 
