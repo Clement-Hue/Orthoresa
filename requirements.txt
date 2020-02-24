@@ -7,7 +7,7 @@ Django
 django-cors-headers
 djangorestframework
 django-debug-toolbar
-rest_framework_simplejwt
+djangorestframework-simplejwt
 mysqlclient
 enum34==1.1.6
 idna==2.6
