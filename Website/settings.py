@@ -161,10 +161,11 @@ STATIC_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'staticfiles')
 
 
 
-CORS_URLS_REGEX = r'^/api.*'
 # a changer en prod
-CORS_ORIGIN_ALLOW_ALL = True
+CORS_ORIGIN_ALLOW_ALL = False 
 CORS_ORIGIN_WHITELIST = (
+    "http://localhost:8080",
+    "https://orthoresa.herokuapp.com",
 )
 
 
