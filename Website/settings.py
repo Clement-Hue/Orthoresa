@@ -29,7 +29,7 @@ DOMAIN = "orthoresa.fr" # à changer en production
 
 ADMINS = [('clement', 'clementhuee@gmail.com')] # supposé envoyé un mail en cas d'erreur
 
-ALLOWED_HOSTS = ["www.orthoresa.fr","localhost:8000"] 
+ALLOWED_HOSTS = ["www.orthoresa.fr","localhost"] 
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
 SECURE_SSL_REDIRECT = True #à changer en production 
