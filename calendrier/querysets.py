@@ -110,5 +110,16 @@ def get_paramOrtho(*,
     result['nb_semaineOuverte_rdv'] = query.nb_semaineOuverte_rdv
     return result
 
-
-
+def get_jourOuvert(*,
+                    ortho: User,
+                    ) -> dict:
+    """
+    Renvoie le nombre de semaine ouvert et un tableau de jour indiquant lesquels
+    sont ouvert par un boolean 
+    """
+    result = dict()
+    query = ParametreOrtho.objects.select_related("lundi","mardi","mercredi","jeudi","vendredi","samedi").get(ortho=ortho)
+    result['jourOuvert'] = [query.lundi.jourOnOff,query.mardi.jourOnOff,query.mercredi.jourOnOff,
+        query.jeudi.jourOnOff,query.vendredi.jourOnOff,query.samedi.jourOnOff]
+    result['nb_semaineOuverte_rdv'] = query.nb_semaineOuverte_rdv
+    return result

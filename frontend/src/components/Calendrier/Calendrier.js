@@ -17,7 +17,7 @@ class Calendrier extends Component
             data_create_rdv : {},
             showModalValidation: false,
             messageModal : "validation",
-            dayOff : 0,
+            dayOff: [],
             loading: false,
             rdv_id_annule: undefined,
             minDate: new Date(),
@@ -122,12 +122,28 @@ class Calendrier extends Component
     load_jourOuvert (){
         axiosAuth.get("/calendrier/jour_ouvert/")
             .then(response => {
-                const {nb_semaineOuverte_rdv} = response.data
+                const {data} = response
+                const {nb_semaineOuverte_rdv} = data
+                let dayOff = []
+                dayOff.push(0) // on ajoute dimanche
+                if (!data.lundi.jourOnOff)
+                    dayOff.push(1)
+                if (!data.mardi.jourOnOff)
+                    dayOff.push(2)
+                if (!data.mercredi.jourOnOff)
+                    dayOff.push(3)
+                if (!data.jeudi.jourOnOff)
+                    dayOff.push(4)
+                if (!data.vendredi.jourOnOff)
+                    dayOff.push(5)
+                if (!data.samedi.jourOnOff)
+                    dayOff.push(6)
                 let maxDate = new Date(this.state.minDate)
                 // Assigne le nombre de semaine ouverte à maxDate
                 maxDate.setDate(maxDate.getDate() + 7*nb_semaineOuverte_rdv)
                 this.setState({
                     maxDate,
+                    dayOff
                 })
             })
             .catch(error => {
@@ -139,7 +155,9 @@ class Calendrier extends Component
      * Désactive la possiblité de prendre rendez-vous le dimanche dans l'agenda
      */
     disableDays = ({activeStartDate, date, view }) =>{
-        return
+        return (
+            this.state.dayOff.includes(date.getDay())
+        )
     }
 
     

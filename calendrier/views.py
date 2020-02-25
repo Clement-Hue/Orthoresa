@@ -6,7 +6,7 @@ from Website.mixins import ApiErrorsMixin
 from rest_framework import serializers
 from rest_framework.response import Response
 from django.core.exceptions import ObjectDoesNotExist
-from Ortho_panel.models import Rendez_vous, ParametreOrtho
+from Ortho_panel.models import Rendez_vous, ParametreOrtho, HoraireJour
 from .querysets import get_patient_rdv, get_paramOrtho 
 from .services import (liste_horaire, prise_de_rendez_vous, annulation_rendezVous)
 
@@ -37,14 +37,28 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
 class CalendrierJourOuvertView(ApiErrorsMixin,ListAPIView):
     permission_classes  = [permissions.IsAuthenticated]
     class OutputSerializer(serializers.ModelSerializer):
+        class HoraireJourSerializer(serializers.ModelSerializer):
+            class Meta:
+                model = HoraireJour 
+                fields = ['jourOnOff']
+        lundi = HoraireJourSerializer()
+        mardi = HoraireJourSerializer()
+        mercredi = HoraireJourSerializer()
+        jeudi = HoraireJourSerializer()
+        vendredi = HoraireJourSerializer()
+        samedi = HoraireJourSerializer()
         class Meta:
-            model = ParametreOrtho 
-            fields = ['nb_semaineOuverte_rdv']
+            model = ParametreOrtho
+            fields = ["nb_semaineOuverte_rdv",
+                    "lundi","mardi","mercredi","jeudi","vendredi","samedi"]
 
     serializer_class = OutputSerializer
 
     def list(self, request, *args, **kwargs):
-        queryset = get_object_or_404(ParametreOrtho,ortho=request.user.Patient.ortho)
+        try:
+            queryset = ParametreOrtho.objects.select_related("lundi","mardi","mercredi","jeudi","vendredi","samedi").get(ortho=self.request.user.Patient.ortho)
+        except ObjectDoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
         serializer = self.get_serializer(queryset, many=False)
         return Response(serializer.data)
 
