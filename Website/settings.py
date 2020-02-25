@@ -194,4 +194,4 @@ EMAIL_HOST_PASSWORD = "sisole13"
 EMAIL_USE_TLS = True
 
 
-django_heroku.settings(locals())
+django_heroku.settings(locals()) # configure pour herokku automatiquement (database..)
