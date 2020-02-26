@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import {Table,Button,Spinner,Container,Row,Col } from 'react-bootstrap';
 import axiosAuth from "../../Axios";
 import Select from "react-select";
+import AjoutPatientModal from "./ajout_patientModal";
 
 
 
@@ -95,6 +96,7 @@ class listePatientPage extends Component
             console.log(error.response)
         })
     }
+
 
     /**
      * liste des patients non active représenté sous forme de tableau.
@@ -199,7 +201,8 @@ class listePatientPage extends Component
             <>
                 <Container>
                     <Row className="justify-content-md-center">
-                        <Col md="8">
+                        <Col className="mt-2" md="8">
+                            <AjoutPatientModal/>
                             <this.listPatient_nonActive/>
                             <this.listPatient_Active/>
                         </Col>

@@ -1,0 +1,152 @@
+import React, { Component } from 'react';
+import {Button,Modal,Form, Alert, Row,Spinner } from 'react-bootstrap';
+import axiosAuth from "../../Axios"
+
+
+
+
+class AjoutPatientModal extends Component {
+    constructor(props){
+        super(props)
+        this.state = {
+            show: false,
+            loading: false,
+            errors: [],
+            errorIndicator : {email:false,nom:false,prenom:false},
+            email: '',
+            nom: '',
+            prenom: '',
+            numero_tel:''
+        }
+    }
+
+/**
+ * Ajout un patietn dans la Base de donnée avec un mot de passe généré ou émet
+ *  un erreur en cas d'adresse mail déjà utilisé
+ * @param {*} nom: nom de l'utilisateur
+ * @param {*} prenom: prénom de l'utilisateur 
+ * @param {*} email: email de l'utilisateur 
+ * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif) 
+ */
+ajout_patient (data) {
+    this.setState({loading:true})
+    axiosAuth.post("/ortho/ajout_patient/",data) 
+        .then(response => {
+            console.log(response)
+        })
+        .catch(error => {
+            let errors = []
+            let errorIndicator= {}
+            if (error.response.data.email !== undefined){
+                errorIndicator.email = true
+                errors.push("Cette adresse mail existe déjà")
+            }
+            if (error.response.data.numero_tel !== undefined){
+                errorIndicator.numero_tel = true
+                errors.push("Le numéro de téléphone est incorrect")
+            }
+            this.setState({
+                errorIndicator,
+                errors,
+                loading:false
+            })
+            console.log(error.response)
+        })
+    }
+
+
+    handleSubmit = (e) => {
+        e.preventDefault()
+        let errors = []
+        let errorIndicator = {password:false};
+        ["email","nom","prenom"].forEach(field => {
+            if (this.state[field] == ''){
+                errorIndicator[field] = true
+                if (!errors.includes("Veuillez remplir tous les champs obligatoires"))
+                    errors.push("Veuillez remplir tous les champs obligatoires")
+            }
+        })
+        if (errors.length > 0){
+            this.setState({
+                errorIndicator,
+                errors,
+            })
+            return
+        }
+        let data = {
+            nom: this.state.nom,
+            prenom: this.state.prenom,
+            email: this.state.email,
+            numero_tel: this.state.numero_tel,
+            }
+        this.ajout_patient(data)
+        }
+
+    /**
+     * Met à jour les states du formulaire en cas d'événemnt onChange 
+     * @param  {} e 
+     */
+    handleInputChange = (e) =>{
+        e.preventDefault()
+        this.setState({
+            [e.target.name] : e.target.value
+        })
+    }
+
+    handleOpen= () => {this.setState({show:true})}
+    handleClose = () => {this.setState({show:false})}
+
+    render(){
+        const {errors} = this.state
+        const {errorIndicator} = this.state
+        return (
+            <>
+            <Button onClick={this.handleOpen}>Ajouter un patient</Button>
+            <Modal show={this.state.show} onHide={this.handleClose}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Ajouter un patient</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                <Form>
+                {errors.map(error => (
+                    <Alert variant="danger" key={error}>{error}</Alert>
+                ))}
+                <Form.Group  controlId="nomID" >
+                    <Form.Label> Nom</Form.Label>
+                    <Form.Control className={(errorIndicator.nom) ?'is-invalid':""}   type="text" name='nom' placeholder="Entrez votre nom" onChange={this.handleInputChange} />
+                </Form.Group>
+                <Form.Group controlId="nomID">
+                    <Form.Label> Prénom</Form.Label>
+                    <Form.Control className={(errorIndicator.prenom) ?'is-invalid':""} type="text" name='prenom' placeholder="Entrez votre prénom" onChange={this.handleInputChange} />
+                </Form.Group>
+                <Form.Group controlId="emailID">
+                    <Form.Label> Adresse mail</Form.Label>
+                    <Form.Control className={(errorIndicator.email) ?'is-invalid':""}  type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
+                </Form.Group>
+                <Form.Group controlId="emailID">
+                    <Form.Label> Numéro de téléphone (Optionnel)</Form.Label>
+                    <Form.Control className={(errorIndicator.numero_tel) ?'is-invalid':""}  type="text" name='numero_tel' placeholder="Entrez votre numéro de téléphone" onChange={this.handleInputChange} />
+                </Form.Group>
+            </Form>
+
+                </Modal.Body>
+                <Modal.Footer>
+                    <Row>
+                    <div className='col text-muted'>Un email sera envoyé au patient</div>
+                    { this.state.loading ? (
+                    <Button variant="primary" disabled>
+                        <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                            Ajout en cours...
+                        </Button>
+                    ):(
+                    <Button variant="primary" onClick={this.handleSubmit}>Ajouter</Button>
+                    )}
+                    </Row>
+                </Modal.Footer>
+          </Modal>
+          </>
+        )
+    }
+}
+
+export default AjoutPatientModal
