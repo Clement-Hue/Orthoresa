@@ -1,11 +1,12 @@
 import React, { Component } from 'react';
-import {Navbar, Nav, NavDropdown,Button} from 'react-bootstrap';
+import {Navbar, Nav, Button} from 'react-bootstrap';
 import {connect} from 'react-redux'
 import { Link,NavLink,withRouter } from 'react-router-dom';
 import routes from "../Routes";
 import ConnectModal from "../Users/ConnectModal";
 import * as actions from "../store/actions/auth"
 import SecureLS from 'secure-ls';
+import "../../css/navbar.css"
 
 class NavigationBar extends Component 
 {

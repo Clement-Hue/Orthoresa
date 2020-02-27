@@ -22,3 +22,19 @@
 body {
   background-color: #F5F5DC
 }
+
+.bg-dark-gray{
+  background-color: rgba(31, 31, 31, 0.671);
+}
+
+.bg-light-gray{
+  background-color: rgba(77, 77, 77, 0.671);
+}
+
+.border-left-gray{
+  border-left: 1rem solid;
+}
+
+.border-bottom-ridge{
+  border-bottom: ridge  rgba(36, 35, 25, 0.671);;
+}

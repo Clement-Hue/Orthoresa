@@ -24,6 +24,18 @@ class MyTokenObtainPairView(TokenObtainPairView):
         data["is_ortho"] = serializer.user.is_ortho
         return Response(data=data, status=status.HTTP_200_OK)
 
+class UserDetailView(ApiErrorsMixin,ListAPIView):
+    class OutputSerializer(serializers.ModelSerializer):
+        class Meta:
+            model = User
+            fields = ['nom','prenom','email',"numero_tel"]
+
+    serializer_class = OutputSerializer
+
+    def get(self,request):
+        serializer = self.OutputSerializer(request.user)
+        return Response(serializer.data)
+
 class PatientRegistrationView(ApiErrorsMixin,APIView):
     """
     Endpoint pour l'inscription des patients 
@@ -43,6 +55,7 @@ class PatientRegistrationView(ApiErrorsMixin,APIView):
         serializer.is_valid(raise_exception=True) 
         create_patient(**serializer.validated_data)
         return Response(status=status.HTTP_201_CREATED)
+
         
 class OrthoRegistrationView(ApiErrorsMixin,APIView):
     """
