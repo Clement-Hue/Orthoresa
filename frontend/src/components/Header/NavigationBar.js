@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Navbar, Nav, Button} from 'react-bootstrap';
+import {Navbar, Nav, Button,Badge} from 'react-bootstrap';
 import {connect} from 'react-redux'
 import { Link,NavLink,withRouter } from 'react-router-dom';
 import routes from "../Routes";
@@ -36,7 +36,7 @@ class NavigationBar extends Component
                     :
                     <>
                     <Nav.Link as={NavLink} to={routes.Ortho_panel.agenda}>Agenda</Nav.Link>
-                    <Nav.Link as={NavLink} to={routes.Ortho_panel.listePatient}>Liste des patients</Nav.Link>
+                    <Nav.Link as={NavLink} to={routes.Ortho_panel.listePatient}>Liste des patients <Badge pill variant="success"> Nouveau</Badge></Nav.Link>
                     <Nav.Link as={NavLink} to={routes.Ortho_panel.parametre}>Paramètres</Nav.Link>
                     </>
                     }

@@ -62,8 +62,8 @@ class App extends Component
                     <this.OrthoRoute  path={routes.Ortho_panel.listePatient} component={listePatientPage} />
                     <this.OrthoRoute  path={routes.Ortho_panel.parametre} component={ParametrePage} />
                     <this.AuthenticateRoute  path={routes.rendezVous} component={Calendrier} />
+                    <this.AuthenticateRoute  path={routes.compte} component={ComptePage} />
                     <Route  path={routes.resetPassword} component={ResetPasswordPage} />
-                    <Route  path={routes.compte} component={ComptePage} />
                     <Route  component={NotFoundPage} />
                 </Switch>
             </Suspense>
