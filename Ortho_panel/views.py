@@ -13,11 +13,9 @@ from users.emails import ActivationEmail
 from Website.mixins import ApiErrorsMixin
 from Website.utils import inline_serializer
 from .serializers import InputParametreSerializer 
-from .services import (active_patient, change_rdv_duration, supprime_patient, 
+from .services import (active_patient, change_rdv_duration,ajout_patient, supprime_patient, 
     create_absence, update_absence, supprime_absence, create_rendezVous,update_rendezVous,
     supprime_rendezVous, update_parametre)
-from users.services import create_patient
-from .utils import generate_password
 from .querysets import get_absence
 
 
@@ -262,7 +260,7 @@ class PatientCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
     def post(self,request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True) 
-        patient = create_patient(password=generate_password(),is_active=True,ortho=request.user,**serializer.validated_data)
+        patient = ajout_patient(ortho=request.user,**serializer.validated_data)
         data = {
             "id": patient.id, "nom": patient.nom,"prenom":patient.prenom, "is_active":patient.is_active
         }

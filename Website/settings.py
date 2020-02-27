@@ -25,6 +25,7 @@ SECRET_KEY = 'ys%mhct3ouw0^yk6hej1*_bma9v3k@4@)03%a@atxmk_-nxt^!'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True # à changer en production 
 DOMAIN = "orthoresa.fr" # à changer en production
+SITE_NAME = "Orthoresa"
 
 
 ADMINS = [('clement', 'clementhuee@gmail.com')] # supposé envoyé un mail en cas d'erreur

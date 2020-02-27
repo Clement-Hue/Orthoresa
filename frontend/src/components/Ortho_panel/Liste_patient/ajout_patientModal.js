@@ -35,6 +35,9 @@ ajout_patient (data) {
             let new_patient = {...response.data, details: {rdv_duration: "00:30:00"}}
             this.props.ajout_patient(new_patient)
             this.handleClose()
+            this.setState({
+                loading:false
+            })
         })
         .catch(error => {
             let errors = []

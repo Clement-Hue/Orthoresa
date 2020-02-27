@@ -2,6 +2,10 @@ from templated_mail.mail import BaseEmailMessage
 import  locale
 from pytz import timezone
 
+
+class CreatePatientEmail(BaseEmailMessage):
+    template_name = "email_createPatient.html"
+
 class RendezVousEmail(BaseEmailMessage):
     template_name = "email_rdv.html"
 
@@ -38,3 +42,4 @@ class RendezVousSupprime(BaseEmailMessage):
         # formatage de la date de rendez-vous
         context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime('%A %d %B %Y à %H:%M') 
         return context
+

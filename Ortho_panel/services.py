@@ -4,8 +4,10 @@ from users.models import User,Patient
 from .models import Absence, Rendez_vous, ParametreOrtho, HoraireJour
 from .querysets import overlapping
 from users.emails import ActivationEmail
-from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime
+from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime, CreatePatientEmail
 from datetime import timedelta,datetime, time
+from users.services import create_patient
+from .utils import generate_password
 
 
 
@@ -31,6 +33,25 @@ def supprime_patient(*,
     patient.delete()
     return ortho
     
+@transaction.atomic
+def ajout_patient(*,
+                    email: str,
+                    nom: str,
+                    prenom:str,
+                    numero_tel:str,
+                    ortho:User,
+                    ) -> User:
+    password = generate_password()
+    patient = create_patient(email=email,nom=nom,prenom=prenom,numero_tel=numero_tel,ortho=ortho,
+        password=password,is_active=True)
+    context = {
+        "ortho":ortho,
+        "patient":patient,
+        "email_patient":email,
+        "password": password
+    }
+    CreatePatientEmail(context=context).send(to=[email])
+    return patient 
 
 
 def change_rdv_duration(*,
