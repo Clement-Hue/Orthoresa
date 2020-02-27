@@ -1,7 +1,6 @@
 import * as actionTypes from './actionTypes';
 import axios from 'axios';
 import TokenStorage from "../tokenStorage";
-import axiosAuth from "../../Axios";
 import SecureLS from 'secure-ls';
 
 export const authStart = () => {

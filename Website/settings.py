@@ -168,6 +168,7 @@ STATICFILES_DIRS = (
 STATIC_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'staticfiles')
 
 
+
 # a changer en prod
 CORS_ORIGIN_ALLOW_ALL = False 
 CORS_ORIGIN_WHITELIST = (

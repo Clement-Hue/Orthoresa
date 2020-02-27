@@ -1,15 +1,47 @@
 const webpack = require('webpack')
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
 const path = require('path')
 
 
 module.exports = {
-  resolve: {
-    alias: {
-      root: path.resolve(__dirname, '/frontend/src/'),
+  plugins: [
+    new webpack.IgnorePlugin({
+      resourceRegExp: /^\.\/locale$/,
+      contextRegExp: /moment$/
+    }),
+    new HtmlWebpackPlugin({
+      inject: true,
+      filename: path.resolve(__dirname,"frontend/templates/index.html"),
+      template:path.resolve(__dirname,"frontend/templates/base.html"),
+      minify: {
+        removeComments: true,
+        collapseWhitespace: true,
+        removeRedundantAttributes: true,
+        useShortDoctype: true,
+        removeEmptyAttributes: true,
+        removeStyleLinkTypeAttributes: true,
+        keepClosingSlash: true,
+        minifyJS: true,
+        minifyCSS: true,
+        minifyURLs: true
+      },
+    })
+  ],
+  optimization: {
+    minimizer: [new UglifyJsPlugin()],
+    splitChunks: {
+      chunks: 'all',
     }
   },
   // Which file is the entry point to the application
   entry: './frontend/src/index.jsx',
+  output: {
+    path: path.resolve(__dirname,"static/js/"),
+    publicPath: "/static/js/",
+    filename: '[name].[chunkhash:8].js',
+    chunkFilename: '[name].[chunkhash:8].chunk.js',
+  },
   // Which file types are in our project, and where they are located
   resolve: {
     extensions: ['.js', '.jsx']
