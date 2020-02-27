@@ -9,6 +9,7 @@ const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/listePat
 const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/parametre'))
 const Calendrier = lazy(() => import('./Calendrier/Calendrier'))
 const ResetPasswordPage = lazy(() => import('./Users/ResetPasswordPage'))
+const ComptePage = lazy(() => import("./Users/ComptePage"))
 import Header from "./Header/Header"
 import {NotFoundPage} from "./Pages/"
 
@@ -62,6 +63,7 @@ class App extends Component
                     <this.OrthoRoute  path={routes.Ortho_panel.parametre} component={ParametrePage} />
                     <this.AuthenticateRoute  path={routes.rendezVous} component={Calendrier} />
                     <Route  path={routes.resetPassword} component={ResetPasswordPage} />
+                    <Route  path={routes.compte} component={ComptePage} />
                     <Route  component={NotFoundPage} />
                 </Switch>
             </Suspense>

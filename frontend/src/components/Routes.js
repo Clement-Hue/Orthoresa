@@ -7,6 +7,7 @@ const Ortho_panel = {
 const routes = { Ortho_panel ,
     home: "/",
     rendezVous: "/Rendez_vous",
+    compte: "/user/compte/",
     resetPassword: "/user/reset_password/:uid/:token"
 }
 

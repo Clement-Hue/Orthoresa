@@ -39,7 +39,9 @@ class NavigationBar extends Component
                     <Nav.Link as={NavLink} to={routes.Ortho_panel.parametre}>Paramètres</Nav.Link>
                     </>
                     }
-                        <Button variant='link' onClick={this.handleDeconnexion}> Déconnexion</Button>
+                    <Nav.Link as={NavLink} to={routes.compte}>Compte</Nav.Link>
+
+                    <Button variant='link' onClick={this.handleDeconnexion}> Déconnexion</Button>
                     </>
                     :
                         <ConnectModal />

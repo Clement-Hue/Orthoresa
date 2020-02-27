@@ -31,7 +31,7 @@ module.exports = {
   optimization: {
     minimizer: [new UglifyJsPlugin()],
     splitChunks: {
-      chunks: 'all',
+      chunks: 'async',
     }
   },
   // Which file is the entry point to the application
