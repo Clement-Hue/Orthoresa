@@ -16,6 +16,8 @@ from .serializers import InputParametreSerializer
 from .services import (active_patient, change_rdv_duration, supprime_patient, 
     create_absence, update_absence, supprime_absence, create_rendezVous,update_rendezVous,
     supprime_rendezVous, update_parametre)
+from users.services import create_patient
+from .utils import generate_password
 from .querysets import get_absence
 
 
@@ -250,6 +252,23 @@ class PatientActivationView(ApiErrorsMixin,IsOrthoPermission,APIView):
         active_patient(ortho=self.request.user,patient=patient)
         return Response(status=status.HTTP_200_OK)
         
+class PatientCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
+    class InputSerializer(serializers.Serializer):
+        nom = serializers.CharField()
+        prenom = serializers.CharField()
+        numero_tel = serializers.CharField(required=False,allow_blank=True)
+        email = serializers.EmailField()
+
+    def post(self,request):
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True) 
+        patient = create_patient(password=generate_password(),is_active=True,ortho=request.user,**serializer.validated_data)
+        data = {
+            "id": patient.id, "nom": patient.nom,"prenom":patient.prenom, "is_active":patient.is_active
+        }
+        return Response(data=data,status=status.HTTP_201_CREATED)
+
+
 
 class PatientSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
 

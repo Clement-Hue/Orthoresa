@@ -14,6 +14,7 @@ def create_user(*,
                 prenom:str,
                 numero_tel:str,
                 is_ortho: bool = False,
+                is_active:bool = False
                 ) -> User:
 
     if numero_tel != "" and not numero_tel.isdigit(): 
@@ -23,7 +24,7 @@ def create_user(*,
     except ValidationError as e:
         raise ValidationError({"password": list(e.messages)})
     
-    user = User.objects.create(email=email, password=password,numero_tel=numero_tel,nom=nom,prenom=prenom,is_ortho=is_ortho)
+    user = User.objects.create(email=email, password=password,numero_tel=numero_tel,nom=nom,prenom=prenom,is_ortho=is_ortho,is_active=is_active)
     return user
 
 @transaction.atomic
@@ -33,10 +34,11 @@ def create_patient(*,
                     nom: str,
                     prenom:str,
                     numero_tel:str,
-                    ortho:User
+                    ortho:User,
+                    is_active: bool = False
                     ) -> User:
 
-    patient = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel)
+    patient = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel,is_active=is_active)
     Patient.objects.create(patient=patient,ortho=ortho)
     return patient 
 

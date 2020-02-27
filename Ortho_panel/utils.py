@@ -1,5 +1,6 @@
 from django.db.models import Q
 from .models import Absence,Rendez_vous
+import random
 
 
 
@@ -27,3 +28,10 @@ def overlapping(Model,debut,fin,ortho,instance=None):
     if instance is not None:
         overlapping = overlapping.exclude(id=instance.id)
     return overlapping.exists()
+
+
+def generate_password():
+    s = "abcdefghijklmnopqrstuvwxyz01234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()?"
+    passlen = 6
+    password =  "".join(random.sample(s,passlen ))
+    return password

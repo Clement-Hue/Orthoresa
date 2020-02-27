@@ -30,9 +30,11 @@ class AjoutPatientModal extends Component {
  */
 ajout_patient (data) {
     this.setState({loading:true})
-    axiosAuth.post("/ortho/ajout_patient/",data) 
+    axiosAuth.post("/ortho/patient/create/",data) 
         .then(response => {
-            console.log(response)
+            let new_patient = {...response.data, details: {rdv_duration: "00:30:00"}}
+            this.props.ajout_patient(new_patient)
+            this.handleClose()
         })
         .catch(error => {
             let errors = []
@@ -50,7 +52,6 @@ ajout_patient (data) {
                 errors,
                 loading:false
             })
-            console.log(error.response)
         })
     }
 

@@ -97,6 +97,12 @@ class listePatientPage extends Component
         })
     }
 
+    ajout_patient = (new_patient) => {
+        this.setState({
+           liste_patient: [...this.state.liste_patient,new_patient] 
+        })
+    }
+
 
     /**
      * liste des patients non active représenté sous forme de tableau.
@@ -145,7 +151,6 @@ class listePatientPage extends Component
      */
     listPatient_Active= () => {
         const {liste_patient} = this.state
-        const {selectRdvDuration} = this.state
         const options = [
             {label:"15 min", value:"00:15:00"},
             {label:"30 min", value:"00:30:00"},
@@ -196,13 +201,12 @@ class listePatientPage extends Component
 
     render()
     {
-        const {liste_patient} = this.state
         return (
             <>
                 <Container>
                     <Row className="justify-content-md-center">
                         <Col className="mt-2" md="8">
-                            <AjoutPatientModal/>
+                            <AjoutPatientModal ajout_patient={this.ajout_patient}/>
                             <this.listPatient_nonActive/>
                             <this.listPatient_Active/>
                         </Col>

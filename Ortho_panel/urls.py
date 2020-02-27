@@ -1,14 +1,15 @@
 from django.urls import path,re_path, include
 from .views import (ParametreListView,ParametreUpdateView ,PatientListeView, PatientActiveListeView,
-    PatientUpdateView, PatientActivationView, PatientSupprimeView,
+    PatientUpdateView,PatientCreateView, PatientActivationView, PatientSupprimeView,
     AbsenceDetailView, AbsenceListeView, AbsenceCreateView, AbsenceUpdateView, AbsenceSupprimeView ,
     Rendez_vousListeView,Rendez_vousDetailView,Rendez_vousCreateView, Rendez_vousUpdateView,
     Rendez_vousSupprimeView)
 
 
 urlpatterns = [
-    path("patient/active/",PatientActiveListeView.as_view(),name="liste_patient_active"),
     path("patient/",PatientListeView.as_view(),name="liste_patient"),
+    path("patient/active/",PatientActiveListeView.as_view(),name="liste_patient_active"),
+    path("patient/create/",PatientCreateView.as_view(),name="create_patient"),
     path("patient/<int:patient_id>/update/",PatientUpdateView.as_view(),name="update_patient"),
     path("patient/<int:patient_id>/activation/",PatientActivationView.as_view(),name="activation_patient"),
     path("patient/<int:patient_id>/supprime/",PatientSupprimeView.as_view(),name="supprime_patient"),
