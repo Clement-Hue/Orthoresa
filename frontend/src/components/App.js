@@ -1,17 +1,16 @@
 import React, {Component, Suspense, lazy } from 'react';
-import {BrowserRouter as Router, Route ,Switch } from "react-router-dom";
+import {BrowserRouter as Router, Route ,Switch} from "react-router-dom";
 import {Spinner } from 'react-bootstrap';
 
 // importe les modules dynamiquements (split de bundel)
-
 const HomePage = lazy(() => import("./Pages/HomePage"))
-const NotFoundPage = lazy(() => import('./Pages/NotFoundPage'));
 const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'))
 const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/listePatientPage'))
 const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/parametre'))
 const Calendrier = lazy(() => import('./Calendrier/Calendrier'))
 const ResetPasswordPage = lazy(() => import('./Users/ResetPasswordPage'))
 import Header from "./Header/Header"
+import {NotFoundPage} from "./Pages/"
 
 import {connect} from 'react-redux'
 import routes from "./Routes";
@@ -41,9 +40,9 @@ class App extends Component
         )
     } 
 
-    loadingPage = () => [
-        <div  className="d-flex py-5 justify-content-center"><Spinner animation="border"/> </div>
-    ]
+    loadingPage = () => (
+        <div className="d-flex py-5 justify-content-center"><Spinner animation="border"/> </div>
+    )
 
     componentDidMount(){
         this.props.autoLogin()
