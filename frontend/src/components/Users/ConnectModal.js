@@ -22,7 +22,7 @@ class ConnectModal extends Component{
 
     /**
      * Définie le modal à afficher
-     * @param modalNameœ: nom du modal à afficher selon l'énum SOUS_MODAL
+     * @param {str} modalNameœ: nom du modal à afficher selon l'énum SOUS_MODAL
      */
     showModal = (modalName) => {
         this.setState({

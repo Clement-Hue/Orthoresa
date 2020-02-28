@@ -16,9 +16,6 @@ def create_user(*,
                 is_ortho: bool = False,
                 is_active:bool = False
                 ) -> User:
-
-    if numero_tel != "" and not numero_tel.isdigit(): 
-        raise ValidationError({"numero_tel":'le numéro de téélphone ne doit contenir que des chiffres'})
     try:
         validate_password(password)
     except ValidationError as e:
@@ -37,7 +34,6 @@ def create_patient(*,
                     ortho:User,
                     is_active: bool = False
                     ) -> User:
-
     patient = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel,is_active=is_active)
     Patient.objects.create(patient=patient,ortho=ortho)
     return patient 
@@ -62,6 +58,19 @@ def create_ortho(*,
         samedi=samedi,ortho=ortho)
     return ortho 
 
+def update_user(*,
+                user: User,
+                nom:str,
+                prenom:str,
+                email:str,
+                numero_tel:str
+                ) -> User:
+    user.nom = nom
+    user.prenom = prenom
+    user.email = email
+    user.numero_tel = numero_tel
+    user.save()
+    return user
 
 def initiate_reset_password(*,
                     user: User

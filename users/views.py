@@ -5,7 +5,8 @@ from rest_framework import serializers
 from rest_framework import generics,permissions,viewsets,status,mixins
 from rest_framework.response import Response
 from .models import User,Patient
-from .services import create_patient, create_ortho, initiate_reset_password, reset_password 
+from .services import (create_patient, create_ortho, initiate_reset_password, reset_password,
+                    update_user)
 from Website.mixins import ApiErrorsMixin
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -35,6 +36,26 @@ class UserDetailView(ApiErrorsMixin,ListAPIView):
     def get(self,request):
         serializer = self.OutputSerializer(request.user)
         return Response(serializer.data)
+
+class UserUpdateView(ApiErrorsMixin,APIView):
+    class InputSerializer(serializers.Serializer):
+        nom = serializers.CharField()
+        prenom = serializers.CharField()
+        email = serializers.EmailField()
+        numero_tel = serializers.CharField(required=False,allow_blank=True)
+        
+    
+    def put(self,request):
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True) 
+        user = update_user(user=request.user,**serializer.validated_data)
+        data = {
+            "nom": user.nom, "prenom":user.prenom, "email": user.email, "numero_tel":user.numero_tel
+        }
+        return Response(data=data,status=status.HTTP_200_OK)
+        
+        
+
 
 class PatientRegistrationView(ApiErrorsMixin,APIView):
     """

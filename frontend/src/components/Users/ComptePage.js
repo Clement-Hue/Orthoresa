@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Container,Table, Row, Col, Nav, Tab,Form,Button} from "react-bootstrap";
+import {Container,Table, Row, Col, Nav, Tab,Form,Button,Alert} from "react-bootstrap";
 import { GoPencil,GoCheck, GoX } from "react-icons/go";
 import axiosAuth from "../Axios";
 
@@ -10,15 +10,22 @@ class ComptePage extends Component{
         this.state = {
             user:{},
             fields: {nom:false,prenom:false,email:false,numero_tel:false},
+            errors: [],
+            nom:"",prenom:"",email:"",numero_tel:""
         }
     }
 
+    /**
+     * Charge du serveur les informations personnelles de l'utilisateur
+     */
     load_userDetail () {
         axiosAuth.get('/auth/user/')
             .then(response => {
                 let user = response.data
                 this.setState({
                     user,
+                    nom: user.nom, prenom: user.prenom,
+                    email: user.email, numero_tel: user.numero_tel
                 })
             })
             .catch(error => {
@@ -34,19 +41,42 @@ class ComptePage extends Component{
 
     }
 
+    /**
+     * Envoie au serveur les données changé par l'utilisateur lorsqu'il clique sur le logo
+     * de check.
+     * Il peut changer son nom, prénom, email et numéro de téléphone 
+     * @param {str} field: nom du champ ("nom","prenom","email","numero_tel") 
+     */
     handleEditValidate(field) {
-        let {fields} = this.state
-        let {user} = this.state
-        user[field] = this.state[field]
+        let user = {...this.state.user}
+        let fields = {...this.state.fields}
         fields[field] = false 
-        this.setState({
-            fields,
-            user
-        })
+        user[field] = this.state[field]
+        axiosAuth.put("/auth/user/update/",user)
+            .then(response => {
+                this.setState({
+                    fields,
+                    errors: [],
+                    user
+                })
+            })
+            .catch(error => {
+                let errors = []
+                if (errors.length === 0)
+                    errors.push("Une erreur est survenue")
+                this.setState({
+                    fields,
+                    errors
+                })
+            })
     }
 
+    /**
+     * Ferme l'input d'edition 
+     * @param {str} field 
+     */
     handleEditAnnulate (field) {
-        let {fields} = this.state
+        let fields = {...this.state.fields}
         fields[field] = false 
         this.setState({
             fields,
@@ -58,7 +88,7 @@ class ComptePage extends Component{
      * clique sur le pencil
      */
     handleEdit  (field) {
-        let {fields} = this.state
+        let fields = {...this.state.fields}
         fields[field] = true
         this.setState({
             fields,
@@ -85,19 +115,24 @@ class ComptePage extends Component{
     render(){
         const {user} = this.state
         const {fields} = this.state
+        const {errors} = this.state
         return(
             <Container>
                 <Tab.Container id="left-tabs-example" defaultActiveKey="info_perso">
                     <Row className="mt-3 " >
                         <Col md="2">
-                        <Nav justify variant="pills"  className="flex-column">
-                            <Nav.Link className="border-top" eventKey="info_perso">Informations personnelles</Nav.Link>
-                            <Nav.Link className="border-bottom" eventKey="password-change">Changer de mot de passe</Nav.Link>
-                        </Nav>
+                            <Nav justify variant="pills"  className="flex-column">
+                                <Nav.Link className="border-top" eventKey="info_perso">Informations personnelles</Nav.Link>
+                                <Nav.Link className="border-bottom" eventKey="password-change">Changer de mot de passe</Nav.Link>
+                            </Nav>
                         </Col>
                         <Col md="8">
+                            {errors.map(error => (
+                                <Alert variant="danger" key={error}>{error}</Alert>
+                            ))}
                             <Tab.Content>
                                 <Tab.Pane eventKey="info_perso">
+
                                     <Table responsive striped bordered hover>
                                         <colgroup>
                                             <col width="30%"/>

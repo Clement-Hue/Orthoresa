@@ -15,6 +15,11 @@ class ResetPasswordPage extends Component{
         }
     }
 
+    /**
+     * Envoie au serveur le nouveau mot de passe. Emet un message en cas d'erreur renvoyé
+     * par le serveur
+     * @param {object} data 
+     */
     sendNewPassword(data) {
         axios.post("/auth/reset_password/",data)
             .then(response => {
@@ -37,6 +42,11 @@ class ResetPasswordPage extends Component{
             })
     }
 
+    /**
+     * Traite le formulaire avant l'envoie au serveur, vérifie si les mots de passe
+     * coincide, si tous les champs ont été remplis et prépare les data a envoyé
+     * au serveur
+     */
     handleNewPassword = (e) =>{
         e.preventDefault()
         let errors = []
@@ -71,6 +81,9 @@ class ResetPasswordPage extends Component{
         })
     }
 
+    /**
+     * Message affiché si le changement de mot de passe s'est bien passé
+     */
     successMessage = () => (
         <Container>
             <Row className="justify-content-md-center">

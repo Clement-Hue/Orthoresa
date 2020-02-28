@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager ,PermissionsMixin 
 from django.utils.translation import gettext as _
-from django.db.models import Q
+from django.core.exceptions import ValidationError 
 from datetime import timedelta
 # Create your models here.
 
@@ -65,8 +65,11 @@ class User(AbstractBaseUser):
         return True
 
     def clean(self):
-        super(User, self).clean()
-        self.email = self.__class__.objects.normalize_email(self.email)
+        if self.numero_tel != "" and not self.numero_tel.isdigit(): 
+            raise ValidationError({"numero_tel":'le numéro de téélphone ne doit contenir que des chiffres'})
+        self.email = BaseUserManager.normalize_email(self.email)
+
+
 
     def get_full_name(self):
         """
