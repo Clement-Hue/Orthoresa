@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
-import {Container,Table, Row, Col, Nav, Tab,Form} from "react-bootstrap";
+import {Container,Table, Row, Col, Nav, Tab,Form,Button} from "react-bootstrap";
+import { GoPencil,GoCheck } from "react-icons/go";
 import axiosAuth from "../Axios";
 
 
@@ -7,7 +8,8 @@ class ComptePage extends Component{
     constructor(){
         super()
         this.state = {
-            user:{}
+            user:{},
+            fields: {nom:false,prenom:false,email:false,numero_tel:false},
         }
     }
 
@@ -25,13 +27,41 @@ class ComptePage extends Component{
     }
 
     /**
+     * Vérfie que l'ancien mot de passe est bon, si oui, change le mot
+     * de passe de l'utilisateur
+     */
+    handleChangePassword = () => {
+
+    }
+
+    handleEditValidate = () => {
+       this.setState({
+           fields: {nom:false,prenom:false,email:false,numero_tel:false},
+       }) 
+    }
+
+    /**
+     * Permet à l'utilisateur d'éditer son nom, prénoom, email et numéro de tel quand il
+     * clique sur le pencil
+     */
+    handleEdit  (field) {
+        let {fields} = this.state
+        fields[field] = !fields[field]
+        this.setState({
+            fields,
+        })
+    }
+
+    /**
      * @param  {} e 
      * Met à jour les states du formulaire en cas d'événemnt onChange 
      */
-    handleInputChange = (e) =>{
+    handleInputUserChange = (e) =>{
         e.preventDefault()
+        let {user} = this.state
+        user[e.target.name] = e.target.value
         this.setState({
-            [e.target.name] : e.target.value
+            user
         })
     }
 
@@ -43,6 +73,7 @@ class ComptePage extends Component{
 
     render(){
         const {user} = this.state
+        const {fields} = this.state
         return(
             <Container>
                 <Tab.Container id="left-tabs-example" defaultActiveKey="info_perso">
@@ -59,7 +90,7 @@ class ComptePage extends Component{
                                     <Table responsive striped bordered hover>
                                         <thead>
                                             <tr className="bg-light-gray">
-                                                <th colSpan="2">
+                                                <th colSpan="3">
                                                     Informations personnelles
                                                 </th>
                                             </tr>
@@ -67,19 +98,31 @@ class ComptePage extends Component{
                                         <tbody>
                                             <tr>
                                                 <td>Nom</td>
-                                                <td>{user.nom}</td>
+                                                <td> {fields.nom ? <> <input name="nom" type="text" defaultValue={user.nom} onChange={this.handleInputUserChange} />
+                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate}/> </>
+                                                : user.nom }</td>
+                                                <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"nom")}/></td>
                                             </tr>
                                             <tr>
                                                 <td>Prénom</td>
-                                                <td>{user.prenom}</td>
+                                                <td> {fields.prenom ? <> <input name="prenom" type="text" value={user.prenom} onChange={this.handleInputUserChange} />
+                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate}/> </>
+                                                : user.prenom }</td>
+                                                <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"prenom")}/></td>
                                             </tr>
                                             <tr>
                                                 <td>Email</td>
-                                                <td>{user.email}</td>
+                                                <td> {fields.email ? <> <input name="email" type="text" value={user.email} onChange={this.handleInputUserChange} />
+                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate}/> </>
+                                                : user.email }</td>
+                                                <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"email")}/></td>
                                             </tr>
                                             <tr>
                                                 <td>Numéro de téléphone</td>
-                                                <td>{user.numero_tel}</td>
+                                                <td> {fields.numero_tel ? <> <input name="numero_tel" type="text" value={user.numero_tel} onChange={this.handleInputUserChange} />
+                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate}/> </>
+                                                : user.numero_tel }</td>
+                                                <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"numero_tel")}/></td>
                                             </tr>
                                         </tbody>
                                     </Table>
@@ -87,19 +130,21 @@ class ComptePage extends Component{
 
                                 <Tab.Pane eventKey="password-change">
                                 <Form>
-                                    <h1>Changement de mot de passe</h1>
                                     <Form.Group controlId="old-passwordID">
                                         <Form.Label>Ancien mot de passe</Form.Label>
-                                        <Form.Control type="password" name='old_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputChange}/>
+                                        <Form.Control type="password" name='old_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputUserChange}/>
                                     </Form.Group>
                                     <Form.Group controlId="new-passwordID">
                                         <Form.Label>Nouveau mot de passe</Form.Label>
-                                        <Form.Control type="password" name='new_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputChange}/>
+                                        <Form.Control type="password" name='new_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputUserChange}/>
                                     </Form.Group>
                                     <Form.Group controlId="confirm-passwordID">
                                         <Form.Label>Confirmez le mot de passe</Form.Label>
-                                        <Form.Control type="password" name='confirm_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputChange}/>
+                                        <Form.Control type="password" name='confirm_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputUserChange}/>
                                     </Form.Group>
+                                    <Button variant="primary" onClick={this.handleChangePassword}>
+                                        Enregistrer 
+                                    </Button>
                                 </Form>
                                 </Tab.Pane>
 

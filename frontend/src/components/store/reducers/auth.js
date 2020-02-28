@@ -4,6 +4,7 @@ import TokenStorage from "../tokenStorage"
 
 const initialState = {
     isAuthenticated: TokenStorage.isAuthenticated(),
+    is_ortho: TokenStorage.is_ortho(),
     error: null, 
     loading: false,
 }
@@ -11,6 +12,7 @@ const initialState = {
 const authStart = (state, action) => {
     return updateObject(state, {
         isAuthenticated: false,
+        is_ortho: false,
         error: null,
         loading: true
     });
@@ -19,6 +21,7 @@ const authStart = (state, action) => {
 const authSuccess = (state, action) => {
     return updateObject(state, {
         isAuthenticated: true,
+        is_ortho: action.is_ortho,
         error: null,
         loading: false,
     });
@@ -27,6 +30,7 @@ const authSuccess = (state, action) => {
 const authFail = (state, action) => {
     return updateObject(state, {
         isAuthenticated: false,
+        is_ortho: false,
         error: action.error,
         loading: false
     });
@@ -34,7 +38,8 @@ const authFail = (state, action) => {
 
 const authLogout = (state, action) => {
     return updateObject(state, {
-        isAuthenticated: false
+        isAuthenticated: false,
+        is_ortho: false
     });
 }
 

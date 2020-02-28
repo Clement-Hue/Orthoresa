@@ -5,7 +5,6 @@ import { Link,NavLink,withRouter } from 'react-router-dom';
 import routes from "../Routes";
 import ConnectModal from "../Users/ConnectModal";
 import * as actions from "../store/actions/auth"
-import SecureLS from 'secure-ls';
 import "../../css/navbar.css"
 
 class NavigationBar extends Component 
@@ -21,8 +20,6 @@ class NavigationBar extends Component
     
     render()
     {
-        let ls = new SecureLS()
-        const is_ortho = ls.get("role") === "orthophoniste"
         return (
             <Navbar  bg="dark" expand="lg" >
             <Navbar.Brand as={Link} to={routes.home}>Accueil</Navbar.Brand>
@@ -31,7 +28,7 @@ class NavigationBar extends Component
                 <Nav className="mr-auto">
                     {this.props.isAuthenticated ? 
                     <>
-                    {!is_ortho ? 
+                    {!this.props.is_ortho ? 
                     <Nav.Link as={NavLink} to={routes.rendezVous}>Rendez vous</Nav.Link>
                     :
                     <>
@@ -57,7 +54,8 @@ class NavigationBar extends Component
 
 const mapStateToProps = state => {
     return {
-      isAuthenticated: state.isAuthenticated
+      isAuthenticated: state.isAuthenticated,
+      is_ortho: state.is_ortho
     }
 }
 

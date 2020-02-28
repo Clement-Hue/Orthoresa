@@ -9,9 +9,10 @@ export const authStart = () => {
     }
 }
 
-export const authSuccess = () => {
+export const authSuccess = is_ortho => {
     return {
         type: actionTypes.AUTH_SUCCESS,
+        is_ortho 
     }
 }
 
@@ -55,7 +56,7 @@ export const authLogin = (email, password) => {
             TokenStorage.storeToken(response.data.access)
             TokenStorage.storeRefreshToken(response.data.refresh)
             ls.set("role",(response.data.is_ortho) ? "orthophoniste" : "patient")
-            dispatch(authSuccess());
+            dispatch(authSuccess(response.data.is_ortho));
             resolve(response)
         })
         .catch(error => {

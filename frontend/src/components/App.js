@@ -16,7 +16,6 @@ import {NotFoundPage} from "./Pages/"
 import {connect} from 'react-redux'
 import routes from "./Routes";
 import * as actions from "./store/actions/auth"
-import SecureLS from 'secure-ls';
 
 
 class App extends Component 
@@ -30,11 +29,9 @@ class App extends Component
     ) 
 
     OrthoRoute = ({component: Componenent, ...rest}) => {
-        let ls = new SecureLS()
-        const is_ortho = ls.get("role") === "orthophoniste"
         return (
         <Route {...rest} render={props=>(
-            (this.props.isAuthenticated === true && is_ortho) ?
+            (this.props.isAuthenticated  && this.props.is_ortho) ?
             <Componenent {...props} />
             : <NotFoundPage />
         )} />

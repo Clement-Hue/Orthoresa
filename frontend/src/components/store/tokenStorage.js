@@ -1,3 +1,5 @@
+import SecureLS from 'secure-ls';
+
 export default class TokenStorage {
 
    static  LOCAL_STORAGE_TOKEN = 'token';
@@ -5,6 +7,10 @@ export default class TokenStorage {
 
    static isAuthenticated()  {
     return this.getToken() !== null;
+  }
+  static is_ortho() {
+    let ls = new SecureLS()
+    return ls.get("role") === "orthophoniste"
   }
 
 
