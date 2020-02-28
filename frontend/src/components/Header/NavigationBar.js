@@ -7,8 +7,14 @@ import ConnectModal from "../Users/ConnectModal";
 import * as actions from "../store/actions/auth"
 import "../../css/navbar.css"
 
+
 class NavigationBar extends Component 
 {
+    constructor(){
+        super()
+    }
+
+
     /**
      * Déconnecte l'utilisateur lors du clique sur déconnexion et le renvoie
      * sur la page d'accueil
@@ -17,9 +23,19 @@ class NavigationBar extends Component
         this.props.logout()
         this.props.history.push(routes.home)
     }
+
+    componentDidUpdate(prevProps){
+        if (this.props.is_ortho != prevProps.is_ortho)
+            this.props.alert_nonActive_patient()
+    }
+
+    componentDidMount() {
+        this.props.alert_nonActive_patient()
+    }
     
     render()
     {
+        const {new_patient} = this.props
         return (
             <Navbar  bg="dark" expand="lg" >
             <Navbar.Brand as={Link} to={routes.home}>Accueil</Navbar.Brand>
@@ -33,7 +49,10 @@ class NavigationBar extends Component
                     :
                     <>
                     <Nav.Link as={NavLink} to={routes.Ortho_panel.agenda}>Agenda</Nav.Link>
-                    <Nav.Link as={NavLink} to={routes.Ortho_panel.listePatient}>Liste des patients <Badge pill variant="success"> Nouveau</Badge></Nav.Link>
+
+                    <Nav.Link as={NavLink} to={routes.Ortho_panel.listePatient}>Liste des patients
+                     {new_patient ? <Badge pill variant="success"> Nouveau</Badge> :""}</Nav.Link>
+
                     <Nav.Link as={NavLink} to={routes.Ortho_panel.parametre}>Paramètres</Nav.Link>
                     </>
                     }
@@ -55,15 +74,18 @@ class NavigationBar extends Component
 const mapStateToProps = state => {
     return {
       isAuthenticated: state.isAuthenticated,
-      is_ortho: state.is_ortho
+      is_ortho: state.is_ortho,
+      new_patient : state.new_patient
     }
 }
 
 const mapDispatchToProps = dispatch => {
     return {
-      logout: () => dispatch(actions.logout())
+      logout: () => dispatch(actions.logout()),
+      alert_nonActive_patient: () => dispatch(actions.alert_nonActive_patient())
     }
 }
   
+// withRouter pour l'history
 export default connect(mapStateToProps,mapDispatchToProps )(withRouter(NavigationBar))
 

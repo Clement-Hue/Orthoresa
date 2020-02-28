@@ -3,6 +3,8 @@ import {Table,Button,Spinner,Container,Row,Col } from 'react-bootstrap';
 import axiosAuth from "../../Axios";
 import Select from "react-select";
 import AjoutPatientModal from "./ajout_patientModal";
+import * as actions from "../../store/actions/auth"
+import {connect} from 'react-redux'
 
 
 
@@ -31,7 +33,8 @@ class listePatientPage extends Component
 
     /**
      * Active le patient lorsqu'on a cliqué sur le bouton activé et met à jour la liste des
-     * patient affiché
+     * patient affiché, émet l'action alert_nonActive_patient pour mettre à jour l'icone "Nouveau" 
+     * à côté de l'onglet "liste des patients"
      * @param {int} patient_id: id du patient à activer
      */
     activate_patient (patient_id) {
@@ -47,6 +50,7 @@ class listePatientPage extends Component
                 this.setState({
                     liste_patient,
                 })
+                this.props.alert_nonActive_patient()
             })
             .catch(error => {
                 this.setState({
@@ -217,4 +221,11 @@ class listePatientPage extends Component
     }
 }
 
-export default listePatientPage; 
+
+const mapDispatchToProps = dispatch => {
+    return {
+      alert_nonActive_patient: () => dispatch(actions.alert_nonActive_patient())
+    }
+}
+  
+export default connect(null,mapDispatchToProps )(listePatientPage)

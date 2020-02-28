@@ -293,3 +293,13 @@ class PatientUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         return Response(status=status.HTTP_200_OK)
 
 
+class PatientNonActiveAlertView(ApiErrorsMixin,IsOrthoPermission,APIView):
+    class OutputSerializer(serializers.Serializer):
+        nonActive_patient = serializers.BooleanField()
+    
+
+    def get(self, request):
+        queryset = User.objects.filter(is_active=False,Patient__ortho=request.user).exists()
+        data = {"nonActive_patient":queryset} 
+        serializer = self.OutputSerializer(data)
+        return Response(serializer.data)

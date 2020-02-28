@@ -1,5 +1,6 @@
 import * as actionTypes from './actionTypes';
 import axios from 'axios';
+import axiosAuth from "../../Axios"
 import TokenStorage from "../tokenStorage";
 import SecureLS from 'secure-ls';
 
@@ -35,6 +36,17 @@ export const logout = () => {
     return dispatch => {
         localStorage.clear()
         dispatch(authLogout())
+    }
+}
+
+/**
+ * Action d'alert d'un nouveau patient non active 
+ * @param {bool} nonActive_patient 
+ */
+export const  alert_newPatient = (nonActive_patient) => {
+    return {
+        type: actionTypes.NEW_PATIENT,
+        new_patient: nonActive_patient 
     }
 }
 
@@ -74,6 +86,19 @@ export const autoLogin = () => {
         })
         .catch(error => {
             dispatch(logout());
+        })
+    }
+}
+
+export const alert_nonActive_patient = () => {
+    return (dispatch,getState) => {
+        const {is_ortho} = getState()
+        if (!is_ortho)
+            return
+        axiosAuth.get("/ortho/patient/alert_nonActive/") 
+        .then(response => {
+            const {nonActive_patient} = response.data
+            dispatch(alert_newPatient(nonActive_patient));
         })
     }
 }

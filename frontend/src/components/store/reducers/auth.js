@@ -43,6 +43,12 @@ const authLogout = (state, action) => {
     });
 }
 
+const newPatient = (state,action) => {
+    return updateObject(state, {
+        new_patient: action.new_patient
+    })
+}
+
 /**
  * Met à jour le store en fonction de l'action dispatch
  * @param {*} state: Etat du store (token, error, loading) 
@@ -54,6 +60,7 @@ const authReducer = (state=initialState, action) => {
         case actionTypes.AUTH_SUCCESS: return authSuccess(state, action);
         case actionTypes.AUTH_FAIL: return authFail(state, action);
         case actionTypes.AUTH_LOGOUT: return authLogout(state, action);
+        case actionTypes.NEW_PATIENT: return newPatient(state,action);
         default:
             return state;
     }
