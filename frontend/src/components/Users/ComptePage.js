@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import {Container,Table, Row, Col, Nav, Tab,Form,Button} from "react-bootstrap";
-import { GoPencil,GoCheck } from "react-icons/go";
+import { GoPencil,GoCheck, GoX } from "react-icons/go";
 import axiosAuth from "../Axios";
 
 
@@ -34,10 +34,23 @@ class ComptePage extends Component{
 
     }
 
-    handleEditValidate = () => {
-       this.setState({
-           fields: {nom:false,prenom:false,email:false,numero_tel:false},
-       }) 
+    handleEditValidate(field) {
+        let {fields} = this.state
+        let {user} = this.state
+        user[field] = this.state[field]
+        fields[field] = false 
+        this.setState({
+            fields,
+            user
+        })
+    }
+
+    handleEditAnnulate (field) {
+        let {fields} = this.state
+        fields[field] = false 
+        this.setState({
+            fields,
+        })
     }
 
     /**
@@ -46,7 +59,7 @@ class ComptePage extends Component{
      */
     handleEdit  (field) {
         let {fields} = this.state
-        fields[field] = !fields[field]
+        fields[field] = true
         this.setState({
             fields,
         })
@@ -58,10 +71,8 @@ class ComptePage extends Component{
      */
     handleInputUserChange = (e) =>{
         e.preventDefault()
-        let {user} = this.state
-        user[e.target.name] = e.target.value
         this.setState({
-            user
+            [e.target.name] : e.target.value
         })
     }
 
@@ -88,6 +99,11 @@ class ComptePage extends Component{
                             <Tab.Content>
                                 <Tab.Pane eventKey="info_perso">
                                     <Table responsive striped bordered hover>
+                                        <colgroup>
+                                            <col width="30%"/>
+                                            <col width="60%"/>
+                                            <col width="10%"/>
+                                        </colgroup>
                                         <thead>
                                             <tr className="bg-light-gray">
                                                 <th colSpan="3">
@@ -99,28 +115,32 @@ class ComptePage extends Component{
                                             <tr>
                                                 <td>Nom</td>
                                                 <td> {fields.nom ? <> <input name="nom" type="text" defaultValue={user.nom} onChange={this.handleInputUserChange} />
-                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate}/> </>
+                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate.bind(this,"nom")}/>
+                                                <GoX className="cursor-pointer" onClick={this.handleEditAnnulate.bind(this,"nom")}/> </>
                                                 : user.nom }</td>
                                                 <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"nom")}/></td>
                                             </tr>
                                             <tr>
                                                 <td>Prénom</td>
-                                                <td> {fields.prenom ? <> <input name="prenom" type="text" value={user.prenom} onChange={this.handleInputUserChange} />
-                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate}/> </>
+                                                <td> {fields.prenom ? <> <input name="prenom" type="text" defaultValue={user.prenom} onChange={this.handleInputUserChange} />
+                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate.bind(this,"prenom")}/> 
+                                                <GoX className="cursor-pointer" onClick={this.handleEditAnnulate.bind(this,"prenom")}/> </>
                                                 : user.prenom }</td>
                                                 <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"prenom")}/></td>
                                             </tr>
                                             <tr>
                                                 <td>Email</td>
-                                                <td> {fields.email ? <> <input name="email" type="text" value={user.email} onChange={this.handleInputUserChange} />
-                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate}/> </>
+                                                <td> {fields.email ? <> <input name="email" type="text" defaultValue={user.email} onChange={this.handleInputUserChange} />
+                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate.bind(this,"email")}/> 
+                                                <GoX className="cursor-pointer" onClick={this.handleEditAnnulate.bind(this,"email")}/> </>
                                                 : user.email }</td>
                                                 <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"email")}/></td>
                                             </tr>
                                             <tr>
                                                 <td>Numéro de téléphone</td>
-                                                <td> {fields.numero_tel ? <> <input name="numero_tel" type="text" value={user.numero_tel} onChange={this.handleInputUserChange} />
-                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate}/> </>
+                                                <td> {fields.numero_tel ? <> <input name="numero_tel" type="text" defaultValue={user.numero_tel} onChange={this.handleInputUserChange} />
+                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate.bind(this,"numero_tel")}/> 
+                                                <GoX className="cursor-pointer" onClick={this.handleEditAnnulate.bind(this,"numero_tel")}/> </>
                                                 : user.numero_tel }</td>
                                                 <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"numero_tel")}/></td>
                                             </tr>
@@ -136,11 +156,11 @@ class ComptePage extends Component{
                                     </Form.Group>
                                     <Form.Group controlId="new-passwordID">
                                         <Form.Label>Nouveau mot de passe</Form.Label>
-                                        <Form.Control type="password" name='new_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputUserChange}/>
+                                        <Form.Control type="password" name='new_password' placeholder="Entrez votre nouveau mot de passe" onChange={this.handleInputUserChange}/>
                                     </Form.Group>
                                     <Form.Group controlId="confirm-passwordID">
                                         <Form.Label>Confirmez le mot de passe</Form.Label>
-                                        <Form.Control type="password" name='confirm_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputUserChange}/>
+                                        <Form.Control type="password" name='confirm_password' placeholder="Confirmez votre nouveau mot de passe" onChange={this.handleInputUserChange}/>
                                     </Form.Group>
                                     <Button variant="primary" onClick={this.handleChangePassword}>
                                         Enregistrer 
