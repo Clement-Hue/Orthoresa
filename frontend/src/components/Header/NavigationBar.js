@@ -24,11 +24,18 @@ class NavigationBar extends Component
         this.props.history.push(routes.home)
     }
 
+    /**
+     * Demande au serveur si des patients sont non activé lors de la connexion 
+     * @param {object} prevProps 
+     */
     componentDidUpdate(prevProps){
         if (this.props.is_ortho != prevProps.is_ortho)
             this.props.alert_nonActive_patient()
     }
 
+    /**
+     * Demande au serveur si des patients sont non activé lors du rafraichissement de page
+     */
     componentDidMount() {
         this.props.alert_nonActive_patient()
     }
