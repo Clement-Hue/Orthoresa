@@ -42,6 +42,7 @@ class User(AbstractBaseUser):
     is_ortho = models.BooleanField(default = False)
     is_staff = models.BooleanField(default = False)
     date_inscription = models.DateTimeField(auto_now_add=True)
+    reception_mail = models.BooleanField(default=True)
 
 
     USERNAME_FIELD = 'email'

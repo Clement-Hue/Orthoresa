@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
-import {Container,Table, Row, Col, Nav, Tab,Form,Button,Alert} from "react-bootstrap";
-import { GoPencil,GoCheck, GoX } from "react-icons/go";
+import {Container,Table, Row, Col, Nav, Tab,Form,Button,Alert, ListGroup} from "react-bootstrap";
+import { GoPencil,GoCheck, GoX} from "react-icons/go";
 import axiosAuth from "../Axios";
 
 
@@ -118,12 +118,12 @@ class ComptePage extends Component{
         const {errors} = this.state
         return(
             <Container>
-                <Tab.Container id="left-tabs-example" defaultActiveKey="info_perso">
+                <Tab.Container id="left-tabs-example" defaultActiveKey="param_compte">
                     <Row className="mt-3 " >
                         <Col md="2">
                             <Nav justify variant="pills"  className="flex-column">
-                                <Nav.Link className="border-top" eventKey="info_perso">Informations personnelles</Nav.Link>
-                                <Nav.Link className="border-bottom" eventKey="password-change">Changer de mot de passe</Nav.Link>
+                                <Nav.Link  eventKey="param_compte"> Paramètre du compte</Nav.Link>
+                                <Nav.Link  eventKey="password_change">Changer de mot de passe</Nav.Link>
                             </Nav>
                         </Col>
                         <Col md="8">
@@ -131,7 +131,7 @@ class ComptePage extends Component{
                                 <Alert variant="danger" key={error}>{error}</Alert>
                             ))}
                             <Tab.Content>
-                                <Tab.Pane eventKey="info_perso">
+                                <Tab.Pane eventKey="param_compte">
 
                                     <Table responsive striped bordered hover>
                                         <colgroup>
@@ -141,9 +141,8 @@ class ComptePage extends Component{
                                         </colgroup>
                                         <thead>
                                             <tr className="bg-light-gray">
-                                                <th colSpan="3">
-                                                    Informations personnelles
-                                                </th>
+                                                <th colSpan="2"> Informations personnelles </th>
+                                                <th colSpan="1"> Modifier </th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -181,9 +180,42 @@ class ComptePage extends Component{
                                             </tr>
                                         </tbody>
                                     </Table>
+
+                                    <Table responsive striped bordered hover>
+                                        <colgroup>
+                                            <col width="30%"/>
+                                            <col width="70%"/>
+                                        </colgroup>
+                                        <thead>
+                                            <tr className="bg-light-gray">
+                                                <th colSpan="2">Reception de mails</th>
+                                            </tr> 
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Recevoir des mails de notification</td>
+                                                <td><input type="checkbox"/></td>
+                                            </tr>
+                                        </tbody>
+                                        </Table>
+
+                                        <Table responsive striped bordered hover>
+                                            <colgroup>
+                                                <col width="30%"/>
+                                                <col width="70%"/>
+                                            </colgroup>
+                                            <tr className="bg-light-gray">
+                                                <th colSpan="2">Supprimer votre compte </th>
+                                            </tr> 
+                                            <tr>
+                                                <td>Supprimer votre compte</td>
+                                                <td><Button variant="danger">Supprimer</Button></td>
+                                            </tr>
+                                        </Table>
+
                                 </Tab.Pane >
 
-                                <Tab.Pane eventKey="password-change">
+                                <Tab.Pane eventKey="password_change">
                                 <Form>
                                     <Form.Group controlId="old-passwordID">
                                         <Form.Label>Ancien mot de passe</Form.Label>
