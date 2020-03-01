@@ -181,38 +181,6 @@ class ComptePage extends Component{
                                         </tbody>
                                     </Table>
 
-                                    <Table responsive striped bordered hover>
-                                        <colgroup>
-                                            <col width="30%"/>
-                                            <col width="70%"/>
-                                        </colgroup>
-                                        <thead>
-                                            <tr className="bg-light-gray">
-                                                <th colSpan="2">Reception de mails</th>
-                                            </tr> 
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td>Recevoir des mails de notification</td>
-                                                <td><input type="checkbox"/></td>
-                                            </tr>
-                                        </tbody>
-                                        </Table>
-
-                                        <Table responsive striped bordered hover>
-                                            <colgroup>
-                                                <col width="30%"/>
-                                                <col width="70%"/>
-                                            </colgroup>
-                                            <tr className="bg-light-gray">
-                                                <th colSpan="2">Supprimer votre compte </th>
-                                            </tr> 
-                                            <tr>
-                                                <td>Supprimer votre compte</td>
-                                                <td><Button variant="danger">Supprimer</Button></td>
-                                            </tr>
-                                        </Table>
-
                                 </Tab.Pane >
 
                                 <Tab.Pane eventKey="password_change">
