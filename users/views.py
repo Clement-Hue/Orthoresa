@@ -6,7 +6,7 @@ from rest_framework import generics,permissions,viewsets,status,mixins
 from rest_framework.response import Response
 from .models import User,Patient
 from .services import (create_patient, create_ortho, initiate_reset_password, reset_password,
-                    update_user)
+                    update_user,change_password)
 from Website.mixins import ApiErrorsMixin
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -54,6 +54,17 @@ class UserUpdateView(ApiErrorsMixin,APIView):
         }
         return Response(data=data,status=status.HTTP_200_OK)
         
+class UserChangePasswordView(ApiErrorsMixin,APIView):
+    class InputSerializer(serializers.Serializer):
+        old_password = serializers.CharField()
+        new_password = serializers.CharField()        
+
+    
+    def put(self,request,*args, **kwargs):
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        change_password(user=request.user,**serializer.validated_data)
+        return Response(status=status.HTTP_200_OK)
         
 
 

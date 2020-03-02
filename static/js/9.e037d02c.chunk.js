@@ -55,7 +55,25 @@ function (_Component) {
 
     _this = _possibleConstructorReturn(this, _getPrototypeOf(ComptePage).call(this));
 
-    _this.handleChangePassword = function () {};
+    _this.handleChangePassword = function () {
+      var errors = [];
+      if (_this.state.new_password !== _this.state.confirm_password) errors.push("Les mots de passe ne correspondent pas");
+
+      if (errors.length > 0) {
+        _this.setState({
+          errors: errors
+        });
+
+        return;
+      }
+
+      var data = {
+        old_password: _this.state.old_password,
+        new_password: _this.state.new_password
+      };
+
+      _this.change_password(data);
+    };
 
     _this.handleInputUserChange = function (e) {
       e.preventDefault();
@@ -72,10 +90,14 @@ function (_Component) {
         numero_tel: false
       },
       errors: [],
+      password_change_confirm: false,
       nom: "",
       prenom: "",
       email: "",
-      numero_tel: ""
+      numero_tel: "",
+      old_password: "",
+      new_password: "",
+      confirm_password: ""
     };
     return _this;
   }
@@ -104,6 +126,40 @@ function (_Component) {
       });
     }
     /**
+     * Envoie au serveur le nouveau et ancine mot de passe afin de le changer 
+     * @param {object} data 
+     */
+
+  }, {
+    key: "change_password",
+    value: function change_password(data) {
+      var _this3 = this;
+
+      _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].put("/auth/user/change_password/", data).then(function (response) {
+        _this3.setState({
+          password_change_confirm: true,
+          errors: [],
+          old_password: "",
+          new_password: "",
+          confirm_password: ""
+        });
+      })["catch"](function (error) {
+        var errors = [];
+
+        if (error.response.data.new_password !== undefined) {
+          errors.push(error.response.data.new_password[0]); // Renvoie le message d'erreur du serveur
+        } else {
+          errors.push("Une erreur inconnue est survenue");
+        }
+
+        _this3.setState({
+          errors: errors
+        });
+
+        console.log(error.response);
+      });
+    }
+    /**
      * Vérfie que l'ancien mot de passe est bon, si oui, change le mot
      * de passe de l'utilisateur
      */
@@ -118,7 +174,7 @@ function (_Component) {
      * @param {str} field: nom du champ ("nom","prenom","email","numero_tel") 
      */
     value: function handleEditValidate(field) {
-      var _this3 = this;
+      var _this4 = this;
 
       var user = _objectSpread({}, this.state.user);
 
@@ -127,7 +183,7 @@ function (_Component) {
       fields[field] = false;
       user[field] = this.state[field];
       _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].put("/auth/user/update/", user).then(function (response) {
-        _this3.setState({
+        _this4.setState({
           fields: fields,
           errors: [],
           user: user
@@ -136,7 +192,7 @@ function (_Component) {
         var errors = [];
         if (errors.length === 0) errors.push("Une erreur est survenue");
 
-        _this3.setState({
+        _this4.setState({
           fields: fields,
           errors: errors
         });
@@ -177,6 +233,15 @@ function (_Component) {
      * Met à jour les states du formulaire en cas d'événemnt onChange 
      */
 
+  }, {
+    key: "componentDidUpdate",
+    value: function componentDidUpdate(prevProps, prevState) {
+      if (prevState.password_change_confirm === true) {
+        this.setState({
+          password_change_confirm: false
+        });
+      }
+    }
   }, {
     key: "componentDidMount",
     value: function componentDidMount() {
@@ -285,42 +350,15 @@ function (_Component) {
       }), " ") : user.numero_tel), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_icons_go__WEBPACK_IMPORTED_MODULE_2__["GoPencil"], {
         className: "cursor-pointer",
         onClick: this.handleEdit.bind(this, "numero_tel")
-      }))))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Table"], {
-        responsive: true,
-        striped: true,
-        bordered: true,
-        hover: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("colgroup", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("col", {
-        width: "30%"
-      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("col", {
-        width: "70%"
-      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("thead", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", {
-        className: "bg-light-gray"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", {
-        colSpan: "2"
-      }, "Reception de mails"))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tbody", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, "Recevoir des mails de notification"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("input", {
-        type: "checkbox"
-      }))))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Table"], {
-        responsive: true,
-        striped: true,
-        bordered: true,
-        hover: true
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("colgroup", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("col", {
-        width: "30%"
-      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("col", {
-        width: "70%"
-      })), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", {
-        className: "bg-light-gray"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", {
-        colSpan: "2"
-      }, "Supprimer votre compte ")), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, "Supprimer votre compte"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Button"], {
-        variant: "danger"
-      }, "Supprimer"))))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Tab"].Pane, {
+      })))))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Tab"].Pane, {
         eventKey: "password_change"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      }, this.state.password_change_confirm ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Alert"], {
+        variant: "success"
+      }, "Modification du mot de passe r\xE9ussie") : "", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "old-passwordID"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, "Ancien mot de passe"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Mot de passe actuel"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "password",
+        value: this.state.old_password,
         name: "old_password",
         placeholder: "Entrez votre ancien mot de passe",
         onChange: this.handleInputUserChange
@@ -353,4 +391,4 @@ function (_Component) {
 /***/ })
 
 }]);
-//# sourceMappingURL=9.5fdd7528.chunk.js.map
+//# sourceMappingURL=9.e037d02c.chunk.js.map

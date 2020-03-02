@@ -11,7 +11,9 @@ class ComptePage extends Component{
             user:{},
             fields: {nom:false,prenom:false,email:false,numero_tel:false},
             errors: [],
-            nom:"",prenom:"",email:"",numero_tel:""
+            password_change_confirm: false,
+            nom:"",prenom:"",email:"",numero_tel:"",
+            old_password:"", new_password:"", confirm_password:""
         }
     }
 
@@ -34,11 +36,52 @@ class ComptePage extends Component{
     }
 
     /**
+     * Envoie au serveur le nouveau et ancine mot de passe afin de le changer 
+     * @param {object} data 
+     */
+    change_password(data){
+        axiosAuth.put("/auth/user/change_password/",data)
+            .then(response => {
+                this.setState({
+                    password_change_confirm:true,
+                    errors:[],
+                    old_password:"",new_password:"",confirm_password:""
+                })
+            })
+            .catch(error => {
+                const errors= []
+                if (error.response.data.new_password !== undefined){
+                    errors.push(error.response.data.new_password[0]) // Renvoie le message d'erreur du serveur
+                }
+                else{
+                    errors.push("Une erreur inconnue est survenue")
+                }
+                this.setState({
+                    errors
+                })
+                console.log(error.response)
+            })
+    }
+
+    /**
      * Vérfie que l'ancien mot de passe est bon, si oui, change le mot
      * de passe de l'utilisateur
      */
     handleChangePassword = () => {
-
+       let errors = [] 
+       if (this.state.new_password !== this.state.confirm_password)
+            errors.push("Les mots de passe ne correspondent pas")
+        if (errors.length > 0){
+            this.setState({
+                errors
+            })
+            return
+        }
+        const data = {
+            old_password: this.state.old_password,
+            new_password: this.state.new_password
+        }
+        this.change_password(data)
     }
 
     /**
@@ -106,7 +149,13 @@ class ComptePage extends Component{
         })
     }
 
-
+    componentDidUpdate(prevProps, prevState){
+        if (prevState.password_change_confirm === true){
+            this.setState({
+                password_change_confirm:false
+            })
+        }
+    }
 
     componentDidMount(){
         this.load_userDetail()
@@ -184,18 +233,21 @@ class ComptePage extends Component{
                                 </Tab.Pane >
 
                                 <Tab.Pane eventKey="password_change">
+                                    {this.state.password_change_confirm? 
+                                  <Alert variant="success"  >Modification du mot de passe réussie</Alert>
+                                :""}
                                 <Form>
                                     <Form.Group controlId="old-passwordID">
-                                        <Form.Label>Ancien mot de passe</Form.Label>
-                                        <Form.Control type="password" name='old_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputUserChange}/>
+                                        <Form.Label> Mot de passe actuel</Form.Label>
+                                        <Form.Control type="password" value={this.state.old_password} name='old_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputUserChange}/>
                                     </Form.Group>
                                     <Form.Group controlId="new-passwordID">
                                         <Form.Label>Nouveau mot de passe</Form.Label>
-                                        <Form.Control type="password" name='new_password' placeholder="Entrez votre nouveau mot de passe" onChange={this.handleInputUserChange}/>
+                                        <Form.Control type="password" value={this.state.new_password} name='new_password' placeholder="Entrez votre nouveau mot de passe" onChange={this.handleInputUserChange}/>
                                     </Form.Group>
                                     <Form.Group controlId="confirm-passwordID">
                                         <Form.Label>Confirmez le mot de passe</Form.Label>
-                                        <Form.Control type="password" name='confirm_password' placeholder="Confirmez votre nouveau mot de passe" onChange={this.handleInputUserChange}/>
+                                        <Form.Control type="password" value={this.state.confirm_password} name='confirm_password' placeholder="Confirmez votre nouveau mot de passe" onChange={this.handleInputUserChange}/>
                                     </Form.Group>
                                     <Button variant="primary" onClick={this.handleChangePassword}>
                                         Enregistrer 

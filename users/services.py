@@ -72,6 +72,22 @@ def update_user(*,
     user.save()
     return user
 
+def change_password(*,
+                    user: User,
+                    old_password: str,
+                    new_password: str
+                    ) -> User:
+    if not user.check_password(old_password):
+        raise ValidationError({"new_password":"Le mot de passe actuel est incorrect"})
+    try:
+        validate_password(new_password, user)
+    except ValidationError as e:
+        raise ValidationError({"new_password": list(e.messages)})
+
+    user.set_password(new_password)
+    user.save()
+    return user 
+
 def initiate_reset_password(*,
                     user: User
                     ) -> User:
