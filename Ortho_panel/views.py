@@ -59,7 +59,12 @@ class AbsenceCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         absence = create_absence(ortho=self.request.user,**serializer.validated_data)
-        data = {"id":absence.id}
+        data = {
+            "id":absence.id,
+            "debut":absence.debut,
+            "fin": absence.fin,
+            "raison":absence.raison
+        }
         return Response(data=data,status=status.HTTP_201_CREATED)
  
 
@@ -95,7 +100,7 @@ class Rendez_vousListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
         })
         class Meta:
             model = Rendez_vous
-            fields = ['id','debut','fin',"confirme",'patient']
+            fields = ['id','debut','fin',"confirme",'patient',"commentaire"]
 
     serializer_class = OutputSerializer
 
@@ -139,7 +144,13 @@ class Rendez_vousCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         rendez_vous = create_rendezVous(ortho=self.request.user,**serializer.validated_data)
-        data = {"id":rendez_vous.id}
+        data = {
+            "id":rendez_vous.id,
+            "debut": rendez_vous.debut,
+            "fin": rendez_vous.fin,
+            "confirme":rendez_vous.confirme,
+            "commentaire": rendez_vous.commentaire
+        }
         return Response(data=data,status=status.HTTP_201_CREATED)
 
 

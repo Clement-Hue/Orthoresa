@@ -29,8 +29,8 @@ export default class Rendez_vousModal extends Component {
         this.setState({loading:true})
         axiosAuth.post("/ortho/rendez_vous/create/",data )
             .then(response => {
-                var newItem = {"rdv_id":response.data.id}
-                this.props.setItems(newItem)
+                const new_rdv = response.data
+                this.props.new_event(new_rdv,"rdv")
                 this.props.closeModal()
     
             }).catch(error => {

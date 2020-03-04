@@ -39,21 +39,12 @@ export default class Agenda_AddModal extends Component {
      * pour pré-remplir les formulaire d'ajout d'absence ou de rendez-vous
      */
     componentDidMount(){
-        if(this.props.selectedCells && this.props.selectedCells.length == 1){
             this.setState({
-                dateDebut : moment(this.props.selectedCells[0]).format('YYYY-MM-DD'),
-                heureDebut:  moment(this.props.selectedCells[0]).format('HH:mm'),
-                dateFin: moment(this.props.selectedCells[0]).add(this.props.cellHeight,'m').format('YYYY-MM-DD'),
-                heureFin:  moment(this.props.selectedCells[0]).add(this.props.cellHeight,'m').format('HH:mm')
-            })
-        } else {
-            this.setState({
-                dateDebut : moment(this.props.selectedCells[0]).format('YYYY-MM-DD'),
-                heureDebut:  moment(this.props.selectedCells[0]).format('HH:mm'),
-                dateFin: moment(this.props.selectedCells[1]).format('YYYY-MM-DD'),
-                heureFin:  moment(this.props.selectedCells[1]).format('HH:mm')
-            })
-        }
+                dateDebut : moment(this.props.selected_cell.start).format('YYYY-MM-DD'),
+                heureDebut:  moment(this.props.selected_cell.start).format('HH:mm'),
+                dateFin: moment(this.props.selected_cell.end).format('YYYY-MM-DD'),
+                heureFin:  moment(this.props.selected_cell.end).format('HH:mm')
+        })
     }
 
     render(){

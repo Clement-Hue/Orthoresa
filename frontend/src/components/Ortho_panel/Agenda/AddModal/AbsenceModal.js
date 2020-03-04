@@ -28,12 +28,11 @@ export default class AgendaModal extends Component {
     Create_Absence(data){
         axiosAuth.post("/ortho/absence/create/",data )
         .then(response => {
-            var newItem = {'abs_id':response.data.id}
-            this.props.setItems(newItem)
-            this.props.closeModal()
-
+            var new_abs = response.data;
+            this.props.new_event(new_abs,"abs");
+            this.props.closeModal();
         }).catch(error => {
-            this.setState({errors: errorMessage(error.response.data)})
+            this.setState({errors: errorMessage(error.response.data)});
         });
     }
 
