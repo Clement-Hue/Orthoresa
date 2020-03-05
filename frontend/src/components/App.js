@@ -4,7 +4,7 @@ import {Spinner } from 'react-bootstrap';
 
 // importe les modules dynamiquements (split de bundel)
 const HomePage = lazy(() => import("./Pages/HomePage"))
-const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/fullcalendar'))
+const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'))
 const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/listePatientPage'))
 const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/parametre'))
 const Calendrier = lazy(() => import('./Calendrier/Calendrier'))

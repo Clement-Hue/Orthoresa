@@ -47,10 +47,9 @@ export default class Modify_AbsModal extends Component {
     Modify_absence(data){
         axiosAuth.put(`/ortho/absence/${this.props.abs_id}/update/` ,data )
             .then(response => {
-                var newItem = {'abs_id':response.data.id}
-                this.props.setItems(newItem)
-                this.props.closeModal()
-
+                var update_abs = response.data;
+                this.props.update_event(update_abs,"abs");
+                this.props.closeModal();
         }).catch(error => {
             this.setState({errors: errorMessage(error.response.data)})
         });
@@ -75,6 +74,18 @@ export default class Modify_AbsModal extends Component {
             var data = {debut: startDateTime, fin: endDateTime,raison: this.state.raison}
             this.Modify_absence(data)
         }
+    }
+
+    /**
+     * Supprime l'absence
+     */
+    handelDelete = () => {
+        const {abs_id} = this.props
+        axiosAuth.delete(`/ortho/absence/${abs_id}/supprime/`)
+            .then(response => {
+                this.props.delete_event(abs_id,"abs")
+                this.props.closeModal();
+            })
     }
 
 
@@ -131,10 +142,9 @@ export default class Modify_AbsModal extends Component {
                 </Form>
 
             </Modal.Body>
-            <Modal.Footer>
-                <Button variant="primary" onClick={this.handleSubmit}>
-                    Enregistrer 
-                </Button>
+            <Modal.Footer className="justify-content-between">
+                <Button variant="danger" onClick={this.handelDelete}> Supprimer </Button>
+                <Button variant="success" onClick={this.handleSubmit}> Enregistrer </Button>
             </Modal.Footer>
             </>
         )

@@ -29,10 +29,9 @@ export default class Rendez_vousModal extends Component {
         this.setState({loading:true})
         axiosAuth.post("/ortho/rendez_vous/create/",data )
             .then(response => {
-                const new_rdv = response.data
-                this.props.new_event(new_rdv,"rdv")
-                this.props.closeModal()
-    
+                var new_rdv = response.data;
+                this.props.new_event(new_rdv,"rdv");
+                this.props.closeModal();
             }).catch(error => {
                 this.setState({
                     errors: errorMessage(error.response.data),
@@ -156,12 +155,12 @@ export default class Rendez_vousModal extends Component {
                 <div className='row'>
                   {(!confirme) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
                   {(this.state.loading && confirme) ? ( 
-                    <Button variant="primary" disabled>
+                    <Button variant="success" disabled>
                         <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
                         Envoie du mail...
                     </Button>
                   ):(
-                    <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
+                    <Button variant="success" onClick={this.handleSubmit}>Enregistrer </Button>
                   )}
                 </div>
             </Modal.Footer>

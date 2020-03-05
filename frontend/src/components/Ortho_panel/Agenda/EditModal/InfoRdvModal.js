@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Button,Modal,ListGroup } from 'react-bootstrap';
+import {Button,Modal,ListGroup, Spinner} from 'react-bootstrap';
 import axiosAuth from "../../../Axios"
 import moment from 'moment'
 import ModifyRdv_Modal from "./ModifyRdv_Modal";
@@ -18,6 +18,7 @@ export default class InfoRdvModal extends Component {
           dateDebut:'',
           showModifyModal : false,
           confirme : false, 
+          loading:false
         }
     }
     /**
@@ -46,6 +47,18 @@ export default class InfoRdvModal extends Component {
             showModifyModal : true,
         })
     }
+    /**
+     * Supprime le rendez-vous
+     */
+    handleDelete = () => {
+        const {rdv_id} = this.props
+        this.setState({loading:true})
+        axiosAuth.delete(`/ortho/rendez_vous/${rdv_id}/supprime/`)
+            .then(response => {
+                this.props.delete_event(rdv_id,"rdv")
+                this.props.closeModal();
+            })
+    }
     
     componentDidMount(){
         this.load_Rendez_vous()
@@ -58,9 +71,9 @@ export default class InfoRdvModal extends Component {
         const {heureFin} = this.state
         const {commentaire} = this.state
         const {confirme} = this.state
+        if (this.state.showModifyModal)
+            return <ModifyRdv_Modal {...this.props} {...this.state}/> 
         return(
-            <>
-            {(this.state.showModifyModal) ? <ModifyRdv_Modal {...this.props} {...this.state}/> :
             <>
             <Modal.Header closeButton>
                 <Modal.Title> Information du rendez-vous</Modal.Title>
@@ -75,12 +88,17 @@ export default class InfoRdvModal extends Component {
                    {(confirme) ? "" : <ListGroup.Item> Le rendez-vous n'est pas confirmé </ListGroup.Item>}
                 </ListGroup>
             </Modal.Body>
-            <Modal.Footer>
+            <Modal.Footer className="justify-content-between">
+                {this.state.loading ?
+                    <Button variant="danger" disabled>
+                        <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                            Suppression...
+                    </Button>
+                    :
+                    <Button variant="danger" onClick={this.handleDelete}>Supprimer </Button>
+                }
                     <Button variant="primary" onClick={this.handleModify}>Modifier </Button>
             </Modal.Footer>
-            </>
-            }
-            
             </>
         )
     }

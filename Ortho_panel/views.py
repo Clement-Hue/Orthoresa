@@ -79,8 +79,13 @@ class AbsenceUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         absence = get_object_or_404(Absence,pk=abs_id,ortho=self.request.user)
-        update_absence(ortho=self.request.user,absence=absence,**serializer.validated_data)
-        data = {"id":abs_id}
+        absence = update_absence(ortho=self.request.user,absence=absence,**serializer.validated_data)
+        data = {
+            "id":absence.id,
+            "debut":absence.debut,
+            "fin": absence.fin,
+            "raison":absence.raison
+        }
         return Response(data=data,status=status.HTTP_200_OK)
 
 
@@ -149,7 +154,11 @@ class Rendez_vousCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
             "debut": rendez_vous.debut,
             "fin": rendez_vous.fin,
             "confirme":rendez_vous.confirme,
-            "commentaire": rendez_vous.commentaire
+            "commentaire": rendez_vous.commentaire,
+            "patient": {
+                "nom":rendez_vous.patient.nom,
+                "prenom": rendez_vous.patient.prenom
+            }
         }
         return Response(data=data,status=status.HTTP_201_CREATED)
 
@@ -166,8 +175,18 @@ class Rendez_vousUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,patient__Patient__ortho=self.request.user)
-        update_rendezVous(ortho=self.request.user,rendez_vous=rendez_vous,**serializer.validated_data)
-        data = {"id":rdv_id}
+        rendez_vous = update_rendezVous(ortho=self.request.user,rendez_vous=rendez_vous,**serializer.validated_data)
+        data = {
+            "id":rendez_vous.id,
+            "debut": rendez_vous.debut,
+            "fin": rendez_vous.fin,
+            "confirme":rendez_vous.confirme,
+            "commentaire": rendez_vous.commentaire,
+            "patient": {
+                "nom":rendez_vous.patient.nom,
+                "prenom": rendez_vous.patient.prenom
+            }
+        }
         return Response(data=data,status=status.HTTP_200_OK)
 
 

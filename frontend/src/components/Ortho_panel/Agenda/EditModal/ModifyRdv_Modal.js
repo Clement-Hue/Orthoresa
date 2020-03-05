@@ -32,10 +32,9 @@ export default class ModifyRdv_Modal extends Component {
         this.setState({loading:true})
         axiosAuth.put(`/ortho/rendez_vous/${this.props.rdv_id}/update/`,data )
           .then(response => {
-            var newItem = {'rdv_id':response.data.id}
-            this.props.setItems(newItem)
-            this.props.closeModal()
-    
+            var update_rdv = response.data;
+            this.props.update_event(update_rdv,'rdv');
+            this.props.closeModal();
           }).catch(error => {
                 this.setState({
                     errors: errorMessage(error.response.data),
@@ -144,12 +143,12 @@ export default class ModifyRdv_Modal extends Component {
                 <div className='row'>
                   {(!alert_mail) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
                   {(this.state.loading && alert_mail) ? (
-                    <Button variant="primary" disabled>
+                    <Button variant="success" disabled>
                         <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
                         Envoie du mail...
                     </Button>
                   ):(
-                    <Button variant="primary" onClick={this.handleSubmit}>Enregistrer </Button>
+                    <Button variant="success" onClick={this.handleSubmit}>Enregistrer </Button>
                   )}
                 </div>
             </Modal.Footer>

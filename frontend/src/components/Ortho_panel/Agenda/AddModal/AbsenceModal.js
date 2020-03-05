@@ -117,7 +117,7 @@ export default class AgendaModal extends Component {
 
             </Modal.Body>
             <Modal.Footer>
-                <Button variant="primary" onClick={this.handleSubmit}>
+                <Button variant="success" onClick={this.handleSubmit}>
                     Enregistrer 
                 </Button>
             </Modal.Footer>
