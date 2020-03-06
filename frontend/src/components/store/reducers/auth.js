@@ -48,6 +48,11 @@ const newPatient = (state,action) => {
         new_patient: action.new_patient
     })
 }
+const newRdv = (state,action) => {
+    return updateObject(state, {
+        new_rdv: action.new_rdv
+    })
+}
 
 /**
  * Met à jour le store en fonction de l'action dispatch
@@ -61,6 +66,7 @@ const authReducer = (state=initialState, action) => {
         case actionTypes.AUTH_FAIL: return authFail(state, action);
         case actionTypes.AUTH_LOGOUT: return authLogout(state, action);
         case actionTypes.NEW_PATIENT: return newPatient(state,action);
+        case actionTypes.NEW_RDV: return newRdv(state,action);
         default:
             return state;
     }

@@ -3,10 +3,12 @@ import {Button,Modal,Form,Spinner } from 'react-bootstrap';
 import moment from 'moment'
 import axiosAuth from "../../../Axios"
 import {errorMessage} from "../handleError"
+import {connect} from 'react-redux'
+import * as actions from "../../../store/actions/auth"
  
 
 
-export default class ModifyRdv_Modal extends Component {
+class ModifyRdv_Modal extends Component {
     constructor(props)
     {
         super(props)
@@ -34,7 +36,8 @@ export default class ModifyRdv_Modal extends Component {
           .then(response => {
             var update_rdv = response.data;
             this.props.update_event(update_rdv,'rdv');
-            this.props.closeModal();
+            this.props.closeModal()
+            this.props.alert_rdv_nonConfirme()
           }).catch(error => {
                 this.setState({
                     errors: errorMessage(error.response.data),
@@ -61,7 +64,8 @@ export default class ModifyRdv_Modal extends Component {
             })
         } else {
             var data = {
-                'debut':startDateTime, 'fin':endDateTime, 'commentaire':this.state.commentaire,"confirme": this.state.confirme,
+                debut:startDateTime, fin:endDateTime, commentaire:this.state.commentaire,
+                confirme: this.state.confirme,
             }
             this.Modify_Rendez_vous(data)
         }
@@ -157,3 +161,11 @@ export default class ModifyRdv_Modal extends Component {
     }
 
 }
+
+const mapDispatchToProps = dispatch => {
+    return {
+      alert_rdv_nonConfirme: () => dispatch(actions.alert_rdv_nonConfirme())
+    }
+}
+  
+export default connect(null,mapDispatchToProps )(ModifyRdv_Modal)

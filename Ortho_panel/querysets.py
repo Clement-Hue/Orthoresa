@@ -1,6 +1,8 @@
 from .models import Absence,Rendez_vous
 from users.models import User
 from django.db.models import Q
+from datetime import datetime
+from pytz import timezone
 
 
 def get_absence(*, ortho: User) -> Absence:
@@ -33,3 +35,9 @@ def overlapping(Model,debut,fin,ortho,instance=None):
     if instance is not None:
         overlapping = overlapping.exclude(id=instance.id)
     return overlapping.exists()
+
+
+def get_rdv_nonConfirme(ortho):
+    today = datetime.now(tz=timezone('Europe/Paris'))
+    queryset = Rendez_vous.objects.filter(patient__Patient__ortho=ortho,confirme=False,debut__gte=today).count()
+    return queryset

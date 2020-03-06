@@ -3,10 +3,12 @@ import {Button,Modal,ListGroup, Spinner} from 'react-bootstrap';
 import axiosAuth from "../../../Axios"
 import moment from 'moment'
 import ModifyRdv_Modal from "./ModifyRdv_Modal";
+import {connect} from 'react-redux'
+import * as actions from "../../../store/actions/auth"
 
  
 
-export default class InfoRdvModal extends Component {
+class InfoRdvModal extends Component {
     constructor(props)
     {
         super(props)
@@ -57,6 +59,7 @@ export default class InfoRdvModal extends Component {
             .then(response => {
                 this.props.delete_event(rdv_id,"rdv")
                 this.props.closeModal();
+                this.props.alert_rdv_nonConfirme()
             })
     }
     
@@ -104,3 +107,11 @@ export default class InfoRdvModal extends Component {
     }
 
 }
+
+const mapDispatchToProps = dispatch => {
+    return {
+      alert_rdv_nonConfirme: () => dispatch(actions.alert_rdv_nonConfirme())
+    }
+}
+  
+export default connect(null,mapDispatchToProps )(InfoRdvModal)

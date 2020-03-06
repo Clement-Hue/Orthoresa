@@ -16,7 +16,7 @@ from .serializers import InputParametreSerializer
 from .services import (active_patient, change_rdv_duration,ajout_patient, supprime_patient, 
     create_absence, update_absence, supprime_absence, create_rendezVous,update_rendezVous,
     supprime_rendezVous, update_parametre)
-from .querysets import get_absence
+from .querysets import get_absence,get_rdv_nonConfirme
 
 
 class AbsenceListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
@@ -189,6 +189,16 @@ class Rendez_vousUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         }
         return Response(data=data,status=status.HTTP_200_OK)
 
+class Rendez_vousNonConfirmeAlertView(ApiErrorsMixin,IsADirectoryError,APIView):
+    class OutputSerializer(serializers.Serializer):
+        rdv_nonConfirme = serializers.IntegerField()
+    
+
+    def get(self, request):
+        queryset = get_rdv_nonConfirme(ortho=request.user)
+        data = {"rdv_nonConfirme":queryset} 
+        serializer = self.OutputSerializer(data)
+        return Response(serializer.data)
 
 class Rendez_vousSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
@@ -333,3 +343,5 @@ class PatientNonActiveAlertView(ApiErrorsMixin,IsOrthoPermission,APIView):
         data = {"nonActive_patient":queryset} 
         serializer = self.OutputSerializer(data)
         return Response(serializer.data)
+
+

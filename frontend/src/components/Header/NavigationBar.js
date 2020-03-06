@@ -17,6 +17,7 @@ import SettingsIcon from '@material-ui/icons/Settings';
 import MenuIcon from '@material-ui/icons/Menu';
 import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
+import axiosAuth from '../Axios';
 
 const drawerWidth = 240;
 
@@ -29,7 +30,8 @@ const styles = theme => ({
         easing: theme.transitions.easing.sharp,
         duration: theme.transitions.duration.leavingScreen,
       }),
-      zIndex: "1000"
+      zIndex: "1000",
+      backgroundColor: "#FF7F50" 
     },
     appBarShift: {
       width: `calc(100% - ${drawerWidth}px)`,
@@ -38,6 +40,12 @@ const styles = theme => ({
         easing: theme.transitions.easing.easeOut,
         duration: theme.transitions.duration.enteringScreen,
       }),
+    },
+    button:{
+      backgroundColor: "#FF2F2F" ,
+      '&:hover':{
+        backgroundColor: "#FF8181" ,
+      }
     },
     menuButton: {
       marginRight: theme.spacing(2),
@@ -86,14 +94,19 @@ class NavigationBar extends Component
         }
     }
 
+    /**
+     * Permet la fermeture du menu drawer
+     */
     handleDrawerOpen = () => {
         this.setState({open:true})
       };
     
+    /**
+     * Permet l'ouverture du menu drawer
+     */
     handleDrawerClose = () => {
         this.setState({open:false})
     };
-
 
     /**
      * Déconnecte l'utilisateur lors du clique sur déconnexion et le renvoie
@@ -109,8 +122,10 @@ class NavigationBar extends Component
      * @param {object} prevProps 
      */
     componentDidUpdate(prevProps){
-        if (this.props.is_ortho != prevProps.is_ortho)
+        if (this.props.is_ortho != prevProps.is_ortho){
             this.props.alert_nonActive_patient()
+            this.props.alert_rdv_nonConfirme()
+        }
     }
 
     /**
@@ -118,7 +133,65 @@ class NavigationBar extends Component
      */
     componentDidMount() {
         this.props.alert_nonActive_patient()
+        this.props.alert_rdv_nonConfirme()
     }
+
+    /**
+     * Menu affiché spécifique pour les patients 
+     */
+    Patient_menu = () => {
+        const {pathname} = this.props
+        return (
+            <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.rendezVous} selected={routes.rendezVous === pathname}>
+                <ListItemIcon>
+                    <DateRangeIcon/>
+                </ListItemIcon>
+            Prendre rendez-vous 
+            </MenuItem>
+        )
+    }
+
+    /**
+     * Menu affiché spécifique pour les orthos
+     */
+    Ortho_menu = () => {
+        const {pathname} = this.props
+        return (
+        <div>
+            <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.agenda} selected={routes.Ortho_panel.agenda === pathname}>
+            <ListItemIcon>
+                {this.props.new_rdv > 0 ?
+                    <Badge badgeContent={this.props.new_rdv} color="primary">
+                        <DateRangeIcon/>
+                    </Badge>
+                :
+                <DateRangeIcon/>
+                }
+            </ListItemIcon>
+            Agenda 
+            </MenuItem>
+            <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.listePatient} selected={routes.Ortho_panel.listePatient === pathname}>
+                <ListItemIcon>
+                    {this.props.new_patient >0  ?
+                    <Badge badgeContent={this.props.new_patient} color="secondary">
+                        <PeopleIcon/>
+                    </Badge>
+                    :
+                    <PeopleIcon/>
+                    }
+                </ListItemIcon>
+            Liste des patients 
+            </MenuItem>
+            <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.parametre} selected={routes.Ortho_panel.parametre === pathname}>
+                <ListItemIcon>
+                <SettingsIcon/>
+                </ListItemIcon>
+            Paramètres
+            </MenuItem>
+        </div>
+        )
+    }
+
     
     render(){
         const {classes,location:{pathname},theme} = this.props
@@ -132,7 +205,6 @@ class NavigationBar extends Component
                 [classes.appBarShift]: open,
               })}
             >
-
               <Toolbar>
                 <IconButton
                   color="inherit"
@@ -147,7 +219,7 @@ class NavigationBar extends Component
                     Orthoresa
                 </Typography>
                 {this.props.isAuthenticated ?
-                    <Button variant='contained' color="secondary" onClick={this.handleDeconnexion}> Déconnexion</Button>
+                    <Button variant='contained' className={classes.button} onClick={this.handleDeconnexion}> Déconnexion</Button>
                     :
                     <Suspense fallback={<div>Chargement...</div>}>
                         <ConnectModal />
@@ -178,42 +250,12 @@ class NavigationBar extends Component
                   </MenuItem>
                   <Divider/>
                   {this.props.isAuthenticated ?
-                  <>
-                  {this.props.is_ortho ?
-                  <>
-                  <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.agenda} selected={routes.Ortho_panel.agenda === pathname}>
-                      <ListItemIcon>
-                            <DateRangeIcon/>
-                      </ListItemIcon>
-                    Agenda 
-                  </MenuItem>
-                  <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.listePatient} selected={routes.Ortho_panel.listePatient === pathname}>
-                      <ListItemIcon>
-                          {this.props.new_patient >0  ?
-                            <Badge badgeContent={this.props.new_patient} color="primary">
-                                <PeopleIcon/>
-                            </Badge>
-                            :
-                            <PeopleIcon/>
-                          }
-                      </ListItemIcon>
-                    Liste des patients 
-                  </MenuItem>
-                  <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.parametre} selected={routes.Ortho_panel.parametre === pathname}>
-                      <ListItemIcon>
-                        <SettingsIcon/>
-                      </ListItemIcon>
-                    Paramètres
-                  </MenuItem>
-                  </>
+                  <div>
+                {this.props.is_ortho ?
+                  <this.Ortho_menu pathname={pathname}/>
                   :
-                  <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.rendezVous} selected={routes.rendezVous === pathname}>
-                      <ListItemIcon>
-                            <DateRangeIcon/>
-                      </ListItemIcon>
-                   Prendre rendez-vous 
-                  </MenuItem>
-                  }
+                  <this.Patient_menu pathname={pathname}/>
+                }
                   <Divider/>
                   <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.compte} selected={routes.compte === pathname}>
                       <ListItemIcon>
@@ -221,7 +263,7 @@ class NavigationBar extends Component
                       </ListItemIcon>
                     Compte 
                   </MenuItem>
-                  </>
+                  </div>
                   :""}
               </MenuList>
             </Drawer>
@@ -242,14 +284,16 @@ const mapStateToProps = state => {
     return {
       isAuthenticated: state.isAuthenticated,
       is_ortho: state.is_ortho,
-      new_patient : state.new_patient
+      new_patient : state.new_patient,
+      new_rdv: state.new_rdv
     }
 }
 
 const mapDispatchToProps = dispatch => {
     return {
       logout: () => dispatch(actions.logout()),
-      alert_nonActive_patient: () => dispatch(actions.alert_nonActive_patient())
+      alert_nonActive_patient: () => dispatch(actions.alert_nonActive_patient()),
+      alert_rdv_nonConfirme: () => dispatch(actions.alert_rdv_nonConfirme())
     }
 }
   
