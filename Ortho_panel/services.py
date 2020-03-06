@@ -126,11 +126,11 @@ def create_rendezVous(*,
         commentaire=commentaire,patient=patient)
     if rendez_vous.confirme is True:
         context = {
-        "patient": rendez_vous.patient,
+        "patient": patient,
         "ortho": ortho,
         "date_rdv": rendez_vous.debut
         }
-        RendezVousEmail(context=context).send(to=[rendez_vous.patient.email])
+        RendezVousEmail(context=context).send(to=[patient.email])
     return rendez_vous
 
 def update_rendezVous(*,
