@@ -9,9 +9,7 @@ class NotFoundPage extends Component
   {
     return (
         <div>
-          <p>Page non trouvé <br></br> 
-            <Link to="/"> Retour à l'accueil </Link>
-          </p>
+          <p>Page non trouvé </p>
         </div>
     );
   }

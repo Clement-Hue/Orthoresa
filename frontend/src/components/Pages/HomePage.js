@@ -13,10 +13,12 @@ class HomePage extends Component
         <Container>
             <Row className="justify-content-md-center">
                 <Col className="mt-2" md="6" >
-                    <img src={banniere} />
                     <p>
-                         Bienvenue sur Orthoresa !
+                         Bienvenue sur Orthoresa ! 
+                          Plateforme en ligne pour prendre rendez-vous avec votre orthophoniste.
+                          Connectez-vous pour prendre rendez-vous !
                     </p>
+                <img src={banniere} />
                 </Col>
             </Row>
         </Container>

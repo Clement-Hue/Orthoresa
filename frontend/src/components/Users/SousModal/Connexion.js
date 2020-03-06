@@ -1,7 +1,9 @@
 import React, { Component } from 'react';
 import {Button,Modal,Form,Spinner } from 'react-bootstrap';
+import { withRouter } from 'react-router-dom';
 import {connect} from 'react-redux';
 import * as actions from "../../store/actions/auth"
+import routes from "../../Routes";
 
 class Connexion extends Component 
 {
@@ -22,6 +24,12 @@ class Connexion extends Component
     handleSubmit = (e) => {
         let errors = []
         this.props.authLogin(this.state.email,this.state.password)
+        .then(response => {
+            if (response.data.is_ortho)
+                this.props.history.push(routes.Ortho_panel.agenda)
+            else
+                this.props.history.push(routes.rendezVous)
+        })
         .catch(error => {
             console.log(error.response)
             errors.push("L'adresse mail ou le mot de passe est incorrect")
@@ -109,4 +117,4 @@ const mapDispatchToProps = dispatch => {
 }
 
 
-export default connect(mapStateToProps,mapDispatchToProps)(Connexion);
+export default withRouter(connect(mapStateToProps,mapDispatchToProps)(Connexion));

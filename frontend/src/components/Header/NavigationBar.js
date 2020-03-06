@@ -17,7 +17,6 @@ import SettingsIcon from '@material-ui/icons/Settings';
 import MenuIcon from '@material-ui/icons/Menu';
 import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import axiosAuth from '../Axios';
 
 const drawerWidth = 240;
 
@@ -139,8 +138,8 @@ class NavigationBar extends Component
     /**
      * Menu affiché spécifique pour les patients 
      */
-    Patient_menu = () => {
-        const {pathname} = this.props
+    Patient_menu = (props) => {
+        const {pathname} = props
         return (
             <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.rendezVous} selected={routes.rendezVous === pathname}>
                 <ListItemIcon>
@@ -154,8 +153,8 @@ class NavigationBar extends Component
     /**
      * Menu affiché spécifique pour les orthos
      */
-    Ortho_menu = () => {
-        const {pathname} = this.props
+    Ortho_menu = (props) => {
+        const {pathname} = props
         return (
         <div>
             <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.agenda} selected={routes.Ortho_panel.agenda === pathname}>
@@ -242,20 +241,23 @@ class NavigationBar extends Component
                 </IconButton>
               </div>
               <MenuList>
+                  {!this.props.isAuthenticated ?
                   <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.home} selected={routes.home === pathname}>
                       <ListItemIcon>
                             <HomeIcon/>
                       </ListItemIcon>
                     Accueil 
                   </MenuItem>
-                  <Divider/>
-                  {this.props.isAuthenticated ?
+
+                  :
+
                   <div>
+                  <Divider/>
                 {this.props.is_ortho ?
                   <this.Ortho_menu pathname={pathname}/>
                   :
                   <this.Patient_menu pathname={pathname}/>
-                }
+                  }
                   <Divider/>
                   <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.compte} selected={routes.compte === pathname}>
                       <ListItemIcon>
@@ -264,7 +266,7 @@ class NavigationBar extends Component
                     Compte 
                   </MenuItem>
                   </div>
-                  :""}
+                  }
               </MenuList>
             </Drawer>
             <main
