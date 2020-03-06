@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 """
 
 import os
-import django_heroku
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,17 +22,17 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = 'ys%mhct3ouw0^yk6hej1*_bma9v3k@4@)03%a@atxmk_-nxt^!'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True # à changer en production 
+DEBUG = False # à changer en production 
 DOMAIN = "orthoresa.fr" # à changer en production
 SITE_NAME = "Orthoresa"
 
 
 ADMINS = [('clement', 'clementhuee@gmail.com')] # supposé envoyé un mail en cas d'erreur
 
-ALLOWED_HOSTS = ["www.orthoresa.fr","localhost"] 
-#CSRF_COOKIE_SECURE = True
-#SESSION_COOKIE_SECURE = True
-#SECURE_SSL_REDIRECT = True #à changer en production 
+ALLOWED_HOSTS = ["orthoresa.fr","ec2-15-236-66-83.eu-west-3.compute.amazonaws.com","www.orthoresa.fr"]
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+SECURE_SSL_REDIRECT = True #à changer en production 
 
 #DEBUG_PROPAGATE_EXCEPTIONS = True # important pour voir les erreurs en production
 
@@ -195,5 +194,3 @@ DEFAULT_FROM_EMAIL = "orthoresa-alerte@orthoresa.fr"
 EMAIL_HOST_PASSWORD = "sisole13"
 EMAIL_USE_TLS = True
 
-
-django_heroku.settings(locals()) # configure pour herokku automatiquement (database..)
