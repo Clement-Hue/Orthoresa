@@ -61,6 +61,9 @@ class InfoRdvModal extends Component {
                 this.props.closeModal();
                 this.props.alert_rdv_nonConfirme()
             })
+            .catch(error => {
+                console.log(error.response)
+            })
     }
     
     componentDidMount(){
