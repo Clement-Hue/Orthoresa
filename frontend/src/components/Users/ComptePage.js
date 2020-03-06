@@ -11,7 +11,7 @@ class ComptePage extends Component{
             user:{},
             fields: {nom:false,prenom:false,email:false,numero_tel:false},
             errors: [],
-            password_change_confirm: false,
+            success_message: false,
             nom:"",prenom:"",email:"",numero_tel:"",
             old_password:"", new_password:"", confirm_password:""
         }
@@ -43,10 +43,13 @@ class ComptePage extends Component{
         axiosAuth.put("/auth/user/change_password/",data)
             .then(response => {
                 this.setState({
-                    password_change_confirm:true,
+                    success_message:true,
                     errors:[],
                     old_password:"",new_password:"",confirm_password:""
                 })
+                setTimeout(() => {
+                    this.setState({success_message:false})
+                },3000)
             })
             .catch(error => {
                 const errors= []
@@ -59,6 +62,9 @@ class ComptePage extends Component{
                 this.setState({
                     errors
                 })
+                setTimeout(() => {
+                    this.setState({errors:[]})
+                },3000)
                 console.log(error.response)
             })
     }
@@ -98,10 +104,14 @@ class ComptePage extends Component{
         axiosAuth.put("/auth/user/update/",user)
             .then(response => {
                 this.setState({
+                    success_message:true,
                     fields,
                     errors: [],
                     user
                 })
+                setTimeout(() => {
+                    this.setState({success_message:false})
+                },3000)
             })
             .catch(error => {
                 let errors = []
@@ -111,6 +121,9 @@ class ComptePage extends Component{
                     fields,
                     errors
                 })
+                setTimeout(() => {
+                    this.setState({errors:[]})
+                },3000)
             })
     }
 
@@ -150,9 +163,9 @@ class ComptePage extends Component{
     }
 
     componentDidUpdate(prevProps, prevState){
-        if (prevState.password_change_confirm === true){
+        if (prevState.success_message === true){
             this.setState({
-                password_change_confirm:false
+                success_message:false
             })
         }
     }
@@ -179,6 +192,9 @@ class ComptePage extends Component{
                             {errors.map(error => (
                                 <Alert variant="danger" key={error}>{error}</Alert>
                             ))}
+                            {this.state.success_message? 
+                                <Alert variant="success"  >Modification prit en compte</Alert>
+                            :""}
                             <Tab.Content>
                                 <Tab.Pane eventKey="param_compte">
 
@@ -233,9 +249,6 @@ class ComptePage extends Component{
                                 </Tab.Pane >
 
                                 <Tab.Pane eventKey="password_change">
-                                    {this.state.password_change_confirm? 
-                                  <Alert variant="success"  >Modification du mot de passe réussie</Alert>
-                                :""}
                                 <Form>
                                     <Form.Group controlId="old-passwordID">
                                         <Form.Label> Mot de passe actuel</Form.Label>

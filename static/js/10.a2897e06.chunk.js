@@ -90,7 +90,7 @@ function (_Component) {
         numero_tel: false
       },
       errors: [],
-      password_change_confirm: false,
+      success_message: false,
       nom: "",
       prenom: "",
       email: "",
@@ -137,12 +137,18 @@ function (_Component) {
 
       _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].put("/auth/user/change_password/", data).then(function (response) {
         _this3.setState({
-          password_change_confirm: true,
+          success_message: true,
           errors: [],
           old_password: "",
           new_password: "",
           confirm_password: ""
         });
+
+        setTimeout(function () {
+          _this3.setState({
+            success_message: false
+          });
+        }, 3000);
       })["catch"](function (error) {
         var errors = [];
 
@@ -156,6 +162,11 @@ function (_Component) {
           errors: errors
         });
 
+        setTimeout(function () {
+          _this3.setState({
+            errors: []
+          });
+        }, 3000);
         console.log(error.response);
       });
     }
@@ -184,10 +195,17 @@ function (_Component) {
       user[field] = this.state[field];
       _Axios__WEBPACK_IMPORTED_MODULE_3__["default"].put("/auth/user/update/", user).then(function (response) {
         _this4.setState({
+          success_message: true,
           fields: fields,
           errors: [],
           user: user
         });
+
+        setTimeout(function () {
+          _this4.setState({
+            success_message: false
+          });
+        }, 3000);
       })["catch"](function (error) {
         var errors = [];
         if (errors.length === 0) errors.push("Une erreur est survenue");
@@ -196,6 +214,12 @@ function (_Component) {
           fields: fields,
           errors: errors
         });
+
+        setTimeout(function () {
+          _this4.setState({
+            errors: []
+          });
+        }, 3000);
       });
     }
     /**
@@ -236,9 +260,9 @@ function (_Component) {
   }, {
     key: "componentDidUpdate",
     value: function componentDidUpdate(prevProps, prevState) {
-      if (prevState.password_change_confirm === true) {
+      if (prevState.success_message === true) {
         this.setState({
-          password_change_confirm: false
+          success_message: false
         });
       }
     }
@@ -275,7 +299,9 @@ function (_Component) {
           variant: "danger",
           key: error
         }, error);
-      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Tab"].Content, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Tab"].Pane, {
+      }), this.state.success_message ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Alert"], {
+        variant: "success"
+      }, "Modification prit en compte") : "", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Tab"].Content, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Tab"].Pane, {
         eventKey: "param_compte"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Table"], {
         responsive: true,
@@ -352,9 +378,7 @@ function (_Component) {
         onClick: this.handleEdit.bind(this, "numero_tel")
       })))))), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Tab"].Pane, {
         eventKey: "password_change"
-      }, this.state.password_change_confirm ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Alert"], {
-        variant: "success"
-      }, "Modification du mot de passe r\xE9ussie") : "", react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Group, {
         controlId: "old-passwordID"
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Label, null, " Mot de passe actuel"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react_bootstrap__WEBPACK_IMPORTED_MODULE_1__["Form"].Control, {
         type: "password",
@@ -393,4 +417,4 @@ function (_Component) {
 /***/ })
 
 }]);
-//# sourceMappingURL=10.daed7210.chunk.js.map
+//# sourceMappingURL=10.a2897e06.chunk.js.map

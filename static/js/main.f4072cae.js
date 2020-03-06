@@ -43,7 +43,7 @@
 /******/
 /******/ 	// script path function
 /******/ 	function jsonpScriptSrc(chunkId) {
-/******/ 		return __webpack_require__.p + "" + ({}[chunkId]||chunkId) + "." + {"0":"7e5aea51","1":"12b510ed","2":"4ecd4fa8","3":"6006e972","4":"c5bf6ed5","5":"3d399052","6":"fb5eec6c","7":"60feed1f","8":"a8d87447","9":"fe2672bf","10":"daed7210","11":"ca18969d"}[chunkId] + ".chunk.js"
+/******/ 		return __webpack_require__.p + "" + ({}[chunkId]||chunkId) + "." + {"0":"7e5aea51","1":"12b510ed","2":"4ecd4fa8","3":"6006e972","4":"9774847c","5":"3d399052","6":"fb5eec6c","7":"60feed1f","8":"a8d87447","9":"fe2672bf","10":"a2897e06","11":"ca18969d"}[chunkId] + ".chunk.js"
 /******/ 	}
 /******/
 /******/ 	// The require function
@@ -474,6 +474,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _material_ui_icons_ChevronLeft__WEBPACK_IMPORTED_MODULE_14___default = /*#__PURE__*/__webpack_require__.n(_material_ui_icons_ChevronLeft__WEBPACK_IMPORTED_MODULE_14__);
 /* harmony import */ var _material_ui_icons_ChevronRight__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @material-ui/icons/ChevronRight */ "./node_modules/@material-ui/icons/ChevronRight.js");
 /* harmony import */ var _material_ui_icons_ChevronRight__WEBPACK_IMPORTED_MODULE_15___default = /*#__PURE__*/__webpack_require__.n(_material_ui_icons_ChevronRight__WEBPACK_IMPORTED_MODULE_15__);
+/* harmony import */ var _Axios__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ../Axios */ "./frontend/src/components/Axios.js");
 function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
@@ -517,6 +518,7 @@ var ConnectModal = Object(react__WEBPACK_IMPORTED_MODULE_0__["lazy"])(function (
 
 
 
+
 var drawerWidth = 240;
 
 var styles = function styles(theme) {
@@ -529,7 +531,8 @@ var styles = function styles(theme) {
         easing: theme.transitions.easing.sharp,
         duration: theme.transitions.duration.leavingScreen
       }),
-      zIndex: "1000"
+      zIndex: "1000",
+      backgroundColor: "#FF7F50"
     },
     appBarShift: {
       width: "calc(100% - ".concat(drawerWidth, "px)"),
@@ -538,6 +541,12 @@ var styles = function styles(theme) {
         easing: theme.transitions.easing.easeOut,
         duration: theme.transitions.duration.enteringScreen
       })
+    },
+    button: {
+      backgroundColor: "#FF2F2F",
+      '&:hover': {
+        backgroundColor: "#FF8181"
+      }
     },
     menuButton: {
       marginRight: theme.spacing(2)
@@ -608,11 +617,55 @@ function (_Component) {
       _this.props.history.push(_Routes__WEBPACK_IMPORTED_MODULE_3__["default"].home);
     };
 
+    _this.Patient_menu = function () {
+      var pathname = _this.props.pathname;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["MenuItem"], {
+        className: "py-3",
+        onClick: _this.handleDrawerClose,
+        component: react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].rendezVous,
+        selected: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].rendezVous === pathname
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["ListItemIcon"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_DateRange__WEBPACK_IMPORTED_MODULE_9___default.a, null)), "Prendre rendez-vous");
+    };
+
+    _this.Ortho_menu = function () {
+      var pathname = _this.props.pathname;
+      return react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["MenuItem"], {
+        className: "py-3",
+        onClick: _this.handleDrawerClose,
+        component: react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.agenda,
+        selected: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.agenda === pathname
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["ListItemIcon"], null, _this.props.new_rdv > 0 ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["Badge"], {
+        badgeContent: _this.props.new_rdv,
+        color: "primary"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_DateRange__WEBPACK_IMPORTED_MODULE_9___default.a, null)) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_DateRange__WEBPACK_IMPORTED_MODULE_9___default.a, null)), "Agenda"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["MenuItem"], {
+        className: "py-3",
+        onClick: _this.handleDrawerClose,
+        component: react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.listePatient,
+        selected: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.listePatient === pathname
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["ListItemIcon"], null, _this.props.new_patient > 0 ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["Badge"], {
+        badgeContent: _this.props.new_patient,
+        color: "secondary"
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_People__WEBPACK_IMPORTED_MODULE_11___default.a, null)) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_People__WEBPACK_IMPORTED_MODULE_11___default.a, null)), "Liste des patients"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["MenuItem"], {
+        className: "py-3",
+        onClick: _this.handleDrawerClose,
+        component: react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"],
+        to: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.parametre,
+        selected: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.parametre === pathname
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["ListItemIcon"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_Settings__WEBPACK_IMPORTED_MODULE_12___default.a, null)), "Param\xE8tres"));
+    };
+
     _this.state = {
       open: false
     };
     return _this;
   }
+  /**
+   * Permet la fermeture du menu drawer
+   */
+
 
   _createClass(NavigationBar, [{
     key: "componentDidUpdate",
@@ -622,7 +675,10 @@ function (_Component) {
      * @param {object} prevProps 
      */
     value: function componentDidUpdate(prevProps) {
-      if (this.props.is_ortho != prevProps.is_ortho) this.props.alert_nonActive_patient();
+      if (this.props.is_ortho != prevProps.is_ortho) {
+        this.props.alert_nonActive_patient();
+        this.props.alert_rdv_nonConfirme();
+      }
     }
     /**
      * Demande au serveur si des patients sont non activé lors du rafraichissement de page
@@ -632,7 +688,12 @@ function (_Component) {
     key: "componentDidMount",
     value: function componentDidMount() {
       this.props.alert_nonActive_patient();
+      this.props.alert_rdv_nonConfirme();
     }
+    /**
+     * Menu affiché spécifique pour les patients 
+     */
+
   }, {
     key: "render",
     value: function render() {
@@ -645,7 +706,6 @@ function (_Component) {
         className: classes.root
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["CssBaseline"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["AppBar"], {
         position: "fixed",
-        color: "secondary",
         className: Object(clsx__WEBPACK_IMPORTED_MODULE_5__["default"])(classes.appBar, _defineProperty({}, classes.appBarShift, open))
       }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["Toolbar"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["IconButton"], {
         color: "inherit",
@@ -659,7 +719,7 @@ function (_Component) {
         noWrap: true
       }, "Orthoresa"), this.props.isAuthenticated ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["Button"], {
         variant: "contained",
-        color: "secondary",
+        className: classes.button,
         onClick: this.handleDeconnexion
       }, " D\xE9connexion") : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0__["Suspense"], {
         fallback: react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, "Chargement...")
@@ -681,34 +741,11 @@ function (_Component) {
         component: react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"],
         to: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].home,
         selected: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].home === pathname
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["ListItemIcon"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_Home__WEBPACK_IMPORTED_MODULE_8___default.a, null)), "Accueil"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["Divider"], null), this.props.isAuthenticated ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, this.props.is_ortho ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(react__WEBPACK_IMPORTED_MODULE_0___default.a.Fragment, null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["MenuItem"], {
-        className: "py-3",
-        onClick: this.handleDrawerClose,
-        component: react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"],
-        to: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.agenda,
-        selected: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.agenda === pathname
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["ListItemIcon"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_DateRange__WEBPACK_IMPORTED_MODULE_9___default.a, null)), "Agenda"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["MenuItem"], {
-        className: "py-3",
-        onClick: this.handleDrawerClose,
-        component: react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"],
-        to: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.listePatient,
-        selected: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.listePatient === pathname
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["ListItemIcon"], null, this.props.new_patient > 0 ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["Badge"], {
-        badgeContent: this.props.new_patient,
-        color: "primary"
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_People__WEBPACK_IMPORTED_MODULE_11___default.a, null)) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_People__WEBPACK_IMPORTED_MODULE_11___default.a, null)), "Liste des patients"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["MenuItem"], {
-        className: "py-3",
-        onClick: this.handleDrawerClose,
-        component: react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"],
-        to: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.parametre,
-        selected: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].Ortho_panel.parametre === pathname
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["ListItemIcon"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_Settings__WEBPACK_IMPORTED_MODULE_12___default.a, null)), "Param\xE8tres")) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["MenuItem"], {
-        className: "py-3",
-        onClick: this.handleDrawerClose,
-        component: react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"],
-        to: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].rendezVous,
-        selected: _Routes__WEBPACK_IMPORTED_MODULE_3__["default"].rendezVous === pathname
-      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["ListItemIcon"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_DateRange__WEBPACK_IMPORTED_MODULE_9___default.a, null)), "Prendre rendez-vous"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["Divider"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["MenuItem"], {
+      }, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["ListItemIcon"], null, react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_icons_Home__WEBPACK_IMPORTED_MODULE_8___default.a, null)), "Accueil"), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["Divider"], null), this.props.isAuthenticated ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, this.props.is_ortho ? react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.Ortho_menu, {
+        pathname: pathname
+      }) : react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(this.Patient_menu, {
+        pathname: pathname
+      }), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["Divider"], null), react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement(_material_ui_core__WEBPACK_IMPORTED_MODULE_6__["MenuItem"], {
         className: "py-3",
         onClick: this.handleDrawerClose,
         component: react_router_dom__WEBPACK_IMPORTED_MODULE_2__["Link"],
@@ -729,7 +766,8 @@ var mapStateToProps = function mapStateToProps(state) {
   return {
     isAuthenticated: state.isAuthenticated,
     is_ortho: state.is_ortho,
-    new_patient: state.new_patient
+    new_patient: state.new_patient,
+    new_rdv: state.new_rdv
   };
 };
 
@@ -740,6 +778,9 @@ var mapDispatchToProps = function mapDispatchToProps(dispatch) {
     },
     alert_nonActive_patient: function alert_nonActive_patient() {
       return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_4__["alert_nonActive_patient"]());
+    },
+    alert_rdv_nonConfirme: function alert_rdv_nonConfirme() {
+      return dispatch(_store_actions_auth__WEBPACK_IMPORTED_MODULE_4__["alert_rdv_nonConfirme"]());
     }
   };
 }; // withRouter pour l'history
@@ -927,7 +968,7 @@ var routes = {
 /*!**************************************************************!*\
   !*** ./frontend/src/components/store/actions/actionTypes.js ***!
   \**************************************************************/
-/*! exports provided: AUTH_START, AUTH_SUCCESS, AUTH_FAIL, AUTH_LOGOUT, NEW_PATIENT */
+/*! exports provided: AUTH_START, AUTH_SUCCESS, AUTH_FAIL, AUTH_LOGOUT, NEW_PATIENT, NEW_RDV */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -937,11 +978,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "AUTH_FAIL", function() { return AUTH_FAIL; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "AUTH_LOGOUT", function() { return AUTH_LOGOUT; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "NEW_PATIENT", function() { return NEW_PATIENT; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "NEW_RDV", function() { return NEW_RDV; });
 var AUTH_START = 'AUTH_START';
 var AUTH_SUCCESS = 'AUTH_SUCCESS';
 var AUTH_FAIL = 'AUTH_FAIL';
 var AUTH_LOGOUT = 'AUTH_LOGOUT';
 var NEW_PATIENT = "NEW_PATIENT";
+var NEW_RDV = "NEW_RDV";
 
 /***/ }),
 
@@ -949,7 +992,7 @@ var NEW_PATIENT = "NEW_PATIENT";
 /*!*******************************************************!*\
   !*** ./frontend/src/components/store/actions/auth.js ***!
   \*******************************************************/
-/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, alert_newPatient, authLogin, autoLogin, alert_nonActive_patient */
+/*! exports provided: authStart, authSuccess, authFail, authLogout, logout, alert_newPatient, alert_newRdv, authLogin, autoLogin, alert_nonActive_patient, alert_rdv_nonConfirme */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -960,9 +1003,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogout", function() { return authLogout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "logout", function() { return logout; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "alert_newPatient", function() { return alert_newPatient; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "alert_newRdv", function() { return alert_newRdv; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "authLogin", function() { return authLogin; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "autoLogin", function() { return autoLogin; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "alert_nonActive_patient", function() { return alert_nonActive_patient; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "alert_rdv_nonConfirme", function() { return alert_rdv_nonConfirme; });
 /* harmony import */ var _actionTypes__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./actionTypes */ "./frontend/src/components/store/actions/actionTypes.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_1__);
@@ -1008,14 +1053,26 @@ var logout = function logout() {
   };
 };
 /**
- * Action d'alert d'un nouveau patient non active 
- * @param {bool} nonActive_patient 
+ * Action d'alert d'un nouveau patient non active, indique le nombre de patient
+ * non activé
+ * @param {int} nonActive_patient 
  */
 
 var alert_newPatient = function alert_newPatient(nonActive_patient) {
   return {
     type: _actionTypes__WEBPACK_IMPORTED_MODULE_0__["NEW_PATIENT"],
     new_patient: nonActive_patient
+  };
+};
+/**
+ * Alerte en cas de rendez-vous non confirmé: indique le nombre de rendez-vous non confirmé
+ * @param {int} rdv_nonConfirme 
+ */
+
+var alert_newRdv = function alert_newRdv(rdv_nonConfirme) {
+  return {
+    type: _actionTypes__WEBPACK_IMPORTED_MODULE_0__["NEW_RDV"],
+    new_rdv: rdv_nonConfirme
   };
 };
 /**
@@ -1063,6 +1120,20 @@ var alert_nonActive_patient = function alert_nonActive_patient() {
     _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/ortho/patient/alert_nonActive/").then(function (response) {
       var nonActive_patient = response.data.nonActive_patient;
       dispatch(alert_newPatient(nonActive_patient));
+    });
+  };
+};
+var alert_rdv_nonConfirme = function alert_rdv_nonConfirme() {
+  return function (dispatch, getState) {
+    var _getState2 = getState(),
+        is_ortho = _getState2.is_ortho;
+
+    if (!is_ortho) return;
+    _Axios__WEBPACK_IMPORTED_MODULE_2__["default"].get("/ortho/rendez_vous/alert_nonConfirme/").then(function (response) {
+      var rdv_nonConfirme = response.data.rdv_nonConfirme;
+      dispatch(alert_newRdv(rdv_nonConfirme));
+    })["catch"](function (error) {
+      console.log(error);
     });
   };
 };
@@ -1130,6 +1201,12 @@ var newPatient = function newPatient(state, action) {
     new_patient: action.new_patient
   });
 };
+
+var newRdv = function newRdv(state, action) {
+  return Object(_utility__WEBPACK_IMPORTED_MODULE_1__["updateObject"])(state, {
+    new_rdv: action.new_rdv
+  });
+};
 /**
  * Met à jour le store en fonction de l'action dispatch
  * @param {*} state: Etat du store (token, error, loading) 
@@ -1156,6 +1233,9 @@ var authReducer = function authReducer() {
 
     case _actions_actionTypes__WEBPACK_IMPORTED_MODULE_0__["NEW_PATIENT"]:
       return newPatient(state, action);
+
+    case _actions_actionTypes__WEBPACK_IMPORTED_MODULE_0__["NEW_RDV"]:
+      return newRdv(state, action);
 
     default:
       return state;
@@ -102503,4 +102583,4 @@ module.exports = function(originalModule) {
 /***/ })
 
 /******/ });
-//# sourceMappingURL=main.1eaefd18.js.map
+//# sourceMappingURL=main.f4072cae.js.map
