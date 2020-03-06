@@ -1,6 +1,6 @@
 import React, {Component, Suspense, lazy } from 'react';
 import {BrowserRouter as Router, Route ,Switch} from "react-router-dom";
-import {Spinner } from 'react-bootstrap';
+import {CircularProgress} from "@material-ui/core"
 
 // importe les modules dynamiquements (split de bundel)
 const HomePage = lazy(() => import("./Pages/HomePage"))
@@ -10,7 +10,7 @@ const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/parametre'))
 const Calendrier = lazy(() => import('./Calendrier/Calendrier'))
 const ResetPasswordPage = lazy(() => import('./Users/ResetPasswordPage'))
 const ComptePage = lazy(() => import("./Users/ComptePage"))
-import Header from "./Header/Header"
+import NavDrawer from "./Header/NavigationBar"
 import {NotFoundPage} from "./Pages/"
 
 import {connect} from 'react-redux'
@@ -39,7 +39,7 @@ class App extends Component
     } 
 
     loadingPage = () => (
-        <div className="d-flex py-5 justify-content-center"><Spinner animation="border"/> </div>
+        <div className="d-flex py-5 justify-content-center"><CircularProgress/> </div>
     )
 
     componentDidMount(){
@@ -51,19 +51,19 @@ class App extends Component
     {
         return (
         <Router> 
-            <Header />
-            <Suspense fallback={<this.loadingPage/>}>
-                <Switch >  
-                    <Route  path={routes.home} exact component={HomePage} />
-                    <this.OrthoRoute  path={routes.Ortho_panel.agenda} component={AgendaPage} />
-                    <this.OrthoRoute  path={routes.Ortho_panel.listePatient} component={listePatientPage} />
-                    <this.OrthoRoute  path={routes.Ortho_panel.parametre} component={ParametrePage} />
-                    <this.AuthenticateRoute  path={routes.rendezVous} component={Calendrier} />
-                    <this.AuthenticateRoute  path={routes.compte} component={ComptePage} />
-                    <Route  path={routes.resetPassword} component={ResetPasswordPage} />
-                    <Route  component={NotFoundPage} />
-                </Switch>
-            </Suspense>
+            <NavDrawer/>
+                <Suspense fallback={<this.loadingPage/>}>
+                    <Switch >  
+                        <Route  path={routes.home} exact component={HomePage} />
+                        <this.OrthoRoute  path={routes.Ortho_panel.agenda} component={AgendaPage} />
+                        <this.OrthoRoute  path={routes.Ortho_panel.listePatient} component={listePatientPage} />
+                        <this.OrthoRoute  path={routes.Ortho_panel.parametre} component={ParametrePage} />
+                        <this.AuthenticateRoute  path={routes.rendezVous} component={Calendrier} />
+                        <this.AuthenticateRoute  path={routes.compte} component={ComptePage} />
+                        <Route  path={routes.resetPassword} component={ResetPasswordPage} />
+                        <Route  component={NotFoundPage} />
+                    </Switch>
+                </Suspense>
         </Router>
         );
     }

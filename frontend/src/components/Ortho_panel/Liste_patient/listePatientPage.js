@@ -209,7 +209,7 @@ class listePatientPage extends Component
             <>
                 <Container>
                     <Row className="justify-content-md-center">
-                        <Col className="mt-2" md="8">
+                        <Col  md="8">
                             <AjoutPatientModal ajout_patient={this.ajout_patient}/>
                             <this.listPatient_nonActive/>
                             <this.listPatient_Active/>
