@@ -8,14 +8,12 @@ from pytz import timezone
 def rappel_email():
     today = datetime.now(tz=timezone('Europe/Paris')).replace(hour=0,minute=0)
     tomorrow = today + timedelta(days=1) 
-    queryset = Rendez_vous.objects.filter(debut__gte=tomorrow,debut__lte=tomorrow+timedelta(days=3),confirme=True)
-    print("work")
+    queryset = Rendez_vous.objects.filter(debut__gte=tomorrow,debut__lte=tomorrow+timedelta(days=1),confirme=True)
     for rdv in queryset:
-        print("work")
-#        context = {
-#        "patient": rdv.patient,
-#        "ortho": rdv.patient.Patient.ortho,
-#        "date_rdv": rdv.debut
-#        }
-#        RendezVousRappelEmail(context=context).send(to=[rdv.patient.email])
+        context = {
+        "patient": rdv.patient,
+        "ortho": rdv.patient.Patient.ortho,
+        "date_rdv": rdv.debut
+        }
+        RendezVousRappelEmail(context=context).send(to=[rdv.patient.email])
     return None

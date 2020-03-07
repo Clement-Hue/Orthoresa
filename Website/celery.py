@@ -22,7 +22,7 @@ app.autodiscover_tasks()
 app.conf.beat_schedule  = {
  'rappel_email_task': {
        'task': 'Ortho_panel.tasks.rappel_email',
-        'schedule': crontab(minute='*/1'), 
+        'schedule': crontab(hour=7,minute=0), 
     },
 }
 
