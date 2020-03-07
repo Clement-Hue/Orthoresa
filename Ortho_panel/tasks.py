@@ -10,10 +10,18 @@ def rappel_email():
     tomorrow = today + timedelta(days=1) 
     queryset = Rendez_vous.objects.filter(debut__gte=tomorrow,debut__lte=tomorrow+timedelta(days=1),confirme=True)
     for rdv in queryset:
-        context = {
-        "patient": rdv.patient,
-        "ortho": rdv.patient.Patient.ortho,
-        "date_rdv": rdv.debut
-        }
-        RendezVousRappelEmail(context=context).send(to=[rdv.patient.email])
+        send_rdv_mail.delay(rdv.id)
     return None
+
+
+@task
+def send_rdv_mail(rdv_id):
+    rdv = Rendez_vous.objects.get(pk=rdv_id)
+    context = {
+    "patient": rdv.patient,
+    "ortho": rdv.patient.Patient.ortho,
+    "date_rdv": rdv.debut
+    }
+    RendezVousRappelEmail(context=context).send(to=[rdv.patient.email])
+    return None
+
