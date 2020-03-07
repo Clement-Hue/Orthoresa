@@ -19,6 +19,7 @@ class RendezVousEmail(BaseEmailMessage):
 
 
 
+
 class RendezVousChangeEmail(BaseEmailMessage):
     template_name = "email_rdvChange.html"
 
@@ -43,3 +44,14 @@ class RendezVousSupprime(BaseEmailMessage):
         context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime('%A %d %B %Y à %H:%M') 
         return context
 
+
+class RendezVousRappelEmail(BaseEmailMessage):
+    template_name = "email_rdv_rappel.html"
+
+    def get_context_data(self):
+        context = super().get_context_data()
+        
+        locale.setlocale(locale.LC_ALL, "fr_FR.UTF-8")  # Pour traduire les jours (vendredi...)
+        # formatage de la date de rendez-vous
+        context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime('%A %d %B %Y à %H:%M') 
+        return context

@@ -194,3 +194,6 @@ DEFAULT_FROM_EMAIL = "orthoresa-alerte@orthoresa.fr"
 EMAIL_HOST_PASSWORD = "sisole13"
 EMAIL_USE_TLS = True
 
+CELERY_BROKER_URL = "amqp://clement:sisole13@:5672/Orthoresa"
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = "json"

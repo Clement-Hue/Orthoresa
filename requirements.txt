@@ -8,3 +8,4 @@ mysqlclient
 pytz==2019.3
 gunicorn
 django-cors-headers
+celery
