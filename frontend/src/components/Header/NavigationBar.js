@@ -58,6 +58,8 @@ const styles = theme => ({
     },
     drawerPaper: {
       width: drawerWidth,
+      backgroundColor: "#984141",
+      color: "white",
     },
     drawerHeader: {
       display: 'flex',
@@ -82,6 +84,12 @@ const styles = theme => ({
       }),
       marginLeft: 0,
     },
+    menuItem: {
+      padding: theme.spacing(2),
+      "&:hover":{
+        color: "#540606"
+      }
+    }
   });
 
 class NavigationBar extends Component 
@@ -140,8 +148,9 @@ class NavigationBar extends Component
      */
     Patient_menu = (props) => {
         const {pathname} = props
+        const {classes} = this.props
         return (
-            <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.rendezVous} selected={routes.rendezVous === pathname}>
+            <MenuItem  className={classes.menuItem} onClick={this.handleDrawerClose} component={Link} to={routes.rendezVous} selected={routes.rendezVous === pathname}>
                 <ListItemIcon>
                     <DateRangeIcon/>
                 </ListItemIcon>
@@ -155,21 +164,22 @@ class NavigationBar extends Component
      */
     Ortho_menu = (props) => {
         const {pathname} = props
+        const {classes}  = this.props 
         return (
         <div>
-            <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.agenda} selected={routes.Ortho_panel.agenda === pathname}>
+            <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.agenda} selected={routes.Ortho_panel.agenda === pathname}>
             <ListItemIcon>
                 {this.props.new_rdv > 0 ?
                     <Badge badgeContent={this.props.new_rdv} color="primary">
-                        <DateRangeIcon/>
+                        <DateRangeIcon />
                     </Badge>
                 :
-                <DateRangeIcon/>
+                <DateRangeIcon />
                 }
             </ListItemIcon>
             Agenda 
             </MenuItem>
-            <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.listePatient} selected={routes.Ortho_panel.listePatient === pathname}>
+            <MenuItem  className={classes.menuItem} onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.listePatient} selected={routes.Ortho_panel.listePatient === pathname}>
                 <ListItemIcon>
                     {this.props.new_patient >0  ?
                     <Badge badgeContent={this.props.new_patient} color="secondary">
@@ -181,7 +191,7 @@ class NavigationBar extends Component
                 </ListItemIcon>
             Liste des patients 
             </MenuItem>
-            <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.parametre} selected={routes.Ortho_panel.parametre === pathname}>
+            <MenuItem  className={classes.menuItem} onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.parametre} selected={routes.Ortho_panel.parametre === pathname}>
                 <ListItemIcon>
                 <SettingsIcon/>
                 </ListItemIcon>
@@ -242,7 +252,7 @@ class NavigationBar extends Component
               </div>
               <MenuList>
                   {!this.props.isAuthenticated ?
-                  <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.home} selected={routes.home === pathname}>
+                  <MenuItem  className={classes.menuItem} onClick={this.handleDrawerClose} component={Link} to={routes.home} selected={routes.home === pathname}>
                       <ListItemIcon>
                             <HomeIcon/>
                       </ListItemIcon>
@@ -259,7 +269,7 @@ class NavigationBar extends Component
                   <this.Patient_menu pathname={pathname}/>
                   }
                   <Divider/>
-                  <MenuItem className="py-3" onClick={this.handleDrawerClose} component={Link} to={routes.compte} selected={routes.compte === pathname}>
+                  <MenuItem  className={classes.menuItem} onClick={this.handleDrawerClose} component={Link} to={routes.compte} selected={routes.compte === pathname}>
                       <ListItemIcon>
                         <AccountCircleIcon/>
                       </ListItemIcon>
