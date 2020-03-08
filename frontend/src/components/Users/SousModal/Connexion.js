@@ -31,7 +31,6 @@ class Connexion extends Component
                 this.props.history.push(routes.rendezVous)
         })
         .catch(error => {
-            console.log(error.response)
             const {data} = error.response
             if (data.detail !== undefined)
                 errors.push("L'adresse mail ou le mot de passe est incorrect")
