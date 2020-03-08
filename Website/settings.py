@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 """
 
 import os
+from datetime import timedelta
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +23,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = 'ys%mhct3ouw0^yk6hej1*_bma9v3k@4@)03%a@atxmk_-nxt^!'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True # à changer en production 
+DEBUG = False # à changer en production 
 DOMAIN = "orthoresa.fr" # à changer en production
 SITE_NAME = "Orthoresa"
 
@@ -30,9 +31,9 @@ SITE_NAME = "Orthoresa"
 ADMINS = [('clement', 'clementhuee@gmail.com')] # supposé envoyé un mail en cas d'erreur
 
 ALLOWED_HOSTS = ["localhost","orthoresa.fr","ec2-15-236-66-83.eu-west-3.compute.amazonaws.com","www.orthoresa.fr"]
-#CSRF_COOKIE_SECURE = True
-#SESSION_COOKIE_SECURE = True
-#SECURE_SSL_REDIRECT = True #à changer en production 
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+SECURE_SSL_REDIRECT = True #à changer en production 
 
 #DEBUG_PROPAGATE_EXCEPTIONS = True # important pour voir les erreurs en production
 
@@ -48,6 +49,7 @@ INSTALLED_APPS = [
 
     'rest_framework',
     'corsheaders',
+    "axes",
     "debug_toolbar",
 
     "Website",
@@ -71,6 +73,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'Website.middleware.Fix_XMLHttpRequest',
+    "axes.middleware.AxesMiddleware"
 ]
 
 if DEBUG is False:
@@ -175,6 +178,15 @@ CORS_ORIGIN_WHITELIST = (
     "http://localhost:8080",
     "https://www.orthoresa.fr",
 )
+
+AUTHENTICATION_BACKENDS = [
+    # AxesBackend should be the first backend in the AUTHENTICATION_BACKENDS list.
+    'axes.backends.AxesBackend',
+    # Django ModelBackend is the default authentication backend.
+    'django.contrib.auth.backends.ModelBackend',
+]
+AXES_FAILURE_LIMIT = 10
+AXES_COOLOFF_TIME = timedelta(minutes=15) 
 
 
 REST_FRAMEWORK = {

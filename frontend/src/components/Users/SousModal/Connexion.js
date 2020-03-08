@@ -32,7 +32,11 @@ class Connexion extends Component
         })
         .catch(error => {
             console.log(error.response)
-            errors.push("L'adresse mail ou le mot de passe est incorrect")
+            const {data} = error.response
+            if (data.detail !== undefined)
+                errors.push("L'adresse mail ou le mot de passe est incorrect")
+            else
+                errors.push("Votre compte a été bloqué suite à un trop grand nombre de tentatives. Réessayez dans 15 minutes")
             this.setState({
                 errors,
             })

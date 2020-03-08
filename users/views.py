@@ -10,8 +10,11 @@ from .services import (create_patient, create_ortho, initiate_reset_password, re
 from Website.mixins import ApiErrorsMixin
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
+from axes.decorators import axes_dispatch
+from django.utils.decorators import method_decorator
 
 
+@method_decorator(axes_dispatch, name='dispatch')
 class MyTokenObtainPairView(TokenObtainPairView):
     """
     Permet l'authentification et renvoie le token, le refresh token et le role de l'utilisateur
