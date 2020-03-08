@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Button,Modal } from 'react-bootstrap';
+import {Button, Dialog} from "@material-ui/core"
 import Connexion from "./SousModal/Connexion";
 import Inscription from "./SousModal/Inscription";
 import ResetPassword from "./SousModal/ResetPassword";
@@ -39,17 +39,20 @@ class ConnectModal extends Component{
     handleShow = () => this.setState({modalName:'connexion',show:true});
 
     render(){
-        const {show} = this.state
-        const {modalName} = this.state
+        const {show, modalName} = this.state
         return(
             <>
-            <Button variant="primary" onClick={this.handleShow}>
+            <Button variant="contained" color="primary" onClick={this.handleShow}>
                 Connexion
             </Button>
 
-            <Modal show={show} onHide={this.handleClose} animation={true}>
-                <this.switchModal modal={modalName}/>
-            </Modal>
+            <Dialog  
+                open={show} 
+                fullWidth maxWidth="xs"
+                onClose={this.handleClose} 
+                aria-labelledby="form-dialog-title">
+                <this.switchModal  modal={modalName}/>
+            </Dialog>
             </>
         )
     }

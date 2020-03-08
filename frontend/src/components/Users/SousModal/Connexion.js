@@ -1,9 +1,26 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form,Spinner } from 'react-bootstrap';
 import { withRouter } from 'react-router-dom';
 import {connect} from 'react-redux';
 import * as actions from "../../store/actions/auth"
 import routes from "../../Routes";
+import { withStyles } from "@material-ui/core/styles";
+import {TextField,Dialog, DialogContent,DialogActions,DialogContentText,
+    DialogTitle, FormControl,InputLabel, Input,FormHelperText,InputAdornment,
+    Button, CircularProgress} from "@material-ui/core"
+import Alert from '@material-ui/lab/Alert';
+import {AccountCircle,Mail,Lock} from "@material-ui/icons"
+
+const styles = theme => ({
+    form: {
+      display: 'flex',
+      flexDirection: 'column',
+      margin: 'auto',
+    },
+    button: {
+        backgroundColor: "red",
+    },
+})
+
 
 class Connexion extends Component 
 {
@@ -59,46 +76,68 @@ class Connexion extends Component
   render()
   {
     const {errors} = this.state
+    const {classes} = this.props
     return (
         <>
-            <Modal.Header closeButton>
-                <Modal.Title> Connexion</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-            <Form>
+            <DialogTitle id="dialog-title" onClose={this.props.handleClose}> 
+               <AccountCircle style={{ fontSize: 40 }} /> Connexion
+            </DialogTitle>
+            <DialogContent dividers>
                 {errors.map(error => (
-                    <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                    <Alert severity="error" key={error}>{error}</Alert>
                 ))}
+                <form className={classes.form} noValidate>
+                <FormControl error={errors.length}>
+                    <InputLabel htmlFor="email-input">Adresse email</InputLabel>
+                    <Input 
+                    placeholder="Entrez votre adresse email" 
+                    type="email" 
+                    autoFocus
+                    id="email-input" 
+                    onChange={this.handleInputChange}
+                    startAdornment={
+                    <InputAdornment position="start">
+                        <Mail />
+                    </InputAdornment>
+                    }
+                    />
+                </FormControl>
 
-                <Form.Group controlId="emailID">
-                    <Form.Label> Adresse mail</Form.Label>
-                    <Form.Control className={errors.length ?'is-invalid':""}  type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
-                </Form.Group>
-                <Form.Group controlId="passwordID">
-                    <Form.Label>Mot de passe</Form.Label>
-                    <Form.Control className={errors.length ?'is-invalid':""} type="password" name='password' placeholder="Entrez votre mot de passe" onChange={this.handleInputChange}/>
-                <Form.Text className='text-muted'>
-                    Mot de passe oublié ?<Button size='sm' variant='link' onClick={() => this.props.showModal('resetPassword')}>cliquez ici</Button>
-                </Form.Text>
-                </Form.Group>
-            </Form>
-            </Modal.Body>
+                <FormControl error={errors.length}>
+                    <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
+                    <Input 
+                    placeholder="Entrez votre mot de passe" 
+                    type="password" 
+                    id="password-input" 
+                    onChange={this.handleInputChange}
+                    startAdornment={
+                    <InputAdornment position="start">
+                        <Lock />
+                    </InputAdornment>
+                    }
+                    />
+                    <FormHelperText id="password-forgot">
+                        Mot de passe oublié ? <Button variant="text" onClick={this.props.showModal.bind(this,"resetPassword")}>cliquez ici</Button>
+                    </FormHelperText>
+                </FormControl>
+                </form>
+            </DialogContent>
 
-            <Modal.Footer>
-                <Button variant="link" onClick={() => this.props.showModal('inscription')}>
+            <DialogActions>
+                <Button variant="text" onClick={ this.props.showModal.bind(this,'inscription')}>
                 S'enregistrer 
                 </Button>
             { this.props.loading ? (
-            <Button variant="primary" disabled>
-                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+            <Button variant="contained"  disabled  >
+                <CircularProgress size={24}/>
                     Chargement...
                 </Button>
             ):(
-                <Button variant="primary" onClick={this.handleSubmit}>
+                <Button variant="contained" color="primary"  onClick={this.handleSubmit}>
                 Connexion 
                 </Button>
             )}
-            </Modal.Footer>
+            </DialogActions>
         </>
     );
   }
@@ -120,4 +159,5 @@ const mapDispatchToProps = dispatch => {
 }
 
 
-export default withRouter(connect(mapStateToProps,mapDispatchToProps)(Connexion));
+export default withRouter(connect(mapStateToProps,mapDispatchToProps )
+(withStyles(styles, { withTheme: true })(Connexion)))
