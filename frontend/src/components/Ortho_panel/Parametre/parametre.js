@@ -1,7 +1,40 @@
 import React, { Component } from 'react';
-import {Container,Col,Row,Button,Form, Alert,Table} from 'react-bootstrap';
-import Select from "react-select";
+import {Form  } from 'react-bootstrap';
+import {MenuItem, InputLabel, Select, FormControl, Table, TableBody,
+    TableCell,TableContainer,TableHead,TableRow, Switch, TextField,
+    Button, Container } from "@material-ui/core"
+import Alert from '@material-ui/lab/Alert';
 import axiosAuth from "../../Axios"
+import { withStyles } from "@material-ui/core/styles";
+
+const styles = theme => ({
+    formControl: {
+        margin: theme.spacing(3),
+        minWidth: 200,
+    },
+    table: {
+        minWidth: 650,
+      },
+    switchBase: {
+        '&$checked': {
+            color: "#CC2900"
+        },
+        '&$checked + $track': {
+            backgroundColor: "#CC2900"
+        },
+    },
+    checked: {},
+    track: {},
+    timePicker: {
+        minWidth: 150,
+    },
+    button: {
+        backgroundColor: "#BA2601",
+        "&:hover":{
+            backgroundColor:"#EF623E"
+        }
+    }
+})
 
 class ParametrePage extends Component 
 {
@@ -43,6 +76,9 @@ class ParametrePage extends Component
                     success: true,
                     changement: false
                 })
+                setTimeout(() => {
+                    this.setState({success:false})
+                },3000)
             })
             .catch(error => {
                 let {errors} = this.state
@@ -97,9 +133,9 @@ class ParametrePage extends Component
         this.update_parametre(data)
     }
 
-    handleSelectSemaine = (nb_semainesSelected) => {
+    handleSelectSemaine = (event) => {
         this.setState({
-            nb_semaineOuverte_rdv: nb_semainesSelected.value,
+            nb_semaineOuverte_rdv: event.target.value,
             changement: true
         })
     }
@@ -123,124 +159,157 @@ class ParametrePage extends Component
     
     render()
     {
-        const {jours} = this.state
-        const {changement} = this.state
-        const {errors} = this.state
-        const options = [
-            {label:"Fermé", value:0},
-            {label:"1 semaine", value:1},
-            {label:"2 semaines", value:2},
-            {label:"3 semaines", value:3},
-            {label:"4 semaines", value:4},
-            {label:"5 semaines", value:5},
-            {label:"6 semaines", value:6},
-            {label:"7 semaines", value:7},
-            {label:"8 semaines", value:8},
-        ]
+        const {jours,changement,errors} = this.state
+        const {classes} = this.props
         return (
-            <>
-            <Container>
-                <Row className="justify-content-md-center">
-                    <Col md="11"> 
+            <Container className="mb-5">
                     <h1> Paramètres</h1>
                     {this.state.success ? 
-                        <Alert variant="success">
+                        <Alert severity="success">
                             Les modifications ont été enregistrées
                         </Alert>
                     :""}
                     {errors.map(error => (
-                        <Alert variant="danger" key={error}>{error}</Alert>
+                        <Alert severity="error" key={error}>{error}</Alert>
                     ))}
                     <Form>
-                        Ouverture de la plage de rendez-vous:
-                        <Select
-                            onChange = {this.handleSelectSemaine}
-                            options={options}
-                            value={options.find(option => option.value == this.state.nb_semaineOuverte_rdv)}
-                            menuPortalTarget={document.body}
-                        />
+                        <FormControl className={classes.formControl}>
+                            <InputLabel variant="outlined" id="select-plage-label">Ouverture de la plage de rendez-vous:</InputLabel>
+                            <Select
+                                labelId="select-plage-label"
+                                onChange = {this.handleSelectSemaine}
+                                id = "select-plage"
+                                value={this.state.nb_semaineOuverte_rdv}
+                            >
+                            <MenuItem value={0}>Fermé</MenuItem>
+                            <MenuItem value={1}>1 semaine</MenuItem>
+                            <MenuItem value={2}>2 semaines</MenuItem>
+                            <MenuItem value={3}>3 semaines</MenuItem>
+                            <MenuItem value={4}>4 semaines</MenuItem>
+                            <MenuItem value={5}>5 semaines</MenuItem>
+                            <MenuItem value={6}>6 semaines</MenuItem>
+                            <MenuItem value={7}>7 semaines</MenuItem>
+                            <MenuItem value={8}>8 semaines</MenuItem>
+                            </Select>
+                        </FormControl>
 
-                        <Table responsive striped bordered hover size="sm">
-                            <thead>
-                                <tr>
-                                    <th> Lundi </th>
-                                    <th> Mardi </th>
-                                    <th> Mercredi </th>
-                                    <th> Jeudi </th>
-                                    <th> Vendredi </th>
-                                    <th> Samedi </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                    <tr>
+                        <TableContainer>
+                            <Table className={classes.table}  aria-label="simple table">
+                                <TableHead>
+                                    <TableRow>
+                                        <TableCell>Lundi</TableCell>
+                                        <TableCell>Mardi</TableCell>
+                                        <TableCell>Mercredi</TableCell>
+                                        <TableCell>Jeudi</TableCell>
+                                        <TableCell>Vendredi</TableCell>
+                                        <TableCell>Samedi</TableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+
+                                    <TableRow>
                                         {jours.map(jour => (
-                                        <td key={jour.id}>
-                                            <Form.Group controlId="jourOnOffid">
-                                                <Form.Check type="checkbox" name="jourOnOff" label="On / Off" checked={jour.jourOnOff} onChange={this.handleInputCheckbox.bind(this,jour.id)} />
-                                            </Form.Group>
-                                        </td>
+                                        <TableCell key={jour.id}>
+                                                  <Switch
+                                                    checked={jour.jourOnOff}
+                                                    onChange={this.handleInputCheckbox.bind(this,jour.id)}
+                                                    value="jourOnOff"
+                                                    classes={{ 
+                                                        switchBase: classes.switchBase,
+                                                        track: classes.track,
+                                                        checked: classes.checked,
+                                                    }}
+                                                    inputProps={{ 'aria-label': 'primary checkbox' }}
+                                                />
+                                        </TableCell>
                                         ))}
-                                    </tr>
-                                    <tr>
+                                    </TableRow>
+                                    <TableRow>
                                         {jours.map(jour => (
-                                        <td key={jour.id}>
-                                            <Form.Group controlId="debut_jourID">
-                                                <Form.Label> Début de journée:</Form.Label>
-                                                <Form.Control type="time" name="debut_jour" defaultValue = {jour.debut_jour}  onChange={this.handleInputHoraireChange.bind(this,jour.id,"debut_jour")}/>
-                                            </Form.Group>
-                                        </td>
+                                        <TableCell key={jour.id}>
+                                              <TextField
+                                                id="time"
+                                                label="Début de la journée"
+                                                type="time"
+                                                defaultValue={jour.debut_jour}
+                                                className={classes.timePicker}
+                                                InputLabelProps={{
+                                                    variant: "outlined"
+                                                  }}
+                                                onChange={this.handleInputHoraireChange.bind(this,jour.id,"debut_jour")}
+                                                />
+                                        </TableCell>
                                         ))}
-                                    </tr>
-                                    <tr>
+                                    </TableRow>
+                                    <TableRow>
                                         {jours.map(jour => (
-                                        <td key={jour.id}>
-                                            <Form.Group controlId="debut_pauseID">
-                                                <Form.Label> Début de pause du midi:</Form.Label>
-                                                <Form.Control type="time" name="debutPause_midi" defaultValue = {jour.debutPause_midi} onChange={this.handleInputHoraireChange.bind(this,jour.id,"debutPause_midi")}/>
-                                            </Form.Group>
-                                        </td>
+                                        <TableCell key={jour.id}>
+                                                <TextField
+                                                id="time"
+                                                label="Début de la pause du midi" 
+                                                type="time"
+                                                defaultValue={jour.debutPause_midi}
+                                                className={classes.timePicker}
+                                                InputLabelProps={{
+                                                    variant: "outlined"
+                                                  }}
+                                                onChange={this.handleInputHoraireChange.bind(this,jour.id,"debutPause_midi")}
+                                                />
+                                        </TableCell>
                                         ))}
-                                    </tr>
-                                    <tr>
+                                    </TableRow>
+                                    <TableRow>
                                         {jours.map(jour => (
-                                        <td key={jour.id}>
-                                            <Form.Group controlId="fin_pauseID">
-                                                <Form.Label> Fin de pause du midi: </Form.Label>
-                                                <Form.Control type="time" name="debutPause_midi" defaultValue = {jour.finPause_midi}  onChange={this.handleInputHoraireChange.bind(this,jour.id,"finPause_midi")}/>
-                                            </Form.Group>
-                                        </td>
+                                        <TableCell key={jour.id}>
+                                                <TextField
+                                                id="time"
+                                                label="Fin de la pause du midi" 
+                                                type="time"
+                                                defaultValue={jour.finPause_midi}
+                                                className={classes.timePicker}
+                                                InputLabelProps={{
+                                                    variant: "outlined"
+                                                  }}
+                                                onChange={this.handleInputHoraireChange.bind(this,jour.id,"finPause_midi")}
+                                                />
+                                        </TableCell>
                                         ))}
-                                    </tr>
-                                    <tr>
+                                    </TableRow>
+                                    <TableRow>
                                         {jours.map(jour => (
-                                        <td key={jour.id}>
-                                            <Form.Group controlId="fin_jourID">
-                                                <Form.Label> Fin de journée: </Form.Label>
-                                                <Form.Control type="time" name="fin_jour" defaultValue = {jour.fin_jour}  onChange={this.handleInputHoraireChange.bind(this,jour.id,"fin_jour")}/>
-                                            </Form.Group>
-                                        </td>
+                                        <TableCell key={jour.id}>
+                                                <TextField
+                                                id="time"
+                                                label="Fin de la journée"
+                                                type="time"
+                                                defaultValue={jour.fin_jour}
+                                                className={classes.timePicker}
+                                                InputLabelProps={{
+                                                    variant: "outlined"
+                                                  }}
+                                                onChange={this.handleInputHoraireChange.bind(this,jour.id,"fin_jour")}
+                                                />
+                                        </TableCell>
                                         ))}
-                                    </tr>
-                            </tbody>
+                                    </TableRow>
+                            </TableBody>
                         </Table>
+                       </TableContainer> 
                     </Form>
 
 
                 {changement ? 
-                <Button variant="primary"  onClick={this.handleSubmit}>
+                <Button className={classes.button} variant="contained" onClick={this.handleSubmit}>
                     Enregistrer
                 </Button>
                 :
-                <Button variant="primary"  disabled>
+                <Button className={classes.button} variant="contained" disabled>
                     Enregistrer
                 </Button>
                 }
-                    </Col>
-                </Row>>
-            </Container>
-        </>
+        </Container>
         );
     }
 }
 
-export default ParametrePage
+export default withStyles(styles)(ParametrePage)
