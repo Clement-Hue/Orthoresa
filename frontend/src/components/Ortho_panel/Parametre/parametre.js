@@ -29,10 +29,11 @@ const styles = theme => ({
         minWidth: 150,
     },
     button: {
-        backgroundColor: "#BA2601",
+        backgroundColor: "#d2691e",
         "&:hover":{
-            backgroundColor:"#EF623E"
-        }
+            backgroundColor:"#71310F"
+        },
+        marginTop: theme.spacing(3)
     }
 })
 
@@ -73,6 +74,7 @@ class ParametrePage extends Component
         axiosAuth.put("/ortho/parametre/update/",data)
             .then(response => {
                 this.setState({
+                    errors:[],
                     success: true,
                     changement: false
                 })
@@ -162,7 +164,7 @@ class ParametrePage extends Component
         const {jours,changement,errors} = this.state
         const {classes} = this.props
         return (
-            <Container className="mb-5">
+            <Container className="mb-5" >
                     <h1> Paramètres</h1>
                     {this.state.success ? 
                         <Alert severity="success">
@@ -172,7 +174,6 @@ class ParametrePage extends Component
                     {errors.map(error => (
                         <Alert severity="error" key={error}>{error}</Alert>
                     ))}
-                    <Form>
                         <FormControl className={classes.formControl}>
                             <InputLabel variant="outlined" id="select-plage-label">Ouverture de la plage de rendez-vous:</InputLabel>
                             <Select
@@ -228,6 +229,7 @@ class ParametrePage extends Component
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
                                               <TextField
+                                                disabled={!jour.jourOnOff}
                                                 id="time"
                                                 label="Début de la journée"
                                                 type="time"
@@ -245,6 +247,7 @@ class ParametrePage extends Component
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
                                                 <TextField
+                                                disabled={!jour.jourOnOff}
                                                 id="time"
                                                 label="Début de la pause du midi" 
                                                 type="time"
@@ -262,6 +265,7 @@ class ParametrePage extends Component
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
                                                 <TextField
+                                                disabled={!jour.jourOnOff}
                                                 id="time"
                                                 label="Fin de la pause du midi" 
                                                 type="time"
@@ -279,6 +283,7 @@ class ParametrePage extends Component
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
                                                 <TextField
+                                                disabled={!jour.jourOnOff}
                                                 id="time"
                                                 label="Fin de la journée"
                                                 type="time"
@@ -295,7 +300,6 @@ class ParametrePage extends Component
                             </TableBody>
                         </Table>
                        </TableContainer> 
-                    </Form>
 
 
                 {changement ? 
