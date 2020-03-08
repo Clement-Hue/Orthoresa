@@ -25,7 +25,7 @@ class UserManager(BaseUserManager):
         return ortho_user 
 
     def create_superuser(self,nom,prenom,email,numero_tel,password):
-        super_user = self.create_user(nom,prenom,email,numero_tel,password,is_active = True, is_admin=True,is_ortho=True,is_staff=True)
+        super_user = self.create_user(nom,prenom,email,numero_tel,password,is_active = True, is_admin=True,is_ortho=False,is_staff=True)
         super_user.is_superuser = True
         return super_user 
 
