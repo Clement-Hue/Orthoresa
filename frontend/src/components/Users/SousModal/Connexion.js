@@ -4,9 +4,9 @@ import {connect} from 'react-redux';
 import * as actions from "../../store/actions/auth"
 import routes from "../../Routes";
 import { withStyles } from "@material-ui/core/styles";
-import {TextField,Dialog, DialogContent,DialogActions,DialogContentText,
-    DialogTitle, FormControl,InputLabel, Input,FormHelperText,InputAdornment,
-    Button, CircularProgress} from "@material-ui/core"
+import { DialogContent,DialogActions,DialogContentText,
+    DialogTitle, FormControl,InputLabel, Input,InputAdornment,
+    Button, CircularProgress, Link} from "@material-ui/core"
 import Alert from '@material-ui/lab/Alert';
 import {AccountCircle,Mail,Lock} from "@material-ui/icons"
 
@@ -17,8 +17,18 @@ const styles = theme => ({
       margin: 'auto',
     },
     button: {
-        backgroundColor: "red",
+        backgroundColor: "#cc7000",
+        borderRadius:15,
+        "&:disabled": {
+            backgroundColor: "#FF8C00"
+        },
+        "&:hover":{
+            backgroundColor: "#ffa333"
+        }
     },
+    dialogActions:{
+        justifyContent:"center"
+    }
 })
 
 
@@ -39,7 +49,13 @@ class Connexion extends Component
      * @param  {} e
      */
     handleSubmit = (e) => {
+        const {email, password} = this.state
         let errors = []
+        if (email === "" || password === ""){
+            errors.push("Veuillez saisir tous les champs")
+            this.setState({errors})
+            return
+        }
         this.props.authLogin(this.state.email,this.state.password)
         .then(response => {
             if (response.data.is_ortho)
@@ -49,6 +65,7 @@ class Connexion extends Component
         })
         .catch(error => {
             const {data} = error.response
+            console.log(error.response)
             if (data.detail !== undefined)
                 errors.push("L'adresse mail ou le mot de passe est incorrect")
             else
@@ -57,6 +74,13 @@ class Connexion extends Component
                 errors,
             })
         })
+    }
+
+    handleKeyPress = (event) => {
+        if (event.key === "Enter"){
+            event.preventDefault()
+            this.handleSubmit()
+        }
     }
 
 
@@ -79,17 +103,18 @@ class Connexion extends Component
     const {classes} = this.props
     return (
         <>
-            <DialogTitle id="dialog-title" onClose={this.props.handleClose}> 
+            <DialogTitle  id="dialog-title" onClose={this.props.handleClose}> 
                <AccountCircle style={{ fontSize: 40 }} /> Connexion
             </DialogTitle>
-            <DialogContent dividers>
+            <DialogContent onKeyPress={this.handleKeyPress} dividers>
                 {errors.map(error => (
                     <Alert severity="error" key={error}>{error}</Alert>
                 ))}
                 <form className={classes.form} noValidate>
-                <FormControl error={errors.length}>
+                <FormControl error={errors.length > 0}>
                     <InputLabel htmlFor="email-input">Adresse email</InputLabel>
                     <Input 
+                    name="email"
                     placeholder="Entrez votre adresse email" 
                     type="email" 
                     autoFocus
@@ -103,9 +128,10 @@ class Connexion extends Component
                     />
                 </FormControl>
 
-                <FormControl error={errors.length}>
+                <FormControl error={errors.length >0}>
                     <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
                     <Input 
+                    name="password"
                     placeholder="Entrez votre mot de passe" 
                     type="password" 
                     id="password-input" 
@@ -116,24 +142,21 @@ class Connexion extends Component
                     </InputAdornment>
                     }
                     />
-                    <FormHelperText id="password-forgot">
-                        Mot de passe oublié ? <Button variant="text" onClick={this.props.showModal.bind(this,"resetPassword")}>cliquez ici</Button>
-                    </FormHelperText>
+                    <DialogContentText >
+                        Mot de passe oublié ? <Link component="button"  onClick={this.props.showModal.bind(this,"resetPassword")}>cliquez ici</Link>
+                    </DialogContentText>
                 </FormControl>
                 </form>
             </DialogContent>
 
-            <DialogActions>
-                <Button variant="text" onClick={ this.props.showModal.bind(this,'inscription')}>
-                S'enregistrer 
-                </Button>
+            <DialogActions className={classes.dialogActions} >
             { this.props.loading ? (
-            <Button variant="contained"  disabled  >
+            <Button variant="contained" disabled  className={classes.button}    >
                 <CircularProgress size={24}/>
                     Chargement...
                 </Button>
             ):(
-                <Button variant="contained" color="primary"  onClick={this.handleSubmit}>
+                <Button variant="contained"  className={classes.button} onClick={this.handleSubmit}>
                 Connexion 
                 </Button>
             )}

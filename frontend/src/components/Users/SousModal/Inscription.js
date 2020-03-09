@@ -1,6 +1,14 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form } from 'react-bootstrap';
+import {Modal,Form } from 'react-bootstrap';
 import axios from 'axios'
+import { withStyles } from "@material-ui/core/styles";
+import { DialogContent,DialogActions,DialogContentText,
+    DialogTitle, FormControl,InputLabel, Input,InputAdornment,
+    Button, CircularProgress, Link} from "@material-ui/core"
+
+const styles = theme => ({
+
+})
 
 
 class Inscription extends Component
@@ -176,21 +184,16 @@ load_ortho() {
             return <this.successMessage/>
         return (
             <>
-            <Modal.Header closeButton>
-                <Modal.Title>
+            <DialogTitle  id="dialog-title" onClose={this.props.handleClose}> 
                     Inscrivez-vous
                     {orthoIsncription ? "" : 
-                    <div className="small-text text-muted ">Vous êtes orthophoniste ? 
-                    <Button variant="link" className="py-0" onClick={this.handleOrthoInscription} >
-                        cliquez ici
-                    </Button>
+                    <div className="small-text text-muted ">Vous êtes orthophoniste ? <Link component="button"  onClick={this.handleOrthoInscription} > cliquez ici </Link>
                     </div>
                     }
-                </Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
+            </DialogTitle>
+            <DialogContent dividers>
 
-            <Form>
+            <form noValidate>
                 {errors.map(error => (
                 <div className="alert alert-danger" role="alert" key={error}>{error}</div>
                 ))}
@@ -228,17 +231,17 @@ load_ortho() {
                     <Form.Label>Confirmez votre mot de passe</Form.Label>
                     <Form.Control  className={(errorIndicator.password)?'is-invalid':""} type="password" name='password_confirm' placeholder="Confirmez votre mot de passe" onChange={this.handleInputChange}/>
                 </Form.Group>
-            </Form>
-
-            </Modal.Body>
-            <Modal.Footer>
-                <Button variant="primary" onClick={this.handleInscription}>
+                </form>
+            </DialogContent>
+            <DialogActions>
+                <Button variant="contained" onClick={this.handleInscription}>
                 S'enregistrer 
                 </Button>
-            </Modal.Footer>
+            </DialogActions>
             </>
         )
     }
 }
 
-export default Inscription; 
+export default withStyles(styles, { withTheme: true })(Inscription)
+

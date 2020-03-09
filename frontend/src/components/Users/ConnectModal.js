@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
-import {Button, Dialog} from "@material-ui/core"
+import {Button, Dialog,Tab,Tabs} from "@material-ui/core"
 import Connexion from "./SousModal/Connexion";
 import Inscription from "./SousModal/Inscription";
 import ResetPassword from "./SousModal/ResetPassword";
+import {PersonAdd,Person} from "@material-ui/icons"
 
 
 class ConnectModal extends Component{
@@ -10,7 +11,8 @@ class ConnectModal extends Component{
         super()
         this.state = {
             show:false,
-            modalName:'connexion'
+            modalName:'connexion',
+            tab:0
         }
         this.SOUS_MODAL = {
             connexion: <Connexion showModal={this.showModal}/>,
@@ -33,16 +35,31 @@ class ConnectModal extends Component{
     switchModal = ({modal}) =>(
         <>{this.SOUS_MODAL[modal]}</>
     )
+     handleChangeModal = (event, tab) => {
+         let modalName = ""
+         switch(tab){
+             case 0:
+                modalName = "connexion";
+                break;
+            case 1:
+                modalName = "inscription";
+                break;
+         }
+         this.setState({
+             modalName,
+             tab
+         })
+      };
 
 
     handleClose = () => this.setState({show:false});
     handleShow = () => this.setState({modalName:'connexion',show:true});
 
     render(){
-        const {show, modalName} = this.state
+        const {show, modalName,tab} = this.state
         return(
             <>
-            <Button variant="contained" color="primary" onClick={this.handleShow}>
+            <Button style={{backgroundColor: "#ff4000"}} variant="contained" color="primary" onClick={this.handleShow}>
                 Connexion
             </Button>
 
@@ -51,6 +68,19 @@ class ConnectModal extends Component{
                 fullWidth maxWidth="xs"
                 onClose={this.handleClose} 
                 aria-labelledby="form-dialog-title">
+                <Tabs
+                    value={tab}
+                    onChange={this.handleChangeModal}
+                    hidden={modalName === "resetPassword"}
+                    variant="fullWidth"
+                    indicatorColor="secondary"
+                    style={{minHeight:75}}
+                    textColor="secondary"
+                    aria-label="icon label tabs example"
+                >
+                    <Tab icon={<Person />} label="Connexion" />
+                    <Tab icon={<PersonAdd />} label="Inscription" />
+                </Tabs>
                 <this.switchModal  modal={modalName}/>
             </Dialog>
             </>
