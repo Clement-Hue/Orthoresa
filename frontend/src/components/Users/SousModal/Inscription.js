@@ -4,10 +4,16 @@ import axios from 'axios'
 import { withStyles } from "@material-ui/core/styles";
 import { DialogContent,DialogActions,DialogContentText,
     DialogTitle, FormControl,InputLabel, Input,InputAdornment,
-    Button, CircularProgress, Link} from "@material-ui/core"
+    Button, CircularProgress, Link,Select, MenuItem} from "@material-ui/core"
+import {Mail,Lock,Phone, Person} from "@material-ui/icons"
+import Alert from '@material-ui/lab/Alert';
 
 const styles = theme => ({
-
+    form: {
+        display: 'flex',
+        flexDirection: 'column',
+        margin: 'auto',
+      },
 })
 
 
@@ -175,11 +181,10 @@ load_ortho() {
     }
 
     render() {
-        const {errorIndicator} = this.state
+        const {errors,errorIndicator} = this.state
         const {inscription_reussi} = this.state
-        const {errors} = this.state
-        const {liste_ortho} = this.state
-        const {orthoIsncription} = this.state
+        const {classes} = this.props
+        const {liste_ortho,orthoIsncription,ortho} = this.state
         if (inscription_reussi)
             return <this.successMessage/>
         return (
@@ -193,44 +198,116 @@ load_ortho() {
             </DialogTitle>
             <DialogContent dividers>
 
-            <form noValidate>
+            <form className={classes.form} noValidate>
                 {errors.map(error => (
-                <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                <Alert severity="error" key={error}>{error}</Alert>
                 ))}
                 {orthoIsncription ? "" :  
-                <Form.Group controlId="patientID">
-                    <Form.Label> Selectionnez votre orthophoniste </Form.Label>
-                    <Form.Control as="select"   name='ortho'  onChange={this.handleInputChange}>
-                    {liste_ortho.map((ortho,key) => (
-                        <option value={ortho.id} key={key}> {ortho.prenom} {ortho.nom} </option>
-                    ))}
-                    </Form.Control>
-                </Form.Group>
+                    <FormControl >
+                            <InputLabel variant="outlined" id="select-ortho-label">Selectionnez votre orthophoniste:</InputLabel>
+                            <Select
+                                labelId="select-ortho-label"
+                                name="ortho"
+                                onChange = {this.handleInputChange}
+                                id = "select-plage"
+                                value={ortho}
+                            >
+                            {liste_ortho.map((ortho,key) => (
+                                <MenuItem value={ortho.id} key={key}> {ortho.prenom} {ortho.nom} </MenuItem>
+                            ))}
+                            </Select>
+                    </FormControl>
                 }
-                <Form.Group  controlId="nomID" >
-                    <Form.Label> Nom</Form.Label>
-                    <Form.Control className={(errorIndicator.nom) ?'is-invalid':""}   type="text" name='nom' placeholder="Entrez votre nom" onChange={this.handleInputChange} />
-                </Form.Group>
-                <Form.Group controlId="nomID">
-                    <Form.Label> Prénom</Form.Label>
-                    <Form.Control className={(errorIndicator.prenom) ?'is-invalid':""} type="text" name='prenom' placeholder="Entrez votre prénom" onChange={this.handleInputChange} />
-                </Form.Group>
-                <Form.Group controlId="emailID">
-                    <Form.Label> Adresse mail</Form.Label>
-                    <Form.Control className={(errorIndicator.email) ?'is-invalid':""}  type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
-                </Form.Group>
-                <Form.Group controlId="emailID">
-                    <Form.Label> Numéro de téléphone (Optionnel)</Form.Label>
-                    <Form.Control className={(errorIndicator.numero_tel) ?'is-invalid':""}  type="text" name='numero_tel' placeholder="Entrez votre numéro de téléphone" onChange={this.handleInputChange} />
-                </Form.Group>
-                <Form.Group controlId="passwordID">
-                    <Form.Label>Mot de passe</Form.Label>
-                    <Form.Control className={(errorIndicator.password) ?'is-invalid':""} type="password" name='password' placeholder="Entrez votre mot de passe" onChange={this.handleInputChange}/>
-                </Form.Group>
-                <Form.Group controlId="passwordID">
-                    <Form.Label>Confirmez votre mot de passe</Form.Label>
-                    <Form.Control  className={(errorIndicator.password)?'is-invalid':""} type="password" name='password_confirm' placeholder="Confirmez votre mot de passe" onChange={this.handleInputChange}/>
-                </Form.Group>
+                <FormControl error={errorIndicator.nom}>
+                    <InputLabel htmlFor="nom-input">Nom</InputLabel>
+                    <Input 
+                    name="nom"
+                    placeholder="Entrez votre nom"
+                    type="text" 
+                    id="nom-input" 
+                    onChange={this.handleInputChange}
+                    startAdornment={
+                    <InputAdornment position="start">
+                        <Person />
+                    </InputAdornment>
+                    }
+                    />
+                </FormControl>
+                <FormControl error={errorIndicator.prenom}>
+                    <InputLabel htmlFor="prenom-input">Prénom</InputLabel>
+                    <Input 
+                    name="prenom"
+                    placeholder="Entrez votre prénom"
+                    type="text" 
+                    id="prenom-input" 
+                    onChange={this.handleInputChange}
+                    startAdornment={
+                    <InputAdornment position="start">
+                        <Person />
+                    </InputAdornment>
+                    }
+                    />
+                </FormControl>
+                <FormControl error={errorIndicator.email}>
+                    <InputLabel htmlFor="email-input">Adresse email</InputLabel>
+                    <Input 
+                    name="email"
+                    placeholder="Entrez votre adresse email" 
+                    type="email" 
+                    id="email-input" 
+                    onChange={this.handleInputChange}
+                    startAdornment={
+                    <InputAdornment position="start">
+                        <Mail />
+                    </InputAdornment>
+                    }
+                    />
+                </FormControl>
+                <FormControl error={errorIndicator.numero_tel}>
+                    <InputLabel htmlFor="phone-input">Numéro de téléphone (Optionnel</InputLabel>
+                    <Input 
+                    name="numero_tel"
+                    placeholder="Entrez votre numéro de téléphone"
+                    type="text" 
+                    id="phone-input" 
+                    onChange={this.handleInputChange}
+                    startAdornment={
+                    <InputAdornment position="start">
+                        <Phone />
+                    </InputAdornment>
+                    }
+                    />
+                </FormControl>
+                <FormControl error={errorIndicator.password}>
+                    <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
+                    <Input 
+                    name="password"
+                    placeholder="Entrez votre mot de passe" 
+                    type="password" 
+                    id="password-input" 
+                    onChange={this.handleInputChange}
+                    startAdornment={
+                    <InputAdornment position="start">
+                        <Lock />
+                    </InputAdornment>
+                    }
+                    />
+                </FormControl>
+                <FormControl error={errorIndicator.password}>
+                    <InputLabel htmlFor="password-confirm-input">Confirmez votre mot de passe</InputLabel>
+                    <Input 
+                    name="password_confirm"
+                    placeholder="Confirmez votre mot de passe" 
+                    type="password" 
+                    id="password-confirm-input" 
+                    onChange={this.handleInputChange}
+                    startAdornment={
+                    <InputAdornment position="start">
+                        <Lock />
+                    </InputAdornment>
+                    }
+                    />
+                </FormControl>
                 </form>
             </DialogContent>
             <DialogActions>

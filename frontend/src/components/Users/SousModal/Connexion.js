@@ -142,10 +142,10 @@ class Connexion extends Component
                     </InputAdornment>
                     }
                     />
+                </FormControl>
                     <DialogContentText >
                         Mot de passe oublié ? <Link component="button"  onClick={this.props.showModal.bind(this,"resetPassword")}>cliquez ici</Link>
                     </DialogContentText>
-                </FormControl>
                 </form>
             </DialogContent>
 
