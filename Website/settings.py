@@ -185,7 +185,7 @@ AUTHENTICATION_BACKENDS = [
     # Django ModelBackend is the default authentication backend.
     'django.contrib.auth.backends.ModelBackend',
 ]
-AXES_FAILURE_LIMIT = 10
+AXES_FAILURE_LIMIT = 7 
 AXES_COOLOFF_TIME = timedelta(minutes=15) 
 
 

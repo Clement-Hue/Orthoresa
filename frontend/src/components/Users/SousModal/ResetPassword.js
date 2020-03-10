@@ -1,6 +1,28 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form,Spinner} from 'react-bootstrap';
+import { DialogContent,DialogActions,
+    DialogTitle, FormControl,InputLabel, Input,
+    Button, CircularProgress } from "@material-ui/core"
+import { withStyles } from "@material-ui/core/styles";
 import axios from "axios";
+import Alert from '@material-ui/lab/Alert';
+
+const styles = theme => ({
+    spinnerModal : {
+        display: "flex",
+        justifyContent:"center",
+        padding: theme.spacing(8)
+    },
+    button: {
+        backgroundColor: "#cc7000",
+        borderRadius:15,
+        "&:disabled": {
+            backgroundColor: "#FF8C00"
+        },
+        "&:hover":{
+            backgroundColor: "#ffa333"
+        }
+    },
+})
 
 class ResetPassword extends Component{
     constructor(){
@@ -76,6 +98,14 @@ class ResetPassword extends Component{
         });
     }
 
+    handleKeyPress = (event) => {
+        if (event.key === "Enter"){
+            event.preventDefault()
+            this.handleResetPassword(event)
+        }
+    }
+
+
     /**
      * Permet de switch l'affichage: 
      * Affiche le formulaire par défault
@@ -89,7 +119,7 @@ class ResetPassword extends Component{
             {
             form: <this.resetPasswordForm/>,
             successMessage:  <this.successMessage/>,
-            loading: <Modal.Body className="d-flex py-5 justify-content-center"><Spinner animation="border"/>,</Modal.Body>
+            loading: <DialogContent className={this.props.classes.spinnerModal}  ><CircularProgress/>,</DialogContent>
             }[item]
         }
         </>
@@ -98,11 +128,21 @@ class ResetPassword extends Component{
     /**
      * Message affiché si l'adresse mail existe et qu'aucun problème n'est survenue
      */
-    successMessage = () => (
-        <Modal.Body>
+    successMessage = () => {
+        const {classes} = this.props
+        return (
+        <>
+        <DialogContent dividers>
           Un email a été envoyé à votre adresse mail pour rénitialiser votre mot de passe 
-        </Modal.Body>
-    )
+        </DialogContent>
+        <DialogActions>
+            <Button className={classes.button} variant="contained" onClick={this.props.handleClose}>
+                Fermer
+            </Button>
+        </DialogActions>
+        </>
+        )
+    }
 
     /**
      * Formulaire pour rénitialiser le mot de passe. 
@@ -111,24 +151,33 @@ class ResetPassword extends Component{
     resetPasswordForm = () => {
         const {errors} = this.state
         const {email} = this.state
+        const {classes} = this.props
         return (
             <>
-            <Modal.Body>
-                <Form> 
+            <DialogContent onKeyPress={this.handleKeyPress} dividers>
+                <form noValidate>
                     {errors.map(error => (
-                        <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                        <Alert severity="error" key={error}>{error}</Alert>
                     ))}
-                    <Form.Group controlId="emailID">
-                        <Form.Label> Veuillez saisir votre adresse mail</Form.Label>
-                        <Form.Control className={errors.length ?'is-invalid':""}  defaultValue={email} type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
-                    </Form.Group>
-                </Form>
-            </Modal.Body>
-            <Modal.Footer>
-                <Button onClick={this.handleResetPassword}>
+                    <FormControl fullWidth  error={errors.length > 0}>
+                        <InputLabel htmlFor="email-input">Veuillez saisir votre adresse email</InputLabel>
+                        <Input 
+                        name="email"
+                        autoFocus
+                        value={email}
+                        placeholder="Entrez votre adresse email" 
+                        type="email" 
+                        id="email-input" 
+                        onChange={this.handleInputChange}
+                        />
+                    </FormControl>
+                </form>
+            </DialogContent>
+            <DialogActions>
+                <Button className={classes.button} variant="contained" onClick={this.handleResetPassword}>
                     Envoyer 
                 </Button>
-            </Modal.Footer>
+            </DialogActions>
             </>
         )
     }
@@ -141,13 +190,13 @@ class ResetPassword extends Component{
         const {item} = this.state
         return(
             <>
-            <Modal.Header closeButton> 
-                <Modal.Title>Récupération de mot de passe</Modal.Title>
-            </Modal.Header>
+            <DialogTitle>
+                Récupération de mot de passe
+            </DialogTitle>
             <this.switchAffichage item={item}/>
             </>
         )
     }
 } 
 
-export default ResetPassword
+export default withStyles(styles)(ResetPassword);

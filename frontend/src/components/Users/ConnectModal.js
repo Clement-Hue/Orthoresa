@@ -16,9 +16,9 @@ class ConnectModal extends Component{
             hidenTab:false
         }
         this.SOUS_MODAL = {
-            connexion: <Connexion showModal={this.showModal}/>,
+            connexion: <Connexion showModal={this.showModal} handleClose= {this.handleClose}/>,
             inscription:  <Inscription  hidenTab={this.hidenTab} handleClose= {this.handleClose}/> ,
-            resetPassword: <ResetPassword hidenTab={this.hidenTab} />
+            resetPassword: <ResetPassword hidenTab={this.hidenTab} handleClose= {this.handleClose}/>
         }
     }
 
