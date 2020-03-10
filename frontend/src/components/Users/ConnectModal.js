@@ -12,13 +12,23 @@ class ConnectModal extends Component{
         this.state = {
             show:false,
             modalName:'connexion',
-            tab:0
+            tab:0,
+            hidenTab:false
         }
         this.SOUS_MODAL = {
             connexion: <Connexion showModal={this.showModal}/>,
-            inscription:  <Inscription handleClose= {this.handleClose}/> ,
-            resetPassword: <ResetPassword />
+            inscription:  <Inscription  hidenTab={this.hidenTab} handleClose= {this.handleClose}/> ,
+            resetPassword: <ResetPassword hidenTab={this.hidenTab} />
         }
+    }
+
+    /**
+     * Permet de cacher le tab de navigation entre connexion et inscription
+     */
+    hidenTab = () => {
+        this.setState({
+            hidenTab:true
+        })
     }
 
 
@@ -35,16 +45,16 @@ class ConnectModal extends Component{
     switchModal = ({modal}) =>(
         <>{this.SOUS_MODAL[modal]}</>
     )
-     handleChangeModal = (event, tab) => {
+
+    /**
+     * Permet de basculer du modal connexion et inscription lors du clique sur le tab
+     */
+     handleChangeTab = (event, tab) => {
          let modalName = ""
-         switch(tab){
-             case 0:
-                modalName = "connexion";
-                break;
-            case 1:
-                modalName = "inscription";
-                break;
-         }
+         if (tab === 0)
+            modalName = "connexion";
+        else if (tab === 1)
+            modalName = "inscription";
          this.setState({
              modalName,
              tab
@@ -53,10 +63,11 @@ class ConnectModal extends Component{
 
 
     handleClose = () => this.setState({show:false});
-    handleShow = () => this.setState({modalName:'connexion',show:true});
+    handleShow = () => this.setState({hidenTab:false,modalName:'connexion',show:true});
+
 
     render(){
-        const {show, modalName,tab} = this.state
+        const {show, modalName,tab,hidenTab} = this.state
         return(
             <>
             <Button style={{backgroundColor: "#ff4000"}} variant="contained" color="primary" onClick={this.handleShow}>
@@ -70,8 +81,8 @@ class ConnectModal extends Component{
                 aria-labelledby="form-dialog-title">
                 <Tabs
                     value={tab}
-                    onChange={this.handleChangeModal}
-                    hidden={modalName === "resetPassword"}
+                    onChange={this.handleChangeTab}
+                    hidden={hidenTab}
                     variant="fullWidth"
                     indicatorColor="secondary"
                     style={{minHeight:75}}

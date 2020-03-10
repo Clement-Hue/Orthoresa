@@ -1,19 +1,34 @@
 import React, { Component } from 'react';
-import {Modal,Form } from 'react-bootstrap';
 import axios from 'axios'
 import { withStyles } from "@material-ui/core/styles";
-import { DialogContent,DialogActions,DialogContentText,
+import { DialogContent,DialogActions,
     DialogTitle, FormControl,InputLabel, Input,InputAdornment,
-    Button, CircularProgress, Link,Select, MenuItem} from "@material-ui/core"
+    Button, Link,Select, MenuItem} from "@material-ui/core"
 import {Mail,Lock,Phone, Person} from "@material-ui/icons"
 import Alert from '@material-ui/lab/Alert';
 
 const styles = theme => ({
     form: {
-        display: 'flex',
+        display: "flex", 
         flexDirection: 'column',
         margin: 'auto',
       },
+    button: {
+        backgroundColor: "#cc7000",
+        borderRadius:15,
+        "&:disabled": {
+            backgroundColor: "#FF8C00"
+        },
+        "&:hover":{
+            backgroundColor: "#ffa333"
+        }
+    },
+    input: {
+        marginTop: theme.spacing(1)
+    },
+    dialogActions:{
+        justifyContent:"center"
+    }
 })
 
 
@@ -34,7 +49,7 @@ class Inscription extends Component
             inscription_reussi: false,
             orthoIsncription : false,
             liste_ortho: [],
-            ortho:0
+            ortho:""
         }
     }
 
@@ -103,19 +118,21 @@ load_ortho() {
      */
     successMessage = () => {
         const {orthoIsncription} = this.state
+        const {classes} = this.props
+        this.props.hidenTab()
         return (
             <>
-            <Modal.Header closeButton>
-                <Modal.Title> Inscription réussie</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
+            <DialogTitle>
+                Inscription réussie
+            </DialogTitle>
+            <DialogContent>
                 Un email vous sera envoyé lorsque {orthoIsncription ? "l'administrateur" : "votre orthophoniste " } aura validé votre inscription
-            </Modal.Body>
-            <Modal.Footer>
-                <Button variant="primary" onClick={this.props.handleClose}>
+            </DialogContent>
+            <DialogActions>
+                <Button className={classes.button} variant="contained" onClick={this.props.handleClose}>
                     Fermer
                 </Button>
-            </Modal.Footer>
+            </DialogActions>
             </>
         )
     }
@@ -176,6 +193,13 @@ load_ortho() {
         })
     }
 
+    handleKeyPress = (event) => {
+        if (event.key === "Enter"){
+            event.preventDefault()
+            this.handleInscription(event)
+        }
+    }
+
     componentDidMount(){
         this.load_ortho()
     }
@@ -196,14 +220,14 @@ load_ortho() {
                     </div>
                     }
             </DialogTitle>
-            <DialogContent dividers>
+            <DialogContent onKeyPress={this.handleKeyPress} dividers>
 
             <form className={classes.form} noValidate>
                 {errors.map(error => (
                 <Alert severity="error" key={error}>{error}</Alert>
                 ))}
                 {orthoIsncription ? "" :  
-                    <FormControl >
+                    <FormControl className={classes.input}>
                             <InputLabel variant="outlined" id="select-ortho-label">Selectionnez votre orthophoniste:</InputLabel>
                             <Select
                                 labelId="select-ortho-label"
@@ -218,7 +242,7 @@ load_ortho() {
                             </Select>
                     </FormControl>
                 }
-                <FormControl error={errorIndicator.nom}>
+                <FormControl className={classes.input} error={errorIndicator.nom}>
                     <InputLabel htmlFor="nom-input">Nom</InputLabel>
                     <Input 
                     name="nom"
@@ -233,7 +257,7 @@ load_ortho() {
                     }
                     />
                 </FormControl>
-                <FormControl error={errorIndicator.prenom}>
+                <FormControl className={classes.input} error={errorIndicator.prenom}>
                     <InputLabel htmlFor="prenom-input">Prénom</InputLabel>
                     <Input 
                     name="prenom"
@@ -248,7 +272,7 @@ load_ortho() {
                     }
                     />
                 </FormControl>
-                <FormControl error={errorIndicator.email}>
+                <FormControl className={classes.input} error={errorIndicator.email}>
                     <InputLabel htmlFor="email-input">Adresse email</InputLabel>
                     <Input 
                     name="email"
@@ -263,7 +287,7 @@ load_ortho() {
                     }
                     />
                 </FormControl>
-                <FormControl error={errorIndicator.numero_tel}>
+                <FormControl className={classes.input} error={errorIndicator.numero_tel}>
                     <InputLabel htmlFor="phone-input">Numéro de téléphone (Optionnel</InputLabel>
                     <Input 
                     name="numero_tel"
@@ -278,7 +302,7 @@ load_ortho() {
                     }
                     />
                 </FormControl>
-                <FormControl error={errorIndicator.password}>
+                <FormControl className={classes.input} error={errorIndicator.password}>
                     <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
                     <Input 
                     name="password"
@@ -293,7 +317,7 @@ load_ortho() {
                     }
                     />
                 </FormControl>
-                <FormControl error={errorIndicator.password}>
+                <FormControl className={classes.input} error={errorIndicator.password}>
                     <InputLabel htmlFor="password-confirm-input">Confirmez votre mot de passe</InputLabel>
                     <Input 
                     name="password_confirm"
@@ -310,8 +334,8 @@ load_ortho() {
                 </FormControl>
                 </form>
             </DialogContent>
-            <DialogActions>
-                <Button variant="contained" onClick={this.handleInscription}>
+            <DialogActions className={classes.dialogActions}>
+                <Button className={classes.button} variant="contained" onClick={this.handleInscription}>
                 S'enregistrer 
                 </Button>
             </DialogActions>
@@ -320,5 +344,5 @@ load_ortho() {
     }
 }
 
-export default withStyles(styles, { withTheme: true })(Inscription)
+export default withStyles(styles)(Inscription)
 

@@ -133,6 +133,9 @@ class ResetPassword extends Component{
         )
     }
 
+    componentDidMount(){
+        this.props.hidenTab()
+    }
 
     render(){
         const {item} = this.state
