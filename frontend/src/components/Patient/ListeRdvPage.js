@@ -1,13 +1,29 @@
 import React, { Component } from 'react';
 import { withStyles } from "@material-ui/core/styles";
 import {Spinner, Modal,Table} from 'react-bootstrap';
-import {CircularProgress,Typography,Stepper, Step ,StepLabel , Button , Container } from "@material-ui/core"
+import {CircularProgress,Typography,AppBar,Toolbar,
+    Dialog, Button , Container } from "@material-ui/core"
+import {Close} from "@material-ui/icons"
+import PrendreRdv from "./PrendreRdv"
 import moment from 'moment'
 import axiosAuth from "../Axios"
 import 'moment/locale/fr';
 
 const styles = theme => ({
-
+    appBar: {
+        position: 'relative',
+        marginBottom: theme.spacing(4)
+    },
+    button: {
+        backgroundColor: "#cc7000",
+        borderRadius:15,
+        "&:disabled": {
+            backgroundColor: "#FF8C00"
+        },
+        "&:hover":{
+            backgroundColor: "#ffa333"
+        }
+    },
 })
 
 class ListeRdvPage extends Component 
@@ -15,7 +31,8 @@ class ListeRdvPage extends Component
     constructor(){
         super()
         this.state = {
-
+            liste_futurRdv: [],
+            openModal: false
         }
     }
 
@@ -68,6 +85,17 @@ class ListeRdvPage extends Component
             })
     }
 
+    handleOpenModal = () => {
+        this.setState({
+            openModal:true
+        })
+    }
+
+    handleCloseModal = () => {
+        this.setState({
+            openModal: false
+        })
+    }
 
 
     listeRdvEnCour = () => {
@@ -118,8 +146,23 @@ class ListeRdvPage extends Component
   render()
   {
     const {classes} = this.props
-    return ( <>
-        <this.listeRdvEnCour/>
+    const {openModal} = this.state
+    return ( 
+        <>
+        <Dialog fullScreen open={openModal} onClose={this.handleCloseModal}>
+            <AppBar className={classes.appBar}>
+                <Toolbar>
+                    <Button  onClick={this.handleCloseModal} startIcon={<Close/>}>
+                        Annuler
+                    </Button>
+                </Toolbar>
+            </AppBar>
+                <PrendreRdv/>
+        </Dialog>
+        <Container maxWidth="sm">
+            <this.listeRdvEnCour/>
+            <Button variant="contained" className={classes.button} onClick={this.handleOpenModal}> Prendre un rendez-vous</Button>
+        </Container>
         </>
     );
   }

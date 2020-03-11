@@ -12,6 +12,7 @@ const styles = theme => ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        marginBottom: theme.spacing(3)
     },
     center:{
         display: 'flex',
@@ -36,7 +37,6 @@ class Calendrier extends Component
         this.state = {
             date: undefined,
             liste_horaire: [],
-            liste_futurRdv: [],
             data_create_rdv : {},
             showModalValidation: false,
             messageModal : "validation",
@@ -72,6 +72,9 @@ class Calendrier extends Component
             .catch(error => {
                 console.log(error.response)
                 alert("Impossible de prendre ce rendez-vous")
+                this.setState({
+                    loading:false
+                })
             })
     }
 
@@ -278,7 +281,13 @@ class Calendrier extends Component
         return ["Sélectionnez une date", "Sélectionnez une heure","Validation"]
     }
 
-
+    componentDidUpdate(prevProps,prevState){
+        if (prevState.loading === true){
+            this.setState({
+                loading:false
+            })
+        }
+    }
 
     componentDidMount(){
         this.load_jourOuvert()
