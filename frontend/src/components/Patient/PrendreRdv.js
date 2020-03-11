@@ -23,6 +23,17 @@ const styles = theme => ({
         marginTop: theme.spacing(5),
         marginRight: theme.spacing(3)
       },
+    buttonClose: {
+        marginTop: theme.spacing(3),
+        backgroundColor: "#cc7000",
+        borderRadius:15,
+        "&:disabled": {
+            backgroundColor: "#FF8C00"
+        },
+        "&:hover":{
+            backgroundColor: "#ffa333"
+        }
+    },
     stepper: {
         backgroundColor: "#efb78f",
         borderRadius:25,
@@ -39,7 +50,6 @@ class Calendrier extends Component
             liste_horaire: [],
             data_create_rdv : {},
             showModalValidation: false,
-            messageModal : "validation",
             dayOff: [],
             loading: false,
             rdv_id_annule: undefined,
@@ -61,13 +71,11 @@ class Calendrier extends Component
             .then(response => {
                 // Met à jour la liste d'horaire et la liste de futur rendez-vous
                 const nouveau_rdv = response.data
-                if (this.state.date !== undefined)
-                    this.load_listeHoraire(this.state.date)
                 this.setState({
-                    messageModal: "confirmation",
-                    liste_futurRdv: [...this.state.liste_futurRdv,nouveau_rdv],
                     loading:false
                 })
+                this.handleSuivant()
+                this.props.new_rdv(nouveau_rdv)
             })
             .catch(error => {
                 console.log(error.response)
@@ -81,7 +89,8 @@ class Calendrier extends Component
 
 
     /**
-     * Charge la liste des horaires disponbile pour un jour donnée
+     * Charge la liste des horaires disponbile pour un jour donnée et met à jour
+     * le state date (date choisit)
      * @param {Date} date:  jour sur lequel l'utilisateur à cliqué
      */
     load_listeHoraire = date => {
@@ -89,7 +98,7 @@ class Calendrier extends Component
             .then(response => {
                 this.setState({
                     liste_horaire: response.data.heure,
-                    date: date,
+                    date
                 })
                 this.handleSuivant()
             })
@@ -135,7 +144,8 @@ class Calendrier extends Component
     }
 
     /**
-     * Désactive la possiblité de prendre rendez-vous le dimanche dans l'agenda
+     * Désactive la possiblité de prendre rendez-vous le dimanche et les
+     * jour offs de l'ortho 
      */
     disableDays = ({activeStartDate, date, view }) =>{
         return (
@@ -229,10 +239,17 @@ class Calendrier extends Component
     Success_message = () => {
         const {classes} = this.props
         return (
+            <>
             <Typography className={classes.center}>
             Rendez-vous prit avec succès.
             Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous 
             </Typography>
+            <div className={classes.center}>
+                <Button className={classes.buttonClose} onClick={this.props.handleClose}>
+                    Fermer
+                </Button>
+            </div>
+            </>
         )
     }
 

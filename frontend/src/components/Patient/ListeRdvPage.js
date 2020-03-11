@@ -52,9 +52,6 @@ class ListeRdvPage extends Component
                 let index = this.state.liste_futurRdv.findIndex(rdv => rdv.id == rdv_id);
                 let liste_futurRdv = [...this.state.liste_futurRdv];
                 liste_futurRdv.splice(index,1);
-                // Met à jour les horaires
-                if (this.state.date !== undefined)
-                    this.load_listeHoraire(this.state.date)
                 this.setState({
                     liste_futurRdv,
                     loading:false
@@ -83,6 +80,16 @@ class ListeRdvPage extends Component
             .catch(error => {
                 console.log(error)
             })
+    }
+
+    /**
+     * Ajoute le nouveau rendez-vous juste pris à la liste
+     */
+    handleNewRdv = (new_rdv) => {
+        const liste_futurRdv = [...this.state.liste_futurRdv,new_rdv]
+        this.setState({
+            liste_futurRdv
+        })
     }
 
     handleOpenModal = () => {
@@ -140,7 +147,7 @@ class ListeRdvPage extends Component
     }
 
     componentDidMount(){
-
+        this.load_listeFutureRdv()
     }
 
   render()
@@ -157,7 +164,9 @@ class ListeRdvPage extends Component
                     </Button>
                 </Toolbar>
             </AppBar>
-                <PrendreRdv/>
+            
+            <PrendreRdv new_rdv={this.handleNewRdv} handleClose={this.handleCloseModal}/>
+
         </Dialog>
         <Container maxWidth="sm">
             <this.listeRdvEnCour/>

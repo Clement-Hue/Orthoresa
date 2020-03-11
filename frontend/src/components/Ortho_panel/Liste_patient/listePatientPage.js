@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
-import {Table,Spinner } from 'react-bootstrap';
-import {Container, Button, IconButton} from "@material-ui/core"
-import {CheckCircleOutlineSharp, HighlightOff} from "@material-ui/icons"
+import {Table } from 'react-bootstrap';
+import {Snackbar,Container, Button, CircularProgress} from "@material-ui/core"
+import Alert from '@material-ui/lab/Alert';
 import { withStyles } from "@material-ui/core/styles";
 import axiosAuth from "../../Axios";
 import Select from "react-select";
@@ -11,7 +11,7 @@ import {connect} from 'react-redux'
 
 const styles = theme => ({
     activeButton: {
-        fill: "#006600",
+        color: "#006600",
     }
 })
 
@@ -24,6 +24,7 @@ class listePatientPage extends Component
             liste_patient: [],
             activatedPatient_id : -1,
             loading: false,
+            successChange: false
         }
     }
 
@@ -58,6 +59,7 @@ class listePatientPage extends Component
                 this.setState({
                     liste_patient,
                 })
+                // Met à jour l'indicateur dans le menu
                 this.props.alert_nonActive_patient()
             })
             .catch(error => {
@@ -103,6 +105,11 @@ class listePatientPage extends Component
         axiosAuth.put(`/ortho/patient/${patient_id}/update/`,{
             rdv_duration: selectRdvDuration.value
         })
+        .then(response => {
+            this.setState({
+                successChange:true
+            })
+        })
         .catch(error => {
             console.log(error.response)
         })
@@ -120,13 +127,13 @@ class listePatientPage extends Component
      * Bouton d'activation présent pour pouvoir activé le patient
      */
     listPatient_nonActive = () => {
-        const {liste_patient} = this.state
+        const {liste_patient,successChange} = this.state
         const {classes} = this.props
         return (
             <Table responsive striped bordered hover size="sm">
                 <thead>
                     <tr>
-                        <th colSpan="2"> Liste des patients non activé</th>
+                        <th colSpan="3"> Liste des patients non activé</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -136,24 +143,19 @@ class listePatientPage extends Component
                         <td style={{width: "75%"}}>
                             {patient.nom} {patient.prenom}
                         </td>
-                        <td>
+                        <td style={{textAlign:"center"}}> 
                             {(this.state.activatedPatient_id == patient.id && this.state.loading)?
-                            <Button variant="contained" disabled>
-                                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
-                                    Envoie du mail d'activation...
-                            </Button>
+                            <CircularProgress size={20} />
                             :
-                            <IconButton 
-                             onClick={this.activate_patient.bind(this,patient.id)} 
-                             >
-                                 <CheckCircleOutlineSharp className={classes.activeButton}/>
-                            </IconButton>
+                            <Button className={classes.activeButton} onClick={this.activate_patient.bind(this,patient.id)} >
+                                Valider
+                            </Button>
                             }
                         </td>
                         <td>
-                            <IconButton color="secondary"  onClick={this.supprime_patient.bind(this,patient.id)} >
-                                <HighlightOff/>
-                            </IconButton>
+                            <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id)} >
+                                Refuser
+                            </Button>
                         </td>
                     </tr>
                 })}
@@ -213,6 +215,14 @@ class listePatientPage extends Component
         )
     } 
 
+    handleCloseAlert = (event,reason) => {
+        if (reason === "clickaway")
+            return;
+        this.setState({
+            successChange:false
+        })
+    }
+
     componentDidMount(){
         this.load_patient()
     }
@@ -220,9 +230,20 @@ class listePatientPage extends Component
 
     render()
     {
+        const {successChange} = this.state
         return (
             <>
                 <Container maxWidth="sm">
+                    <Snackbar 
+                    anchorOrigin={{vertical:"top",horizontal:"center"}} 
+                    open={successChange}
+                    autoHideDuration={1500} 
+                    onClose={this.handleCloseAlert}
+                    >
+                        <Alert onClose={this.handleCloseAlert} variant="filled"  severity="success">
+                            Modification effectuée !
+                        </Alert>
+                    </Snackbar>
                     <AjoutPatientModal ajout_patient={this.ajout_patient}/>
                     <this.listPatient_nonActive/>
                     <this.listPatient_Active/>

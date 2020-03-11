@@ -1,8 +1,27 @@
 import React, { Component } from 'react';
-import {Container,Table, Row, Col, Nav, Tab,Form,Button,Alert, ListGroup} from "react-bootstrap";
-import { GoPencil,GoCheck, GoX} from "react-icons/go";
+import {Container,Table, Row, Col, Nav, Tab,Form,Button } from "react-bootstrap";
+import {Snackbar} from "@material-ui/core"
+import { withStyles } from "@material-ui/core/styles";
+import {CheckCircle, Cancel, Edit} from "@material-ui/icons"
+import Alert from '@material-ui/lab/Alert';
 import axiosAuth from "../Axios";
 
+const styles = theme => ({
+    button:{
+        cursor:"pointer"
+    },
+    checkButton:{
+        cursor:"pointer",
+        color:"green",
+        marginRight: theme.spacing(1),
+        fontSize: 30
+    },
+    cancelButton:{
+        cursor:"pointer",
+        color:"red",
+        fontSize: 30
+    }
+})
 
 class ComptePage extends Component{
     constructor(){
@@ -47,9 +66,6 @@ class ComptePage extends Component{
                     errors:[],
                     old_password:"",new_password:"",confirm_password:""
                 })
-                setTimeout(() => {
-                    this.setState({success_message:false})
-                },3000)
             })
             .catch(error => {
                 const errors= []
@@ -109,14 +125,11 @@ class ComptePage extends Component{
                     errors: [],
                     user
                 })
-                setTimeout(() => {
-                    this.setState({success_message:false})
-                },3000)
             })
             .catch(error => {
                 let errors = []
                 if (errors.length === 0)
-                    errors.push("Une erreur est survenue")
+                    errors.push("Saisie invalide")
                 this.setState({
                     fields,
                     errors
@@ -162,12 +175,13 @@ class ComptePage extends Component{
         })
     }
 
-    componentDidUpdate(prevProps, prevState){
-        if (prevState.success_message === true){
-            this.setState({
-                success_message:false
-            })
-        }
+
+    handleCloseAlert = (event,reason) => {
+        if (reason === "clickaway")
+            return;
+        this.setState({
+            success_message:false
+        })
     }
 
     componentDidMount(){
@@ -175,9 +189,9 @@ class ComptePage extends Component{
     }
 
     render(){
-        const {user} = this.state
-        const {fields} = this.state
-        const {errors} = this.state
+        const {user,fields} = this.state
+        const {errors,success_message} = this.state
+        const {classes} = this.props
         return(
             <Container>
                 <Tab.Container id="left-tabs-example" defaultActiveKey="param_compte">
@@ -190,11 +204,18 @@ class ComptePage extends Component{
                         </Col>
                         <Col md="8">
                             {errors.map(error => (
-                                <Alert variant="danger" key={error}>{error}</Alert>
+                                <Alert severity="error" key={error}>{error}</Alert>
                             ))}
-                            {this.state.success_message? 
-                                <Alert variant="success"  >Modification prit en compte</Alert>
-                            :""}
+                            <Snackbar 
+                                anchorOrigin={{vertical:"top",horizontal:"center"}} 
+                                open={success_message}
+                                autoHideDuration={1500} 
+                                onClose={this.handleCloseAlert}
+                                >
+                                <Alert onClose={this.handleCloseAlert} variant="filled"  severity="success">
+                                    Modification effectuée !
+                                </Alert>
+                            </Snackbar>
                             <Tab.Content>
                                 <Tab.Pane eventKey="param_compte">
 
@@ -214,34 +235,34 @@ class ComptePage extends Component{
                                             <tr>
                                                 <td>Nom</td>
                                                 <td> {fields.nom ? <> <input name="nom" type="text" defaultValue={user.nom} onChange={this.handleInputUserChange} />
-                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate.bind(this,"nom")}/>
-                                                <GoX className="cursor-pointer" onClick={this.handleEditAnnulate.bind(this,"nom")}/> </>
+                                                <CheckCircle className={classes.checkButton} onClick={this.handleEditValidate.bind(this,"nom")}/>
+                                                <Cancel className={classes.cancelButton} onClick={this.handleEditAnnulate.bind(this,"nom")}/> </>
                                                 : user.nom }</td>
-                                                <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"nom")}/></td>
+                                                <td><Edit className={classes.button} onClick={this.handleEdit.bind(this,"nom")}/></td>
                                             </tr>
                                             <tr>
                                                 <td>Prénom</td>
                                                 <td> {fields.prenom ? <> <input name="prenom" type="text" defaultValue={user.prenom} onChange={this.handleInputUserChange} />
-                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate.bind(this,"prenom")}/> 
-                                                <GoX className="cursor-pointer" onClick={this.handleEditAnnulate.bind(this,"prenom")}/> </>
+                                                <CheckCircle className={classes.checkButton} onClick={this.handleEditValidate.bind(this,"prenom")}/> 
+                                                <Cancel className={classes.cancelButton} onClick={this.handleEditAnnulate.bind(this,"prenom")}/> </>
                                                 : user.prenom }</td>
-                                                <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"prenom")}/></td>
+                                                <td><Edit className={classes.button} onClick={this.handleEdit.bind(this,"prenom")}/></td>
                                             </tr>
                                             <tr>
                                                 <td>Email</td>
                                                 <td> {fields.email ? <> <input name="email" type="text" defaultValue={user.email} onChange={this.handleInputUserChange} />
-                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate.bind(this,"email")}/> 
-                                                <GoX className="cursor-pointer" onClick={this.handleEditAnnulate.bind(this,"email")}/> </>
+                                                <CheckCircle className={classes.checkButton} onClick={this.handleEditValidate.bind(this,"email")}/> 
+                                                <Cancel className={classes.cancelButton} onClick={this.handleEditAnnulate.bind(this,"email")}/> </>
                                                 : user.email }</td>
-                                                <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"email")}/></td>
+                                                <td><Edit className={classes.button} onClick={this.handleEdit.bind(this,"email")}/></td>
                                             </tr>
                                             <tr>
                                                 <td>Numéro de téléphone</td>
                                                 <td> {fields.numero_tel ? <> <input name="numero_tel" type="text" defaultValue={user.numero_tel} onChange={this.handleInputUserChange} />
-                                                <GoCheck className="cursor-pointer" onClick={this.handleEditValidate.bind(this,"numero_tel")}/> 
-                                                <GoX className="cursor-pointer" onClick={this.handleEditAnnulate.bind(this,"numero_tel")}/> </>
+                                                <CheckCircle className={classes.checkButton} onClick={this.handleEditValidate.bind(this,"numero_tel")}/> 
+                                                <Cancel  className={classes.cancelButton} onClick={this.handleEditAnnulate.bind(this,"numero_tel")}/> </>
                                                 : user.numero_tel }</td>
-                                                <td><GoPencil className="cursor-pointer" onClick={this.handleEdit.bind(this,"numero_tel")}/></td>
+                                                <td><Edit className={classes.button} onClick={this.handleEdit.bind(this,"numero_tel")}/></td>
                                             </tr>
                                         </tbody>
                                     </Table>
@@ -277,4 +298,4 @@ class ComptePage extends Component{
     }
 } 
 
-export default ComptePage;
+export default withStyles(styles)(ComptePage);

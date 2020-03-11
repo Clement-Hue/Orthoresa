@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import {Modal,Form, Alert, Row,Spinner } from 'react-bootstrap';
 import { withStyles } from "@material-ui/core/styles";
-import {Fab,Button} from "@material-ui/core"
+import {CircularProgress,Fab,Button} from "@material-ui/core"
 import {PersonAdd} from "@material-ui/icons"
 import axiosAuth from "../../Axios"
 
@@ -16,6 +16,9 @@ const styles = theme => ({
     valideButton: {
         backgroundColor: "#cc7000",
         borderRadius:15,
+        "&:disabled": {
+            backgroundColor: "#FF8C00"
+        },
         "&:hover":{
             backgroundColor: "#ffa333"
         }
@@ -163,8 +166,8 @@ ajout_patient (data) {
                     <Row>
                     <div className='col text-muted'>Un email sera envoyé au patient</div>
                     { this.state.loading ? (
-                    <Button variant="contained" disabled>
-                        <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                        <Button className={classes.valideButton} variant="contained" disabled>
+                            <CircularProgress size={24}/>
                             Ajout en cours...
                         </Button>
                     ):(
