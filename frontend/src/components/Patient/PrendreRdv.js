@@ -51,7 +51,7 @@ class Calendrier extends Component
 
     /**
      * Créer un rendez-vous lorsque le patient confirme sa prise de rendez-vous en cliquant sur
-     * valider dans le messageModal : "validation".
+     * valider 
      * Puis met à jour la liste d'horaire et de rendez-vous
      * Les data sont accessible via le state data_create_rdv
      */
@@ -75,36 +75,7 @@ class Calendrier extends Component
             })
     }
 
-    /**
-     *  Annule un rendez-vous, et réaffiche la liste des rendez-vous et horaire mis à jour 
-     * @param {int} rdv_id: id du rendez-vous à annuler
-     */
-    Annule_Rendez_vous (rdv_id) {
-        if (!confirm(`Êtes-vous sûr de vouloir annuler ce rendez-vous ?`))
-            return
-        this.setState({loading:true, rdv_id_annule: rdv_id})
-        axiosAuth.delete(`/calendrier/rendez_vous/${rdv_id}/annulation/`)
-            .then(response => {
-                // Suppression du rendez-vous de la liste
-                let index = this.state.liste_futurRdv.findIndex(rdv => rdv.id == rdv_id);
-                let liste_futurRdv = [...this.state.liste_futurRdv];
-                liste_futurRdv.splice(index,1);
-                // Met à jour les horaires
-                if (this.state.date !== undefined)
-                    this.load_listeHoraire(this.state.date)
-                this.setState({
-                    liste_futurRdv,
-                    loading:false
-                })
-            })
-            .catch(error => {
-                this.setState({
-                    loading:false
-                })
-                if (error.response.data.annulation !== undefined)
-                    alert("Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\nVeuillez contacter directement votre orthophoniste.")
-            })
-    }
+
 
     /**
      * Charge la liste des horaires disponbile pour un jour donnée
@@ -116,27 +87,11 @@ class Calendrier extends Component
                 this.setState({
                     liste_horaire: response.data.heure,
                     date: date,
-                    etapeActive: this.state.etapeActive + 1
                 })
+                this.handleSuivant()
             })
             .catch(error => {
                 console.log(error.response)
-            })
-    }
-
-    /**
-     * Liste des rendez-vous que le patient a déjà avec son orthophoniste dans les jours qui 
-     * viennent
-     */
-    load_listeFutureRdv (){
-        axiosAuth.get("/calendrier/rendez_vous/")
-            .then(response => {
-                this.setState({
-                    liste_futurRdv: response.data
-                })
-            })
-            .catch(error => {
-                console.log(error)
             })
     }
 
@@ -188,8 +143,8 @@ class Calendrier extends Component
     
 
     /**
-     * Créer les data a envoyé au serveur pour la création de rendez-vous et affiche le modal
-     * de validation 
+     * Créer les data a envoyé au serveur pour la création de rendez-vous et passe à 
+     * l'étape de validation
      * @param {Date} horaire 
      */
     handleClickHeure  (horaire) {
@@ -198,10 +153,13 @@ class Calendrier extends Component
         const data_create_rdv = {debut: horaire}
         this.setState({
             data_create_rdv,
-            etapeActive: this.state.etapeActive +1
         })
+        this.handleSuivant()
     }
 
+    /**
+     * Première étape, l'utilisateur choisit le jour
+     */
     Etape_select_date = () => {
         const {classes} = this.props
         return (
@@ -217,6 +175,9 @@ class Calendrier extends Component
         )
     }
 
+    /**
+     * Seconde étape, l'utilisateur choisit l'heure
+     */
     Etape_select_heure = () => {
         const {liste_horaire} = this.state
         return (
@@ -237,6 +198,9 @@ class Calendrier extends Component
         )
     }
 
+    /**
+     * Dernière étape, l'utilistaeur doit valider le rendez-vous
+     */
     Etape_validation = () => {
         let heure = this.state.data_create_rdv.debut
         heure = moment(heure).format("DD MMMM à HH:mm")
@@ -256,27 +220,38 @@ class Calendrier extends Component
         )
     }
 
+    /**
+     * Message affiché quand le rendez-vous a été pris
+     */
+    Success_message = () => {
+        const {classes} = this.props
+        return (
+            <Typography className={classes.center}>
+            Rendez-vous prit avec succès.
+            Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous 
+            </Typography>
+        )
+    }
+
+    /**
+     * Permet de switcher entre les différentes étape
+     * @param {int} etape: numéro de l'étape en cours
+     */
     getEtapteContent = (etape)  => {
-        const {classes} = this.props
-        if (etape === 0){
+        if (etape === 0)
             return <this.Etape_select_date/>
-        }
-        else if (etape === 1){
+        else if (etape === 1)
             return <this.Etape_select_heure/>
-        }
-        else if (etape === 2){
+        else if (etape === 2)
             return <this.Etape_validation/>
-        }
-        else if (etape === 3){
-            return (
-                <Typography className={classes.center}>
-                Rendez-vous prit avec succès.
-                Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous 
-                </Typography>
-            )
-        }
+        else if (etape === 3)
+            return <this.Success_message/>
       }
 
+
+    /**
+     * Permet de passé à l'étape suivante
+     */
     handleSuivant = () => {
         let {etapeActive} = this.state
         etapeActive += 1
@@ -285,6 +260,9 @@ class Calendrier extends Component
         })
     }
     
+    /**
+     * Permet de passer à l'étape précédente
+     */
     handleRetour = () => {
         let {etapeActive} = this.state
         etapeActive -= 1
@@ -293,133 +271,16 @@ class Calendrier extends Component
         })
       }
 
+    /**
+     * Liste des étapes
+     */
     getEtapte = () => {
         return ["Sélectionnez une date", "Sélectionnez une heure","Validation"]
     }
 
-    /**
-     * Permet de switch de message dans le modal:
-     * validation: Demande validation de prise de rendez-vous au patient
-     * confirmation: Confirme au patient que le rendez-vous a été pris
-     * @param {str} message: permet de switcher entre les deux messages
-     */
-    switchMessageModal = ({message}) =>(
-        <>{
-             { 
-                confirmation: <this.confirmationMessage/>,
-                validation:  <this.validationMessage/>
-              } [message]
-        }</>
-    )
 
-    /**
-     * Message de confirmation que le rendez-vous a bien été pris
-     */
-    confirmationMessage = () => (
-        <>
-        <Modal.Body>
-            Demande de rendez-vous effectuée avec succès
-           <p>Vous recevrez prochainement un email de confirmation</p> 
-        </Modal.Body>
-        <Modal.Footer>
-        <Button variant="contained" onClick={this.handleClose}>
-            Fermer
-        </Button>
-        </Modal.Footer>
-        </>
-    )
-
-    /**
-     * Demande au patient si il est vraiment sûr de prendre rendez-vous à une date donnée
-     */
-    validationMessage = () => {
-        let heure = this.state.data_create_rdv.debut
-        heure = moment(heure).format("DD MMMM à HH:mm")
-        return (
-            <>
-        <Modal.Body>
-            Voulez-vous prendre rendez-vous avec votre orthophoniste le {heure} ?
-            <p> (Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous )</p>
-        </Modal.Body>
-
-        <Modal.Footer>
-         {this.state.loading ?  
-            <Button variant="contained" disabled>
-                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
-                    Validation...
-            </Button>
-            :
-          <Button variant="contained" onClick={this.Create_Rendez_vous}>
-              Valider
-          </Button>
-            }
-          <Button variant="contained" onClick={this.handleClose}>
-              Annuler
-          </Button>
-        </Modal.Footer>
-        </>
-        )
-    }
-
-    /**
-     * Modal affiché lorsque le patient clique sur une heure
-     */
-    modalValidationRdv = () => (
-        <Modal show={this.state.showModalValidation} onHide={this.handleClose} size="lg"
-                aria-labelledby="contained-modal-title-vcenter"
-                centered >
-        <Modal.Header closeButton>
-          <Modal.Title id="contained-modal-title-vcenter">Prise de rendez-vous</Modal.Title>
-        </Modal.Header>
-            <this.switchMessageModal message={this.state.messageModal}/>
-      </Modal>
-    )
-
-    listeRdvEnCour = () => {
-        const {liste_futurRdv} = this.state
-        return (
-        <Table striped bordered hover size="sm">
-            <thead>
-                <tr>
-                    <th>Rendez-vous</th>
-                    <th>Statut</th>
-                </tr>
-            </thead>
-            <tbody>
-                {liste_futurRdv.map(rdv => (
-                <tr key={rdv.id}>
-                    <td>
-                        {moment(rdv.debut).format("DD MMMM à HH:mm")} 
-                    </td>
-                    <td>
-                        {rdv.confirme ?
-                            <div className="text-success"> Confirmé</div> 
-                            : <div className="text-warning"> Non confirmé</div> 
-                        }
-                    </td>
-                    <td>
-                    {(this.state.rdv_id_annule == rdv.id && this.state.loading)?
-                        <Button color="secondary" variant="contained" disabled>
-                            <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
-                                Annulation...
-                        </Button>
-                        :
-                        <Button color="secondary" value={rdv.id} variant="contained"  onClick={this.Annule_Rendez_vous.bind(this,rdv.id)}>
-                            Annuler
-                        </Button>
-                        }
-                    </td>
-                </tr>
-                ))}
-            </tbody>
-        </Table>
-        )
-    }
-
-    handleClose = () => this.setState({showModalValidation:false});
 
     componentDidMount(){
-        this.load_listeFutureRdv()
         this.load_jourOuvert()
     }
 
@@ -429,7 +290,6 @@ class Calendrier extends Component
     const {etapeActive} = this.state
     const etapes = this.getEtapte()
     return ( <>
-            <this.modalValidationRdv/>
             <Container  maxWidth="sm">
                     <Stepper className={classes.stepper} activeStep={etapeActive}>
                         {etapes.map((label, index) => {

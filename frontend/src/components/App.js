@@ -7,7 +7,7 @@ const HomePage = lazy(() => import("./Pages/HomePage"))
 const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'))
 const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/listePatientPage'))
 const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/parametre'))
-const Calendrier = lazy(() => import('./Calendrier/Calendrier'))
+const PrendreRdv = lazy(() => import('./Patient/PrendreRdv'))
 const ResetPasswordPage = lazy(() => import('./Users/ResetPasswordPage'))
 const ComptePage = lazy(() => import("./Users/ComptePage"))
 import NavDrawer from "./Header/NavigationBar"
@@ -58,7 +58,7 @@ class App extends Component
                         <this.OrthoRoute  path={routes.Ortho_panel.agenda} component={AgendaPage} />
                         <this.OrthoRoute  path={routes.Ortho_panel.listePatient} component={listePatientPage} />
                         <this.OrthoRoute  path={routes.Ortho_panel.parametre} component={ParametrePage} />
-                        <this.AuthenticateRoute  path={routes.rendezVous} component={Calendrier} />
+                        <this.AuthenticateRoute  path={routes.rendezVous} component={PrendreRdv} />
                         <this.AuthenticateRoute  path={routes.compte} component={ComptePage} />
                         <Route  path={routes.resetPassword} component={ResetPasswordPage} />
                         <Route  component={NotFoundPage} />
