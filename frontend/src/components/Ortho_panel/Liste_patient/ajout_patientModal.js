@@ -1,8 +1,26 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form, Alert, Row,Spinner } from 'react-bootstrap';
+import {Modal,Form, Alert, Row,Spinner } from 'react-bootstrap';
+import { withStyles } from "@material-ui/core/styles";
+import {Fab,Button} from "@material-ui/core"
+import {PersonAdd} from "@material-ui/icons"
 import axiosAuth from "../../Axios"
 
 
+const styles = theme => ({
+    iconAdd: {
+        backgroundColor: "#77b300",
+        "&:hover":{
+            backgroundColor: "#99e600",
+        }
+    },
+    valideButton: {
+        backgroundColor: "#cc7000",
+        borderRadius:15,
+        "&:hover":{
+            backgroundColor: "#ffa333"
+        }
+    }
+})
 
 
 class AjoutPatientModal extends Component {
@@ -107,9 +125,12 @@ ajout_patient (data) {
     render(){
         const {errors} = this.state
         const {errorIndicator} = this.state
+        const {classes} = this.props
         return (
             <>
-            <Button onClick={this.handleOpen}>Ajouter un patient</Button>
+            <Fab variant="extended" className={classes.iconAdd} onClick={this.handleOpen} aria-label="add-patient">
+                <PersonAdd />
+            </Fab>
             <Modal show={this.state.show} onHide={this.handleClose}>
                 <Modal.Header closeButton>
                     <Modal.Title>Ajouter un patient</Modal.Title>
@@ -142,12 +163,12 @@ ajout_patient (data) {
                     <Row>
                     <div className='col text-muted'>Un email sera envoyé au patient</div>
                     { this.state.loading ? (
-                    <Button variant="primary" disabled>
+                    <Button variant="contained" disabled>
                         <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
                             Ajout en cours...
                         </Button>
                     ):(
-                    <Button variant="primary" onClick={this.handleSubmit}>Ajouter</Button>
+                    <Button className={classes.valideButton} variant="contained" onClick={this.handleSubmit}>Ajouter</Button>
                     )}
                     </Row>
                 </Modal.Footer>
@@ -157,4 +178,4 @@ ajout_patient (data) {
     }
 }
 
-export default AjoutPatientModal
+export default withStyles(styles)(AjoutPatientModal)

@@ -1,10 +1,33 @@
 import React, { Component } from 'react';
-import {Container,Col,Row,Spinner, Modal,Button,Table} from 'react-bootstrap';
+import { withStyles } from "@material-ui/core/styles";
+import {Spinner, Modal,Table} from 'react-bootstrap';
+import {CircularProgress,Typography,Stepper, Step ,StepLabel , Button , Container } from "@material-ui/core"
 import Calendar from 'react-calendar'
 import moment from 'moment'
 import axiosAuth from "../Axios"
+import 'moment/locale/fr';
 
-
+const styles = theme => ({
+    calendrier: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    center:{
+        display: 'flex',
+        textAlign: "center",
+        justifyContent: 'center',
+    },
+    button: {
+        marginTop: theme.spacing(5),
+        marginRight: theme.spacing(3)
+      },
+    stepper: {
+        backgroundColor: "#efb78f",
+        borderRadius:25,
+        marginBottom: theme.spacing(5)
+    }
+})
 
 class Calendrier extends Component 
 {
@@ -22,6 +45,7 @@ class Calendrier extends Component
             rdv_id_annule: undefined,
             minDate: new Date(),
             maxDate: undefined,
+            etapeActive:0,
         }
     }
 
@@ -91,11 +115,12 @@ class Calendrier extends Component
             .then(response => {
                 this.setState({
                     liste_horaire: response.data.heure,
-                    date: date
+                    date: date,
+                    etapeActive: this.state.etapeActive + 1
                 })
             })
             .catch(error => {
-                console.log(error)
+                console.log(error.response)
             })
     }
 
@@ -172,10 +197,104 @@ class Calendrier extends Component
         horaire = moment(`${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${horaire}`).toDate()
         const data_create_rdv = {debut: horaire}
         this.setState({
-            showModalValidation: true,
-            messageModal: "validation",
-            data_create_rdv
+            data_create_rdv,
+            etapeActive: this.state.etapeActive +1
         })
+    }
+
+    Etape_select_date = () => {
+        const {classes} = this.props
+        return (
+            <div className={classes.calendrier}>
+            <Calendar
+                onClickDay = {this.load_listeHoraire}
+                minDetail = "month"
+                tileDisabled = {this.disableDays}
+                minDate = {this.state.minDate}
+                maxDate = {this.state.maxDate}
+            />
+            </div>
+        )
+    }
+
+    Etape_select_heure = () => {
+        const {liste_horaire} = this.state
+        return (
+        <Table striped bordered hover size="sm">
+            <thead>
+                <tr>
+                    <th>Horaire disponible </th>
+                </tr>
+            </thead>
+            <tbody>
+                {liste_horaire.map(horaire => (
+                    <tr key={horaire} className="cursor-pointer" onClick={this.handleClickHeure.bind(this,horaire)}>
+                        <td> {moment(horaire,"HH:mm:ss").format("HH:mm")} </td>
+                    </tr>
+                ))}
+            </tbody>
+        </Table>
+        )
+    }
+
+    Etape_validation = () => {
+        let heure = this.state.data_create_rdv.debut
+        heure = moment(heure).format("DD MMMM à HH:mm")
+        const {classes} = this.props
+        if (this.state.loading)
+            return (
+                <div className={classes.center}>
+                    <CircularProgress />
+                </div>
+            )
+        return (
+            <>
+            <Typography className={classes.center}>
+            Voulez-vous prendre rendez-vous avec votre orthophoniste le {heure} ?
+            </Typography>
+          </>
+        )
+    }
+
+    getEtapteContent = (etape)  => {
+        const {classes} = this.props
+        if (etape === 0){
+            return <this.Etape_select_date/>
+        }
+        else if (etape === 1){
+            return <this.Etape_select_heure/>
+        }
+        else if (etape === 2){
+            return <this.Etape_validation/>
+        }
+        else if (etape === 3){
+            return (
+                <Typography className={classes.center}>
+                Rendez-vous prit avec succès.
+                Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous 
+                </Typography>
+            )
+        }
+      }
+
+    handleSuivant = () => {
+        let {etapeActive} = this.state
+        etapeActive += 1
+        this.setState({
+            etapeActive,
+        })
+    }
+    
+    handleRetour = () => {
+        let {etapeActive} = this.state
+        etapeActive -= 1
+        this.setState({
+            etapeActive
+        })
+      }
+
+    getEtapte = () => {
+        return ["Sélectionnez une date", "Sélectionnez une heure","Validation"]
     }
 
     /**
@@ -203,7 +322,7 @@ class Calendrier extends Component
            <p>Vous recevrez prochainement un email de confirmation</p> 
         </Modal.Body>
         <Modal.Footer>
-        <Button variant="secondary" onClick={this.handleClose}>
+        <Button variant="contained" onClick={this.handleClose}>
             Fermer
         </Button>
         </Modal.Footer>
@@ -225,16 +344,16 @@ class Calendrier extends Component
 
         <Modal.Footer>
          {this.state.loading ?  
-            <Button variant="primary" disabled>
+            <Button variant="contained" disabled>
                 <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
                     Validation...
             </Button>
             :
-          <Button variant="primary" onClick={this.Create_Rendez_vous}>
+          <Button variant="contained" onClick={this.Create_Rendez_vous}>
               Valider
           </Button>
             }
-          <Button variant="secondary" onClick={this.handleClose}>
+          <Button variant="contained" onClick={this.handleClose}>
               Annuler
           </Button>
         </Modal.Footer>
@@ -256,6 +375,47 @@ class Calendrier extends Component
       </Modal>
     )
 
+    listeRdvEnCour = () => {
+        const {liste_futurRdv} = this.state
+        return (
+        <Table striped bordered hover size="sm">
+            <thead>
+                <tr>
+                    <th>Rendez-vous</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {liste_futurRdv.map(rdv => (
+                <tr key={rdv.id}>
+                    <td>
+                        {moment(rdv.debut).format("DD MMMM à HH:mm")} 
+                    </td>
+                    <td>
+                        {rdv.confirme ?
+                            <div className="text-success"> Confirmé</div> 
+                            : <div className="text-warning"> Non confirmé</div> 
+                        }
+                    </td>
+                    <td>
+                    {(this.state.rdv_id_annule == rdv.id && this.state.loading)?
+                        <Button color="secondary" variant="contained" disabled>
+                            <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
+                                Annulation...
+                        </Button>
+                        :
+                        <Button color="secondary" value={rdv.id} variant="contained"  onClick={this.Annule_Rendez_vous.bind(this,rdv.id)}>
+                            Annuler
+                        </Button>
+                        }
+                    </td>
+                </tr>
+                ))}
+            </tbody>
+        </Table>
+        )
+    }
+
     handleClose = () => this.setState({showModalValidation:false});
 
     componentDidMount(){
@@ -265,82 +425,46 @@ class Calendrier extends Component
 
   render()
   {
-    const {liste_horaire} = this.state
-    const {liste_futurRdv} = this.state
+    const {classes} = this.props
+    const {etapeActive} = this.state
+    const etapes = this.getEtapte()
     return ( <>
             <this.modalValidationRdv/>
-            <Container>
-                <Row className="justify-content-md-center">
+            <Container  maxWidth="sm">
+                    <Stepper className={classes.stepper} activeStep={etapeActive}>
+                        {etapes.map((label, index) => {
+                        const etapeProps = {};
+                        const labelProps = {};
+                        return (
+                            <Step key={label} {...etapeProps}>
+                            <StepLabel {...labelProps}>{label}</StepLabel>
+                            </Step>
+                        );
+                        })}
+                    </Stepper>
+                    {this.getEtapteContent(etapeActive)}
+                    <div className={classes.center}>
+                        {etapeActive === 0 || etapeActive === 3 ? "" :
+                        <Button onClick={this.handleRetour} className={classes.button}>
+                            Retour 
+                        </Button>
+                        }
 
-                    <Col md="4">
-                        <Table striped bordered hover size="sm">
-                            <thead>
-                                <tr>
-                                    <th>Rendez-vous</th>
-                                    <th>Statut</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {liste_futurRdv.map(rdv => (
-                                <tr key={rdv.id}>
-                                    <td>
-                                        {moment(rdv.debut).format("DD MMMM à HH:mm")} 
-                                    </td>
-                                    <td>
-                                        {rdv.confirme ?
-                                           <div className="text-success"> Confirmé</div> 
-                                          : <div className="text-warning"> Non confirmé</div> 
-                                        }
-                                    </td>
-                                    <td>
-                                    {(this.state.rdv_id_annule == rdv.id && this.state.loading)?
-                                        <Button variant="danger" disabled>
-                                            <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
-                                                Annulation...
-                                        </Button>
-                                        :
-                                        <Button value={rdv.id} variant="danger"  onClick={this.Annule_Rendez_vous.bind(this,rdv.id)}>
-                                            Annuler
-                                        </Button>
-                                        }
-                                    </td>
-                                </tr>
-                                ))}
-                            </tbody>
-                        </Table>
-                    </Col>
-
-                    <Col md="4">
-                        <Calendar
-                            onClickDay = {this.load_listeHoraire}
-                            minDetail = "month"
-                            tileDisabled = {this.disableDays}
-                            minDate = {this.state.minDate}
-                            maxDate = {this.state.maxDate}
-                        />
-                    </Col>
-
-                    <Col md="4">
-                        <Table striped bordered hover size="sm">
-                            <thead>
-                                <tr>
-                                    <th>Horaire disponible </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {liste_horaire.map(horaire => (
-                                    <tr key={horaire} className="cursor-pointer" onClick={this.handleClickHeure.bind(this,horaire)}>
-                                        <td> {moment(horaire,"HH:mm:ss").format("HH:mm")} </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </Table>
-                    </Col>
-                </Row>
+                        {etapeActive === etapes.length -1 ? 
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            onClick={this.Create_Rendez_vous}
+                            className={classes.button}
+                        >
+                            Valider
+                        </Button>
+                    :""}
+                    </div>
             </Container>
         </>
     );
   }
 }
 
-export default Calendrier;
+export default withStyles(styles)(Calendrier);

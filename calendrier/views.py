@@ -27,7 +27,7 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
         param = get_paramOrtho(ortho=ortho,jour=jour,mois=mois,annee=annee)
         if param is None: # à revoir en cas d'erreur
             return Response(status=status.HTTP_404_NOT_FOUND)
-        patient_rdv_duration = self.request.user.Patient.rdv_duration
+        patient_rdv_duration = request.user.Patient.rdv_duration
         liste_heure = liste_horaire(ortho=ortho,param=param,rdv_duration=patient_rdv_duration,
             annee=annee,mois=mois,jour=jour)
         serializer = self.OutputSerializer({"heure":liste_heure})

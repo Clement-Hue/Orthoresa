@@ -1,11 +1,19 @@
 import React, { Component } from 'react';
-import {Table,Button,Spinner,Container,Row,Col } from 'react-bootstrap';
+import {Table,Spinner } from 'react-bootstrap';
+import {Container, Button, IconButton} from "@material-ui/core"
+import {CheckCircleOutlineSharp, HighlightOff} from "@material-ui/icons"
+import { withStyles } from "@material-ui/core/styles";
 import axiosAuth from "../../Axios";
 import Select from "react-select";
 import AjoutPatientModal from "./ajout_patientModal";
 import * as actions from "../../store/actions/auth"
 import {connect} from 'react-redux'
 
+const styles = theme => ({
+    activeButton: {
+        fill: "#006600",
+    }
+})
 
 
 class listePatientPage extends Component 
@@ -66,8 +74,7 @@ class listePatientPage extends Component
      * affiché.
      * Demande à l'orthophoniste confirmation avant suppresion
      */
-    supprime_patient = (e) => {
-        const patient_id = e.target.value
+    supprime_patient = (patient_id) => {
         if (!confirm(`Êtes-vous sûr de vouloir supprimer ce patient ?`))
             return
         axiosAuth.delete(`/ortho/patient/${patient_id}/supprime/`)
@@ -114,6 +121,7 @@ class listePatientPage extends Component
      */
     listPatient_nonActive = () => {
         const {liste_patient} = this.state
+        const {classes} = this.props
         return (
             <Table responsive striped bordered hover size="sm">
                 <thead>
@@ -130,15 +138,22 @@ class listePatientPage extends Component
                         </td>
                         <td>
                             {(this.state.activatedPatient_id == patient.id && this.state.loading)?
-                            <Button variant="primary" disabled>
+                            <Button variant="contained" disabled>
                                 <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
                                     Envoie du mail d'activation...
                             </Button>
                             :
-                            <Button  onClick={this.activate_patient.bind(this,patient.id)} variant="success">
-                                Activer
-                            </Button>
+                            <IconButton 
+                             onClick={this.activate_patient.bind(this,patient.id)} 
+                             >
+                                 <CheckCircleOutlineSharp className={classes.activeButton}/>
+                            </IconButton>
                             }
+                        </td>
+                        <td>
+                            <IconButton color="secondary"  onClick={this.supprime_patient.bind(this,patient.id)} >
+                                <HighlightOff/>
+                            </IconButton>
                         </td>
                     </tr>
                 })}
@@ -187,7 +202,7 @@ class listePatientPage extends Component
                                 />
                             </td>
                             <td>
-                                <Button value={patient.id} onClick={this.supprime_patient} variant="danger">
+                                <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id)} variant="contained">
                                    Supprimer 
                                 </Button>
                             </td>
@@ -207,14 +222,10 @@ class listePatientPage extends Component
     {
         return (
             <>
-                <Container>
-                    <Row className="justify-content-md-center">
-                        <Col  md="8">
-                            <AjoutPatientModal ajout_patient={this.ajout_patient}/>
-                            <this.listPatient_nonActive/>
-                            <this.listPatient_Active/>
-                        </Col>
-                    </Row>
+                <Container maxWidth="sm">
+                    <AjoutPatientModal ajout_patient={this.ajout_patient}/>
+                    <this.listPatient_nonActive/>
+                    <this.listPatient_Active/>
                 </Container>
             </>
         );
@@ -228,4 +239,4 @@ const mapDispatchToProps = dispatch => {
     }
 }
   
-export default connect(null,mapDispatchToProps )(listePatientPage)
+export default connect(null,mapDispatchToProps )(withStyles(styles)(listePatientPage));

@@ -2,7 +2,7 @@ from Ortho_panel.models import Absence, Rendez_vous, HoraireJour,ParametreOrtho
 from django.db.models import Q
 from users.models import User
 from .utils import date_with_timezone
-from datetime import datetime
+from datetime import datetime, timedelta
 from pytz import timezone
 
 def liste_daily_absences(*,ortho: User,annee:int,mois:int,jour:int ) -> Absence: 
@@ -15,7 +15,7 @@ def liste_daily_absences(*,ortho: User,annee:int,mois:int,jour:int ) -> Absence:
     :return: liste des absences
     """
     date_borne_inf = date_with_timezone(annee=annee,mois=mois,jour=jour)
-    date_borne_sup = date_with_timezone(annee=annee,mois=mois,jour=jour+1)
+    date_borne_sup = date_with_timezone(annee=annee,mois=mois,jour=jour) + timedelta(days=1) 
     liste_absence = Absence.objects.filter(
         Q(ortho=ortho),
         Q(debut__gt=date_borne_inf,debut__lt=date_borne_sup) 
@@ -34,7 +34,7 @@ def liste_daily_rendezVous(*,ortho: User,annee:int,mois:int,jour:int ) -> Rendez
     :return: liste des rendez-vous
     """
     date_borne_inf = date_with_timezone(annee=annee,mois=mois,jour=jour)
-    date_borne_sup = date_with_timezone(annee=annee,mois=mois,jour=jour+1)
+    date_borne_sup = date_with_timezone(annee=annee,mois=mois,jour=jour) + timedelta(days=1)
     liste_rendez_vous = Rendez_vous.objects.filter(
         Q(patient__Patient__ortho=ortho),
         Q(debut__gt=date_borne_inf,debut__lt=date_borne_sup) 
