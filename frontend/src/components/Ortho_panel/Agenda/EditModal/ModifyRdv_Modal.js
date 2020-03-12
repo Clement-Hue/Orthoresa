@@ -1,10 +1,10 @@
 import React, { Component } from 'react';
 import {Button,Modal,Form,Spinner } from 'react-bootstrap';
 import moment from 'moment'
-import axiosAuth from "../../../Axios"
+import axiosAuth from "Components/Axios"
 import {errorMessage} from "../handleError"
 import {connect} from 'react-redux'
-import * as actions from "../../../store/actions/auth"
+import * as actions from "Components/store/actions/auth"
  
 
 

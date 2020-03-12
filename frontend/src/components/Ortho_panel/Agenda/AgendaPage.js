@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
-import axiosAuth from "../../Axios"
+import axiosAuth from "Components/Axios";
 import {Modal, Button } from 'react-bootstrap';
+import {Dialog} from "@material-ui/core"
 import FullCalendar from '@fullcalendar/react'
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
@@ -325,17 +326,26 @@ class Fullcalendar extends Component
             events={this.state.liste_events}
             />
 
-        <Modal show={this.state.show_AddModal} onHide={this.closeAddModal}>
-
+        <Dialog  
+        open={this.state.show_AddModal} 
+        fullWidth maxWidth="xs"
+        onClose={this.closeAddModal} 
+        aria-labelledby="form-add-event"
+        >
             <Agenda_AddModal
               new_event={this.ajout_event}
               selected_cell={this.state.selected_cell}
               closeModal={this.closeAddModal}
               />
 
-        </Modal>
+        </Dialog>
 
-        <Modal show={this.state.show_RdvEditModal} onHide={this.close_RdvEditdModal}>
+        <Dialog  
+        open={this.state.show_RdvEditModal} 
+        fullWidth maxWidth="xs"
+        onClose={this.close_RdvEditdModal} 
+        aria-labelledby="form-rdv"
+        >
 
             <InfoRdvModal
             update_event={this.update_event}
@@ -344,9 +354,14 @@ class Fullcalendar extends Component
             rdv_id = {this.state.rdv_id}
             />
 
-        </Modal>
+        </Dialog>
 
-        <Modal show={this.state.show_AbsEditModal} onHide={this.close_AbsEditdModal}>
+        <Dialog  
+        open={this.state.show_AbsEditModal} 
+        fullWidth maxWidth="xs"
+        onClose={this.close_AbsEditdModal} 
+        aria-labelledby="form-abs"
+        >
 
             <ModifyAbs_Modal
             update_event={this.update_event}
@@ -355,7 +370,7 @@ class Fullcalendar extends Component
             abs_id = {this.state.abs_id}
             />
 
-        </Modal>
+        </Dialog>
         </>
     );
   }

@@ -1,11 +1,33 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form,Spinner } from 'react-bootstrap';
+import {DialogActions, DialogContent, FormControl,Input,
+    InputLabel, Button, FormGroup, FormControlLabel, Switch,
+    CircularProgress,Select, MenuItem  } from "@material-ui/core"
+import { withStyles } from "@material-ui/core/styles";
+import Alert from '@material-ui/lab/Alert';
 import moment from 'moment'
-import axiosAuth from "../../../Axios"
+import axiosAuth from "Components/Axios"
 import {errorMessage} from "../handleError"
  
+const styles = theme => ({
+    tabs:{
+        color:"#be6b02"
+    },
+    button: {
+        backgroundColor: "#cc7000",
+        borderRadius:15,
+        "&:disabled": {
+            backgroundColor: "#FF8C00"
+        },
+        "&:hover":{
+            backgroundColor: "#ffa333"
+        }
+    },
+    input:{
+        width: "50%"
+    }
+})
 
-export default class Rendez_vousModal extends Component {
+class Rendez_vousModal extends Component {
     constructor(props)
     {
         super(props)
@@ -13,7 +35,7 @@ export default class Rendez_vousModal extends Component {
           dateDebut : '',
           heureDebut : '',
           heureFin:'',
-          patient : 0,
+          patient : '',
           commentaire : '',
           list_patient:[],
           confirme: true,
@@ -89,7 +111,7 @@ export default class Rendez_vousModal extends Component {
             [e.target.name] : e.target.value
         })
     }
-    handleInputClick = (e) =>{
+    handleSwitch = (e) =>{
         /* change le checkbox pour confirmer le rendez-vous */
         this.setState({
             [e.target.name] : e.target.checked,
@@ -106,66 +128,100 @@ export default class Rendez_vousModal extends Component {
     }
 
     render(){
-        const {dateDebut} = this.state
-        const {heureDebut} = this.state
-        const {heureFin} = this.state
-        const {commentaire} = this.state
-        const {confirme} = this.state
-        const {errors} = this.state
-        const list_patient = this.state.list_patient.map((patient,key) => {
-            return (<option value={patient.id} key={key}> {patient.prenom} {patient.nom} </option>)
-        })
+        const {dateDebut,heureDebut,heureFin} = this.state
+        const {commentaire,confirme,errors} = this.state
+        const {list_patient,patient} = this.state
+        const {classes} = this.props
         return(
             <>
-            <Modal.Body>
-                <Modal.Title>Ajouter un rendez vous</Modal.Title>
-                <Form>
-                    {errors.map(error => (
-                        <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+            <DialogContent>
+                {errors.map(error => (
+                    <Alert severity="error" key={error}>{error}</Alert>
+                ))}
+
+                <FormControl fullWidth >
+                    <InputLabel id="choix-patient-input">Choix du patient</InputLabel>
+                    <Select
+                        labelId="choix-patient-input"
+                        id="select-input"
+                        value={patient}
+                        name="patient"
+                        onChange={this.handleInputChange}
+                    >
+                    {list_patient.map((patient,key) => (
+                        <MenuItem  value={patient.id} key={key}>{patient.prenom} {patient.nom}</MenuItem>
                     ))}
-                <Form.Group controlId="patientID">
-                    <Form.Label> Choix du patient</Form.Label>
-                    <Form.Control as="select" multiple  name='patient'  onChange={this.handleInputChange}>
-                    {list_patient}
-                    </Form.Control>
-                </Form.Group>
-                <Form.Group controlId="debutID">
-                    <Form.Label> Jour</Form.Label>
-                    <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
-                </Form.Group>
-                <Form.Group controlId="debutID">
-                    <Form.Label> Heure de début</Form.Label>
-                    <Form.Control type="time" name='heureDebut' defaultValue={heureDebut} onChange={this.handleInputChange} />
-                </Form.Group>
-                <Form.Group controlId="finID">
-                    <Form.Label> Heure de fin</Form.Label>
-                    <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
-                </Form.Group>
-                <Form.Group controlId="commentID">
-                    <Form.Label className='text-muted'> Commentaire (Optionnel</Form.Label>
-                    <Form.Control as="textarea" rows='3'name='commentaire' defaultValue = {commentaire}  onChange={this.handleInputChange}/>
-                </Form.Group>
-                <Form.Group controlId="validateID">
-                    <Form.Check type="checkbox"  label="Confirmer le rendez-vous" name='confirme' defaultChecked= {confirme} id="confirmId" onClick={this.handleInputClick}/>
-                </Form.Group>
-                </Form>
+                        
+                    </Select>
+                </FormControl>
+
+                <FormControl fullWidth >
+                    <InputLabel htmlFor="jour-input">Jour</InputLabel>
+                    <Input 
+                    name="dateDebut"
+                    type="date" 
+                    id="jour-input" 
+                    value={dateDebut}
+                    onChange={this.handleInputChange}
+                    />
+                </FormControl>
+                <FormControl margin="normal" className={classes.input} >
+                    <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
+                    <Input 
+                    name="heureDebut"
+                    type="time" 
+                    id="heureDebut-input" 
+                    value={heureDebut}
+                    onChange={this.handleInputChange}
+                    />
+                </FormControl>
+                <FormControl margin="normal"className={classes.input}>
+                    <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
+                    <Input 
+                    name="heureFin"
+                    type="time" 
+                    id="heureFin-input" 
+                    value={heureFin}
+                    onChange={this.handleInputChange}
+                    />
+                </FormControl>
+                <FormControl fullWidth>
+                    <InputLabel htmlFor="commentaire-input">Commentaire (Optionnel</InputLabel>
+                    <Input 
+                    name="commentaire"
+                    type="text"
+                    id="commentaire-input" 
+                    multiline={true}
+                    rows={4}
+                    value={commentaire}
+                    onChange={this.handleInputChange}
+                    />
+                </FormControl>
+                <FormGroup row>
+                    <FormControlLabel
+                        control={
+                        <Switch name="confirme" checked={confirme} onChange={this.handleSwitch} value="checkedA" />
+                        }
+                        label="Confirmer le rendez-vous"
+                    />
+                </FormGroup>
     
-            </Modal.Body>
-            <Modal.Footer>
-                <div className='row'>
+            </DialogContent>
+            <DialogActions>
                   {(!confirme) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
                   {(this.state.loading && confirme) ? ( 
-                    <Button variant="success" disabled>
-                        <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                    <Button className={classes.button} variant="contained" disabled>
+                        <CircularProgress size={24}/>
                         Envoie du mail...
                     </Button>
                   ):(
-                    <Button variant="success" onClick={this.handleSubmit}>Enregistrer </Button>
+                    <Button className={classes.button} variant="contained" onClick={this.handleSubmit}>Ajouter </Button>
                   )}
-                </div>
-            </Modal.Footer>
+            </DialogActions>
             </>
         )
     }
 
 }
+
+export default withStyles(styles)(Rendez_vousModal);

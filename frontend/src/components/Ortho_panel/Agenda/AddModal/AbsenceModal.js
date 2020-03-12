@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import {Button,Modal,Form } from 'react-bootstrap';
 import moment from 'moment';
-import axiosAuth from  "../../../Axios"
+import axiosAuth from  "Components/Axios"
 import {errorMessage} from "../handleError"
 
 
@@ -87,7 +87,6 @@ export default class AgendaModal extends Component {
             <>
 
             <Modal.Body>
-                <Modal.Title>Ajouter une absence</Modal.Title> 
             <Form>
                 {errors.map(error => (
                     <div className="alert alert-danger" role="alert" key={error}>{error}</div>

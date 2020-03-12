@@ -2,10 +2,12 @@ const webpack = require('webpack')
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
 const path = require('path')
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 
 module.exports = {
   plugins: [
+    new MiniCssExtractPlugin(),
     new webpack.IgnorePlugin({
       resourceRegExp: /^\.\/locale$/,
       contextRegExp: /moment$/
@@ -31,7 +33,7 @@ module.exports = {
   optimization: {
     minimizer: [new UglifyJsPlugin()],
     splitChunks: {
-      chunks: 'async',
+      chunks: 'all',
     }
   },
   // Which file is the entry point to the application
@@ -44,7 +46,10 @@ module.exports = {
   },
   // Which file types are in our project, and where they are located
   resolve: {
-    extensions: ['.js', '.jsx']
+    extensions: ['.js', '.jsx'],
+    alias: {
+      Components: path.resolve(__dirname, 'frontend/src/components/')
+    }
   },
   // Where to output the final bundled code to
   devtool: '#source-map',
