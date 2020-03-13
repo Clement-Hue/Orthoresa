@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { withRouter } from 'react-router-dom';
 import {connect} from 'react-redux';
-import * as actions from "../../store/actions/auth"
+import * as actions_auth from "../../store/actions/auth"
 import routes from "../../Routes";
 import { withStyles } from "@material-ui/core/styles";
 import { DialogContent,DialogActions,DialogContentText,
@@ -40,7 +40,7 @@ class Connexion extends Component
     }
 
     /**
-     * Vérifie le formulaire de authLogin et envoie à la Base de donnée pour se connecté
+     * Vérifie le formulaire, si tous les champs on été saisie et connecte l'utilisateur
      * @param  {} e
      */
     handleSubmit = (e) => {
@@ -51,6 +51,14 @@ class Connexion extends Component
             this.setState({errors})
             return
         }
+        this.connectUser()
+    }
+
+    /**
+     * Connecte l'utilisateur
+     */
+    connectUser() {
+        let errors = [] 
         this.props.authLogin(this.state.email,this.state.password)
         .then(response => {
             if (response.data.is_ortho)
@@ -60,7 +68,6 @@ class Connexion extends Component
         })
         .catch(error => {
             const {data} = error.response
-            console.log(error.response)
             if (data.detail !== undefined)
                 errors.push("L'adresse mail ou le mot de passe est incorrect")
             else
@@ -164,15 +171,15 @@ class Connexion extends Component
 
 const mapStateToProps = state => {
     return {
-        isAuthenticated : state.isAuthenticated, 
-        loading: state.loading,
-        error: state.error
+        isAuthenticated : state.authReducer.isAuthenticated, 
+        loading: state.authReducer.loading,
+        error: state.authReducer.error
     }
   }
   
 const mapDispatchToProps = dispatch => {
     return {
-        authLogin: (email,password) => dispatch(actions.authLogin(email,password)) 
+        authLogin: (email,password) => dispatch(actions_auth.authLogin(email,password)) 
     }
 }
 

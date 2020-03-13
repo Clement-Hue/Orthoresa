@@ -7,10 +7,17 @@ import Rendez_vousModal from "./Rendez_vousModal";
 
 
 const styles = theme => ({
-    tabs:{
-        color:"#be6b02"
-    },
 })
+
+const MyTabs = withStyles({
+    root:{
+        color:"#be6b02",
+        backgroundColor:"#fff2e6"
+    },
+    indicator: {
+        backgroundColor:"red"
+    }
+})(Tabs);
 
 
 class Agenda_AddModal extends Component {
@@ -82,7 +89,7 @@ class Agenda_AddModal extends Component {
         const {classes} = this.props
         return(
           <>
-            <Tabs
+            <MyTabs
                 value={tab}
                 onChange={this.handleChangeTab}
                 variant="fullWidth"
@@ -91,7 +98,7 @@ class Agenda_AddModal extends Component {
             >
                     <Tab label="Ajouter un rendez-vous" />
                     <Tab  label="Ajouter une absence" />
-            </Tabs>
+            </MyTabs>
             <this.switchModal modal={modalName} />
             </>
         )

@@ -6,7 +6,7 @@ import { withStyles } from "@material-ui/core/styles";
 import axiosAuth from "../../Axios";
 import Select from "react-select";
 import AjoutPatientModal from "./ajout_patientModal";
-import * as actions from "../../store/actions/auth"
+import * as actions_alerte from "../../store/actions/alerte"
 import {connect} from 'react-redux'
 
 const styles = theme => ({
@@ -42,7 +42,7 @@ class listePatientPage extends Component
 
     /**
      * Active le patient lorsqu'on a cliqué sur le bouton activé et met à jour la liste des
-     * patient affiché, émet l'action alert_nonActive_patient pour mettre à jour l'icone "Nouveau" 
+     * patient affiché, émet l'action nonActive_patient_diminish pour mettre à jour l'icone "Nouveau" 
      * à côté de l'onglet "liste des patients"
      * @param {int} patient_id: id du patient à activer
      */
@@ -60,7 +60,7 @@ class listePatientPage extends Component
                     liste_patient,
                 })
                 // Met à jour l'indicateur dans le menu
-                this.props.alert_nonActive_patient()
+                this.props.nonActive_patient_diminish()
             })
             .catch(error => {
                 this.setState({
@@ -75,9 +75,11 @@ class listePatientPage extends Component
      * Supprime un patient lorsqu'on a cliqué sur supprimé, et met à jour la liste des patient
      * affiché.
      * Demande à l'orthophoniste confirmation avant suppresion
+     * @param {int} patient_id: id du patient à supprimé
+     * @param {bool} refused: permet de savoir si le patient a été supprimé ou refusé
      */
-    supprime_patient = (patient_id) => {
-        if (!confirm(`Êtes-vous sûr de vouloir supprimer ce patient ?`))
+    supprime_patient = (patient_id,refused) => {
+        if (!confirm(`Êtes-vous sûr de vouloir ${refused ? "refusé" : "supprimer"} ce patient ?`))
             return
         axiosAuth.delete(`/ortho/patient/${patient_id}/supprime/`)
             .then(response => {
@@ -88,6 +90,10 @@ class listePatientPage extends Component
                 this.setState({
                     liste_patient,
                 })
+                if (refused === true){
+                    // Met à jour l'indicateur dans le menu
+                    this.props.nonActive_patient_diminish()
+                }
             })
             .catch(error => {
                 alert("Une erreur s'est produite")
@@ -153,7 +159,7 @@ class listePatientPage extends Component
                             }
                         </td>
                         <td>
-                            <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id)} >
+                            <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id,true)} >
                                 Refuser
                             </Button>
                         </td>
@@ -204,7 +210,7 @@ class listePatientPage extends Component
                                 />
                             </td>
                             <td>
-                                <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id)} variant="contained">
+                                <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id,false)} variant="contained">
                                    Supprimer 
                                 </Button>
                             </td>
@@ -256,7 +262,7 @@ class listePatientPage extends Component
 
 const mapDispatchToProps = dispatch => {
     return {
-      alert_nonActive_patient: () => dispatch(actions.alert_nonActive_patient())
+      nonActive_patient_diminish: () => dispatch(actions_alerte.nonActive_patient_diminish())
     }
 }
   

@@ -1,6 +1,5 @@
 import * as actionTypes from './actionTypes';
 import axios from 'axios';
-import axiosAuth from "../../Axios"
 import TokenStorage from "../tokenStorage";
 import SecureLS from 'secure-ls';
 
@@ -39,28 +38,6 @@ export const logout = () => {
     }
 }
 
-/**
- * Action d'alert d'un nouveau patient non active, indique le nombre de patient
- * non activé
- * @param {int} nonActive_patient 
- */
-export const  alert_newPatient = (nonActive_patient) => {
-    return {
-        type: actionTypes.NEW_PATIENT,
-        new_patient: nonActive_patient 
-    }
-}
-
-/**
- * Alerte en cas de rendez-vous non confirmé: indique le nombre de rendez-vous non confirmé
- * @param {int} rdv_nonConfirme 
- */
-export const  alert_newRdv = (rdv_nonConfirme) => {
-    return {
-        type: actionTypes.NEW_RDV,
-        new_rdv: rdv_nonConfirme 
-    }
-}
 
 /**
  * Connecte l'utilisateur au serveur et lui affecte un token
@@ -97,35 +74,6 @@ export const autoLogin = () => {
         })
         .catch(error => {
             dispatch(logout());
-        })
-    }
-}
-
-export const alert_nonActive_patient = () => {
-    return (dispatch,getState) => {
-        const {is_ortho} = getState()
-        if (!is_ortho)
-            return
-        axiosAuth.get("/ortho/patient/alert_nonActive/") 
-        .then(response => {
-            const {nonActive_patient} = response.data
-            dispatch(alert_newPatient(nonActive_patient));
-        })
-    }
-}
-
-export const alert_rdv_nonConfirme = () => {
-    return (dispatch,getState) => {
-        const {is_ortho} = getState()
-        if (!is_ortho)
-            return
-        axiosAuth.get("/ortho/rendez_vous/alert_nonConfirme/")
-        .then(response => {
-            const {rdv_nonConfirme} = response.data;
-            dispatch(alert_newRdv(rdv_nonConfirme));
-        })
-        .catch(error => {
-            console.log(error)
         })
     }
 }

@@ -1,12 +1,46 @@
 import React, { Component } from 'react';
-import {Button,Modal,ListGroup, Spinner} from 'react-bootstrap';
+import {DialogActions, DialogContent, Typography,
+    Grid, Button, List,  ListItem, ListItemText,
+    CircularProgress,  DialogTitle, ListItemIcon } from "@material-ui/core"
+import {Warning, Person, Event, Comment, Schedule } from "@material-ui/icons"
+import { withStyles } from "@material-ui/core/styles";
 import axiosAuth from "Components/Axios";
 import moment from 'moment'
 import ModifyRdv_Modal from "./ModifyRdv_Modal";
 import {connect} from 'react-redux'
-import * as actions from "Components/store/actions/auth"
+import * as actions_alerte from "Components/store/actions/alerte"
 
  
+const styles = theme => ({
+    buttonModify: {
+        backgroundColor: "#cc7000",
+        borderRadius:15,
+        "&:hover":{
+            backgroundColor: "#ffa333"
+        }
+    },
+    buttonDelete:{
+        backgroundColor: "#ff4d4d",
+        borderRadius:15,
+        "&:disabled": {
+            backgroundColor: "#ff9999",
+        },
+        "&:hover":{
+            backgroundColor: "#ff9999",
+        }
+    },
+    dialogFooter:{
+        display: "flex",
+        justifyContent: "space-between"
+    },
+    iconWarning:{
+        color:"#cc7a00"
+    },
+    warning:{
+        color:"#cc7a00",
+        fontWeight:"bold"
+    }
+})
 
 class InfoRdvModal extends Component {
     constructor(props)
@@ -59,7 +93,8 @@ class InfoRdvModal extends Component {
             .then(response => {
                 this.props.delete_event(rdv_id,"rdv")
                 this.props.closeModal();
-                this.props.alert_rdv_nonConfirme()
+                // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été supprimé
+                this.props.alert_nonConfirme_rdv()
             })
             .catch(error => {
                 console.log(error.response)
@@ -71,40 +106,77 @@ class InfoRdvModal extends Component {
     }
 
     render(){
-        const {patient} = this.state
-        const {dateDebut} = this.state
-        const {heureDebut} = this.state
-        const {heureFin} = this.state
-        const {commentaire} = this.state
-        const {confirme} = this.state
+        const {dateDebut,heureDebut,heureFin,commentaire} = this.state
+        let minutes = moment(heureFin,"HH:mm").diff(moment(heureDebut,"HH:mm"),"minutes") 
+        const hours = Math.floor(minutes / 60)
+        minutes = minutes % 60
+        const {patient,confirme} = this.state
+        const {classes} = this.props
         if (this.state.showModifyModal)
             return <ModifyRdv_Modal {...this.props} {...this.state}/> 
         return(
             <>
-            <Modal.Header closeButton>
-                <Modal.Title> Information du rendez-vous</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-                <ListGroup>
-                    <ListGroup.Item>Nom du patient : {patient.prenom} {patient.nom} </ListGroup.Item>
-                    <ListGroup.Item>Jour du rendez vous: {dateDebut}</ListGroup.Item>
-                    <ListGroup.Item>Heure de début: {heureDebut} </ListGroup.Item>
-                    <ListGroup.Item>Heure de fin: {heureFin} </ListGroup.Item>
-                    <ListGroup.Item>Commentaire: {commentaire} </ListGroup.Item>
-                   {(confirme) ? "" : <ListGroup.Item> Le rendez-vous n'est pas confirmé </ListGroup.Item>}
-                </ListGroup>
-            </Modal.Body>
-            <Modal.Footer className="justify-content-between">
+            <DialogTitle>
+                Information du rendez-vous
+            </DialogTitle>
+            <DialogContent dividers>
+                <List aria-label="info-rendez-vous">
+                    <ListItem>
+                        <ListItemIcon>
+                            <Person />
+                        </ListItemIcon>
+                        <ListItemText primary="Nom du patient" secondary={`${patient.prenom} ${patient.nom}` }/> 
+                    </ListItem>
+                    <ListItem>
+                        <ListItemIcon>
+                            <Event />
+                        </ListItemIcon>
+                        <ListItemText primary="Jour du rendez-vous" secondary={`${dateDebut}`}/> 
+                    </ListItem>
+                    <ListItem>
+                        <ListItemIcon>
+                            <Schedule />
+                        </ListItemIcon>
+                        <ListItemText primary="Durée" secondary=
+                        {`${hours > 0 ?  `${hours} heure(s)` : ""} ${minutes > 0 ? `${minutes} minutes` :""} (${heureDebut} - ${heureFin})`}
+                        /> 
+                    </ListItem>
+                    {commentaire !== "" ? 
+                    <ListItem>
+                        <ListItemIcon>
+                            <Comment />
+                        </ListItemIcon>
+                        <ListItemText primary="Commentaire" secondary={`${commentaire}`}/> 
+                    </ListItem>
+                    :""}
+                    {confirme ? "" :
+                    <ListItem>
+                        <ListItemIcon>
+                            <Warning className={classes.iconWarning} size={40}/>
+                        </ListItemIcon>
+                        <ListItemText primary={
+                            <Typography className={classes.warning} >
+                                    Le rendez-vous n'est pas confirmé
+                            </Typography>
+                            }
+                             />
+                    </ListItem>
+                    }
+                </List>
+            </DialogContent>
+            <DialogActions>
+                <Grid container justify="space-between">
                 {this.state.loading ?
-                    <Button variant="danger" disabled>
-                        <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                    <Button className={classes.buttonDelete} variant="contained" disabled>
+                        <CircularProgress size={24}/>
                             Suppression...
                     </Button>
                     :
-                    <Button variant="danger" onClick={this.handleDelete}>Supprimer </Button>
+                    <Button className={classes.buttonDelete} variant="contained" onClick={this.handleDelete}>Supprimer </Button>
                 }
-                    <Button variant="primary" onClick={this.handleModify}>Modifier </Button>
-            </Modal.Footer>
+                    <Button className={classes.buttonModify} variant="contained" onClick={this.handleModify}>Modifier </Button>
+                </Grid>
+            </DialogActions>
             </>
         )
     }
@@ -113,8 +185,8 @@ class InfoRdvModal extends Component {
 
 const mapDispatchToProps = dispatch => {
     return {
-      alert_rdv_nonConfirme: () => dispatch(actions.alert_rdv_nonConfirme())
+      alert_nonConfirme_rdv: () => dispatch(actions_alerte.alert_nonConfirme_rdv())
     }
 }
   
-export default connect(null,mapDispatchToProps )(InfoRdvModal)
+export default connect(null,mapDispatchToProps )(withStyles(styles)(InfoRdvModal))

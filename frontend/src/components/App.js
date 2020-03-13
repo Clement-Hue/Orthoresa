@@ -15,11 +15,14 @@ import {NotFoundPage} from "./Pages/"
 
 import {connect} from 'react-redux'
 import routes from "./Routes";
-import * as actions from "./store/actions/auth"
+import * as actions_auth from "./store/actions/auth"
 
 
 class App extends Component 
 {
+    /**
+     * Route pour les utilisateurs authentifié
+     */
     AuthenticateRoute = ({component: Componenent, ...rest}) => (
         <Route {...rest} render={props=>(
             this.props.isAuthenticated === true ? 
@@ -28,6 +31,9 @@ class App extends Component
         )} />
     ) 
 
+    /**
+     * Route pour les utilisateurs authentifié et orthophoniste
+     */
     OrthoRoute = ({component: Componenent, ...rest}) => {
         return (
         <Route {...rest} render={props=>(
@@ -38,6 +44,9 @@ class App extends Component
         )
     } 
 
+    /**
+     * Spinner de chargement des pages
+     */
     loadingPage = () => (
         <div className="d-flex py-5 justify-content-center"><CircularProgress/> </div>
     )
@@ -71,14 +80,14 @@ class App extends Component
 
 const mapStateToProps = state => {
   return {
-    isAuthenticated: state.isAuthenticated,
-    is_ortho: state.is_ortho
+    isAuthenticated: state.authReducer.isAuthenticated,
+    is_ortho: state.authReducer.is_ortho
   }
 }
 
 const mapDispatchToProps = dispatch => {
     return {
-        autoLogin: () => dispatch(actions.autoLogin())
+        autoLogin: () => dispatch(actions_auth.autoLogin())
     }
 }
 

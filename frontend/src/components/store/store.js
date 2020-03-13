@@ -1,11 +1,17 @@
 import authReducer from "./reducers/auth";
-import { createStore, compose, applyMiddleware } from 'redux';
+import alerteReducer from "./reducers/alerte";
+import { combineReducers ,createStore, compose, applyMiddleware } from 'redux';
 import thunk from 'redux-thunk';
 
 
 const composeEnhances = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose
 
-const store = createStore(authReducer, composeEnhances(
+const rootReducer = combineReducers({
+    authReducer,
+    alerteReducer
+})
+
+const store = createStore(rootReducer, composeEnhances(
     applyMiddleware(thunk)
 ));
 

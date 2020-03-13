@@ -4,7 +4,7 @@ import moment from 'moment'
 import axiosAuth from "Components/Axios"
 import {errorMessage} from "../handleError"
 import {connect} from 'react-redux'
-import * as actions from "Components/store/actions/auth"
+import * as actions_alerte from "Components/store/actions/alerte"
  
 
 
@@ -37,7 +37,8 @@ class ModifyRdv_Modal extends Component {
             var update_rdv = response.data;
             this.props.update_event(update_rdv,'rdv');
             this.props.closeModal()
-            this.props.alert_rdv_nonConfirme()
+            // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été confirmé
+            this.props.alert_nonConfirme_rdv()
           }).catch(error => {
                 this.setState({
                     errors: errorMessage(error.response.data),
@@ -164,7 +165,7 @@ class ModifyRdv_Modal extends Component {
 
 const mapDispatchToProps = dispatch => {
     return {
-      alert_rdv_nonConfirme: () => dispatch(actions.alert_rdv_nonConfirme())
+      alert_nonConfirme_rdv: () => dispatch(actions_alerte.alert_nonConfirme_rdv())
     }
 }
   

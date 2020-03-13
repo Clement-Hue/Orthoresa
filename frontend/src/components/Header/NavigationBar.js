@@ -3,7 +3,8 @@ import {connect} from 'react-redux'
 import { Link,withRouter } from 'react-router-dom';
 import routes from "../Routes";
 const ConnectModal = lazy(() => import("../Users/ConnectModal"))
-import * as actions from "../store/actions/auth"
+import * as actions_auth from "../store/actions/auth"
+import * as actions_alerte from "../store/actions/alerte"
 import clsx from 'clsx';
 import {Drawer,CssBaseline,AppBar,Toolbar,Divider,IconButton,
      Typography, MenuList, MenuItem,Badge, ListItemIcon, Button 
@@ -131,7 +132,7 @@ class NavigationBar extends Component
     componentDidUpdate(prevProps){
         if (this.props.is_ortho != prevProps.is_ortho){
             this.props.alert_nonActive_patient()
-            this.props.alert_rdv_nonConfirme()
+            this.props.alert_nonConfirme_rdv()
         }
     }
 
@@ -140,7 +141,7 @@ class NavigationBar extends Component
      */
     componentDidMount() {
         this.props.alert_nonActive_patient()
-        this.props.alert_rdv_nonConfirme()
+        this.props.alert_nonConfirme_rdv()
     }
 
     /**
@@ -294,18 +295,18 @@ class NavigationBar extends Component
 
 const mapStateToProps = state => {
     return {
-      isAuthenticated: state.isAuthenticated,
-      is_ortho: state.is_ortho,
-      new_patient : state.new_patient,
-      new_rdv: state.new_rdv
+      isAuthenticated: state.authReducer.isAuthenticated,
+      is_ortho: state.authReducer.is_ortho,
+      new_patient : state.alerteReducer.new_patient,
+      new_rdv: state.alerteReducer.new_rdv
     }
 }
 
 const mapDispatchToProps = dispatch => {
     return {
-      logout: () => dispatch(actions.logout()),
-      alert_nonActive_patient: () => dispatch(actions.alert_nonActive_patient()),
-      alert_rdv_nonConfirme: () => dispatch(actions.alert_rdv_nonConfirme())
+      logout: () => dispatch(actions_auth.logout()),
+      alert_nonActive_patient: () => dispatch(actions_alerte.alert_nonActive_patient()),
+      alert_nonConfirme_rdv: () => dispatch(actions_alerte.alert_nonConfirme_rdv())
     }
 }
   
