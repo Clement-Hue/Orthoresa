@@ -8,11 +8,6 @@ import {Mail,Lock,Phone, Person} from "@material-ui/icons"
 import Alert from '@material-ui/lab/Alert';
 
 const styles = theme => ({
-    form: {
-        display: "flex", 
-        flexDirection: 'column',
-        margin: 'auto',
-      },
     button: {
         backgroundColor: "#cc7000",
         borderRadius:15,
@@ -24,7 +19,7 @@ const styles = theme => ({
         }
     },
     input: {
-        marginTop: theme.spacing(1)
+        width: "50%"
     },
     dialogActions:{
         justifyContent:"center"
@@ -222,12 +217,12 @@ load_ortho() {
             </DialogTitle>
             <DialogContent onKeyPress={this.handleKeyPress} dividers>
 
-            <form className={classes.form} noValidate>
+            <form  noValidate>
                 {errors.map(error => (
                 <Alert severity="error" key={error}>{error}</Alert>
                 ))}
                 {orthoIsncription ? "" :  
-                    <FormControl className={classes.input}>
+                    <FormControl fullWidth margin="dense" >
                             <InputLabel variant="outlined" id="select-ortho-label">Selectionnez votre orthophoniste:</InputLabel>
                             <Select
                                 labelId="select-ortho-label"
@@ -242,7 +237,7 @@ load_ortho() {
                             </Select>
                     </FormControl>
                 }
-                <FormControl className={classes.input} error={errorIndicator.nom}>
+                <FormControl className={classes.input}  margin="dense" error={errorIndicator.nom}>
                     <InputLabel htmlFor="nom-input">Nom</InputLabel>
                     <Input 
                     name="nom"
@@ -257,7 +252,7 @@ load_ortho() {
                     }
                     />
                 </FormControl>
-                <FormControl className={classes.input} error={errorIndicator.prenom}>
+                <FormControl className={classes.input} margin="dense" error={errorIndicator.prenom}>
                     <InputLabel htmlFor="prenom-input">Prénom</InputLabel>
                     <Input 
                     name="prenom"
@@ -272,7 +267,7 @@ load_ortho() {
                     }
                     />
                 </FormControl>
-                <FormControl className={classes.input} error={errorIndicator.email}>
+                <FormControl fullWidth margin="dense" error={errorIndicator.email}>
                     <InputLabel htmlFor="email-input">Adresse email</InputLabel>
                     <Input 
                     name="email"
@@ -287,7 +282,7 @@ load_ortho() {
                     }
                     />
                 </FormControl>
-                <FormControl className={classes.input} error={errorIndicator.numero_tel}>
+                <FormControl  fullWidth  margin="dense" error={errorIndicator.numero_tel}>
                     <InputLabel htmlFor="phone-input">Numéro de téléphone (Optionnel</InputLabel>
                     <Input 
                     name="numero_tel"
@@ -302,7 +297,7 @@ load_ortho() {
                     }
                     />
                 </FormControl>
-                <FormControl className={classes.input} error={errorIndicator.password}>
+                <FormControl fullWidth margin="dense" error={errorIndicator.password}>
                     <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
                     <Input 
                     name="password"
@@ -317,7 +312,7 @@ load_ortho() {
                     }
                     />
                 </FormControl>
-                <FormControl className={classes.input} error={errorIndicator.password}>
+                <FormControl fullWidth margin="dense" error={errorIndicator.password}>
                     <InputLabel htmlFor="password-confirm-input">Confirmez votre mot de passe</InputLabel>
                     <Input 
                     name="password_confirm"

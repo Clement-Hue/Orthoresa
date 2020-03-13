@@ -63,7 +63,8 @@ class ConnectModal extends Component{
 
 
     handleClose = () => this.setState({show:false});
-    handleShow = () => this.setState({hidenTab:false,modalName:'connexion',show:true});
+    handleShow = () => this.setState({hidenTab:false, tab:0 ,modalName:'connexion',show:true});
+
 
 
     render(){

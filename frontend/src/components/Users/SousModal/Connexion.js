@@ -11,11 +11,6 @@ import Alert from '@material-ui/lab/Alert';
 import {AccountCircle,Mail,Lock} from "@material-ui/icons"
 
 const styles = theme => ({
-    form: {
-      display: 'flex',
-      flexDirection: 'column',
-      margin: 'auto',
-    },
     button: {
         backgroundColor: "#cc7000",
         borderRadius:15,
@@ -110,8 +105,8 @@ class Connexion extends Component
                 {errors.map(error => (
                     <Alert severity="error" key={error}>{error}</Alert>
                 ))}
-                <form className={classes.form} noValidate>
-                <FormControl error={errors.length > 0}>
+                <form  noValidate>
+                <FormControl fullWidth error={errors.length > 0}>
                     <InputLabel htmlFor="email-input">Adresse email</InputLabel>
                     <Input 
                     name="email"
@@ -128,7 +123,7 @@ class Connexion extends Component
                     />
                 </FormControl>
 
-                <FormControl error={errors.length >0}>
+                <FormControl fullWidth error={errors.length >0}>
                     <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
                     <Input 
                     name="password"

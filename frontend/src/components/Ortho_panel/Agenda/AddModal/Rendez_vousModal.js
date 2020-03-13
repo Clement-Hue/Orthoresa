@@ -32,15 +32,15 @@ class Rendez_vousModal extends Component {
     {
         super(props)
         this.state = {
-          dateDebut : '',
-          heureDebut : '',
-          heureFin:'',
-          patient : '',
-          commentaire : '',
-          list_patient:[],
-          confirme: true,
-          errors : [],
-          loading:false,
+            dateDebut : this.props.dateDebut, 
+            heureDebut: this.props.heureDebut, 
+            heureFin: this.props.heureFin,
+            patient : '',
+            commentaire : '',
+            list_patient:[],
+            confirme: true,
+            errors : [],
+            loading:false
         }
     }
     /**
@@ -111,6 +111,7 @@ class Rendez_vousModal extends Component {
             [e.target.name] : e.target.value
         })
     }
+
     handleSwitch = (e) =>{
         /* change le checkbox pour confirmer le rendez-vous */
         this.setState({
@@ -119,11 +120,6 @@ class Rendez_vousModal extends Component {
     }
 
     componentDidMount(){
-        this.setState({
-            dateDebut : this.props.dateDebut, 
-            heureDebut: this.props.heureDebut, 
-            heureFin: this.props.heureFin
-        })
         this.load_Patients()
     }
 
@@ -139,6 +135,7 @@ class Rendez_vousModal extends Component {
                     <Alert severity="error" key={error}>{error}</Alert>
                 ))}
 
+            <form noValidate>
                 <FormControl fullWidth >
                     <InputLabel id="choix-patient-input">Choix du patient</InputLabel>
                     <Select
@@ -205,7 +202,7 @@ class Rendez_vousModal extends Component {
                         label="Confirmer le rendez-vous"
                     />
                 </FormGroup>
-    
+            </form>
             </DialogContent>
             <DialogActions>
                   {(!confirme) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
