@@ -174,9 +174,11 @@ STATIC_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'staticfiles')
 
 # a changer en prod
 CORS_ORIGIN_ALLOW_ALL = False 
+CORS_ALLOW_CREDENTIALS = True
 CORS_ORIGIN_WHITELIST = (
-    "http://localhost:8080",
-    "https://www.orthoresa.fr",
+    'http://localhost:3000',
+    'http://localhost:8000',
+    "https://www.orthoresa.fr"
 )
 
 AUTHENTICATION_BACKENDS = [

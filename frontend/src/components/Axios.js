@@ -9,7 +9,7 @@ const BASE_URL = "http://localhost:8000/"  // à changer en production
 
 const axiosAuth = axios.create({
     baseUrl:  BASE_URL,
-    withCredentials: true
+    withCredentials: true 
 })
 
 
