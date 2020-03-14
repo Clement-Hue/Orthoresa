@@ -12,14 +12,33 @@ import * as actions_alerte from "Components/store/actions/alerte"
 
  
 const styles = theme => ({
-    buttonModify: {
+})
+
+const WarningMessage = withStyles({
+    root:{
+        color:"#cc7a00",
+        fontWeight:"bold"
+    }
+})(Typography)
+
+const WarningIcon = withStyles({
+    root: {
+        color:"#cc7a00"
+    }
+})(Warning)
+
+const ButtonModify = withStyles({
+    root: {
         backgroundColor: "#cc7000",
         borderRadius:15,
         "&:hover":{
             backgroundColor: "#ffa333"
         }
-    },
-    buttonDelete:{
+    }
+})(Button)
+
+const ButtonDelete = withStyles({
+    root :{
         backgroundColor: "#ff4d4d",
         borderRadius:15,
         "&:disabled": {
@@ -28,19 +47,8 @@ const styles = theme => ({
         "&:hover":{
             backgroundColor: "#ff9999",
         }
-    },
-    dialogFooter:{
-        display: "flex",
-        justifyContent: "space-between"
-    },
-    iconWarning:{
-        color:"#cc7a00"
-    },
-    warning:{
-        color:"#cc7a00",
-        fontWeight:"bold"
     }
-})
+})(Button)
 
 class InfoRdvModal extends Component {
     constructor(props)
@@ -54,20 +62,27 @@ class InfoRdvModal extends Component {
           dateDebut:'',
           showModifyModal : false,
           confirme : false, 
-          loading:false
+          loading:false,
+          minutes:"",
+          hours:""
         }
     }
     /**
-     * Charge le rendez-vous selectionné
+     * Charge le rendez-vous selectionné et set la durée du rendez-vous
      */
     load_Rendez_vous(){
         axiosAuth.get(`/ortho/rendez_vous/${this.props.rdv_id}/`)
           .then(response => {
               var rdv = response.data
+              let minutes = moment(rdv.fin).diff(moment(rdv.debut),"minutes") 
+              const hours = Math.floor(minutes / 60)
+              minutes = minutes % 60
               this.setState({
                   patient: rdv.patient,
                   commentaire: rdv.commentaire,
                   confirme: rdv.confirme,
+                  minutes,
+                  hours,
                   dateDebut:  moment(rdv.debut).format('DD MMMM YYYY'),
                   heureDebut: moment(rdv.debut).format('HH:mm'),
                   heureFin: moment(rdv.fin).format('HH:mm'),
@@ -78,11 +93,15 @@ class InfoRdvModal extends Component {
           });
       }
 
+    /**
+     * Lors du clic sur le rendez-vous le modal d'info s'ouvre
+     */
     handleModify = () =>{
         this.setState({
             showModifyModal : true,
         })
     }
+
     /**
      * Supprime le rendez-vous
      */
@@ -100,6 +119,7 @@ class InfoRdvModal extends Component {
                 console.log(error.response)
             })
     }
+
     
     componentDidMount(){
         this.load_Rendez_vous()
@@ -107,13 +127,9 @@ class InfoRdvModal extends Component {
 
     render(){
         const {dateDebut,heureDebut,heureFin,commentaire} = this.state
-        let minutes = moment(heureFin,"HH:mm").diff(moment(heureDebut,"HH:mm"),"minutes") 
-        const hours = Math.floor(minutes / 60)
-        minutes = minutes % 60
-        const {patient,confirme} = this.state
-        const {classes} = this.props
+        const {patient,confirme,minutes,hours} = this.state
         if (this.state.showModifyModal)
-            return <ModifyRdvModal {...this.props} {...this.state}/> 
+            return <ModifyRdvModal  {...this.props} {...this.state}/> 
         return(
             <>
             <DialogTitle>
@@ -152,12 +168,12 @@ class InfoRdvModal extends Component {
                     {confirme ? "" :
                     <ListItem>
                         <ListItemIcon>
-                            <Warning className={classes.iconWarning} size={40}/>
+                            <WarningIcon size={40}/>
                         </ListItemIcon>
                         <ListItemText primary={
-                            <Typography className={classes.warning} >
-                                    Le rendez-vous n'est pas confirmé
-                            </Typography>
+                            <WarningMessage>
+                                Le rendez-vous n'est pas confirmé
+                            </WarningMessage>
                             }
                              />
                     </ListItem>
@@ -167,14 +183,14 @@ class InfoRdvModal extends Component {
             <DialogActions>
                 <Grid container justify="space-between">
                 {this.state.loading ?
-                    <Button className={classes.buttonDelete} variant="contained" disabled>
+                    <ButtonDelete variant="contained" disabled>
                         <CircularProgress size={24}/>
                             Suppression...
-                    </Button>
+                    </ButtonDelete>
                     :
-                    <Button className={classes.buttonDelete} variant="contained" onClick={this.handleDelete}>Supprimer </Button>
+                    <ButtonDelete  variant="contained" onClick={this.handleDelete}>Supprimer </ButtonDelete>
                 }
-                    <Button className={classes.buttonModify} variant="contained" onClick={this.handleModify}>Modifier </Button>
+                    <ButtonModify  variant="contained" onClick={this.handleModify}>Modifier </ButtonModify>
                 </Grid>
             </DialogActions>
             </>

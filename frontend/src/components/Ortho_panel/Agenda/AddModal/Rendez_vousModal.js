@@ -9,8 +9,9 @@ import axiosAuth from "Components/Axios"
 import {errorMessage} from "../handleError"
  
 const styles = theme => ({
-    tabs:{
-        color:"#be6b02"
+    tabTitle:{
+        fontSize: 12,
+        color:"#be6b02",
     },
     button: {
         backgroundColor: "#cc7000",
@@ -112,8 +113,21 @@ class Rendez_vousModal extends Component {
         })
     }
 
+    /**
+     * Enregistre le rendez-vous lorsqu'on appuie sur Entré
+     */
+    handleKeyPress = (event) => {
+        if (event.key === "Enter"){
+            event.preventDefault()
+            this.handleSubmit()
+        }
+    }
+
+
+    /**
+     * Change le state confirme via le switch
+     */
     handleSwitch = (e) =>{
-        /* change le checkbox pour confirmer le rendez-vous */
         this.setState({
             [e.target.name] : e.target.checked,
         })
@@ -130,7 +144,7 @@ class Rendez_vousModal extends Component {
         const {classes} = this.props
         return(
             <>
-            <DialogContent>
+            <DialogContent onKeyPress={this.handleKeyPress}>
                 {errors.map(error => (
                     <Alert severity="error" key={error}>{error}</Alert>
                 ))}
@@ -197,7 +211,7 @@ class Rendez_vousModal extends Component {
                 <FormGroup row>
                     <FormControlLabel
                         control={
-                        <Switch name="confirme" checked={confirme} onChange={this.handleSwitch} value="checkedA" />
+                        <Switch name="confirme" checked={confirme} onChange={this.handleSwitch} />
                         }
                         label="Confirmer le rendez-vous"
                     />

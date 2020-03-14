@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import {Table } from 'react-bootstrap';
-import {Snackbar,Container, Button, CircularProgress} from "@material-ui/core"
+import {DialogTitle,Dialog,DialogActions,DialogContent, DialogContentText,Snackbar,Container, Button, CircularProgress} from "@material-ui/core"
 import Alert from '@material-ui/lab/Alert';
 import { withStyles } from "@material-ui/core/styles";
 import axiosAuth from "../../Axios";
@@ -24,7 +24,10 @@ class listePatientPage extends Component
             liste_patient: [],
             activatedPatient_id : -1,
             loading: false,
-            successChange: false
+            successChange: false,
+            showConfirme: false,
+            refused: false,
+            patient_id: -1
         }
     }
 
@@ -67,7 +70,6 @@ class listePatientPage extends Component
                     loading:false
                 })
                 alert("Une erreur s'est produite")
-                console.log(error)
             })
     }
 
@@ -78,9 +80,9 @@ class listePatientPage extends Component
      * @param {int} patient_id: id du patient à supprimé
      * @param {bool} refused: permet de savoir si le patient a été supprimé ou refusé
      */
-    supprime_patient = (patient_id,refused) => {
-//        if (!confirm(`Êtes-vous sûr de vouloir ${refused ? "refusé" : "supprimer"} ce patient ?`))
-//            return
+    supprime_patient () {
+        const {patient_id, refused} = this.state
+        this.handleCloseConfirme()
         axiosAuth.delete(`/ortho/patient/${patient_id}/supprime/`)
             .then(response => {
                 // Suppression du patient de la liste des patient
@@ -97,7 +99,6 @@ class listePatientPage extends Component
             })
             .catch(error => {
                 alert("Une erreur s'est produite")
-                console.log(error.response)
             })
 
     }
@@ -126,6 +127,20 @@ class listePatientPage extends Component
            liste_patient: [...this.state.liste_patient,new_patient] 
         })
     }
+
+    /**
+     * Ouvre le dialog de confirmation et met à jour le state patient_id 
+     * @param {int} patient_id : id du patient
+     * @param {bool} refused : permet de savoir si l'ortho a refusé ou supprimé un patient
+     */
+    handleDeletePatient(patient_id,refused){
+        this.setState({
+            patient_id,
+            refused,
+            showConfirme:true
+        })
+    }
+
 
 
     /**
@@ -159,16 +174,11 @@ class listePatientPage extends Component
                                 }
                             </td>
                             <td>
-                                <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id,true)} >
+                                <Button color="secondary"  onClick={this.handleDeletePatient.bind(this,patient.id,true)} >
                                     Refuser
                                 </Button>
                             </td>
                         </tr>
-                    return (
-                        <td>
-                            Aucun
-                        </td>
-                    )
                 })}
                 </tbody>
             </Table>
@@ -215,21 +225,46 @@ class listePatientPage extends Component
                                     />
                                 </td>
                                 <td>
-                                    <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id,false)} variant="contained">
+                                    <Button color="secondary"  onClick={this.handleDeletePatient.bind(this,patient.id,false)} variant="contained">
                                     Supprimer 
                                     </Button>
                                 </td>
                             </tr>
-                        return (
-                            <td>
-                                Aucun
-                            </td>
-                        )
                     })}
                 </tbody>
             </Table>
         )
     } 
+
+    /**
+     * Dialog de demande confirmation lorsque l'ortho refuse ou supprime un patient
+     */
+    dialogConfirme = () => {
+        const {showConfirme,refused} = this.state
+        return (
+            <Dialog
+            open={showConfirme}
+            onClose={this.handleCloseConfirme}
+            aria-labelledby="alert-supprime-patient"
+            aria-describedby="alert-confirmation"
+          >
+                <DialogTitle id="alert-supprime-patient">Êtes-vous sûr de vouloir {refused ? "refuser" : "supprimer"} ce patient ?</DialogTitle>
+                <DialogContent>
+                    <DialogContentText id="alert-confirmation">
+                        Si vous continuez ce patient sera définitivement supprimé
+                    </DialogContentText>
+                    </DialogContent>
+                    <DialogActions>
+                    <Button onClick={this.handleCloseConfirme} color="primary">
+                        Annuler
+                    </Button>
+                    <Button onClick={this.supprime_patient.bind(this)} color="secondary" variant="contained" autoFocus>
+                        {refused ? "Refuser" : "Supprimer"}
+                    </Button>
+                </DialogActions>
+          </Dialog>
+        )
+    }
 
     handleCloseAlert = (event,reason) => {
         if (reason === "clickaway")
@@ -238,6 +273,8 @@ class listePatientPage extends Component
             successChange:false
         })
     }
+
+    handleCloseConfirme = () => {this.setState({showConfirme:false})}
 
     componentDidMount(){
         this.load_patient()
@@ -249,6 +286,7 @@ class listePatientPage extends Component
         const {successChange} = this.state
         return (
             <>
+            <this.dialogConfirme/>
                 <Container maxWidth="sm">
                     <Snackbar 
                     anchorOrigin={{vertical:"top",horizontal:"center"}} 

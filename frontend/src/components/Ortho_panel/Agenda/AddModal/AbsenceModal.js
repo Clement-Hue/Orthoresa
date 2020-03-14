@@ -8,8 +8,9 @@ import axiosAuth from  "Components/Axios"
 import {errorMessage} from "../handleError"
 
 const styles = theme  => ({
-    tabs:{
-        color:"#be6b02"
+    tabTitle:{
+        fontSize: 12,
+        color:"#be6b02",
     },
     button: {
         backgroundColor: "#cc7000",
@@ -77,6 +78,17 @@ class AbsenceModal extends Component {
     }
 
     /**
+     * Enregistre l'absence lorsqu'on appuie sur Entré
+     */
+    handleKeyPress = (event) => {
+        if (event.key === "Enter"){
+            event.preventDefault()
+            this.handleSubmit()
+        }
+    }
+
+
+    /**
      * @param  {} e 
      * Met à jour les states du formulaire en cas d'événemnt onChange 
      */
@@ -94,7 +106,7 @@ class AbsenceModal extends Component {
         const {classes} = this.props
         return(
             <>
-            <DialogContent>
+            <DialogContent onKeyPress={this.handleKeyPress}>
             <form noValidate>
                 {errors.map(error => (
                     <Alert severity="error" key={error}>{error}</Alert>
