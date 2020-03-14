@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { withStyles } from "@material-ui/core/styles";
-import {Spinner, Modal,Table} from 'react-bootstrap';
-import {CircularProgress,Typography,AppBar,Toolbar,
+import {Spinner, Table} from 'react-bootstrap';
+import {AppBar,Toolbar,
     Dialog, Button , Container } from "@material-ui/core"
 import {Close} from "@material-ui/icons"
 import PrendreRdv from "./PrendreRdv"
@@ -43,8 +43,8 @@ class ListeRdvPage extends Component
      * @param {int} rdv_id: id du rendez-vous à annuler
      */
     Annule_Rendez_vous (rdv_id) {
-        if (!confirm(`Êtes-vous sûr de vouloir annuler ce rendez-vous ?`))
-            return
+ //       if (!confirm(`Êtes-vous sûr de vouloir annuler ce rendez-vous ?`))
+ //           return
         this.setState({loading:true, rdv_id_annule: rdv_id})
         axiosAuth.delete(`/calendrier/rendez_vous/${rdv_id}/annulation/`)
             .then(response => {

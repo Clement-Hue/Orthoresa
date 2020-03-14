@@ -79,8 +79,8 @@ class listePatientPage extends Component
      * @param {bool} refused: permet de savoir si le patient a été supprimé ou refusé
      */
     supprime_patient = (patient_id,refused) => {
-        if (!confirm(`Êtes-vous sûr de vouloir ${refused ? "refusé" : "supprimer"} ce patient ?`))
-            return
+//        if (!confirm(`Êtes-vous sûr de vouloir ${refused ? "refusé" : "supprimer"} ce patient ?`))
+//            return
         axiosAuth.delete(`/ortho/patient/${patient_id}/supprime/`)
             .then(response => {
                 // Suppression du patient de la liste des patient

@@ -1,8 +1,7 @@
-import React, { Component, lazy, Suspense} from 'react';
+import React, { Component } from 'react';
 import {connect} from 'react-redux'
 import { Link,withRouter } from 'react-router-dom';
 import routes from "../Routes";
-const ConnectModal = lazy(() => import("../Users/ConnectModal"))
 import * as actions_auth from "../store/actions/auth"
 import * as actions_alerte from "../store/actions/alerte"
 import clsx from 'clsx';
@@ -18,6 +17,7 @@ import SettingsIcon from '@material-ui/icons/Settings';
 import MenuIcon from '@material-ui/icons/Menu';
 import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
+import ConnectModal from "../Users/ConnectModal"
 
 const drawerWidth = 240;
 
@@ -231,9 +231,7 @@ class NavigationBar extends Component
                 {this.props.isAuthenticated ?
                     <Button variant='contained' className={classes.button} onClick={this.handleDeconnexion}> Déconnexion</Button>
                     :
-                    <Suspense fallback={<div>Chargement...</div>}>
                         <ConnectModal />
-                    </Suspense>
                     }
               </Toolbar>
             </AppBar>

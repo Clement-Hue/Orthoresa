@@ -61,6 +61,7 @@ export const authLogin = (email, password) => {
         })
         .catch(error => {
             reject(error)
+            console.log(error.response)
             dispatch(authFail(error));
         })
     })

@@ -1,6 +1,13 @@
 import React, {Component, Suspense, lazy } from 'react';
 import {BrowserRouter as Router, Route ,Switch} from "react-router-dom";
 import {CircularProgress} from "@material-ui/core"
+import NavDrawer from "./Header/NavigationBar"
+import {NotFoundPage} from "./Pages/"
+
+import {connect} from 'react-redux'
+import routes from "./Routes";
+import * as actions_auth from "./store/actions/auth"
+
 
 // importe les modules dynamiquements (split de bundel)
 const HomePage = lazy(() => import("./Pages/HomePage"))
@@ -10,13 +17,6 @@ const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/parametre'))
 const ListeRdvPage = lazy(() => import('./Patient/ListeRdvPage'))
 const ResetPasswordPage = lazy(() => import('./Users/ResetPasswordPage'))
 const ComptePage = lazy(() => import("./Users/ComptePage"))
-import NavDrawer from "./Header/NavigationBar"
-import {NotFoundPage} from "./Pages/"
-
-import {connect} from 'react-redux'
-import routes from "./Routes";
-import * as actions_auth from "./store/actions/auth"
-
 
 class App extends Component 
 {
