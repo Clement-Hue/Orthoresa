@@ -6,11 +6,11 @@ import "./css/base.css";
 import store from "./components/store/store";
 import { Provider } from 'react-redux';
 import * as serviceWorker from './serviceWorker';
-import axios from "axios"
+//import axios from "axios"
 
-const BASE_URL = "http://localhost:8000/"  // à changer en production
+//const BASE_URL = "http://localhost:8000/"  // à changer en production
 
-axios.defaults.baseURL=BASE_URL
+//axios.defaults.baseURL=BASE_URL
 
 ReactDOM.render(
   <Provider store={store} >
