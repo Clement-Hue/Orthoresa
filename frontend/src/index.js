@@ -6,11 +6,12 @@ import "./css/base.css";
 import store from "./components/store/store";
 import { Provider } from 'react-redux';
 import * as serviceWorker from './serviceWorker';
-//import axios from "axios"
+import axios from "axios"
 
-//const BASE_URL = "http://localhost:8000/"  // à changer en production
-
-//axios.defaults.baseURL=BASE_URL
+// Permet de se connecter à l'api en development
+if (process.env.NODE_ENV === "development"){
+  axios.defaults.baseURL = process.env.REACT_APP_BASE_URL
+}
 
 ReactDOM.render(
   <Provider store={store} >

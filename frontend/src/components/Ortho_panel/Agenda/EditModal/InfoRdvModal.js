@@ -157,16 +157,13 @@ class InfoRdvModal extends Component {
                         {`${hours > 0 ?  `${hours} heure(s)` : ""} ${minutes > 0 ? `${minutes} minutes` :""} (${heureDebut} - ${heureFin})`}
                         /> 
                     </ListItem>
-                    {commentaire !== "" ? 
-                    <ListItem>
+                    <ListItem hidden={commentaire === ""}>
                         <ListItemIcon>
                             <Comment />
                         </ListItemIcon>
                         <ListItemText primary="Commentaire" secondary={`${commentaire}`}/> 
                     </ListItem>
-                    :""}
-                    {confirme ? "" :
-                    <ListItem>
+                    <ListItem hidden={confirme}>
                         <ListItemIcon>
                             <WarningIcon size={40}/>
                         </ListItemIcon>
@@ -177,7 +174,6 @@ class InfoRdvModal extends Component {
                             }
                              />
                     </ListItem>
-                    }
                 </List>
             </DialogContent>
             <DialogActions>

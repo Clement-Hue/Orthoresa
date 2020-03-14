@@ -5,13 +5,15 @@ import * as actions from "./store/actions/auth"
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
 
 
-const BASE_URL = "http://localhost:8000/"  // à changer en production
 
 const axiosAuth = axios.create({
-    //baseURL:  BASE_URL,
     withCredentials: true
 })
 
+// Permet de se connecter à l'api en development
+if (process.env.NODE_ENV === "development"){
+    axiosAuth.defaults.baseURL = process.env.REACT_APP_BASE_URL
+}
 
 /**
  * Intercepte les requếte pour y mettre le token

@@ -23,17 +23,19 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = 'ys%mhct3ouw0^yk6hej1*_bma9v3k@4@)03%a@atxmk_-nxt^!'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False # à changer en production 
+DEBUG = os.environ.get("orthoresa_debug") =="True" # à changer en production 
 DOMAIN = "orthoresa.fr" # à changer en production
 SITE_NAME = "Orthoresa"
+
 
 
 ADMINS = [('clement', 'clementhuee@gmail.com')] # supposé envoyé un mail en cas d'erreur
 
 ALLOWED_HOSTS = ["localhost","orthoresa.fr","ec2-15-236-66-83.eu-west-3.compute.amazonaws.com","www.orthoresa.fr"]
-CSRF_COOKIE_SECURE = True
-SESSION_COOKIE_SECURE = True
-SECURE_SSL_REDIRECT = True #à changer en production 
+if DEBUG is False:
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True #à changer en production 
 
 #DEBUG_PROPAGATE_EXCEPTIONS = True # important pour voir les erreurs en production
 
