@@ -1,15 +1,14 @@
 import React, { Component } from 'react';
 import axiosAuth from "Components/Axios";
-import {Modal, Button } from 'react-bootstrap';
-import {Dialog} from "@material-ui/core"
-import FullCalendar from '@fullcalendar/react'
+import {Dialog} from "@material-ui/core";
+import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import frLocale from '@fullcalendar/core/locales/fr';
 import './fullcalendar.scss' // webpack must be configured to do this
 import interactionPlugin from '@fullcalendar/interaction';
-import {ModifyAbs_Modal,InfoRdvModal,Agenda_AddModal} from '.'
+import {ModifyAbsModal,InfoRdvModal,AgendaAddModal} from '.'
 
 
 
@@ -182,6 +181,7 @@ class Fullcalendar extends Component
             case "abs":
                 new_event = this.create_absenceObject(new_event_data);
                 break;
+            default:return
         }
         calendar.addEvent(new_event)
       }
@@ -239,6 +239,7 @@ class Fullcalendar extends Component
                     }
                     this.Modify_Rendez_vous(data,id)
                     break;
+                default: return;
           }
       }
 
@@ -259,6 +260,7 @@ class Fullcalendar extends Component
                 this.setState({rdv_id:id})
                 this.open_RdvEditModal()
                 break;
+            default: return;
         }
     }
 
@@ -332,7 +334,7 @@ class Fullcalendar extends Component
         onClose={this.closeAddModal} 
         aria-labelledby="form-add-event"
         >
-            <Agenda_AddModal
+            <AgendaAddModal
               new_event={this.ajout_event}
               selected_cell={this.state.selected_cell}
               closeModal={this.closeAddModal}
@@ -363,7 +365,7 @@ class Fullcalendar extends Component
         aria-labelledby="form-abs"
         >
 
-            <ModifyAbs_Modal
+            <ModifyAbsModal
             update_event={this.update_event}
             delete_event={this.delete_event}
             closeModal={this.close_AbsEditdModal}

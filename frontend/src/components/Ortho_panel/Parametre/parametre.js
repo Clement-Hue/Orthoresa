@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import {Form  } from 'react-bootstrap';
 import {MenuItem, InputLabel, Select, FormControl, Table, TableBody,
     TableCell,TableContainer,TableHead,TableRow, Switch, TextField,
     Button, Container } from "@material-ui/core"
@@ -99,7 +98,7 @@ class ParametrePage extends Component
     handleInputHoraireChange = (jour_id,horaire_name,e) =>{
         e.preventDefault()
         let {jours} = this.state
-        let jour = jours.find(jour => jour.id == jour_id)
+        let jour = jours.find(jour => jour.id === jour_id)
         switch(horaire_name){
             case "debut_jour":
                 jour.debut_jour = e.target.value
@@ -148,7 +147,7 @@ class ParametrePage extends Component
      */
     handleInputCheckbox = (jour_id,e) =>{
         let {jours} = this.state
-        jours.find(jour => jour.id == jour_id).jourOnOff = e.target.checked
+        jours.find(jour => jour.id === jour_id).jourOnOff = e.target.checked
         this.setState({
             jours,
             changement: true

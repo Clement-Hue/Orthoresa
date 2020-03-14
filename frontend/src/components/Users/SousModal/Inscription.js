@@ -148,12 +148,12 @@ load_ortho() {
         e.preventDefault()
         let errors = []
         let errorIndicator = {password:false}
-        if (this.state.password_confirm != this.state.password){
+        if (this.state.password_confirm !== this.state.password){
             errorIndicator.password = true 
             errors.push("Les mots de passe ne correspondent pas")
         }
         ["email","nom","prenom","password"].forEach(field => {
-            if (this.state[field] == ''){
+            if (this.state[field] === ''){
                 errorIndicator[field] = true
                 if (!errors.includes("Veuillez remplir tous les champs obligatoires"))
                     errors.push("Veuillez remplir tous les champs obligatoires")

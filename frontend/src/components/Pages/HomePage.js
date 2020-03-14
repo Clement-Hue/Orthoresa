@@ -18,7 +18,7 @@ class HomePage extends Component
                           Plateforme en ligne pour prendre rendez-vous avec votre orthophoniste.
                           Connectez-vous pour prendre rendez-vous !
                     </p>
-                <img src={banniere} />
+                <img src={banniere} alt="Orthoresa" />
                 </Col>
             </Row>
         </Container>

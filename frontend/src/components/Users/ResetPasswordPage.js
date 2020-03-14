@@ -50,10 +50,10 @@ class ResetPasswordPage extends Component{
     handleNewPassword = (e) =>{
         e.preventDefault()
         let errors = []
-        if (this.state.new_password != this.state.password_confirm){
+        if (this.state.new_password !== this.state.password_confirm){
             errors.push("Les mots de passe ne correspondent pas")
         }
-        else if (this.state.new_password == "" || this.state.password_confirm == ""){
+        else if (this.state.new_password === "" || this.state.password_confirm === ""){
             errors.push("Veuillez remplir tous champs")
         }
         if (errors.length > 0){

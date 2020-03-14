@@ -130,7 +130,7 @@ class NavigationBar extends Component
      * @param {object} prevProps 
      */
     componentDidUpdate(prevProps){
-        if (this.props.is_ortho != prevProps.is_ortho){
+        if (this.props.is_ortho !== prevProps.is_ortho){
             this.props.alert_nonActive_patient()
             this.props.alert_nonConfirme_rdv()
         }

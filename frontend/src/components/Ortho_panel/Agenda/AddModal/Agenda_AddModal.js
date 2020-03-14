@@ -3,7 +3,7 @@ import {  Tabs,Tab  } from "@material-ui/core"
 import { withStyles } from "@material-ui/core/styles";
 import moment from 'moment';
 import AbsenceModal from "./AbsenceModal";
-import Rendez_vousModal from "./Rendez_vousModal";
+import RendezVousModal from "./Rendez_vousModal";
 
 
 const styles = theme => ({
@@ -12,7 +12,8 @@ const styles = theme => ({
 const MyTabs = withStyles({
     root:{
         color:"#be6b02",
-        backgroundColor:"#fff2e6"
+        backgroundColor:"#fff2e6",
+        fontSize:"10px"
     },
     indicator: {
         backgroundColor:"red"
@@ -50,7 +51,7 @@ class Agenda_AddModal extends Component {
     switchModal = ({modal}) =>(
         <>
          {{
-          rendez_vous: <Rendez_vousModal {...this.props} {...this.state}/>,
+          rendez_vous: <RendezVousModal {...this.props} {...this.state}/>,
           absence: <AbsenceModal {...this.props} {...this.state}/>
          }[modal]}
         </>

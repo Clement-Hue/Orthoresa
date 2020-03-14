@@ -6,7 +6,7 @@ import {Warning, Person, Event, Comment, Schedule } from "@material-ui/icons"
 import { withStyles } from "@material-ui/core/styles";
 import axiosAuth from "Components/Axios";
 import moment from 'moment'
-import ModifyRdv_Modal from "./ModifyRdv_Modal";
+import ModifyRdvModal from "./ModifyRdv_Modal";
 import {connect} from 'react-redux'
 import * as actions_alerte from "Components/store/actions/alerte"
 
@@ -113,7 +113,7 @@ class InfoRdvModal extends Component {
         const {patient,confirme} = this.state
         const {classes} = this.props
         if (this.state.showModifyModal)
-            return <ModifyRdv_Modal {...this.props} {...this.state}/> 
+            return <ModifyRdvModal {...this.props} {...this.state}/> 
         return(
             <>
             <DialogTitle>

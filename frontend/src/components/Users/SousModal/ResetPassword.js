@@ -51,7 +51,7 @@ class ResetPassword extends Component{
             })
             .catch(error => {
                 let errors = []
-                if (error.response.status == 404){
+                if (error.response.status === 404){
                     errors.push("Adresse mail non trouvé");
                 }
                 else if (error.response.data.email !== undefined) {
@@ -73,7 +73,7 @@ class ResetPassword extends Component{
         e.preventDefault();
         let errors = [];
         let data = {email:this.state.email};
-        if (this.state.email == ""){
+        if (this.state.email === ""){
             errors.push("Veuillez saisir une adresse mail");
         }
         if (errors.length >0){

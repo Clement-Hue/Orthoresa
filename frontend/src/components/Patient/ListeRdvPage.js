@@ -49,7 +49,7 @@ class ListeRdvPage extends Component
         axiosAuth.delete(`/calendrier/rendez_vous/${rdv_id}/annulation/`)
             .then(response => {
                 // Suppression du rendez-vous de la liste
-                let index = this.state.liste_futurRdv.findIndex(rdv => rdv.id == rdv_id);
+                let index = this.state.liste_futurRdv.findIndex(rdv => rdv.id === rdv_id);
                 let liste_futurRdv = [...this.state.liste_futurRdv];
                 liste_futurRdv.splice(index,1);
                 this.setState({
@@ -128,7 +128,7 @@ class ListeRdvPage extends Component
                         }
                     </td>
                     <td>
-                    {(this.state.rdv_id_annule == rdv.id && this.state.loading)?
+                    {(this.state.rdv_id_annule === rdv.id && this.state.loading)?
                         <Button color="secondary" variant="contained" disabled>
                             <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
                                 Annulation...

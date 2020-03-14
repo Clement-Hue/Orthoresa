@@ -80,7 +80,7 @@ class ModifyRdv_Modal extends Component {
      */
     handleInputChange = (e) =>{
         e.preventDefault()
-        if (this.state.confirme === true && (this.propsDateDebut != this.state.dateDebut || this.props.heureDebut != this.state.heureDebut)){
+        if (this.state.confirme === true && (this.propsDateDebut !== this.state.dateDebut || this.props.heureDebut !== this.state.heureDebut)){
             this.setState({alert_mail:true})
         }
         this.setState({

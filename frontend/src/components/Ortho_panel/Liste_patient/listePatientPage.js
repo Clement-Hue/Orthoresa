@@ -53,7 +53,7 @@ class listePatientPage extends Component
         })
         axiosAuth.put(`/ortho/patient/${patient_id}/activation/`)
             .then(response => {
-                let index = this.state.liste_patient.findIndex(patient => patient.id == patient_id)
+                let index = this.state.liste_patient.findIndex(patient => patient.id === patient_id)
                 let liste_patient = [...this.state.liste_patient]
                 liste_patient[index].is_active = true
                 this.setState({
@@ -84,7 +84,7 @@ class listePatientPage extends Component
         axiosAuth.delete(`/ortho/patient/${patient_id}/supprime/`)
             .then(response => {
                 // Suppression du patient de la liste des patient
-                let index = this.state.liste_patient.findIndex(patient => patient.id == patient_id);
+                let index = this.state.liste_patient.findIndex(patient => patient.id === patient_id);
                 let liste_patient = [...this.state.liste_patient];
                 liste_patient.splice(index,1);
                 this.setState({
@@ -133,7 +133,7 @@ class listePatientPage extends Component
      * Bouton d'activation présent pour pouvoir activé le patient
      */
     listPatient_nonActive = () => {
-        const {liste_patient,successChange} = this.state
+        const {liste_patient} = this.state
         const {classes} = this.props
         return (
             <Table responsive striped bordered hover size="sm">
@@ -145,25 +145,30 @@ class listePatientPage extends Component
                 <tbody>
                 {liste_patient.map(patient => {
                     if (!patient.is_active) 
-                    return <tr key={patient.id}>
-                        <td style={{width: "75%"}}>
-                            {patient.nom} {patient.prenom}
-                        </td>
-                        <td style={{textAlign:"center"}}> 
-                            {(this.state.activatedPatient_id == patient.id && this.state.loading)?
-                            <CircularProgress size={20} />
-                            :
-                            <Button className={classes.activeButton} onClick={this.activate_patient.bind(this,patient.id)} >
-                                Valider
-                            </Button>
-                            }
-                        </td>
+                        return <tr key={patient.id}>
+                            <td style={{width: "75%"}}>
+                                {patient.nom} {patient.prenom}
+                            </td>
+                            <td style={{textAlign:"center"}}> 
+                                {(this.state.activatedPatient_id === patient.id && this.state.loading)?
+                                <CircularProgress size={20} />
+                                :
+                                <Button className={classes.activeButton} onClick={this.activate_patient.bind(this,patient.id)} >
+                                    Valider
+                                </Button>
+                                }
+                            </td>
+                            <td>
+                                <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id,true)} >
+                                    Refuser
+                                </Button>
+                            </td>
+                        </tr>
+                    return (
                         <td>
-                            <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id,true)} >
-                                Refuser
-                            </Button>
+                            Aucun
                         </td>
-                    </tr>
+                    )
                 })}
                 </tbody>
             </Table>
@@ -197,24 +202,29 @@ class listePatientPage extends Component
                 <tbody>
                     {liste_patient.map(patient => {
                         if (patient.is_active) 
-                        return <tr key={patient.id}>
+                            return <tr key={patient.id}>
+                                <td>
+                                    {patient.nom} {patient.prenom} 
+                                </td>
+                                <td >
+                                    <Select
+                                        onChange = {this.change_rdv_duration.bind(this,patient.id)}
+                                        options={options}
+                                        defaultValue={options.find(option => option.value === patient.details.rdv_duration)}
+                                        menuPortalTarget={document.body}
+                                    />
+                                </td>
+                                <td>
+                                    <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id,false)} variant="contained">
+                                    Supprimer 
+                                    </Button>
+                                </td>
+                            </tr>
+                        return (
                             <td>
-                                {patient.nom} {patient.prenom} 
+                                Aucun
                             </td>
-                            <td >
-                                <Select
-                                    onChange = {this.change_rdv_duration.bind(this,patient.id)}
-                                    options={options}
-                                    defaultValue={options.find(option => option.value == patient.details.rdv_duration)}
-                                    menuPortalTarget={document.body}
-                                />
-                            </td>
-                            <td>
-                                <Button color="secondary"  onClick={this.supprime_patient.bind(this,patient.id,false)} variant="contained">
-                                   Supprimer 
-                                </Button>
-                            </td>
-                        </tr>
+                        )
                     })}
                 </tbody>
             </Table>
