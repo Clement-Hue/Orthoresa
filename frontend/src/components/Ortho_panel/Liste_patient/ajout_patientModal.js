@@ -1,12 +1,21 @@
 import React, { Component } from 'react';
-import {Modal,Form, Alert, Row } from 'react-bootstrap';
 import { withStyles } from "@material-ui/core/styles";
-import {CircularProgress,Fab,Button} from "@material-ui/core"
-import {PersonAdd} from "@material-ui/icons"
+import {Dialog,DialogContent,DialogActions,CircularProgress,Fab,
+    Button, DialogTitle, FormControl,Input,InputAdornment,
+    InputLabel} from "@material-ui/core"
+import {Face,PersonAdd,Mail,Phone, Person} from "@material-ui/icons"
+import Alert from '@material-ui/lab/Alert';
 import axiosAuth from "../../Axios"
 
 
 const styles = theme => ({
+    dialogPaper: {
+        backgroundColor: "#fcf1e9",
+        borderStyle:"solid",
+        borderWidth:10,
+        borderColor: "#eca979",
+        borderRadius:30
+    },
     iconAdd: {
         backgroundColor: "#77b300",
         "&:hover":{
@@ -22,6 +31,14 @@ const styles = theme => ({
         "&:hover":{
             backgroundColor: "#ffa333"
         }
+    },
+    input: {
+        width: "50%"
+    },
+    title:{
+    },
+    iconTitle:{
+        fontSize:40,
     }
 })
 
@@ -85,7 +102,6 @@ ajout_patient (data) {
      * sont remplis et créer les data a envoyé
      */
     handleSubmit = (e) => {
-        e.preventDefault()
         let errors = []
         let errorIndicator = {password:false};
         ["email","nom","prenom"].forEach(field => {
@@ -111,6 +127,18 @@ ajout_patient (data) {
         this.ajout_patient(data)
         }
 
+
+    /**
+     * Ajoute le patient lorsqu'on appuie sur Entré
+     */
+    handleKeyPress = (event) => {
+        if (event.key === "Enter"){
+            event.preventDefault()
+            this.handleSubmit()
+        }
+    }
+
+
     /**
      * Met à jour les states du formulaire en cas d'événemnt onChange 
      * @param  {} e 
@@ -123,47 +151,111 @@ ajout_patient (data) {
     }
 
     handleOpen= () => {this.setState({show:true})}
-    handleClose = () => {this.setState({show:false})}
+    /**
+     * Renitialise tout lorsque l'on quitte le modal
+     */
+    handleClose = () => {
+        this.setState({
+            show:false,
+            errors: [],
+            errorIndicator : {email:false,nom:false,prenom:false},
+            email: '',
+            nom: '',
+            prenom: '',
+            numero_tel:''
+        })
+    }
 
     render(){
-        const {errors} = this.state
-        const {errorIndicator} = this.state
+        const {errors,errorIndicator,show} = this.state
         const {classes} = this.props
         return (
             <>
             <Fab variant="extended" className={classes.iconAdd} onClick={this.handleOpen} aria-label="add-patient">
                 <PersonAdd />
             </Fab>
-            <Modal show={this.state.show} onHide={this.handleClose}>
-                <Modal.Header closeButton>
-                    <Modal.Title>Ajouter un patient</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                <Form>
-                {errors.map(error => (
-                    <Alert variant="danger" key={error}>{error}</Alert>
-                ))}
-                <Form.Group  controlId="nomID" >
-                    <Form.Label> Nom</Form.Label>
-                    <Form.Control className={(errorIndicator.nom) ?'is-invalid':""}   type="text" name='nom' placeholder="Entrez votre nom" onChange={this.handleInputChange} />
-                </Form.Group>
-                <Form.Group controlId="nomID">
-                    <Form.Label> Prénom</Form.Label>
-                    <Form.Control className={(errorIndicator.prenom) ?'is-invalid':""} type="text" name='prenom' placeholder="Entrez votre prénom" onChange={this.handleInputChange} />
-                </Form.Group>
-                <Form.Group controlId="emailID">
-                    <Form.Label> Adresse mail</Form.Label>
-                    <Form.Control className={(errorIndicator.email) ?'is-invalid':""}  type="email" name='email' placeholder="Entrez votre adresse mail" onChange={this.handleInputChange} />
-                </Form.Group>
-                <Form.Group controlId="emailID">
-                    <Form.Label> Numéro de téléphone (Optionnel)</Form.Label>
-                    <Form.Control className={(errorIndicator.numero_tel) ?'is-invalid':""}  type="text" name='numero_tel' placeholder="Entrez votre numéro de téléphone" onChange={this.handleInputChange} />
-                </Form.Group>
-            </Form>
+            <Dialog  
+                open={show} 
+                fullWidth maxWidth="xs"
+                onClose={this.handleClose} 
+                aria-labelledby="ajout-patient-dialog"
+                PaperProps={{
+                    className:classes.dialogPaper,
+                }}
+                >
+                <DialogTitle className={classes.title}>
+                    <Face className={classes.iconTitle} /> Ajouter un patient
+                </DialogTitle>
+                <DialogContent onKeyPress={this.handleKeyPress}>
+                    <form noValidate>
+                        {errors.map(error => (
+                            <Alert severity="error" key={error}>{error}</Alert>
+                        ))}
 
-                </Modal.Body>
-                <Modal.Footer>
-                    <Row>
+                        <FormControl className={classes.input}  margin="dense" error={errorIndicator.nom}>
+                            <InputLabel htmlFor="nom-input">Nom</InputLabel>
+                            <Input 
+                            name="nom"
+                            placeholder="Entrez votre nom"
+                            type="text" 
+                            id="nom-input" 
+                            onChange={this.handleInputChange}
+                            startAdornment={
+                            <InputAdornment position="start">
+                                <Person />
+                            </InputAdornment>
+                            }
+                            />
+                        </FormControl>
+                        <FormControl className={classes.input} margin="dense" error={errorIndicator.prenom}>
+                            <InputLabel htmlFor="prenom-input">Prénom</InputLabel>
+                            <Input 
+                            name="prenom"
+                            placeholder="Entrez votre prénom"
+                            type="text" 
+                            id="prenom-input" 
+                            onChange={this.handleInputChange}
+                            startAdornment={
+                            <InputAdornment position="start">
+                                <Person />
+                            </InputAdornment>
+                            }
+                            />
+                        </FormControl>
+                        <FormControl fullWidth margin="dense" error={errorIndicator.email}>
+                            <InputLabel htmlFor="email-input">Adresse email</InputLabel>
+                            <Input 
+                            name="email"
+                            placeholder="Entrez votre adresse email" 
+                            type="email" 
+                            id="email-input" 
+                            onChange={this.handleInputChange}
+                            startAdornment={
+                            <InputAdornment position="start">
+                                <Mail />
+                            </InputAdornment>
+                            }
+                            />
+                        </FormControl>
+                        <FormControl  fullWidth  margin="dense" error={errorIndicator.numero_tel}>
+                            <InputLabel htmlFor="phone-input">Numéro de téléphone (Optionnel</InputLabel>
+                            <Input 
+                            name="numero_tel"
+                            placeholder="Entrez votre numéro de téléphone"
+                            type="text" 
+                            id="phone-input" 
+                            onChange={this.handleInputChange}
+                            startAdornment={
+                            <InputAdornment position="start">
+                                <Phone />
+                            </InputAdornment>
+                            }
+                            />
+                        </FormControl>
+
+                    </form>
+                </DialogContent>
+                <DialogActions>
                     <div className='col text-muted'>Un email sera envoyé au patient</div>
                     { this.state.loading ? (
                         <Button className={classes.valideButton} variant="contained" disabled>
@@ -173,9 +265,8 @@ ajout_patient (data) {
                     ):(
                     <Button className={classes.valideButton} variant="contained" onClick={this.handleSubmit}>Ajouter</Button>
                     )}
-                    </Row>
-                </Modal.Footer>
-          </Modal>
+                </DialogActions>
+          </Dialog>
           </>
         )
     }
