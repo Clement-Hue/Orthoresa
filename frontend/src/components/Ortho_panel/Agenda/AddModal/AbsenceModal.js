@@ -1,21 +1,42 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form } from 'react-bootstrap';
+import {DialogActions, DialogContent, FormControl,Input,
+    InputLabel, Button } from "@material-ui/core"
+import { withStyles } from "@material-ui/core/styles";
+import Alert from '@material-ui/lab/Alert'
 import moment from 'moment';
-import axiosAuth from  "../../../Axios"
+import axiosAuth from  "Components/Axios"
 import {errorMessage} from "../handleError"
 
+const styles = theme  => ({
+    tabTitle:{
+        fontSize: 12,
+        color:"#be6b02",
+    },
+    button: {
+        backgroundColor: "#cc7000",
+        borderRadius:15,
+        "&:disabled": {
+            backgroundColor: "#FF8C00"
+        },
+        "&:hover":{
+            backgroundColor: "#ffa333"
+        }
+    },
+    input:{
+        width: "50%"
+    }
+})
 
 
-
-export default class AgendaModal extends Component {
+class AbsenceModal extends Component {
     constructor(props)
     {
         super(props)
         this.state = {
-            dateDebut : '',
-            heureDebut : '',
-            dateFin: '',
-            heureFin:'',
+            dateDebut : this.props.dateDebut, 
+            heureDebut: this.props.heureDebut, 
+            dateFin:  this.props.dateFin,
+            heureFin: this.props.heureFin,
             raison: '',
             errors:[]
         }
@@ -57,6 +78,17 @@ export default class AgendaModal extends Component {
     }
 
     /**
+     * Enregistre l'absence lorsqu'on appuie sur Entré
+     */
+    handleKeyPress = (event) => {
+        if (event.key === "Enter"){
+            event.preventDefault()
+            this.handleSubmit()
+        }
+    }
+
+
+    /**
      * @param  {} e 
      * Met à jour les states du formulaire en cas d'événemnt onChange 
      */
@@ -68,61 +100,83 @@ export default class AgendaModal extends Component {
     }
 
 
-    componentDidMount(){
-        this.setState({
-            dateDebut : this.props.dateDebut, 
-            heureDebut: this.props.heureDebut, 
-            dateFin:  this.props.dateFin,
-            heureFin: this.props.heureFin
-        })
-    }
-
     render(){
-        const {dateDebut} = this.state
-        const {heureDebut} = this.state
-        const {dateFin} = this.state
-        const {heureFin} = this.state
+        const {dateDebut,heureDebut,dateFin,heureFin, raison} = this.state
         const {errors} = this.state
+        const {classes} = this.props
         return(
             <>
-
-            <Modal.Body>
-                <Modal.Title>Ajouter une absence</Modal.Title> 
-            <Form>
+            <DialogContent onKeyPress={this.handleKeyPress}>
+            <form noValidate>
                 {errors.map(error => (
-                    <div className="alert alert-danger" role="alert" key={error}>{error}</div>
+                    <Alert severity="error" key={error}>{error}</Alert>
                 ))}
-                <Form.Group controlId="debutID">
-                    <Form.Label> Date de début</Form.Label>
-                    <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
-                </Form.Group>
-                <Form.Group controlId="debutID">
-                    <Form.Label> Heure de début</Form.Label>
-                    <Form.Control type="time" name='heureDebut' defaultValue={heureDebut} onChange={this.handleInputChange} />
-                </Form.Group>
+                    <FormControl  margin="dense" className={classes.input}  >
+                        <InputLabel htmlFor="date-debut-input">Date de début</InputLabel>
+                            <Input 
+                            name="dateDebut"
+                            type="date" 
+                            id="date-debut-input" 
+                            value={dateDebut}
+                            onChange={this.handleInputChange}
+                            />
+                    </FormControl>
 
-                <Form.Group controlId="finID">
-                    <Form.Label> Date de fin</Form.Label>
-                    <Form.Control type="date" name='dateFin' defaultValue = {dateFin}  onChange={this.handleInputChange}/>
-                </Form.Group>
-                <Form.Group controlId="finID">
-                    <Form.Label> Heure de fin</Form.Label>
-                    <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
-                </Form.Group>
-                <Form.Group controlId="raisonID">
-                    <Form.Label> Raison (Optionnel)</Form.Label>
-                    <Form.Control type="text" name='raison' placeholder="Entrez une raison d'absence" onChange={this.handleInputChange} />
-                </Form.Group>
-            </Form>
+                    <FormControl   margin="dense" className={classes.input}  >
+                        <InputLabel htmlFor="date-fin-input">Date de fin</InputLabel>
+                            <Input 
+                            name="dateFin"
+                            type="date" 
+                            id="date-fin-input" 
+                            value={dateFin}
+                            onChange={this.handleInputChange}
+                            />
+                    </FormControl>
 
-            </Modal.Body>
-            <Modal.Footer>
-                <Button variant="success" onClick={this.handleSubmit}>
-                    Enregistrer 
+                    <FormControl   margin="dense"  className={classes.input}  >
+                        <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
+                        <Input 
+                        name="heureDebut"
+                        type="time" 
+                        id="heureDebut-input" 
+                        value={heureDebut}
+                        onChange={this.handleInputChange}
+                        />
+                    </FormControl>
+
+                    <FormControl   margin="dense"  className={classes.input}  >
+                        <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
+                            <Input 
+                            name="heureFin"
+                            type="time" 
+                            id="heureFin-input" 
+                            value={heureFin}
+                            onChange={this.handleInputChange}
+                            />
+                    </FormControl>
+
+                    <FormControl margin="normal" fullWidth>
+                        <InputLabel htmlFor="raison-input">Raison (Optionnel</InputLabel>
+                            <Input 
+                            name="raison"
+                            type="text"
+                            id="raison-input" 
+                            value={raison}
+                            onChange={this.handleInputChange}
+                            />
+                    </FormControl>
+
+                </form>
+            </DialogContent>
+            <DialogActions>
+                <Button className={classes.button} variant="contained" onClick={this.handleSubmit}>
+                    Ajouter 
                 </Button>
-            </Modal.Footer>
+            </DialogActions>
             </>
         )
     }
 
 }
+
+export default withStyles(styles)(AbsenceModal);

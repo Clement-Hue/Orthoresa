@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { withStyles } from "@material-ui/core/styles";
-import {Spinner, Modal,Table} from 'react-bootstrap';
-import {CircularProgress,Typography,AppBar,Toolbar,
-    Dialog, Button , Container } from "@material-ui/core"
+import {Spinner, Table} from 'react-bootstrap';
+import {AppBar,Toolbar, DialogActions,DialogContent, DialogContentText,
+    Dialog,DialogTitle, Button , Container } from "@material-ui/core"
 import {Close} from "@material-ui/icons"
 import PrendreRdv from "./PrendreRdv"
 import moment from 'moment'
@@ -32,7 +32,9 @@ class ListeRdvPage extends Component
         super()
         this.state = {
             liste_futurRdv: [],
-            openModal: false
+            openModal: false,
+            showConfirme:false,
+            rdv_id: -1
         }
     }
 
@@ -42,14 +44,14 @@ class ListeRdvPage extends Component
      *  Annule un rendez-vous, et réaffiche la liste des rendez-vous et horaire mis à jour 
      * @param {int} rdv_id: id du rendez-vous à annuler
      */
-    Annule_Rendez_vous (rdv_id) {
-        if (!confirm(`Êtes-vous sûr de vouloir annuler ce rendez-vous ?`))
-            return
+    Annule_Rendez_vous () {
+        const {rdv_id} = this.state
+        this.handleCloseConfirme()
         this.setState({loading:true, rdv_id_annule: rdv_id})
         axiosAuth.delete(`/calendrier/rendez_vous/${rdv_id}/annulation/`)
             .then(response => {
                 // Suppression du rendez-vous de la liste
-                let index = this.state.liste_futurRdv.findIndex(rdv => rdv.id == rdv_id);
+                let index = this.state.liste_futurRdv.findIndex(rdv => rdv.id === rdv_id);
                 let liste_futurRdv = [...this.state.liste_futurRdv];
                 liste_futurRdv.splice(index,1);
                 this.setState({
@@ -83,6 +85,17 @@ class ListeRdvPage extends Component
     }
 
     /**
+     * Affiche le dialog de confirmation d'annulation de rendez-vous et met à jour le state
+     * rdv_id
+     */
+    handleDeleteRdv = (rdv_id) => {
+        this.setState({
+            rdv_id,
+            showConfirme:true
+        })
+    }
+
+    /**
      * Ajoute le nouveau rendez-vous juste pris à la liste
      */
     handleNewRdv = (new_rdv) => {
@@ -103,6 +116,38 @@ class ListeRdvPage extends Component
             openModal: false
         })
     }
+
+
+    /**
+     * Dialog de confirmation d'annulation de rendez-vous
+     */
+    dialogConfirme = () => {
+        const {showConfirme} = this.state
+        return (
+            <Dialog
+            open={showConfirme}
+            onClose={this.handleCloseConfirme}
+            aria-labelledby="alert-annule-rendez-vous"
+            aria-describedby="alert-confirmation"
+          >
+                <DialogTitle id="alert-annule-rendez-vous">Êtes-vous sûr de vouloir annuler ce rendez-vous ?</DialogTitle>
+                <DialogContent>
+                    <DialogContentText id="alert-confirmation">
+                        Si vous continuez ce rendez-vous sera annulé
+                    </DialogContentText>
+                    </DialogContent>
+                    <DialogActions>
+                    <Button onClick={this.handleCloseConfirme} color="primary">
+                        Fermer
+                    </Button>
+                    <Button onClick={this.Annule_Rendez_vous.bind(this)} color="secondary" variant="contained" autoFocus>
+                        Annuler le rendez-vous
+                    </Button>
+                </DialogActions>
+          </Dialog>
+        )
+    }
+
 
 
     listeRdvEnCour = () => {
@@ -128,13 +173,13 @@ class ListeRdvPage extends Component
                         }
                     </td>
                     <td>
-                    {(this.state.rdv_id_annule == rdv.id && this.state.loading)?
+                    {(this.state.rdv_id_annule === rdv.id && this.state.loading)?
                         <Button color="secondary" variant="contained" disabled>
                             <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true"  />
                                 Annulation...
                         </Button>
                         :
-                        <Button color="secondary" value={rdv.id} variant="contained"  onClick={this.Annule_Rendez_vous.bind(this,rdv.id)}>
+                        <Button color="secondary" value={rdv.id} variant="contained"  onClick={this.handleDeleteRdv.bind(this,rdv.id)}>
                             Annuler
                         </Button>
                         }
@@ -146,6 +191,9 @@ class ListeRdvPage extends Component
         )
     }
 
+
+    handleCloseConfirme = () => {this.setState({showConfirme:false})}
+
     componentDidMount(){
         this.load_listeFutureRdv()
     }
@@ -156,6 +204,7 @@ class ListeRdvPage extends Component
     const {openModal} = this.state
     return ( 
         <>
+        <this.dialogConfirme/>
         <Dialog fullScreen open={openModal} onClose={this.handleCloseModal}>
             <AppBar className={classes.appBar}>
                 <Toolbar>

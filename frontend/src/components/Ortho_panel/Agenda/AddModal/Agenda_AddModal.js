@@ -1,83 +1,112 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form } from 'react-bootstrap';
+import {  Tabs,Tab  } from "@material-ui/core"
+import { withStyles } from "@material-ui/core/styles";
 import moment from 'moment';
 import AbsenceModal from "./AbsenceModal";
-import Rendez_vousModal from "./Rendez_vousModal";
+import RendezVousModal from "./Rendez_vousModal";
 
 
+const styles = theme => ({
+    tabTitle:{
+        fontSize: 12,
+        color:"#be6b02",
+    }
+})
+
+const MyTabs = withStyles({
+    root:{
+        backgroundColor:"#fff2e6",
+    },
+    indicator: {
+        backgroundColor:"red"
+    }
+})(Tabs);
 
 
-export default class Agenda_AddModal extends Component {
+class Agenda_AddModal extends Component {
     constructor()
     {
         super()
         this.state = {
-            showAbsence : false,
-            showRendez_vous : false,
+            modalName:"",
             dateDebut : '',
             heureDebut : '',
             dateFin: '',
-            heureFin:''
+            heureFin:'',
+            tab:0
         }
     }
-    openAbsenceModal = () =>{
+    /**
+     * Définie le modal à afficher
+     * @param {str} modalNameœ: nom du modal à afficher selon l'énum SOUS_MODAL
+     */
+    showModal = (modalName) => {
         this.setState({
-        showAbsence : true,
-        showRendez_vous : false
+            modalName,
         })
     }
 
-    openRendez_vousModal = () =>{
-        this.setState({
-        showAbsence : false,
-        showRendez_vous: true
-        })
-    }
 
+    /**
+     * Switch de entre le modal absence ou rendez-vous
+     */
+    switchModal = ({modal}) =>(
+        <>
+         {{
+          rendez_vous: <RendezVousModal {...this.props} {...this.state}/>,
+          absence: <AbsenceModal {...this.props} {...this.state}/>
+         }[modal]}
+        </>
+    )
+
+    /**
+     * Permet de basculer du modal ajout rendez-vous et absence lors du clique sur le tab
+     */
+    handleChangeTab = (event, tab) => {
+        let modalName = ""
+        if (tab === 0)
+           modalName = "rendez_vous";
+       else if (tab === 1)
+           modalName = "absence";
+        this.setState({
+            modalName,
+            tab
+        })
+     };
     /**
      * Check si c'est une range selection ou un click selection et met à jour les states en conséquence
      * pour pré-remplir les formulaire d'ajout d'absence ou de rendez-vous
      */
     componentDidMount(){
-            this.setState({
-                dateDebut : moment(this.props.selected_cell.start).format('YYYY-MM-DD'),
-                heureDebut:  moment(this.props.selected_cell.start).format('HH:mm'),
-                dateFin: moment(this.props.selected_cell.end).format('YYYY-MM-DD'),
-                heureFin:  moment(this.props.selected_cell.end).format('HH:mm')
+        this.setState({
+            dateDebut : moment(this.props.selected_cell.start).format('YYYY-MM-DD'),
+            heureDebut:  moment(this.props.selected_cell.start).format('HH:mm'),
+            dateFin: moment(this.props.selected_cell.end).format('YYYY-MM-DD'),
+            heureFin:  moment(this.props.selected_cell.end).format('HH:mm'),
+            modalName: "rendez_vous"
         })
     }
 
     render(){
+        const {modalName,tab} = this.state
+        const {classes} = this.props
         return(
           <>
-            <Modal.Header closeButton>
-              <Modal.Title> Ajouter un événement</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-              <Button variant='link' onClick={this.openRendez_vousModal}>
-                Ajouter un rendez-vous
-              </Button>
-              <Button variant='link' onClick={this.openAbsenceModal} >
-                Ajouter une absence
-              </Button>
-            </Modal.Body>
-            {(this.state.showAbsence) ? 
-              <AbsenceModal
-                {...this.props}
-                {...this.state}
-              />
-            :''} 
-
-            {(this.state.showRendez_vous) ? 
-              <Rendez_vousModal
-                {...this.props}
-                {...this.state}
-                />
-            :""}
-
+            <MyTabs
+                value={tab}
+                onChange={this.handleChangeTab}
+                variant="fullWidth"
+                aria-label="switch-event"
+                className={classes.tabs}
+            >
+                    <Tab label={<div className={classes.tabTitle}> Ajouter un rendez-vous</div> } />
+                    <Tab  label={<div className={classes.tabTitle}> Ajouter une absence </div> }/>
+            </MyTabs>
+            <this.switchModal modal={modalName} />
             </>
         )
 
     }
 
 }
+export default withStyles(styles)(Agenda_AddModal);

@@ -1,25 +1,27 @@
 import React, {Component, Suspense, lazy } from 'react';
 import {BrowserRouter as Router, Route ,Switch} from "react-router-dom";
 import {CircularProgress} from "@material-ui/core"
+import NavDrawer from "./Header/NavigationBar"
+import {HomePage,NotFoundPage} from "./Pages/"
+import ResetPasswordPage from './Users/ResetPasswordPage'
+
+import {connect} from 'react-redux'
+import routes from "./Routes";
+import * as actions_auth from "./store/actions/auth"
+
 
 // importe les modules dynamiquements (split de bundel)
-const HomePage = lazy(() => import("./Pages/HomePage"))
 const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'))
 const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/listePatientPage'))
 const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/parametre'))
 const ListeRdvPage = lazy(() => import('./Patient/ListeRdvPage'))
-const ResetPasswordPage = lazy(() => import('./Users/ResetPasswordPage'))
 const ComptePage = lazy(() => import("./Users/ComptePage"))
-import NavDrawer from "./Header/NavigationBar"
-import {NotFoundPage} from "./Pages/"
-
-import {connect} from 'react-redux'
-import routes from "./Routes";
-import * as actions from "./store/actions/auth"
-
 
 class App extends Component 
 {
+    /**
+     * Route pour les utilisateurs authentifié
+     */
     AuthenticateRoute = ({component: Componenent, ...rest}) => (
         <Route {...rest} render={props=>(
             this.props.isAuthenticated === true ? 
@@ -28,6 +30,9 @@ class App extends Component
         )} />
     ) 
 
+    /**
+     * Route pour les utilisateurs authentifié et orthophoniste
+     */
     OrthoRoute = ({component: Componenent, ...rest}) => {
         return (
         <Route {...rest} render={props=>(
@@ -38,6 +43,9 @@ class App extends Component
         )
     } 
 
+    /**
+     * Spinner de chargement des pages
+     */
     loadingPage = () => (
         <div className="d-flex py-5 justify-content-center"><CircularProgress/> </div>
     )
@@ -71,14 +79,14 @@ class App extends Component
 
 const mapStateToProps = state => {
   return {
-    isAuthenticated: state.isAuthenticated,
-    is_ortho: state.is_ortho
+    isAuthenticated: state.authReducer.isAuthenticated,
+    is_ortho: state.authReducer.is_ortho
   }
 }
 
 const mapDispatchToProps = dispatch => {
     return {
-        autoLogin: () => dispatch(actions.autoLogin())
+        autoLogin: () => dispatch(actions_auth.autoLogin())
     }
 }
 

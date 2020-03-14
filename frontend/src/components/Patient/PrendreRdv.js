@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { withStyles } from "@material-ui/core/styles";
-import {Spinner, Modal,Table} from 'react-bootstrap';
+import {Table} from 'react-bootstrap';
 import {CircularProgress,Typography,Stepper, Step ,StepLabel , Button , Container } from "@material-ui/core"
 import Calendar from 'react-calendar'
 import moment from 'moment'

@@ -1,11 +1,32 @@
 import React, { Component } from 'react';
-import {Button,Modal,Form,Spinner } from 'react-bootstrap';
+import {DialogActions, DialogContent, FormControl,Input,
+    InputLabel, Button,  DialogTitle, FormGroup,
+    FormControlLabel, Switch, CircularProgress  } from "@material-ui/core"
+import { withStyles } from "@material-ui/core/styles";
+import Alert from '@material-ui/lab/Alert';
 import moment from 'moment'
-import axiosAuth from "../../../Axios"
+import axiosAuth from "Components/Axios"
 import {errorMessage} from "../handleError"
 import {connect} from 'react-redux'
-import * as actions from "../../../store/actions/auth"
+import * as actions_alerte from "Components/store/actions/alerte"
  
+
+const styles = theme => ({
+    button: {
+        backgroundColor: "#cc7000",
+        borderRadius:15,
+        "&:disabled": {
+            backgroundColor: "#FF8C00"
+        },
+        "&:hover":{
+            backgroundColor: "#ffa333"
+        }
+    },
+    input:{
+        width: "50%"
+    }
+})
+
 
 
 class ModifyRdv_Modal extends Component {
@@ -37,12 +58,14 @@ class ModifyRdv_Modal extends Component {
             var update_rdv = response.data;
             this.props.update_event(update_rdv,'rdv');
             this.props.closeModal()
-            this.props.alert_rdv_nonConfirme()
+            // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été confirmé
+            this.props.alert_nonConfirme_rdv()
           }).catch(error => {
                 this.setState({
                     errors: errorMessage(error.response.data),
                     loading: false
                 })
+                console.log(error.response)
           });
       }
 
@@ -79,7 +102,7 @@ class ModifyRdv_Modal extends Component {
      */
     handleInputChange = (e) =>{
         e.preventDefault()
-        if (this.state.confirme === true && (this.propsDateDebut != this.state.dateDebut || this.props.heureDebut != this.state.heureDebut)){
+        if (this.state.confirme === true && (this.propsDateDebut !== this.state.dateDebut || this.props.heureDebut !== this.state.heureDebut)){
             this.setState({alert_mail:true})
         }
         this.setState({
@@ -91,7 +114,7 @@ class ModifyRdv_Modal extends Component {
      * Change le state du checkbox "confirmer" et indique qu'un mail sera envoyé
      * @param  {} e
      */
-    handleInputClick = (e) =>{
+    handleSwitch = (e) =>{
         this.setState({
             [e.target.name] : e.target.checked,
             alert_mail: e.target.checked
@@ -102,60 +125,84 @@ class ModifyRdv_Modal extends Component {
 
 
     render(){
-        const {dateDebut} = this.state
-        const {heureDebut} = this.state
-        const {heureFin} = this.state
-        const {errors} = this.state
-        const {commentaire} = this.state
-        const {confirme} = this.props
-        const {alert_mail} = this.state
+        const {dateDebut,heureDebut,heureFin,commentaire} = this.state
+        const {errors,alert_mail} = this.state
+        const {confirme, classes} = this.props
         return(
             <>
-            <Modal.Header closeButton>
-                <Modal.Title> Modifier un rendez-vous</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-                <Form>
-                {errors.map(error => (
-                    <div className="alert alert-danger" role="alert" key={error}>{error}</div>
-                ))}
-                <Form.Group controlId="debutID">
-                    <Form.Label> Jour</Form.Label>
-                    <Form.Control type="date" name='dateDebut' defaultValue= {dateDebut} onChange={this.handleInputChange}/>
-                </Form.Group>
-                <Form.Group controlId="debutID">
-                    <Form.Label> Heure de début</Form.Label>
-                    <Form.Control type="time" name='heureDebut' defaultValue={heureDebut} onChange={this.handleInputChange} />
-                </Form.Group>
-                <Form.Group controlId="finID">
-                    <Form.Label> Heure de fin</Form.Label>
-                    <Form.Control type="time" name='heureFin' defaultValue = {heureFin}  onChange={this.handleInputChange}/>
-                </Form.Group>
-                <Form.Group controlId="commentID">
-                    <Form.Label className='text-muted'> Commentaire (Optionnel</Form.Label>
-                    <Form.Control as="textarea" rows='3'name='commentaire' defaultValue = {commentaire}  onChange={this.handleInputChange}/>
-                </Form.Group>
-                {(!confirme) ? 
-                <Form.Group controlId="validateID">
-                    <Form.Check type="checkbox"  label="Confirmer le rendez-vous" name='confirme' defaultChecked= {confirme} id="confirmId" onClick={this.handleInputClick}/>
-                </Form.Group>
-                : ""}
-                </Form>
-    
-            </Modal.Body>
-            <Modal.Footer>
-                <div className='row'>
-                  {(!alert_mail) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
-                  {(this.state.loading && alert_mail) ? (
-                    <Button variant="success" disabled>
-                        <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
-                        Envoie du mail...
-                    </Button>
-                  ):(
-                    <Button variant="success" onClick={this.handleSubmit}>Enregistrer </Button>
-                  )}
-                </div>
-            </Modal.Footer>
+            <DialogTitle>
+                Modifier le rendez-vous
+            </DialogTitle>
+                <DialogContent dividers>
+                    <form noValidate>
+                        {errors.map(error => (
+                            <Alert severity="error" key={error}>{error}</Alert>
+                        ))}
+
+                            <FormControl fullWidth >
+                                <InputLabel htmlFor="jour-input">Jour</InputLabel>
+                                <Input 
+                                name="dateDebut"
+                                type="date" 
+                                id="jour-input" 
+                                value={dateDebut}
+                                onChange={this.handleInputChange}
+                                />
+                            </FormControl>
+                            <FormControl margin="normal" className={classes.input} >
+                                <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
+                                <Input 
+                                name="heureDebut"
+                                type="time" 
+                                id="heureDebut-input" 
+                                value={heureDebut}
+                                onChange={this.handleInputChange}
+                                />
+                            </FormControl>
+                            <FormControl margin="normal"className={classes.input}>
+                                <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
+                                <Input 
+                                name="heureFin"
+                                type="time" 
+                                id="heureFin-input" 
+                                value={heureFin}
+                                onChange={this.handleInputChange}
+                                />
+                            </FormControl>
+                            <FormControl fullWidth>
+                                <InputLabel htmlFor="commentaire-input">Commentaire (Optionnel</InputLabel>
+                                <Input 
+                                name="commentaire"
+                                type="text"
+                                id="commentaire-input" 
+                                multiline={true}
+                                rows={4}
+                                value={commentaire}
+                                onChange={this.handleInputChange}
+                                />
+                            </FormControl>
+                            <FormGroup hidden={confirme} row>
+                                <FormControlLabel
+                                    control={
+                                    <Switch name="confirme" checked={this.state.confirme} onChange={this.handleSwitch} />
+                                    }
+                                    label="Confirmer le rendez-vous"
+                                />
+                            </FormGroup>
+
+                    </form>
+                </DialogContent>
+            <DialogActions>
+                    {(!alert_mail) ? "" :  <div className='col text-muted'>Un email sera envoyé au patient</div>}
+                    {(this.state.loading && alert_mail) ? (
+                        <Button className={classes.button} variant="contained" disabled>
+                            <CircularProgress size={24}/>
+                            Envoie du mail...
+                        </Button>
+                    ):(
+                        <Button className={classes.button} variant="contained" onClick={this.handleSubmit}>Enregistrer </Button>
+                    )}
+            </DialogActions>
             </>
         )
     }
@@ -164,8 +211,8 @@ class ModifyRdv_Modal extends Component {
 
 const mapDispatchToProps = dispatch => {
     return {
-      alert_rdv_nonConfirme: () => dispatch(actions.alert_rdv_nonConfirme())
+      alert_nonConfirme_rdv: () => dispatch(actions_alerte.alert_nonConfirme_rdv())
     }
 }
   
-export default connect(null,mapDispatchToProps )(ModifyRdv_Modal)
+export default connect(null,mapDispatchToProps )(withStyles(styles)(ModifyRdv_Modal))

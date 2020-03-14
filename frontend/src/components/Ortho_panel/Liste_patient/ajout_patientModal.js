@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import {Modal,Form, Alert, Row,Spinner } from 'react-bootstrap';
+import {Modal,Form, Alert, Row } from 'react-bootstrap';
 import { withStyles } from "@material-ui/core/styles";
 import {CircularProgress,Fab,Button} from "@material-ui/core"
 import {PersonAdd} from "@material-ui/icons"
@@ -89,7 +89,7 @@ ajout_patient (data) {
         let errors = []
         let errorIndicator = {password:false};
         ["email","nom","prenom"].forEach(field => {
-            if (this.state[field] == ''){
+            if (this.state[field] === ''){
                 errorIndicator[field] = true
                 if (!errors.includes("Veuillez remplir tous les champs obligatoires"))
                     errors.push("Veuillez remplir tous les champs obligatoires")

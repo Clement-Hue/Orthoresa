@@ -1,14 +1,14 @@
 import React, { Component } from 'react';
-import axiosAuth from "../../Axios"
-import {Modal, Button } from 'react-bootstrap';
-import FullCalendar from '@fullcalendar/react'
+import axiosAuth from "Components/Axios";
+import {Dialog} from "@material-ui/core";
+import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import frLocale from '@fullcalendar/core/locales/fr';
 import './fullcalendar.scss' // webpack must be configured to do this
 import interactionPlugin from '@fullcalendar/interaction';
-import {ModifyAbs_Modal,InfoRdvModal,Agenda_AddModal} from '.'
+import {ModifyAbsModal,InfoRdvModal,AgendaAddModal} from '.'
 
 
 
@@ -181,6 +181,7 @@ class Fullcalendar extends Component
             case "abs":
                 new_event = this.create_absenceObject(new_event_data);
                 break;
+            default:return
         }
         calendar.addEvent(new_event)
       }
@@ -238,6 +239,7 @@ class Fullcalendar extends Component
                     }
                     this.Modify_Rendez_vous(data,id)
                     break;
+                default: return;
           }
       }
 
@@ -258,6 +260,7 @@ class Fullcalendar extends Component
                 this.setState({rdv_id:id})
                 this.open_RdvEditModal()
                 break;
+            default: return;
         }
     }
 
@@ -325,17 +328,26 @@ class Fullcalendar extends Component
             events={this.state.liste_events}
             />
 
-        <Modal show={this.state.show_AddModal} onHide={this.closeAddModal}>
-
-            <Agenda_AddModal
+        <Dialog  
+        open={this.state.show_AddModal} 
+        fullWidth maxWidth="xs"
+        onClose={this.closeAddModal} 
+        aria-labelledby="form-add-event"
+        >
+            <AgendaAddModal
               new_event={this.ajout_event}
               selected_cell={this.state.selected_cell}
               closeModal={this.closeAddModal}
               />
 
-        </Modal>
+        </Dialog>
 
-        <Modal show={this.state.show_RdvEditModal} onHide={this.close_RdvEditdModal}>
+        <Dialog  
+        open={this.state.show_RdvEditModal} 
+        fullWidth maxWidth="xs"
+        onClose={this.close_RdvEditdModal} 
+        aria-labelledby="form-rdv"
+        >
 
             <InfoRdvModal
             update_event={this.update_event}
@@ -344,18 +356,23 @@ class Fullcalendar extends Component
             rdv_id = {this.state.rdv_id}
             />
 
-        </Modal>
+        </Dialog>
 
-        <Modal show={this.state.show_AbsEditModal} onHide={this.close_AbsEditdModal}>
+        <Dialog  
+        open={this.state.show_AbsEditModal} 
+        fullWidth maxWidth="xs"
+        onClose={this.close_AbsEditdModal} 
+        aria-labelledby="form-abs"
+        >
 
-            <ModifyAbs_Modal
+            <ModifyAbsModal
             update_event={this.update_event}
             delete_event={this.delete_event}
             closeModal={this.close_AbsEditdModal}
             abs_id = {this.state.abs_id}
             />
 
-        </Modal>
+        </Dialog>
         </>
     );
   }
