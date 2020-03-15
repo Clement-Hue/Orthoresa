@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import axiosAuth from "Components/Axios";
-import {Dialog} from "@material-ui/core";
+import {Dialog } from "@material-ui/core";
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
@@ -170,6 +170,8 @@ class Fullcalendar extends Component
 
     /**
      * Ajoute un événement quand celui-ci vient juste d'être créé ou modifié
+     * @param {object} new_event_data: info du nouvel événement
+     * @param {str} type: type d'événement (absence ou rendez-vous)
      */
     ajout_event = (new_event_data,type) => {
         const calendar = this.calendar.current.getApi()
@@ -265,6 +267,7 @@ class Fullcalendar extends Component
     }
 
 
+
     /**
      * Récupére les dates selectionné dans le calendrier
      */
@@ -324,6 +327,7 @@ class Fullcalendar extends Component
             eventDrop= {this.handleEventDropResize}
             eventResize= {this.handleEventDropResize}
             defaultView="timeGridWeek" 
+            fixedWeekCount={false}
             plugins={[ dayGridPlugin,interactionPlugin,timeGridPlugin,listPlugin ]} 
             events={this.state.liste_events}
             />

@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import {DialogActions, DialogContent, Typography,
     Grid, Button, List,  ListItem, ListItemText,
-    CircularProgress,  DialogTitle, ListItemIcon } from "@material-ui/core"
+    CircularProgress,  DialogTitle, ListItemIcon ,
+    Tooltip} from "@material-ui/core"
 import {Warning, Person, Event, Comment, Schedule } from "@material-ui/icons"
 import { withStyles } from "@material-ui/core/styles";
 import axiosAuth from "Components/Axios";
@@ -10,10 +11,13 @@ import ModifyRdvModal from "./ModifyRdv_Modal";
 import {connect} from 'react-redux'
 import * as actions_alerte from "Components/store/actions/alerte"
 
+const TooltipEmail = withStyles({
+    tooltip:{
+        fontSize:14,
+        backgroundColor: "#cc7000",
+    }
+})(Tooltip)
  
-const styles = theme => ({
-})
-
 const WarningMessage = withStyles({
     root:{
         color:"#cc7a00",
@@ -184,7 +188,9 @@ class InfoRdvModal extends Component {
                             Suppression...
                     </ButtonDelete>
                     :
-                    <ButtonDelete  variant="contained" onClick={this.handleDelete}>Supprimer </ButtonDelete>
+                    <TooltipEmail arrow title={confirme ?"Un email sera envoyé au patient" :""} placement="top"  >
+                        <ButtonDelete  variant="contained" onClick={this.handleDelete}>Supprimer </ButtonDelete>
+                    </TooltipEmail>
                 }
                     <ButtonModify  variant="contained" onClick={this.handleModify}>Modifier </ButtonModify>
                 </Grid>
@@ -201,4 +207,4 @@ const mapDispatchToProps = dispatch => {
     }
 }
   
-export default connect(null,mapDispatchToProps )(withStyles(styles)(InfoRdvModal))
+export default connect(null,mapDispatchToProps )(InfoRdvModal)
