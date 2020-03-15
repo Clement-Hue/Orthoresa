@@ -1,10 +1,11 @@
 import React, { Component } from 'react';
-import {Table } from 'react-bootstrap';
-import {DialogTitle,Dialog,DialogActions,DialogContent, DialogContentText,Snackbar,Container, Button, CircularProgress} from "@material-ui/core"
+import {DialogTitle,Dialog,DialogActions,DialogContent, DialogContentText,
+    Snackbar,Container, Button, CircularProgress,
+    Table, TableBody, TableCell, TableContainer, TableHead, 
+    TableRow, Select,MenuItem} from "@material-ui/core"
 import Alert from '@material-ui/lab/Alert';
 import { withStyles } from "@material-ui/core/styles";
 import axiosAuth from "../../Axios";
-import Select from "react-select";
 import AjoutPatientModal from "./ajout_patientModal";
 import * as actions_alerte from "../../store/actions/alerte"
 import {connect} from 'react-redux'
@@ -12,8 +13,44 @@ import {connect} from 'react-redux'
 const styles = theme => ({
     activeButton: {
         color: "#006600",
+    },
+    rowTitle:{
+        backgroundColor: "#e99b63",
+    },
+    buttonDelete:{
+        borderRadius:"20px",
+    },
+    tableRow:{
+        '&:nth-of-type(odd)': {
+            backgroundColor: "#f9e2d2"
+          },
+          "&:hover":{
+              backgroundColor:"#f2c6a6"
+          }
+    },
+    tableNonActive:{
+        marginTop:10,
+        marginBottom:10
+    },
+    select:{
+        minWidth: 150,
+        backgroundColor:"#f9e2d2",
+        border:"solid",
+        borderColor:"#f2c6a6",
+        textAlign:"center"
     }
 })
+
+const TitleCell = withStyles(theme => ({
+    root:{
+        fontWeight:"bold",
+    }
+  }))(TableCell);
+
+  const StyledTableCell = withStyles({
+    root:{
+    }
+  })(TableCell)
 
 
 class listePatientPage extends Component 
@@ -106,11 +143,11 @@ class listePatientPage extends Component
     /**
      * Change la durée de rendez-vous d'un patient donnée
      * @param {int} patient_id: id du patient à changer la durée de rendez-vous
-     * @param {str} selectRdvDuration: durée de rendez-vous selectionné
+     * @param {object} e:
      */
-    change_rdv_duration = (patient_id,selectRdvDuration) => {
+    change_rdv_duration = (patient_id,e) => {
         axiosAuth.put(`/ortho/patient/${patient_id}/update/`,{
-            rdv_duration: selectRdvDuration.value
+            rdv_duration: e.target.value
         })
         .then(response => {
             this.setState({
@@ -118,7 +155,7 @@ class listePatientPage extends Component
             })
         })
         .catch(error => {
-            console.log(error.response)
+            console.log(error)
         })
     }
 
@@ -151,37 +188,40 @@ class listePatientPage extends Component
         const {liste_patient} = this.state
         const {classes} = this.props
         return (
-            <Table responsive striped bordered hover size="sm">
-                <thead>
-                    <tr>
-                        <th colSpan="3"> Liste des patients non activé</th>
-                    </tr>
-                </thead>
-                <tbody>
-                {liste_patient.map(patient => {
-                    if (!patient.is_active) 
-                        return <tr key={patient.id}>
-                            <td style={{width: "75%"}}>
-                                {patient.nom} {patient.prenom}
-                            </td>
-                            <td style={{textAlign:"center"}}> 
-                                {(this.state.activatedPatient_id === patient.id && this.state.loading)?
-                                <CircularProgress size={20} />
-                                :
-                                <Button className={classes.activeButton} onClick={this.activate_patient.bind(this,patient.id)} >
-                                    Valider
-                                </Button>
-                                }
-                            </td>
-                            <td>
-                                <Button color="secondary"  onClick={this.handleDeletePatient.bind(this,patient.id,true)} >
-                                    Refuser
-                                </Button>
-                            </td>
-                        </tr>
-                })}
-                </tbody>
-            </Table>
+            <TableContainer className={classes.tableNonActive}>
+                <Table size="small" aria-label="liste-patient-nonActive" >
+                    <TableHead>
+                        <TableRow className={classes.rowTitle}>
+                            <TitleCell colSpan={3}>Liste des patients non activé</TitleCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                    {liste_patient.map(patient => (
+                        !patient.is_active ? (
+                            <TableRow className={classes.tableRow} key={patient.id}>
+                                <StyledTableCell style={{width:"60%"}}>
+                                    {patient.nom} {patient.prenom}
+                                </StyledTableCell>
+                                <StyledTableCell style={{textAlign:"center"}}>
+                                    {(this.state.activatedPatient_id === patient.id && this.state.loading)?
+                                    <CircularProgress size={20} />
+                                    :
+                                    <Button className={classes.activeButton} onClick={this.activate_patient.bind(this,patient.id)} >
+                                       Accepter 
+                                    </Button>
+                                    }
+                                </StyledTableCell>
+                                <StyledTableCell>
+                                    <Button color="secondary"  onClick={this.handleDeletePatient.bind(this,patient.id,true)} >
+                                        Refuser
+                                    </Button>
+                                </StyledTableCell>
+                            </TableRow>
+                        ):undefined 
+                    ))}
+                    </TableBody>
+                </Table>
+            </TableContainer>
         )
     } 
 
@@ -193,6 +233,7 @@ class listePatientPage extends Component
      */
     listPatient_Active= () => {
         const {liste_patient} = this.state
+        const {classes} = this.props
         const options = [
             {label:"15 min", value:"00:15:00"},
             {label:"30 min", value:"00:30:00"},
@@ -202,37 +243,43 @@ class listePatientPage extends Component
             {label:"120 min", value:"02:00:00"},
         ]
         return (
-            <Table responsive striped bordered hover size="sm">
-                <thead>
-                    <tr>
-                        <th> Liste des patients </th>
-                        <th>Durée rendez-vous</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {liste_patient.map(patient => {
-                        if (patient.is_active) 
-                            return <tr key={patient.id}>
-                                <td>
-                                    {patient.nom} {patient.prenom} 
-                                </td>
-                                <td >
-                                    <Select
-                                        onChange = {this.change_rdv_duration.bind(this,patient.id)}
-                                        options={options}
-                                        defaultValue={options.find(option => option.value === patient.details.rdv_duration)}
-                                        menuPortalTarget={document.body}
-                                    />
-                                </td>
-                                <td>
-                                    <Button color="secondary"  onClick={this.handleDeletePatient.bind(this,patient.id,false)} variant="contained">
-                                    Supprimer 
-                                    </Button>
-                                </td>
-                            </tr>
-                    })}
-                </tbody>
+            <TableContainer  >
+                <Table size="small" aria-label="liste-patient-active">
+                    <TableHead>
+                        <TableRow className={classes.rowTitle}>
+                            <TitleCell colSpan={1}>Liste des patients</TitleCell>
+                            <TitleCell colSpan={2}>Durée des rendez-vous</TitleCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {liste_patient.map(patient => (
+                            patient.is_active ? (
+                                <TableRow className={classes.tableRow} key={patient.id}>
+                                    <StyledTableCell > {patient.nom} {patient.prenom} </StyledTableCell>
+                                    <StyledTableCell>
+                                        <Select
+                                            id="select-rdv-duration"
+                                            name="rdv_duration"
+                                            onChange = {this.change_rdv_duration.bind(this,patient.id)}
+                                            defaultValue={patient.details.rdv_duration}
+                                            className={classes.select}
+                                        >
+                                        {options.map((option,key) => (
+                                            <MenuItem value={option.value} key={key}> {option.label} </MenuItem>
+                                        ))}
+                                        </Select>
+                                    </StyledTableCell>    
+                                    <StyledTableCell>
+                                        <Button className={classes.buttonDelete} color="secondary"  variant="contained" onClick={this.handleDeletePatient.bind(this,patient.id,false)} >
+                                        Supprimer 
+                                        </Button>
+                                    </StyledTableCell>
+                                </TableRow>
+                            ) :undefined 
+                        ))}
+                    </TableBody>
             </Table>
+        </TableContainer>
         )
     } 
 
@@ -241,6 +288,7 @@ class listePatientPage extends Component
      */
     dialogConfirme = () => {
         const {showConfirme,refused} = this.state
+        const {classes} = this.props
         return (
             <Dialog
             open={showConfirme}
@@ -258,7 +306,7 @@ class listePatientPage extends Component
                     <Button onClick={this.handleCloseConfirme} color="primary">
                         Annuler
                     </Button>
-                    <Button onClick={this.supprime_patient.bind(this)} color="secondary" variant="contained" autoFocus>
+                    <Button className={classes.buttonDelete} onClick={this.supprime_patient.bind(this)} color="secondary" variant="contained" autoFocus>
                         {refused ? "Refuser" : "Supprimer"}
                     </Button>
                 </DialogActions>
