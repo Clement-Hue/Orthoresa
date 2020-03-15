@@ -20,11 +20,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'ys%mhct3ouw0^yk6hej1*_bma9v3k@4@)03%a@atxmk_-nxt^!'
+SECRET_KEY = os.environ.get("ORTHORESA_SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("orthoresa_debug") =="True" # à changer en production 
-DOMAIN = "orthoresa.fr" # à changer en production
+DEBUG = os.environ.get("ORTHORESA_MODE") == "development" 
+DOMAIN = "orthoresa.fr" 
 SITE_NAME = "Orthoresa"
 
 
@@ -32,10 +32,9 @@ SITE_NAME = "Orthoresa"
 ADMINS = [('clement', 'clementhuee@gmail.com')] # supposé envoyé un mail en cas d'erreur
 
 ALLOWED_HOSTS = ["localhost","orthoresa.fr","ec2-15-236-66-83.eu-west-3.compute.amazonaws.com","www.orthoresa.fr"]
-if DEBUG is False:
-    CSRF_COOKIE_SECURE = True
-    SESSION_COOKIE_SECURE = True
-    SECURE_SSL_REDIRECT = True #à changer en production 
+CSRF_COOKIE_SECURE = os.environ.get("ORTHORESA_MODE") == "production"
+SESSION_COOKIE_SECURE =  os.environ.get("ORTHORESA_MODE") == "production"
+SECURE_SSL_REDIRECT =  os.environ.get("ORTHORESA_MODE") == "production"
 
 #DEBUG_PROPAGATE_EXCEPTIONS = True # important pour voir les erreurs en production
 
@@ -109,10 +108,10 @@ WSGI_APPLICATION = 'Website.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'Ortho',
-        'USER':'clement',
-        'PASSWORD':'sisole',
-        'HOST': 'localhost',
+        'NAME': os.environ.get("MYSQL_ORTHORESA"),
+        'USER': os.environ.get("MYSQL_USER"),
+        'PASSWORD': os.environ.get("MYSQL_PASSWORD"),
+        'HOST': os.environ.get("MYSQL_HOST"),
         'PORT':'',
     }
 }
