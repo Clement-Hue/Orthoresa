@@ -9,5 +9,11 @@ os.environ['MYSQL_USER'] = "clement"
 os.environ['MYSQL_PASSWORD'] = "sisole"
 os.environ['MYSQL_HOST'] = "localhost"
 os.environ['MYSQL_ORTHORESA'] = "Ortho"
+os.environ['ORTHORESA_BROKER_URL'] ="amqp://clement:sisole13@:5672/Orthoresa"
+os.environ['ORTHORESA_EMAIL_HOST'] ="smtp.zoho.eu"
+os.environ['ORTHORESA_EMAIL_PORT'] = 587
+os.environ['ORTHORESA_EMAIL'] = "orthoresa-alerte@orthoresa.fr"
+os.environ['ORTHORESA_EMAIL_PASSWORD'] = "sisole13"
+
 
 application = get_wsgi_application()

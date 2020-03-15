@@ -202,13 +202,13 @@ REST_FRAMEWORK = {
     )
 }
 
-EMAIL_HOST = "smtp.zoho.eu"
-EMAIL_PORT = 587
+EMAIL_HOST = os.environ.get("ORTHORESA_EMAIL_HOST")
+EMAIL_PORT = int(os.environ.get("ORTHORESA_EMAIL_PORT"))
 EMAIL_HOST_USER = "clementhue@hotmail.fr"
-DEFAULT_FROM_EMAIL = "orthoresa-alerte@orthoresa.fr"
-EMAIL_HOST_PASSWORD = "sisole13"
+DEFAULT_FROM_EMAIL =  os.environ.get("ORTHORESA_EMAIL")
+EMAIL_HOST_PASSWORD = os.environ.get("ORTHORESA_EMAIL_PASSWORD")
 EMAIL_USE_TLS = True
 
-CELERY_BROKER_URL = "amqp://clement:sisole13@:5672/Orthoresa"
+CELERY_BROKER_URL = os.environ.get("ORTHORESA_BROKER_URL")
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = "json"
