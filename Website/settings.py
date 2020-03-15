@@ -108,10 +108,10 @@ WSGI_APPLICATION = 'Website.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get("MYSQL_ORTHORESA"),
-        'USER': os.environ.get("MYSQL_USER"),
-        'PASSWORD': os.environ.get("MYSQL_PASSWORD"),
-        'HOST': os.environ.get("MYSQL_HOST"),
+        'NAME': "Ortho",
+        'USER': "clement",
+        'PASSWORD': "sisole",
+        'HOST': "localhost",
         'PORT':'',
     }
 }
