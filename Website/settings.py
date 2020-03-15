@@ -20,7 +20,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("ORTHORESA_SECRET_KEY")
+SECRET_KEY = "k25+9=oi@5i^@_#y@_0(%1e1r_q&_ja8pgvw%01lex6^kab^%&"
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("ORTHORESA_MODE") == "development" 
