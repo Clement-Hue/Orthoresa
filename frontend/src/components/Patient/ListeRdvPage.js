@@ -2,9 +2,9 @@ import React, { Component } from 'react';
 import { withStyles } from "@material-ui/core/styles";
 import {Spinner, Table} from 'react-bootstrap';
 import {AppBar,Toolbar, DialogActions,DialogContent, DialogContentText,
-    Dialog,DialogTitle, Button , Container } from "@material-ui/core"
+    Dialog,DialogTitle, Button , Container,Typography ,Grid} from "@material-ui/core"
 import {Close} from "@material-ui/icons"
-import PrendreRdv from "./PrendreRdv"
+import PrendreRdv from "./PrendreRdvModal"
 import moment from 'moment'
 import axiosAuth from "../Axios"
 import 'moment/locale/fr';
@@ -12,7 +12,8 @@ import 'moment/locale/fr';
 const styles = theme => ({
     appBar: {
         position: 'relative',
-        marginBottom: theme.spacing(4)
+        marginBottom: theme.spacing(4),
+        backgroundColor: "#ff7f50"
     },
     button: {
         backgroundColor: "#cc7000",
@@ -24,6 +25,13 @@ const styles = theme => ({
             backgroundColor: "#ffa333"
         }
     },
+    paperDialog:{
+        backgroundColor:"#fcf1e9"
+    },
+    orthoresa:{
+        fontFamily: "Pacifico",
+        fontSize: 30
+    }
 })
 
 class ListeRdvPage extends Component 
@@ -125,11 +133,11 @@ class ListeRdvPage extends Component
         const {showConfirme} = this.state
         return (
             <Dialog
-            open={showConfirme}
-            onClose={this.handleCloseConfirme}
-            aria-labelledby="alert-annule-rendez-vous"
-            aria-describedby="alert-confirmation"
-          >
+                open={showConfirme}
+                onClose={this.handleCloseConfirme}
+                aria-labelledby="alert-annule-rendez-vous"
+                aria-describedby="alert-confirmation"
+            >
                 <DialogTitle id="alert-annule-rendez-vous">Êtes-vous sûr de vouloir annuler ce rendez-vous ?</DialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-confirmation">
@@ -205,12 +213,27 @@ class ListeRdvPage extends Component
     return ( 
         <>
         <this.dialogConfirme/>
-        <Dialog fullScreen open={openModal} onClose={this.handleCloseModal}>
-            <AppBar className={classes.appBar}>
-                <Toolbar>
-                    <Button  onClick={this.handleCloseModal} startIcon={<Close/>}>
-                        Annuler
-                    </Button>
+        <Dialog  
+            fullScreen
+            open={openModal} 
+            onClose={this.handleCloseModal }
+            PaperProps={{
+                className:classes.paperDialog
+            }}
+            >
+            <AppBar elevation={0} className={classes.appBar}>
+                <Toolbar  >
+                    <Grid
+                    justify="space-between" // Add it here :)
+                    container 
+                    >
+                        <Typography className={classes.orthoresa}  noWrap>
+                            Orthoresa
+                        </Typography>
+                        <Button  onClick={this.handleCloseModal} startIcon={<Close/>}>
+                            Annuler
+                        </Button>
+                    </Grid>
                 </Toolbar>
             </AppBar>
             

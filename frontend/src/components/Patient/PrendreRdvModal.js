@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { withStyles } from "@material-ui/core/styles";
-import {Table} from 'react-bootstrap';
-import {CircularProgress,Typography,Stepper, Step ,StepLabel , Button , Container } from "@material-ui/core"
+import {CircularProgress,Typography,Stepper, Step ,StepLabel ,
+    Button , Container,StepConnector,Grid, Chip, } from "@material-ui/core"
 import Calendar from 'react-calendar'
 import moment from 'moment'
 import axiosAuth from "../Axios"
@@ -21,7 +21,6 @@ const styles = theme => ({
     },
     button: {
         marginTop: theme.spacing(5),
-        marginRight: theme.spacing(3)
       },
     buttonClose: {
         marginTop: theme.spacing(3),
@@ -35,11 +34,30 @@ const styles = theme => ({
         }
     },
     stepper: {
-        backgroundColor: "#efb78f",
-        borderRadius:25,
-        marginBottom: theme.spacing(5)
+        marginBottom: theme.spacing(5),
+        backgroundColor: "rgba(0, 0, 0, 0)",
+    },
+    centerChip:{
+        textAlign:"center"
     }
 })
+
+
+const ChipDate = withStyles(theme => ({
+    root:{
+        margin: theme.spacing(0.5),
+    },
+}))(Chip)
+
+const ChipHeure = withStyles(theme => ({
+    root:{
+        margin: theme.spacing(0.5),
+        backgroundColor: "#efb78f",
+        "&:hover":{
+            backgroundColor: "#c9641d",
+        }
+    },
+}))(Chip)
 
 class Calendrier extends Component 
 {
@@ -48,11 +66,11 @@ class Calendrier extends Component
         this.state = {
             date: undefined,
             liste_horaire: [],
+            liste_date: [],
+            show_nb_chip:5,
             data_create_rdv : {},
-            showModalValidation: false,
             dayOff: [],
             loading: false,
-            rdv_id_annule: undefined,
             minDate: new Date(),
             maxDate: undefined,
             etapeActive:0,
@@ -93,7 +111,7 @@ class Calendrier extends Component
      * le state date (date choisit)
      * @param {Date} date:  jour sur lequel l'utilisateur à cliqué
      */
-    load_listeHoraire = date => {
+    load_listeHoraire(date){
         axiosAuth.get(`/calendrier/heureDisponible/${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}/`)
             .then(response => {
                 this.setState({
@@ -137,20 +155,11 @@ class Calendrier extends Component
                     maxDate,
                     dayOff
                 })
+                this.load_liste_date()
             })
             .catch(error => {
                 console.log(error)
             })
-    }
-
-    /**
-     * Désactive la possiblité de prendre rendez-vous le dimanche et les
-     * jour offs de l'ortho 
-     */
-    disableDays = ({activeStartDate, date, view }) =>{
-        return (
-            this.state.dayOff.includes(date.getDay())
-        )
     }
 
     
@@ -171,20 +180,50 @@ class Calendrier extends Component
     }
 
     /**
+     * Créer la liste des dates disponibles en fonction des day-off et du 
+     * l'ouverture de la plage de rendez-vous
+     */
+    load_liste_date = () => {
+        const {maxDate,dayOff} = this.state
+        let day = moment()
+        let liste_date = []
+        for (let i=1;day<maxDate; ){
+            day = moment(day).add(i,"days")
+            if (!(dayOff.includes(day.day())))
+                liste_date.push(day)
+        }
+        this.setState({
+            liste_date
+        })
+    }
+
+    /**
      * Première étape, l'utilisateur choisit le jour
      */
     Etape_select_date = () => {
+        const {liste_date,show_nb_chip} = this.state
         const {classes} = this.props
         return (
-            <div className={classes.calendrier}>
-            <Calendar
-                onClickDay = {this.load_listeHoraire}
-                minDetail = "month"
-                tileDisabled = {this.disableDays}
-                minDate = {this.state.minDate}
-                maxDate = {this.state.maxDate}
-            />
+            <div className={classes.centerChip} >
+            {liste_date.slice(0,show_nb_chip).map((date,key) => (
+                    <ChipDate 
+                    key={date} 
+                    onClick = {this.load_listeHoraire.bind(this,date.toDate())}
+                    label= {moment(date).format("dddd Do MMMM")}
+                    />
+            ))}
+            <Button hidden={show_nb_chip <=5}  onClick={this.showLess}>Moins</Button>
+            <Button hidden={show_nb_chip === liste_date.length} onClick={this.showMore}>Plus</Button>
             </div>
+//            <div className={classes.calendrier}>
+//            <Calendar
+//                onClickDay = {this.load_listeHoraire}
+//                minDetail = "month"
+//                tileDisabled = {this.disableDays}
+//                minDate = {this.state.minDate}
+//                maxDate = {this.state.maxDate}
+//            />
+//            </div>
         )
     }
 
@@ -193,21 +232,21 @@ class Calendrier extends Component
      */
     Etape_select_heure = () => {
         const {liste_horaire} = this.state
+        const {classes} = this.props
         return (
-        <Table striped bordered hover size="sm">
-            <thead>
-                <tr>
-                    <th>Horaire disponible </th>
-                </tr>
-            </thead>
-            <tbody>
+            <div className={classes.centerChip} >
+            <Typography>
+                Horaire disponible
+            </Typography>
                 {liste_horaire.map(horaire => (
-                    <tr key={horaire} className="cursor-pointer" onClick={this.handleClickHeure.bind(this,horaire)}>
-                        <td> {moment(horaire,"HH:mm:ss").format("HH:mm")} </td>
-                    </tr>
-                ))}
-            </tbody>
-        </Table>
+                    <ChipHeure
+                        key={horaire} 
+                        className={classes.chipHeure}
+                        onClick={this.handleClickHeure.bind(this,horaire)}
+                        label={moment(horaire,"HH:mm:ss").format("HH:mm")}
+                        />
+                ))} 
+            </div>
         )
     }
 
@@ -291,6 +330,16 @@ class Calendrier extends Component
         })
       }
 
+      /**
+       * Affiche plus de chipHeure
+       */
+      showMore = () => { this.setState({ show_nb_chip:this.state.show_nb_chip + 5 }) }
+
+      /**
+       * Affiche moins de chipHeure
+       */
+      showLess = () => { this.setState({ show_nb_chip: this.state.show_nb_chip - 5 }) }
+
     /**
      * Liste des étapes
      */
@@ -316,37 +365,41 @@ class Calendrier extends Component
     const {etapeActive} = this.state
     const etapes = this.getEtapte()
     return ( <>
-            <Container  maxWidth="sm">
-                    <Stepper className={classes.stepper} activeStep={etapeActive}>
+            <Container  >
+                    <Stepper connector={<StepConnector/>} className={classes.stepper} activeStep={etapeActive} alternativeLabel>
                         {etapes.map((label, index) => {
                         const etapeProps = {};
                         const labelProps = {};
                         return (
                             <Step key={label} {...etapeProps}>
-                            <StepLabel {...labelProps}>{label}</StepLabel>
+                                <StepLabel {...labelProps}>{label}</StepLabel>
                             </Step>
                         );
                         })}
                     </Stepper>
-                    {this.getEtapteContent(etapeActive)}
-                    <div className={classes.center}>
-                        {etapeActive === 0 || etapeActive === 3 ? "" :
-                        <Button onClick={this.handleRetour} className={classes.button}>
-                            Retour 
-                        </Button>
-                        }
+                    <Grid  justify="center" container>
+                        <Grid item xs={8}>
+                            {this.getEtapteContent(etapeActive)}
+                            <div className={classes.center}>
+                                {etapeActive === 0 || etapeActive === 3 ? "" :
+                                <Button  onClick={this.handleRetour} className={classes.button}>
+                                    Retour 
+                                </Button>
+                                }
 
-                        {etapeActive === etapes.length -1 ? 
-                        <Button
-                            variant="contained"
-                            color="primary"
-                            onClick={this.Create_Rendez_vous}
-                            className={classes.button}
-                        >
-                            Valider
-                        </Button>
-                    :""}
-                    </div>
+                                {etapeActive === etapes.length -1 ? 
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={this.Create_Rendez_vous}
+                                    className={classes.button}
+                                >
+                                    Valider
+                                </Button>
+                            :""}
+                            </div>
+                        </Grid>
+                    </Grid>
             </Container>
         </>
     );

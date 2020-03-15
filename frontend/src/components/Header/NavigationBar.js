@@ -90,6 +90,11 @@ const styles = theme => ({
       "&:hover":{
         color: "#540606"
       }
+    },
+    orthoresa:{
+      fontFamily: "Pacifico",
+      marginRight: theme.spacing(3),
+      fontSize: 30
     }
   });
 
@@ -170,31 +175,23 @@ class NavigationBar extends Component
         <div>
             <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.agenda} selected={routes.Ortho_panel.agenda === pathname}>
             <ListItemIcon>
-                {this.props.new_rdv > 0 ?
                     <Badge badgeContent={this.props.new_rdv} color="primary">
                         <DateRangeIcon />
                     </Badge>
-                :
-                <DateRangeIcon />
-                }
             </ListItemIcon>
             Agenda 
             </MenuItem>
             <MenuItem  className={classes.menuItem} onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.listePatient} selected={routes.Ortho_panel.listePatient === pathname}>
                 <ListItemIcon>
-                    {this.props.new_patient >0  ?
                     <Badge badgeContent={this.props.new_patient} color="secondary">
                         <PeopleIcon/>
                     </Badge>
-                    :
-                    <PeopleIcon/>
-                    }
                 </ListItemIcon>
             Liste des patients 
             </MenuItem>
             <MenuItem  className={classes.menuItem} onClick={this.handleDrawerClose} component={Link} to={routes.Ortho_panel.parametre} selected={routes.Ortho_panel.parametre === pathname}>
                 <ListItemIcon>
-                <SettingsIcon/>
+                    <SettingsIcon/>
                 </ListItemIcon>
             Paramètres
             </MenuItem>
@@ -225,7 +222,7 @@ class NavigationBar extends Component
                 >
                   <MenuIcon />
                 </IconButton>
-                <Typography className="mr-3" variant="h6" noWrap>
+                <Typography className={classes.orthoresa}  noWrap>
                     Orthoresa
                 </Typography>
                 {this.props.isAuthenticated ?
