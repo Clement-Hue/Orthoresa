@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import {MenuItem, InputLabel, Select, FormControl, Table, TableBody,
     TableCell,TableContainer,TableHead,TableRow, Switch, TextField,
-    Button, Container } from "@material-ui/core"
+    Button, Container,Snackbar } from "@material-ui/core"
 import Alert from '@material-ui/lab/Alert';
 import axiosAuth from "../../Axios"
 import { withStyles } from "@material-ui/core/styles";
@@ -43,6 +43,7 @@ class ParametrePage extends Component
         this.state = {
             jours: [],
             changement: false,
+            success_message: false,
             nb_semaineOuverte_rdv: 0,
             errors : []
         }
@@ -74,12 +75,9 @@ class ParametrePage extends Component
             .then(response => {
                 this.setState({
                     errors:[],
-                    success: true,
+                    success_message: true,
                     changement: false
                 })
-                setTimeout(() => {
-                    this.setState({success:false})
-                },3000)
             })
             .catch(error => {
                 let {errors} = this.state
@@ -154,22 +152,36 @@ class ParametrePage extends Component
         })
     }
 
+    handleCloseAlert = (event,reason) => {
+        if (reason === "clickaway")
+            return;
+        this.setState({
+            success_message:false
+        })
+    }
+
+
     componentDidMount(){
         this.load_orthoParametre()
     }
     
     render()
     {
-        const {jours,changement,errors} = this.state
+        const {jours,changement,errors,success_message} = this.state
         const {classes} = this.props
         return (
             <Container className="mb-5" >
                     <h1> Paramètres</h1>
-                    {this.state.success ? 
-                        <Alert severity="success">
-                            Les modifications ont été enregistrées
-                        </Alert>
-                    :""}
+                    <Snackbar 
+                                anchorOrigin={{vertical:"top",horizontal:"center"}} 
+                                open={success_message}
+                                autoHideDuration={1500} 
+                                onClose={this.handleCloseAlert}
+                                >
+                                <Alert onClose={this.handleCloseAlert} variant="filled"  severity="success">
+                                    Modification effectuée !
+                                </Alert>
+                    </Snackbar>
                     {errors.map(error => (
                         <Alert severity="error" key={error}>{error}</Alert>
                     ))}

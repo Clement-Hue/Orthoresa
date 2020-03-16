@@ -1,19 +1,13 @@
 import React, { Component } from 'react';
 import { withStyles } from "@material-ui/core/styles";
 import {CircularProgress,Typography,Stepper, Step ,StepLabel ,
-    Button , Container,StepConnector,Grid, Chip, } from "@material-ui/core"
-import Calendar from 'react-calendar'
+    Button , Container,Grid, Chip,IconButton } from "@material-ui/core"
+import {ArrowForwardIos,ArrowBackIos} from "@material-ui/icons"
 import moment from 'moment'
 import axiosAuth from "../Axios"
 import 'moment/locale/fr';
 
 const styles = theme => ({
-    calendrier: {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: theme.spacing(3)
-    },
     center:{
         display: 'flex',
         textAlign: "center",
@@ -22,7 +16,17 @@ const styles = theme => ({
     button: {
         marginTop: theme.spacing(5),
       },
-    buttonClose: {
+    stepper: {
+        marginBottom: theme.spacing(3),
+        backgroundColor: "rgba(0, 0, 0, 0)",
+    },
+    centerChip:{
+        textAlign:"center"
+    }
+})
+
+const ButtonClose = withStyles(theme => ({
+    root: {
         marginTop: theme.spacing(3),
         backgroundColor: "#cc7000",
         borderRadius:15,
@@ -33,19 +37,18 @@ const styles = theme => ({
             backgroundColor: "#ffa333"
         }
     },
-    stepper: {
-        marginBottom: theme.spacing(5),
-        backgroundColor: "rgba(0, 0, 0, 0)",
-    },
-    centerChip:{
-        textAlign:"center"
-    }
-})
+}))(Button)
 
 
 const ChipDate = withStyles(theme => ({
     root:{
         margin: theme.spacing(0.5),
+        padding: theme.spacing(2),
+        borderRadius:0,
+        backgroundColor: "#efb78f",
+        "&:hover":{
+            backgroundColor: "#c9641d",
+        }
     },
 }))(Chip)
 
@@ -67,7 +70,8 @@ class Calendrier extends Component
             date: undefined,
             liste_horaire: [],
             liste_date: [],
-            show_nb_chip:5,
+            rangeDateSup:5,
+            rangeDateInf:0,
             data_create_rdv : {},
             dayOff: [],
             loading: false,
@@ -185,12 +189,12 @@ class Calendrier extends Component
      */
     load_liste_date = () => {
         const {maxDate,dayOff} = this.state
-        let day = moment()
+        let day = moment().add(1,"days")
         let liste_date = []
         for (let i=1;day<maxDate; ){
-            day = moment(day).add(i,"days")
             if (!(dayOff.includes(day.day())))
                 liste_date.push(day)
+            day = moment(day).add(i,"days")
         }
         this.setState({
             liste_date
@@ -201,29 +205,27 @@ class Calendrier extends Component
      * Première étape, l'utilisateur choisit le jour
      */
     Etape_select_date = () => {
-        const {liste_date,show_nb_chip} = this.state
+        const {liste_date,rangeDateSup,rangeDateInf} = this.state
         const {classes} = this.props
         return (
             <div className={classes.centerChip} >
-            {liste_date.slice(0,show_nb_chip).map((date,key) => (
+            <Typography>
+                Liste des jours
+            </Typography>
+            <IconButton hidden={rangeDateInf === 0}  onClick={this.showPrecedent}>
+                <ArrowBackIos/>
+            </IconButton>
+            {liste_date.slice(rangeDateInf,rangeDateSup).map((date,key) => (
                     <ChipDate 
                     key={date} 
                     onClick = {this.load_listeHoraire.bind(this,date.toDate())}
                     label= {moment(date).format("dddd Do MMMM")}
                     />
             ))}
-            <Button hidden={show_nb_chip <=5}  onClick={this.showLess}>Moins</Button>
-            <Button hidden={show_nb_chip === liste_date.length} onClick={this.showMore}>Plus</Button>
+            <IconButton hidden={rangeDateSup >= liste_date.length} onClick={this.showSuivant}>
+                <ArrowForwardIos/>
+            </IconButton>
             </div>
-//            <div className={classes.calendrier}>
-//            <Calendar
-//                onClickDay = {this.load_listeHoraire}
-//                minDetail = "month"
-//                tileDisabled = {this.disableDays}
-//                minDate = {this.state.minDate}
-//                maxDate = {this.state.maxDate}
-//            />
-//            </div>
         )
     }
 
@@ -284,9 +286,9 @@ class Calendrier extends Component
             Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous 
             </Typography>
             <div className={classes.center}>
-                <Button className={classes.buttonClose} onClick={this.props.handleClose}>
+                <ButtonClose onClick={this.props.handleClose}>
                     Fermer
-                </Button>
+                </ButtonClose>
             </div>
             </>
         )
@@ -331,14 +333,24 @@ class Calendrier extends Component
       }
 
       /**
-       * Affiche plus de chipHeure
+       * Affiche les 5 jours suivant
        */
-      showMore = () => { this.setState({ show_nb_chip:this.state.show_nb_chip + 5 }) }
+      showSuivant = () => { 
+        this.setState({
+                rangeDateInf: this.state.rangeDateInf + 5,
+                rangeDateSup: this.state.rangeDateSup + 5
+            })
+        }
 
       /**
-       * Affiche moins de chipHeure
+       * Affiche les 5 jours précédents
        */
-      showLess = () => { this.setState({ show_nb_chip: this.state.show_nb_chip - 5 }) }
+      showPrecedent = () => { 
+            this.setState({ 
+                    rangeDateInf: this.state.rangeDateInf -5,
+                    rangeDateSup: this.state.rangeDateSup - 5 
+                }) 
+        }
 
     /**
      * Liste des étapes
@@ -365,8 +377,8 @@ class Calendrier extends Component
     const {etapeActive} = this.state
     const etapes = this.getEtapte()
     return ( <>
-            <Container  >
-                    <Stepper connector={<StepConnector/>} className={classes.stepper} activeStep={etapeActive} alternativeLabel>
+            <Container maxWidth="md" >
+                    <Stepper  className={classes.stepper} activeStep={etapeActive} alternativeLabel>
                         {etapes.map((label, index) => {
                         const etapeProps = {};
                         const labelProps = {};
@@ -378,7 +390,7 @@ class Calendrier extends Component
                         })}
                     </Stepper>
                     <Grid  justify="center" container>
-                        <Grid item xs={8}>
+                        <Grid item >
                             {this.getEtapteContent(etapeActive)}
                             <div className={classes.center}>
                                 {etapeActive === 0 || etapeActive === 3 ? "" :

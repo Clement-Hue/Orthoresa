@@ -160,7 +160,7 @@ class NavigationBar extends Component
                 <ListItemIcon>
                     <DateRangeIcon/>
                 </ListItemIcon>
-            Prendre rendez-vous 
+                Mes rendez-vous
             </MenuItem>
         )
     }

@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { withStyles } from "@material-ui/core/styles";
 import {Spinner, Table} from 'react-bootstrap';
 import {AppBar,Toolbar, DialogActions,DialogContent, DialogContentText,
-    Dialog,DialogTitle, Button , Container,Typography ,Grid} from "@material-ui/core"
+    Dialog,DialogTitle, Button , Container,Typography} from "@material-ui/core"
 import {Close} from "@material-ui/icons"
 import PrendreRdv from "./PrendreRdvModal"
 import moment from 'moment'
@@ -10,11 +10,6 @@ import axiosAuth from "../Axios"
 import 'moment/locale/fr';
 
 const styles = theme => ({
-    appBar: {
-        position: 'relative',
-        marginBottom: theme.spacing(4),
-        backgroundColor: "#ff7f50"
-    },
     button: {
         backgroundColor: "#cc7000",
         borderRadius:15,
@@ -28,11 +23,23 @@ const styles = theme => ({
     paperDialog:{
         backgroundColor:"#fcf1e9"
     },
-    orthoresa:{
-        fontFamily: "Pacifico",
-        fontSize: 30
-    }
 })
+
+const OrthoresaTitle = withStyles({
+    root:{
+        fontFamily: "Pacifico",
+        flexGrow:1,
+        fontSize: 30
+    },
+})(Typography)
+
+const TopBar = withStyles(theme => ({
+    root: {
+        position: 'relative',
+        marginBottom: theme.spacing(4),
+        backgroundColor: "#ff7f50"
+    },
+}))(AppBar)
 
 class ListeRdvPage extends Component 
 {
@@ -221,28 +228,26 @@ class ListeRdvPage extends Component
                 className:classes.paperDialog
             }}
             >
-            <AppBar elevation={0} className={classes.appBar}>
+            <TopBar position="static" elevation={0} className={classes.appBar}>
                 <Toolbar  >
-                    <Grid
-                    justify="space-between" // Add it here :)
-                    container 
-                    >
-                        <Typography className={classes.orthoresa}  noWrap>
+                        <OrthoresaTitle  noWrap>
                             Orthoresa
-                        </Typography>
+                        </OrthoresaTitle>
                         <Button  onClick={this.handleCloseModal} startIcon={<Close/>}>
                             Annuler
                         </Button>
-                    </Grid>
                 </Toolbar>
-            </AppBar>
-            
+            </TopBar>
+
             <PrendreRdv new_rdv={this.handleNewRdv} handleClose={this.handleCloseModal}/>
 
         </Dialog>
         <Container maxWidth="sm">
+            <Typography style={{marginBottom:10}} variant="h5">
+                Mes rendez-vous
+            </Typography>
             <this.listeRdvEnCour/>
-            <Button variant="contained" className={classes.button} onClick={this.handleOpenModal}> Prendre un rendez-vous</Button>
+            <Button variant="contained" className={classes.button} onClick={this.handleOpenModal}> Prendre rendez-vous</Button>
         </Container>
         </>
     );
