@@ -313,6 +313,7 @@ class Fullcalendar extends Component
             selectable={true}
             selectMirror={true} 
             selectOverlap= {true}
+            weekNumbers={true}
             select={this.handleDateSelect} 
             hiddenDays={this.state.hiddenDays}
             minTime="07:00:00"

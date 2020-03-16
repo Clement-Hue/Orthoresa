@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import {MenuItem, InputLabel, Select, FormControl, Table, TableBody,
     TableCell,TableContainer,TableHead,TableRow, Switch, TextField,
-    Button, Container,Snackbar } from "@material-ui/core"
+    Button, Container,Snackbar,Typography } from "@material-ui/core"
 import Alert from '@material-ui/lab/Alert';
 import axiosAuth from "../../Axios"
 import { withStyles } from "@material-ui/core/styles";
@@ -49,6 +49,9 @@ class ParametrePage extends Component
         }
     }
 
+    /**
+     * Fetch du serveur les paramètres courant de l'ortho connecté
+     */
     load_orthoParametre(){
         axiosAuth.get("/ortho/parametre/")
             .then(response => {
@@ -70,6 +73,10 @@ class ParametrePage extends Component
             })
     }
 
+    /**
+     * Modifications des paramètres effectuées à envoyer au serveur
+     * @param {object} data: data à put au serveur
+     */
     update_parametre(data){
         axiosAuth.put("/ortho/parametre/update/",data)
             .then(response => {
@@ -90,8 +97,10 @@ class ParametrePage extends Component
     }
 
     /**
-     * @param  {} e 
      * Met à jour les states du formulaire en cas d'événemnt onChange 
+     * @param {int} jour_id: id du jour modifié
+     * @param {str} horaire_name: permet de savoir quelle horaires a été modifié
+     * @param {object} e: event
      */
     handleInputHoraireChange = (jour_id,horaire_name,e) =>{
         e.preventDefault()
@@ -100,17 +109,17 @@ class ParametrePage extends Component
         switch(horaire_name){
             case "debut_jour":
                 jour.debut_jour = e.target.value
-                break
+                break;
             case "debutPause_midi":
                 jour.debutPause_midi = e.target.value
-                break
+                break;
             case "finPause_midi":
                 jour.finPause_midi = e.target.value
-                break
+                break;
             case "fin_jour":
                 jour.fin_jour = e.target.value
-                break
-            default:break
+                break;
+            default:break;
         }
         this.setState({
             jours,
@@ -118,6 +127,9 @@ class ParametrePage extends Component
         })
     }
     
+    /**
+     * Prépare les datas à envoyer au serveur
+     */
     handleSubmit = () => {
         const {jours} = this.state
         const data = {
@@ -132,6 +144,10 @@ class ParametrePage extends Component
         this.update_parametre(data)
     }
 
+    /**
+     * Met à jour le state nb_semaineOuverte_rdv lorsque l'ortho modifie la plage
+     * d'ouverture des renez -vous
+     */
     handleSelectSemaine = (event) => {
         this.setState({
             nb_semaineOuverte_rdv: event.target.value,
@@ -140,8 +156,9 @@ class ParametrePage extends Component
     }
 
     /**
-     * @param  {} e 
-     * Met à jour les states du formulaire en cas d'événemnt onChange 
+     * Met à jour les day-off de l'ortho
+     * @param {int} jour_id: id du jour à activer ou désactiver
+     * @param  {object} e : event
      */
     handleInputCheckbox = (jour_id,e) =>{
         let {jours} = this.state
@@ -152,6 +169,10 @@ class ParametrePage extends Component
         })
     }
 
+    /**
+     * Permet de fermer le snackbar qui pop quand les modifications ont été 
+     * effectuées
+     */
     handleCloseAlert = (event,reason) => {
         if (reason === "clickaway")
             return;
@@ -161,6 +182,9 @@ class ParametrePage extends Component
     }
 
 
+    /**
+     * Charge les paramètres de l'ortho connecté au chargement de la page
+     */
     componentDidMount(){
         this.load_orthoParametre()
     }
@@ -171,16 +195,18 @@ class ParametrePage extends Component
         const {classes} = this.props
         return (
             <Container className="mb-5" >
-                    <h1> Paramètres</h1>
+                    <Typography variant="h4">
+                        Paramètres
+                    </Typography>
                     <Snackbar 
-                                anchorOrigin={{vertical:"top",horizontal:"center"}} 
-                                open={success_message}
-                                autoHideDuration={1500} 
-                                onClose={this.handleCloseAlert}
-                                >
-                                <Alert onClose={this.handleCloseAlert} variant="filled"  severity="success">
-                                    Modification effectuée !
-                                </Alert>
+                        anchorOrigin={{vertical:"top",horizontal:"center"}} 
+                        open={success_message}
+                        autoHideDuration={1500} 
+                        onClose={this.handleCloseAlert}
+                        >
+                        <Alert onClose={this.handleCloseAlert} variant="filled"  severity="success">
+                            Modification effectuée !
+                        </Alert>
                     </Snackbar>
                     {errors.map(error => (
                         <Alert severity="error" key={error}>{error}</Alert>
@@ -222,17 +248,17 @@ class ParametrePage extends Component
                                     <TableRow>
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
-                                                  <Switch
-                                                    checked={jour.jourOnOff}
-                                                    onChange={this.handleInputCheckbox.bind(this,jour.id)}
-                                                    value="jourOnOff"
-                                                    classes={{ 
-                                                        switchBase: classes.switchBase,
-                                                        track: classes.track,
-                                                        checked: classes.checked,
-                                                    }}
-                                                    inputProps={{ 'aria-label': 'primary checkbox' }}
-                                                />
+                                            <Switch
+                                            checked={jour.jourOnOff}
+                                            onChange={this.handleInputCheckbox.bind(this,jour.id)}
+                                            value="jourOnOff"
+                                            classes={{ 
+                                                switchBase: classes.switchBase,
+                                                track: classes.track,
+                                                checked: classes.checked,
+                                            }}
+                                            inputProps={{ 'aria-label': 'primary checkbox' }}
+                                            />
                                         </TableCell>
                                         ))}
                                     </TableRow>
@@ -257,54 +283,54 @@ class ParametrePage extends Component
                                     <TableRow>
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
-                                                <TextField
-                                                disabled={!jour.jourOnOff}
-                                                id="time"
-                                                label="Début de la pause du midi" 
-                                                type="time"
-                                                defaultValue={jour.debutPause_midi}
-                                                className={classes.timePicker}
-                                                InputLabelProps={{
-                                                    variant: "outlined"
-                                                  }}
-                                                onChange={this.handleInputHoraireChange.bind(this,jour.id,"debutPause_midi")}
-                                                />
+                                            <TextField
+                                            disabled={!jour.jourOnOff}
+                                            id="time"
+                                            label="Début de la pause du midi" 
+                                            type="time"
+                                            defaultValue={jour.debutPause_midi}
+                                            className={classes.timePicker}
+                                            InputLabelProps={{
+                                                variant: "outlined"
+                                                }}
+                                            onChange={this.handleInputHoraireChange.bind(this,jour.id,"debutPause_midi")}
+                                            />
                                         </TableCell>
                                         ))}
                                     </TableRow>
                                     <TableRow>
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
-                                                <TextField
-                                                disabled={!jour.jourOnOff}
-                                                id="time"
-                                                label="Fin de la pause du midi" 
-                                                type="time"
-                                                defaultValue={jour.finPause_midi}
-                                                className={classes.timePicker}
-                                                InputLabelProps={{
-                                                    variant: "outlined"
-                                                  }}
-                                                onChange={this.handleInputHoraireChange.bind(this,jour.id,"finPause_midi")}
-                                                />
+                                            <TextField
+                                            disabled={!jour.jourOnOff}
+                                            id="time"
+                                            label="Fin de la pause du midi" 
+                                            type="time"
+                                            defaultValue={jour.finPause_midi}
+                                            className={classes.timePicker}
+                                            InputLabelProps={{
+                                                variant: "outlined"
+                                                }}
+                                            onChange={this.handleInputHoraireChange.bind(this,jour.id,"finPause_midi")}
+                                            />
                                         </TableCell>
                                         ))}
                                     </TableRow>
                                     <TableRow>
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
-                                                <TextField
-                                                disabled={!jour.jourOnOff}
-                                                id="time"
-                                                label="Fin de la journée"
-                                                type="time"
-                                                defaultValue={jour.fin_jour}
-                                                className={classes.timePicker}
-                                                InputLabelProps={{
-                                                    variant: "outlined"
-                                                  }}
-                                                onChange={this.handleInputHoraireChange.bind(this,jour.id,"fin_jour")}
-                                                />
+                                            <TextField
+                                            disabled={!jour.jourOnOff}
+                                            id="time"
+                                            label="Fin de la journée"
+                                            type="time"
+                                            defaultValue={jour.fin_jour}
+                                            className={classes.timePicker}
+                                            InputLabelProps={{
+                                                variant: "outlined"
+                                                }}
+                                            onChange={this.handleInputHoraireChange.bind(this,jour.id,"fin_jour")}
+                                            />
                                         </TableCell>
                                         ))}
                                     </TableRow>
@@ -312,16 +338,9 @@ class ParametrePage extends Component
                         </Table>
                        </TableContainer> 
 
-
-                {changement ? 
-                <Button className={classes.button} variant="contained" onClick={this.handleSubmit}>
+                <Button  onClick={this.handleSubmit} className={classes.button} variant="contained" disabled={!changement}>
                     Enregistrer
                 </Button>
-                :
-                <Button className={classes.button} variant="contained" disabled>
-                    Enregistrer
-                </Button>
-                }
         </Container>
         );
     }

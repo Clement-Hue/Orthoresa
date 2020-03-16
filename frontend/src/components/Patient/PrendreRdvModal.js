@@ -84,14 +84,15 @@ class Calendrier extends Component
     /**
      * Créer un rendez-vous lorsque le patient confirme sa prise de rendez-vous en cliquant sur
      * valider 
-     * Puis met à jour la liste d'horaire et de rendez-vous
+     * Puis met à jour la liste de rendez-vous sur la page principal et affiche la message
+     * de succé
      * Les data sont accessible via le state data_create_rdv
      */
     Create_Rendez_vous = () => {
         this.setState({loading:true})
         axiosAuth.post("/calendrier/rendez_vous/create/",this.state.data_create_rdv)
             .then(response => {
-                // Met à jour la liste d'horaire et la liste de futur rendez-vous
+                // Met à jour la liste des futurs rendez-vous
                 const nouveau_rdv = response.data
                 this.setState({
                     loading:false
@@ -112,8 +113,8 @@ class Calendrier extends Component
 
     /**
      * Charge la liste des horaires disponbile pour un jour donnée et met à jour
-     * le state date (date choisit)
-     * @param {Date} date:  jour sur lequel l'utilisateur à cliqué
+     * le state date (date choisit) et passe à l'étape 2 du stepper
+     * @param {Date} date: jour sur lequel l'utilisateur à cliqué
      */
     load_listeHoraire(date){
         axiosAuth.get(`/calendrier/heureDisponible/${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}/`)
@@ -130,8 +131,8 @@ class Calendrier extends Component
     }
 
     /**
-     * Charge la plage horaire d'ouverture des rendez-vous et créer un tableau des jours off
-     * pour les afficher grisé
+     * Charge la plage horaire d'ouverture des rendez-vous et créer un tableau
+     * des jours off
      */
     load_jourOuvert (){
         axiosAuth.get("/calendrier/jour_ouvert/")
@@ -170,7 +171,7 @@ class Calendrier extends Component
 
     /**
      * Créer les data a envoyé au serveur pour la création de rendez-vous et passe à 
-     * l'étape de validation
+     * l'étape 3 (validation) du stepper
      * @param {Date} horaire 
      */
     handleClickHeure  (horaire) {
@@ -367,6 +368,9 @@ class Calendrier extends Component
         }
     }
 
+    /**
+     * Charge la liste des jours disponibles au chargement du composant
+     */
     componentDidMount(){
         this.load_jourOuvert()
     }

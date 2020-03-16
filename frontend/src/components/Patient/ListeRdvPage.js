@@ -56,8 +56,8 @@ class ListeRdvPage extends Component
 
 
     /**
-     *  Annule un rendez-vous, et réaffiche la liste des rendez-vous et horaire mis à jour 
-     * @param {int} rdv_id: id du rendez-vous à annuler
+     * Annule un rendez-vous, et réaffiche la liste des rendez-vous et horaire mis à jour
+     * l'id du rendez-vous à supprimé est obtenue gràce au state rdv_id 
      */
     Annule_Rendez_vous () {
         const {rdv_id} = this.state
@@ -102,6 +102,7 @@ class ListeRdvPage extends Component
     /**
      * Affiche le dialog de confirmation d'annulation de rendez-vous et met à jour le state
      * rdv_id
+     * @param {int} rdv_id: id du rendez-vousà supprimé
      */
     handleDeleteRdv = (rdv_id) => {
         this.setState({
@@ -112,6 +113,7 @@ class ListeRdvPage extends Component
 
     /**
      * Ajoute le nouveau rendez-vous juste pris à la liste
+     * @param {object} new_rdv: nouveau rendez-vous juste pris dans le modal
      */
     handleNewRdv = (new_rdv) => {
         const liste_futurRdv = [...this.state.liste_futurRdv,new_rdv]
@@ -120,12 +122,18 @@ class ListeRdvPage extends Component
         })
     }
 
+    /**
+     * Ouvre le modal de prise de rendez-vous
+     */
     handleOpenModal = () => {
         this.setState({
             openModal:true
         })
     }
 
+    /**
+     * Ferme le modal de pris de rendez-vous
+     */
     handleCloseModal = () => {
         this.setState({
             openModal: false
@@ -165,6 +173,9 @@ class ListeRdvPage extends Component
 
 
 
+    /**
+     * Liste des rendez-vous que le patient a dans les prochaines jours
+     */
     listeRdvEnCour = () => {
         const {liste_futurRdv} = this.state
         return (
@@ -207,8 +218,14 @@ class ListeRdvPage extends Component
     }
 
 
+    /**
+     * Ferme le dialog de confirmation de suppression 
+     */
     handleCloseConfirme = () => {this.setState({showConfirme:false})}
 
+    /**
+     * Charge la liste des rendez-vous au chargment de la page
+     */
     componentDidMount(){
         this.load_listeFutureRdv()
     }

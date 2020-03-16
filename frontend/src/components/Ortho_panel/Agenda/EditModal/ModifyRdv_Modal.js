@@ -121,8 +121,15 @@ class ModifyRdv_Modal extends Component {
         })
     }
 
-
-
+    /**
+     * Enregistre les modifications lorsqu'on appuie sur Entré
+     */
+    handleKeyPress = (event) => {
+        if (event.key === "Enter"){
+            event.preventDefault()
+            this.handleSubmit()
+        }
+    }
 
     render(){
         const {dateDebut,heureDebut,heureFin,commentaire} = this.state
@@ -133,7 +140,7 @@ class ModifyRdv_Modal extends Component {
             <DialogTitle>
                 Modifier le rendez-vous
             </DialogTitle>
-                <DialogContent dividers>
+                <DialogContent  onKeyPress={this.handleKeyPress}  dividers>
                     <form noValidate>
                         {errors.map(error => (
                             <Alert severity="error" key={error}>{error}</Alert>
