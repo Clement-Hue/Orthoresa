@@ -1,48 +1,83 @@
-import React, { Component } from 'react';
-import {Container,Table, Row, Col, Nav, Tab,Form,Button } from "react-bootstrap";
-import {Snackbar} from "@material-ui/core"
-import { withStyles } from "@material-ui/core/styles";
-import {CheckCircle, Cancel, Edit} from "@material-ui/icons"
-import Alert from '@material-ui/lab/Alert';
-import axiosAuth from "../Axios";
+import React, {Component} from 'react'
+import {Table} from "react-bootstrap"
+import {
+    Box,
+    Button,
+    Container,
+    FormControl,
+    Input,
+    InputLabel,
+    Snackbar,
+    Tab,
+    Tabs,
+    Typography
+} from "@material-ui/core"
+import {withStyles} from "@material-ui/core/styles"
+import {Cancel, CheckCircle, Edit} from "@material-ui/icons"
+import Alert from '@material-ui/lab/Alert'
+import axiosAuth from "../Axios"
+
+const TabPanel = (props) => {
+    const {children, value, index, ...other} = props;
+    return (
+        <Typography
+            component="div"
+            role="tabpanel"
+            hidden={value !== index}
+            id={`vertical-tabpanel-${index}`}
+            aria-labelledby={`vertical-tab-${index}`}
+            {...other}
+        >
+            {value === index && <Box p={3}>{children}</Box>}
+        </Typography>
+    );
+};
 
 const styles = theme => ({
-    button:{
-        cursor:"pointer"
+    button: {
+        cursor: "pointer"
     },
-    checkButton:{
-        cursor:"pointer",
-        color:"green",
+    checkButton: {
+        cursor: "pointer",
+        color: "green",
         marginRight: theme.spacing(1),
         fontSize: 30
     },
-    cancelButton:{
-        cursor:"pointer",
-        color:"red",
+    cancelButton: {
+        cursor: "pointer",
+        color: "red",
         fontSize: 30
-    }
-})
+    },
+    root: {
+        flexGrow: 1,
+        display: 'flex',
+        maxWidth: "60%"
+    },
+    tab: {}
+});
 
-class ComptePage extends Component{
-    constructor(){
-        super()
+class ComptePage extends Component {
+    constructor() {
+        super();
         this.state = {
-            user:{},
-            fields: {nom:false,prenom:false,email:false,numero_tel:false},
+            user: {},
+            fields: {nom: false, prenom: false, email: false, numero_tel: false},
             errors: [],
+            errorIndicator: {},
             success_message: false,
-            nom:"",prenom:"",email:"",numero_tel:"",
-            old_password:"", new_password:"", confirm_password:""
+            tabValue: 0,
+            nom: "", prenom: "", email: "", numero_tel: "",
+            old_password: "", new_password: "", confirm_password: ""
         }
     }
 
     /**
      * Charge du serveur les informations personnelles de l'utilisateur
      */
-    load_userDetail () {
+    load_userDetail() {
         axiosAuth.get('/auth/user/')
             .then(response => {
-                let user = response.data
+                let user = response.data;
                 this.setState({
                     user,
                     nom: user.nom, prenom: user.prenom,
@@ -50,38 +85,35 @@ class ComptePage extends Component{
                 })
             })
             .catch(error => {
-                console.log(error)
+                alert("Une erreur s'est produite")
             })
     }
 
     /**
-     * Envoie au serveur le nouveau et ancine mot de passe afin de le changer 
-     * @param {object} data 
+     * Envoie au serveur le nouveau et ancine mot de passe afin de le changer
+     * @param {object} data
      */
-    change_password(data){
-        axiosAuth.put("/auth/user/change_password/",data)
+    change_password(data) {
+        axiosAuth.put("/auth/user/change_password/", data)
             .then(response => {
                 this.setState({
-                    success_message:true,
-                    errors:[],
-                    old_password:"",new_password:"",confirm_password:""
+                    success_message: true,
+                    errors: [],
+                    old_password: "", new_password: "", confirm_password: ""
                 })
             })
             .catch(error => {
-                const errors= []
-                if (error.response.data.new_password !== undefined){
+                const errors = [];
+                let errorIndicator = {password: true};
+                if (error.response.data.new_password !== undefined) {
                     errors.push(error.response.data.new_password[0]) // Renvoie le message d'erreur du serveur
-                }
-                else{
+                } else {
                     errors.push("Une erreur inconnue est survenue")
                 }
                 this.setState({
+                    errorIndicator,
                     errors
-                })
-                setTimeout(() => {
-                    this.setState({errors:[]})
-                },3000)
-                console.log(error.response)
+                });
             })
     }
 
@@ -90,63 +122,63 @@ class ComptePage extends Component{
      * de passe de l'utilisateur
      */
     handleChangePassword = () => {
-       let errors = [] 
-       if (this.state.new_password !== this.state.confirm_password)
-            errors.push("Les mots de passe ne correspondent pas")
-        if (errors.length > 0){
+        let errors = [];
+        let errorIndicator = {};
+        if (this.state.new_password !== this.state.confirm_password)
+            errors.push("Les mots de passe ne correspondent pas");
+        errorIndicator.password = true;
+        if (errors.length > 0) {
             this.setState({
+                errorIndicator,
                 errors
-            })
+            });
             return
         }
         const data = {
             old_password: this.state.old_password,
             new_password: this.state.new_password
-        }
+        };
         this.change_password(data)
-    }
+    };
 
     /**
      * Envoie au serveur les données changé par l'utilisateur lorsqu'il clique sur le logo
      * de check.
-     * Il peut changer son nom, prénom, email et numéro de téléphone 
-     * @param {str} field: nom du champ ("nom","prenom","email","numero_tel") 
+     * Il peut changer son nom, prénom, email et numéro de téléphone
+     * @param {str} field: nom du champ ("nom","prenom","email","numero_tel")
      */
     handleEditValidate(field) {
-        let user = {...this.state.user}
-        let fields = {...this.state.fields}
-        fields[field] = false 
-        user[field] = this.state[field]
-        axiosAuth.put("/auth/user/update/",user)
+        let user = {...this.state.user};
+        let fields = {...this.state.fields};
+        fields[field] = false;
+        user[field] = this.state[field];
+        axiosAuth.put("/auth/user/update/", user)
             .then(response => {
                 this.setState({
-                    success_message:true,
+                    success_message: true,
                     fields,
                     errors: [],
                     user
                 })
             })
             .catch(error => {
-                let errors = []
+                let errors = [];
                 if (errors.length === 0)
-                    errors.push("Saisie invalide")
+                    errors.push("Saisie invalide");
                 this.setState({
                     fields,
                     errors
-                })
-                setTimeout(() => {
-                    this.setState({errors:[]})
-                },3000)
+                });
             })
     }
 
     /**
-     * Ferme l'input d'edition 
-     * @param {str} field 
+     * Ferme l'input d'edition
+     * @param {str} field
      */
-    handleEditAnnulate (field) {
-        let fields = {...this.state.fields}
-        fields[field] = false 
+    handleAnnulteEdit(field) {
+        let fields = {...this.state.fields};
+        fields[field] = false;
         this.setState({
             fields,
         })
@@ -156,146 +188,199 @@ class ComptePage extends Component{
      * Permet à l'utilisateur d'éditer son nom, prénoom, email et numéro de tel quand il
      * clique sur le pencil
      */
-    handleEdit  (field) {
-        let fields = {...this.state.fields}
-        fields[field] = true
+    handleEdit(field) {
+        let fields = {...this.state.fields};
+        fields[field] = true;
         this.setState({
             fields,
         })
     }
 
+    handleKeyPress = (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            this.handleChangePassword()
+        }
+    };
+
     /**
-     * @param  {} e 
-     * Met à jour les states du formulaire en cas d'événemnt onChange 
+     * @param  {} e
+     * Met à jour les states du formulaire en cas d'événemnt onChange
      */
-    handleInputUserChange = (e) =>{
-        e.preventDefault()
+    handleInputUserChange = (e) => {
+        e.preventDefault();
         this.setState({
-            [e.target.name] : e.target.value
+            [e.target.name]: e.target.value
         })
-    }
+    };
 
 
-    handleCloseAlert = (event,reason) => {
+    handleCloseAlert = (event, reason) => {
         if (reason === "clickaway")
             return;
         this.setState({
-            success_message:false
+            success_message: false,
+            errors: []
         })
-    }
+    };
 
-    componentDidMount(){
+    handleTabChange = (event, tabValue) => {
+        this.setState({
+            errorIndicator: {},
+            tabValue
+        })
+    };
+
+    componentDidMount() {
         this.load_userDetail()
     }
 
-    render(){
-        const {user,fields} = this.state
-        const {errors,success_message} = this.state
-        const {classes} = this.props
-        return(
-            <Container>
-                <Tab.Container id="left-tabs-example" defaultActiveKey="param_compte">
-                    <Row className="mt-3 " >
-                        <Col md="2">
-                            <Nav justify variant="pills"  className="flex-column">
-                                <Nav.Link  eventKey="param_compte"> Paramètre du compte</Nav.Link>
-                                <Nav.Link  eventKey="password_change">Changer de mot de passe</Nav.Link>
-                            </Nav>
-                        </Col>
-                        <Col md="8">
-                            {errors.map(error => (
-                                <Alert severity="error" key={error}>{error}</Alert>
-                            ))}
-                            <Snackbar 
-                                anchorOrigin={{vertical:"top",horizontal:"center"}} 
-                                open={success_message}
-                                autoHideDuration={1500} 
-                                onClose={this.handleCloseAlert}
-                                >
-                                <Alert onClose={this.handleCloseAlert} variant="filled"  severity="success">
-                                    Modification effectuée !
-                                </Alert>
-                            </Snackbar>
-                            <Tab.Content>
-                                <Tab.Pane eventKey="param_compte">
+    render() {
+        const {user, fields, tabValue, errorIndicator} = this.state;
+        const {errors, success_message} = this.state;
+        const {classes} = this.props;
+        return (
+            <Container className={classes.root}>
+                <Tabs
+                    orientation="vertical"
+                    value={tabValue}
+                    onChange={this.handleTabChange}
+                    aria-label="tab compte"
+                >
+                    <Tab className={classes.tab} label="Paramètre du compte"/>
+                    <Tab className={classes.tab} label="Changer de mot de passe"/>
+                </Tabs>
+                {errors.map(error => (
+                    <Snackbar
+                        key={error}
+                        anchorOrigin={{vertical: "top", horizontal: "center"}}
+                        open={errors.length > 0}
+                        autoHideDuration={3000}
+                        onClose={this.handleCloseAlert}
+                    >
+                        <Alert onClose={this.handleCloseAlert} variant="filled" severity="error">{error}</Alert>
+                    </Snackbar>
+                ))}
+                <Snackbar
+                    anchorOrigin={{vertical: "top", horizontal: "center"}}
+                    open={success_message}
+                    autoHideDuration={1500}
+                    onClose={this.handleCloseAlert}
+                >
+                    <Alert onClose={this.handleCloseAlert} variant="filled" severity="success">
+                        Modification effectuée !
+                    </Alert>
+                </Snackbar>
+                <TabPanel value={tabValue} index={0}>
+                    <Table responsive striped bordered hover>
+                        <colgroup>
+                            <col width="30%"/>
+                            <col width="60%"/>
+                            <col width="10%"/>
+                        </colgroup>
+                        <thead>
+                        <tr className="bg-light-gray">
+                            <th colSpan="2"> Informations personnelles</th>
+                            <th colSpan="1"> Modifier</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>Nom</td>
+                            <td> {fields.nom ? <> <input name="nom" type="text" defaultValue={user.nom}
+                                                         onChange={this.handleInputUserChange}/>
+                                    <CheckCircle className={classes.checkButton}
+                                                 onClick={this.handleEditValidate.bind(this, "nom")}/>
+                                    <Cancel className={classes.cancelButton}
+                                            onClick={this.handleAnnulteEdit.bind(this, "nom")}/> </>
+                                : user.nom}</td>
+                            <td><Edit className={classes.button}
+                                      onClick={this.handleEdit.bind(this, "nom")}/></td>
+                        </tr>
+                        <tr>
+                            <td>Prénom</td>
+                            <td> {fields.prenom ? <> <input name="prenom" type="text"
+                                                            defaultValue={user.prenom}
+                                                            onChange={this.handleInputUserChange}/>
+                                    <CheckCircle className={classes.checkButton}
+                                                 onClick={this.handleEditValidate.bind(this, "prenom")}/>
+                                    <Cancel className={classes.cancelButton}
+                                            onClick={this.handleAnnulteEdit.bind(this, "prenom")}/> </>
+                                : user.prenom}</td>
+                            <td><Edit className={classes.button}
+                                      onClick={this.handleEdit.bind(this, "prenom")}/></td>
+                        </tr>
+                        <tr>
+                            <td>Email</td>
+                            <td> {fields.email ? <> <input name="email" type="text"
+                                                           defaultValue={user.email}
+                                                           onChange={this.handleInputUserChange}/>
+                                    <CheckCircle className={classes.checkButton}
+                                                 onClick={this.handleEditValidate.bind(this, "email")}/>
+                                    <Cancel className={classes.cancelButton}
+                                            onClick={this.handleAnnulteEdit.bind(this, "email")}/> </>
+                                : user.email}</td>
+                            <td><Edit className={classes.button}
+                                      onClick={this.handleEdit.bind(this, "email")}/></td>
+                        </tr>
+                        <tr>
+                            <td>Numéro de téléphone</td>
+                            <td> {fields.numero_tel ? <> <input name="numero_tel" type="text"
+                                                                defaultValue={user.numero_tel}
+                                                                onChange={this.handleInputUserChange}/>
+                                    <CheckCircle className={classes.checkButton}
+                                                 onClick={this.handleEditValidate.bind(this, "numero_tel")}/>
+                                    <Cancel className={classes.cancelButton}
+                                            onClick={this.handleAnnulteEdit.bind(this, "numero_tel")}/> </>
+                                : user.numero_tel}</td>
+                            <td><Edit className={classes.button}
+                                      onClick={this.handleEdit.bind(this, "numero_tel")}/></td>
+                        </tr>
+                        </tbody>
+                    </Table>
 
-                                    <Table responsive striped bordered hover>
-                                        <colgroup>
-                                            <col width="30%"/>
-                                            <col width="60%"/>
-                                            <col width="10%"/>
-                                        </colgroup>
-                                        <thead>
-                                            <tr className="bg-light-gray">
-                                                <th colSpan="2"> Informations personnelles </th>
-                                                <th colSpan="1"> Modifier </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td>Nom</td>
-                                                <td> {fields.nom ? <> <input name="nom" type="text" defaultValue={user.nom} onChange={this.handleInputUserChange} />
-                                                <CheckCircle className={classes.checkButton} onClick={this.handleEditValidate.bind(this,"nom")}/>
-                                                <Cancel className={classes.cancelButton} onClick={this.handleEditAnnulate.bind(this,"nom")}/> </>
-                                                : user.nom }</td>
-                                                <td><Edit className={classes.button} onClick={this.handleEdit.bind(this,"nom")}/></td>
-                                            </tr>
-                                            <tr>
-                                                <td>Prénom</td>
-                                                <td> {fields.prenom ? <> <input name="prenom" type="text" defaultValue={user.prenom} onChange={this.handleInputUserChange} />
-                                                <CheckCircle className={classes.checkButton} onClick={this.handleEditValidate.bind(this,"prenom")}/> 
-                                                <Cancel className={classes.cancelButton} onClick={this.handleEditAnnulate.bind(this,"prenom")}/> </>
-                                                : user.prenom }</td>
-                                                <td><Edit className={classes.button} onClick={this.handleEdit.bind(this,"prenom")}/></td>
-                                            </tr>
-                                            <tr>
-                                                <td>Email</td>
-                                                <td> {fields.email ? <> <input name="email" type="text" defaultValue={user.email} onChange={this.handleInputUserChange} />
-                                                <CheckCircle className={classes.checkButton} onClick={this.handleEditValidate.bind(this,"email")}/> 
-                                                <Cancel className={classes.cancelButton} onClick={this.handleEditAnnulate.bind(this,"email")}/> </>
-                                                : user.email }</td>
-                                                <td><Edit className={classes.button} onClick={this.handleEdit.bind(this,"email")}/></td>
-                                            </tr>
-                                            <tr>
-                                                <td>Numéro de téléphone</td>
-                                                <td> {fields.numero_tel ? <> <input name="numero_tel" type="text" defaultValue={user.numero_tel} onChange={this.handleInputUserChange} />
-                                                <CheckCircle className={classes.checkButton} onClick={this.handleEditValidate.bind(this,"numero_tel")}/> 
-                                                <Cancel  className={classes.cancelButton} onClick={this.handleEditAnnulate.bind(this,"numero_tel")}/> </>
-                                                : user.numero_tel }</td>
-                                                <td><Edit className={classes.button} onClick={this.handleEdit.bind(this,"numero_tel")}/></td>
-                                            </tr>
-                                        </tbody>
-                                    </Table>
+                </TabPanel>
 
-                                </Tab.Pane >
-
-                                <Tab.Pane eventKey="password_change">
-                                <Form>
-                                    <Form.Group controlId="old-passwordID">
-                                        <Form.Label> Mot de passe actuel</Form.Label>
-                                        <Form.Control type="password" value={this.state.old_password} name='old_password' placeholder="Entrez votre ancien mot de passe" onChange={this.handleInputUserChange}/>
-                                    </Form.Group>
-                                    <Form.Group controlId="new-passwordID">
-                                        <Form.Label>Nouveau mot de passe</Form.Label>
-                                        <Form.Control type="password" value={this.state.new_password} name='new_password' placeholder="Entrez votre nouveau mot de passe" onChange={this.handleInputUserChange}/>
-                                    </Form.Group>
-                                    <Form.Group controlId="confirm-passwordID">
-                                        <Form.Label>Confirmez le mot de passe</Form.Label>
-                                        <Form.Control type="password" value={this.state.confirm_password} name='confirm_password' placeholder="Confirmez votre nouveau mot de passe" onChange={this.handleInputUserChange}/>
-                                    </Form.Group>
-                                    <Button variant="primary" onClick={this.handleChangePassword}>
-                                        Enregistrer 
-                                    </Button>
-                                </Form>
-                                </Tab.Pane>
-
-                            </Tab.Content>
-                        </Col>
-                    </Row>
-                </Tab.Container>
+                <TabPanel value={tabValue} index={1}>
+                    <form onKeyPress={this.handleKeyPress} noValidate>
+                        <FormControl fullWidth margin="dense" error={errorIndicator.password}>
+                            <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
+                            <Input
+                                name="old_password"
+                                placeholder="Entrez votre mot de passe actuel"
+                                type="password"
+                                id="password-input"
+                                onChange={this.handleInputUserChange}
+                            />
+                        </FormControl>
+                        <FormControl fullWidth margin="dense" error={errorIndicator.password}>
+                            <InputLabel htmlFor="new-password-input">Nouveau mot de passe</InputLabel>
+                            <Input
+                                name="new_password"
+                                placeholder="Entrez votre nouveau mot de passe"
+                                type="password"
+                                id="new-password-input"
+                                onChange={this.handleInputUserChange}
+                            />
+                        </FormControl>
+                        <FormControl fullWidth margin="dense" error={errorIndicator.password}>
+                            <InputLabel htmlFor="confirm-password-input">Confirmez le nouveau mot de passe</InputLabel>
+                            <Input
+                                name="confirm_password"
+                                placeholder="Confirmez votre nouveau mot de passe"
+                                type="password"
+                                id="confirm-password-input"
+                                onChange={this.handleInputUserChange}
+                            />
+                        </FormControl>
+                        <Button color="primary" variant="contained" onClick={this.handleChangePassword}>
+                            Enregistrer
+                        </Button>
+                    </form>
+                </TabPanel>
             </Container>
         )
     }
-} 
+}
 
 export default withStyles(styles)(ComptePage);

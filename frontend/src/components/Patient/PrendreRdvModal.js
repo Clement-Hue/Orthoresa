@@ -22,7 +22,7 @@ const styles = theme => ({
     centerChip:{
         textAlign:"center"
     }
-})
+});
 
 const ButtonClose = withStyles(theme => ({
     root: {
@@ -36,7 +36,7 @@ const ButtonClose = withStyles(theme => ({
             backgroundColor: "#ffa333"
         }
     },
-}))(Button)
+}))(Button);
 
 
 const ChipDate = withStyles(theme => ({
@@ -49,7 +49,7 @@ const ChipDate = withStyles(theme => ({
             backgroundColor: "#c9641d",
         }
     },
-}))(Chip)
+}))(Chip);
 
 const ChipHeure = withStyles(theme => ({
     root:{
@@ -59,12 +59,12 @@ const ChipHeure = withStyles(theme => ({
             backgroundColor: "#c9641d",
         }
     },
-}))(Chip)
+}))(Chip);
 
 class Calendrier extends Component 
 {
     constructor(){
-        super()
+        super();
         this.state = {
             date: undefined,
             liste_horaire: [],
@@ -88,20 +88,19 @@ class Calendrier extends Component
      * Les data sont accessible via le state data_create_rdv
      */
     Create_Rendez_vous = () => {
-        this.setState({loading:true})
+        this.setState({loading:true});
         axiosAuth.post("/calendrier/rendez_vous/create/",this.state.data_create_rdv)
             .then(response => {
                 // Met à jour la liste des futurs rendez-vous
-                const nouveau_rdv = response.data
+                const nouveau_rdv = response.data;
                 this.setState({
                     loading:false
-                })
-                this.handleSuivant()
+                });
+                this.handleSuivant();
                 this.props.new_rdv(nouveau_rdv)
             })
             .catch(error => {
-                console.log(error.response)
-                alert("Impossible de prendre ce rendez-vous")
+                alert("Impossible de prendre ce rendez-vous");
                 this.setState({
                     loading:false
                 })
@@ -125,7 +124,7 @@ class Calendrier extends Component
                 this.handleSuivant()
             })
             .catch(error => {
-                console.log(error.response)
+                alert("Une erreur s'est produite")
             })
     }
 
@@ -136,33 +135,34 @@ class Calendrier extends Component
     load_jourOuvert (){
         axiosAuth.get("/calendrier/jour_ouvert/")
             .then(response => {
-                const {data} = response
-                const {nb_semaineOuverte_rdv} = data
-                let dayOff = []
-                dayOff.push(0) // on ajoute dimanche
+                const {data} = response;
+                const {nb_semaineOuverte_rdv} = data;
+                let dayOff = [];
+                dayOff.push(0); // on ajoute dimanche
                 if (!data.lundi.jourOnOff)
-                    dayOff.push(1)
+                    dayOff.push(1);
                 if (!data.mardi.jourOnOff)
-                    dayOff.push(2)
+                    dayOff.push(2);
                 if (!data.mercredi.jourOnOff)
-                    dayOff.push(3)
+                    dayOff.push(3);
                 if (!data.jeudi.jourOnOff)
-                    dayOff.push(4)
+                    dayOff.push(4);
                 if (!data.vendredi.jourOnOff)
-                    dayOff.push(5)
+                    dayOff.push(5);
                 if (!data.samedi.jourOnOff)
-                    dayOff.push(6)
-                let maxDate = new Date(this.state.minDate)
+                    dayOff.push(6);
+                let maxDate = new Date(this.state.minDate);
                 // Assigne le nombre de semaine ouverte à maxDate
-                maxDate.setDate(maxDate.getDate() + 7*nb_semaineOuverte_rdv)
+                maxDate.setDate(maxDate.getDate() + 7*nb_semaineOuverte_rdv);
                 this.setState({
                     maxDate,
                     dayOff
+                },() => {
+                    this.load_liste_date()
                 })
-                this.load_liste_date()
             })
             .catch(error => {
-                console.log(error)
+                alert("Une erreur s'est produite")
             })
     }
 
@@ -174,12 +174,12 @@ class Calendrier extends Component
      * @param {Date} horaire 
      */
     handleClickHeure  (horaire) {
-        const date = this.state.date
+        const date = this.state.date;
         horaire = moment(`${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${horaire}`).toDate()
-        const data_create_rdv = {debut: horaire}
+        const data_create_rdv = {debut: horaire};
         this.setState({
             data_create_rdv,
-        })
+        });
         this.handleSuivant()
     }
 
@@ -188,9 +188,9 @@ class Calendrier extends Component
      * l'ouverture de la plage de rendez-vous
      */
     load_liste_date = () => {
-        const {maxDate,dayOff} = this.state
-        let day = moment().add(1,"days")
-        let liste_date = []
+        const {maxDate,dayOff} = this.state;
+        let day = moment().add(1,"days");
+        let liste_date = [];
         for (let i=1;day<maxDate; ){
             if (!(dayOff.includes(day.day())))
                 liste_date.push(day)
@@ -199,14 +199,14 @@ class Calendrier extends Component
         this.setState({
             liste_date
         })
-    }
+    };
 
     /**
      * Première étape, l'utilisateur choisit le jour
      */
     Etape_select_date = () => {
-        const {liste_date,rangeDateSup,rangeDateInf} = this.state
-        const {classes} = this.props
+        const {liste_date,rangeDateSup,rangeDateInf} = this.state;
+        const {classes} = this.props;
         return (
             <div className={classes.centerChip} >
             <Typography>
@@ -227,14 +227,14 @@ class Calendrier extends Component
             </IconButton>
             </div>
         )
-    }
+    };
 
     /**
      * Seconde étape, l'utilisateur choisit l'heure
      */
     Etape_select_heure = () => {
-        const {liste_horaire} = this.state
-        const {classes} = this.props
+        const {liste_horaire} = this.state;
+        const {classes} = this.props;
         return (
             <div className={classes.centerChip} >
             <Typography>
@@ -250,15 +250,15 @@ class Calendrier extends Component
                 ))} 
             </div>
         )
-    }
+    };
 
     /**
      * Dernière étape, l'utilistaeur doit valider le rendez-vous
      */
     Etape_validation = () => {
-        let date = this.state.data_create_rdv.debut
-        date = moment(date).format("dddd DD MMMM à HH:mm")
-        const {classes} = this.props
+        let date = this.state.data_create_rdv.debut;
+        date = moment(date).format("dddd DD MMMM à HH:mm");
+        const {classes} = this.props;
         if (this.state.loading)
             return (
                 <div className={classes.center}>
@@ -278,7 +278,7 @@ class Calendrier extends Component
      * Message affiché quand le rendez-vous a été pris
      */
     Success_message = () => {
-        const {classes} = this.props
+        const {classes} = this.props;
         return (
             <>
             <Typography className={classes.center}>
@@ -307,30 +307,30 @@ class Calendrier extends Component
             return <this.Etape_validation/>
         else if (etape === 3)
             return <this.Success_message/>
-      }
+      };
 
 
     /**
      * Permet de passé à l'étape suivante
      */
     handleSuivant = () => {
-        let {etapeActive} = this.state
-        etapeActive += 1
+        let {etapeActive} = this.state;
+        etapeActive += 1;
         this.setState({
             etapeActive,
         })
-    }
+    };
     
     /**
      * Permet de passer à l'étape précédente
      */
     handleRetour = () => {
-        let {etapeActive} = this.state
-        etapeActive -= 1
+        let {etapeActive} = this.state;
+        etapeActive -= 1;
         this.setState({
             etapeActive
         })
-      }
+      };
 
       /**
        * Affiche les 5 jours suivant
@@ -340,7 +340,7 @@ class Calendrier extends Component
                 rangeDateInf: this.state.rangeDateInf + 5,
                 rangeDateSup: this.state.rangeDateSup + 5
             })
-        }
+        };
 
       /**
        * Affiche les 5 jours précédents
@@ -357,7 +357,7 @@ class Calendrier extends Component
      */
     getEtapte = () => {
         return ["Sélectionnez une date", "Sélectionnez une heure","Validation"]
-    }
+    };
 
     componentDidUpdate(prevProps,prevState){
         if (prevState.loading === true){

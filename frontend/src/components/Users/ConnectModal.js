@@ -1,24 +1,24 @@
-import React, { Component } from 'react';
-import {Button, Dialog,Tab,Tabs} from "@material-ui/core"
+import React, {Component} from 'react';
+import {Button, Dialog, Tab, Tabs} from "@material-ui/core"
 import Connexion from "./SousModal/Connexion";
 import Inscription from "./SousModal/Inscription";
 import ResetPassword from "./SousModal/ResetPassword";
-import {PersonAdd,Person} from "@material-ui/icons"
+import {Person, PersonAdd} from "@material-ui/icons"
 
 
-class ConnectModal extends Component{
-    constructor(){
-        super()
+class ConnectModal extends Component {
+    constructor() {
+        super();
         this.state = {
-            show:false,
-            modalName:'connexion',
-            tab:0,
-            hidenTab:false
-        }
+            show: false,
+            modalName: 'connexion',
+            tab: 0,
+            hidenTab: false
+        };
         this.SOUS_MODAL = {
-            connexion: <Connexion showModal={this.showModal} handleClose= {this.handleClose}/>,
-            inscription:  <Inscription  hidenTab={this.hidenTab} handleClose= {this.handleClose}/> ,
-            resetPassword: <ResetPassword hidenTab={this.hidenTab} handleClose= {this.handleClose}/>
+            connexion: <Connexion showModal={this.showModal} handleClose={this.handleClose}/>,
+            inscription: <Inscription hidenTab={this.hidenTab} handleClose={this.handleClose}/>,
+            resetPassword: <ResetPassword hidenTab={this.hidenTab} handleClose={this.handleClose}/>
         }
     }
 
@@ -27,9 +27,9 @@ class ConnectModal extends Component{
      */
     hidenTab = () => {
         this.setState({
-            hidenTab:true
+            hidenTab: true
         })
-    }
+    };
 
 
     /**
@@ -40,64 +40,64 @@ class ConnectModal extends Component{
         this.setState({
             modalName,
         })
-    }
+    };
 
-    switchModal = ({modal}) =>(
+    switchModal = ({modal}) => (
         <>{this.SOUS_MODAL[modal]}</>
-    )
+    );
 
     /**
      * Permet de basculer du modal connexion et inscription lors du clique sur le tab
      */
-     handleChangeTab = (event, tab) => {
-         let modalName = ""
-         if (tab === 0)
+    handleChangeTab = (event, tab) => {
+        let modalName = "";
+        if (tab === 0)
             modalName = "connexion";
         else if (tab === 1)
             modalName = "inscription";
-         this.setState({
-             modalName,
-             tab
-         })
-      };
+        this.setState({
+            modalName,
+            tab
+        })
+    };
 
 
-    handleClose = () => this.setState({show:false});
-    handleShow = () => this.setState({hidenTab:false, tab:0 ,modalName:'connexion',show:true});
+    handleClose = () => this.setState({show: false});
+    handleShow = () => this.setState({hidenTab: false, tab: 0, modalName: 'connexion', show: true});
 
 
-
-    render(){
-        const {show, modalName,tab,hidenTab} = this.state
-        return(
+    render() {
+        const {show, modalName, tab, hidenTab} = this.state;
+        return (
             <>
-            <Button style={{backgroundColor: "#ff4000"}} variant="contained" color="primary" onClick={this.handleShow}>
-                Connexion
-            </Button>
+                <Button style={{backgroundColor: "#ff4000"}} variant="contained" color="primary"
+                        onClick={this.handleShow}>
+                    Connexion
+                </Button>
 
-            <Dialog  
-                open={show} 
-                fullWidth maxWidth="xs"
-                onClose={this.handleClose} 
-                aria-labelledby="form-dialog-title">
-                <Tabs
-                    value={tab}
-                    onChange={this.handleChangeTab}
-                    hidden={hidenTab}
-                    variant="fullWidth"
-                    indicatorColor="secondary"
-                    style={{minHeight:75}}
-                    textColor="secondary"
-                    aria-label="icon label tabs example"
-                >
-                    <Tab icon={<Person />} label="Connexion" />
-                    <Tab icon={<PersonAdd />} label="Inscription" />
-                </Tabs>
-                <this.switchModal  modal={modalName}/>
-            </Dialog>
+                <Dialog
+                    open={show}
+                    fullWidth maxWidth="xs"
+                    onClose={this.handleClose}
+                    aria-labelledby="form-dialog-title">
+                    <Tabs
+                        value={tab}
+                        onChange={this.handleChangeTab}
+                        hidden={hidenTab}
+                        variant="fullWidth"
+                        indicatorColor="secondary"
+                        style={{minHeight: 75}}
+                        textColor="secondary"
+                        aria-label="icon label tabs example"
+                    >
+                        <Tab icon={<Person/>} label="Connexion"/>
+                        <Tab icon={<PersonAdd/>} label="Inscription"/>
+                    </Tabs>
+                    <this.switchModal modal={modalName}/>
+                </Dialog>
             </>
         )
     }
-} 
+}
 
 export default ConnectModal;
