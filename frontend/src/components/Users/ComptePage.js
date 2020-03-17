@@ -1,19 +1,8 @@
 import React, {Component} from 'react'
 import {Table} from "react-bootstrap"
-import {
-    Box,
-    Button,
-    Container,
-    FormControl,
-    Input,
-    InputLabel,
-    Snackbar,
-    Tab,
-    Tabs,
-    Typography
-} from "@material-ui/core"
+import {Box, Button, FormControl, Grid, Input, InputLabel, Snackbar, Tab, Tabs, Typography} from "@material-ui/core"
 import {withStyles} from "@material-ui/core/styles"
-import {Cancel, CheckCircle, Edit} from "@material-ui/icons"
+import {Cancel, CheckCircle, Edit, Info, Lock} from "@material-ui/icons"
 import Alert from '@material-ui/lab/Alert'
 import axiosAuth from "../Axios"
 
@@ -48,17 +37,19 @@ const styles = theme => ({
         color: "red",
         fontSize: 30
     },
-    root: {
-        flexGrow: 1,
-        display: 'flex',
-    },
-    tab: {
-        minWidth:"100%"
-    },
-    tabs:{
-        minWidth:100
+    tabs: {
     }
 });
+
+const Mytab = withStyles({
+    root: {
+        maxWidth:100,
+        fontSize:12
+    },
+    selected:{
+        backgroundColor:"#f2c6a6",
+    }
+})(Tab);
 
 class ComptePage extends Component {
     constructor() {
@@ -244,7 +235,7 @@ class ComptePage extends Component {
         const {errors, success_message} = this.state;
         const {classes} = this.props;
         return (
-            <div className={classes.root}>
+            <Grid justify="center" container>
                 {errors.map(error => (
                     <Snackbar
                         key={error}
@@ -266,16 +257,19 @@ class ComptePage extends Component {
                         Modification effectuée !
                     </Alert>
                 </Snackbar>
+
                 <Tabs
                     orientation="vertical"
                     value={tabValue}
                     onChange={this.handleTabChange}
                     aria-label="tab compte"
                     className={classes.tabs}
+                    centered
                 >
-                    <Tab className={classes.tab} label="Paramètre du compte"/>
-                    <Tab className={classes.tab} label="Changer de mot de passe"/>
+                    <Mytab icon={<Info/>} label="Paramètre du compte"/>
+                    <Mytab icon={<Lock/>} label="Changer de mot de passe"/>
                 </Tabs>
+                <Grid xs={7} item>
                 <TabPanel value={tabValue} index={0}>
                     <Table responsive striped bordered hover>
                         <colgroup>
@@ -347,7 +341,7 @@ class ComptePage extends Component {
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={1}>
-                    <form onKeyPress={this.handleKeyPress} noValidate>
+                    <form style={{maxWidth:"80%"}} onKeyPress={this.handleKeyPress} noValidate>
                         <FormControl fullWidth margin="dense" error={errorIndicator.password}>
                             <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
                             <Input
@@ -383,7 +377,8 @@ class ComptePage extends Component {
                         </Button>
                     </form>
                 </TabPanel>
-            </div>
+                </Grid>
+            </Grid>
         )
     }
 }

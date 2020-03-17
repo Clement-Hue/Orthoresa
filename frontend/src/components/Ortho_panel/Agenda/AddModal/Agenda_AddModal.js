@@ -7,11 +7,7 @@ import RendezVousModal from "./Rendez_vousModal";
 
 
 const styles = theme => ({
-    tabTitle:{
-        fontSize: 12,
-        color:"#be6b02",
-    }
-})
+});
 
 const MyTabs = withStyles({
     root:{
@@ -21,6 +17,16 @@ const MyTabs = withStyles({
         backgroundColor:"red"
     }
 })(Tabs);
+
+const Mytab = withStyles({
+    root: {
+        fontSize: 14,
+        color:"#be6b02",
+    },
+    selected:{
+        backgroundColor:"#f2c6a6",
+    }
+})(Tab);
 
 
 class Agenda_AddModal extends Component {
@@ -99,8 +105,8 @@ class Agenda_AddModal extends Component {
                 aria-label="switch-event"
                 className={classes.tabs}
             >
-                    <Tab label={<div className={classes.tabTitle}> Ajouter un rendez-vous</div> } />
-                    <Tab  label={<div className={classes.tabTitle}> Ajouter une absence </div> }/>
+                    <Mytab label={<div>  Ajouter un rendez-vous</div> } />
+                    <Mytab  label={<div>  Ajouter une absence </div> }/>
             </MyTabs>
             <this.switchModal modal={modalName} />
             </>
