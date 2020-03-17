@@ -51,9 +51,13 @@ const styles = theme => ({
     root: {
         flexGrow: 1,
         display: 'flex',
-        maxWidth: "60%"
     },
-    tab: {}
+    tab: {
+        minWidth:"100%"
+    },
+    tabs:{
+        minWidth:100
+    }
 });
 
 class ComptePage extends Component {
@@ -240,16 +244,7 @@ class ComptePage extends Component {
         const {errors, success_message} = this.state;
         const {classes} = this.props;
         return (
-            <Container className={classes.root}>
-                <Tabs
-                    orientation="vertical"
-                    value={tabValue}
-                    onChange={this.handleTabChange}
-                    aria-label="tab compte"
-                >
-                    <Tab className={classes.tab} label="Paramètre du compte"/>
-                    <Tab className={classes.tab} label="Changer de mot de passe"/>
-                </Tabs>
+            <div className={classes.root}>
                 {errors.map(error => (
                     <Snackbar
                         key={error}
@@ -271,6 +266,16 @@ class ComptePage extends Component {
                         Modification effectuée !
                     </Alert>
                 </Snackbar>
+                <Tabs
+                    orientation="vertical"
+                    value={tabValue}
+                    onChange={this.handleTabChange}
+                    aria-label="tab compte"
+                    className={classes.tabs}
+                >
+                    <Tab className={classes.tab} label="Paramètre du compte"/>
+                    <Tab className={classes.tab} label="Changer de mot de passe"/>
+                </Tabs>
                 <TabPanel value={tabValue} index={0}>
                     <Table responsive striped bordered hover>
                         <colgroup>
@@ -378,7 +383,7 @@ class ComptePage extends Component {
                         </Button>
                     </form>
                 </TabPanel>
-            </Container>
+            </div>
         )
     }
 }

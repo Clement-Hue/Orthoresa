@@ -2,3 +2,11 @@
 @import '~@fullcalendar/daygrid/main.css';
 @import '~@fullcalendar/timegrid/main.css';
 @import "~@fullcalendar/list/main.css";
+
+.fc-today {
+    background: rgb(233, 192, 159) !important;
+} 
+
+.fc-nonbusiness {
+    background: #8f8f8f
+}
