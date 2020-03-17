@@ -63,7 +63,9 @@ def change_rdv_duration(*,
         Rendez_vous.DUREE_RDV_DEFAULT,
         timedelta(minutes=45),
         timedelta(minutes=60),
+        timedelta(hours=1, minutes=15),
         timedelta(hours=1, minutes=30),
+        timedelta(hours=1, minutes=45),
         timedelta(hours=2)
     ]
     if  rdv_duration not in durations:
