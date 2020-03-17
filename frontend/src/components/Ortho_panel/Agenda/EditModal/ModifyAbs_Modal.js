@@ -1,84 +1,91 @@
-import React, { Component } from 'react';
-import {DialogActions, DialogContent, FormControl,Input,
-    InputLabel, Button,  Grid, DialogTitle  } from "@material-ui/core"
-import { withStyles } from "@material-ui/core/styles";
+import React, {Component} from 'react';
+import {
+    Button,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    FormControl,
+    Grid,
+    Input,
+    InputLabel
+} from "@material-ui/core"
+import {withStyles} from "@material-ui/core/styles";
 import Alert from '@material-ui/lab/Alert';
 import moment from 'moment'
 import axiosAuth from "Components/Axios"
 import {errorMessage} from "../handleError"
- 
+
 const styles = theme => ({
     button: {
         backgroundColor: "#cc7000",
-        borderRadius:15,
+        borderRadius: 15,
         "&:disabled": {
             backgroundColor: "#FF8C00"
         },
-        "&:hover":{
+        "&:hover": {
             backgroundColor: "#ffa333"
         }
     },
-    buttonDelete:{
+    buttonDelete: {
         backgroundColor: "#ff4d4d",
-        borderRadius:15,
+        borderRadius: 15,
         "&:disabled": {
             backgroundColor: "#ff9999",
         },
-        "&:hover":{
+        "&:hover": {
             backgroundColor: "#ff9999",
         }
     },
-    input:{
+    input: {
         width: "50%"
     }
 })
 
 
 class Modify_AbsModal extends Component {
-    constructor(props)
-    {
+    constructor(props) {
         super(props)
         this.state = {
-          dateDebut : '',
-          dateFin: '',
-          heureDebut : '',
-          heureFin:'',
-          raison: '',
-          errors : []
+            dateDebut: '',
+            dateFin: '',
+            heureDebut: '',
+            heureFin: '',
+            raison: '',
+            errors: []
         }
     }
 
     /**
      * Charge l'absence pour pré-remplir le formulaire
      */
-    load_absence(){
+    load_absence() {
         axiosAuth.get(`/ortho/absence/${this.props.abs_id}/`)
             .then(response => {
-                var abs = response.data
+                const abs = response.data;
                 this.setState({
-                    dateDebut:  moment(abs.debut).format('YYYY-MM-DD'),
-                    dateFin:  moment(abs.fin).format('YYYY-MM-DD'),
+                    dateDebut: moment(abs.debut).format('YYYY-MM-DD'),
+                    dateFin: moment(abs.fin).format('YYYY-MM-DD'),
                     heureDebut: moment(abs.debut).format('HH:mm'),
                     heureFin: moment(abs.fin).format('HH:mm'),
                     raison: abs.raison
                 })
 
             }).catch(error => {
-                console.log("error",error);
-            });
-        }
+            console.log("error", error);
+        });
+    }
 
     /**
      * Met à jour l'absence dans la Base de donnée
      * @param  {} data: data à envoyer à la Base de donnée
      */
-    Modify_absence(data){
-        axiosAuth.put(`/ortho/absence/${this.props.abs_id}/update/` ,data )
+    Modify_absence(data) {
+        axiosAuth.put(`/ortho/absence/${this.props.abs_id}/update/`, data)
             .then(response => {
-                var update_abs = response.data;
-                this.props.update_event(update_abs,"abs");
+                let update_abs = response.data;
+                this.props.update_event(update_abs, "abs");
                 this.props.closeModal();
-        }).catch(error => {
+            }).catch(error => {
             this.setState({errors: errorMessage(error.response.data)})
         });
     }
@@ -89,17 +96,17 @@ class Modify_AbsModal extends Component {
      * ou créer les datas à envoyer à la Base de donnée
      */
     handleSubmit = () => {
-        var startDateTime = moment(this.state.dateDebut +' ' + this.state.heureDebut).toDate()
-        var endDateTime = moment(this.state.dateFin +' ' + this.state.heureFin).toDate()
-        var errors = []
+        const startDateTime = moment(this.state.dateDebut + ' ' + this.state.heureDebut).toDate();
+        const endDateTime = moment(this.state.dateFin + ' ' + this.state.heureFin).toDate();
+        let errors = [];
         if (startDateTime >= endDateTime)
-            errors.push('Veuillez saisir des dates correctes')
-        if(errors.length > 0){
+            errors.push('Veuillez saisir des dates correctes');
+        if (errors.length > 0) {
             this.setState({
-                errors : errors
+                errors: errors
             })
-        } else{
-            var data = {debut: startDateTime, fin: endDateTime,raison: this.state.raison}
+        } else {
+            const data = {debut: startDateTime, fin: endDateTime, raison: this.state.raison};
             this.Modify_absence(data)
         }
     }
@@ -108,117 +115,119 @@ class Modify_AbsModal extends Component {
      * Supprime l'absence
      */
     handelDelete = () => {
-        const {abs_id} = this.props
+        const {abs_id} = this.props;
         axiosAuth.delete(`/ortho/absence/${abs_id}/supprime/`)
             .then(response => {
-                this.props.delete_event(abs_id,"abs")
+                this.props.delete_event(abs_id, "abs");
                 this.props.closeModal();
             })
-    }
+    };
 
 
-    handleInputChange = (e) =>{
+    handleInputChange = (e) => {
         e.preventDefault()
         this.setState({
-            [e.target.name] : e.target.value
+            [e.target.name]: e.target.value
         })
-    }
+    };
 
     /**
      * Enregistre les modifications lorsqu'on appuie sur Entré
      */
     handleKeyPress = (event) => {
-        if (event.key === "Enter"){
-            event.preventDefault()
+        if (event.key === "Enter") {
+            event.preventDefault();
             this.handleSubmit()
         }
-    }
+    };
 
 
-    componentDidMount(){
+    componentDidMount() {
         this.load_absence()
     }
 
-    render(){
-        const {dateDebut,dateFin,heureDebut,heureFin} = this.state
-        const {raison,errors} = this.state
-        const {classes} = this.props
-        return(
+    render() {
+        const {dateDebut, dateFin, heureDebut, heureFin} = this.state;
+        const {raison, errors} = this.state;
+        const {classes} = this.props;
+        return (
             <>
-            <DialogTitle>
-                Modifier l'absence
-            </DialogTitle>
+                <DialogTitle>
+                    Modifier l'absence
+                </DialogTitle>
 
-            <DialogContent onKeyPress={this.handleKeyPress} dividers>
-                <form noValidate>
-                    {errors.map(error => (
-                        <Alert severity="error" key={error}>{error}</Alert>
-                    ))}
+                <DialogContent onKeyPress={this.handleKeyPress} dividers>
+                    <form noValidate>
+                        {errors.map(error => (
+                            <Alert severity="error" key={error}>{error}</Alert>
+                        ))}
 
-                    <FormControl  margin="dense" className={classes.input}  >
-                        <InputLabel htmlFor="date-debut-input">Date de début</InputLabel>
-                            <Input 
-                            name="dateDebut"
-                            type="date" 
-                            id="date-debut-input" 
-                            value={dateDebut}
-                            onChange={this.handleInputChange}
+                        <FormControl margin="dense" className={classes.input}>
+                            <InputLabel htmlFor="date-debut-input">Date de début</InputLabel>
+                            <Input
+                                name="dateDebut"
+                                type="date"
+                                id="date-debut-input"
+                                value={dateDebut}
+                                onChange={this.handleInputChange}
                             />
-                    </FormControl>
+                        </FormControl>
 
-                    <FormControl   margin="dense" className={classes.input}  >
-                        <InputLabel htmlFor="date-fin-input">Date de fin</InputLabel>
-                            <Input 
-                            name="dateFin"
-                            type="date" 
-                            id="date-fin-input" 
-                            value={dateFin}
-                            onChange={this.handleInputChange}
+                        <FormControl margin="dense" className={classes.input}>
+                            <InputLabel htmlFor="date-fin-input">Date de fin</InputLabel>
+                            <Input
+                                name="dateFin"
+                                type="date"
+                                id="date-fin-input"
+                                value={dateFin}
+                                onChange={this.handleInputChange}
                             />
-                    </FormControl>
+                        </FormControl>
 
-                    <FormControl   margin="dense"  className={classes.input}  >
-                        <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
-                        <Input 
-                        name="heureDebut"
-                        type="time" 
-                        id="heureDebut-input" 
-                        value={heureDebut}
-                        onChange={this.handleInputChange}
-                        />
-                    </FormControl>
-
-                    <FormControl   margin="dense"  className={classes.input}  >
-                        <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
-                            <Input 
-                            name="heureFin"
-                            type="time" 
-                            id="heureFin-input" 
-                            value={heureFin}
-                            onChange={this.handleInputChange}
+                        <FormControl margin="dense" className={classes.input}>
+                            <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
+                            <Input
+                                name="heureDebut"
+                                type="time"
+                                id="heureDebut-input"
+                                value={heureDebut}
+                                onChange={this.handleInputChange}
                             />
-                    </FormControl>
+                        </FormControl>
 
-                    <FormControl margin="normal" fullWidth>
-                        <InputLabel htmlFor="raison-input">Raison (Optionnel</InputLabel>
-                            <Input 
-                            name="raison"
-                            type="text"
-                            id="raison-input" 
-                            value={raison}
-                            onChange={this.handleInputChange}
+                        <FormControl margin="dense" className={classes.input}>
+                            <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
+                            <Input
+                                name="heureFin"
+                                type="time"
+                                id="heureFin-input"
+                                value={heureFin}
+                                onChange={this.handleInputChange}
                             />
-                    </FormControl>
+                        </FormControl>
 
-                </form>
+                        <FormControl margin="normal" fullWidth>
+                            <InputLabel htmlFor="raison-input">Raison (Optionnel</InputLabel>
+                            <Input
+                                name="raison"
+                                type="text"
+                                id="raison-input"
+                                value={raison}
+                                onChange={this.handleInputChange}
+                            />
+                        </FormControl>
 
-            </DialogContent>
-            <DialogActions>
-                <Grid container justify="space-between">
-                    <Button className={classes.buttonDelete} variant="contained" color="secondary" onClick={this.handelDelete}> Supprimer </Button>
-                    <Button className={classes.button} variant="contained" onClick={this.handleSubmit}> Enregistrer </Button>
-                </Grid>
-            </DialogActions>
+                    </form>
+
+                </DialogContent>
+                <DialogActions>
+                    <Grid container justify="space-between">
+                        <Button className={classes.buttonDelete} variant="contained" color="secondary"
+                                onClick={this.handelDelete}> Supprimer </Button>
+                        <Button className={classes.button} variant="contained"
+                                onClick={this.handleSubmit}> Enregistrer </Button>
+                    </Grid>
+                </DialogActions>
             </>
         )
     }

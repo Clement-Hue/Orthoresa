@@ -7,7 +7,6 @@ import {Close} from "@material-ui/icons"
 import PrendreRdv from "./PrendreRdvModal"
 import moment from 'moment'
 import axiosAuth from "../Axios"
-import 'moment/locale/fr';
 
 const styles = theme => ({
     button: {

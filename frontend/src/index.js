@@ -7,6 +7,8 @@ import store from "./components/store/store";
 import { Provider } from 'react-redux';
 import * as serviceWorker from './serviceWorker';
 import axios from "axios"
+import 'moment/locale/fr';
+
 
 // Permet de se connecter à l'api en development
 if (process.env.NODE_ENV === "development"){

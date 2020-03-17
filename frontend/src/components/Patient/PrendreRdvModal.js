@@ -5,7 +5,6 @@ import {CircularProgress,Typography,Stepper, Step ,StepLabel ,
 import {ArrowForwardIos,ArrowBackIos} from "@material-ui/icons"
 import moment from 'moment'
 import axiosAuth from "../Axios"
-import 'moment/locale/fr';
 
 const styles = theme => ({
     center:{
@@ -257,8 +256,8 @@ class Calendrier extends Component
      * Dernière étape, l'utilistaeur doit valider le rendez-vous
      */
     Etape_validation = () => {
-        let heure = this.state.data_create_rdv.debut
-        heure = moment(heure).format("DD MMMM à HH:mm")
+        let date = this.state.data_create_rdv.debut
+        date = moment(date).format("dddd DD MMMM à HH:mm")
         const {classes} = this.props
         if (this.state.loading)
             return (
@@ -269,7 +268,7 @@ class Calendrier extends Component
         return (
             <>
             <Typography className={classes.center}>
-            Voulez-vous prendre rendez-vous avec votre orthophoniste le {heure} ?
+            Voulez-vous prendre rendez-vous avec votre orthophoniste le {date} ?
             </Typography>
           </>
         )
