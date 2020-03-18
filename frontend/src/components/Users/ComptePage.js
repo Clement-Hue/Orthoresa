@@ -348,7 +348,7 @@ class ComptePage extends Component {
                                         <InputCell>
                                             {fields.nom ?
                                                 <>
-                                                    <Input name="nom" type="text" defaultValue={user.nom}
+                                                    <Input autoFocus name="nom" type="text" defaultValue={user.nom}
                                                            onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
                                                                  onClick={this.handleEditValidate.bind(this, "nom")}/>
@@ -367,7 +367,7 @@ class ComptePage extends Component {
                                         <InputCell>
                                             {fields.prenom ?
                                                 <>
-                                                    <Input name="prenom" type="text"
+                                                    <Input autoFocus name="prenom" type="text"
                                                            defaultValue={user.prenom}
                                                            onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
@@ -387,7 +387,7 @@ class ComptePage extends Component {
                                         <InputCell>
                                             {fields.email ?
                                                 <>
-                                                    <Input name="email" type="text"
+                                                    <Input autoFocus name="email" type="text"
                                                            defaultValue={user.email}
                                                            onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
@@ -407,7 +407,7 @@ class ComptePage extends Component {
                                         <InputCell>
                                             {fields.numero_tel ?
                                                 <>
-                                                    <Input name="numero_tel" type="text"
+                                                    <Input autoFocus name="numero_tel" type="text"
                                                            defaultValue={user.numero_tel}
                                                            onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
