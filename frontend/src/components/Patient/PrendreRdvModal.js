@@ -282,7 +282,7 @@ class Calendrier extends Component
         return (
             <>
             <Typography className={classes.center}>
-            Rendez-vous prit avec succès.
+            Rendez-vous pris avec succès.
             Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous 
             </Typography>
             <div className={classes.center}>

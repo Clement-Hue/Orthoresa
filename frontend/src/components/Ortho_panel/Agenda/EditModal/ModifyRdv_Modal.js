@@ -188,7 +188,7 @@ class ModifyRdv_Modal extends Component {
                             />
                         </FormControl>
                         <FormControl fullWidth>
-                            <InputLabel htmlFor="commentaire-input">Commentaire (Optionnel</InputLabel>
+                            <InputLabel htmlFor="commentaire-input">Commentaire (Optionnel)</InputLabel>
                             <Input
                                 name="commentaire"
                                 type="text"
