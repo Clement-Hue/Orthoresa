@@ -1,6 +1,22 @@
 import React, {Component} from 'react'
-import {Table} from "react-bootstrap"
-import {Box, Button, FormControl, Grid, Input, InputLabel, Snackbar, Tab, Tabs, Typography} from "@material-ui/core"
+import {
+    Box,
+    Button,
+    FormControl,
+    Grid,
+    Input,
+    InputLabel,
+    Snackbar,
+    Tab,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Tabs,
+    Typography
+} from "@material-ui/core"
 import {withStyles} from "@material-ui/core/styles"
 import {Cancel, CheckCircle, Edit, Info, Lock} from "@material-ui/icons"
 import Alert from '@material-ui/lab/Alert'
@@ -17,7 +33,7 @@ const TabPanel = (props) => {
             aria-labelledby={`vertical-tab-${index}`}
             {...other}
         >
-            {value === index && <Box p={3}>{children}</Box>}
+            {value === index && <Box pl={4}>{children}</Box>}
         </Typography>
     );
 };
@@ -37,19 +53,55 @@ const styles = theme => ({
         color: "red",
         fontSize: 30
     },
-    tabs: {
-    }
+    form: {
+        maxWidth: "60%",
+    },
+    table:{
+        maxWidth:"80%"
+    },
+    tableHead: {
+        backgroundColor: "#858585",
+    },
+    tableRow: {
+        '&:nth-of-type(odd)': {
+            backgroundColor: "#ededed"
+        },
+        "&:hover": {
+            backgroundColor: "#e5e5e5"
+        }
+    },
 });
+
+const SaveButton = withStyles(theme => ({
+    root: {
+        backgroundColor: "#cc7000",
+        borderRadius: 15,
+        marginTop: theme.spacing(2),
+        "&:disabled": {
+            backgroundColor: "#FF8C00"
+        },
+        "&:hover": {
+            backgroundColor: "#ffa333"
+        }
+    },
+}))(Button);
 
 const Mytab = withStyles({
     root: {
-        maxWidth:100,
-        fontSize:12
+        maxWidth: 100,
+        fontSize: 12
     },
-    selected:{
-        backgroundColor:"#f2c6a6",
+    selected: {
+        backgroundColor: "#007bff",
+        color:"white"
     }
 })(Tab);
+
+const InputCell = withStyles(theme => ({
+    root: {
+        minWidth: "50%"
+    }
+}))(TableCell);
 
 class ComptePage extends Component {
     constructor() {
@@ -210,6 +262,11 @@ class ComptePage extends Component {
     };
 
 
+    /**
+     * Ferme le snackBar
+     * @param event
+     * @param reason
+     */
     handleCloseAlert = (event, reason) => {
         if (reason === "clickaway")
             return;
@@ -219,12 +276,18 @@ class ComptePage extends Component {
         })
     };
 
+    /**
+     * Passse d'un tab à un autre
+     * @param event
+     * @param {int} tabValue: numéro du tab selectionné
+     */
     handleTabChange = (event, tabValue) => {
         this.setState({
-            errorIndicator: {},
-            tabValue
+            tabValue,
+            errorIndicator: {}
         })
     };
+
 
     componentDidMount() {
         this.load_userDetail()
@@ -266,117 +329,142 @@ class ComptePage extends Component {
                     className={classes.tabs}
                     centered
                 >
-                    <Mytab icon={<Info/>} label="Paramètre du compte"/>
-                    <Mytab icon={<Lock/>} label="Changer de mot de passe"/>
+                    <Mytab icon={<Info fontSize="small"/>} label="Informations personnelles"/>
+                    <Mytab icon={<Lock fontSize="small"/>} label="Changer de mot de passe"/>
                 </Tabs>
-                <Grid xs={7} item>
-                <TabPanel value={tabValue} index={0}>
-                    <Table responsive striped bordered hover>
-                        <colgroup>
-                            <col width="30%"/>
-                            <col width="60%"/>
-                            <col width="10%"/>
-                        </colgroup>
-                        <thead>
-                        <tr className="bg-light-gray">
-                            <th colSpan="2"> Informations personnelles</th>
-                            <th colSpan="1"> Modifier</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr>
-                            <td>Nom</td>
-                            <td> {fields.nom ? <> <input name="nom" type="text" defaultValue={user.nom}
-                                                         onChange={this.handleInputUserChange}/>
-                                    <CheckCircle className={classes.checkButton}
-                                                 onClick={this.handleEditValidate.bind(this, "nom")}/>
-                                    <Cancel className={classes.cancelButton}
-                                            onClick={this.handleAnnulteEdit.bind(this, "nom")}/> </>
-                                : user.nom}</td>
-                            <td><Edit className={classes.button}
-                                      onClick={this.handleEdit.bind(this, "nom")}/></td>
-                        </tr>
-                        <tr>
-                            <td>Prénom</td>
-                            <td> {fields.prenom ? <> <input name="prenom" type="text"
-                                                            defaultValue={user.prenom}
-                                                            onChange={this.handleInputUserChange}/>
-                                    <CheckCircle className={classes.checkButton}
-                                                 onClick={this.handleEditValidate.bind(this, "prenom")}/>
-                                    <Cancel className={classes.cancelButton}
-                                            onClick={this.handleAnnulteEdit.bind(this, "prenom")}/> </>
-                                : user.prenom}</td>
-                            <td><Edit className={classes.button}
-                                      onClick={this.handleEdit.bind(this, "prenom")}/></td>
-                        </tr>
-                        <tr>
-                            <td>Email</td>
-                            <td> {fields.email ? <> <input name="email" type="text"
+                <Grid  xs={7} item>
+                    <TabPanel value={tabValue} index={0}>
+                        <TableContainer>
+                            <Table size="small" className={classes.table}>
+                                <TableHead>
+                                    <TableRow className={classes.tableHead}>
+                                        <TableCell colSpan="2"> Informations personnelles</TableCell>
+                                        <TableCell colSpan="1"> Modifier</TableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    <TableRow className={classes.tableRow}>
+                                        <TableCell>Nom</TableCell>
+                                        <InputCell>
+                                            {fields.nom ?
+                                                <>
+                                                    <Input name="nom" type="text" defaultValue={user.nom}
+                                                           onChange={this.handleInputUserChange}/>
+                                                    <CheckCircle className={classes.checkButton}
+                                                                 onClick={this.handleEditValidate.bind(this, "nom")}/>
+                                                    <Cancel className={classes.cancelButton}
+                                                            onClick={this.handleAnnulteEdit.bind(this, "nom")}/>
+                                                </>
+                                                : user.nom}
+                                        </InputCell>
+                                        <TableCell>
+                                            <Edit className={classes.button}
+                                                  onClick={this.handleEdit.bind(this, "nom")}/>
+                                        </TableCell>
+                                    </TableRow>
+                                    <TableRow className={classes.tableRow}>
+                                        <TableCell>Prénom</TableCell>
+                                        <InputCell>
+                                            {fields.prenom ?
+                                                <>
+                                                    <Input name="prenom" type="text"
+                                                           defaultValue={user.prenom}
+                                                           onChange={this.handleInputUserChange}/>
+                                                    <CheckCircle className={classes.checkButton}
+                                                                 onClick={this.handleEditValidate.bind(this, "prenom")}/>
+                                                    <Cancel className={classes.cancelButton}
+                                                            onClick={this.handleAnnulteEdit.bind(this, "prenom")}/>
+                                                </>
+                                                : user.prenom}
+                                        </InputCell>
+                                        <TableCell>
+                                            <Edit className={classes.button}
+                                                  onClick={this.handleEdit.bind(this, "prenom")}/>
+                                        </TableCell>
+                                    </TableRow>
+                                    <TableRow className={classes.tableRow}>
+                                        <TableCell>Email</TableCell>
+                                        <InputCell>
+                                            {fields.email ?
+                                                <>
+                                                    <Input name="email" type="text"
                                                            defaultValue={user.email}
                                                            onChange={this.handleInputUserChange}/>
-                                    <CheckCircle className={classes.checkButton}
-                                                 onClick={this.handleEditValidate.bind(this, "email")}/>
-                                    <Cancel className={classes.cancelButton}
-                                            onClick={this.handleAnnulteEdit.bind(this, "email")}/> </>
-                                : user.email}</td>
-                            <td><Edit className={classes.button}
-                                      onClick={this.handleEdit.bind(this, "email")}/></td>
-                        </tr>
-                        <tr>
-                            <td>Numéro de téléphone</td>
-                            <td> {fields.numero_tel ? <> <input name="numero_tel" type="text"
-                                                                defaultValue={user.numero_tel}
-                                                                onChange={this.handleInputUserChange}/>
-                                    <CheckCircle className={classes.checkButton}
-                                                 onClick={this.handleEditValidate.bind(this, "numero_tel")}/>
-                                    <Cancel className={classes.cancelButton}
-                                            onClick={this.handleAnnulteEdit.bind(this, "numero_tel")}/> </>
-                                : user.numero_tel}</td>
-                            <td><Edit className={classes.button}
-                                      onClick={this.handleEdit.bind(this, "numero_tel")}/></td>
-                        </tr>
-                        </tbody>
-                    </Table>
+                                                    <CheckCircle className={classes.checkButton}
+                                                                 onClick={this.handleEditValidate.bind(this, "email")}/>
+                                                    <Cancel className={classes.cancelButton}
+                                                            onClick={this.handleAnnulteEdit.bind(this, "email")}/>
+                                                </>
+                                                : user.email}
+                                        </InputCell>
+                                        <TableCell>
+                                            <Edit className={classes.button}
+                                                  onClick={this.handleEdit.bind(this, "email")}/>
+                                        </TableCell>
+                                    </TableRow>
+                                    <TableRow className={classes.tableRow}>
+                                        <TableCell>Numéro de téléphone</TableCell>
+                                        <InputCell>
+                                            {fields.numero_tel ?
+                                                <>
+                                                    <Input name="numero_tel" type="text"
+                                                           defaultValue={user.numero_tel}
+                                                           onChange={this.handleInputUserChange}/>
+                                                    <CheckCircle className={classes.checkButton}
+                                                                 onClick={this.handleEditValidate.bind(this, "numero_tel")}/>
+                                                    <Cancel className={classes.cancelButton}
+                                                            onClick={this.handleAnnulteEdit.bind(this, "numero_tel")}/> </>
+                                                :
+                                                user.numero_tel}
+                                        </InputCell>
+                                        <TableCell>
+                                            <Edit className={classes.button}
+                                                  onClick={this.handleEdit.bind(this, "numero_tel")}/>
+                                        </TableCell>
+                                    </TableRow>
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    </TabPanel>
 
-                </TabPanel>
-
-                <TabPanel value={tabValue} index={1}>
-                    <form style={{maxWidth:"80%"}} onKeyPress={this.handleKeyPress} noValidate>
-                        <FormControl fullWidth margin="dense" error={errorIndicator.password}>
-                            <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
-                            <Input
-                                name="old_password"
-                                placeholder="Entrez votre mot de passe actuel"
-                                type="password"
-                                id="password-input"
-                                onChange={this.handleInputUserChange}
-                            />
-                        </FormControl>
-                        <FormControl fullWidth margin="dense" error={errorIndicator.password}>
-                            <InputLabel htmlFor="new-password-input">Nouveau mot de passe</InputLabel>
-                            <Input
-                                name="new_password"
-                                placeholder="Entrez votre nouveau mot de passe"
-                                type="password"
-                                id="new-password-input"
-                                onChange={this.handleInputUserChange}
-                            />
-                        </FormControl>
-                        <FormControl fullWidth margin="dense" error={errorIndicator.password}>
-                            <InputLabel htmlFor="confirm-password-input">Confirmez le nouveau mot de passe</InputLabel>
-                            <Input
-                                name="confirm_password"
-                                placeholder="Confirmez votre nouveau mot de passe"
-                                type="password"
-                                id="confirm-password-input"
-                                onChange={this.handleInputUserChange}
-                            />
-                        </FormControl>
-                        <Button color="primary" variant="contained" onClick={this.handleChangePassword}>
-                            Enregistrer
-                        </Button>
-                    </form>
-                </TabPanel>
+                    <TabPanel value={tabValue} index={1}>
+                        <form className={classes.form} onKeyPress={this.handleKeyPress} noValidate>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.password}>
+                                <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
+                                <Input
+                                    name="old_password"
+                                    placeholder="Entrez votre mot de passe actuel"
+                                    type="password"
+                                    id="password-input"
+                                    onChange={this.handleInputUserChange}
+                                />
+                            </FormControl>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.password}>
+                                <InputLabel htmlFor="new-password-input">Nouveau mot de passe</InputLabel>
+                                <Input
+                                    name="new_password"
+                                    placeholder="Entrez votre nouveau mot de passe"
+                                    type="password"
+                                    id="new-password-input"
+                                    onChange={this.handleInputUserChange}
+                                />
+                            </FormControl>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.password}>
+                                <InputLabel htmlFor="confirm-password-input">Confirmez le nouveau mot de
+                                    passe</InputLabel>
+                                <Input
+                                    name="confirm_password"
+                                    placeholder="Confirmez votre nouveau mot de passe"
+                                    type="password"
+                                    id="confirm-password-input"
+                                    onChange={this.handleInputUserChange}
+                                />
+                            </FormControl>
+                            <SaveButton variant="contained" onClick={this.handleChangePassword}>
+                                Enregistrer
+                            </SaveButton>
+                        </form>
+                    </TabPanel>
                 </Grid>
             </Grid>
         )
