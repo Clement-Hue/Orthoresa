@@ -99,11 +99,6 @@ def prise_de_rendez_vous(*,
     fin = debut + rdv_duration
     rendez_vous = create_rendezVous(ortho=ortho,patient=patient,debut=debut,
         fin=fin,confirme=False,commentaire="")
-    context = {
-        "patient": patient,
-        "date_rdv": debut,
-    }
-    RendezVousPatientEmail(context=context).send(to=[patient.Patient.ortho.email])
     return rendez_vous
 
 def annulation_rendezVous(*,
