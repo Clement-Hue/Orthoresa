@@ -82,9 +82,9 @@ def create_absence(*,
                     ortho: User
                     ) -> Absence:
     if overlapping(Rendez_vous,debut,fin,ortho):
-        raise ValidationError({'dates':'Chevauche un rendez-vous'})
+        raise ValidationError({'date':'Un rendez-vous est déjà présent à cette date'})
     if overlapping(Absence,debut,fin,ortho):
-        raise ValidationError({'dates':'Chevauche une absence'})
+        raise ValidationError({'date':'Une absence est déjà présente à cette date'})
     absence = Absence.objects.create(debut=debut,fin=fin,ortho=ortho,raison=raison)
     return absence 
 
@@ -95,10 +95,10 @@ def update_absence(*,
                     ortho:User,
                     absence: Absence 
                     ) -> Absence:
-    if overlapping(Absence,debut,fin,ortho,absence):
-        raise ValidationError({'dates':'Chevauche une absence'})
     if overlapping(Rendez_vous,debut,fin,ortho):
-        raise ValidationError({'dates':'Chevauche un rendez-vous'})
+        raise ValidationError({'date':'Un rendez-vous est déjà présent à cette date'})
+    if overlapping(Absence,debut,fin,ortho,absence):
+        raise ValidationError({'date':'Une absence est déjà présente à cette date'})
     absence.debut = debut
     absence.fin = fin 
     absence.raison = raison

@@ -299,7 +299,8 @@ class ComptePage extends Component {
     handleTabChange = (event, tabValue) => {
         this.setState({
             tabValue,
-            errorIndicator: {}
+            errorIndicator: {},
+            old_password:"", new_password:"", confirm_password:""
         })
     };
 

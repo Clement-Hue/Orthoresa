@@ -41,7 +41,7 @@ class Connexion extends Component {
     constructor() {
         super();
         this.state = {
-            eamil: '',
+            email: '',
             password: '',
             errors: [],
             errorIndicator: {}

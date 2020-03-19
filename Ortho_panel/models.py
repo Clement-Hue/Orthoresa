@@ -7,12 +7,14 @@ from datetime import timedelta
 class Absence(models.Model):
     debut = models.DateTimeField(db_index=True)  
     fin = models.DateTimeField(db_index=True)  
-    raison = models.CharField(max_length=40,blank= True)
+    raison = models.CharField(max_length=40,blank= True,error_messages={
+        "max_length":"La raison ne peut faire plus de 40 caractères"
+    })
     ortho = models.ForeignKey(User,on_delete=models.CASCADE, default=1)
 
     def clean(self):
         if self.debut >= self.fin:
-            raise ValidationError("La fin ne peut être avant le début")
+            raise ValidationError({'date': "La date de fin ne peut être avant la date de début"})
 
     def save(self, *args, **kwargs):
         self.full_clean(exclude=['ortho'])
