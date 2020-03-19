@@ -70,7 +70,6 @@ class Rendez_vousModal extends Component {
             let errors = [];
             let errorIndicator = {};
             const list_errors = error.response.data.errors;
-            console.log(list_errors);
             list_errors.forEach(error => {
                 errors.push(error.message);
                 errorIndicator[error.field] = true
@@ -105,11 +104,13 @@ class Rendez_vousModal extends Component {
     handleSubmit = () => {
         let errors = [];
         let errorIndicator = {};
+        const startDateTime = moment(this.state.dateDebut + ' ' + this.state.heureDebut).toDate();
+        const endDateTime = moment(this.state.dateDebut + ' ' + this.state.heureFin).toDate();
         if (!this.state.patient) {
             errors.push('Veuillez choisir un patient');
             errorIndicator.patient = true
         }
-        if (moment(this.state.heureDebut, 'HH:mm').isAfter(moment(this.state.heureFin, 'HH:mm'))) {
+        if (startDateTime >= endDateTime) {
             errors.push('Veuillez saisir des heures correctes');
             errorIndicator.date = true
         }
@@ -120,8 +121,8 @@ class Rendez_vousModal extends Component {
             });
         } else {
             const data = {
-                debut: moment(this.state.dateDebut + ' ' + this.state.heureDebut).toDate(),
-                fin: moment(this.state.dateDebut + ' ' + this.state.heureFin).toDate(),
+                debut: startDateTime,
+                fin: endDateTime,
                 patient: this.state.patient,
                 commentaire: this.state.commentaire,
                 confirme: this.state.confirme

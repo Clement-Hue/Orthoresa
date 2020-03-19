@@ -101,9 +101,8 @@ class InfoRdvModal extends Component {
                     heureDebut: moment(rdv.debut).format('HH:mm'),
                     heureFin: moment(rdv.fin).format('HH:mm'),
                 })
-
             }).catch(error => {
-            console.log("error", error);
+                alert("Une erreur est survenue")
         });
     }
 
@@ -130,7 +129,7 @@ class InfoRdvModal extends Component {
                 this.props.alert_nonConfirme_rdv()
             })
             .catch(error => {
-                console.log(error.response)
+                alert("Une erreur est survenue")
             })
     };
 

@@ -16,7 +16,6 @@ import {withStyles} from "@material-ui/core/styles";
 import Alert from '@material-ui/lab/Alert';
 import moment from 'moment'
 import axiosAuth from "Components/Axios"
-import {errorMessage} from "../handleError"
 import {connect} from 'react-redux'
 import * as actions_alerte from "Components/store/actions/alerte"
 
@@ -50,6 +49,7 @@ class ModifyRdv_Modal extends Component {
             commentaire: this.props.commentaire,
             confirme: this.props.confirme,
             errors: [],
+            errorIndicator: {},
             alert_mail: false,
             loading: false
         }
@@ -69,11 +69,18 @@ class ModifyRdv_Modal extends Component {
                 // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été confirmé
                 this.props.alert_nonConfirme_rdv()
             }).catch(error => {
+            let errors = [];
+            let errorIndicator = {};
+            const list_errors = error.response.data.errors;
+            list_errors.forEach(error => {
+                errors.push(error.message);
+                errorIndicator[error.field] = true
+            });
             this.setState({
-                errors: errorMessage(error.response.data),
+                errorIndicator,
+                errors,
                 loading: false
             });
-            console.log(error.response)
         });
     }
 
@@ -86,11 +93,15 @@ class ModifyRdv_Modal extends Component {
         const startDateTime = moment(this.state.dateDebut + ' ' + this.state.heureDebut).toDate();
         const endDateTime = moment(this.state.dateDebut + ' ' + this.state.heureFin).toDate();
         let errors = [];
-        if (startDateTime >= endDateTime)
+        let errorIndicator = {};
+        if (startDateTime >= endDateTime) {
             errors.push('Veuillez saisir des heures correctes');
+            errorIndicator.date = true
+        }
         if (errors.length > 0) {
             this.setState({
-                errors: errors
+                errorIndicator,
+                errors
             })
         } else {
             const data = {
@@ -108,14 +119,13 @@ class ModifyRdv_Modal extends Component {
      * @param  {} e
      */
     handleInputChange = (e) => {
-        const {confirme,alert_mail} = this.state
-        e.preventDefault();
+        const {confirme, alert_mail} = this.state;
         this.setState({
             [e.target.name]: e.target.value,
         }, () => {
             if (confirme === true && (this.propsDateDebut !== this.state.dateDebut || this.props.heureDebut !== this.state.heureDebut)) {
                 this.setState({alert_mail: true})
-            } else if (alert_mail === true){
+            } else if (alert_mail === true) {
                 this.setState({alert_mail: false})
             }
         });
@@ -144,7 +154,7 @@ class ModifyRdv_Modal extends Component {
 
     render() {
         const {dateDebut, heureDebut, heureFin, commentaire} = this.state;
-        const {errors, alert_mail} = this.state;
+        const {errors, alert_mail, errorIndicator} = this.state;
         const {confirme, classes} = this.props;
         return (
             <>
@@ -154,10 +164,10 @@ class ModifyRdv_Modal extends Component {
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>
                     <form noValidate>
                         {errors.map(error => (
-                            <Alert severity="error" key={error}>{error}</Alert>
+                            <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                         ))}
 
-                        <FormControl fullWidth>
+                        <FormControl fullWidth error={errorIndicator.debut || errorIndicator.fin}>
                             <InputLabel htmlFor="jour-input">Jour</InputLabel>
                             <Input
                                 name="dateDebut"
@@ -167,7 +177,8 @@ class ModifyRdv_Modal extends Component {
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
-                        <FormControl margin="normal" className={classes.input}>
+                        <FormControl margin="normal" className={classes.input}
+                                     error={errorIndicator.debut || errorIndicator.date}>
                             <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
                             <Input
                                 name="heureDebut"
@@ -177,7 +188,8 @@ class ModifyRdv_Modal extends Component {
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
-                        <FormControl margin="normal" className={classes.input}>
+                        <FormControl margin="normal" className={classes.input}
+                                     error={errorIndicator.fin || errorIndicator.date}>
                             <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
                             <Input
                                 name="heureFin"
@@ -187,7 +199,7 @@ class ModifyRdv_Modal extends Component {
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
-                        <FormControl fullWidth>
+                        <FormControl fullWidth error={errorIndicator.commentaire}>
                             <InputLabel htmlFor="commentaire-input">Commentaire (Optionnel)</InputLabel>
                             <Input
                                 name="commentaire"

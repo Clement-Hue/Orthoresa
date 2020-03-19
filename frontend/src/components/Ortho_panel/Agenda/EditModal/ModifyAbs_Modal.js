@@ -13,7 +13,6 @@ import {withStyles} from "@material-ui/core/styles";
 import Alert from '@material-ui/lab/Alert';
 import moment from 'moment'
 import axiosAuth from "Components/Axios"
-import {errorMessage} from "../handleError"
 
 const styles = theme => ({
     button: {
@@ -39,19 +38,20 @@ const styles = theme => ({
     input: {
         width: "50%"
     }
-})
+});
 
 
 class Modify_AbsModal extends Component {
     constructor(props) {
-        super(props)
+        super(props);
         this.state = {
             dateDebut: '',
             dateFin: '',
             heureDebut: '',
             heureFin: '',
             raison: '',
-            errors: []
+            errors: [],
+            errorIndicator: {}
         }
     }
 
@@ -71,7 +71,7 @@ class Modify_AbsModal extends Component {
                 })
 
             }).catch(error => {
-            console.log("error", error);
+            alert("Une erreur est survenue")
         });
     }
 
@@ -86,7 +86,18 @@ class Modify_AbsModal extends Component {
                 this.props.update_event(update_abs, "abs");
                 this.props.closeModal();
             }).catch(error => {
-            this.setState({errors: errorMessage(error.response.data)})
+            let errorIndicator = {};
+            let errors = [];
+            const list_errors = error.response.data.errors;
+            console.log(list_errors);
+            list_errors.forEach(error => {
+                errors.push(error.message);
+                errorIndicator[error.field] = true
+            });
+            this.setState({
+                errorIndicator,
+                errors,
+            });
         });
     }
 
@@ -96,20 +107,24 @@ class Modify_AbsModal extends Component {
      * ou créer les datas à envoyer à la Base de donnée
      */
     handleSubmit = () => {
-        const startDateTime = moment(this.state.dateDebut + ' ' + this.state.heureDebut).toDate();
-        const endDateTime = moment(this.state.dateFin + ' ' + this.state.heureFin).toDate();
+        const startDateTime = moment(this.state.dateDebut + ' ' + this.state.heureDebut).toDate(),
+         endDateTime = moment(this.state.dateFin + ' ' + this.state.heureFin).toDate();
         let errors = [];
-        if (startDateTime >= endDateTime)
+        let errorIndicator = {};
+        if (startDateTime >= endDateTime) {
             errors.push('Veuillez saisir des dates correctes');
+            errorIndicator.date = true
+        }
         if (errors.length > 0) {
             this.setState({
-                errors: errors
+                errorIndicator,
+                errors
             })
         } else {
-            const data = {debut: startDateTime, fin: endDateTime, raison: this.state.raison};
-            this.Modify_absence(data)
+        const data = {debut: startDateTime, fin: endDateTime, raison: this.state.raison};
+        this.Modify_absence(data)
         }
-    }
+    };
 
     /**
      * Supprime l'absence
@@ -125,7 +140,7 @@ class Modify_AbsModal extends Component {
 
 
     handleInputChange = (e) => {
-        e.preventDefault()
+        e.preventDefault();
         this.setState({
             [e.target.name]: e.target.value
         })
@@ -148,7 +163,7 @@ class Modify_AbsModal extends Component {
 
     render() {
         const {dateDebut, dateFin, heureDebut, heureFin} = this.state;
-        const {raison, errors} = this.state;
+        const {raison, errors, errorIndicator} = this.state;
         const {classes} = this.props;
         return (
             <>
@@ -159,10 +174,11 @@ class Modify_AbsModal extends Component {
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>
                     <form noValidate>
                         {errors.map(error => (
-                            <Alert severity="error" key={error}>{error}</Alert>
+                            <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                         ))}
 
-                        <FormControl margin="dense" className={classes.input}>
+                        <FormControl margin="dense" className={classes.input}
+                                     error={errorIndicator.date || errorIndicator.debut}>
                             <InputLabel htmlFor="date-debut-input">Date de début</InputLabel>
                             <Input
                                 name="dateDebut"
@@ -173,7 +189,8 @@ class Modify_AbsModal extends Component {
                             />
                         </FormControl>
 
-                        <FormControl margin="dense" className={classes.input}>
+                        <FormControl margin="dense" className={classes.input}
+                                     error={errorIndicator.date || errorIndicator.fin}>
                             <InputLabel htmlFor="date-fin-input">Date de fin</InputLabel>
                             <Input
                                 name="dateFin"
@@ -184,7 +201,8 @@ class Modify_AbsModal extends Component {
                             />
                         </FormControl>
 
-                        <FormControl margin="dense" className={classes.input}>
+                        <FormControl margin="dense" className={classes.input}
+                                     error={errorIndicator.date || errorIndicator.debut}>
                             <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
                             <Input
                                 name="heureDebut"
@@ -195,7 +213,8 @@ class Modify_AbsModal extends Component {
                             />
                         </FormControl>
 
-                        <FormControl margin="dense" className={classes.input}>
+                        <FormControl margin="dense" className={classes.input}
+                                     error={errorIndicator.date || errorIndicator.fin}>
                             <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
                             <Input
                                 name="heureFin"
@@ -206,7 +225,7 @@ class Modify_AbsModal extends Component {
                             />
                         </FormControl>
 
-                        <FormControl margin="normal" fullWidth>
+                        <FormControl margin="normal" fullWidth error={errorIndicator.raison}>
                             <InputLabel htmlFor="raison-input">Raison (Optionnel</InputLabel>
                             <Input
                                 name="raison"
