@@ -9,8 +9,8 @@ class UserManager(BaseUserManager):
     def create_user(self,nom,prenom, email,numero_tel =None,password= None, is_active = False, is_admin=False,is_ortho = False ,is_staff=False):
         user_obj = self.model()
         user_obj.email = self.normalize_email(email)
-        user_obj.nom = nom
-        user_obj.prenom = prenom
+        user_obj.nom = nom.title()
+        user_obj.prenom = prenom.title()
         user_obj.set_password(password)
         user_obj.is_active = is_active
         user_obj.is_admin = is_admin
