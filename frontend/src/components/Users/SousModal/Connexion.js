@@ -129,7 +129,7 @@ class Connexion extends Component {
                 </DialogTitle>
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>
                     {errors.map(error => (
-                        <Alert severity="error" key={error}>{error}</Alert>
+                        <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                     ))}
                     <form noValidate>
                         <FormControl fullWidth error={errorIndicator.email}>

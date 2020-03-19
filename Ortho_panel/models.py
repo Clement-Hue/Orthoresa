@@ -34,7 +34,7 @@ class Rendez_vous(models.Model):
 
     def clean(self):
         if self.debut >= self.fin:
-            raise ValidationError("La fin ne peut être avant le début")
+            raise ValidationError({'date': "La date de fin ne peut être avant la date de début"})
 
     def save(self, *args, **kwargs):
         self.full_clean(exclude=['patient'])

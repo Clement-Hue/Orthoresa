@@ -150,10 +150,6 @@ class Inscription extends Component {
     handleInscription = (e) => {
         let errors = [];
         let errorIndicator = {password: false};
-        if (this.state.password_confirm !== this.state.password) {
-            errorIndicator.password = true;
-            errors.push("Les mots de passe ne correspondent pas")
-        }
         ["email", "nom", "prenom", "password"].forEach(field => {
             if (this.state[field] === '') {
                 errorIndicator[field] = true;
@@ -161,6 +157,10 @@ class Inscription extends Component {
                     errors.push("Veuillez remplir tous les champs obligatoires")
             }
         });
+        if (this.state.password_confirm !== this.state.password) {
+            errorIndicator.password = true;
+            errors.push("Les mots de passe ne correspondent pas")
+        }
         if (errors.length > 0) {
             this.setState({
                 errorIndicator,
@@ -223,7 +223,7 @@ class Inscription extends Component {
 
                     <form noValidate>
                         {errors.map(error => (
-                            <Alert severity="error" key={error}>{error}</Alert>
+                            <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                         ))}
                         {orthoIsncription ? "" :
                             <FormControl fullWidth margin="dense" error={errorIndicator.ortho}>

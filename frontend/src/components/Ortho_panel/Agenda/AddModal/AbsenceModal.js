@@ -121,7 +121,7 @@ class AbsenceModal extends Component {
                 <DialogContent onKeyPress={this.handleKeyPress}>
                     <form noValidate>
                         {errors.map(error => (
-                            <Alert severity="error" key={error}>{error}</Alert>
+                            <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                         ))}
                         <FormControl margin="dense" className={classes.input} error={errorIndicator.date || errorIndicator.debut}>
                             <InputLabel htmlFor="date-debut-input">Date de début</InputLabel>

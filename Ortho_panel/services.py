@@ -121,9 +121,9 @@ def create_rendezVous(*,
                         ortho: User
                         ) -> Rendez_vous:
     if overlapping(Rendez_vous,debut,fin,ortho):
-        raise ValidationError({'dates':'Chevauche un rendez-vous'})
+        raise ValidationError({'date':'Un rendez-vous est déjà présent à cette heure'})
     if overlapping(Absence,debut,fin,ortho):
-        raise ValidationError({'dates':'Chevauche une absence'})
+        raise ValidationError({'date':'Une absence est déjà présente à cette heure'})
     rendez_vous = Rendez_vous.objects.create(debut=debut,fin=fin,confirme=confirme,
         commentaire=commentaire,patient=patient)
     if rendez_vous.confirme is True:
@@ -146,9 +146,9 @@ def update_rendezVous(*,
     if rendez_vous.confirme is True and confirme is False:
         raise ValidationError('On ne peut déconfirmer un rendez-vous')
     if overlapping(Absence,debut,fin,ortho):
-        raise ValidationError({'dates':'Chevauche une absence'})
+        raise ValidationError({'date':'Une absence est déjà présente à cette heure'})
     if overlapping(Rendez_vous,debut,fin,ortho,rendez_vous):
-        raise ValidationError({'dates':'Chevauche un rendez-vous'})
+        raise ValidationError({'date':'Un rendez-vous est déjà présent à cette heure'})
     rdv_confirm = rendez_vous.confirme
     rdv_debut = rendez_vous.debut
     rendez_vous.fin = fin

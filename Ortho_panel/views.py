@@ -140,7 +140,10 @@ class Rendez_vousCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
-        patient = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
+        patient = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(),
+        error_messages={
+            "null":"Veuillez choisir un patient"
+        })
         commentaire = serializers.CharField(allow_blank= True)
         confirme = serializers.BooleanField()
 
