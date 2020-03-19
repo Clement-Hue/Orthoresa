@@ -146,20 +146,22 @@ class ComptePage extends Component {
                 this.setState({
                     success_message: true,
                     errors: [],
+                    errorIndicator: {},
                     old_password: "", new_password: "", confirm_password: ""
                 })
             })
             .catch(error => {
-                const errors = [];
-                let errorIndicator = {password: true};
-                if (error.response.data.new_password !== undefined) {
-                    errors.push(error.response.data.new_password[0]) // Renvoie le message d'erreur du serveur
-                } else {
-                    errors.push("Une erreur inconnue est survenue")
-                }
+                let errorIndicator = {};
+                let errors = [];
+                const list_errors = error.response.data.errors;
+                list_errors.forEach(error => {
+                    if (errors.length === 0)
+                        errors.push(error.message);
+                    errorIndicator[error.field] = true
+                });
                 this.setState({
                     errorIndicator,
-                    errors
+                    errors,
                 });
             })
     }
@@ -171,9 +173,17 @@ class ComptePage extends Component {
     handleChangePassword = () => {
         let errors = [];
         let errorIndicator = {};
-        if (this.state.new_password !== this.state.confirm_password)
+        if (this.state.new_password !== this.state.confirm_password){
+            errorIndicator.new_password = true;
             errors.push("Les mots de passe ne correspondent pas");
-        errorIndicator.password = true;
+        }
+        ["old_password","new_password"].forEach(field => {
+            if (this.state[field] === '') {
+                errorIndicator[field] = true;
+                if (errors.length === 0)
+                    errors.push("Veuillez saisir tous les champs")
+            }
+        });
         if (errors.length > 0) {
             this.setState({
                 errorIndicator,
@@ -194,7 +204,7 @@ class ComptePage extends Component {
      * Il peut changer son nom, prénom, email et numéro de téléphone
      * @param {str} field: nom du champ ("nom","prenom","email","numero_tel")
      */
-    handleEditValidate(field) {
+    update_user(field) {
         let user = {...this.state.user};
         let fields = {...this.state.fields};
         fields[field] = false;
@@ -210,11 +220,16 @@ class ComptePage extends Component {
             })
             .catch(error => {
                 let errors = [];
-                if (errors.length === 0)
-                    errors.push("Saisie invalide");
+                const user = {...this.state.user};
+                const list_errors = error.response.data.errors;
+                list_errors.forEach(error => {
+                    errors.push(error.message);
+                });
                 this.setState({
                     fields,
-                    errors
+                    errors,
+                    nom: user.nom, prenom: user.prenom,
+                    numero_tel: user.numero_tel, email: user.email
                 });
             })
     }
@@ -351,7 +366,7 @@ class ComptePage extends Component {
                                                     <Input autoFocus name="nom" type="text" defaultValue={user.nom}
                                                            onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
-                                                                 onClick={this.handleEditValidate.bind(this, "nom")}/>
+                                                                 onClick={this.update_user.bind(this, "nom")}/>
                                                     <Cancel className={classes.cancelButton}
                                                             onClick={this.handleAnnulteEdit.bind(this, "nom")}/>
                                                 </>
@@ -371,7 +386,7 @@ class ComptePage extends Component {
                                                            defaultValue={user.prenom}
                                                            onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
-                                                                 onClick={this.handleEditValidate.bind(this, "prenom")}/>
+                                                                 onClick={this.update_user.bind(this, "prenom")}/>
                                                     <Cancel className={classes.cancelButton}
                                                             onClick={this.handleAnnulteEdit.bind(this, "prenom")}/>
                                                 </>
@@ -391,7 +406,7 @@ class ComptePage extends Component {
                                                            defaultValue={user.email}
                                                            onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
-                                                                 onClick={this.handleEditValidate.bind(this, "email")}/>
+                                                                 onClick={this.update_user.bind(this, "email")}/>
                                                     <Cancel className={classes.cancelButton}
                                                             onClick={this.handleAnnulteEdit.bind(this, "email")}/>
                                                 </>
@@ -411,7 +426,7 @@ class ComptePage extends Component {
                                                            defaultValue={user.numero_tel}
                                                            onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
-                                                                 onClick={this.handleEditValidate.bind(this, "numero_tel")}/>
+                                                                 onClick={this.update_user.bind(this, "numero_tel")}/>
                                                     <Cancel className={classes.cancelButton}
                                                             onClick={this.handleAnnulteEdit.bind(this, "numero_tel")}/> </>
                                                 :
@@ -429,7 +444,7 @@ class ComptePage extends Component {
 
                     <TabPanel value={tabValue} index={1}>
                         <form className={classes.form} onKeyPress={this.handleKeyPress} noValidate>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.password}>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.old_password}>
                                 <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
                                 <Input
                                     name="old_password"
@@ -439,7 +454,7 @@ class ComptePage extends Component {
                                     onChange={this.handleInputUserChange}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.password}>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
                                 <InputLabel htmlFor="new-password-input">Nouveau mot de passe</InputLabel>
                                 <Input
                                     name="new_password"
@@ -449,7 +464,7 @@ class ComptePage extends Component {
                                     onChange={this.handleInputUserChange}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.password}>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
                                 <InputLabel htmlFor="confirm-password-input">Confirmez le nouveau mot de
                                     passe</InputLabel>
                                 <Input

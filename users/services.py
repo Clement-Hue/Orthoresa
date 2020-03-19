@@ -65,8 +65,8 @@ def update_user(*,
                 email:str,
                 numero_tel:str
                 ) -> User:
-    user.nom = nom
-    user.prenom = prenom
+    user.nom = nom.title()
+    user.prenom = prenom.title()
     user.email = email
     user.numero_tel = numero_tel
     user.save()
@@ -78,7 +78,7 @@ def change_password(*,
                     new_password: str
                     ) -> User:
     if not user.check_password(old_password):
-        raise ValidationError({"new_password":"Le mot de passe actuel est incorrect"})
+        raise ValidationError({"old_password":"Le mot de passe actuel est incorrect"})
     try:
         validate_password(new_password, user)
     except ValidationError as e:
