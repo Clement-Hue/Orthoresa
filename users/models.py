@@ -36,7 +36,9 @@ class User(AbstractBaseUser):
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
     numero_tel = models.CharField(max_length=10,blank=True)
-    email = models.EmailField(unique=True, max_length = 255)
+    email = models.EmailField(unique=True, max_length = 255, error_messages={
+        "unique":"Cette adresse email existe déjà"
+    })
     is_active = models.BooleanField(default=False)
     is_admin = models.BooleanField(default=False)
     is_ortho = models.BooleanField(default = False)
@@ -67,7 +69,7 @@ class User(AbstractBaseUser):
 
     def clean(self):
         if self.numero_tel != "" and not self.numero_tel.isdigit(): 
-            raise ValidationError({"numero_tel":'le numéro de téélphone ne doit contenir que des chiffres'})
+            raise ValidationError({"numero_tel":'le numéro de téléphone est incorrect'})
         self.email = BaseUserManager.normalize_email(self.email)
 
 

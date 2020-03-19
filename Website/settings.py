@@ -199,7 +199,8 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
-    )
+    ),
+    'EXCEPTION_HANDLER': 'Website.utils.exception_errors_format_handler',
 }
 
 EMAIL_HOST = "smtp.zoho.eu"
