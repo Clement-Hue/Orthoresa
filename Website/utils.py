@@ -1,8 +1,8 @@
-from rest_framework import serializers
-from rest_framework import exceptions
+from rest_framework import serializers, exceptions,status
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
 from django.utils.translation import gettext as _
+from django.http import JsonResponse 
 
 
 
@@ -156,5 +156,19 @@ def exception_errors_format_handler(exc, context):
     formatter = ErrorsFormatter(exc)
 
     response.data = formatter()
-
     return response
+
+
+
+def generate_lockout_response(request , credentials ):
+    """
+    Formate l'erreur de compte bloqué
+    """
+    response = {"errors":[
+        {
+            "message":"Votre compte a été bloqué suite à un trop grand nombre de tentatives. \
+            Veuillez réessayer dans 15 minutes.",
+            "code":"Compte bloqué",
+        }
+    ]}
+    return JsonResponse(response,status=status.HTTP_403_FORBIDDEN)

@@ -71,6 +71,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    "django.middleware.locale.LocaleMiddleware",
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'Website.middleware.Fix_XMLHttpRequest',
@@ -145,6 +146,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'fr'
 
+
 TIME_ZONE = 'UTC'
 
 USE_I18N = True
@@ -190,6 +192,8 @@ AUTHENTICATION_BACKENDS = [
 ]
 AXES_FAILURE_LIMIT = 7 
 AXES_COOLOFF_TIME = timedelta(minutes=15) 
+AXE_REST_FRAMEWORK_ACTIVE = True
+AXES_LOCKOUT_CALLABLE = "Website.utils.generate_lockout_response"
 
 
 REST_FRAMEWORK = {

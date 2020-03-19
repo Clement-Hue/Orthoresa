@@ -66,7 +66,6 @@ class Inscription extends Component {
      * @param {*} password: mot de passe de l'utilisateur
      */
     inscription(data) {
-        let errors = [];
         let url = "/auth/registration/";
         if (this.state.orthoIsncription) {
             url = "/auth/registration/ortho/";
@@ -79,7 +78,9 @@ class Inscription extends Component {
                 })
             })
             .catch(error => {
+                // Formatage des erreurs
                 let errorIndicator = {};
+                let errors = [];
                 const list_errors = error.response.data.errors;
                 list_errors.forEach(error => {
                     errors.push(error.message);
@@ -103,7 +104,7 @@ class Inscription extends Component {
                 const liste_ortho = response.data;
                 this.setState({
                     liste_ortho: liste_ortho,
-                    ortho: liste_ortho[0] !== undefined ?  liste_ortho[0].id :"",
+                    ortho: liste_ortho[0] !== undefined ? liste_ortho[0].id : "",
                 })
             }).catch(error => console.log(error))
     }
@@ -212,9 +213,9 @@ class Inscription extends Component {
                 <DialogTitle id="dialog-title" onClose={this.props.handleClose}>
                     Inscrivez-vous
                     {orthoIsncription ? "" :
-                        <div className="small-text text-muted ">Vous êtes orthophoniste ? <Link component="button"
-                                                                                                onClick={this.handleOrthoInscription}> cliquez
-                            ici </Link>
+                        <div className="small-text text-muted ">
+                            Vous êtes orthophoniste ? <Link component="button"
+                                                            onClick={this.handleOrthoInscription}> cliquez ici </Link>
                         </div>
                     }
                 </DialogTitle>

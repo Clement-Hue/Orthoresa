@@ -14,12 +14,18 @@ from axes.decorators import axes_dispatch
 from django.utils.decorators import method_decorator
 
 
+
 @method_decorator(axes_dispatch, name='dispatch')
 class MyTokenObtainPairView(TokenObtainPairView):
     """
     Permet l'authentification et renvoie le token, le refresh token et le role de l'utilisateur
     """
-    serializer_class = TokenObtainPairSerializer 
+    class  MyTokenObtainPairSerializer (TokenObtainPairSerializer):
+        errorMessage = "Adresse email ou mot de passe incorrect"
+        default_error_messages = {
+            'no_active_account': {"email":errorMessage,"password":errorMessage}
+        }
+    serializer_class = MyTokenObtainPairSerializer 
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
