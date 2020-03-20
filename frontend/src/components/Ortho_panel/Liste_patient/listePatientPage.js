@@ -358,6 +358,16 @@ class listePatientPage extends Component {
         this.setState({showConfirme: false})
     };
 
+    /**
+     * Si un nouveau patient vient de s'inscrire, on refresh la liste des patients
+     * @param {object} prevProps
+     */
+    componentDidUpdate(prevProps) {
+        if (prevProps.new_patient < this.props.new_patient ){
+            this.load_patient()
+        }
+    }
+
     componentDidMount() {
         this.load_patient()
     }
@@ -388,6 +398,12 @@ class listePatientPage extends Component {
     }
 }
 
+const mapStateToProps = state => {
+    return {
+        new_patient: state.alerteReducer.new_patient,
+    }
+};
+
 
 const mapDispatchToProps = dispatch => {
     return {
@@ -395,4 +411,4 @@ const mapDispatchToProps = dispatch => {
     }
 };
 
-export default connect(null, mapDispatchToProps)(withStyles(styles)(listePatientPage));
+export default connect(mapStateToProps, mapDispatchToProps)(withStyles(styles)(listePatientPage));

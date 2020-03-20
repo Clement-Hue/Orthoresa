@@ -142,7 +142,8 @@ class NavigationBar extends Component {
     };
 
     /**
-     * Demande au serveur si des patients sont non activé lors de la connexion
+     * Demande au serveur si des patients sont non activé ou des nouveau
+     * rendez-vous sont pris lors de la connexion
      * @param {object} prevProps
      */
     componentDidUpdate(prevProps) {

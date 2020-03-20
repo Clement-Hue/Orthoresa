@@ -1,5 +1,6 @@
 import React, {Component} from 'react';
 import axiosAuth from "Components/Axios";
+import {connect} from 'react-redux'
 import {Dialog} from "@material-ui/core";
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -30,7 +31,6 @@ class AgendaPage extends Component {
             rdv_id: 0,
             abs_id: 0,
             selected_cell: {},
-            timer: null
         }
     }
 
@@ -292,20 +292,20 @@ class AgendaPage extends Component {
         this.setState({show_AbsEditModal: true})
     };
 
-    componentWillUnmount (){
-        clearInterval(this.state.timer)
-    };
+    /**
+     * Fetch du serveur les nouveau rendez-vous de l'agenda
+     * @param {object} prevProps
+     */
+    componentDidUpdate(prevProps) {
+        if ( prevProps.new_rdv < this.props.new_rdv){
+            this.load_events();
+        }
+    }
+
 
     componentDidMount() {
-        const minutes = 60*1000
         this.load_events();
         this.load_jourOff()
-        const timer = setInterval(() => {
-            this.load_events();
-        },10*minutes)
-        this.setState({
-            timer
-        })
     }
 
     render() {
@@ -392,4 +392,10 @@ class AgendaPage extends Component {
     }
 }
 
-export default AgendaPage;
+const mapStateToProps = state => {
+    return {
+        new_rdv: state.alerteReducer.new_rdv
+    }
+};
+
+export default connect(mapStateToProps)(AgendaPage);
