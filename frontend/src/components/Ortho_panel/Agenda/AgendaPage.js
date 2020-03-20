@@ -68,7 +68,7 @@ class Fullcalendar extends Component {
                 nb_semaineOuverte_rdv: data.nb_semaineOuverte_rdv
             })
         }).catch(error => {
-            console.log(error)
+            alert("Impossible de charger l'agenda")
         })
     }
 
@@ -172,7 +172,7 @@ class Fullcalendar extends Component {
     }
 
     /**
-     * Ajoute un événement quand celui-ci vient juste d'être créé ou modifié
+     * Ajoute un événement quand celui-ci vient juste d'être créé ou modifié sur le serveur
      * @param {object} new_event_data: info du nouvel événement
      * @param {str} type: type d'événement (absence ou rendez-vous)
      */
@@ -188,7 +188,7 @@ class Fullcalendar extends Component {
     };
 
     /**
-     * Met à jour l'affichage d'un event quand celui-ci a été modifié
+     * Met à jour l'affichage d'un event quand celui-ci a été modifié sur le serveur
      * @param event_data: data de l'event modifié
      * @param type: "abs" ou "rdv"
      */

@@ -45,7 +45,8 @@ class ParametrePage extends Component
             changement: false,
             success_message: false,
             nb_semaineOuverte_rdv: 0,
-            errors : []
+            errors : [],
+            errorIndicator : {}
         }
     }
 
@@ -69,7 +70,7 @@ class ParametrePage extends Component
                 })
             })
             .catch(error => {
-                console.log(error.response)
+                alert("Erreur de chargement des paramètres")
             })
     }
 
@@ -82,17 +83,24 @@ class ParametrePage extends Component
             .then(response => {
                 this.setState({
                     errors:[],
+                    errorIndicator:{},
                     success_message: true,
                     changement: false
                 })
             })
             .catch(error => {
-                let {errors} = this.state
-                errors.push("Heure incorrecte")
+                let errorIndicator = {};
+                let errors = [];
+                const list_errors = error.response.data.errors;
+                console.log(list_errors)
+                list_errors.forEach(error => {
+                    errors.push(error.message);
+                    errorIndicator[error.field] = true
+                });
                 this.setState({
+                    errorIndicator,
                     errors,
-                    changement: false
-                })
+                }); 
             })
     }
 
@@ -177,7 +185,8 @@ class ParametrePage extends Component
         if (reason === "clickaway")
             return;
         this.setState({
-            success_message:false
+            success_message:false,
+            errors: []
         })
     }
 
@@ -191,7 +200,7 @@ class ParametrePage extends Component
     
     render()
     {
-        const {jours,changement,errors,success_message} = this.state
+        const {jours,changement,errors,success_message,errorIndicator} = this.state
         const {classes} = this.props
         return (
             <Container className="mb-5" >
@@ -209,9 +218,17 @@ class ParametrePage extends Component
                         </Alert>
                     </Snackbar>
                     {errors.map(error => (
-                        <Alert severity="error" key={error}>{error}</Alert>
+                    <Snackbar 
+                        key={error}
+                        anchorOrigin={{vertical:"top",horizontal:"center"}} 
+                        open={errors.length > 0}
+                        autoHideDuration={3000} 
+                        onClose={this.handleCloseAlert}
+                        >
+                        <Alert onClose={this.handleCloseAlert} variant="filled" severity="error" key={error}>{error}</Alert>
+                    </Snackbar>
                     ))}
-                        <FormControl className={classes.formControl}>
+                        <FormControl className={classes.formControl} error={errorIndicator.nb_semaineOuverte_rdv} >
                             <InputLabel variant="outlined" id="select-plage-label">Ouverture de la plage de rendez-vous:</InputLabel>
                             <Select
                                 labelId="select-plage-label"
@@ -266,6 +283,7 @@ class ParametrePage extends Component
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
                                               <TextField
+                                                error={errorIndicator[jour.id] || errorIndicator.debut_jour}
                                                 disabled={!jour.jourOnOff}
                                                 id="time"
                                                 label="Début de la journée"
@@ -284,6 +302,7 @@ class ParametrePage extends Component
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
                                             <TextField
+                                            error={errorIndicator[jour.id] || errorIndicator.debutPause_midi}
                                             disabled={!jour.jourOnOff}
                                             id="time"
                                             label="Début de la pause du midi" 
@@ -302,6 +321,7 @@ class ParametrePage extends Component
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
                                             <TextField
+                                            error={errorIndicator[jour.id] || errorIndicator.finPause_midi}
                                             disabled={!jour.jourOnOff}
                                             id="time"
                                             label="Fin de la pause du midi" 
@@ -320,6 +340,7 @@ class ParametrePage extends Component
                                         {jours.map(jour => (
                                         <TableCell key={jour.id}>
                                             <TextField
+                                            error={errorIndicator[jour.id] || errorIndicator.fin_jour}
                                             disabled={!jour.jourOnOff}
                                             id="time"
                                             label="Fin de la journée"

@@ -7,8 +7,8 @@ from datetime import timedelta
 class Absence(models.Model):
     debut = models.DateTimeField(db_index=True)  
     fin = models.DateTimeField(db_index=True)  
-    raison = models.CharField(max_length=40,blank= True,error_messages={
-        "max_length":"La raison ne peut faire plus de 40 caractères"
+    raison = models.CharField(max_length=50,blank= True,error_messages={
+        "max_length":"La raison est trop longue"
     })
     ortho = models.ForeignKey(User,on_delete=models.CASCADE, default=1)
 
@@ -52,7 +52,7 @@ class HoraireJour(models.Model):
 
     def clean(self):
         if not self.debut_jour <= self.debutPause_midi <= self.finPause_midi <= self.fin_jour:
-            raise ValidationError('Heures incorrectes')
+            raise ValidationError({self.id:'Heures incorrectes'})
 
     def save(self, *args, **kwargs):
         self.full_clean()
