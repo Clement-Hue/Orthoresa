@@ -1,12 +1,12 @@
-{% block subject %}Modification de votre rendez-vous avec votre orthophoniste {{ortho.nom}} {{ortho.prenom}} {% endblock %}
+{% block subject %}Modification de votre rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}}{% endblock %}
 
 {% block html_body %}
 
 Bonjour {{patient.prenom}} {{patient.nom}}
 
-<p>Votre rendez-vous avec votre orthophoniste {{ortho.nom}} {{ortho.prenom}} prévu initialement le {{date_ancien_rdv}} a été
+<p>Votre rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}} prévu initialement le {{date_ancien_rdv}} a été
 décalé à la date suivante: {{date_rdv}}. <br>
-Merci de prévenir votre orthphoniste en cas d'impossiblité d'honorer ce rendez-vous. </p>
+Merci de prévenir votre orthophoniste en cas d'impossiblité d'honorer ce rendez-vous. </p>
 
 <p>À Bientôt </p>
 

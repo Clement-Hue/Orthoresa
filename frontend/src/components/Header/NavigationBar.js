@@ -113,7 +113,8 @@ class NavigationBar extends Component {
     constructor() {
         super();
         this.state = {
-            open: false
+            open: false,
+            timer: null
         }
     }
 
@@ -152,11 +153,26 @@ class NavigationBar extends Component {
     }
 
     /**
+     * Arrête le timer
+     */
+    componentWillUnmount () {
+        clearInterval(this.state.timer);
+     }
+
+    /**
      * Demande au serveur si des patients sont non activé lors du rafraichissement de page
      */
     componentDidMount() {
+        const minutes = 60*1000
         this.props.alert_nonActive_patient();
         this.props.alert_nonConfirme_rdv()
+        const timer = setInterval(() => {
+            this.props.alert_nonActive_patient();
+            this.props.alert_nonConfirme_rdv()
+        },10*minutes)
+        this.setState({
+            timer
+        })
     }
 
     /**

@@ -203,7 +203,7 @@ class listePatientPage extends Component {
                 <Table size="small" aria-label="liste-patient-nonActive">
                     <TableHead>
                         <TableRow className={classes.rowTitle}>
-                            <TitleCell colSpan={3}>Liste des patients non activé</TitleCell>
+                            <TitleCell colSpan={3}>Liste des patients non activés</TitleCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -253,7 +253,7 @@ class listePatientPage extends Component {
         const marks = [
             {
                 value: 30,
-                label: '30nin',
+                label: '30min',
             },
             {
                 value: 60,

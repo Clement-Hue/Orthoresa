@@ -24,13 +24,13 @@ class Fullcalendar extends Component {
             hiddenDays: [0],
             liste_events: [],
             businessHours: [],
-            nb_semaineOuverte_rdv: 3,
             show_AddModal: false,
             show_AbsEditModal: false,
             show_RdvEditModal: false,
             rdv_id: 0,
             abs_id: 0,
-            selected_cell: {}
+            selected_cell: {},
+            timer: null
         }
     }
 
@@ -48,7 +48,7 @@ class Fullcalendar extends Component {
             if (!Array.isArray(abs.data))
                 abs.data = Array(abs.data);
 
-            let liste_events = [...this.state.liste_events];
+            let liste_events = [];
             abs.data.forEach(abs_data => {
                 const absence = this.create_absenceObject(abs_data);
                 liste_events.push(absence);
@@ -65,7 +65,6 @@ class Fullcalendar extends Component {
             // --------------------------
             this.setState({
                 liste_events: liste_events,
-                nb_semaineOuverte_rdv: data.nb_semaineOuverte_rdv
             })
         }).catch(error => {
             alert("Impossible de charger l'agenda")
@@ -293,9 +292,20 @@ class Fullcalendar extends Component {
         this.setState({show_AbsEditModal: true})
     };
 
+    componentWillUnmount (){
+        clearInterval(this.state.timer)
+    };
+
     componentDidMount() {
+        const minutes = 60*1000
         this.load_events();
         this.load_jourOff()
+        const timer = setInterval(() => {
+            this.load_events();
+        },10*minutes)
+        this.setState({
+            timer
+        })
     }
 
     render() {

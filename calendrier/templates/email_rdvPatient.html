@@ -1,10 +1,10 @@
-{% block subject %} Demande de rendez-vous de votre patient {{patient.nom}} {{patient.prenom}} {% endblock %}
+{% block subject %} Demande de rendez-vous de votre patient {{patient.prenom}} {{patient.nom}}{% endblock %}
 
 {% block html_body %}
 
 Bonjour
 
-<p>Votre patient {{patient.nom}} {{patient.prenom}} demande un rendez-vous le {{date_rdv}}.
+<p>Votre patient {{patient.prenom}} {{patient.nom}} demande un rendez-vous le {{date_rdv}}.
 Veuillez vous rendre sur <a href="{{ protocol }}://{{ domain }}/{{ url }}">{{ protocol }}://{{ domain }}/{{ url }}</a> 
 dans l'onglet agenda pour confirmer ce rendez-vous. </p>
 
