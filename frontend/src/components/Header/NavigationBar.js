@@ -160,7 +160,9 @@ class NavigationBar extends Component {
      }
 
     /**
-     * Demande au serveur si des patients sont non activé lors du rafraichissement de page
+     * Demande au serveur si des patients sont non activé ou des nouveau rendez-vous
+     * sont pris lors du rafraichissement de page.
+     * Check toutes les 10 minutes si de nouveaux patients ou rendez-vous ont été pris
      */
     componentDidMount() {
         const minutes = 60*1000

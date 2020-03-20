@@ -15,7 +15,7 @@ const colorRdvConfirme = "#6495ED";
 const colorRdvNonConfirme = "#0da71e";
 const colorAbsence = "#FFA500";
 
-class Fullcalendar extends Component {
+class AgendaPage extends Component {
     calendar = React.createRef();
 
     constructor() {
@@ -392,4 +392,4 @@ class Fullcalendar extends Component {
     }
 }
 
-export default Fullcalendar;
+export default AgendaPage;
