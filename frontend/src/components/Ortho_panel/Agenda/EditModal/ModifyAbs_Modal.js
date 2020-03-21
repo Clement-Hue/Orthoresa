@@ -89,7 +89,6 @@ class Modify_AbsModal extends Component {
             let errorIndicator = {};
             let errors = [];
             const list_errors = error.response.data.errors;
-            console.log(list_errors);
             list_errors.forEach(error => {
                 errors.push(error.message);
                 errorIndicator[error.field] = true

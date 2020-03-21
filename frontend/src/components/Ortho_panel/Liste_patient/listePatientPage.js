@@ -8,14 +8,14 @@ import {
     DialogContent,
     DialogContentText,
     DialogTitle,
+    Slider,
     Snackbar,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
-    TableRow,
-    Slider
+    TableRow
 } from "@material-ui/core"
 import Alert from '@material-ui/lab/Alert';
 import {withStyles} from "@material-ui/core/styles";
@@ -75,7 +75,8 @@ class listePatientPage extends Component {
             successChange: false,
             showConfirme: false,
             refused: false,
-            patient_id: -1
+            patient_id: -1,
+            errors: []
         }
     }
 
@@ -117,7 +118,7 @@ class listePatientPage extends Component {
                 this.setState({
                     loading: false
                 });
-                alert("Une erreur s'est produite")
+                alert("Impossible d'activer ce patient")
             })
     }
 
@@ -146,7 +147,7 @@ class listePatientPage extends Component {
                 }
             })
             .catch(error => {
-                alert("Une erreur s'est produite")
+                alert("Impossible de supprimer ce patient")
             })
 
     }
@@ -156,8 +157,8 @@ class listePatientPage extends Component {
      * @param {int} patient_id: id du patient à changer la durée de rendez-vous
      * @param {object} e:
      */
-    change_rdv_duration = (patient_id, e,value) => {
-        const rdv_duration = moment(moment.duration(value,"minutes")._data).format("HH:mm:ss");
+    change_rdv_duration = (patient_id, e, value) => {
+        const rdv_duration = moment(moment.duration(value, "minutes")._data).format("HH:mm:ss");
         axiosAuth.put(`/ortho/patient/${patient_id}/update/`, {
             rdv_duration
         })
@@ -167,7 +168,17 @@ class listePatientPage extends Component {
                 })
             })
             .catch(error => {
-                console.log(error)
+                let errorIndicator = {};
+                let errors = [];
+                const list_errors = error.response.data.errors;
+                list_errors.forEach(error => {
+                    errors.push(error.message);
+                    errorIndicator[error.field] = true
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                });
             })
     };
 
@@ -240,7 +251,7 @@ class listePatientPage extends Component {
 
     valuetext = (value) => {
         return `${value}m`;
-    }
+    };
 
     /**
      * Liste des patients active représenté sous forme de tableau.
@@ -250,23 +261,8 @@ class listePatientPage extends Component {
     listPatient_Active = () => {
         const {liste_patient} = this.state;
         const {classes} = this.props;
-        const marks = [
-            {
-                value: 30,
-                label: '30min',
-            },
-            {
-                value: 60,
-                label: '1h',
-            },
-            {
-                value: 90,
-                label: '1h30',
-            },
-            {
-                value: 120,
-                label: '2h',
-            },
+        const marks = [{value: 30, label: '30min'}, {value: 60, label: '1h'}, {value: 90, label: '1h30'},
+            {value: 120, label: '2h'},
         ];
         return (
             <TableContainer>
@@ -288,7 +284,7 @@ class listePatientPage extends Component {
                                             defaultValue={moment.duration(patient.details.rdv_duration).asMinutes()}
                                             getAriaValueText={this.valuetext}
                                             aria-labelledby="slider-patient-rdvDuration"
-                                            onChangeCommitted = {this.change_rdv_duration.bind(this, patient.id)}
+                                            onChangeCommitted={this.change_rdv_duration.bind(this, patient.id)}
                                             step={15}
                                             marks={marks}
                                             min={15}
@@ -350,7 +346,8 @@ class listePatientPage extends Component {
         if (reason === "clickaway")
             return;
         this.setState({
-            successChange: false
+            successChange: false,
+            errors: []
         })
     };
 
@@ -363,7 +360,7 @@ class listePatientPage extends Component {
      * @param {object} prevProps
      */
     componentDidUpdate(prevProps) {
-        if (prevProps.new_patient < this.props.new_patient ){
+        if (prevProps.new_patient < this.props.new_patient) {
             this.load_patient()
         }
     }
@@ -374,7 +371,7 @@ class listePatientPage extends Component {
 
 
     render() {
-        const {successChange} = this.state;
+        const {successChange, errors} = this.state;
         return (
             <>
                 <this.dialogConfirme/>
@@ -389,6 +386,18 @@ class listePatientPage extends Component {
                             Modification effectuée !
                         </Alert>
                     </Snackbar>
+                    {errors.map(error => (
+                        <Snackbar
+                            key={error}
+                            anchorOrigin={{vertical: "top", horizontal: "center"}}
+                            open={errors.length > 0}
+                            autoHideDuration={3000}
+                            onClose={this.handleCloseAlert}
+                        >
+                            <Alert onClose={this.handleCloseAlert} variant="filled" severity="error"
+                                   key={error}> {error} </Alert>
+                        </Snackbar>
+                    ))}
                     <AjoutPatientModal ajout_patient={this.ajout_patient}/>
                     <this.listPatient_nonActive/>
                     <this.listPatient_Active/>
