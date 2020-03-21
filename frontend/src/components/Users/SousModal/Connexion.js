@@ -87,10 +87,10 @@ class Connexion extends Component {
                 let errors = [];
                 let errorIndicator = {};
                 const liste_errors = error.response.data.errors;
-                liste_errors.forEach(error => {
+                liste_errors !== undefined && liste_errors.forEach(error => {
+                    errorIndicator[error.field] = true;
                     if (errors.length === 0)
                         errors.push(error.message);
-                    errorIndicator[error.field] = true
                 });
                 this.setState({
                     errors,
@@ -120,7 +120,7 @@ class Connexion extends Component {
 
 
     render() {
-        const {errors,errorIndicator} = this.state;
+        const {errors, errorIndicator} = this.state;
         const {classes} = this.props;
         return (
             <>

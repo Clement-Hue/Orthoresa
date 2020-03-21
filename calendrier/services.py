@@ -106,7 +106,8 @@ def annulation_rendezVous(*,
                         patient:User
                         ):
     if rendez_vous.confirme is True and (datetime.now(tz=timezone("Europe/Paris")) + timedelta(days=2) )> rendez_vous.debut:
-        raise ValidationError({"annulation":"Vous ne pouvez annuler un rendez-vous 48h avant"})
+        raise ValidationError({"annulation":"Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\
+            Veuillez contacter directement votre orthophoniste."})
     rendez_vous.delete()
     if rendez_vous.confirme is True:
         context = {

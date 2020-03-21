@@ -7,12 +7,12 @@ from rest_framework.response import Response
 from .models import User,Patient
 from .services import (create_patient, create_ortho, initiate_reset_password, reset_password,
                     update_user,change_password)
+from .querysets import get_user_from_email
 from Website.mixins import ApiErrorsMixin
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 from axes.decorators import axes_dispatch
-from django.utils.decorators import method_decorator
-
+from django.utils.decorators import method_decorator 
 
 
 @method_decorator(axes_dispatch, name='dispatch')
@@ -149,7 +149,7 @@ class InitiateResetPasswordView(ApiErrorsMixin,APIView):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data.pop('email')
-        user = get_object_or_404(User,email=email)
+        user = get_user_from_email(email=email)
         initiate_reset_password(user=user,**serializer.validated_data)
         return Response(status=status.HTTP_202_ACCEPTED)
 

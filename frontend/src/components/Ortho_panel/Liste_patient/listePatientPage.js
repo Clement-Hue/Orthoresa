@@ -171,7 +171,7 @@ class listePatientPage extends Component {
                 let errorIndicator = {};
                 let errors = [];
                 const list_errors = error.response.data.errors;
-                list_errors.forEach(error => {
+                list_errors !== undefined && list_errors.forEach(error => {
                     errors.push(error.message);
                     errorIndicator[error.field] = true
                 });

@@ -70,7 +70,7 @@ class Rendez_vousModal extends Component {
             let errors = [];
             let errorIndicator = {};
             const list_errors = error.response.data.errors;
-            list_errors.forEach(error => {
+            list_errors !== undefined && list_errors.forEach(error => {
                 errors.push(error.message);
                 errorIndicator[error.field] = true
             });

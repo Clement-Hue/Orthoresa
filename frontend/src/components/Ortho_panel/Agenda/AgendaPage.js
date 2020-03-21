@@ -100,7 +100,7 @@ class AgendaPage extends Component {
                 })
             })
             .catch(error => {
-                console.log(error)
+                alert("Une erreur s'est produite")
             })
     }
 
@@ -115,7 +115,7 @@ class AgendaPage extends Component {
                 let update_abs = response.data;
                 this.update_event(update_abs, "abs");
             }).catch(error => {
-            console.log(error.response)
+            alert("Une erreur s'est produite")
         });
     }
 
@@ -130,7 +130,7 @@ class AgendaPage extends Component {
                 let update_rdv = response.data;
                 this.update_event(update_rdv, 'rdv');
             }).catch(error => {
-            console.log(error.response)
+                alert("Une erreur s'est produite")
         });
     }
 
