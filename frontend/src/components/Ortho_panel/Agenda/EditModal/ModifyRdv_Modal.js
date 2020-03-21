@@ -158,7 +158,7 @@ class ModifyRdv_Modal extends Component {
     render() {
         const {dateDebut, heureDebut, heureFin, commentaire} = this.state;
         const {errors, alert_mail, errorIndicator} = this.state;
-        const {confirme, classes} = this.props;
+        const {classes} = this.props;
         return (
             <>
                 <DialogTitle>
@@ -214,7 +214,7 @@ class ModifyRdv_Modal extends Component {
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
-                        <FormGroup hidden={confirme} row>
+                        <FormGroup hidden={this.props.rdv.confirme} row>
                             <FormControlLabel
                                 control={
                                     <Switch name="confirme" checked={this.state.confirme} onChange={this.handleSwitch}/>

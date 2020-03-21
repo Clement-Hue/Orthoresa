@@ -68,7 +68,7 @@ class InfoRdvModal extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            rdv: {patient: {nom: "", prenom: ""}},
+            rdv: {patient: {nom: "", prenom: ""},commentaire:"",confirme:false},
             heureDebut: '',
             heureFin: '',
             dateDebut: '',
@@ -86,6 +86,7 @@ class InfoRdvModal extends Component {
         axiosAuth.get(`/ortho/rendez_vous/${this.props.rdv_id}/`)
             .then(response => {
                 const rdv = response.data;
+                // formatage de la durée
                 let minutes = moment(rdv.fin).diff(moment(rdv.debut), "minutes");
                 const hours = Math.floor(minutes / 60);
                 minutes = minutes % 60;

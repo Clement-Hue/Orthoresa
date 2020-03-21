@@ -361,6 +361,9 @@ class AgendaPage extends Component {
                     fullWidth maxWidth="xs"
                     onClose={this.close_RdvEditdModal}
                     aria-labelledby="form-rdv"
+                    PaperProps={{
+                        style:{minHeight:"50%"}
+                    }}
                 >
 
                     <InfoRdvModal
