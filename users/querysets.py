@@ -6,3 +6,4 @@ def get_user_from_email(*,email:str):
         user = User.objects.get(email=email)
     except User.DoesNotExist:
         raise ValidationError({"email":"Cette adresse email n'est pas enregistré"})
+    return user

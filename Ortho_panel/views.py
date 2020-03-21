@@ -16,10 +16,10 @@ from .serializers import InputParametreSerializer
 from .services import (active_patient, change_rdv_duration,ajout_patient, supprime_patient, 
     create_absence, update_absence, supprime_absence, create_rendezVous,update_rendezVous,
     supprime_rendezVous, update_parametre)
-from .querysets import get_absence,get_rdv_nonConfirme
+from .querysets import get_absence, get_rendez_vous ,get_rdv_nonConfirme
 
 
-class AbsenceListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
+class AbsenceListeView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = Absence
@@ -27,9 +27,11 @@ class AbsenceListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
 
     serializer_class = OutputSerializer 
 
-    def get_queryset(self):
-        return get_absence(ortho=self.request.user)   
 
+    def get(self,request,dateDebut,dateFin):
+        queryset =  get_absence(ortho=self.request.user,dateDebut=dateDebut,dateFin=dateFin)   
+        serializer = self.OutputSerializer(queryset,many=True)
+        return Response(serializer.data)
 
 class AbsenceDetailView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class OutputSerializer(serializers.ModelSerializer):
@@ -97,7 +99,7 @@ class AbsenceSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
         return Response(status=status.HTTP_200_OK)
 
 
-class Rendez_vousListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
+class Rendez_vousListeView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class OutputSerializer(serializers.ModelSerializer):
         patient = inline_serializer(many= False, fields={
             "nom": serializers.CharField(),
@@ -109,9 +111,10 @@ class Rendez_vousListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
 
     serializer_class = OutputSerializer
 
-    def get_queryset(self):
-        queryset = Rendez_vous.objects.select_related('patient').filter(patient__Patient__ortho=self.request.user)
-        return queryset
+    def get(self,request,dateDebut,dateFin):
+        queryset = get_rendez_vous(ortho=self.request.user,dateDebut=dateDebut,dateFin=dateFin)
+        serializer = self.OutputSerializer(queryset,many=True)
+        return Response(serializer.data)
 
 
 class Rendez_vousDetailView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):

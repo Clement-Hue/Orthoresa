@@ -5,10 +5,13 @@ from datetime import datetime
 from pytz import timezone
 
 
-def get_absence(*, ortho: User) -> Absence:
-    query = Q(ortho=ortho)
-    return Absence.objects.filter(query)
+def get_absence(*, ortho: User,dateDebut:str,dateFin:str) -> Absence:
+    return Absence.objects.filter(ortho=ortho, fin__gte=dateDebut, debut__lte=dateFin)
 
+def get_rendez_vous(*,ortho: User,dateDebut:str,dateFin:str) -> Rendez_vous:
+     return Rendez_vous.objects.select_related('patient').filter(
+                patient__Patient__ortho=ortho, fin__gte=dateDebut, debut__lte=dateFin
+            )
 
 
 def overlapping(Model,debut,fin,ortho,instance=None):

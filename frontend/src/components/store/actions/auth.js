@@ -52,7 +52,7 @@ export const authLogin = (email, password) => {
             password: password
         })
             .then(response => {
-                var ls = new SecureLS();
+                let ls = new SecureLS();
                 TokenStorage.storeToken(response.data.access);
                 TokenStorage.storeRefreshToken(response.data.refresh);
                 ls.set("role", (response.data.is_ortho) ? "orthophoniste" : "patient");

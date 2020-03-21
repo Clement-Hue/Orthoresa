@@ -35,41 +35,50 @@ class AgendaPage extends Component {
     }
 
     /**
-     * Charge les rendez-vous et les absences dès le chargement du componenet
+     * Fetch les rendez-vous du serveur
+     * @param info: permet de récupérer la range de date
+     * @param successCallback: récupére une liste d'event
      */
-    load_events() {
-        Promise.all([
-            axiosAuth.get('/ortho/absence/'),
-            axiosAuth.get('/ortho/rendez_vous/'),
-        ]).then(data => {
-            let abs = data[0], rdv = data[1];
-            // --------------------------
-            // absence request
-            if (!Array.isArray(abs.data))
-                abs.data = Array(abs.data);
-
-            let liste_events = [];
-            abs.data.forEach(abs_data => {
-                const absence = this.create_absenceObject(abs_data);
-                liste_events.push(absence);
-            });
-            // --------------------------
-            // rendez-vous request
-            if (!Array.isArray(rdv.data))
-                rdv.data = Array(rdv.data);
-
-            rdv.data.forEach(rdv_data => {
-                const rdv = this.create_rdvObject(rdv_data);
-                liste_events.push(rdv);
-            });
-            // --------------------------
-            this.setState({
-                liste_events: liste_events,
+    load_rdv = (info, successCallback) => {
+        axiosAuth.get(`/ortho/rendez_vous/${info.startStr}/${info.endStr}/`)
+            .then(response => {
+                const rdv_data = response.data;
+                let liste_rdv = [];
+                rdv_data.forEach(data => {
+                    const rdv = this.create_rdvObject(data);
+                    liste_rdv.push(rdv);
+                });
+                successCallback(liste_rdv)
             })
-        }).catch(error => {
-            alert("Impossible de charger l'agenda")
-        })
-    }
+            .catch(error => {
+                alert("Impossible de charger les rendez-vous")
+            })
+
+    };
+
+
+    /**
+     * Fetch les absences du serveur
+     * @param info: permet de récupérer la range de date
+     * @param successCallback: récupére une liste d'event
+     */
+    load_absence = (info, successCallback) => {
+        axiosAuth.get(`/ortho/absence/${info.startStr}/${info.endStr}/`)
+            .then(response => {
+                const abs_data = response.data;
+                let liste_abs = [];
+                abs_data.forEach(data => {
+                    const rdv = this.create_absenceObject(data);
+                    liste_abs.push(rdv);
+                });
+                successCallback(liste_abs)
+            })
+            .catch(error => {
+                alert("Impossible de charger les rendez-vous")
+            })
+
+    };
+
 
     /**
      * Charge du serveur les horaire des jours de travail
@@ -130,7 +139,7 @@ class AgendaPage extends Component {
                 let update_rdv = response.data;
                 this.update_event(update_rdv, 'rdv');
             }).catch(error => {
-                alert("Une erreur s'est produite")
+            alert("Une erreur s'est produite")
         });
     }
 
@@ -221,14 +230,14 @@ class AgendaPage extends Component {
         const id = event.id.split("-")[0];
         const type = event.extendedProps.type;
         let data = {};
-        if (type === "abs"){
+        if (type === "abs") {
             data = {
                 debut: event.start,
                 fin: event.end,
                 raison: event.title
             };
             this.Modify_absence(data, id);
-        } else if (type === "rdv"){
+        } else if (type === "rdv") {
             data = {
                 debut: event.start,
                 fin: event.end,
@@ -246,10 +255,10 @@ class AgendaPage extends Component {
         const {type} = info.event.extendedProps;
         let id = info.event.id;
         id = id.split("-")[0];
-        if (type === "abs"){
+        if (type === "abs") {
             this.setState({abs_id: id});
             this.open_AbsEditModal();
-        } else if (type === "rdv"){
+        } else if (type === "rdv") {
             this.setState({rdv_id: id});
             this.open_RdvEditModal();
         }
@@ -296,15 +305,15 @@ class AgendaPage extends Component {
      * Fetch du serveur les nouveau rendez-vous de l'agenda
      * @param {object} prevProps
      */
-    componentDidUpdate(prevProps) {
-        if ( prevProps.new_rdv < this.props.new_rdv){
-            this.load_events();
+    componentDidUpdate(prevProps, prevState) {
+        if (prevProps.new_rdv < this.props.new_rdv) {
+            const calendar = this.calendar.current.getApi();
+            calendar.getEventSourceById("rdv").refetch()
         }
     }
 
 
     componentDidMount() {
-        this.load_events();
         this.load_jourOff()
     }
 
@@ -339,7 +348,9 @@ class AgendaPage extends Component {
                     defaultView="timeGridWeek"
                     fixedWeekCount={false}
                     plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]}
-                    events={this.state.liste_events}
+                    eventSources={[
+                        {id:"rdv", events: this.load_rdv, }, {id:"abs", events: this.load_absence}
+                    ]}
                 />
 
                 <Dialog
@@ -361,9 +372,6 @@ class AgendaPage extends Component {
                     fullWidth maxWidth="xs"
                     onClose={this.close_RdvEditdModal}
                     aria-labelledby="form-rdv"
-                    PaperProps={{
-                        style:{minHeight:"50%"}
-                    }}
                 >
 
                     <InfoRdvModal
