@@ -307,25 +307,38 @@ class AgendaPage extends Component {
      */
     componentDidUpdate(prevProps, prevState) {
         if (prevProps.new_rdv < this.props.new_rdv) {
-            const calendar = this.calendar.current.getApi();
-            calendar.getEventSourceById("rdv").refetch()
+            this.refresh_agenda()
         }
     }
 
+    /**
+     * Fetch les nouveaux rendez-vous éventuel
+     */
+    refresh_agenda = () => {
+        const calendar = this.calendar.current.getApi();
+        calendar.getEventSourceById("rdv").refetch()
+    };
 
     componentDidMount() {
         this.load_jourOff()
     }
 
     render() {
+        const {businessHours} = this.state;
         return (
             <>
-                <FullCalendar
+                {businessHours.length && <FullCalendar
                     ref={this.calendar}
+                    customButtons={{
+                        refresh: {
+                            text: 'rafraichir',
+                            click: this.refresh_agenda
+                        },
+                    }}
                     header={{
-                        left: 'prev,next today, ',
+                        left: 'prev,next today, refresh ',
                         center: 'title',
-                        right: 'dayGridMonth, timeGridWeek, timeGridDay, listWeek'
+                        right: ' dayGridMonth, timeGridWeek, timeGridDay, listWeek'
                     }}
                     navLinks={true}
                     selectable={true}
@@ -349,9 +362,9 @@ class AgendaPage extends Component {
                     fixedWeekCount={false}
                     plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]}
                     eventSources={[
-                        {id:"rdv", events: this.load_rdv, }, {id:"abs", events: this.load_absence}
+                        {id: "rdv", events: this.load_rdv,}, {id: "abs", events: this.load_absence}
                     ]}
-                />
+                />}
 
                 <Dialog
                     open={this.state.show_AddModal}
@@ -399,7 +412,8 @@ class AgendaPage extends Component {
 
                 </Dialog>
             </>
-        );
+        )
+
     }
 }
 
