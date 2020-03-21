@@ -4,22 +4,33 @@ import App from './components/App';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import "./css/base.css";
 import store from "./components/store/store";
-import { Provider } from 'react-redux';
+import {Provider} from 'react-redux';
 import * as serviceWorker from './serviceWorker';
 import axios from "axios"
+import {SnackbarProvider} from 'notistack';
+import {Button} from "@material-ui/core"
 import 'moment/locale/fr';
 
 
 // Permet de se connecter à l'api en development
-if (process.env.NODE_ENV === "development"){
-  axios.defaults.baseURL = process.env.REACT_APP_BASE_URL
+if (process.env.NODE_ENV === "development") {
+    axios.defaults.baseURL = process.env.REACT_APP_BASE_URL
 }
 
+const notistackRef = React.createRef();
+const closeNotifications = key => () => {
+    notistackRef.current.closeSnackbar(key);
+};
+
 ReactDOM.render(
-  <Provider store={store} >
-    <App/>
-  </Provider>,
-  document.getElementById('root')
+    <Provider store={store}>
+        <SnackbarProvider maxSnack={3} ref={notistackRef} action={(key) => (
+            <Button onClick={closeNotifications(key)}> Ok </Button>
+        )}>
+            <App/>
+        </SnackbarProvider>
+    </Provider>,
+    document.getElementById('root')
 );
 
 // If you want your app to work offline and load faster, you can change

@@ -1,6 +1,5 @@
 import React, {Component} from 'react';
 import axiosAuth from "Components/Axios";
-import {connect} from 'react-redux'
 import {Dialog} from "@material-ui/core";
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -31,6 +30,7 @@ class AgendaPage extends Component {
             rdv_id: 0,
             abs_id: 0,
             selected_cell: {},
+            auto_refresh: null
         }
     }
 
@@ -83,7 +83,7 @@ class AgendaPage extends Component {
     /**
      * Charge du serveur les horaire des jours de travail
      */
-    load_jourOff() {
+    load_businessHours() {
         let businessHours = [];
         axiosAuth.get("/ortho/parametre/")
             .then(response => {
@@ -265,7 +265,7 @@ class AgendaPage extends Component {
     };
 
     /**
-     * Récupére les dates selectionné dans le calendrier
+     * Récupére les dates selectionné dans le calendrier et ouvre le modal d'ajout
      */
     handleDateSelect = (info) => {
         this.setState({
@@ -279,9 +279,6 @@ class AgendaPage extends Component {
         this.setState({show_AddModal: false})
     };
 
-    openAddModal = () => {
-        this.setState({show_AddModal: true})
-    };
 
     /* Control l'affichage du modal d'edition d'un rdv */
     close_RdvEditdModal = () => {
@@ -302,25 +299,29 @@ class AgendaPage extends Component {
     };
 
     /**
-     * Fetch du serveur les nouveau rendez-vous de l'agenda
-     * @param {object} prevProps
-     */
-    componentDidUpdate(prevProps, prevState) {
-        if (prevProps.new_rdv < this.props.new_rdv) {
-            this.refresh_agenda()
-        }
-    }
-
-    /**
      * Fetch les nouveaux rendez-vous éventuel
      */
     refresh_agenda = () => {
         const calendar = this.calendar.current.getApi();
-        calendar.getEventSourceById("rdv").refetch()
+        calendar.getEventSourceById("rdv").refetch();
     };
 
+    componentWillUnmount() {
+        clearInterval(this.state.auto_refresh)
+    }
+
+    /**
+     * Auto refresh les rendez-vous toute les 10 minutes
+     */
     componentDidMount() {
-        this.load_jourOff()
+        const minutes = 60 * 1000;
+        this.load_businessHours();
+        const auto_refresh = setInterval(() => {
+            this.refresh_agenda()
+        }, 10 * minutes);
+        this.setState({
+            auto_refresh
+        })
     }
 
     render() {
@@ -329,14 +330,8 @@ class AgendaPage extends Component {
             <>
                 {businessHours.length && <FullCalendar
                     ref={this.calendar}
-                    customButtons={{
-                        refresh: {
-                            text: 'rafraichir',
-                            click: this.refresh_agenda
-                        },
-                    }}
                     header={{
-                        left: 'prev,next today, refresh ',
+                        left: 'prev,next today  ',
                         center: 'title',
                         right: ' dayGridMonth, timeGridWeek, timeGridDay, listWeek'
                     }}
@@ -345,7 +340,6 @@ class AgendaPage extends Component {
                     selectMirror={true}
                     selectOverlap={true}
                     weekNumbers={true}
-                    select={this.handleDateSelect}
                     hiddenDays={this.state.hiddenDays}
                     minTime="07:00:00"
                     maxTime="20:00:00"
@@ -355,6 +349,7 @@ class AgendaPage extends Component {
                     locales={[frLocale]}
                     editable={true}
                     eventOverlap={false}
+                    select={this.handleDateSelect}
                     eventClick={this.handleEventClick}
                     eventDrop={this.handleEventDropResize}
                     eventResize={this.handleEventDropResize}
@@ -365,6 +360,7 @@ class AgendaPage extends Component {
                         {id: "rdv", events: this.load_rdv,}, {id: "abs", events: this.load_absence}
                     ]}
                 />}
+
 
                 <Dialog
                     open={this.state.show_AddModal}
@@ -417,10 +413,5 @@ class AgendaPage extends Component {
     }
 }
 
-const mapStateToProps = state => {
-    return {
-        new_rdv: state.alerteReducer.new_rdv
-    }
-};
 
-export default connect(mapStateToProps)(AgendaPage);
+export default AgendaPage;

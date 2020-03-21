@@ -3,7 +3,6 @@ import {connect} from 'react-redux'
 import {Link, withRouter} from 'react-router-dom';
 import routes from "../Routes";
 import * as actions_auth from "../store/actions/auth"
-import * as actions_alerte from "../store/actions/alerte"
 import clsx from 'clsx';
 import {
     AppBar,
@@ -114,7 +113,6 @@ class NavigationBar extends Component {
         super();
         this.state = {
             open: false,
-            timer: null
         }
     }
 
@@ -141,42 +139,7 @@ class NavigationBar extends Component {
         this.props.history.push(routes.home)
     };
 
-    /**
-     * Demande au serveur si des patients sont non activé ou des nouveau
-     * rendez-vous sont pris lors de la connexion
-     * @param {object} prevProps
-     */
-    componentDidUpdate(prevProps) {
-        if (this.props.is_ortho !== prevProps.is_ortho) {
-            this.props.load_nb_newPatient();
-            this.props.load_nb_newRdv()
-        }
-    }
 
-    /**
-     * Arrête le timer
-     */
-    componentWillUnmount() {
-        clearInterval(this.state.timer);
-    }
-
-    /**
-     * Demande au serveur si des patients sont non activé ou des nouveau rendez-vous
-     * sont pris lors du rafraichissement de page.
-     * Check toutes les 10 minutes si de nouveaux patients ou rendez-vous ont été pris
-     */
-    componentDidMount() {
-        const minutes = 60 * 1000;
-        this.props.load_nb_newPatient();
-        this.props.load_nb_newRdv();
-        const timer = setInterval(() => {
-            this.props.load_nb_newPatient();
-            this.props.load_nb_newRdv()
-        }, 10 * minutes);
-        this.setState({
-            timer
-        })
-    }
 
     /**
      * Menu affiché spécifique pour les patients
@@ -336,8 +299,6 @@ const mapStateToProps = state => {
 const mapDispatchToProps = dispatch => {
     return {
         logout: () => dispatch(actions_auth.logout()),
-        load_nb_newPatient: () => dispatch(actions_alerte.load_nb_newPatient()),
-        load_nb_newRdv: () => dispatch(actions_alerte.load_nb_newRdv())
     }
 };
 

@@ -42,7 +42,7 @@ class AbsenceDetailView(ApiErrorsMixin,IsOrthoPermission,APIView):
     serializer_class = OutputSerializer 
 
     def get_queryset(self):
-        return get_absence(ortho=self.request.user)   
+        return Absence.objects.filter(ortho=self.request.user)
 
     def get(self,request,abs_id):
         absence = get_object_or_404(self.get_queryset(),pk=abs_id)
