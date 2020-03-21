@@ -148,17 +148,17 @@ class NavigationBar extends Component {
      */
     componentDidUpdate(prevProps) {
         if (this.props.is_ortho !== prevProps.is_ortho) {
-            this.props.alert_nonActive_patient();
-            this.props.alert_nonConfirme_rdv()
+            this.props.load_nb_newPatient();
+            this.props.load_nb_newRdv()
         }
     }
 
     /**
      * Arrête le timer
      */
-    componentWillUnmount () {
+    componentWillUnmount() {
         clearInterval(this.state.timer);
-     }
+    }
 
     /**
      * Demande au serveur si des patients sont non activé ou des nouveau rendez-vous
@@ -166,13 +166,13 @@ class NavigationBar extends Component {
      * Check toutes les 10 minutes si de nouveaux patients ou rendez-vous ont été pris
      */
     componentDidMount() {
-        const minutes = 60*1000
-        this.props.alert_nonActive_patient();
-        this.props.alert_nonConfirme_rdv()
+        const minutes = 60 * 1000;
+        this.props.load_nb_newPatient();
+        this.props.load_nb_newRdv();
         const timer = setInterval(() => {
-            this.props.alert_nonActive_patient();
-            this.props.alert_nonConfirme_rdv()
-        },10*minutes)
+            this.props.load_nb_newPatient();
+            this.props.load_nb_newRdv()
+        }, 10 * minutes);
         this.setState({
             timer
         })
@@ -336,8 +336,8 @@ const mapStateToProps = state => {
 const mapDispatchToProps = dispatch => {
     return {
         logout: () => dispatch(actions_auth.logout()),
-        alert_nonActive_patient: () => dispatch(actions_alerte.alert_nonActive_patient()),
-        alert_nonConfirme_rdv: () => dispatch(actions_alerte.alert_nonConfirme_rdv())
+        load_nb_newPatient: () => dispatch(actions_alerte.load_nb_newPatient()),
+        load_nb_newRdv: () => dispatch(actions_alerte.load_nb_newRdv())
     }
 };
 

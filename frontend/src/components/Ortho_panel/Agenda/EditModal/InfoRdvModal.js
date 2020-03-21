@@ -68,13 +68,11 @@ class InfoRdvModal extends Component {
     constructor(props) {
         super(props);
         this.state = {
+            rdv: {patient: {nom: "", prenom: ""}},
             heureDebut: '',
             heureFin: '',
-            patient: {},
-            commentaire: '',
             dateDebut: '',
             showModifyModal: false,
-            confirme: false,
             loading: false,
             minutes: "",
             hours: ""
@@ -92,9 +90,7 @@ class InfoRdvModal extends Component {
                 const hours = Math.floor(minutes / 60);
                 minutes = minutes % 60;
                 this.setState({
-                    patient: rdv.patient,
-                    commentaire: rdv.commentaire,
-                    confirme: rdv.confirme,
+                    rdv,
                     minutes,
                     hours,
                     dateDebut: moment(rdv.debut).format('dddd DD MMMM YYYY'),
@@ -102,7 +98,7 @@ class InfoRdvModal extends Component {
                     heureFin: moment(rdv.fin).format('HH:mm'),
                 })
             }).catch(error => {
-                alert("Une erreur est survenue")
+            alert("Une erreur est survenue")
         });
     }
 
@@ -126,7 +122,10 @@ class InfoRdvModal extends Component {
                 this.props.delete_event(rdv_id, "rdv");
                 this.props.closeModal();
                 // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été supprimé
-                this.props.alert_nonConfirme_rdv()
+                const today = new Date();
+                if (new Date(this.state.rdv.debut) >= today && this.state.rdv.confirme === false) {
+                    this.props.newRdv_minus_one()
+                }
             })
             .catch(error => {
                 alert("Une erreur est survenue")
@@ -139,8 +138,8 @@ class InfoRdvModal extends Component {
     }
 
     render() {
-        const {dateDebut, heureDebut, heureFin, commentaire} = this.state;
-        const {patient, confirme, minutes, hours} = this.state;
+        const {dateDebut, heureDebut, heureFin, rdv} = this.state;
+        const {minutes, hours} = this.state;
         if (this.state.showModifyModal)
             return <ModifyRdvModal  {...this.props} {...this.state}/>;
         return (
@@ -154,7 +153,8 @@ class InfoRdvModal extends Component {
                             <ListItemIcon>
                                 <Person/>
                             </ListItemIcon>
-                            <ListItemText primary="Nom du patient" secondary={`${patient.prenom} ${patient.nom}`}/>
+                            <ListItemText primary="Nom du patient"
+                                          secondary={`${rdv.patient.prenom} ${rdv.patient.nom}`}/>
                         </ListItem>
                         <ListItem>
                             <ListItemIcon>
@@ -170,13 +170,13 @@ class InfoRdvModal extends Component {
                                 {`${hours > 0 ? `${hours} heure(s)` : ""} ${minutes > 0 ? `${minutes} minutes` : ""} (${heureDebut} - ${heureFin})`}
                             />
                         </ListItem>
-                        <ListItem hidden={commentaire === ""}>
+                        <ListItem hidden={rdv.commentaire === ""}>
                             <ListItemIcon>
                                 <Comment/>
                             </ListItemIcon>
-                            <ListItemText primary="Commentaire" secondary={`${commentaire}`}/>
+                            <ListItemText primary="Commentaire" secondary={`${rdv.commentaire}`}/>
                         </ListItem>
-                        <ListItem hidden={confirme}>
+                        <ListItem hidden={rdv.confirme}>
                             <ListItemIcon>
                                 <WarningIcon size={40}/>
                             </ListItemIcon>
@@ -197,7 +197,7 @@ class InfoRdvModal extends Component {
                                 Suppression...
                             </ButtonDelete>
                             :
-                            <TooltipEmail arrow title={confirme ? "Un email sera envoyé au patient" : ""}
+                            <TooltipEmail arrow title={rdv.confirme ? "Un email sera envoyé au patient" : ""}
                                           placement="top">
                                 <ButtonDelete variant="contained" onClick={this.handleDelete}>Supprimer </ButtonDelete>
                             </TooltipEmail>
@@ -213,7 +213,7 @@ class InfoRdvModal extends Component {
 
 const mapDispatchToProps = dispatch => {
     return {
-        alert_nonConfirme_rdv: () => dispatch(actions_alerte.alert_nonConfirme_rdv())
+        newRdv_minus_one: () => dispatch(actions_alerte.newRdv_minus_one())
     }
 };
 

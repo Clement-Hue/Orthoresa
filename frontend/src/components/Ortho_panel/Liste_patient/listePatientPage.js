@@ -111,7 +111,7 @@ class listePatientPage extends Component {
                     liste_patient,
                 });
                 // Met à jour l'indicateur dans le menu
-                this.props.nonActive_patient_diminish()
+                this.props.newPatient_minus_one()
             })
             .catch(error => {
                 this.setState({
@@ -142,7 +142,7 @@ class listePatientPage extends Component {
                 });
                 if (refused === true) {
                     // Met à jour l'indicateur dans le menu
-                    this.props.nonActive_patient_diminish()
+                    this.props.newPatient_minus_one()
                 }
             })
             .catch(error => {
@@ -407,7 +407,7 @@ const mapStateToProps = state => {
 
 const mapDispatchToProps = dispatch => {
     return {
-        nonActive_patient_diminish: () => dispatch(actions_alerte.nonActive_patient_diminish())
+        newPatient_minus_one: () => dispatch(actions_alerte.newPatient_minus_one())
     }
 };
 

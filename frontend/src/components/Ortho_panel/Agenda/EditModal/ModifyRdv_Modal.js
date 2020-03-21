@@ -40,14 +40,13 @@ const styles = theme => ({
 class ModifyRdv_Modal extends Component {
     constructor(props) {
         super(props);
-        this.propsDateDebut = moment(this.props.dateDebut, 'dddd DD MMMM YYYY').format('YYYY-MM-DD');
         this.state = {
-            dateDebut: this.propsDateDebut,
+            dateDebut: moment(this.props.rdv.debut).format('YYYY-MM-DD'),
             heureDebut: this.props.heureDebut,
             heureFin: this.props.heureFin,
-            patient: this.props.patient,
-            commentaire: this.props.commentaire,
-            confirme: this.props.confirme,
+            patient: this.props.rdv.patient,
+            commentaire: this.props.rdv.commentaire,
+            confirme: this.props.rdv.confirme,
             errors: [],
             errorIndicator: {},
             alert_mail: false,
@@ -67,7 +66,10 @@ class ModifyRdv_Modal extends Component {
                 this.props.update_event(update_rdv, 'rdv');
                 this.props.closeModal();
                 // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été confirmé
-                this.props.alert_nonConfirme_rdv()
+                const today = new Date();
+                if (data.debut >= today && this.props.rdv.confirme === false && data.confirme === true) {
+                    this.props.newRdv_minus_one()
+                }
             }).catch(error => {
             let errors = [];
             let errorIndicator = {};
@@ -120,10 +122,11 @@ class ModifyRdv_Modal extends Component {
      */
     handleInputChange = (e) => {
         const {confirme, alert_mail} = this.state;
+        const rdv_debut = moment(this.props.rdv.debut).format("YYYY-MM-DD");
         this.setState({
             [e.target.name]: e.target.value,
         }, () => {
-            if (confirme === true && (this.propsDateDebut !== this.state.dateDebut || this.props.heureDebut !== this.state.heureDebut)) {
+            if (confirme === true && (rdv_debut !== this.state.dateDebut || this.props.heureDebut !== this.state.heureDebut)) {
                 this.setState({alert_mail: true})
             } else if (alert_mail === true) {
                 this.setState({alert_mail: false})
@@ -242,7 +245,7 @@ class ModifyRdv_Modal extends Component {
 
 const mapDispatchToProps = dispatch => {
     return {
-        alert_nonConfirme_rdv: () => dispatch(actions_alerte.alert_nonConfirme_rdv())
+        newRdv_minus_one: () => dispatch(actions_alerte.newRdv_minus_one())
     }
 };
 
