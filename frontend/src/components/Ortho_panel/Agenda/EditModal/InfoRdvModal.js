@@ -67,56 +67,36 @@ const ButtonDelete = withStyles({
 class InfoRdvModal extends Component {
     constructor(props) {
         super(props);
+        const {rdv_data} = this.props
+        let minutes = moment(rdv_data.end).diff(moment(rdv_data.start), "minutes");
+        const hours = Math.floor(minutes / 60);
+        minutes %= 60;
         this.state = {
-            rdv: {patient: {nom: "", prenom: ""},commentaire:"",confirme:false},
-            heureDebut: '',
-            heureFin: '',
-            dateDebut: '',
+            rdv: {
+                debut: rdv_data.start,
+                fin: rdv_data.end,
+                id: rdv_data.id.split("-")[0],
+                patient: rdv_data.title ,
+                commentaire:rdv_data.extendedProps.commentaire,
+                confirme:rdv_data.extendedProps.confirme
+            },
+            dateDebut: moment(rdv_data.start).format('dddd DD MMMM YYYY'),
+            heureDebut: moment(rdv_data.start).format('HH:mm'),
+            heureFin: moment(rdv_data.end).format('HH:mm'),
             showModifyModal: false,
             loading: false,
-            minutes: "",
-            hours: ""
+            minutes: minutes,
+            hours: hours 
         }
     }
 
-    /**
-     * Charge le rendez-vous selectionné et set la durée du rendez-vous
-     */
-    load_Rendez_vous() {
-        axiosAuth.get(`/ortho/rendez_vous/${this.props.rdv_id}/`)
-            .then(response => {
-                const rdv = response.data;
-                // formatage de la durée
-                let minutes = moment(rdv.fin).diff(moment(rdv.debut), "minutes");
-                const hours = Math.floor(minutes / 60);
-                minutes = minutes % 60;
-                this.setState({
-                    rdv,
-                    minutes,
-                    hours,
-                    dateDebut: moment(rdv.debut).format('dddd DD MMMM YYYY'),
-                    heureDebut: moment(rdv.debut).format('HH:mm'),
-                    heureFin: moment(rdv.fin).format('HH:mm'),
-                })
-            }).catch(error => {
-            alert("Une erreur est survenue")
-        });
-    }
 
-    /**
-     * Lors du clic sur le rendez-vous le modal d'info s'ouvre
-     */
-    handleModify = () => {
-        this.setState({
-            showModifyModal: true,
-        })
-    };
 
     /**
      * Supprime le rendez-vous
      */
     handleDelete = () => {
-        const {rdv_id} = this.props;
+        const rdv_id = this.state.rdv.id
         this.setState({loading: true});
         axiosAuth.delete(`/ortho/rendez_vous/${rdv_id}/supprime/`)
             .then(response => {
@@ -133,16 +113,16 @@ class InfoRdvModal extends Component {
             })
     };
 
-
-    componentDidMount() {
-        this.load_Rendez_vous()
-    }
+    /**
+     * Lors du clic sur modifié, ouvre le modal pour modifié le rendez-vous
+     */
+    handleModify = () => { this.setState({ showModifyModal: true, }) };
 
     render() {
         const {dateDebut, heureDebut, heureFin, rdv} = this.state;
         const {minutes, hours} = this.state;
         if (this.state.showModifyModal)
-            return <ModifyRdvModal  {...this.props} {...this.state}/>;
+            return <ModifyRdvModal {...this.props}  {...this.state}/>;
         return (
             <>
                 <DialogTitle>
@@ -155,7 +135,7 @@ class InfoRdvModal extends Component {
                                 <Person/>
                             </ListItemIcon>
                             <ListItemText primary="Nom du patient"
-                                          secondary={`${rdv.patient.prenom} ${rdv.patient.nom}`}/>
+                                          secondary={rdv.patient}/>
                         </ListItem>
                         <ListItem>
                             <ListItemIcon>
@@ -177,7 +157,7 @@ class InfoRdvModal extends Component {
                             </ListItemIcon>
                             <ListItemText primary="Commentaire" secondary={`${rdv.commentaire}`}/>
                         </ListItem>
-                        <ListItem hidden={rdv.confirme}>
+                        <ListItem hidden={rdv.confirme} >
                             <ListItemIcon>
                                 <WarningIcon size={40}/>
                             </ListItemIcon>
@@ -188,6 +168,7 @@ class InfoRdvModal extends Component {
                             }
                             />
                         </ListItem>
+                        
                     </List>
                 </DialogContent>
                 <DialogActions>

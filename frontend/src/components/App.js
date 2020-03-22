@@ -9,16 +9,6 @@ import {connect} from 'react-redux'
 import routes from "./Routes";
 import * as actions_auth from "./store/actions/auth"
 import * as actions_alerte from "./store/actions/alerte"
-import UIfx from 'uifx'; 
-import notifSound from "./notif.mp3"
-
-const notif = new UIfx(
-    notifSound,
-    {
-      volume: 0.8, // number between 0.0 ~ 1.0
-      throttleMs: 100
-    }
-  )
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'));
@@ -86,7 +76,6 @@ class App extends Component {
                 variant: "info",
                 persist: true
             })
-            notif.play()
         }
     }
 

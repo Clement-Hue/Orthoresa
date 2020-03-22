@@ -44,7 +44,6 @@ class ModifyRdv_Modal extends Component {
             dateDebut: moment(this.props.rdv.debut).format('YYYY-MM-DD'),
             heureDebut: this.props.heureDebut,
             heureFin: this.props.heureFin,
-            patient: this.props.rdv.patient,
             commentaire: this.props.rdv.commentaire,
             confirme: this.props.rdv.confirme,
             errors: [],
@@ -55,12 +54,13 @@ class ModifyRdv_Modal extends Component {
     }
 
     /**
-     * Envoie les modifications du rendez-vous à la Base de donnée
+     * Envoie les modifications du rendez-vous à la Base de donnée, et met à jour
+     * l'icone du menu, ou en cas d'erreur, les affiches à l'utilisateur
      * @param  {} data: data à envoyer à la Base de donnée
      */
     Modify_Rendez_vous(data) {
         this.setState({loading: true});
-        axiosAuth.put(`/ortho/rendez_vous/${this.props.rdv_id}/update/`, data)
+        axiosAuth.put(`/ortho/rendez_vous/${this.props.rdv.id}/update/`, data)
             .then(response => {
                 let update_rdv = response.data;
                 this.props.update_event(update_rdv, 'rdv');
@@ -118,10 +118,12 @@ class ModifyRdv_Modal extends Component {
     /**
      * Met à jour les states du formulaire en cas d'event onChange
      * Alerte d'envoie d'un mail si la date ou l'heure de début du rendez-vous a changé
+     * d'un rendez-vous déjà confirmé
      * @param  {} e
      */
     handleInputChange = (e) => {
         const {confirme, alert_mail} = this.state;
+        // met sous format pour pouvoir comparé avec dateDebut
         const rdv_debut = moment(this.props.rdv.debut).format("YYYY-MM-DD");
         this.setState({
             [e.target.name]: e.target.value,
@@ -226,7 +228,7 @@ class ModifyRdv_Modal extends Component {
                     </form>
                 </DialogContent>
                 <DialogActions>
-                    {(!alert_mail) ? "" : <div className='col text-muted'>Un email sera envoyé au patient</div>}
+                    <div hidden={!alert_mail} className='col text-muted'>Un email sera envoyé au patient</div>
                     {(this.state.loading && alert_mail) ? (
                         <Button className={classes.button} variant="contained" disabled>
                             <CircularProgress size={24}/>

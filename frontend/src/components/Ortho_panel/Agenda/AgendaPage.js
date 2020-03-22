@@ -29,6 +29,8 @@ class AgendaPage extends Component {
             show_AddModal: false,
             show_AbsEditModal: false,
             show_RdvEditModal: false,
+            rdv_data:{},
+            abs_data: {},
             rdv_id: 0,
             abs_id: 0,
             selected_cell: {},
@@ -257,10 +259,10 @@ class AgendaPage extends Component {
         let id = info.event.id;
         id = id.split("-")[0];
         if (type === "abs") {
-            this.setState({abs_id: id});
+            this.setState({abs_id: id, abs_data: info.event});
             this.open_AbsEditModal();
         } else if (type === "rdv") {
-            this.setState({rdv_id: id});
+            this.setState({rdv_id: id, rdv_data: info.event});
             this.open_RdvEditModal();
         }
     };
@@ -388,7 +390,7 @@ class AgendaPage extends Component {
                         update_event={this.update_event}
                         delete_event={this.delete_event}
                         closeModal={this.close_RdvEditdModal}
-                        rdv_id={this.state.rdv_id}
+                        rdv_data={this.state.rdv_data}
                     />
 
                 </Dialog>
@@ -405,6 +407,7 @@ class AgendaPage extends Component {
                         delete_event={this.delete_event}
                         closeModal={this.close_AbsEditdModal}
                         abs_id={this.state.abs_id}
+                        abs_data={this.state.rdv_data}
                     />
 
                 </Dialog>
