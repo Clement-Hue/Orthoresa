@@ -188,7 +188,7 @@ class ListeRdvPage extends Component {
                             Annulation...
                         </Button>
                         :
-                        <Button onClick={this.Annule_Rendez_vous.bind(this)} color="secondary" variant="contained"
+                        <Button hidden={errors.length > 0} onClick={this.Annule_Rendez_vous.bind(this)} color="secondary" variant="contained"
                                 autoFocus>
                             Annuler le rendez-vous
                         </Button>
