@@ -223,11 +223,11 @@ class Calendrier extends Component {
                     <ArrowBackIos/>
                 </IconButton>
                 {liste_date.slice(rangeDateInf, rangeDateSup).map((date, key) => (
-                    <ChipDate
+                        <ChipDate
                         key={date}
                         onClick={this.load_listeHoraire.bind(this, date.toDate())}
                         label={moment(date).format("dddd Do MMMM")}
-                    />
+                        />
                 ))}
                 <IconButton hidden={rangeDateSup >= liste_date.length} onClick={this.showSuivant}>
                     <ArrowForwardIos/>
