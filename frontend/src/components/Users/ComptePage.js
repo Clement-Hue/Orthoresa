@@ -154,7 +154,7 @@ class ComptePage extends Component {
                 let errorIndicator = {};
                 let errors = [];
                 const list_errors = error.response.data.errors;
-                list_errors !== undefined && list_errors.forEach(error => {
+                list_errors.forEach(error => {
                     if (errors.length === 0)
                         errors.push(error.message);
                     errorIndicator[error.field] = true
@@ -222,7 +222,7 @@ class ComptePage extends Component {
                 let errors = [];
                 const user = {...this.state.user};
                 const list_errors = error.response.data.errors;
-                list_errors !== undefined && list_errors.forEach(error => {
+                list_errors.forEach(error => {
                     errors.push(error.message);
                 });
                 this.setState({

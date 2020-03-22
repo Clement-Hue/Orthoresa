@@ -87,7 +87,7 @@ class Connexion extends Component {
                 let errors = [];
                 let errorIndicator = {};
                 const liste_errors = error.response.data.errors;
-                liste_errors !== undefined && liste_errors.forEach(error => {
+                liste_errors.forEach(error => {
                     errorIndicator[error.field] = true;
                     if (errors.length === 0)
                         errors.push(error.message);
