@@ -44,43 +44,26 @@ const styles = theme => ({
 class Modify_AbsModal extends Component {
     constructor(props) {
         super(props);
+        const {abs_data} = this.props
         this.state = {
-            dateDebut: '',
-            dateFin: '',
-            heureDebut: '',
-            heureFin: '',
-            raison: '',
+            dateDebut: moment(abs_data.start).format('YYYY-MM-DD'),
+            dateFin: moment(abs_data.end).format('YYYY-MM-DD'),
+            heureDebut: moment(abs_data.start).format('HH:mm'),
+            heureFin: moment(abs_data.end).format('HH:mm'),
+            raison: abs_data.title, // le title c'est la raison pour une absence
+            abs_id: this.props.abs_data.id.split("-")[0],
             errors: [],
             errorIndicator: {}
         }
     }
 
-    /**
-     * Charge l'absence pour pré-remplir le formulaire
-     */
-    load_absence() {
-        axiosAuth.get(`/ortho/absence/${this.props.abs_id}/`)
-            .then(response => {
-                const abs = response.data;
-                this.setState({
-                    dateDebut: moment(abs.debut).format('YYYY-MM-DD'),
-                    dateFin: moment(abs.fin).format('YYYY-MM-DD'),
-                    heureDebut: moment(abs.debut).format('HH:mm'),
-                    heureFin: moment(abs.fin).format('HH:mm'),
-                    raison: abs.raison
-                })
-
-            }).catch(error => {
-            alert("Une erreur est survenue")
-        });
-    }
 
     /**
      * Met à jour l'absence dans la Base de donnée
      * @param  {} data: data à envoyer à la Base de donnée
      */
     Modify_absence(data) {
-        axiosAuth.put(`/ortho/absence/${this.props.abs_id}/update/`, data)
+        axiosAuth.put(`/ortho/absence/${this.state.abs_id}/update/`, data)
             .then(response => {
                 let update_abs = response.data;
                 this.props.update_event(update_abs, "abs");
@@ -106,8 +89,8 @@ class Modify_AbsModal extends Component {
      * ou créer les datas à envoyer à la Base de donnée
      */
     handleSubmit = () => {
-        const startDateTime = moment(this.state.dateDebut + ' ' + this.state.heureDebut).toDate(),
-         endDateTime = moment(this.state.dateFin + ' ' + this.state.heureFin).toDate();
+        const startDateTime = moment(this.state.dateDebut + ' ' + this.state.heureDebut).toDate();
+        const endDateTime = moment(this.state.dateFin + ' ' + this.state.heureFin).toDate();
         let errors = [];
         let errorIndicator = {};
         if (startDateTime >= endDateTime) {
@@ -129,7 +112,7 @@ class Modify_AbsModal extends Component {
      * Supprime l'absence
      */
     handelDelete = () => {
-        const {abs_id} = this.props;
+        const {abs_id} = this.state
         axiosAuth.delete(`/ortho/absence/${abs_id}/supprime/`)
             .then(response => {
                 this.props.delete_event(abs_id, "abs");
@@ -155,10 +138,6 @@ class Modify_AbsModal extends Component {
         }
     };
 
-
-    componentDidMount() {
-        this.load_absence()
-    }
 
     render() {
         const {dateDebut, dateFin, heureDebut, heureFin} = this.state;

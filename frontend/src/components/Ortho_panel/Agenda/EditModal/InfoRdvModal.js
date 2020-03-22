@@ -76,7 +76,7 @@ class InfoRdvModal extends Component {
                 debut: rdv_data.start,
                 fin: rdv_data.end,
                 id: rdv_data.id.split("-")[0],
-                patient: rdv_data.title ,
+                patient: rdv_data.title , // le title c'est le prénom et nom du patient pour un rdv
                 commentaire:rdv_data.extendedProps.commentaire,
                 confirme:rdv_data.extendedProps.confirme
             },
