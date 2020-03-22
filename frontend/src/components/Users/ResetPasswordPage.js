@@ -1,5 +1,8 @@
 import React, {Component} from 'react';
-import {Button, Col, Container, Form, Row} from 'react-bootstrap';
+import {Container,Button, FormControl, Input,InputLabel,
+    InputAdornment, Typography} from "@material-ui/core"
+import {Lock} from "@material-ui/icons"
+import {Alert} from "@material-ui/lab"
 import axios from 'axios'
 
 
@@ -31,6 +34,7 @@ class ResetPasswordPage extends Component {
                 let errorIndicator = {};
                 let errors = [];
                 const list_errors = error.response.data.errors;
+                console.log(list_errors)
                 list_errors.forEach(error => {
                     errors.push(error.message);
                     errorIndicator[error.field] = true
@@ -48,16 +52,19 @@ class ResetPasswordPage extends Component {
      * au serveur
      */
     handleNewPassword = (e) => {
-        e.preventDefault();
         let errors = [];
+        let errorIndicator = {}
         if (this.state.new_password !== this.state.password_confirm) {
             errors.push("Les mots de passe ne correspondent pas")
+            errorIndicator.new_password = true
         } else if (this.state.new_password === "" || this.state.password_confirm === "") {
             errors.push("Veuillez remplir tous champs")
+            errorIndicator.new_password = true
         }
         if (errors.length > 0) {
             this.setState({
-                errors,
+                errorIndicator,
+                errors
             });
             return
         }
@@ -67,6 +74,13 @@ class ResetPasswordPage extends Component {
             token: this.props.match.params.token
         };
         this.sendNewPassword(data)
+    };
+
+    handleKeyPress = (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            this.handleNewPassword(event)
+        }
     };
 
     /**
@@ -84,12 +98,8 @@ class ResetPasswordPage extends Component {
      * Message affiché si le changement de mot de passe s'est bien passé
      */
     successMessage = () => (
-        <Container>
-            <Row className="justify-content-md-center">
-                <Col md="auto">
-                    Votre mot de passe a bien été changé, vous pouvez à présent vous connecter
-                </Col>
-            </Row>
+        <Container maxWidth="xs">
+            Votre mot de passe a bien été changé, vous pouvez à présent vous connecter
         </Container>
     );
 
@@ -99,32 +109,46 @@ class ResetPasswordPage extends Component {
         if (this.state.resetPassword_reussi)
             return (<this.successMessage/>);
         return (
-            <Container>
-                <Row className="justify-content-md-center">
-                    <Col md="4">
-                        <div className="mb-3"><b> Changement de mot de passe </b></div>
-                        <Form>
-                            {errors.map(error => (
-                                <div className="alert alert-danger" role="alert" key={error}>{error}</div>
-                            ))}
-                            <Form.Group controlId="passwordID">
-                                <Form.Label>Saisissez votre nouveau Mot de passe</Form.Label>
-                                <Form.Control className={errors.length ? 'is-invalid' : ""} type="password"
-                                              name='new_password' placeholder="Entrez votre mot de passe"
-                                              onChange={this.handleInputChange}/>
-                            </Form.Group>
-                            <Form.Group controlId="password-bisID">
-                                <Form.Label>Confirmez votre nouveau Mot de passe</Form.Label>
-                                <Form.Control className={errors.length ? 'is-invalid' : ""} type="password"
-                                              name='password_confirm' placeholder="Confirmez votre mot de passe"
-                                              onChange={this.handleInputChange}/>
-                            </Form.Group>
-                        </Form>
-                        <Button variant="primary" onClick={this.handleNewPassword}>
-                            Enregistrer
-                        </Button>
-                    </Col>
-                </Row>
+            <Container maxWidth="xs">
+                <Typography variant="h6"> Changement de mot de passe  </Typography>
+                <form onKeyPress={this.handleKeyPress} noValidate>
+                    {errors.map(error => (
+                        <Alert severity="error" variant="filled" key={error}>{error}</Alert>
+                    ))}
+                <FormControl fullWidth margin="normal" error={errorIndicator.new_password}>
+                    <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
+                    <Input
+                        name="new_password"
+                        placeholder="Entrez votre mot de passe"
+                        type="password"
+                        id="password-input"
+                        onChange={this.handleInputChange}
+                        startAdornment={
+                            <InputAdornment position="start">
+                                <Lock/>
+                            </InputAdornment>
+                        }
+                    />
+                </FormControl>
+                <FormControl fullWidth margin="normal" error={errorIndicator.new_password}>
+                    <InputLabel htmlFor="password-confirm-input">Confirmez votre mot de passe</InputLabel>
+                    <Input
+                        name="password_confirm"
+                        placeholder="Confirmez votre mot de passe"
+                        type="password"
+                        id="password-confirm-input"
+                        onChange={this.handleInputChange}
+                        startAdornment={
+                            <InputAdornment position="start">
+                                <Lock/>
+                            </InputAdornment>
+                        }
+                    />
+                </FormControl>
+            </form>
+                <Button color="primary" variant="contained" onClick={this.handleNewPassword}>
+                    Enregistrer
+                </Button>
             </Container>
         )
     }
