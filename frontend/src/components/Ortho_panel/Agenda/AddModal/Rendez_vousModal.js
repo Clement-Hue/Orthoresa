@@ -257,7 +257,7 @@ class Rendez_vousModal extends Component {
                     {(this.state.loading && confirme) ? (
                         <Button className={classes.button} variant="contained" disabled>
                             <CircularProgress size={24}/>
-                            Envoie du mail...
+                            Envoi du mail...
                         </Button>
                     ) : (
                         <Button className={classes.button} variant="contained"

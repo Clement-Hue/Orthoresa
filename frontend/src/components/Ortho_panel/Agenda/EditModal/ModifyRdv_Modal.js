@@ -232,7 +232,7 @@ class ModifyRdv_Modal extends Component {
                     {(this.state.loading && alert_mail) ? (
                         <Button className={classes.button} variant="contained" disabled>
                             <CircularProgress size={24}/>
-                            Envoie du mail...
+                            Envoi du mail...
                         </Button>
                     ) : (
                         <Button className={classes.button} variant="contained"
