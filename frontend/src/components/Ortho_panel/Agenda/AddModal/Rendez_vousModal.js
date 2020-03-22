@@ -17,6 +17,8 @@ import {withStyles} from "@material-ui/core/styles";
 import Alert from '@material-ui/lab/Alert';
 import moment from 'moment'
 import axiosAuth from "Components/Axios"
+import {connect} from 'react-redux'
+import * as actions_alerte from "Components/store/actions/alerte"
 
 const styles = theme => ({
     tabTitle: {
@@ -66,6 +68,10 @@ class Rendez_vousModal extends Component {
                 let new_rdv = response.data;
                 this.props.new_event(new_rdv, "rdv");
                 this.props.closeModal();
+                const today = new Date();
+                if (data.debut >= today && data.confirme === false) {
+                    this.props.newRdv_plus_one()
+                }
             }).catch(error => {
             let errors = [];
             let errorIndicator = {};
@@ -264,4 +270,10 @@ class Rendez_vousModal extends Component {
 
 }
 
-export default withStyles(styles)(Rendez_vousModal);
+const mapDispatchToProps = dispatch => {
+    return {
+        newRdv_plus_one: () => dispatch(actions_alerte.newRdv_plus_one())
+    }
+};
+
+export default connect(null,mapDispatchToProps)(withStyles(styles)(Rendez_vousModal));

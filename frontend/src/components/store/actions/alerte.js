@@ -74,6 +74,7 @@ export const newPatient_minus_one = () => {
         dispatch(alert_newPatient(new_patient - 1))
     }
 };
+
 /**
  * Diminue de 1 le nombre de rendez-vous non confirmé
  * Celà évite de refaire un fetch au serveur
@@ -82,5 +83,17 @@ export const newRdv_minus_one = () => {
     return (dispatch, getState) => {
         const {new_rdv} = getState().alerteReducer;
         dispatch(alert_newRdv(new_rdv - 1))
+    }
+};
+
+
+/**
+ * Augmente de 1 le nombre de rendez-vous non confirmé
+ * Celà évite de refaire un fetch au serveur
+ */
+export const newRdv_plus_one= () => {
+    return (dispatch, getState) => {
+        const {new_rdv} = getState().alerteReducer;
+        dispatch(alert_newRdv(new_rdv + 1))
     }
 };
