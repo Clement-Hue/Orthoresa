@@ -305,16 +305,19 @@ class Calendrier extends Component {
      * Permet de switcher entre les différentes étape
      * @param {int} etape: numéro de l'étape en cours
      */
-    getEtapteContent = (etape) => {
-        if (etape === 0)
-            return <this.Etape_select_date/>;
-        else if (etape === 1)
-            return <this.Etape_select_heure/>;
-        else if (etape === 2)
-            return <this.Etape_validation/>;
-        else if (etape === 3)
-            return <this.Success_message/>
-    };
+    SwitchEtapteContent = ({etape}) => (
+        <>
+            {
+                {
+                    0: <this.Etape_select_date/>,
+                    1: <this.Etape_select_heure/>,
+                    2: <this.Etape_validation/>,
+                    3: <this.Success_message/>
+                }[etape]
+            }
+        </>
+    );
+
 
 
     /**
@@ -385,7 +388,7 @@ class Calendrier extends Component {
         const {classes} = this.props;
         const {etapeActive} = this.state;
         const etapes = this.getEtapte();
-        return (<>
+        return (
                 <Container maxWidth="md">
                     <Stepper className={classes.stepper} activeStep={etapeActive} alternativeLabel>
                         {etapes.map((label, index) => {
@@ -400,7 +403,7 @@ class Calendrier extends Component {
                     </Stepper>
                     <Grid justify="center" container>
                         <Grid item>
-                            {this.getEtapteContent(etapeActive)}
+                            <this.SwitchEtapteContent etape={etapeActive}/>
                             <div className={classes.center}>
                                 {etapeActive === 0 || etapeActive === 3 ? "" :
                                     <Button onClick={this.handleRetour} className={classes.button}>
@@ -422,7 +425,7 @@ class Calendrier extends Component {
                         </Grid>
                     </Grid>
                 </Container>
-            </>
+            
         );
     }
 }
