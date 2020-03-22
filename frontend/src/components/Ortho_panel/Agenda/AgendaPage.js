@@ -1,5 +1,6 @@
 import React, {Component} from 'react';
 import axiosAuth from "Components/Axios";
+import {connect} from "react-redux"
 import {Dialog} from "@material-ui/core";
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -9,6 +10,7 @@ import frLocale from '@fullcalendar/core/locales/fr';
 import './fullcalendar.scss' // webpack must be configured to do this
 import interactionPlugin from '@fullcalendar/interaction';
 import {AgendaAddModal, InfoRdvModal, ModifyAbsModal} from '.'
+import * as actions_alerte from "Components/store/actions/alerte"
 
 
 const colorRdvConfirme = "#6495ED";
@@ -30,7 +32,6 @@ class AgendaPage extends Component {
             rdv_id: 0,
             abs_id: 0,
             selected_cell: {},
-            auto_refresh: null
         }
     }
 
@@ -306,22 +307,22 @@ class AgendaPage extends Component {
         calendar.getEventSourceById("rdv").refetch();
     };
 
-    componentWillUnmount() {
-        clearInterval(this.state.auto_refresh)
+    /**
+     * Met à jour l'agenda lorsqu'il reçoit le signal et éteind le signal
+     */
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if (this.props.refresh_agenda === true) {
+            this.refresh_agenda();
+            this.props.agenda_refreshed()
+        }
     }
 
     /**
-     * Auto refresh les rendez-vous toute les 10 minutes
+     * Load les business hours et indique la page a été refresh
      */
     componentDidMount() {
-        const minutes = 60 * 1000;
         this.load_businessHours();
-        const auto_refresh = setInterval(() => {
-            this.refresh_agenda()
-        }, 10 * minutes);
-        this.setState({
-            auto_refresh
-        })
+        this.props.agenda_refreshed()
     }
 
     render() {
@@ -414,4 +415,17 @@ class AgendaPage extends Component {
 }
 
 
-export default AgendaPage;
+const mapStateToProps = state => {
+    return {
+        refresh_agenda: state.alerteReducer.refresh_agenda,
+    }
+};
+
+const mapDispatchToProps = dispatch => {
+    return {
+        agenda_refreshed: () => dispatch(actions_alerte.agenda_refreshed()),
+    }
+};
+
+
+export default connect(mapStateToProps, mapDispatchToProps)(AgendaPage);

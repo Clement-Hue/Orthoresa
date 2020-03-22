@@ -93,7 +93,8 @@ class App extends Component {
      * Auto-connect au rafraichissement de page.
      * Demande au serveur si des patients sont non activé ou des nouveau rendez-vous
      * sont pris lors du rafraichissement de page si l'utilisateur est une ortho.
-     * Check toutes les 10 minutes si de nouveaux patients ou rendez-vous ont été pris
+     * Check toutes les 10 minutes si de nouveaux patients ou rendez-vous ont été pris,
+     * si oui alors émet un signal à la page agenda et la page liste des patients
      */
     componentDidMount() {
         const minutes = 60 * 1000;
@@ -101,9 +102,17 @@ class App extends Component {
         this.props.load_nb_newPatient();
         this.props.load_nb_newRdv();
         const auto_update = setInterval(() => {
-            this.props.load_nb_newPatient();
-            this.props.load_nb_newRdv()
-        }, 10 * minutes);
+            this.props.load_nb_newPatient().then(prev_nbPatient => {
+                if (this.props.new_patient !== prev_nbPatient){
+                    this.props.patient_must_refresh()
+                }
+            })
+            this.props.load_nb_newRdv().then(prev_nbRdv => {
+                if (this.props.new_rdv !== prev_nbRdv){
+                    this.props.agenda_must_refresh()
+                }
+            })
+        }, 10*minutes );
         this.setState({
             auto_update
         })
@@ -144,7 +153,9 @@ const mapDispatchToProps = dispatch => {
     return {
         autoLogin: () => dispatch(actions_auth.autoLogin()),
         load_nb_newPatient: () => dispatch(actions_alerte.load_nb_newPatient()),
-        load_nb_newRdv: () => dispatch(actions_alerte.load_nb_newRdv())
+        load_nb_newRdv: () => dispatch(actions_alerte.load_nb_newRdv()),
+        agenda_must_refresh: () => dispatch(actions_alerte.agenda_must_refresh()),
+        patient_must_refresh: () => dispatch(actions_alerte.patient_must_refresh())
     }
 };
 

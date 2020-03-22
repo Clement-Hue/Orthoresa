@@ -356,17 +356,22 @@ class listePatientPage extends Component {
     };
 
     /**
-     * Si un nouveau patient vient de s'inscrire, on refresh la liste des patients
+     * Met à jour la liste des patients lorsqu'il reçoit le signal et éteind le signal
      * @param {object} prevProps
      */
     componentDidUpdate(prevProps) {
-        if (prevProps.new_patient < this.props.new_patient) {
-            this.load_patient()
+        if (this.props.refresh_listePatient === true) {
+            this.load_patient();
+            this.props.patient_refreshed()
         }
     }
 
+    /**
+     * Load la liste des patient et indique la page a été refresh
+     */
     componentDidMount() {
         this.load_patient()
+        this.props.patient_refreshed()
     }
 
 
@@ -407,16 +412,18 @@ class listePatientPage extends Component {
     }
 }
 
+
 const mapStateToProps = state => {
     return {
-        new_patient: state.alerteReducer.new_patient,
+        refresh_listePatient: state.alerteReducer.refresh_listePatient,
     }
 };
 
 
 const mapDispatchToProps = dispatch => {
     return {
-        newPatient_minus_one: () => dispatch(actions_alerte.newPatient_minus_one())
+        newPatient_minus_one: () => dispatch(actions_alerte.newPatient_minus_one()),
+        patient_refreshed: () => dispatch(actions_alerte.patient_refreshed())
     }
 };
 
