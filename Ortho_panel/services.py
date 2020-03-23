@@ -126,7 +126,7 @@ def create_rendezVous(*,
         raise ValidationError({'date':'Une absence est déjà présente à cette heure'})
     rendez_vous = Rendez_vous.objects.create(debut=debut,fin=fin,confirme=confirme,
         commentaire=commentaire,patient=patient)
-    if rendez_vous.confirme is True:
+    if confirme is True:
         context = {
         "patient": patient,
         "ortho": ortho,
