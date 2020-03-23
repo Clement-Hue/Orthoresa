@@ -1,6 +1,5 @@
 import React, {Component} from 'react';
 import {withStyles} from "@material-ui/core/styles";
-import {Table} from 'react-bootstrap';
 import {
     AppBar,
     Button,
@@ -11,6 +10,12 @@ import {
     DialogContent,
     DialogContentText,
     DialogTitle,
+    Table,
+    TableBody,
+    TableContainer,
+    TableHead,
+    TableRow,
+    TableCell,
     Toolbar,
     Typography
 } from "@material-ui/core"
@@ -34,6 +39,17 @@ const styles = theme => ({
     paperDialog: {
         backgroundColor: "#fcf1e9"
     },
+    tableRow: {
+        "&:hover": {
+            backgroundColor: "#f9e2d2"
+        }
+    },
+    textConfirmed:{
+        color:"green"
+    },
+    textNotConfirmed:{
+        color:"#e6b800"
+    }
 });
 
 const OrthoresaTitle = withStyles({
@@ -204,36 +220,37 @@ class ListeRdvPage extends Component {
      */
     listeRdvEnCour = () => {
         const {liste_futurRdv} = this.state;
+        const {classes} = this.props
         return (
-            <Table striped bordered hover size="sm">
-                <thead>
-                <tr>
-                    <th>Rendez-vous</th>
-                    <th>Statut</th>
-                </tr>
-                </thead>
-                <tbody>
-                {liste_futurRdv.map(rdv => (
-                    <tr key={rdv.id}>
-                        <td>
-                            {moment(rdv.debut).format("DD MMMM à HH:mm")}
-                        </td>
-                        <td>
-                            {rdv.confirme ?
-                                <div className="text-success"> Confirmé</div>
-                                : <div className="text-warning"> Non confirmé</div>
-                            }
-                        </td>
-                        <td>
-                            <Button color="secondary" value={rdv.id} variant="contained"
-                                    onClick={this.handleDeleteRdv.bind(this, rdv.id)}>
-                                Annuler
-                            </Button>
-                        </td>
-                    </tr>
-                ))}
-                </tbody>
-            </Table>
+            <TableContainer>
+                <Table size="small" aria-label="table">
+                    <TableHead>
+                        <TableRow>
+                            <TableCell>Rendez-vous</TableCell>
+                            <TableCell>Statut</TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {liste_futurRdv.map(rdv => (
+                            <TableRow className={classes.tableRow} key={rdv.id}>
+                                <TableCell> {moment(rdv.debut).format("DD MMMM à HH:mm")} </TableCell>
+                                <TableCell>
+                                    {rdv.confirme ?
+                                        <Typography className={classes.textConfirmed}> Confirmé</Typography>
+                                        : <Typography className={classes.textNotConfirmed} > Non confirmé</Typography>
+                                    }
+                                </TableCell>
+                                <TableCell>
+                                    <Button color="secondary" value={rdv.id} variant="contained"
+                                            onClick={this.handleDeleteRdv.bind(this, rdv.id)}>
+                                        Annuler
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </TableContainer>
         )
     };
 
