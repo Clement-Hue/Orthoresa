@@ -110,7 +110,7 @@ class App extends Component {
                     this.props.agenda_must_refresh()
                 }
             })
-        }, 1*minutes );
+        }, 10*minutes );
         this.setState({
             auto_update
         })
