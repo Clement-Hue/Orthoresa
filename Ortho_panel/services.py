@@ -149,23 +149,21 @@ def update_rendezVous(*,
         raise ValidationError({'date':'Une absence est déjà présente à cette heure'})
     if overlapping(Rendez_vous,debut,fin,ortho,rendez_vous):
         raise ValidationError({'date':'Un rendez-vous est déjà présent à cette heure'})
-    rdv_confirm = rendez_vous.confirme
-    rdv_debut = rendez_vous.debut
-    rendez_vous.fin = fin
-    rendez_vous.commentaire = commentaire
-    rendez_vous.debut = debut
-    rendez_vous.confirme = confirme
-    rendez_vous.save()
     context = {
     "ortho": ortho,
     "patient": rendez_vous.patient,
     "date_rdv": debut,
-    "date_ancien_rdv": rdv_debut
+    "date_ancien_rdv": rendez_vous.debut 
     }
-    if confirme is True and rdv_confirm is False: # vérifie si le rdv n'était pas confirmé
+    if rendez_vous.confirme is False and confirme is True: # vérifie si le rdv n'était pas confirmé
         RendezVousEmail(context=context).send(to=[rendez_vous.patient.email])
-    elif rendez_vous.confirme is True and rdv_debut != debut: # vérifie si la date de début à changé
+    elif rendez_vous.confirme is True and rendez_vous.debut != debut:  # vérifie si la date de début à changé
         RendezVousChangeEmail(context=context).send(to=[rendez_vous.patient.email])
+    rendez_vous.fin = fin
+    rendez_vous.debut = debut
+    rendez_vous.commentaire = commentaire
+    rendez_vous.confirme = confirme
+    rendez_vous.save()
     return rendez_vous
 
 
