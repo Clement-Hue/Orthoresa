@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'corsheaders',
     "axes",
     "debug_toolbar",
+    "channels",
 
     "Website",
     'frontend',
@@ -100,6 +101,8 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'Website.wsgi.application'
+
+ASGI_APPLICATION = "Website.routing.application"
 
 
 # Database

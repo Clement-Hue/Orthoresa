@@ -17,10 +17,42 @@ if (process.env.NODE_ENV === "development") {
     axios.defaults.baseURL = process.env.REACT_APP_BASE_URL
 }
 
+// Notifications
 const notistackRef = React.createRef();
 const closeNotifications = key => () => {
     notistackRef.current.closeSnackbar(key);
 };
+
+// django channel
+const loc = window.location
+
+// endpoint dynamically set selon le mode production ou dévelopement
+let wsStart = "ws://"  
+if (loc.protocol === "https:"){
+    wsStart = "wss://"
+}
+let endpoint = wsStart + loc.host + loc.pathname
+if (process.env.NODE_ENV === "development"){ // connect au port 8000 en dev
+    endpoint = process.env.REACT_APP_WEBSOCKET
+}
+
+endpoint += "rendez_vous/nouveau/"
+
+let socket = new WebSocket(endpoint)
+socket.onmessage = (e) => {
+    console.log("message",e)
+}
+socket.onopen = (e) => {
+    console.log("open",e)
+}
+socket.onerror  = (e) => {
+    console.log("error",e)
+}
+
+socket.onclose  = (e) => {
+    console.log("close",e)
+}
+
 
 ReactDOM.render(
     <Provider store={store}>
