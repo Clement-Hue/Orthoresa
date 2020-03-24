@@ -1,7 +1,9 @@
 import json
 import asyncio
 from channels.db import database_sync_to_async
-from channels.consumer import SyncConsumer
+from channels.consumer import SyncConsumer ,AsyncConsumer
+from channels.generic.websocket import AsyncWebsocketConsumer
+from users.models import User
 
 class OrthoConsumer(SyncConsumer):
 
@@ -25,3 +27,4 @@ class OrthoConsumer(SyncConsumer):
 
     def websocket_disconnect(self,event):
         print("disconnected",event)
+

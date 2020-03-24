@@ -11,6 +11,7 @@ import {SnackbarProvider} from 'notistack';
 import {Button} from "@material-ui/core"
 import 'moment/locale/fr';
 
+import TokenStorage from "Components/store/tokenStorage"
 
 // Permet de se connecter à l'api en development
 if (process.env.NODE_ENV === "development") {
@@ -37,8 +38,8 @@ if (process.env.NODE_ENV === "development"){ // connect au port 8000 en dev
 }
 
 endpoint += "rendez_vous/nouveau/"
-
-let socket = new WebSocket(endpoint)
+const token = TokenStorage.getToken()
+let socket = new WebSocket(endpoint,`${token}`)
 socket.onmessage = (e) => {
     console.log("message",e)
 }
