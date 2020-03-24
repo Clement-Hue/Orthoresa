@@ -6,11 +6,9 @@ from django.contrib.auth.models import AnonymousUser
 from rest_framework_simplejwt.tokens import UntypedToken
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from jwt import decode as jwt_decode
-from channels.auth import AuthMiddleware
 from channels.middleware import BaseMiddleware
 from django.conf import settings
 from users.models import User
-from urllib.parse import parse_qs
 
 @database_sync_to_async
 def get_user(scope):
@@ -31,14 +29,6 @@ def get_user(scope):
         #  Then token is valid, decode it
         decoded_data = jwt_decode(token, settings.SECRET_KEY, algorithms=["HS256"])
         print(decoded_data)
-        # Will return a dictionary like -
-        # {
-        #     "token_type": "access",
-        #     "exp": 1568770772,
-        #     "jti": "5c15e80d65b04c20ad34d77b6703251b",
-        #     "user_id": 6
-        # }
-
         # Get the user using ID
         user = User.objects.get(id=decoded_data["user_id"])
 

@@ -7,6 +7,7 @@ import ResetPasswordPage from './Users/ResetPasswordPage'
 import {withSnackbar} from 'notistack';
 import {connect} from 'react-redux'
 import routes from "./Routes";
+import TokenStorage from "Components/store/tokenStorage"
 import * as actions_auth from "./store/actions/auth"
 import * as actions_alerte from "./store/actions/alerte"
 
@@ -17,13 +18,85 @@ const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/parametre'));
 const ListeRdvPage = lazy(() => import('./Patient/ListeRdvPage'));
 const ComptePage = lazy(() => import("./Users/ComptePage"));
 
+const loc = window.location
+const token = TokenStorage.getToken()
+let wsStart = "ws://"  
+if (loc.protocol === "https:"){
+    wsStart = "wss://"
+}
+let endpoint = wsStart + loc.host + loc.pathname
+if (process.env.NODE_ENV === "development"){ // connect au port 8000 en dev
+    endpoint = process.env.REACT_APP_WEBSOCKET
+}
+
 class App extends Component {
     constructor() {
         super();
         this.state={
-            auto_update: null
+            auto_update: null,
+            socket: null
         }
     }
+    timeout = 250
+
+
+    connect = () => {
+        const socket = new WebSocket(endpoint ,`${token}`)
+        let connectInterval;
+
+        // websocket onopen event listener
+        socket.onopen = (e) => {
+            console.log("connecté",e);
+
+            this.setState({ socket });
+            const data = {
+                connected: true,
+                message:"salut"
+            }
+            this.state.socket.send( JSON.stringify(data))
+            this.state.socket.onmessage = (event) => {
+                console.log(JSON.parse(event.data))
+            }
+
+            this.timeout = 250; // reset timer to 250 on open of websocket connection 
+            clearTimeout(connectInterval); // clear Interval on on open of websocket connection
+        };
+
+        // websocket onclose event listener
+        socket.onclose = e => {
+            console.log(
+                `Socket fermé. Essaie de reconnection dans  ${Math.min(
+                    10000 / 1000,
+                    (2* this.timeout) / 1000
+                )} secondes.`,
+                e.reason
+            );
+
+            this.timeout += this.timeout; //increment retry interval
+            connectInterval = setTimeout(this.check, Math.min(10000, this.timeout)); //call check function after timeout
+        };
+
+        // websocket onerror event listener
+        socket.onerror = error => {
+            console.error(
+                "le socket a rencontré une erreur: ",
+                error.message,
+                "fermeture du socket"
+            );
+
+            socket.close();
+        };
+    };
+
+    /**
+     * utilited by the @function connect to check if the connection is close, if so attempts to reconnect
+     */
+    check = () => {
+        const { socket } = this.state;
+        if (!socket || socket.readyState === WebSocket.CLOSED) 
+            this.connect(); //check if websocket instance is closed, if so call `connect` function.
+    };
+
     /**
      * Route pour les utilisateurs authentifié
      */
@@ -95,6 +168,9 @@ class App extends Component {
      * si oui alors émet un signal à la page agenda et la page liste des patients
      */
     componentDidMount() {
+        this.connect()
+
+
         const minutes = 60 * 1000;
         this.props.autoLogin();
         this.props.load_nb_newPatient();

@@ -9,7 +9,7 @@ application = ProtocolTypeRouter({
     "websocket":AllowedHostsOriginValidator(
         TokenJwtMiddleware(
             URLRouter([
-                re_path("rendez_vous/nouveau/",OrthoConsumer)
+                re_path("",OrthoConsumer)
             ])
         )
     )
