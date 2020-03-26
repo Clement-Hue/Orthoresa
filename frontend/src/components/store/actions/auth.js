@@ -115,11 +115,11 @@ const connect = () => {
     socket.onopen = (e) => {
         console.log("connecté",e);
 
-        const data = {
-            connected: true,
-            message:"salut"
-        }
-        socket.send( JSON.stringify(data))
+//        const data = {
+//            connected: true,
+//            message:"salut"
+//        }
+//        socket.send( JSON.stringify(data))
         socket.onmessage = (event) => {
             console.log(JSON.parse(event.data))
         }

@@ -8,6 +8,9 @@ from datetime import timedelta, datetime
 from .querysets import liste_events
 from .emails import RendezVousAnnule, RendezVousPatientEmail 
 from pytz import timezone
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+from .consumers import DELETE_RDV
 
 
 def check_overlap_event(*,
@@ -105,10 +108,21 @@ def annulation_rendezVous(*,
                         rendez_vous:Rendez_vous,
                         patient:User
                         ):
+    channel_layer = get_channel_layer()
+    async_to_sync(channel_layer.group_send)(
+        f"ortho_{patient.Patient.ortho.id}",
+        {
+            "type":"ortho_received",
+            "action":DELETE_RDV,
+            "rdv_id": rendez_vous.id
+        }
+    )
+
     if rendez_vous.confirme is True and (datetime.now(tz=timezone("Europe/Paris")) + timedelta(days=2) )> rendez_vous.debut:
         raise ValidationError({"annulation":"Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\
             Veuillez contacter directement votre orthophoniste."})
     rendez_vous.delete()
+
     if rendez_vous.confirme is True:
         context = {
             "patient": patient,

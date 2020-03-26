@@ -6,6 +6,8 @@ from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from users.models import User
 from .querysets import get_patients_ortho
 
+DELETE_RDV = "DELETE_RDV"
+
 class OrthoConsumer(AsyncJsonWebsocketConsumer):
 
     async def connect(self):
@@ -13,13 +15,34 @@ class OrthoConsumer(AsyncJsonWebsocketConsumer):
             await self.close()
         else:
             await self.accept()
-        patient = self.scope['user']
-        ortho = await get_patients_ortho(patient=patient)
+        user = self.scope['user']
+        if user.is_ortho:
+            await self.ortho_connected(ortho=user)
+        else:
+            ortho = await get_patients_ortho(patient=user)
+            await self.patient_connected(ortho=ortho)
         self.room = set()
 
     async def receive_json(self, content):
-        print(content)
-        await self.send_json(
-            content
+        pass
+
+    async def patient_connected(self,ortho):
+        ortho_channel = f"ortho_{ortho.id}"
+        await self.channel_layer.group_add(
+            ortho_channel,
+            self.channel_name
         )
 
+    async def ortho_connected(self,ortho):
+        ortho_channel = f"ortho_{ortho.id}"
+
+
+    async def ortho_received(self,event):
+        action = event.get("action")
+        if action == DELETE_RDV:
+            await self.send_json(
+                {
+                    "action": DELETE_RDV,
+                    "rdv_id": event.get("rdv_id")
+                }
+            )
