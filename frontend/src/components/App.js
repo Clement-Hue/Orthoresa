@@ -63,33 +63,33 @@ class App extends Component {
      * rendez-vous sont pris lors de la connexion
      * Envoie une notification lorsqu'il y'a un nouveau patient ou rendez-vous
      */
-    componentDidUpdate(prevProps, prevState, snapshot) {
-        if (this.props.is_ortho !== prevProps.is_ortho) {
-            this.props.load_nb_newPatient();
-            this.props.load_nb_newRdv()
-        }
-        if (prevProps.new_patient < this.props.new_patient){
-            this.props.enqueueSnackbar("Vous avez de nouveaux patients non activé", {
-                variant: "info",
-                persist: true
-            })
-        }
-        if (prevProps.new_rdv < this.props.new_rdv){
-            this.props.enqueueSnackbar("Vous avez de nouveaux rendez-vous non confirmé", {
-                variant: "info",
-                persist: true
-            })
-        }
-    }
-
-
-    /**
-     * Arrête le timer
-     */
-    componentWillUnmount() {
-        clearInterval(this.state.auto_update);
-    }
-
+//    componentDidUpdate(prevProps, prevState, snapshot) {
+//        if (this.props.is_ortho !== prevProps.is_ortho) {
+//            this.props.load_nb_newPatient();
+//            this.props.load_nb_newRdv()
+//        }
+//        if (prevProps.new_patient < this.props.new_patient){
+//            this.props.enqueueSnackbar("Vous avez de nouveaux patients non activé", {
+//                variant: "info",
+//                persist: true
+//            })
+//        }
+//        if (prevProps.new_rdv < this.props.new_rdv){
+//            this.props.enqueueSnackbar("Vous avez de nouveaux rendez-vous non confirmé", {
+//                variant: "info",
+//                persist: true
+//            })
+//        }
+//    }
+//
+//
+//    /**
+//     * Arrête le timer
+//     */
+//    componentWillUnmount() {
+//        clearInterval(this.state.auto_update);
+//    }
+//
     /**
      * Auto-connect au rafraichissement de page.
      * Demande au serveur si des patients sont non activé ou des nouveau rendez-vous
@@ -98,25 +98,25 @@ class App extends Component {
      * si oui alors émet un signal à la page agenda et la page liste des patients
      */
     componentDidMount() {
-        const minutes = 60 * 1000;
+//        const minutes = 60 * 1000;
         this.props.autoLogin();
-        this.props.load_nb_newPatient();
-        this.props.load_nb_newRdv();
-        const auto_update = setInterval(() => {
-            this.props.load_nb_newPatient().then(prev_nbPatient => {
-                if (this.props.new_patient !== prev_nbPatient){
-                    this.props.patient_must_refresh()
-                }
-            })
-            this.props.load_nb_newRdv().then(prev_nbRdv => {
-                if (this.props.new_rdv !== prev_nbRdv){
-                    this.props.agenda_must_refresh()
-                }
-            })
-        }, 10*minutes );
-        this.setState({
-            auto_update
-        })
+//        this.props.load_nb_newPatient();
+//        this.props.load_nb_newRdv();
+//        const auto_update = setInterval(() => {
+//            this.props.load_nb_newPatient().then(prev_nbPatient => {
+//                if (this.props.new_patient !== prev_nbPatient){
+//                    this.props.patient_must_refresh()
+//                }
+//            })
+//            this.props.load_nb_newRdv().then(prev_nbRdv => {
+//                if (this.props.new_rdv !== prev_nbRdv){
+//                    this.props.agenda_must_refresh()
+//                }
+//            })
+//        }, 10*minutes );
+//        this.setState({
+//            auto_update
+//        })
     }
 
 

@@ -41,7 +41,8 @@ const authFail = (state, action) => {
 const authLogout = (state, action) => {
     return updateObject(state, {
         isAuthenticated: false,
-        is_ortho: false
+        is_ortho: false,
+        socket: null
     });
 };
 

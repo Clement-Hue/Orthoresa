@@ -45,7 +45,9 @@ export const authLogout = () => {
  * Action de déconnection, retire du store le token et l'expirationDate
  */
 export const logout = () => {
-    return dispatch => {
+    return (dispatch,getState) => {
+        let {socket} = getState().authReducer;
+        if (socket !== null) socket.close();
         localStorage.clear();
         dispatch(authLogout())
     }
@@ -66,10 +68,11 @@ export const authLogin = (email, password) => {
         })
             .then(response => {
                 let ls = new SecureLS();
+                // on store les tokens et le role
                 TokenStorage.storeToken(response.data.access);
                 TokenStorage.storeRefreshToken(response.data.refresh);
                 ls.set("role", (response.data.is_ortho) ? "orthophoniste" : "patient");
-                const socket = connect();
+                const socket = connect(); // connection websocket
                 dispatch(authSuccess(response.data.is_ortho,socket));
                 resolve(response)
             })
@@ -98,11 +101,10 @@ export const autoLogin = () => {
 };
 
 
+/**
+ * Connection au websocket quand on rafriachit ou on se connecte
+ */
 const connect = () => {
-    const isAuthenticated = TokenStorage.isAuthenticated();
-    if (!isAuthenticated){
-        return
-    }
     const options = {
         connectionTimeout: 1000,
         maxRetries: 10,
@@ -125,6 +127,7 @@ const connect = () => {
 
     // websocket onclose event listener
     socket.onclose = e => {
+        console.log("Socket fermé")
     };
 
     // websocket onerror event listener
