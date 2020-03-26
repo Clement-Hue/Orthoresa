@@ -2,6 +2,18 @@ import * as actionTypes from './actionTypes';
 import axios from 'axios';
 import TokenStorage from "../tokenStorage";
 import SecureLS from 'secure-ls';
+import ReconnectingWebSocket from 'reconnecting-websocket';
+
+// on set le endpoint
+const loc = window.location
+let wsStart = "ws://"  
+if (loc.protocol === "https:"){
+    wsStart = "wss://"
+}
+let endpoint = wsStart + loc.host + loc.pathname
+if (process.env.NODE_ENV === "development"){ // connect au port 8000 en dev
+    endpoint = process.env.REACT_APP_WEBSOCKET
+}
 
 export const authStart = () => {
     return {
@@ -9,10 +21,11 @@ export const authStart = () => {
     }
 };
 
-export const authSuccess = is_ortho => {
+export const authSuccess = (is_ortho,socket) => {
     return {
         type: actionTypes.AUTH_SUCCESS,
-        is_ortho
+        is_ortho,
+        socket
     }
 };
 
@@ -56,7 +69,8 @@ export const authLogin = (email, password) => {
                 TokenStorage.storeToken(response.data.access);
                 TokenStorage.storeRefreshToken(response.data.refresh);
                 ls.set("role", (response.data.is_ortho) ? "orthophoniste" : "patient");
-                dispatch(authSuccess(response.data.is_ortho));
+                const socket = connect();
+                dispatch(authSuccess(response.data.is_ortho,socket));
                 resolve(response)
             })
             .catch(error => {
@@ -68,12 +82,58 @@ export const authLogin = (email, password) => {
 
 
 export const autoLogin = () => {
-    return dispatch => {
+    return (dispatch,getState) => {
         axios.post('/auth/jwt/verify/', {
             token: TokenStorage.getRefreshToken()
         })
+            .then(response => {
+                const {is_ortho} = getState().authReducer;
+                const socket = connect();
+                dispatch(authSuccess(is_ortho,socket))
+            })
             .catch(error => {
                 dispatch(logout());
             })
     }
+};
+
+
+const connect = () => {
+    const isAuthenticated = TokenStorage.isAuthenticated();
+    if (!isAuthenticated){
+        return
+    }
+    const options = {
+        connectionTimeout: 1000,
+        maxRetries: 10,
+    };
+    const token = TokenStorage.getRefreshToken()
+    const socket = new ReconnectingWebSocket(endpoint ,`${token}`, options)
+    // websocket onopen event listener
+    socket.onopen = (e) => {
+        console.log("connecté",e);
+
+        const data = {
+            connected: true,
+            message:"salut"
+        }
+        socket.send( JSON.stringify(data))
+        socket.onmessage = (event) => {
+            console.log(JSON.parse(event.data))
+        }
+    };
+
+    // websocket onclose event listener
+    socket.onclose = e => {
+    };
+
+    // websocket onerror event listener
+    socket.onerror = error => {
+        console.error(
+            "le socket a rencontré une erreur: ",
+        );
+
+        socket.close();
+    };
+    return socket;
 };

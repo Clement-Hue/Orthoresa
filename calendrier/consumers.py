@@ -5,24 +5,32 @@ from channels.consumer import SyncConsumer ,AsyncConsumer
 from channels.generic.websocket import AsyncWebsocketConsumer
 from django.contrib.auth.models import AnonymousUser
 from users.models import User
+from .querysets import get_patients_ortho
 
-class OrthoConsumer(SyncConsumer):
+class OrthoConsumer(AsyncConsumer):
 
-    def websocket_connect(self, event):
-        self.send({
+    async def websocket_connect(self, event):
+        await self.send({
             "type": "websocket.accept",
         })
-        print(self.scope['user'])
+        patient = self.scope['user']
+        ortho = await get_patients_ortho(patient=patient)
+        chat_room = f"patient_{patient.id}"
+        self.chat_room = chat_room
+        await self.channel_layer.group_add(
+            chat_room,
+            self.channel_name
+        )
         print("connected",event)
 
-    def websocket_receive(self, event):
+    async def websocket_receive(self, event):
         text = event.get("text",None)
         if text is not None:
-            self.send({
+            await self.send({
                 "type": "websocket.send",
                 "text": text 
             })
 
-    def websocket_disconnect(self,event):
+    async def websocket_disconnect(self,event):
         print("disconnected",event)
 

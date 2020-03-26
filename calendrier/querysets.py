@@ -4,6 +4,7 @@ from users.models import User
 from .utils import date_with_timezone
 from datetime import datetime, timedelta
 from pytz import timezone
+from channels.db import database_sync_to_async
 
 def liste_daily_absences(*,ortho: User,annee:int,mois:int,jour:int ) -> Absence: 
     """
@@ -123,3 +124,16 @@ def get_jourOuvert(*,
         query.jeudi.jourOnOff,query.vendredi.jourOnOff,query.samedi.jourOnOff]
     result['nb_semaineOuverte_rdv'] = query.nb_semaineOuverte_rdv
     return result
+
+
+
+@database_sync_to_async
+def get_patients_ortho(*,patient:User):
+    """
+    Obtient l'ortho du patient pour le websocket
+    """
+    try : 
+        user =  User.objects.get(Ortho__patient=patient)
+    except User.DoesNotExist:
+        return None
+    return user

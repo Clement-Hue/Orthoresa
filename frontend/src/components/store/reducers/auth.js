@@ -7,6 +7,7 @@ const initialState = {
     is_ortho: TokenStorage.is_ortho(),
     error: null,
     loading: false,
+    socket: null
 };
 
 const authStart = (state, action) => {
@@ -22,6 +23,7 @@ const authSuccess = (state, action) => {
     return updateObject(state, {
         isAuthenticated: true,
         is_ortho: action.is_ortho,
+        socket: action.socket,
         error: null,
         loading: false,
     });

@@ -1,5 +1,5 @@
 from .models import Absence,Rendez_vous
-from users.models import User
+from users.models import User 
 from django.db.models import Q
 from datetime import datetime
 from pytz import timezone
