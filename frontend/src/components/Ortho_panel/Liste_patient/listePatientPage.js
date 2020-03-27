@@ -86,8 +86,9 @@ class listePatientPage extends Component {
      */
     socket_listener(socket_message){
         const event = socket_message.event
-        if (event === "NEW_PATIENT")             
-            this.ajout_patient({...socket_message.patient,details: {rdv_duration: "00:30:00"}})
+        if (event === "NEW_PATIENT"){
+            this.ajout_patient(socket_message.patient)
+        }
     }
 
 

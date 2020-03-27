@@ -79,7 +79,8 @@ class AjoutPatientModal extends Component {
         this.setState({loading: true});
         axiosAuth.post("/ortho/patient/create/", data)
             .then(response => {
-                let new_patient = {...response.data, details: {rdv_duration: "00:30:00"}};
+                // Met à jour la liste des patients
+                let new_patient = {...response.data};
                 this.props.ajout_patient(new_patient);
                 this.handleClose();
                 this.setState({

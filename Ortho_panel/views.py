@@ -18,7 +18,6 @@ from .services import (active_patient, change_rdv_duration,ajout_patient, suppri
     supprime_rendezVous, update_parametre)
 from .querysets import get_absence, get_rendez_vous ,get_rdv_nonConfirme
 
-
 class AbsenceListeView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
@@ -308,7 +307,10 @@ class PatientCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         serializer.is_valid(raise_exception=True) 
         patient = ajout_patient(ortho=request.user,**serializer.validated_data)
         data = {
-            "id": patient.id, "nom": patient.nom,"prenom":patient.prenom, "is_active":patient.is_active
+            "id": patient.id, "nom": patient.nom,"prenom":patient.prenom, "is_active":patient.is_active,
+            "details": {
+                "rdv_duration": str(Rendez_vous.DUREE_RDV_DEFAULT)
+            }
         }
         return Response(data=data,status=status.HTTP_201_CREATED)
 

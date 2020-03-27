@@ -3,7 +3,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.password_validation import validate_password 
 from django.core.exceptions import ValidationError 
 from .models import User,Patient
-from Ortho_panel.models import ParametreOrtho, HoraireJour
+from Ortho_panel.models import ParametreOrtho, HoraireJour, Rendez_vous
 from .emails import PasswordResetEmail
 from .utils import decode_uid
 from channels.layers import get_channel_layer
@@ -44,12 +44,16 @@ def create_patient(*,
     # notification à l'ortho qu'un patient s'est inscrit par lui-même
     if (self_inscription == True): 
         channel_layer = get_channel_layer()
+        patient = model_to_dict(patient)
+        patient["details"] = {
+            "rdv_duration": str(Rendez_vous.DUREE_RDV_DEFAULT)
+        }
         async_to_sync(channel_layer.group_send)(
             ortho.group_name,
             {
                 "type":"ortho_notification",
                 "event":NEW_PATIENT,
-                "patient": model_to_dict(patient)
+                "patient": patient
             }
         )
     return patient 
