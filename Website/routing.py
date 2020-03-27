@@ -3,7 +3,7 @@ from django.urls import path,re_path
 from channels.security.websocket import AllowedHostsOriginValidator
 from Website.channelsmiddleware import TokenJwtMiddleware 
 from channels.auth import AuthMiddlewareStack
-from calendrier.consumers import OrthoConsumer
+from Ortho_panel.consumers import OrthoConsumer
 
 application = ProtocolTypeRouter({
     "websocket":AllowedHostsOriginValidator(

@@ -4,9 +4,11 @@ from channels.db import database_sync_to_async
 from channels.consumer import SyncConsumer ,AsyncConsumer
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from users.models import User
-from .querysets import get_patients_ortho
+from calendrier.querysets import get_patients_ortho
 
-DELETE_RDV = "DELETE_RDV"
+RDV_CANCELED = "RDV_CANCELED"
+RDV_CREATED = "RDV_CREATED"
+NEW_PATIENT = "NEW_PATIENT"
 
 class OrthoConsumer(AsyncJsonWebsocketConsumer):
 
@@ -29,16 +31,8 @@ class OrthoConsumer(AsyncJsonWebsocketConsumer):
         )
 
 
-
     async def ortho_notification(self,message):
-        event = message.get("event")
-        if event == DELETE_RDV:
-            await self.send_json(
-                {
-                    "event": DELETE_RDV,
-                    "rdv_id": message.get("rdv_id")
-                }
-            )
+        await self.send_json( message)
 
     async def disconnect(self,code):
         await self.channel_layer.group_discard(

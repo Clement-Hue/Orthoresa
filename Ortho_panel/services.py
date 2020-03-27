@@ -42,8 +42,8 @@ def ajout_patient(*,
                     ortho:User,
                     ) -> User:
     password = generate_password()
-    patient = create_patient(email=email,nom=nom,prenom=prenom,numero_tel=numero_tel,ortho=ortho,
-        password=password,is_active=True)
+    patient = create_patient(self_inscription=False,email=email,nom=nom,prenom=prenom,
+            numero_tel=numero_tel,ortho=ortho, password=password,is_active=True)
     context = {
         "ortho":ortho,
         "patient":patient,

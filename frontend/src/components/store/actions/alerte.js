@@ -124,6 +124,16 @@ export const newPatient_minus_one = () => {
 };
 
 /**
+ * Augmente de 1 le nombre de non active patient, car un nouveau patient vient de s'inscrire
+ */
+export const newPatient_plus_one = () => {
+    return (dispatch, getState) => {
+        const {new_patient} = getState().alerteReducer;
+        dispatch(nb_newPatient(new_patient + 1))
+    }
+};
+
+/**
  * Diminue de 1 le nombre de rendez-vous non confirmé
  * Celà évite de refaire un fetch au serveur
  */

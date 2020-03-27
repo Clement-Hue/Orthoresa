@@ -10,7 +10,8 @@ from .emails import RendezVousAnnule, RendezVousPatientEmail
 from pytz import timezone
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
-from .consumers import DELETE_RDV
+from Ortho_panel.consumers import RDV_CANCELED, RDV_CREATED
+from django.forms.models import model_to_dict
 
 
 def check_overlap_event(*,
@@ -102,6 +103,21 @@ def prise_de_rendez_vous(*,
     fin = debut + rdv_duration
     rendez_vous = create_rendezVous(ortho=ortho,patient=patient,debut=debut,
         fin=fin,confirme=False,commentaire="")
+
+    channel_layer = get_channel_layer()
+    async_to_sync(channel_layer.group_send)(
+        ortho.group_name,
+        {
+            "type":"ortho_notification",
+            "event":RDV_CREATED,
+            "id":rendez_vous.id,
+            "debut": str(rendez_vous.debut),
+            "fin": str(rendez_vous.fin),
+            "patient": model_to_dict(rendez_vous.patient),
+            "confirme": rendez_vous.confirme,
+            "commentaire": rendez_vous.commentaire
+        }
+    )
     return rendez_vous
 
 def annulation_rendezVous(*,
@@ -112,17 +128,18 @@ def annulation_rendezVous(*,
     if rendez_vous.confirme is True and (datetime.now(tz=timezone("Europe/Paris")) + timedelta(days=2) )> rendez_vous.debut:
         raise ValidationError({"annulation":"Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\
             Veuillez contacter directement votre orthophoniste."})
+    rdv_id = rendez_vous.id
+    rendez_vous.delete()
 
     channel_layer = get_channel_layer()
     async_to_sync(channel_layer.group_send)(
         patient.Patient.ortho.group_name,
         {
             "type":"ortho_notification",
-            "event":DELETE_RDV,
-            "rdv_id": rendez_vous.id
+            "event":RDV_CANCELED,
+            "rdv_id": rdv_id
         }
     )
-    rendez_vous.delete()
     if rendez_vous.confirme is True:
         context = {
             "patient": patient,

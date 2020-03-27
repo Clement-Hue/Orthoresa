@@ -6,6 +6,10 @@ from .models import User,Patient
 from Ortho_panel.models import ParametreOrtho, HoraireJour
 from .emails import PasswordResetEmail
 from .utils import decode_uid
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+from django.forms.models import model_to_dict
+from Ortho_panel.consumers import NEW_PATIENT
 
 def create_user(*,
                 email: str,
@@ -26,6 +30,7 @@ def create_user(*,
 
 @transaction.atomic
 def create_patient(*,
+                    self_inscription = True ,
                     email: str,
                     password: str,
                     nom: str,
@@ -36,6 +41,16 @@ def create_patient(*,
                     ) -> User:
     patient = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel,is_active=is_active)
     Patient.objects.create(patient=patient,ortho=ortho)
+    if (self_inscription == True): # On avertie l'ortho si un patient s'est inscrit par lui même
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_send)(
+            ortho.group_name,
+            {
+                "type":"ortho_notification",
+                "event":NEW_PATIENT,
+                "patient": model_to_dict(patient)
+            }
+        )
     return patient 
 
 @transaction.atomic

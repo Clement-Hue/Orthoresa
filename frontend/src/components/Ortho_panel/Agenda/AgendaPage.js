@@ -35,16 +35,6 @@ class AgendaPage extends Component {
         }
     }
 
-    socket_listener(socket){
-        socket.onmessage = e => {
-            const data = JSON.parse(e.data);
-            const event = data.event
-            if (event === "DELETE_RDV"){
-                this.delete_event(data.rdv_id,"rdv")
-            }
-        }
-    }
-
     /**
      * Fetch les rendez-vous du serveur
      * @param info: permet de récupérer la range de date
@@ -193,7 +183,7 @@ class AgendaPage extends Component {
     /**
      * Ajoute un événement quand celui-ci vient juste d'être créé ou modifié sur le serveur
      * @param {object} new_event_data: info du nouvel événement
-     * @param {str} type: type d'événement (absence ou rendez-vous)
+     * @param {str} type: type d'événement (absence "abs" ou rendez-vous "rdv")
      */
     ajout_event = (new_event_data, type) => {
         const calendar = this.calendar.current.getApi();
@@ -233,7 +223,6 @@ class AgendaPage extends Component {
         if (event !== null){
             event.remove()
         }
-
     };
 
     /**
@@ -313,24 +302,11 @@ class AgendaPage extends Component {
     };
 
 
-
     /**
-     * listen le socket (récupére le socket du store)
-     */
-    componentDidUpdate(prevProps, prevState, snapshot) {
-        if (prevProps.socket === null){
-            this.socket_listener(this.props.socket)
-        }
-    }
-
-    /**
-     * Load les business hours et listen le socket (récupére le socket du store)
+     * Load les business hours
      */
     componentDidMount() {
         this.load_businessHours();
-        if (this.props.socket !== null){
-            this.socket_listener(this.props.socket)
-        }
     }
 
     render() {

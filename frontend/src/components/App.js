@@ -18,13 +18,33 @@ const ListeRdvPage = lazy(() => import('./Patient/ListeRdvPage'));
 const ComptePage = lazy(() => import("./Users/ComptePage"));
 
 class App extends Component {
-    constructor() {
-        super();
-        this.state={
-            auto_update: null,
+
+    socket_listener(socket){
+        socket.onmessage = e => {
+            const data = JSON.parse(e.data);
+            const event = data.event
+            console.log(data)
+            if (event === "RDV_CANCELED"){
+                this.props.newRdv_minus_one()
+                //this.delete_event(data.rdv_id,"rdv")
+            }
+            else if (event === "RDV_CREATED"){
+                this.props.newRdv_plus_one()
+                this.props.enqueueSnackbar("Vous avez de nouveaux rendez-vous non confirmé", {
+                    variant: "info",
+                    persist: true
+                })
+                //this.ajout_event(data,"rdv")
+            }
+            else if (event === "NEW_PATIENT"){
+                this.props.newPatient_plus_one();
+                this.props.enqueueSnackbar("Vous avez de nouveaux patients non activé", {
+                    variant: "info",
+                    persist: true
+                })
+            }
         }
     }
-
 
     /**
      * Route pour les utilisateurs authentifié
@@ -62,60 +82,30 @@ class App extends Component {
      * rendez-vous sont pris lors de la connexion
      * Envoie une notification lorsqu'il y'a un nouveau patient ou rendez-vous
      */
-//    componentDidUpdate(prevProps, prevState, snapshot) {
-//        if (this.props.is_ortho !== prevProps.is_ortho) {
-//            this.props.load_nb_newPatient();
-//            this.props.load_nb_newRdv()
-//        }
-//        if (prevProps.new_patient < this.props.new_patient){
-//            this.props.enqueueSnackbar("Vous avez de nouveaux patients non activé", {
-//                variant: "info",
-//                persist: true
-//            })
-//        }
-//        if (prevProps.new_rdv < this.props.new_rdv){
-//            this.props.enqueueSnackbar("Vous avez de nouveaux rendez-vous non confirmé", {
-//                variant: "info",
-//                persist: true
-//            })
-//        }
-//    }
-//
-//
-//    /**
-//     * Arrête le timer
-//     */
-//    componentWillUnmount() {
-//        clearInterval(this.state.auto_update);
-//    }
-//
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if (this.props.is_ortho !== prevProps.is_ortho) {
+            this.props.load_nb_newPatient();
+            this.props.load_nb_newRdv()
+        }
+        if (prevProps.socket === null){
+            this.socket_listener(this.props.socket)
+        }
+    }
+
+
     /**
      * Auto-connect au rafraichissement de page.
      * Demande au serveur si des patients sont non activé ou des nouveau rendez-vous
      * sont pris lors du rafraichissement de page si l'utilisateur est une ortho.
-     * Check toutes les 10 minutes si de nouveaux patients ou rendez-vous ont été pris,
-     * si oui alors émet un signal à la page agenda et la page liste des patients
+     * Listen le socket
      */
     componentDidMount() {
-//        const minutes = 60 * 1000;
         this.props.autoLogin()
-//        this.props.load_nb_newPatient();
-//        this.props.load_nb_newRdv();
-//        const auto_update = setInterval(() => {
-//            this.props.load_nb_newPatient().then(prev_nbPatient => {
-//                if (this.props.new_patient !== prev_nbPatient){
-//                    this.props.patient_must_refresh()
-//                }
-//            })
-//            this.props.load_nb_newRdv().then(prev_nbRdv => {
-//                if (this.props.new_rdv !== prev_nbRdv){
-//                    this.props.agenda_must_refresh()
-//                }
-//            })
-//        }, 10*minutes );
-//        this.setState({
-//            auto_update
-//        })
+        this.props.load_nb_newPatient();
+        this.props.load_nb_newRdv();
+        if (this.props.socket !== null){
+            this.socket_listener(this.props.socket)
+        }
     }
 
 
@@ -145,7 +135,8 @@ const mapStateToProps = state => {
         isAuthenticated: state.authReducer.isAuthenticated,
         is_ortho: state.authReducer.is_ortho,
         new_patient: state.alerteReducer.new_patient,
-        new_rdv: state.alerteReducer.new_rdv
+        new_rdv: state.alerteReducer.new_rdv,
+        socket: state.authReducer.socket
     }
 };
 
@@ -154,8 +145,9 @@ const mapDispatchToProps = dispatch => {
         autoLogin: () => dispatch(actions_auth.autoLogin()),
         load_nb_newPatient: () => dispatch(actions_alerte.load_nb_newPatient()),
         load_nb_newRdv: () => dispatch(actions_alerte.load_nb_newRdv()),
-        agenda_must_refresh: () => dispatch(actions_alerte.agenda_must_refresh()),
-        patient_must_refresh: () => dispatch(actions_alerte.patient_must_refresh())
+        newRdv_plus_one: () => dispatch(actions_alerte.newRdv_plus_one()),
+        newRdv_minus_one: () => dispatch(actions_alerte.newRdv_minus_one()),
+        newPatient_plus_one: () => dispatch(actions_alerte.newPatient_plus_one())
     }
 };
 
