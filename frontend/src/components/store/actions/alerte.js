@@ -40,14 +40,10 @@ export const nb_newRdv = (rdv_nonConfirme) => {
 
 /**
  * Fetch le serveur pour compter le nombre de patient non active
- * Vérifie également que l'utilisateur est bien orthophoniste
  */
 export const load_nb_newPatient = () => {
     return (dispatch, getState) => new Promise((resolve, reject) => {
-        const {is_ortho} = getState().authReducer;
         const {new_patient} = getState().alerteReducer;
-        if (!is_ortho)
-            return;
         axiosAuth.get("/ortho/patient/alert_nonActive/")
             .then(response => {
                 const {nonActive_patient} = response.data;
@@ -62,14 +58,10 @@ export const load_nb_newPatient = () => {
 
 /**
  * Fetch le serveur pour compter le nombre de rendez-vous non confirmé dans le futur
- * Vérifie également que l'utilisateur est bien orthophoniste
  */
 export const load_nb_newRdv = () => {
     return (dispatch, getState) => new Promise((resolve, reject) =>  {
-        const {is_ortho} = getState().authReducer;
         const {new_rdv} = getState().alerteReducer;
-        if (!is_ortho)
-            return;
         axiosAuth.get("/ortho/rendez_vous/alert_nonConfirme/")
             .then(response => {
                 const {rdv_nonConfirme} = response.data;

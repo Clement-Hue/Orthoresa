@@ -2,8 +2,8 @@ import * as actionTypes from '../actions/actionTypes';
 import {updateObject} from '../utility';
 
 const initialState = {
-    new_patient: undefined,
-    new_rdv: undefined,
+    new_patient: 0,
+    new_rdv: 0,
     socket:null,
     socket_message:null
 };

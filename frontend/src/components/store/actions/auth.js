@@ -58,7 +58,9 @@ export const logout = () => {
 
 
 /**
- * Connecte l'utilisateur au serveur et lui affecte un token
+ * Connecte l'utilisateur au serveur et lui affecte un token.
+ * SI c'est une ortho, on connecte l'ortho au socket et on charge le nombre de nouveau
+ * rendez-vous et patient
  * @param {*} email: email de l'utilisateur
  * @param {*} password: mot de passe de l'utilisateur
  */
@@ -76,8 +78,11 @@ export const authLogin = (email, password) => {
                 TokenStorage.storeToken(response.data.access);
                 TokenStorage.storeRefreshToken(response.data.refresh);
                 ls.set("role", (is_ortho) ? "orthophoniste" : "patient");
-                if (is_ortho)
+                if (is_ortho){
                     dispatch(connect_websocket()); // connection websocket si l'user est ortho
+                    dispatch(actions_alerte.load_nb_newPatient()) 
+                    dispatch(actions_alerte.load_nb_newRdv())
+                }
                 dispatch(authSuccess(is_ortho));
                 resolve(response)
             })
@@ -89,6 +94,11 @@ export const authLogin = (email, password) => {
 };
 
 
+/**
+ * Auto connecte l'utilisateur au rafraichissement de page si son refresh token est
+ * toujours valide.
+ * Sinon le déconnecte
+ */
 export const autoLogin = () => {
     return (dispatch,getState) => new Promise((resolve,reject) => {
         axios.post('/auth/jwt/verify/', {
@@ -98,6 +108,8 @@ export const autoLogin = () => {
                 const {is_ortho} = getState().authReducer;
                 if (is_ortho){
                     dispatch(connect_websocket()); // connection websocket si l'user est ortho
+                    dispatch(actions_alerte.load_nb_newPatient()) 
+                    dispatch(actions_alerte.load_nb_newRdv())
                 }
                 dispatch(authSuccess(is_ortho));
                 resolve(response);

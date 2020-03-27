@@ -78,15 +78,9 @@ class App extends Component {
     );
 
     /**
-     * Demande au serveur si des patients sont non activé ou des nouveau
-     * rendez-vous sont pris lors de la connexion d'une ortho
      * Récupére les changements de messages envoyé par le socket
      */
     componentDidUpdate(prevProps, prevState, snapshot) {
-        if (this.props.is_ortho !== prevProps.is_ortho) {
-            this.props.load_nb_newPatient();
-            this.props.load_nb_newRdv()
-        }
         if (prevProps.socket_message !== this.props.socket_message){
             this.socket_listener(this.props.socket_message)
         }
@@ -95,13 +89,9 @@ class App extends Component {
 
     /**
      * Auto-connect au rafraichissement de page.
-     * Demande au serveur si des patients sont non activé ou des nouveau rendez-vous
-     * sont pris lors du rafraichissement de page si l'utilisateur est une ortho.
      */
     componentDidMount() {
         this.props.autoLogin()
-        this.props.load_nb_newPatient();
-        this.props.load_nb_newRdv();
     }
 
 
@@ -139,8 +129,6 @@ const mapStateToProps = state => {
 const mapDispatchToProps = dispatch => {
     return {
         autoLogin: () => dispatch(actions_auth.autoLogin()),
-        load_nb_newPatient: () => dispatch(actions_alerte.load_nb_newPatient()),
-        load_nb_newRdv: () => dispatch(actions_alerte.load_nb_newRdv()),
         newRdv_minus_one: () => dispatch(actions_alerte.newRdv_minus_one()),
         newRdv_plus_one: () => dispatch(actions_alerte.newRdv_plus_one()),
         newPatient_plus_one: () => dispatch(actions_alerte.newPatient_plus_one())

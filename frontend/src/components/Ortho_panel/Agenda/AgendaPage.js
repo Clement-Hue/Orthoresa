@@ -207,7 +207,7 @@ class AgendaPage extends Component {
         } else if (type === "abs") {
             new_event = this.create_absenceObject(new_event_data);
         }
-        calendar.addEvent(new_event)
+        calendar.addEvent(new_event,type)
     };
 
     /**

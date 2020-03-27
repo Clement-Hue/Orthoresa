@@ -18,13 +18,13 @@ class OrthoConsumer(AsyncJsonWebsocketConsumer):
             await self.close()
         else: # on connecte l'ortho au websocket pour qu'elle puisse recevoir les notifications
             await self.accept()
-            await self.user_connected(group_name=user.group_name)
+            await self.ortho_connected(group_name=user.group_name)
 
     async def receive_json(self, content):
         pass
 
 
-    async def user_connected(self,group_name):
+    async def ortho_connected(self,group_name):
         await self.channel_layer.group_add(
             group_name,
             self.channel_name

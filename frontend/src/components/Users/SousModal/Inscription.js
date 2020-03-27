@@ -73,9 +73,11 @@ class Inscription extends Component {
         }
         axios.post(url, data)
             .then(response => {
+                // On affiche le message de succé et on s'assure que le tab ne s'affiche pas 
                 this.setState({
                     inscription_reussi: true,
                 })
+                this.props.hidenTab();
             })
             .catch(error => {
                 // Formatage des erreurs
@@ -109,31 +111,6 @@ class Inscription extends Component {
             }).catch(error => console.log(error))
     }
 
-    /**
-     * Message affiché quand l'utilisateur a réussi son inscription
-     */
-    successMessage = () => {
-        const {orthoIsncription} = this.state;
-        const {classes} = this.props;
-        this.props.hidenTab();
-        return (
-            <>
-                <DialogTitle>
-                    Inscription réussie
-                </DialogTitle>
-                <DialogContent>
-                    Un email vous sera envoyé
-                    lorsque {orthoIsncription ? "l'administrateur" : "votre orthophoniste "} aura validé votre
-                    inscription
-                </DialogContent>
-                <DialogActions>
-                    <Button className={classes.button} variant="contained" onClick={this.props.handleClose}>
-                        Fermer
-                    </Button>
-                </DialogActions>
-            </>
-        )
-    };
 
     handleOrthoInscription = () => {
         this.setState({
@@ -197,17 +174,35 @@ class Inscription extends Component {
         }
     };
 
-    componentDidMount() {
-        this.load_ortho()
-    }
+    /**
+     * Message affiché quand l'utilisateur a réussi son inscription
+     */
+    SuccessMessage = () => {
+        const {orthoIsncription} = this.state;
+        const {classes} = this.props;
+        return (
+            <>
+                <DialogTitle>
+                    Inscription réussie
+                </DialogTitle>
+                <DialogContent>
+                    Un email vous sera envoyé
+                    lorsque {orthoIsncription ? "l'administrateur" : "votre orthophoniste "} aura validé votre
+                    inscription
+                </DialogContent>
+                <DialogActions>
+                    <Button className={classes.button} variant="contained" onClick={this.props.handleClose}>
+                        Fermer
+                    </Button>
+                </DialogActions>
+            </>
+        )
+    };
 
-    render() {
+    FormInscription = () => {
         const {errors, errorIndicator} = this.state;
-        const {inscription_reussi} = this.state;
         const {classes} = this.props;
         const {liste_ortho, orthoIsncription, ortho} = this.state;
-        if (inscription_reussi)
-            return <this.successMessage/>;
         return (
             <>
                 <DialogTitle id="dialog-title" onClose={this.props.handleClose}>
@@ -339,6 +334,23 @@ class Inscription extends Component {
                         S'enregistrer
                     </Button>
                 </DialogActions>
+            </>
+        )
+    }
+
+
+
+    componentDidMount() {
+        this.load_ortho()
+    }
+
+    render() {
+        const {inscription_reussi} = this.state;
+        return (
+            <>
+            {inscription_reussi ? 
+                <this.SuccessMessage/> 
+                : <this.FormInscription/>}
             </>
         )
     }
