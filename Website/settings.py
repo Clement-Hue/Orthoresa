@@ -54,8 +54,8 @@ INSTALLED_APPS = [
     "debug_toolbar",
     "channels",
 
+    "frontend",
     "Website",
-    'frontend',
     'calendrier',
     'users',
     'Ortho_panel',
@@ -178,7 +178,7 @@ STATIC_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'staticfiles')
 
 
 
-# a changer en prod
+# cors utilisé sur le serveur rect de developement
 CORS_ORIGIN_ALLOW_ALL = False 
 CORS_ALLOW_CREDENTIALS = True
 CORS_ORIGIN_WHITELIST = (

@@ -233,7 +233,7 @@ class ListeRdvPage extends Component {
                     <TableBody>
                         {liste_futurRdv.map(rdv => (
                             <TableRow className={classes.tableRow} key={rdv.id}>
-                                <TableCell> {moment(rdv.debut).format("DD MMMM à HH:mm")} </TableCell>
+                                <TableCell> {moment(rdv.debut).format("dddd DD MMMM à HH:mm")} </TableCell>
                                 <TableCell>
                                     {rdv.confirme ?
                                         <Typography className={classes.textConfirmed}> Confirmé</Typography>
