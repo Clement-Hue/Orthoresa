@@ -113,7 +113,7 @@ def annulation_rendezVous(*,
         f"ortho_{patient.Patient.ortho.id}",
         {
             "type":"ortho_received",
-            "action":DELETE_RDV,
+            "event":DELETE_RDV,
             "rdv_id": rendez_vous.id
         }
     )

@@ -17,7 +17,6 @@ const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/parametre'));
 const ListeRdvPage = lazy(() => import('./Patient/ListeRdvPage'));
 const ComptePage = lazy(() => import("./Users/ComptePage"));
 
-
 class App extends Component {
     constructor() {
         super();
@@ -99,7 +98,7 @@ class App extends Component {
      */
     componentDidMount() {
 //        const minutes = 60 * 1000;
-        this.props.autoLogin();
+        this.props.autoLogin()
 //        this.props.load_nb_newPatient();
 //        this.props.load_nb_newRdv();
 //        const auto_update = setInterval(() => {

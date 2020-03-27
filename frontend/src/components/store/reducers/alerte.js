@@ -69,6 +69,7 @@ const nb_newRdv = (state, action) => {
     })
 };
 
+
 /**
  * Met à jour le nombre de nouveau rendez-vous et de nouveau patient
  * Emet un signal à l'agenda et à la liste des patients pour refresh

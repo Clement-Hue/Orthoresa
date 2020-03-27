@@ -47,7 +47,8 @@ export const authLogout = () => {
 export const logout = () => {
     return (dispatch,getState) => {
         let {socket} = getState().authReducer;
-        if (socket !== null) socket.close();
+        if (socket !== null) 
+            socket.close();
         localStorage.clear();
         dispatch(authLogout())
     }
@@ -85,7 +86,7 @@ export const authLogin = (email, password) => {
 
 
 export const autoLogin = () => {
-    return (dispatch,getState) => {
+    return (dispatch,getState) => new Promise((resolve,reject) => {
         axios.post('/auth/jwt/verify/', {
             token: TokenStorage.getRefreshToken()
         })
@@ -93,11 +94,13 @@ export const autoLogin = () => {
                 const {is_ortho} = getState().authReducer;
                 const socket = connect();
                 dispatch(authSuccess(is_ortho,socket))
+                resolve(socket)
             })
             .catch(error => {
                 dispatch(logout());
+                reject(error)
             })
-    }
+    })
 };
 
 
@@ -114,15 +117,6 @@ const connect = () => {
     // websocket onopen event listener
     socket.onopen = (e) => {
         console.log("connecté",e);
-
-//        const data = {
-//            connected: true,
-//            message:"salut"
-//        }
-//        socket.send( JSON.stringify(data))
-        socket.onmessage = (event) => {
-            console.log(JSON.parse(event.data))
-        }
     };
 
     // websocket onclose event listener

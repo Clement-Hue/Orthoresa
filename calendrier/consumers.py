@@ -35,14 +35,19 @@ class OrthoConsumer(AsyncJsonWebsocketConsumer):
 
     async def ortho_connected(self,ortho):
         ortho_channel = f"ortho_{ortho.id}"
+        await self.channel_layer.group_add(
+            ortho_channel,
+            self.channel_name
+        )
 
 
-    async def ortho_received(self,event):
-        action = event.get("action")
-        if action == DELETE_RDV:
+
+    async def ortho_received(self,message):
+        event = message.get("event")
+        if event == DELETE_RDV:
             await self.send_json(
                 {
-                    "action": DELETE_RDV,
-                    "rdv_id": event.get("rdv_id")
+                    "event": DELETE_RDV,
+                    "rdv_id": message.get("rdv_id")
                 }
             )

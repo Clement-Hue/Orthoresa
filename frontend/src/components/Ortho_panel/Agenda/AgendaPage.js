@@ -316,6 +316,9 @@ class AgendaPage extends Component {
             this.refresh_agenda();
             this.props.agenda_refreshed()
         }
+        if (prevProps.socket === null){
+            console.log("update")
+        }
     }
 
     /**
@@ -324,10 +327,14 @@ class AgendaPage extends Component {
     componentDidMount() {
         this.load_businessHours();
         this.props.agenda_refreshed()
+        if (this.props.socket !== null){
+            console.log("mount")
+        }
     }
 
     render() {
         const {businessHours} = this.state;
+        console.log(this.props.socket)
         return (
             <>
                 {businessHours.length && <FullCalendar
@@ -420,6 +427,7 @@ class AgendaPage extends Component {
 const mapStateToProps = state => {
     return {
         refresh_agenda: state.alerteReducer.refresh_agenda,
+        socket: state.authReducer.socket
     }
 };
 
