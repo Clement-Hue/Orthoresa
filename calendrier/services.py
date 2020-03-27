@@ -104,6 +104,7 @@ def prise_de_rendez_vous(*,
     rendez_vous = create_rendezVous(ortho=ortho,patient=patient,debut=debut,
         fin=fin,confirme=False,commentaire="")
 
+    # notification à l'ortho que le patient a pris un rendez-vous
     channel_layer = get_channel_layer()
     async_to_sync(channel_layer.group_send)(
         ortho.group_name,
@@ -131,13 +132,14 @@ def annulation_rendezVous(*,
     rdv_id = rendez_vous.id
     rendez_vous.delete()
 
+    # notification à l'ortho que le patient a annulé un rendez-vous
     channel_layer = get_channel_layer()
     async_to_sync(channel_layer.group_send)(
         patient.Patient.ortho.group_name,
         {
             "type":"ortho_notification",
             "event":RDV_CANCELED,
-            "rdv_id": rdv_id
+            "id": rdv_id
         }
     )
     if rendez_vous.confirme is True:

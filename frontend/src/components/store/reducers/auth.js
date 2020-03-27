@@ -7,7 +7,6 @@ const initialState = {
     is_ortho: TokenStorage.is_ortho(),
     error: null,
     loading: false,
-    socket: null
 };
 
 const authStart = (state, action) => {
@@ -42,7 +41,6 @@ const authLogout = (state, action) => {
     return updateObject(state, {
         isAuthenticated: false,
         is_ortho: false,
-        socket: null
     });
 };
 

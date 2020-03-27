@@ -81,6 +81,17 @@ class listePatientPage extends Component {
     }
 
     /**
+     * Met à jour la page en tant réel via les messages du socket 
+     * @param {object} socket_message 
+     */
+    socket_listener(socket_message){
+        const event = socket_message.event
+        if (event === "NEW_PATIENT")             
+            this.ajout_patient({...socket_message.patient,details: {rdv_duration: "00:30:00"}})
+    }
+
+
+    /**
      * Liste de tous les patient (actif ou non) que possède l'orthophoniste
      */
     load_patient() {
@@ -182,6 +193,10 @@ class listePatientPage extends Component {
             })
     };
 
+    /**
+     * Ajoute un patient à la liste
+     * @param {object} new_patient: information du patient dans un object
+     */
     ajout_patient = (new_patient) => {
         this.setState({
             liste_patient: [...this.state.liste_patient, new_patient]
@@ -356,22 +371,20 @@ class listePatientPage extends Component {
     };
 
     /**
-     * Met à jour la liste des patients lorsqu'il reçoit le signal et éteind le signal
-     * @param {object} prevProps
+     * Récupére les changements de messages du socket
      */
-    componentDidUpdate(prevProps) {
-        if (this.props.refresh_listePatient === true) {
-            this.load_patient();
-            this.props.patient_refreshed()
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if (prevProps.socket_message !== this.props.socket_message){
+            this.socket_listener(this.props.socket_message)
         }
     }
+
 
     /**
      * Load la liste des patient et indique la page a été refresh
      */
     componentDidMount() {
         this.load_patient()
-        this.props.patient_refreshed()
     }
 
 
@@ -415,7 +428,7 @@ class listePatientPage extends Component {
 
 const mapStateToProps = state => {
     return {
-        refresh_listePatient: state.alerteReducer.refresh_listePatient,
+        socket_message: state.alerteReducer.socket_message
     }
 };
 
@@ -423,7 +436,6 @@ const mapStateToProps = state => {
 const mapDispatchToProps = dispatch => {
     return {
         newPatient_minus_one: () => dispatch(actions_alerte.newPatient_minus_one()),
-        patient_refreshed: () => dispatch(actions_alerte.patient_refreshed())
     }
 };
 

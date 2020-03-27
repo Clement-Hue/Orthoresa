@@ -14,9 +14,9 @@ class OrthoConsumer(AsyncJsonWebsocketConsumer):
 
     async def connect(self):
         user = self.scope['user']
-        if user.is_anonymous:
+        if user.is_anonymous or not user.is_ortho:
             await self.close()
-        else:
+        else: # on connecte l'ortho au websocket pour qu'elle puisse recevoir les notifications
             await self.accept()
             await self.user_connected(group_name=user.group_name)
 

@@ -1,44 +1,14 @@
 import * as actionTypes from './actionTypes';
 import axiosAuth from "../../Axios"
 
-
 /**
- * Emet le signal que l'agenda doit refresh
- * @returns {{type: string}}
+ * Emet les messages du socket
  */
-export const agenda_must_refresh = () => {
+export const socket_message = (socket_message,socket) => {
     return {
-        type: actionTypes.AGENDA_MUST_REFRESH
-    }
-};
-
-/**
- * Emet le signal que l'agenda a été refresh
- * @returns {{type: string}}
- */
-export const agenda_refreshed = () => {
-    return {
-        type: actionTypes.AGENDA_REFRESHED
-    }
-};
-
-/**
- * Emet le signal que la liste des patients doit refresh
- * @returns {{type: string}}
- */
-export const patient_must_refresh = () => {
-    return {
-        type: actionTypes.PATIENT_MUST_REFRESH
-    }
-};
-
-/**
- * Emet le signal que la liste des patients a été refresh
- * @returns {{type: string}}
- */
-export const patient_refreshed = () => {
-    return {
-        type: actionTypes.PATIENT_REFRESHED
+        type: actionTypes.SOCKET_MESSAGE,
+        socket_message,
+        socket
     }
 };
 

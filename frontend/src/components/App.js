@@ -19,32 +19,32 @@ const ComptePage = lazy(() => import("./Users/ComptePage"));
 
 class App extends Component {
 
-    socket_listener(socket){
-        socket.onmessage = e => {
-            const data = JSON.parse(e.data);
-            const event = data.event
-            console.log(data)
-            if (event === "RDV_CANCELED"){
-                this.props.newRdv_minus_one()
-                //this.delete_event(data.rdv_id,"rdv")
-            }
-            else if (event === "RDV_CREATED"){
-                this.props.newRdv_plus_one()
+    /**
+     * Envoie une notification si il y'a un nouveau rendez-vous ou un nouveau patient.
+     * Et met à jour les indicateurs.
+     * @param {*} socket_message: message envoyé par le socket
+     */
+    socket_listener(socket_message) {
+        const event = socket_message.event
+        if (event === "RDV_CANCELED"){
+            this.props.newRdv_minus_one()
+        }
+        else if (event === "RDV_CREATED"){
+            this.props.newRdv_plus_one()
                 this.props.enqueueSnackbar("Vous avez de nouveaux rendez-vous non confirmé", {
                     variant: "info",
                     persist: true
                 })
-                //this.ajout_event(data,"rdv")
-            }
-            else if (event === "NEW_PATIENT"){
-                this.props.newPatient_plus_one();
+        }
+        else if (event === "NEW_PATIENT"){
+            this.props.newPatient_plus_one();
                 this.props.enqueueSnackbar("Vous avez de nouveaux patients non activé", {
                     variant: "info",
                     persist: true
                 })
-            }
         }
     }
+
 
     /**
      * Route pour les utilisateurs authentifié
@@ -79,16 +79,16 @@ class App extends Component {
 
     /**
      * Demande au serveur si des patients sont non activé ou des nouveau
-     * rendez-vous sont pris lors de la connexion
-     * Envoie une notification lorsqu'il y'a un nouveau patient ou rendez-vous
+     * rendez-vous sont pris lors de la connexion d'une ortho
+     * Récupére les changements de messages envoyé par le socket
      */
     componentDidUpdate(prevProps, prevState, snapshot) {
         if (this.props.is_ortho !== prevProps.is_ortho) {
             this.props.load_nb_newPatient();
             this.props.load_nb_newRdv()
         }
-        if (prevProps.socket === null){
-            this.socket_listener(this.props.socket)
+        if (prevProps.socket_message !== this.props.socket_message){
+            this.socket_listener(this.props.socket_message)
         }
     }
 
@@ -97,15 +97,11 @@ class App extends Component {
      * Auto-connect au rafraichissement de page.
      * Demande au serveur si des patients sont non activé ou des nouveau rendez-vous
      * sont pris lors du rafraichissement de page si l'utilisateur est une ortho.
-     * Listen le socket
      */
     componentDidMount() {
         this.props.autoLogin()
         this.props.load_nb_newPatient();
         this.props.load_nb_newRdv();
-        if (this.props.socket !== null){
-            this.socket_listener(this.props.socket)
-        }
     }
 
 
@@ -136,7 +132,7 @@ const mapStateToProps = state => {
         is_ortho: state.authReducer.is_ortho,
         new_patient: state.alerteReducer.new_patient,
         new_rdv: state.alerteReducer.new_rdv,
-        socket: state.authReducer.socket
+        socket_message: state.alerteReducer.socket_message
     }
 };
 
@@ -145,8 +141,8 @@ const mapDispatchToProps = dispatch => {
         autoLogin: () => dispatch(actions_auth.autoLogin()),
         load_nb_newPatient: () => dispatch(actions_alerte.load_nb_newPatient()),
         load_nb_newRdv: () => dispatch(actions_alerte.load_nb_newRdv()),
-        newRdv_plus_one: () => dispatch(actions_alerte.newRdv_plus_one()),
         newRdv_minus_one: () => dispatch(actions_alerte.newRdv_minus_one()),
+        newRdv_plus_one: () => dispatch(actions_alerte.newRdv_plus_one()),
         newPatient_plus_one: () => dispatch(actions_alerte.newPatient_plus_one())
     }
 };

@@ -36,6 +36,20 @@ class AgendaPage extends Component {
     }
 
     /**
+     * Met à jour l'agenda en tant réel via les messages du socket 
+     * @param {object} socket_message 
+     */
+    socket_listener(socket_message){
+        const event = socket_message.event
+        if (event === "RDV_CANCELED"){
+            this.delete_event(socket_message.id,"rdv")
+        }
+        else if (event === "RDV_CREATED"){
+            this.ajout_event(socket_message,"rdv")
+        }
+    }
+
+    /**
      * Fetch les rendez-vous du serveur
      * @param info: permet de récupérer la range de date
      * @param successCallback: récupére une liste d'event
@@ -301,6 +315,14 @@ class AgendaPage extends Component {
         this.setState({show_AbsEditModal: true})
     };
 
+    /**
+     * Récupére les changements de messages du socket
+     */
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        if (prevProps.socket_message !== this.props.socket_message){
+            this.socket_listener(this.props.socket_message)
+        }
+    }
 
     /**
      * Load les business hours
@@ -402,7 +424,7 @@ class AgendaPage extends Component {
 
 const mapStateToProps = state => {
     return {
-        socket: state.authReducer.socket
+        socket_message: state.alerteReducer.socket_message
     }
 };
 

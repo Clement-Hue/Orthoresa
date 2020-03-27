@@ -4,46 +4,15 @@ import {updateObject} from '../utility';
 const initialState = {
     new_patient: undefined,
     new_rdv: undefined,
-    refresh_agenda: false,
-    refresh_listePatient: false
+    socket:null,
+    socket_message:null
 };
 
-/**
- * Emet un signal à l'agenda pour lui dire de refresh
- */
-const agendaMustRefresh = (state,action) => {
+
+const socketMessage = (state,action) => {
     return updateObject(state,{
-        refresh_agenda: true
-    })
-}
-
-
-/**
- * L'agenda a été refresh
- */
-const agendaRefreshed = (state,action) => {
-    return updateObject(state,{
-        refresh_agenda: false
-    })
-}
-
-
-/**
- * Emet un signal à la liste des patients pour lui dire de refresh
- */
-const patientMustRefresh = (state,action) => {
-    return updateObject(state,{
-        refresh_listePatient: true
-    })
-}
-
-
-/**
- * la liste des patients a été refresh
- */
-const patientRefreshed = (state,action) => {
-    return updateObject(state,{
-        refresh_listePatient: false
+        socket_message: action.socket_message,
+        socket: action.socket
     })
 }
 
@@ -82,14 +51,8 @@ const alerteReducer = (state = initialState, action) => {
             return nb_newPatient(state, action);
         case actionTypes.NB_NEW_RDV:
             return nb_newRdv(state, action);
-        case actionTypes.AGENDA_MUST_REFRESH:
-            return  agendaMustRefresh(state,action);
-        case actionTypes.AGENDA_REFRESHED:
-            return agendaRefreshed(state,action);
-        case actionTypes.PATIENT_MUST_REFRESH:
-            return  patientMustRefresh(state,action);
-        case actionTypes.PATIENT_REFRESHED:
-            return patientRefreshed(state,action);
+        case actionTypes.SOCKET_MESSAGE: // stocks les messages du socket
+            return socketMessage(state,action);
         default:
             return state;
     }

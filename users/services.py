@@ -41,7 +41,8 @@ def create_patient(*,
                     ) -> User:
     patient = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel,is_active=is_active)
     Patient.objects.create(patient=patient,ortho=ortho)
-    if (self_inscription == True): # On avertie l'ortho si un patient s'est inscrit par lui même
+    # notification à l'ortho qu'un patient s'est inscrit par lui-même
+    if (self_inscription == True): 
         channel_layer = get_channel_layer()
         async_to_sync(channel_layer.group_send)(
             ortho.group_name,
