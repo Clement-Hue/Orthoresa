@@ -11,38 +11,26 @@ DELETE_RDV = "DELETE_RDV"
 class OrthoConsumer(AsyncJsonWebsocketConsumer):
 
     async def connect(self):
-        if self.scope['user'].is_anonymous:
+        user = self.scope['user']
+        if user.is_anonymous:
             await self.close()
         else:
             await self.accept()
-        user = self.scope['user']
-        if user.is_ortho:
-            await self.ortho_connected(ortho=user)
-        else:
-            ortho = await get_patients_ortho(patient=user)
-            await self.patient_connected(ortho=ortho)
-        self.room = set()
+            await self.user_connected(group_name=user.group_name)
 
     async def receive_json(self, content):
         pass
 
-    async def patient_connected(self,ortho):
-        ortho_channel = f"ortho_{ortho.id}"
-        await self.channel_layer.group_add(
-            ortho_channel,
-            self.channel_name
-        )
 
-    async def ortho_connected(self,ortho):
-        ortho_channel = f"ortho_{ortho.id}"
+    async def user_connected(self,group_name):
         await self.channel_layer.group_add(
-            ortho_channel,
+            group_name,
             self.channel_name
         )
 
 
 
-    async def ortho_received(self,message):
+    async def ortho_notification(self,message):
         event = message.get("event")
         if event == DELETE_RDV:
             await self.send_json(
@@ -51,3 +39,9 @@ class OrthoConsumer(AsyncJsonWebsocketConsumer):
                     "rdv_id": message.get("rdv_id")
                 }
             )
+
+    async def disconnect(self,code):
+        await self.channel_layer.group_discard(
+            self.scope['user'].group_name,
+            self.channel_name
+        )

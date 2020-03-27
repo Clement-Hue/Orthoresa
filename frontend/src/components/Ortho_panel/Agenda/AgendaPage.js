@@ -10,7 +10,6 @@ import frLocale from '@fullcalendar/core/locales/fr';
 import './fullcalendar.scss' // webpack must be configured to do this
 import interactionPlugin from '@fullcalendar/interaction';
 import {AgendaAddModal, InfoRdvModal, ModifyAbsModal} from '.'
-import * as actions_alerte from "Components/store/actions/alerte"
 
 
 const colorRdvConfirme = "#6495ED";
@@ -33,6 +32,16 @@ class AgendaPage extends Component {
             abs_data: {},
             abs_id: 0,
             selected_cell: {},
+        }
+    }
+
+    socket_listener(socket){
+        socket.onmessage = e => {
+            const data = JSON.parse(e.data);
+            const event = data.event
+            if (event === "DELETE_RDV"){
+                this.delete_event(data.rdv_id,"rdv")
+            }
         }
     }
 
@@ -221,7 +230,10 @@ class AgendaPage extends Component {
     delete_event = (event_id, type) => {
         const calendar = this.calendar.current.getApi();
         const event = calendar.getEventById(`${event_id}-${type}`);
-        event.remove()
+        if (event !== null){
+            event.remove()
+        }
+
     };
 
     /**
@@ -300,41 +312,29 @@ class AgendaPage extends Component {
         this.setState({show_AbsEditModal: true})
     };
 
-    /**
-     * Fetch les nouveaux rendez-vous éventuel
-     */
-    refresh_agenda = () => {
-        const calendar = this.calendar.current.getApi();
-        calendar.getEventSourceById("rdv").refetch();
-    };
+
 
     /**
-     * Met à jour l'agenda lorsqu'il reçoit le signal et éteind le signal
+     * listen le socket (récupére le socket du store)
      */
     componentDidUpdate(prevProps, prevState, snapshot) {
-        if (this.props.refresh_agenda === true) {
-            this.refresh_agenda();
-            this.props.agenda_refreshed()
-        }
         if (prevProps.socket === null){
-            console.log("update")
+            this.socket_listener(this.props.socket)
         }
     }
 
     /**
-     * Load les business hours et indique la page a été refresh
+     * Load les business hours et listen le socket (récupére le socket du store)
      */
     componentDidMount() {
         this.load_businessHours();
-        this.props.agenda_refreshed()
         if (this.props.socket !== null){
-            console.log("mount")
+            this.socket_listener(this.props.socket)
         }
     }
 
     render() {
         const {businessHours} = this.state;
-        console.log(this.props.socket)
         return (
             <>
                 {businessHours.length && <FullCalendar
@@ -426,16 +426,10 @@ class AgendaPage extends Component {
 
 const mapStateToProps = state => {
     return {
-        refresh_agenda: state.alerteReducer.refresh_agenda,
         socket: state.authReducer.socket
     }
 };
 
-const mapDispatchToProps = dispatch => {
-    return {
-        agenda_refreshed: () => dispatch(actions_alerte.agenda_refreshed()),
-    }
-};
 
 
-export default connect(mapStateToProps, mapDispatchToProps)(AgendaPage);
+export default connect(mapStateToProps)(AgendaPage);

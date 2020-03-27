@@ -72,6 +72,13 @@ class User(AbstractBaseUser):
             raise ValidationError({"numero_tel":'le numéro de téléphone est incorrect'})
         self.email = BaseUserManager.normalize_email(self.email)
 
+    @property
+    def group_name(self):
+        """
+        Returns a group name based on the user's id to be used by Django Channels.
+        """
+        return f"user_{self.id}"
+
 
 
     def get_full_name(self):

@@ -129,7 +129,6 @@ const connect = () => {
         console.error(
             "le socket a rencontré une erreur: ",
         );
-
         socket.close();
     };
     return socket;
