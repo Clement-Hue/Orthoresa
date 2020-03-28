@@ -8,9 +8,9 @@ import * as actions_alerte from "./alerte"
 // on set le endpoint
 const loc = window.location
 let wsStart = "ws://"  
-//if (loc.protocol === "https:"){
-//    wsStart = "wss://"
-//}
+if (loc.protocol === "https:"){
+    wsStart = "wss://"
+}
 let endpoint = wsStart + loc.host +":8000" + loc.pathname
 if (process.env.NODE_ENV === "development"){ // connect le websocket au port 8000 en dev
     endpoint = process.env.REACT_APP_WEBSOCKET
