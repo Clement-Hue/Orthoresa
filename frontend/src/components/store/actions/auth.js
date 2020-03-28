@@ -11,7 +11,7 @@ let wsStart = "ws://"
 if (loc.protocol === "https:"){
     wsStart = "wss://"
 }
-let endpoint = wsStart + loc.host +":8000" + loc.pathname
+let endpoint = wsStart + loc.host +":8443" + loc.pathname
 if (process.env.NODE_ENV === "development"){ // connect le websocket au port 8000 en dev
     endpoint = process.env.REACT_APP_WEBSOCKET
 }
