@@ -153,7 +153,6 @@ const connect_websocket = () => {
         // websocket onerror event listener
         socket.onerror = error => {
             console.error( "le socket a rencontré une erreur",error);
-            socket.close();
         };
     }
 };
