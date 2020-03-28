@@ -9,6 +9,7 @@ from jwt import decode as jwt_decode
 from channels.middleware import BaseMiddleware
 from django.conf import settings
 from users.models import User
+from urllib.parse import parse_qs
 
 @database_sync_to_async
 def get_user(scope):
@@ -18,7 +19,7 @@ def get_user(scope):
     """
     close_old_connections()
     user = None
-    token  = dict(scope['headers'])[b'sec-websocket-protocol'].decode()
+    token = parse_qs(scope["query_string"].decode("utf8"))["token"][0]
     try:
         # This will automatically validate the token and raise an error if token is invalid
         UntypedToken(token)

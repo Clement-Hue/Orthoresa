@@ -1,5 +1,6 @@
 from channels.routing import ProtocolTypeRouter, URLRouter
 from django.urls import path,re_path
+from django.conf.urls import url
 from channels.security.websocket import AllowedHostsOriginValidator
 from Website.channelsmiddleware import TokenJwtMiddleware 
 from channels.auth import AuthMiddlewareStack
@@ -9,7 +10,7 @@ application = ProtocolTypeRouter({
     "websocket":AllowedHostsOriginValidator(
         TokenJwtMiddleware(
             URLRouter([
-                re_path("",OrthoConsumer)
+                path("",OrthoConsumer)
             ])
         )
     )

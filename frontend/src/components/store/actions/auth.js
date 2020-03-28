@@ -8,10 +8,12 @@ import * as actions_alerte from "./alerte"
 // on set le endpoint
 const loc = window.location
 let wsStart = "ws://"  
+let port = loc.port
 if (loc.protocol === "https:"){
     wsStart = "wss://"
+    port = 8443
 }
-let endpoint = wsStart + loc.host +":8443" + loc.pathname
+let endpoint = wsStart + loc.hostname +`:${port}/`
 if (process.env.NODE_ENV === "development"){ // connect le websocket au port 8000 en dev
     endpoint = process.env.REACT_APP_WEBSOCKET
 }
@@ -133,7 +135,7 @@ const connect_websocket = () => {
             maxRetries: 10,
         };
         const token = TokenStorage.getRefreshToken()
-        const socket = new ReconnectingWebSocket(endpoint ,`${token}`, options)
+        const socket = new ReconnectingWebSocket(endpoint + `?token=${token}` ,null, options)
         dispatch(actions_alerte.socket_message(null,socket))
         // websocket onopen event listener
         socket.onopen = (e) => {
