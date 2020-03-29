@@ -12,9 +12,9 @@ import interactionPlugin from '@fullcalendar/interaction';
 import {AgendaAddModal, InfoRdvModal, ModifyAbsModal} from '.'
 
 
-const colorRdvConfirme = "#6495ED";
-const colorRdvNonConfirme = "#0da71e";
-const colorAbsence = "#FFA500";
+const colorRdvConfirme = "#7fdae6";
+const colorRdvNonConfirme = "#2737d6";
+const colorAbsence = "#9df0c7";
 
 class AgendaPage extends Component {
     calendar = React.createRef();

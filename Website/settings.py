@@ -114,7 +114,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': "Ortho",
         'USER': "clement",
-        'PASSWORD': "sisole",
+        'PASSWORD': "hy1ekySipucy",
         'HOST': "localhost",
         'PORT':'',
     }

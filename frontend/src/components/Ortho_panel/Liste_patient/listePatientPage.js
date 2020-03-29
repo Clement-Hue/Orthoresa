@@ -342,7 +342,7 @@ class listePatientPage extends Component {
                     patient ?</DialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-confirmation">
-                        Si vous continuez ce patient sera définitivement supprimé
+                        Ce patient sera définitivement supprimé
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>

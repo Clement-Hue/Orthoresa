@@ -31,14 +31,14 @@ class App extends Component {
         }
         else if (event === "RDV_CREATED"){
             this.props.newRdv_plus_one()
-                this.props.enqueueSnackbar("Vous avez de nouveaux rendez-vous non confirmé", {
+                this.props.enqueueSnackbar("Vous avez un nouveau rendez-vous non confirmé", {
                     variant: "info",
                     persist: true
                 })
         }
         else if (event === "NEW_PATIENT"){
             this.props.newPatient_plus_one();
-                this.props.enqueueSnackbar("Vous avez de nouveaux patients non activé", {
+                this.props.enqueueSnackbar("Vous avez un nouveau patient non activé", {
                     variant: "info",
                     persist: true
                 })

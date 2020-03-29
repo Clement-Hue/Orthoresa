@@ -191,7 +191,7 @@ class ListeRdvPage extends Component {
                         <Alert severity="error" variant="filled" key={error}>{error}</Alert>
                     ))}
                     <DialogContentText hidden={errors.length > 0} id="alert-confirmation">
-                        Si vous continuez ce rendez-vous sera annulé
+                        Ce rendez-vous sera définitivement annulé
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>
