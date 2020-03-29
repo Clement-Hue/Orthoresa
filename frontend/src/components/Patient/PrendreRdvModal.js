@@ -290,7 +290,7 @@ class Calendrier extends Component {
             <>
                 <Typography className={classes.center}>
                     Rendez-vous pris avec succès.
-                    Un email vous sera envoyé dès que votre orthophoniste aura confirmé le rendez-vous
+                    Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous
                 </Typography>
                 <div className={classes.center}>
                     <ButtonClose onClick={this.props.handleClose}>
