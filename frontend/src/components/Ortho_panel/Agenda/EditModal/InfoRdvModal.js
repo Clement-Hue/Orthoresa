@@ -13,7 +13,7 @@ import {
     Tooltip,
     Typography
 } from "@material-ui/core"
-import {Comment, Event, Person, Schedule, Warning} from "@material-ui/icons"
+import {Comment, Event, Person, Schedule, Warning,HowToReg} from "@material-ui/icons"
 import {withStyles} from "@material-ui/core/styles";
 import axiosAuth from "Components/Axios";
 import moment from 'moment'
@@ -78,7 +78,8 @@ class InfoRdvModal extends Component {
                 id: rdv_data.id.split("-")[0],
                 patient: rdv_data.title , // le title c'est le prénom et nom du patient pour un rdv
                 commentaire:rdv_data.extendedProps.commentaire,
-                confirme:rdv_data.extendedProps.confirme
+                confirme:rdv_data.extendedProps.confirme,
+                pris_par: rdv_data.extendedProps.pris_par
             },
             dateDebut: moment(rdv_data.start).format('dddd DD MMMM YYYY'),
             heureDebut: moment(rdv_data.start).format('HH:mm'),
@@ -157,6 +158,12 @@ class InfoRdvModal extends Component {
                             </ListItemIcon>
                             <ListItemText primary="Commentaire" secondary={`${rdv.commentaire}`}/>
                         </ListItem>
+                        <ListItem >
+                            <ListItemIcon>
+                                <HowToReg/>
+                            </ListItemIcon>
+                            <ListItemText primary="Pris par" secondary={rdv.pris_par === "Ortho" ? "Vous" : "Le patient"}/>
+                        </ListItem>
                         <ListItem hidden={rdv.confirme} >
                             <ListItemIcon>
                                 <WarningIcon size={40}/>
@@ -179,7 +186,7 @@ class InfoRdvModal extends Component {
                                 Suppression...
                             </ButtonDelete>
                             :
-                            <TooltipEmail arrow title={rdv.confirme ? "Un email sera envoyé au patient" : ""}
+                            <TooltipEmail arrow title={rdv.confirme || rdv.pris_par === "Patient" ? "Un email sera envoyé au patient" : ""}
                                           placement="top">
                                 <ButtonDelete variant="contained" onClick={this.handleDelete}>Supprimer </ButtonDelete>
                             </TooltipEmail>

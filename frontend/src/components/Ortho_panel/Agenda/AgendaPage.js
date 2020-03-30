@@ -189,7 +189,8 @@ class AgendaPage extends Component {
             extendedProps: {
                 type: 'rdv',
                 confirme: data.confirme,
-                commentaire: data.commentaire
+                commentaire: data.commentaire,
+                pris_par: data.pris_par
             },
         }
     }

@@ -118,14 +118,15 @@ def create_rendezVous(*,
                         confirme:bool,
                         commentaire:str,
                         patient: User,
-                        ortho: User
+                        ortho: User,
+                        pris_par: str
                         ) -> Rendez_vous:
     if overlapping(Rendez_vous,debut,fin,ortho):
         raise ValidationError({'date':'Un rendez-vous est déjà présent à cette heure'})
     if overlapping(Absence,debut,fin,ortho):
         raise ValidationError({'date':'Une absence est déjà présente à cette heure'})
     rendez_vous = Rendez_vous.objects.create(debut=debut,fin=fin,confirme=confirme,
-        commentaire=commentaire,patient=patient)
+        commentaire=commentaire,patient=patient,pris_par=pris_par)
     if confirme is True:
         context = {
         "patient": patient,
@@ -172,7 +173,7 @@ def supprime_rendezVous(*,
                         ortho: User
                         ): 
     rendez_vous.delete()
-    if rendez_vous.confirme is True: # Si le rdv était confirmé, on envoie un mail pour prévenir le patient
+    if rendez_vous.confirme is True or rendez_vous.pris_par == Rendez_vous.Role.PATIENT: # Si le rdv était confirmé, on envoie un mail pour prévenir le patient, ou si le patient a pris le rdv.
         context = {
             "ortho": ortho,
             "patient": rendez_vous.patient,

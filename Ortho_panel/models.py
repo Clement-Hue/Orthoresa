@@ -24,11 +24,15 @@ class Absence(models.Model):
         return self.debut.strftime('%H:%M') + '-' + self.fin.strftime('%H:%M')
 
 class Rendez_vous(models.Model):
+    class Role(models.TextChoices):
+        ORTHO = "Ortho"
+        PATIENT = "Patient"
     debut = models.DateTimeField(db_index=True)  
     fin = models.DateTimeField(db_index=True)  
     commentaire = models.TextField(blank= True)
     patient = models.ForeignKey(User,on_delete=models.CASCADE)
     confirme = models.BooleanField(default=False)
+    pris_par= models.CharField(max_length=10, choices=Role.choices, default=Role.ORTHO)
 
     DUREE_RDV_DEFAULT = timedelta(minutes=30) 
 

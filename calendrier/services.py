@@ -102,7 +102,7 @@ def prise_de_rendez_vous(*,
     """
     fin = debut + rdv_duration
     rendez_vous = create_rendezVous(ortho=ortho,patient=patient,debut=debut,
-        fin=fin,confirme=False,commentaire="")
+        fin=fin,confirme=False,commentaire="",pris_par=Rendez_vous.Role.PATIENT)
 
     # notification à l'ortho que le patient a pris un rendez-vous
     channel_layer = get_channel_layer()

@@ -106,7 +106,7 @@ class Rendez_vousListeView(ApiErrorsMixin,IsOrthoPermission,APIView):
         })
         class Meta:
             model = Rendez_vous
-            fields = ['id','debut','fin',"confirme",'patient',"commentaire"]
+            fields = ['id','debut','fin',"confirme",'patient',"commentaire","pris_par"]
 
     serializer_class = OutputSerializer
 
@@ -153,7 +153,7 @@ class Rendez_vousCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
     def post(self,request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        rendez_vous = create_rendezVous(ortho=self.request.user,**serializer.validated_data)
+        rendez_vous = create_rendezVous(ortho=self.request.user,pris_par=Rendez_vous.Role.ORTHO,**serializer.validated_data)
         data = {
             "id":rendez_vous.id,
             "debut": rendez_vous.debut,
