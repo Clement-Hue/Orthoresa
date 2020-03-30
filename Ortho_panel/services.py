@@ -8,6 +8,7 @@ from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime, C
 from datetime import timedelta,datetime, time
 from users.services import create_patient
 from .utils import generate_password
+from .tasks import send_rdv_email
 
 
 
@@ -128,12 +129,7 @@ def create_rendezVous(*,
     rendez_vous = Rendez_vous.objects.create(debut=debut,fin=fin,confirme=confirme,
         commentaire=commentaire,patient=patient,pris_par=pris_par)
     if confirme is True:
-        context = {
-        "patient": patient,
-        "ortho": ortho,
-        "date_rdv": rendez_vous.debut
-        }
-        RendezVousEmail(context=context).send(to=[patient.email])
+        send_rdv_email.delay(rendez_vous.id)
     return rendez_vous
 
 def update_rendezVous(*,
