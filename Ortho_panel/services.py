@@ -8,7 +8,7 @@ from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime, C
 from datetime import timedelta,datetime, time
 from users.services import create_patient
 from .utils import generate_password
-from .tasks import send_rdv_email
+from .tasks import (send_rdv_email, send_rdvSupprime_email, send_rdvChange_email)
 
 
 
@@ -146,21 +146,15 @@ def update_rendezVous(*,
         raise ValidationError({'date':'Une absence est déjà présente à cette heure'})
     if overlapping(Rendez_vous,debut,fin,ortho,rendez_vous):
         raise ValidationError({'date':'Un rendez-vous est déjà présent à cette heure'})
-    context = {
-    "ortho": ortho,
-    "patient": rendez_vous.patient,
-    "date_rdv": debut,
-    "date_ancien_rdv": rendez_vous.debut 
-    }
-    if rendez_vous.confirme is False and confirme is True: # vérifie si le rdv n'était pas confirmé
-        RendezVousEmail(context=context).send(to=[rendez_vous.patient.email])
-    elif rendez_vous.confirme is True and rendez_vous.debut != debut:  # vérifie si la date de début à changé
-        RendezVousChangeEmail(context=context).send(to=[rendez_vous.patient.email])
+    date_ancien_rdv = rendez_vous.debut #on récupére l'ancienne date avant de mettre à jour
+    was_confirmed = rendez_vous.confirme #on récupére l'état du rendez-vous avant de mettre à jour
     rendez_vous.fin = fin
     rendez_vous.debut = debut
     rendez_vous.commentaire = commentaire
     rendez_vous.confirme = confirme
     rendez_vous.save()
+    #on envoie le mail une fois la mise à jour en bdd faite
+    send_rdvChange_email.delay(rdv_id=rendez_vous.id,was_confirmed=was_confirmed,date_ancien_rdv=date_ancien_rdv)
     return rendez_vous
 
 
@@ -168,14 +162,12 @@ def supprime_rendezVous(*,
                         rendez_vous: Rendez_vous,
                         ortho: User
                         ): 
-    rendez_vous.delete()
-    if rendez_vous.confirme is True or rendez_vous.pris_par == Rendez_vous.Role.PATIENT: # Si le rdv était confirmé, on envoie un mail pour prévenir le patient, ou si le patient a pris le rdv.
-        context = {
-            "ortho": ortho,
-            "patient": rendez_vous.patient,
-            "date_rdv": rendez_vous.debut,
-        }
-        RendezVousSupprime(context=context).send(to=[rendez_vous.patient.email])
+    """
+    L'envoie de mail et la suppression ce font de manière asyncrhone via celery.
+    Si une erreur s'est produite durant l'envoie de mail, le rendez-vous ne sera pas
+    supprimé
+    """
+    send_rdvSupprime_email.delay(rendez_vous.id)
     return
 
 @transaction.atomic
