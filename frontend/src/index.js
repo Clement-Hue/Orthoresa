@@ -26,7 +26,7 @@ const closeNotifications = key => () => {
 
 ReactDOM.render(
     <Provider store={store}>
-        <SnackbarProvider preventDuplicate maxSnack={3} ref={notistackRef} action={(key) => (
+        <SnackbarProvider maxSnack={5} ref={notistackRef} action={(key) => (
             <Button onClick={closeNotifications(key)}> Ok </Button>
         )}>
             <App/>

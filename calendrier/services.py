@@ -129,8 +129,6 @@ def annulation_rendezVous(*,
     if rendez_vous.confirme is True and (datetime.now(tz=timezone("Europe/Paris")) + timedelta(days=2) )> rendez_vous.debut:
         raise ValidationError({"annulation":"Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\
             Veuillez contacter directement votre orthophoniste."})
-    rdv_id = rendez_vous.id
-    rendez_vous.delete()
 
     # notification à l'ortho que le patient a annulé un rendez-vous
     channel_layer = get_channel_layer()
@@ -139,13 +137,17 @@ def annulation_rendezVous(*,
         {
             "type":"ortho_notification",
             "event":RDV_CANCELED,
-            "id": rdv_id
+            "id": rendez_vous.id,
+            "debut": str(rendez_vous.debut),
+            "confirme": rendez_vous.confirme,
+            "patient": model_to_dict(rendez_vous.patient)
         }
     )
+    rendez_vous.delete()
     if rendez_vous.confirme is True:
         context = {
             "patient": patient,
-            "date_rdv": rendez_vous.debut,
+            "date_rdv": rendez_vous.debut
         }
         RendezVousAnnule(context=context).send(to=[patient.Patient.ortho.email])
     return

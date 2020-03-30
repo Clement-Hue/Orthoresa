@@ -7,6 +7,7 @@ import ResetPasswordPage from './Users/ResetPasswordPage'
 import {withSnackbar} from 'notistack';
 import {connect} from 'react-redux'
 import routes from "./Routes";
+import moment from 'moment'
 import * as actions_auth from "./store/actions/auth"
 import * as actions_alerte from "./store/actions/alerte"
 
@@ -27,21 +28,33 @@ class App extends Component {
     socket_listener(socket_message) {
         const event = socket_message.event
         if (event === "RDV_CANCELED"){
+            const {patient} = socket_message
+            const {confirme} = socket_message
+            const date =  moment(socket_message.debut).format('dddd DD MMMM à HH:mm')
             this.props.newRdv_minus_one()
+            this.props.enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a annulé le rendez-vous
+            ${confirme ? "": "non"} confirmé du ${date}`, {
+                variant: "warning",
+                persist: true
+            })
         }
         else if (event === "RDV_CREATED"){
+            const {patient} = socket_message
+            const date =  moment(socket_message.debut).format('dddd DD MMMM à HH:mm')
             this.props.newRdv_plus_one()
-                this.props.enqueueSnackbar("Vous avez un nouveau rendez-vous non confirmé", {
-                    variant: "info",
-                    persist: true
-                })
+            this.props.enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a pris un rendez-vous
+            le ${date}`, {
+                variant: "success",
+                persist: true
+            })
         }
         else if (event === "NEW_PATIENT"){
+            const {patient} = socket_message
             this.props.newPatient_plus_one();
-                this.props.enqueueSnackbar("Vous avez un nouveau patient non activé", {
-                    variant: "info",
-                    persist: true
-                })
+            this.props.enqueueSnackbar(`Votre patient ${patient.prenom} ${patient.nom} s'est inscrit`, {
+                variant: "info",
+                persist: true
+            })
         }
     }
 
