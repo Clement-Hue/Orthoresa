@@ -4,11 +4,11 @@ from users.models import User,Patient
 from .models import Absence, Rendez_vous, ParametreOrtho, HoraireJour
 from .querysets import overlapping
 from users.emails import ActivationEmail
-from .emails import RendezVousEmail, RendezVousChangeEmail,RendezVousSupprime, CreatePatientEmail
 from datetime import timedelta,datetime, time
 from users.services import create_patient
 from .utils import generate_password
 from .tasks import (send_rdv_email, send_rdvSupprime_email, send_rdvChange_email)
+from users.tasks import (send_activation_email, send_createPatient_email)
 
 
 
@@ -20,11 +20,7 @@ def active_patient(*,
         raise ValidationError("Le patient est déjà active")
     patient.is_active = True
     patient.save()
-    context = {
-        "patient": patient,
-        "ortho": ortho
-    }
-    ActivationEmail(context=context).send(to=[patient.email])
+    send_activation_email.delay(patient_id=patient.id,ortho_id=ortho.id)
     return patient
 
 def supprime_patient(*,
@@ -45,13 +41,7 @@ def ajout_patient(*,
     password = generate_password()
     patient = create_patient(self_inscription=False,email=email,nom=nom,prenom=prenom,
             numero_tel=numero_tel,ortho=ortho, password=password,is_active=True)
-    context = {
-        "ortho":ortho,
-        "patient":patient,
-        "email_patient":email,
-        "password": password
-    }
-    CreatePatientEmail(context=context).send(to=[email])
+    send_createPatient_email.delay(patient_id=patient.id,ortho_id=ortho.id,password=password)
     return patient 
 
 
@@ -122,6 +112,10 @@ def create_rendezVous(*,
                         ortho: User,
                         pris_par: str
                         ) -> Rendez_vous:
+    """
+    Vérifie si le rendez-vous créer ne chevauche pas d'événement et envoie un mail
+    si ce rendez-vous et confirmé
+    """
     if overlapping(Rendez_vous,debut,fin,ortho):
         raise ValidationError({'date':'Un rendez-vous est déjà présent à cette heure'})
     if overlapping(Absence,debut,fin,ortho):
@@ -140,6 +134,10 @@ def update_rendezVous(*,
                         ortho:User,
                         rendez_vous: Rendez_vous
                         ) -> Rendez_vous:
+    """
+    Vérfiie si les modifications sont valides et envoie un mail si le rendez-vous n'était pas confirmé
+    et le devient ou si il était confirmé et sa date de début à changé
+    """
     if rendez_vous.confirme is True and confirme is False:
         raise ValidationError('On ne peut déconfirmer un rendez-vous')
     if overlapping(Absence,debut,fin,ortho):
@@ -165,7 +163,7 @@ def supprime_rendezVous(*,
     """
     L'envoie de mail et la suppression ce font de manière asyncrhone via celery.
     Si une erreur s'est produite durant l'envoie de mail, le rendez-vous ne sera pas
-    supprimé
+    supprimé, tout du moins aux premiers essaie.
     """
     send_rdvSupprime_email.delay(rendez_vous.id)
     return

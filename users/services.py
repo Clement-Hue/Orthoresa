@@ -49,8 +49,7 @@ def create_patient(*,
             "rdv_duration": str(Rendez_vous.DUREE_RDV_DEFAULT)
         }
         async_to_sync(channel_layer.group_send)(
-            ortho.group_name,
-            {
+            ortho.group_name, {
                 "type":"ortho_notification",
                 "event":NEW_PATIENT,
                 "patient": patient

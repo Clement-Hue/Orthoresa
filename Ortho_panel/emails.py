@@ -3,9 +3,6 @@ import  locale
 from pytz import timezone
 
 
-class CreatePatientEmail(BaseEmailMessage):
-    template_name = "email_createPatient.html"
-
 class RendezVousEmail(BaseEmailMessage):
     template_name = "email_rdv.html"
 
