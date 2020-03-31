@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from pytz import timezone, utc
 from smtplib import SMTPException
 
-@task(autoretry_for=(SMTPException,))
+@task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdv_email(rdv_id):
     rdv = Rendez_vous.objects.select_related("patient").get(pk=rdv_id)
     context = {
@@ -17,7 +17,7 @@ def send_rdv_email(rdv_id):
     RendezVousEmail(context=context).send(to=[rdv.patient.email]) 
 
 
-@task(autoretry_for=(SMTPException,))
+@task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdvChange_email(rdv_id,was_confirmed,date_ancien_rdv):
     rdv = Rendez_vous.objects.select_related("patient").get(pk=rdv_id)
     date_ancien_rdv = datetime.strptime(date_ancien_rdv,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=utc) #on formate pour pouvoir comparer les 2 dates et date_ancien_rdv est un str
@@ -33,7 +33,7 @@ def send_rdvChange_email(rdv_id,was_confirmed,date_ancien_rdv):
         RendezVousChangeEmail(context=context).send(to=[rdv.patient.email])
 
 
-@task(autoretry_for=(SMTPException,))
+@task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdvSupprime_email(rdv_id):
     rdv = Rendez_vous.objects.select_related("patient").get(pk=rdv_id)
     context = {
@@ -59,7 +59,7 @@ def rappel_email():
         send_rdvRappel_email.delay(rdv.id)
 
 
-@task(autoretry_for=(SMTPException,))
+@task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdvRappel_email(rdv_id):
     rdv = Rendez_vous.objects.select_related("patient").get(pk=rdv_id)
     context = {
