@@ -37,7 +37,8 @@ class MyTokenObtainPairView(TokenObtainPairView):
         user = serializer.user
         data = serializer.validated_data 
         data["is_ortho"] = user.is_ortho
-        data['notifications'] = get_notifications(ortho=user)
+        if user.is_ortho:
+            data['notifications'] = get_notifications(ortho=user)
         return Response(data=data, status=status.HTTP_200_OK)
 
 class MyTokenVerifyView(TokenVerifyView):

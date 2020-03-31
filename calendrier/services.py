@@ -133,14 +133,14 @@ def annulation_rendezVous(*,
     # notification à l'ortho que le patient a annulé un rendez-vous
     channel_layer = get_channel_layer()
     async_to_sync(channel_layer.group_send)(
-        patient.Patient.ortho.group_name,
+        rendez_vous.patient.Patient.ortho.group_name,
         {
             "type":"ortho_notification",
             "event":RDV_CANCELED,
             "id": rendez_vous.id,
             "debut": str(rendez_vous.debut),
             "confirme": rendez_vous.confirme,
-            "patient": model_to_dict(rendez_vous.patient)
+            "patient": model_to_dict(patient)
         }
     )
     rendez_vous.delete()

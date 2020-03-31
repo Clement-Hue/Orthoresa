@@ -7,6 +7,7 @@ from rest_framework import serializers
 from rest_framework.response import Response
 from django.core.exceptions import ObjectDoesNotExist
 from Ortho_panel.models import Rendez_vous, ParametreOrtho, HoraireJour
+from users.models import User
 from .querysets import get_patient_rdv, get_paramOrtho 
 from .services import (liste_horaire, prise_de_rendez_vous, annulation_rendezVous)
 
@@ -17,7 +18,6 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
         heure = serializers.ListField(
             child = serializers.DateTimeField()
         )
-
 
     def get(self,request,annee,mois,jour):
         try:
@@ -56,7 +56,8 @@ class CalendrierJourOuvertView(ApiErrorsMixin,ListAPIView):
 
     def list(self, request, *args, **kwargs):
         try:
-            queryset = ParametreOrtho.objects.select_related("lundi","mardi","mercredi","jeudi","vendredi","samedi").get(ortho=self.request.user.Patient.ortho)
+            ortho = User.objects.get(Ortho__patient=self.request.user)
+            queryset = ParametreOrtho.objects.select_related("lundi","mardi","mercredi","jeudi","vendredi","samedi").get(ortho=ortho)
         except ObjectDoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
         serializer = self.get_serializer(queryset, many=False)
@@ -70,12 +71,12 @@ class PriseDeRendezVousView(ApiErrorsMixin,APIView):
 
     def post(self,request):
         try:
-            ortho = self.request.user.Patient.ortho
+            ortho = request.user.Patient.ortho
         except ObjectDoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        patient_rdv_duration = self.request.user.Patient.rdv_duration
+        patient_rdv_duration = request.user.Patient.rdv_duration
         rendez_vous = prise_de_rendez_vous(ortho=ortho,patient=self.request.user,
             rdv_duration=patient_rdv_duration,debut=serializer.validated_data['debut'])
         data = {"id":rendez_vous.id,"debut":rendez_vous.debut,"confirme":rendez_vous.confirme}
@@ -98,7 +99,7 @@ class Rendez_vousAnnulationView(ApiErrorsMixin,ListAPIView):
     permission_classes  = [permissions.IsAuthenticated]
 
     def delete(self,request,rdv_id):
-        rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,patient=self.request.user)
+        rendez_vous = get_object_or_404(Rendez_vous.objects.select_related("patient__Patient__ortho"),pk=rdv_id,patient=self.request.user)
         annulation_rendezVous(rendez_vous=rendez_vous,patient=request.user)
         return Response(status=status.HTTP_200_OK)
 

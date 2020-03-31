@@ -237,7 +237,9 @@ class ParametreUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         serializer = InputParametreSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         
-        parametre = get_object_or_404(ParametreOrtho,ortho=self.request.user)
+        parametre = get_object_or_404(ParametreOrtho.objects.select_related("lundi").select_related("mardi").\
+            select_related("mercredi").select_related("jeudi").select_related("vendredi").\
+            select_related("samedi"),ortho=self.request.user)
         update_parametre(parametre=parametre,**serializer.validated_data)
         return Response(status=status.HTTP_200_OK)
 
