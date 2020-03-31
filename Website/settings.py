@@ -51,8 +51,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     "axes",
-    "debug_toolbar",
     "channels",
+    'silk',
 
     "frontend",
     "Website",
@@ -65,7 +65,7 @@ INSTALLED_APPS = [
 
 
 MIDDLEWARE = [
-    'debug_toolbar.middleware.DebugToolbarMiddleware',
+    'silk.middleware.SilkyMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -79,8 +79,6 @@ MIDDLEWARE = [
     "axes.middleware.AxesMiddleware"
 ]
 
-if DEBUG is False:
-    del MIDDLEWARE[0]
 
 ROOT_URLCONF = 'Website.urls'
 
