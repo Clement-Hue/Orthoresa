@@ -1,17 +1,21 @@
-from django.shortcuts import  get_object_or_404
 from rest_framework.views import APIView 
 from rest_framework.generics import ListAPIView
 from rest_framework import serializers
-from rest_framework import generics,permissions,viewsets,status,mixins
+from rest_framework import permissions,status
 from rest_framework.response import Response
-from .models import User,Patient
+from .models import User
 from .services import (create_patient, create_ortho, initiate_reset_password, reset_password,
                     update_user,change_password)
 from .querysets import get_user_from_email
+from Ortho_panel.querysets import get_notifications
 from Website.mixins import ApiErrorsMixin
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenVerifyView
+from rest_framework_simplejwt.tokens import UntypedToken
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from jwt import decode
 from axes.decorators import axes_dispatch
+from Website import settings
 from django.utils.decorators import method_decorator 
 
 
@@ -30,8 +34,32 @@ class MyTokenObtainPairView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        user = serializer.user
         data = serializer.validated_data 
-        data["is_ortho"] = serializer.user.is_ortho
+        data["is_ortho"] = user.is_ortho
+        data['notifications'] = get_notifications(ortho=user)
+        return Response(data=data, status=status.HTTP_200_OK)
+
+class MyTokenVerifyView(TokenVerifyView):
+    class InputSerializer(serializers.Serializer):
+        token = serializers.CharField()
+
+        def validate(self,attrs):
+            UntypedToken(attrs['token'])
+            data = decode(attrs['token'], settings.SECRET_KEY, algorithms=['HS256'])
+            return data 
+        
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.InputSerializer(data=request.data)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError as e:
+            raise InvalidToken(e.args[0])
+        user_id = serializer.validated_data.get("user_id")
+        data = {
+            'notifications' : get_notifications(ortho=user_id)
+        }
         return Response(data=data, status=status.HTTP_200_OK)
 
 class UserDetailView(ApiErrorsMixin,ListAPIView):

@@ -34,8 +34,8 @@ def send_rdvChange_email(rdv_id,was_confirmed,date_ancien_rdv):
 
 
 @task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
-def send_rdvSupprime_email(rdv_id):
-    rdv = Rendez_vous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id)
+def send_rdvSupprime_email(rdv_id,ortho_id):
+    rdv = Rendez_vous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id,patient__Patient__ortho=ortho_id)
     context = {
     "patient": rdv.patient,
     "ortho": rdv.patient.Patient.ortho,

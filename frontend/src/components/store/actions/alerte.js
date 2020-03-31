@@ -1,5 +1,4 @@
 import * as actionTypes from './actionTypes';
-import axiosAuth from "../../Axios"
 
 /**
  * Emet les messages du socket
@@ -38,41 +37,6 @@ export const nb_newRdv = (rdv_nonConfirme) => {
 };
 
 
-/**
- * Fetch le serveur pour compter le nombre de patient non active
- */
-export const load_nb_newPatient = () => {
-    return (dispatch, getState) => new Promise((resolve, reject) => {
-        const {new_patient} = getState().alerteReducer;
-        axiosAuth.get("/ortho/patient/alert_nonActive/")
-            .then(response => {
-                const {nonActive_patient} = response.data;
-                dispatch(nb_newPatient(nonActive_patient));
-                resolve(new_patient)
-            })
-            .catch(error => {
-                reject(error)
-            })
-    })
-};
-
-/**
- * Fetch le serveur pour compter le nombre de rendez-vous non confirmé dans le futur
- */
-export const load_nb_newRdv = () => {
-    return (dispatch, getState) => new Promise((resolve, reject) =>  {
-        const {new_rdv} = getState().alerteReducer;
-        axiosAuth.get("/ortho/rendez_vous/alert_nonConfirme/")
-            .then(response => {
-                const {rdv_nonConfirme} = response.data;
-                dispatch(nb_newRdv(rdv_nonConfirme));
-                resolve(new_rdv)
-            })
-            .catch(error => {
-                reject(error)
-            })
-    })
-};
 
 /**
  * Diminue de 1 le nombre de non active patient, car un patient a été activé ou refusé.

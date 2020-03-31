@@ -40,7 +40,16 @@ def overlapping(Model,debut,fin,ortho,instance=None):
     return overlapping.exists()
 
 
-def get_rdv_nonConfirme(ortho):
+def get_notifications(ortho):
+    """
+    Renvoie le nombre de rendez-vous non confirmé dans le futur et le nombre de patients
+    non activé
+    """
     today = datetime.now(tz=timezone('Europe/Paris'))
-    queryset = Rendez_vous.objects.filter(patient__Patient__ortho=ortho,confirme=False,debut__gte=today).count()
-    return queryset
+    nb_newRdv = Rendez_vous.objects.filter(patient__Patient__ortho=ortho,confirme=False,debut__gte=today).count()
+    nb_newPatient = User.objects.filter(is_active=False,Patient__ortho=ortho).count()
+    list_notifications = {
+        "nb_newRdv": nb_newRdv,
+        "nb_newPatient": nb_newPatient
+    } 
+    return list_notifications

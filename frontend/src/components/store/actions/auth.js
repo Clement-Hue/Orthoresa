@@ -75,15 +75,16 @@ export const authLogin = (email, password) => {
         })
             .then(response => {
                 let ls = new SecureLS();
-                const is_ortho =  response.data.is_ortho
+                const {data} = response
+                const is_ortho =  data.is_ortho
                 // on store les tokens et le role
                 TokenStorage.storeToken(response.data.access);
                 TokenStorage.storeRefreshToken(response.data.refresh);
                 ls.set("role", (is_ortho) ? "orthophoniste" : "patient");
                 if (is_ortho){
                     dispatch(connect_websocket()); // connection websocket si l'user est ortho
-                    dispatch(actions_alerte.load_nb_newPatient()) 
-                    dispatch(actions_alerte.load_nb_newRdv())
+                    dispatch(actions_alerte.nb_newPatient(data.notifications.nb_newPatient)) 
+                    dispatch(actions_alerte.nb_newRdv(data.notifications.nb_newRdv))
                 }
                 dispatch(authSuccess(is_ortho));
                 resolve(response)
@@ -108,10 +109,11 @@ export const autoLogin = () => {
         })
             .then(response => {
                 const {is_ortho} = getState().authReducer;
+                const {data} = response
                 if (is_ortho){
                     dispatch(connect_websocket()); // connection websocket si l'user est ortho
-                    dispatch(actions_alerte.load_nb_newPatient()) 
-                    dispatch(actions_alerte.load_nb_newRdv())
+                    dispatch(actions_alerte.nb_newPatient(data.notifications.nb_newPatient)) 
+                    dispatch(actions_alerte.nb_newRdv(data.notifications.nb_newRdv))
                 }
                 dispatch(authSuccess(is_ortho));
                 resolve(response);

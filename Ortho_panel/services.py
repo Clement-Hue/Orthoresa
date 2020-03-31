@@ -24,11 +24,10 @@ def active_patient(*,
     return patient
 
 def supprime_patient(*,
-                    ortho: User,
                     patient: User
                     ) -> User:
     patient.delete()
-    return ortho
+    return 
     
 @transaction.atomic
 def ajout_patient(*,
@@ -157,7 +156,7 @@ def update_rendezVous(*,
 
 
 def supprime_rendezVous(*,
-                        rendez_vous: Rendez_vous,
+                        rdv_id: int,
                         ortho: User
                         ): 
     """
@@ -165,7 +164,7 @@ def supprime_rendezVous(*,
     Si une erreur s'est produite durant l'envoie de mail, le rendez-vous ne sera pas
     supprimé, tout du moins aux premiers essaie.
     """
-    send_rdvSupprime_email.delay(rendez_vous.id)
+    send_rdvSupprime_email.delay(rdv_id=rdv_id,ortho_id=ortho.id)
     return
 
 @transaction.atomic

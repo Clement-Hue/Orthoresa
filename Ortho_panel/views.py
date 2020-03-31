@@ -16,7 +16,7 @@ from .serializers import InputParametreSerializer
 from .services import (active_patient, change_rdv_duration,ajout_patient, supprime_patient, 
     create_absence, update_absence, supprime_absence, create_rendezVous,update_rendezVous,
     supprime_rendezVous, update_parametre)
-from .querysets import get_absence, get_rendez_vous ,get_rdv_nonConfirme
+from .querysets import (get_absence, get_rendez_vous)
 
 class AbsenceListeView(ApiErrorsMixin,IsOrthoPermission,APIView):
     class OutputSerializer(serializers.ModelSerializer):
@@ -179,7 +179,7 @@ class Rendez_vousUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
     def put(self,request,rdv_id):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,patient__Patient__ortho=self.request.user)
+        rendez_vous = get_object_or_404(Rendez_vous.objects.select_related("patient"),pk=rdv_id,patient__Patient__ortho=self.request.user)
         rendez_vous = update_rendezVous(ortho=self.request.user,rendez_vous=rendez_vous,**serializer.validated_data)
         data = {
             "id":rendez_vous.id,
@@ -194,22 +194,11 @@ class Rendez_vousUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         }
         return Response(data=data,status=status.HTTP_200_OK)
 
-class Rendez_vousNonConfirmeAlertView(ApiErrorsMixin,IsADirectoryError,APIView):
-    class OutputSerializer(serializers.Serializer):
-        rdv_nonConfirme = serializers.IntegerField()
-    
-
-    def get(self, request):
-        queryset = get_rdv_nonConfirme(ortho=request.user)
-        data = {"rdv_nonConfirme":queryset} 
-        serializer = self.OutputSerializer(data)
-        return Response(serializer.data)
 
 class Rendez_vousSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
     def delete(self,request,rdv_id):
-        rendez_vous = get_object_or_404(Rendez_vous,pk=rdv_id,patient__Patient__ortho=self.request.user)
-        supprime_rendezVous(rendez_vous=rendez_vous,ortho=request.user)
+        supprime_rendezVous(rdv_id=rdv_id,ortho=request.user)
         return Response(status=status.HTTP_200_OK)
 
 
@@ -320,7 +309,7 @@ class PatientSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
     def delete(self,request,patient_id):
         patient = get_object_or_404(User,id=patient_id,Patient__ortho=self.request.user)
-        supprime_patient(ortho=self.request.user,patient=patient)
+        supprime_patient(patient=patient)
         return Response(status=status.HTTP_200_OK)
 
 
@@ -340,16 +329,5 @@ class PatientUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
         change_rdv_duration(patient=patient,**serializer.validated_data)
         return Response(status=status.HTTP_200_OK)
 
-
-class PatientNonActiveAlertView(ApiErrorsMixin,IsOrthoPermission,APIView):
-    class OutputSerializer(serializers.Serializer):
-        nonActive_patient = serializers.IntegerField()
-    
-
-    def get(self, request):
-        queryset = User.objects.filter(is_active=False,Patient__ortho=request.user).count()
-        data = {"nonActive_patient":queryset} 
-        serializer = self.OutputSerializer(data)
-        return Response(serializer.data)
 
 
