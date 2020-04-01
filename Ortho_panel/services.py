@@ -3,7 +3,6 @@ from django.core.exceptions import ValidationError
 from users.models import User,Patient
 from .models import Absence, Rendez_vous, ParametreOrtho, HoraireJour
 from .querysets import overlapping
-from users.emails import ActivationEmail
 from datetime import timedelta,datetime, time
 from users.services import create_patient
 from .utils import generate_password

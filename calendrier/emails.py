@@ -2,7 +2,11 @@ from templated_mail.mail import BaseEmailMessage
 import  locale
 from pytz import timezone
 
+
 class RendezVousPatientEmail(BaseEmailMessage):
+    """
+    Non utilisé, a été remplacé par les notifications
+    """
     template_name = "email_rdvPatient.html"
 
     def get_context_data(self):
@@ -15,9 +19,8 @@ class RendezVousPatientEmail(BaseEmailMessage):
 
 
 
-
-class RendezVousAnnule(BaseEmailMessage):
-    template_name = "email_rdvAnnule.html"
+class RendezVousCanceled(BaseEmailMessage):
+    template_name = "email_rdvCanceled.html"
 
     def get_context_data(self):
         context = super().get_context_data()

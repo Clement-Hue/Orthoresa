@@ -79,6 +79,8 @@ MIDDLEWARE = [
     "axes.middleware.AxesMiddleware"
 ]
 
+if DEBUG is False:
+    del MIDDLEWARE[0]
 
 ROOT_URLCONF = 'Website.urls'
 

@@ -6,12 +6,12 @@ from Ortho_panel.services import create_rendezVous
 from .utils import  time_to_string, time_to_datetime
 from datetime import timedelta, datetime
 from .querysets import liste_events
-from .emails import RendezVousAnnule, RendezVousPatientEmail 
 from pytz import timezone
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 from Ortho_panel.consumers import RDV_CANCELED, RDV_CREATED
 from django.forms.models import model_to_dict
+from .tasks import send_rdvCanceled_email 
 
 
 def check_overlap_event(*,
@@ -143,11 +143,5 @@ def annulation_rendezVous(*,
             "patient": model_to_dict(patient)
         }
     )
-    rendez_vous.delete()
-    if rendez_vous.confirme is True:
-        context = {
-            "patient": patient,
-            "date_rdv": rendez_vous.debut
-        }
-        RendezVousAnnule(context=context).send(to=[patient.Patient.ortho.email])
+    send_rdvCanceled_email.delay(rdv_id=rendez_vous.id)
     return

@@ -4,8 +4,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError 
 from .models import User,Patient
 from Ortho_panel.models import ParametreOrtho, HoraireJour, Rendez_vous
-from .emails import PasswordResetEmail
 from .utils import decode_uid
+from .tasks import send_resetPassword_email
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 from django.forms.models import model_to_dict
@@ -112,8 +112,7 @@ def initiate_reset_password(*,
                     ) -> User:
     if not user.has_usable_password():
         raise ValidationError('password invalide')
-    context = {"user":user}
-    PasswordResetEmail(context=context).send(to=[user.email])
+    send_resetPassword_email.delay(user_id=user.id)
     return user
 
 def reset_password(*,

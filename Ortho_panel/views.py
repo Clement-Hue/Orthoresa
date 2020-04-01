@@ -7,9 +7,7 @@ from rest_framework.response import Response
 from Website.permissions import IsOrthoPermission
 from .models import Rendez_vous, Absence, ParametreOrtho, HoraireJour
 from users.models import User, Patient
-from .emails import RendezVousEmail,RendezVousChangeEmail,RendezVousSupprime
 from rest_framework import serializers
-from users.emails import ActivationEmail
 from Website.mixins import ApiErrorsMixin
 from Website.utils import inline_serializer
 from .serializers import InputParametreSerializer 
@@ -33,6 +31,9 @@ class AbsenceListeView(ApiErrorsMixin,IsOrthoPermission,APIView):
         return Response(serializer.data)
 
 class AbsenceDetailView(ApiErrorsMixin,IsOrthoPermission,APIView):
+    """
+    Non utilisé
+    """
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = Absence
@@ -117,6 +118,9 @@ class Rendez_vousListeView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
 
 class Rendez_vousDetailView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
+    """
+    Non utilisé
+    """
     class OutputSerializer(serializers.ModelSerializer):
         patient = inline_serializer(many= False, fields={
             "nom": serializers.CharField(),

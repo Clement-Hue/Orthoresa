@@ -1,6 +1,6 @@
 from celery import  task
 from .models import User
-from .emails import (ActivationEmail, CreatePatientEmail)
+from .emails import (ActivationEmail, CreatePatientEmail, PasswordResetEmail)
 from smtplib import SMTPException
 
 
@@ -26,3 +26,10 @@ def send_createPatient_email(patient_id,ortho_id,password):
         "password": password
     }
     CreatePatientEmail(context=context).send(to=[patient.email])
+
+
+@task(autoretry_for=(SMTPException,User.DoesNotExist,))
+def send_resetPassword_email(user_id):
+    user = User.objects.get(id=user_id)
+    context = {"user":user}
+    PasswordResetEmail(context=context).send(to=[user.email])

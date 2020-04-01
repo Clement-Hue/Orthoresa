@@ -152,17 +152,17 @@ class InfoRdvModal extends Component {
                                 {`${hours > 0 ? `${hours} heure(s)` : ""} ${minutes > 0 ? `${minutes} minutes` : ""} (${heureDebut} - ${heureFin})`}
                             />
                         </ListItem>
-                        <ListItem hidden={rdv.commentaire === ""}>
-                            <ListItemIcon>
-                                <Comment/>
-                            </ListItemIcon>
-                            <ListItemText primary="Commentaire" secondary={`${rdv.commentaire}`}/>
-                        </ListItem>
                         <ListItem >
                             <ListItemIcon>
                                 <HowToReg/>
                             </ListItemIcon>
                             <ListItemText primary="Pris par" secondary={rdv.pris_par === "Ortho" ? "Vous" : "Le patient"}/>
+                        </ListItem>
+                        <ListItem hidden={rdv.commentaire === ""}>
+                            <ListItemIcon>
+                                <Comment/>
+                            </ListItemIcon>
+                            <ListItemText primary="Commentaire" secondary={`${rdv.commentaire}`}/>
                         </ListItem>
                         <ListItem hidden={rdv.confirme} >
                             <ListItemIcon>
