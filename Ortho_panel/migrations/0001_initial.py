@@ -35,7 +35,6 @@ class Migration(migrations.Migration):
                 ('fin', models.DateTimeField(db_index=True)),
                 ('commentaire', models.TextField(blank=True)),
                 ('confirme', models.BooleanField(default=False)),
-                ('pris_par', models.CharField(choices=[('Ortho', 'Ortho'), ('Patient', 'Patient')], default='Ortho', max_length=10)),
                 ('patient', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
             ],
         ),
