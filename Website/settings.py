@@ -52,7 +52,6 @@ INSTALLED_APPS = [
     'corsheaders',
     "axes",
     "channels",
-    'silk',
 
     "frontend",
     "Website",
@@ -78,6 +77,9 @@ MIDDLEWARE = [
     'Website.middleware.Fix_XMLHttpRequest',
     "axes.middleware.AxesMiddleware"
 ]
+
+if DEBUG is True:
+    INSTALLED_APPS+= ["silk"]
 
 if DEBUG is False:
     del MIDDLEWARE[0]
