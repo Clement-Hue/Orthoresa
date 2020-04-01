@@ -12,3 +12,4 @@ celery
 redis
 django-axes
 channels_redis
+django-silk==4.0.1
