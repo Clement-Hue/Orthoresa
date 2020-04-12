@@ -10,6 +10,7 @@ import routes from "./Routes";
 import moment from 'moment'
 import * as actions_auth from "./store/actions/auth"
 import * as actions_alerte from "./store/actions/alerte"
+import StickyFooter from 'react-sticky-footer';
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'));

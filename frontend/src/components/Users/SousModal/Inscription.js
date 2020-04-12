@@ -3,10 +3,12 @@ import axios from 'axios'
 import {withStyles} from "@material-ui/core/styles";
 import {
     Button,
+    Checkbox,
     DialogActions,
     DialogContent,
     DialogTitle,
     FormControl,
+    FormControlLabel,
     Input,
     InputAdornment,
     InputLabel,
@@ -51,6 +53,7 @@ class Inscription extends Component {
             errorIndicator: {},
             inscription_reussi: false,
             orthoIsncription: false,
+            CGU: false,
             liste_ortho: [],
             ortho: ""
         }
@@ -166,6 +169,11 @@ class Inscription extends Component {
             [e.target.name]: e.target.value
         })
     };
+    handleCheckCGU = (e) => {
+        this.setState({
+            [e.target.name]: e.target.checked
+        })
+    }
 
     handleKeyPress = (event) => {
         if (event.key === "Enter") {
@@ -200,7 +208,7 @@ class Inscription extends Component {
     };
 
     FormInscription = () => {
-        const {errors, errorIndicator} = this.state;
+        const {errors, errorIndicator,CGU} = this.state;
         const {classes} = this.props;
         const {liste_ortho, orthoIsncription, ortho} = this.state;
         return (
@@ -327,10 +335,21 @@ class Inscription extends Component {
                                 }
                             />
                         </FormControl>
+                        <FormControlLabel
+                        control={
+                            <Checkbox
+                                checked={CGU}
+                                onChange={this.handleCheckCGU}
+                                name="CGU"
+                                color="primary"
+                            />
+                            }
+                            label="J'accepte les conditions d'utilisation"
+                        />
                     </form>
                 </DialogContent>
                 <DialogActions className={classes.dialogActions}>
-                    <Button className={classes.button} variant="contained" onClick={this.handleInscription}>
+                    <Button disabled={!CGU} className={classes.button} variant="contained" onClick={this.handleInscription}>
                         S'enregistrer
                     </Button>
                 </DialogActions>
