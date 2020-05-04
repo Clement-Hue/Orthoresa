@@ -29,7 +29,7 @@ ReactDOM.render(
         <SnackbarProvider maxSnack={5} ref={notistackRef} action={(key) => (
             <Button onClick={closeNotifications(key)}> Ok </Button>
         )}>
-            <App/>
+                <App/>
         </SnackbarProvider>
     </Provider>,
     document.getElementById('root')

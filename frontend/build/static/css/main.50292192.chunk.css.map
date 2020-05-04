@@ -1,1 +1,0 @@
-{"version":3,"sources":["base.css"],"names":[],"mappings":"AAAA,gBACI,cACJ,CAEA,YACE,eACF,CAGA,kBACI,cAAc,CACd,UAAW,CACX,WACJ","file":"main.50292192.chunk.css","sourcesContent":[".cursor-pointer{\n    cursor: pointer;\n}\n\n.small-text {\n  font-size: small;\n}\n\n\n.image-responsive{\n    margin-top:2px;\n    width: 100%;\n    height: auto;\n}\n\n\n"]}

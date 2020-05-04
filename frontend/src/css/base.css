@@ -13,4 +13,26 @@
     height: auto;
 }
 
+#footer {
+  position: relative;
+  left:0;
+  right:0;
+  bottom:0;
+  height: 50px;
+  background-color: #ff7f50;
+}
+#wrap-footer{
 
+  height: 50px;
+}
+#wrapper{
+   min-height: calc(100vh - 50px);
+}
+
+h1{
+  font-size: 2em;
+  font-weight: bold;
+}
+h2{
+  font-size: 1.5em;
+}

@@ -103,7 +103,7 @@ export const authLogin = (email, password) => {
  * Sinon le déconnecte
  */
 export const autoLogin = () => {
-    return (dispatch,getState) => new Promise((resolve,reject) => {
+    return (dispatch,getState) =>  {
         axios.post('/auth/jwt/verify/', {
             token: TokenStorage.getRefreshToken()
         })
@@ -116,13 +116,11 @@ export const autoLogin = () => {
                     dispatch(actions_alerte.nb_newRdv(data.notifications.nb_newRdv))
                 }
                 dispatch(authSuccess(is_ortho));
-                resolve(response);
             })
             .catch(error => {
                 dispatch(logout());
-                reject(error)
             })
-    })
+    }
 };
 
 

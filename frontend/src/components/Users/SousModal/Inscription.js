@@ -1,4 +1,5 @@
 import React, {Component} from 'react';
+import routes from "Components/Routes";
 import axios from 'axios'
 import {withStyles} from "@material-ui/core/styles";
 import {
@@ -344,7 +345,7 @@ class Inscription extends Component {
                                 color="primary"
                             />
                             }
-                            label="J'accepte les conditions d'utilisation"
+                            label= {<>J'accepte <a href={routes.cgu} target="_blank" rel="noopener noreferrer">les conditions d'utilisation</a></>}
                         />
                     </form>
                 </DialogContent>

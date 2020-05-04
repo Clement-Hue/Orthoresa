@@ -8,7 +8,10 @@ const routes = { Ortho_panel ,
     home: "/",
     rendezVous: "/Rendez_vous",
     compte: "/user/compte/",
-    resetPassword: "/user/reset_password/:uid/:token"
+    resetPassword: "/user/reset_password/:uid/:token",
+    cgu: "/Condition-general-utilisation",
+    mentionLegal: "/mention-legal",
+    confidentialite: "/politique-confidentialité"
 }
 
 export default routes 

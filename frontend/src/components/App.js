@@ -2,7 +2,8 @@ import React, {Component, lazy, Suspense} from 'react';
 import {BrowserRouter as Router, Route, Switch} from "react-router-dom";
 import {CircularProgress} from "@material-ui/core"
 import NavDrawer from "./Header/NavigationBar"
-import {HomePage, NotFoundPage} from "./Pages/"
+import Footer from "./Footer/Footer"
+import {HomePage, NotFoundPage,Cgu,Confidentialite,MentionLegal} from "./Pages/"
 import ResetPasswordPage from './Users/ResetPasswordPage'
 import {withSnackbar} from 'notistack';
 import {connect} from 'react-redux'
@@ -10,7 +11,7 @@ import routes from "./Routes";
 import moment from 'moment'
 import * as actions_auth from "./store/actions/auth"
 import * as actions_alerte from "./store/actions/alerte"
-import StickyFooter from 'react-sticky-footer';
+
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'));
@@ -114,7 +115,7 @@ class App extends Component {
             <Router>
                 <NavDrawer />
                 <Suspense fallback={<this.loadingPage/>}>
-                    <Switch>
+                    <Switch >
                         <Route path={routes.home} exact component={HomePage}/>
                         <this.OrthoRoute path={routes.Ortho_panel.agenda} component={AgendaPage}/>
                         <this.OrthoRoute path={routes.Ortho_panel.listePatient} component={listePatientPage}/>
@@ -122,9 +123,13 @@ class App extends Component {
                         <this.AuthenticateRoute path={routes.rendezVous} component={ListeRdvPage}/>
                         <this.AuthenticateRoute path={routes.compte} component={ComptePage}/>
                         <Route path={routes.resetPassword} component={ResetPasswordPage}/>
+                        <Route path={routes.cgu} component={Cgu}/>
+                        <Route path={routes.mentionLegal} component={MentionLegal}/>
+                        <Route path={routes.confidentialite} component={Confidentialite}/>
                         <Route component={NotFoundPage}/>
                     </Switch>
                 </Suspense>
+                <Footer/>
             </Router>
         );
     }
