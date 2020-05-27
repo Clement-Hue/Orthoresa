@@ -3,7 +3,7 @@ import {BrowserRouter as Router, Route, Switch} from "react-router-dom";
 import {CircularProgress} from "@material-ui/core"
 import NavDrawer from "./Header/NavigationBar"
 import Footer from "./Footer/Footer"
-import {HomePage, NotFoundPage,Cgu,Confidentialite,MentionLegal} from "./Pages/"
+import {HomePage, NotFoundPage,CguPage,ConfidentialitePage,MentionLegalPage} from "./Pages/"
 import ResetPasswordPage from './Users/ResetPasswordPage'
 import {withSnackbar} from 'notistack';
 import {connect} from 'react-redux'
@@ -123,9 +123,9 @@ class App extends Component {
                         <this.AuthenticateRoute path={routes.rendezVous} component={ListeRdvPage}/>
                         <this.AuthenticateRoute path={routes.compte} component={ComptePage}/>
                         <Route path={routes.resetPassword} component={ResetPasswordPage}/>
-                        <Route path={routes.cgu} component={Cgu}/>
-                        <Route path={routes.mentionLegal} component={MentionLegal}/>
-                        <Route path={routes.confidentialite} component={Confidentialite}/>
+                        <Route path={routes.cgu} component={CguPage}/>
+                        <Route path={routes.mentionLegal} component={MentionLegalPage}/>
+                        <Route path={routes.confidentialite} component={ConfidentialitePage}/>
                         <Route component={NotFoundPage}/>
                     </Switch>
                 </Suspense>
