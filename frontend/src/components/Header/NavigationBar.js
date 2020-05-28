@@ -1,8 +1,8 @@
 import React, {Component} from 'react';
-import {connect} from 'react-redux'
+import {connect} from 'react-redux';
 import {Link, withRouter} from 'react-router-dom';
 import routes from "../Routes";
-import * as actions_auth from "../store/actions/auth"
+import * as actions_auth from "../store/actions/auth";
 import clsx from 'clsx';
 import {
     AppBar,
@@ -27,7 +27,7 @@ import SettingsIcon from '@material-ui/icons/Settings';
 import MenuIcon from '@material-ui/icons/Menu';
 import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import ConnectModal from "../Users/ConnectModal"
+import ConnectModal from "../Users/ConnectModal";
 
 const drawerWidth = 240;
 
@@ -113,21 +113,21 @@ class NavigationBar extends Component {
         super();
         this.state = {
             open: false,
-        }
+        };
     }
 
     /**
      * Permet la fermeture du menu drawer
      */
     handleDrawerOpen = () => {
-        this.setState({open: true})
+        this.setState({open: true});
     };
 
     /**
      * Permet l'ouverture du menu drawer
      */
     handleDrawerClose = () => {
-        this.setState({open: false})
+        this.setState({open: false});
     };
 
     /**
@@ -136,7 +136,7 @@ class NavigationBar extends Component {
      */
     handleDeconnexion = () => {
         this.props.logout();
-        this.props.history.push(routes.home)
+        this.props.history.push(routes.home);
     };
 
 
@@ -149,13 +149,13 @@ class NavigationBar extends Component {
         const {classes} = this.props;
         return (
             <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                      to={routes.rendezVous} selected={routes.rendezVous === pathname}>
+                to={routes.rendezVous} selected={routes.rendezVous === pathname}>
                 <ListItemIcon>
                     <DateRangeIcon/>
                 </ListItemIcon>
                 Mes rendez-vous
             </MenuItem>
-        )
+        );
     };
 
     /**
@@ -167,32 +167,32 @@ class NavigationBar extends Component {
         return (
             <div>
                 <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                          to={routes.Ortho_panel.agenda} selected={routes.Ortho_panel.agenda === pathname}>
+                    to={routes.Ortho_panel.agenda} selected={routes.Ortho_panel.agenda === pathname}>
                     <ListItemIcon>
-                        <Badge badgeContent={this.props.new_rdv} color="primary">
+                        <Badge badgeContent={this.props.new_rdv} color='primary'>
                             <DateRangeIcon/>
                         </Badge>
                     </ListItemIcon>
                     Agenda
                 </MenuItem>
                 <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                          to={routes.Ortho_panel.listePatient} selected={routes.Ortho_panel.listePatient === pathname}>
+                    to={routes.Ortho_panel.listePatient} selected={routes.Ortho_panel.listePatient === pathname}>
                     <ListItemIcon>
-                        <Badge badgeContent={this.props.new_patient} color="secondary">
+                        <Badge badgeContent={this.props.new_patient} color='secondary'>
                             <PeopleIcon/>
                         </Badge>
                     </ListItemIcon>
                     Liste des patients
                 </MenuItem>
                 <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                          to={routes.Ortho_panel.parametre} selected={routes.Ortho_panel.parametre === pathname}>
+                    to={routes.Ortho_panel.parametre} selected={routes.Ortho_panel.parametre === pathname}>
                     <ListItemIcon>
                         <SettingsIcon/>
                     </ListItemIcon>
                     Paramètres
                 </MenuItem>
             </div>
-        )
+        );
     };
 
 
@@ -203,17 +203,17 @@ class NavigationBar extends Component {
             <div className={classes.root}>
                 <CssBaseline/>
                 <AppBar
-                    position="fixed"
+                    position='fixed'
                     className={clsx(classes.appBar, {
                         [classes.appBarShift]: open,
                     })}
                 >
                     <Toolbar>
                         <IconButton
-                            color="inherit"
-                            aria-label="open drawer"
+                            color='inherit'
+                            aria-label='open drawer'
                             onClick={this.handleDrawerOpen}
-                            edge="start"
+                            edge='start'
                             className={clsx(classes.menuButton, open && classes.hide)}
                         >
                             <MenuIcon/>
@@ -223,7 +223,7 @@ class NavigationBar extends Component {
                         </Typography>
                         {this.props.isAuthenticated ?
                             <Button variant='contained' className={classes.button}
-                                    onClick={this.handleDeconnexion}> Déconnexion</Button>
+                                onClick={this.handleDeconnexion}> Déconnexion</Button>
                             :
                             <ConnectModal/>
                         }
@@ -231,7 +231,7 @@ class NavigationBar extends Component {
                 </AppBar>
                 <Drawer
                     className={classes.drawer}
-                    anchor="left"
+                    anchor='left'
                     open={open}
                     onClose={this.handleDrawerClose}
                     classes={{
@@ -246,7 +246,7 @@ class NavigationBar extends Component {
                     <MenuList>
                         {!this.props.isAuthenticated ?
                             <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                                      to={routes.home} selected={routes.home === pathname}>
+                                to={routes.home} selected={routes.home === pathname}>
                                 <ListItemIcon>
                                     <HomeIcon/>
                                 </ListItemIcon>
@@ -264,7 +264,7 @@ class NavigationBar extends Component {
                                 }
                                 <Divider/>
                                 <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                                          to={routes.compte} selected={routes.compte === pathname}>
+                                    to={routes.compte} selected={routes.compte === pathname}>
                                     <ListItemIcon>
                                         <AccountCircleIcon/>
                                     </ListItemIcon>
@@ -283,7 +283,7 @@ class NavigationBar extends Component {
 
                 </main>
             </div>
-        )
+        );
     }
 }
 
@@ -293,16 +293,14 @@ const mapStateToProps = state => {
         is_ortho: state.authReducer.is_ortho,
         new_patient: state.alerteReducer.new_patient,
         new_rdv: state.alerteReducer.new_rdv
-    }
+    };
 };
 
 const mapDispatchToProps = dispatch => {
     return {
         logout: () => dispatch(actions_auth.logout()),
-    }
+    };
 };
 
 // withRouter pour l'history
-export default withRouter(connect(mapStateToProps, mapDispatchToProps)
-(withStyles(styles, {withTheme: true})(NavigationBar)))
-
+export default withRouter(connect(mapStateToProps, mapDispatchToProps) (withStyles(styles, {withTheme: true})(NavigationBar)));

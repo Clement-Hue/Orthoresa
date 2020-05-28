@@ -1,6 +1,6 @@
 import React, {Component} from 'react';
 import routes from "Components/Routes";
-import axios from 'axios'
+import axios from 'axios';
 import {withStyles} from "@material-ui/core/styles";
 import {
     Button,
@@ -16,8 +16,8 @@ import {
     Link,
     MenuItem,
     Select
-} from "@material-ui/core"
-import {Lock, Mail, Person, Phone} from "@material-ui/icons"
+} from "@material-ui/core";
+import {Lock, Mail, Person, Phone} from "@material-ui/icons";
 import Alert from '@material-ui/lab/Alert';
 
 const styles = theme => ({
@@ -57,7 +57,7 @@ class Inscription extends Component {
             CGU: false,
             liste_ortho: [],
             ortho: ""
-        }
+        };
     }
 
     /**
@@ -73,14 +73,14 @@ class Inscription extends Component {
         let url = "/auth/registration/";
         if (this.state.orthoIsncription) {
             url = "/auth/registration/ortho/";
-            delete data.ortho
+            delete data.ortho;
         }
         axios.post(url, data)
             .then(response => {
                 // On affiche le message de succé et on s'assure que le tab ne s'affiche pas 
                 this.setState({
                     inscription_reussi: true,
-                })
+                });
                 this.props.hidenTab();
             })
             .catch(error => {
@@ -90,13 +90,13 @@ class Inscription extends Component {
                 const list_errors = error.response.data.errors;
                 list_errors.forEach(error => {
                     errors.push(error.message);
-                    errorIndicator[error.field] = true
+                    errorIndicator[error.field] = true;
                 });
                 this.setState({
                     errorIndicator,
                     errors,
                 });
-            })
+            });
     }
 
     /**
@@ -111,15 +111,15 @@ class Inscription extends Component {
                 this.setState({
                     liste_ortho: liste_ortho,
                     ortho: liste_ortho[0] !== undefined ? liste_ortho[0].id : "",
-                })
-            }).catch(error => console.log(error))
+                });
+            }).catch(error => console.log(error));
     }
 
 
     handleOrthoInscription = () => {
         this.setState({
             orthoIsncription: true
-        })
+        });
     };
 
     /**
@@ -135,19 +135,19 @@ class Inscription extends Component {
             if (this.state[field] === '') {
                 errorIndicator[field] = true;
                 if (errors.length === 0)
-                    errors.push("Veuillez remplir tous les champs obligatoires")
+                    errors.push("Veuillez remplir tous les champs obligatoires");
             }
         });
         if (this.state.password_confirm !== this.state.password) {
             errorIndicator.password = true;
-            errors.push("Les mots de passe ne correspondent pas")
+            errors.push("Les mots de passe ne correspondent pas");
         }
         if (errors.length > 0) {
             this.setState({
                 errorIndicator,
                 errors,
             });
-            return
+            return;
         }
         let data = {
             nom: this.state.nom,
@@ -157,7 +157,7 @@ class Inscription extends Component {
             ortho: this.state.ortho,
             password: this.state.password,
         };
-        this.inscription(data)
+        this.inscription(data);
     };
 
     /**
@@ -168,18 +168,18 @@ class Inscription extends Component {
         e.preventDefault();
         this.setState({
             [e.target.name]: e.target.value
-        })
+        });
     };
     handleCheckCGU = (e) => {
         this.setState({
             [e.target.name]: e.target.checked
-        })
+        });
     }
 
     handleKeyPress = (event) => {
         if (event.key === "Enter") {
             event.preventDefault();
-            this.handleInscription(event)
+            this.handleInscription(event);
         }
     };
 
@@ -200,12 +200,12 @@ class Inscription extends Component {
                     inscription
                 </DialogContent>
                 <DialogActions>
-                    <Button className={classes.button} variant="contained" onClick={this.props.handleClose}>
+                    <Button className={classes.button} variant='contained' onClick={this.props.handleClose}>
                         Fermer
                     </Button>
                 </DialogActions>
             </>
-        )
+        );
     };
 
     FormInscription = () => {
@@ -214,12 +214,12 @@ class Inscription extends Component {
         const {liste_ortho, orthoIsncription, ortho} = this.state;
         return (
             <>
-                <DialogTitle id="dialog-title" onClose={this.props.handleClose}>
+                <DialogTitle id='dialog-title' onClose={this.props.handleClose}>
                     Inscrivez-vous
                     {orthoIsncription ? "" :
-                        <div className="small-text text-muted ">
-                            Vous êtes orthophoniste ? <Link component="button"
-                                                            onClick={this.handleOrthoInscription}> cliquez ici </Link>
+                        <div className='small-text text-muted '>
+                            Vous êtes orthophoniste ? <Link component='button'
+                                onClick={this.handleOrthoInscription}> cliquez ici </Link>
                         </div>
                     }
                 </DialogTitle>
@@ -227,17 +227,17 @@ class Inscription extends Component {
 
                     <form noValidate>
                         {errors.map(error => (
-                            <Alert variant="filled" severity="error" key={error}>{error}</Alert>
+                            <Alert variant='filled' severity='error' key={error}>{error}</Alert>
                         ))}
                         {orthoIsncription ? "" :
-                            <FormControl fullWidth margin="dense" error={errorIndicator.ortho}>
-                                <InputLabel variant="outlined" id="select-ortho-label">Selectionnez votre
+                            <FormControl fullWidth margin='dense' error={errorIndicator.ortho}>
+                                <InputLabel variant='outlined' id='select-ortho-label'>Selectionnez votre
                                     orthophoniste:</InputLabel>
                                 <Select
-                                    labelId="select-ortho-label"
-                                    name="ortho"
+                                    labelId='select-ortho-label'
+                                    name='ortho'
                                     onChange={this.handleInputChange}
-                                    id="select-plage"
+                                    id='select-plage'
                                     value={ortho}
                                 >
                                     {liste_ortho.map((ortho, key) => (
@@ -246,135 +246,135 @@ class Inscription extends Component {
                                 </Select>
                             </FormControl>
                         }
-                        <FormControl className={classes.input} margin="dense" error={errorIndicator.nom}>
-                            <InputLabel htmlFor="nom-input">Nom</InputLabel>
+                        <FormControl className={classes.input} margin='dense' error={errorIndicator.nom}>
+                            <InputLabel htmlFor='nom-input'>Nom</InputLabel>
                             <Input
-                                name="nom"
-                                placeholder="Entrez votre nom"
-                                type="text"
-                                id="nom-input"
+                                name='nom'
+                                placeholder='Entrez votre nom'
+                                type='text'
+                                id='nom-input'
                                 onChange={this.handleInputChange}
                                 startAdornment={
-                                    <InputAdornment position="start">
+                                    <InputAdornment position='start'>
                                         <Person/>
                                     </InputAdornment>
                                 }
                             />
                         </FormControl>
-                        <FormControl className={classes.input} margin="dense" error={errorIndicator.prenom}>
-                            <InputLabel htmlFor="prenom-input">Prénom</InputLabel>
+                        <FormControl className={classes.input} margin='dense' error={errorIndicator.prenom}>
+                            <InputLabel htmlFor='prenom-input'>Prénom</InputLabel>
                             <Input
-                                name="prenom"
-                                placeholder="Entrez votre prénom"
-                                type="text"
-                                id="prenom-input"
+                                name='prenom'
+                                placeholder='Entrez votre prénom'
+                                type='text'
+                                id='prenom-input'
                                 onChange={this.handleInputChange}
                                 startAdornment={
-                                    <InputAdornment position="start">
+                                    <InputAdornment position='start'>
                                         <Person/>
                                     </InputAdornment>
                                 }
                             />
                         </FormControl>
-                        <FormControl fullWidth margin="dense" error={errorIndicator.email}>
-                            <InputLabel htmlFor="email-input">Adresse email</InputLabel>
+                        <FormControl fullWidth margin='dense' error={errorIndicator.email}>
+                            <InputLabel htmlFor='email-input'>Adresse email</InputLabel>
                             <Input
-                                name="email"
-                                placeholder="Entrez votre adresse email"
-                                type="email"
-                                id="email-input"
+                                name='email'
+                                placeholder='Entrez votre adresse email'
+                                type='email'
+                                id='email-input'
                                 onChange={this.handleInputChange}
                                 startAdornment={
-                                    <InputAdornment position="start">
+                                    <InputAdornment position='start'>
                                         <Mail/>
                                     </InputAdornment>
                                 }
                             />
                         </FormControl>
-                        <FormControl fullWidth margin="dense" error={errorIndicator.numero_tel}>
-                            <InputLabel htmlFor="phone-input">Numéro de téléphone (Optionnel</InputLabel>
+                        <FormControl fullWidth margin='dense' error={errorIndicator.numero_tel}>
+                            <InputLabel htmlFor='phone-input'>Numéro de téléphone (Optionnel</InputLabel>
                             <Input
-                                name="numero_tel"
-                                placeholder="Entrez votre numéro de téléphone"
-                                type="text"
-                                id="phone-input"
+                                name='numero_tel'
+                                placeholder='Entrez votre numéro de téléphone'
+                                type='text'
+                                id='phone-input'
                                 onChange={this.handleInputChange}
                                 startAdornment={
-                                    <InputAdornment position="start">
+                                    <InputAdornment position='start'>
                                         <Phone/>
                                     </InputAdornment>
                                 }
                             />
                         </FormControl>
-                        <FormControl fullWidth margin="dense" error={errorIndicator.password}>
-                            <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
+                        <FormControl fullWidth margin='dense' error={errorIndicator.password}>
+                            <InputLabel htmlFor='password-input'>Mot de passe</InputLabel>
                             <Input
-                                name="password"
-                                placeholder="Entrez votre mot de passe"
-                                type="password"
-                                id="password-input"
+                                name='password'
+                                placeholder='Entrez votre mot de passe'
+                                type='password'
+                                id='password-input'
                                 onChange={this.handleInputChange}
                                 startAdornment={
-                                    <InputAdornment position="start">
+                                    <InputAdornment position='start'>
                                         <Lock/>
                                     </InputAdornment>
                                 }
                             />
                         </FormControl>
-                        <FormControl fullWidth margin="dense" error={errorIndicator.password}>
-                            <InputLabel htmlFor="password-confirm-input">Confirmez votre mot de passe</InputLabel>
+                        <FormControl fullWidth margin='dense' error={errorIndicator.password}>
+                            <InputLabel htmlFor='password-confirm-input'>Confirmez votre mot de passe</InputLabel>
                             <Input
-                                name="password_confirm"
-                                placeholder="Confirmez votre mot de passe"
-                                type="password"
-                                id="password-confirm-input"
+                                name='password_confirm'
+                                placeholder='Confirmez votre mot de passe'
+                                type='password'
+                                id='password-confirm-input'
                                 onChange={this.handleInputChange}
                                 startAdornment={
-                                    <InputAdornment position="start">
+                                    <InputAdornment position='start'>
                                         <Lock/>
                                     </InputAdornment>
                                 }
                             />
                         </FormControl>
                         <FormControlLabel
-                        control={
-                            <Checkbox
-                                checked={CGU}
-                                onChange={this.handleCheckCGU}
-                                name="CGU"
-                                color="primary"
-                            />
+                            control={
+                                <Checkbox
+                                    checked={CGU}
+                                    onChange={this.handleCheckCGU}
+                                    name='CGU'
+                                    color='primary'
+                                />
                             }
-                            label= {<>J'accepte <a href={routes.cgu} target="_blank" rel="noopener noreferrer">les conditions d'utilisation</a></>}
+                            label= {<>J'accepte <a href={routes.cgu} target='_blank' rel='noopener noreferrer'>les conditions d'utilisation</a></>}
                         />
                     </form>
                 </DialogContent>
                 <DialogActions className={classes.dialogActions}>
-                    <Button disabled={!CGU} className={classes.button} variant="contained" onClick={this.handleInscription}>
+                    <Button disabled={!CGU} className={classes.button} variant='contained' onClick={this.handleInscription}>
                         S'enregistrer
                     </Button>
                 </DialogActions>
             </>
-        )
+        );
     }
 
 
 
     componentDidMount() {
-        this.load_ortho()
+        this.load_ortho();
     }
 
     render() {
         const {inscription_reussi} = this.state;
         return (
             <>
-            {inscription_reussi ? 
-                <this.SuccessMessage/> 
-                : <this.FormInscription/>}
+                {inscription_reussi ? 
+                    <this.SuccessMessage/> 
+                    : <this.FormInscription/>}
             </>
-        )
+        );
     }
 }
 
-export default withStyles(styles)(Inscription)
+export default withStyles(styles)(Inscription);
 

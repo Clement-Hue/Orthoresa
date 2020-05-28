@@ -1,7 +1,7 @@
 import React, {Component} from 'react';
 import {withRouter} from 'react-router-dom';
 import {connect} from 'react-redux';
-import * as actions_auth from "../../store/actions/auth"
+import * as actions_auth from "../../store/actions/auth";
 import routes from "../../Routes";
 import {withStyles} from "@material-ui/core/styles";
 import {
@@ -16,9 +16,9 @@ import {
     InputAdornment,
     InputLabel,
     Link
-} from "@material-ui/core"
+} from "@material-ui/core";
 import Alert from '@material-ui/lab/Alert';
-import {AccountCircle, Lock, Mail} from "@material-ui/icons"
+import {AccountCircle, Lock, Mail} from "@material-ui/icons";
 
 const styles = theme => ({
     button: {
@@ -45,7 +45,7 @@ class Connexion extends Component {
             password: '',
             errors: [],
             errorIndicator: {}
-        }
+        };
     }
 
     /**
@@ -67,9 +67,9 @@ class Connexion extends Component {
                 errorIndicator,
                 errors,
             });
-            return
+            return;
         }
-        this.connectUser()
+        this.connectUser();
     };
 
     /**
@@ -81,7 +81,7 @@ class Connexion extends Component {
                 if (response.data.is_ortho)
                     this.props.history.push(routes.Ortho_panel.agenda);
                 else
-                    this.props.history.push(routes.rendezVous)
+                    this.props.history.push(routes.rendezVous);
             })
             .catch(error => {
                 let errors = [];
@@ -95,14 +95,14 @@ class Connexion extends Component {
                 this.setState({
                     errors,
                     errorIndicator
-                })
-            })
+                });
+            });
     }
 
     handleKeyPress = (event) => {
         if (event.key === "Enter") {
             event.preventDefault();
-            this.handleSubmit()
+            this.handleSubmit();
         }
     };
 
@@ -115,7 +115,7 @@ class Connexion extends Component {
         e.preventDefault();
         this.setState({
             [e.target.name]: e.target.value
-        })
+        });
     };
 
 
@@ -124,25 +124,25 @@ class Connexion extends Component {
         const {classes} = this.props;
         return (
             <>
-                <DialogTitle id="dialog-title" onClose={this.props.handleClose}>
+                <DialogTitle id='dialog-title' onClose={this.props.handleClose}>
                     <AccountCircle style={{fontSize: 40}}/> Connexion
                 </DialogTitle>
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>
                     {errors.map(error => (
-                        <Alert variant="filled" severity="error" key={error}>{error}</Alert>
+                        <Alert variant='filled' severity='error' key={error}>{error}</Alert>
                     ))}
                     <form noValidate>
                         <FormControl fullWidth error={errorIndicator.email}>
-                            <InputLabel htmlFor="email-input">Adresse email</InputLabel>
+                            <InputLabel htmlFor='email-input'>Adresse email</InputLabel>
                             <Input
-                                name="email"
-                                placeholder="Entrez votre adresse email"
-                                type="email"
+                                name='email'
+                                placeholder='Entrez votre adresse email'
+                                type='email'
                                 autoFocus
-                                id="email-input"
+                                id='email-input'
                                 onChange={this.handleInputChange}
                                 startAdornment={
-                                    <InputAdornment position="start">
+                                    <InputAdornment position='start'>
                                         <Mail/>
                                     </InputAdornment>
                                 }
@@ -150,23 +150,23 @@ class Connexion extends Component {
                         </FormControl>
 
                         <FormControl fullWidth error={errorIndicator.password}>
-                            <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
+                            <InputLabel htmlFor='password-input'>Mot de passe</InputLabel>
                             <Input
-                                name="password"
-                                placeholder="Entrez votre mot de passe"
-                                type="password"
-                                id="password-input"
+                                name='password'
+                                placeholder='Entrez votre mot de passe'
+                                type='password'
+                                id='password-input'
                                 onChange={this.handleInputChange}
                                 startAdornment={
-                                    <InputAdornment position="start">
+                                    <InputAdornment position='start'>
                                         <Lock/>
                                     </InputAdornment>
                                 }
                             />
                         </FormControl>
                         <DialogContentText>
-                            Mot de passe oublié ? <Link component="button"
-                                                        onClick={this.props.showModal.bind(this, "resetPassword")}>cliquez
+                            Mot de passe oublié ? <Link component='button'
+                                onClick={this.props.showModal.bind(this, "resetPassword")}>cliquez
                             ici</Link>
                         </DialogContentText>
                     </form>
@@ -174,12 +174,12 @@ class Connexion extends Component {
 
                 <DialogActions className={classes.dialogActions}>
                     {this.props.loading ? (
-                        <Button variant="contained" disabled className={classes.button}>
+                        <Button variant='contained' disabled className={classes.button}>
                             <CircularProgress size={24}/>
                             Chargement...
                         </Button>
                     ) : (
-                        <Button variant="contained" className={classes.button} onClick={this.handleSubmit}>
+                        <Button variant='contained' className={classes.button} onClick={this.handleSubmit}>
                             Connexion
                         </Button>
                     )}
@@ -195,15 +195,14 @@ const mapStateToProps = state => {
         isAuthenticated: state.authReducer.isAuthenticated,
         loading: state.authReducer.loading,
         error: state.authReducer.error
-    }
+    };
 };
 
 const mapDispatchToProps = dispatch => {
     return {
         authLogin: (email, password) => dispatch(actions_auth.authLogin(email, password))
-    }
+    };
 };
 
 
-export default withRouter(connect(mapStateToProps, mapDispatchToProps)
-(withStyles(styles, {withTheme: true})(Connexion)))
+export default withRouter(connect(mapStateToProps, mapDispatchToProps) (withStyles(styles, {withTheme: true})(Connexion)));

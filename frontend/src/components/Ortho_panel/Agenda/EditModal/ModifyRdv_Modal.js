@@ -11,13 +11,13 @@ import {
     Input,
     InputLabel,
     Switch
-} from "@material-ui/core"
+} from "@material-ui/core";
 import {withStyles} from "@material-ui/core/styles";
 import Alert from '@material-ui/lab/Alert';
-import moment from 'moment'
-import axiosAuth from "Components/Axios"
-import {connect} from 'react-redux'
-import * as actions_alerte from "Components/store/actions/alerte"
+import moment from 'moment';
+import axiosAuth from "Components/Axios";
+import {connect} from 'react-redux';
+import * as actions_alerte from "Components/store/actions/alerte";
 
 
 const styles = theme => ({
@@ -50,7 +50,7 @@ class ModifyRdv_Modal extends Component {
             errorIndicator: {},
             alert_mail: false,
             loading: false
-        }
+        };
     }
 
     /**
@@ -68,22 +68,22 @@ class ModifyRdv_Modal extends Component {
                 // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été confirmé
                 const today = new Date();
                 if (data.debut >= today && this.props.rdv.confirme === false && data.confirme === true) {
-                    this.props.newRdv_minus_one()
+                    this.props.newRdv_minus_one();
                 }
             }).catch(error => {
-            let errors = [];
-            let errorIndicator = {};
-            const list_errors = error.response.data.errors;
-            list_errors.forEach(error => {
-                errors.push(error.message);
-                errorIndicator[error.field] = true
+                let errors = [];
+                let errorIndicator = {};
+                const list_errors = error.response.data.errors;
+                list_errors.forEach(error => {
+                    errors.push(error.message);
+                    errorIndicator[error.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                    loading: false
+                });
             });
-            this.setState({
-                errorIndicator,
-                errors,
-                loading: false
-            });
-        });
     }
 
 
@@ -98,19 +98,19 @@ class ModifyRdv_Modal extends Component {
         let errorIndicator = {};
         if (startDateTime >= endDateTime) {
             errors.push('Veuillez saisir des heures correctes');
-            errorIndicator.date = true
+            errorIndicator.date = true;
         }
         if (errors.length > 0) {
             this.setState({
                 errorIndicator,
                 errors
-            })
+            });
         } else {
             const data = {
                 debut: startDateTime, fin: endDateTime, commentaire: this.state.commentaire,
                 confirme: this.state.confirme,
             };
-            this.Modify_Rendez_vous(data)
+            this.Modify_Rendez_vous(data);
         }
     };
 
@@ -129,9 +129,9 @@ class ModifyRdv_Modal extends Component {
             [e.target.name]: e.target.value,
         }, () => {
             if (confirme === true && (rdv_debut !== this.state.dateDebut || this.props.heureDebut !== this.state.heureDebut)) {
-                this.setState({alert_mail: true})
+                this.setState({alert_mail: true});
             } else if (alert_mail === true) {
-                this.setState({alert_mail: false})
+                this.setState({alert_mail: false});
             }
         });
     };
@@ -144,7 +144,7 @@ class ModifyRdv_Modal extends Component {
         this.setState({
             [e.target.name]: e.target.checked,
             alert_mail: e.target.checked
-        })
+        });
     };
 
     /**
@@ -153,7 +153,7 @@ class ModifyRdv_Modal extends Component {
     handleKeyPress = (event) => {
         if (event.key === "Enter") {
             event.preventDefault();
-            this.handleSubmit()
+            this.handleSubmit();
         }
     };
 
@@ -169,47 +169,47 @@ class ModifyRdv_Modal extends Component {
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>
                     <form noValidate>
                         {errors.map(error => (
-                            <Alert variant="filled" severity="error" key={error}>{error}</Alert>
+                            <Alert variant='filled' severity='error' key={error}>{error}</Alert>
                         ))}
 
                         <FormControl fullWidth error={errorIndicator.debut || errorIndicator.fin}>
-                            <InputLabel htmlFor="jour-input">Jour</InputLabel>
+                            <InputLabel htmlFor='jour-input'>Jour</InputLabel>
                             <Input
-                                name="dateDebut"
-                                type="date"
-                                id="jour-input"
+                                name='dateDebut'
+                                type='date'
+                                id='jour-input'
                                 value={dateDebut}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
-                        <FormControl margin="normal" className={classes.input}
-                                     error={errorIndicator.debut || errorIndicator.date}>
-                            <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
+                        <FormControl margin='normal' className={classes.input}
+                            error={errorIndicator.debut || errorIndicator.date}>
+                            <InputLabel htmlFor='heureDebut-input'>Heure de début</InputLabel>
                             <Input
-                                name="heureDebut"
-                                type="time"
-                                id="heureDebut-input"
+                                name='heureDebut'
+                                type='time'
+                                id='heureDebut-input'
                                 value={heureDebut}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
-                        <FormControl margin="normal" className={classes.input}
-                                     error={errorIndicator.fin || errorIndicator.date}>
-                            <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
+                        <FormControl margin='normal' className={classes.input}
+                            error={errorIndicator.fin || errorIndicator.date}>
+                            <InputLabel htmlFor='heureFin-input'>Heure de fin</InputLabel>
                             <Input
-                                name="heureFin"
-                                type="time"
-                                id="heureFin-input"
+                                name='heureFin'
+                                type='time'
+                                id='heureFin-input'
                                 value={heureFin}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
                         <FormControl fullWidth error={errorIndicator.commentaire}>
-                            <InputLabel htmlFor="commentaire-input">Commentaire (Optionnel)</InputLabel>
+                            <InputLabel htmlFor='commentaire-input'>Commentaire (Optionnel)</InputLabel>
                             <Input
-                                name="commentaire"
-                                type="text"
-                                id="commentaire-input"
+                                name='commentaire'
+                                type='text'
+                                id='commentaire-input'
                                 multiline={true}
                                 rows={4}
                                 value={commentaire}
@@ -219,9 +219,9 @@ class ModifyRdv_Modal extends Component {
                         <FormGroup hidden={this.props.rdv.confirme} row>
                             <FormControlLabel
                                 control={
-                                    <Switch name="confirme" checked={this.state.confirme} onChange={this.handleSwitch}/>
+                                    <Switch name='confirme' checked={this.state.confirme} onChange={this.handleSwitch}/>
                                 }
-                                label="Confirmer le rendez-vous"
+                                label='Confirmer le rendez-vous'
                             />
                         </FormGroup>
 
@@ -230,17 +230,17 @@ class ModifyRdv_Modal extends Component {
                 <DialogActions>
                     <div hidden={!alert_mail} className='col text-muted'>Un email sera envoyé au patient</div>
                     {(this.state.loading && alert_mail) ? (
-                        <Button className={classes.button} variant="contained" disabled>
+                        <Button className={classes.button} variant='contained' disabled>
                             <CircularProgress size={24}/>
                             Envoi du mail...
                         </Button>
                     ) : (
-                        <Button className={classes.button} variant="contained"
-                                onClick={this.handleSubmit}>Enregistrer </Button>
+                        <Button className={classes.button} variant='contained'
+                            onClick={this.handleSubmit}>Enregistrer </Button>
                     )}
                 </DialogActions>
             </>
-        )
+        );
     }
 
 }
@@ -248,7 +248,7 @@ class ModifyRdv_Modal extends Component {
 const mapDispatchToProps = dispatch => {
     return {
         newRdv_minus_one: () => dispatch(actions_alerte.newRdv_minus_one())
-    }
+    };
 };
 
-export default connect(null, mapDispatchToProps)(withStyles(styles)(ModifyRdv_Modal))
+export default connect(null, mapDispatchToProps)(withStyles(styles)(ModifyRdv_Modal));

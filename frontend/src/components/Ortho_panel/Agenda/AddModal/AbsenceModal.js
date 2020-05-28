@@ -1,9 +1,9 @@
 import React, {Component} from 'react';
-import {Button, DialogActions, DialogContent, FormControl, Input, InputLabel} from "@material-ui/core"
+import {Button, DialogActions, DialogContent, FormControl, Input, InputLabel} from "@material-ui/core";
 import {withStyles} from "@material-ui/core/styles";
-import Alert from '@material-ui/lab/Alert'
+import Alert from '@material-ui/lab/Alert';
 import moment from 'moment';
-import axiosAuth from "Components/Axios"
+import axiosAuth from "Components/Axios";
 
 const styles = theme => ({
     tabTitle: {
@@ -37,7 +37,7 @@ class AbsenceModal extends Component {
             raison: '',
             errors: [],
             errorIndicator: {date: false,debut: false, fin: false}
-        }
+        };
     }
 
     /**
@@ -51,18 +51,18 @@ class AbsenceModal extends Component {
                 this.props.new_event(new_abs, "abs");
                 this.props.closeModal();
             }).catch(error => {
-            let errorIndicator = {};
-            let errors = [];
-            const list_errors = error.response.data.errors;
-            list_errors.forEach(error => {
-                errors.push(error.message);
-                errorIndicator[error.field] = true
+                let errorIndicator = {};
+                let errors = [];
+                const list_errors = error.response.data.errors;
+                list_errors.forEach(error => {
+                    errors.push(error.message);
+                    errorIndicator[error.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                });
             });
-            this.setState({
-                errorIndicator,
-                errors,
-            });
-        });
     }
 
     /**
@@ -76,16 +76,16 @@ class AbsenceModal extends Component {
         let errorIndicator = {};
         if (startDateTime >= endDateTime){
             errors.push('Veuillez saisir des dates correctes');
-            errorIndicator.date = true
+            errorIndicator.date = true;
         }
         if (errors.length > 0) {
             this.setState({
                 errorIndicator,
                 errors
-            })
+            });
         } else {
             const data = {debut: startDateTime, fin: endDateTime, raison: this.state.raison};
-            this.Create_Absence(data)
+            this.Create_Absence(data);
         }
     };
 
@@ -95,7 +95,7 @@ class AbsenceModal extends Component {
     handleKeyPress = (event) => {
         if (event.key === "Enter") {
             event.preventDefault();
-            this.handleSubmit()
+            this.handleSubmit();
         }
     };
 
@@ -108,7 +108,7 @@ class AbsenceModal extends Component {
         e.preventDefault();
         this.setState({
             [e.target.name]: e.target.value
-        })
+        });
     };
 
 
@@ -121,58 +121,58 @@ class AbsenceModal extends Component {
                 <DialogContent onKeyPress={this.handleKeyPress}>
                     <form noValidate>
                         {errors.map(error => (
-                            <Alert variant="filled" severity="error" key={error}>{error}</Alert>
+                            <Alert variant='filled' severity='error' key={error}>{error}</Alert>
                         ))}
-                        <FormControl margin="dense" className={classes.input} error={errorIndicator.date || errorIndicator.debut}>
-                            <InputLabel htmlFor="date-debut-input">Date de début</InputLabel>
+                        <FormControl margin='dense' className={classes.input} error={errorIndicator.date || errorIndicator.debut}>
+                            <InputLabel htmlFor='date-debut-input'>Date de début</InputLabel>
                             <Input
-                                name="dateDebut"
-                                type="date"
-                                id="date-debut-input"
+                                name='dateDebut'
+                                type='date'
+                                id='date-debut-input'
                                 value={dateDebut}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
 
-                        <FormControl margin="dense" className={classes.input} error={errorIndicator.date || errorIndicator.fin}>
-                            <InputLabel htmlFor="date-fin-input">Date de fin</InputLabel>
+                        <FormControl margin='dense' className={classes.input} error={errorIndicator.date || errorIndicator.fin}>
+                            <InputLabel htmlFor='date-fin-input'>Date de fin</InputLabel>
                             <Input
-                                name="dateFin"
-                                type="date"
-                                id="date-fin-input"
+                                name='dateFin'
+                                type='date'
+                                id='date-fin-input'
                                 value={dateFin}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
 
-                        <FormControl margin="dense" className={classes.input} error={errorIndicator.date || errorIndicator.debut}>
-                            <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
+                        <FormControl margin='dense' className={classes.input} error={errorIndicator.date || errorIndicator.debut}>
+                            <InputLabel htmlFor='heureDebut-input'>Heure de début</InputLabel>
                             <Input
-                                name="heureDebut"
-                                type="time"
-                                id="heureDebut-input"
+                                name='heureDebut'
+                                type='time'
+                                id='heureDebut-input'
                                 value={heureDebut}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
 
-                        <FormControl margin="dense" className={classes.input} error={errorIndicator.date || errorIndicator.fin}>
-                            <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
+                        <FormControl margin='dense' className={classes.input} error={errorIndicator.date || errorIndicator.fin}>
+                            <InputLabel htmlFor='heureFin-input'>Heure de fin</InputLabel>
                             <Input
-                                name="heureFin"
-                                type="time"
-                                id="heureFin-input"
+                                name='heureFin'
+                                type='time'
+                                id='heureFin-input'
                                 value={heureFin}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
 
-                        <FormControl margin="normal" fullWidth error={errorIndicator.raison}>
-                            <InputLabel htmlFor="raison-input">Raison (Optionnel</InputLabel>
+                        <FormControl margin='normal' fullWidth error={errorIndicator.raison}>
+                            <InputLabel htmlFor='raison-input'>Raison (Optionnel</InputLabel>
                             <Input
-                                name="raison"
-                                type="text"
-                                id="raison-input"
+                                name='raison'
+                                type='text'
+                                id='raison-input'
                                 value={raison}
                                 onChange={this.handleInputChange}
                             />
@@ -181,12 +181,12 @@ class AbsenceModal extends Component {
                     </form>
                 </DialogContent>
                 <DialogActions>
-                    <Button className={classes.button} variant="contained" onClick={this.handleSubmit}>
+                    <Button className={classes.button} variant='contained' onClick={this.handleSubmit}>
                         Ajouter
                     </Button>
                 </DialogActions>
             </>
-        )
+        );
     }
 
 }

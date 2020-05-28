@@ -2,7 +2,7 @@ const Ortho_panel = {
     listePatient: "/panel/listePatient",
     agenda: "/panel/agenda",
     parametre : "/panel/parametre"
-}
+};
 
 const routes = { Ortho_panel ,
     home: "/",
@@ -12,8 +12,8 @@ const routes = { Ortho_panel ,
     cgu: "/Condition-general-utilisation",
     mentionLegal: "/mention-legal",
     confidentialite: "/politique-confidentialité"
-}
+};
 
-export default routes 
+export default routes; 
 
 

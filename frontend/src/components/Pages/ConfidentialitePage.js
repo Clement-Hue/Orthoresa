@@ -1,12 +1,12 @@
 import React, {Component} from 'react';
-import {Container} from "@material-ui/core"
+import {Container} from "@material-ui/core";
 
 
 class Confidentialite extends Component {
 
     render() {
         return (
-            <Container className="mb-5" maxWidth="md">
+            <Container className='mb-5' maxWidth='md'>
                 <h1> Politique de confidentialité </h1>
                 <h2> Introduction </h2>
                 Devant le développement des nouveaux outils de communication, il est nécessaire de porter une
@@ -29,13 +29,13 @@ class Confidentialite extends Component {
                 <h2> Formulaires et interactivité </h2>
                 Vos renseignements personnels sont collectés par le biais de formulaire, à savoir :
                 <ul>
-                 <li> Formulaire d'inscription au site Web </li>
+                    <li> Formulaire d'inscription au site Web </li>
                 </ul>
                 Nous utilisons les renseignements ainsi collectés pour les finalités suivantes :
                 <ul>
-                 <li> Informations / Offres promotionnelles </li>
-                 <li> Contact </li>
-                 <li> Gestion du site Web (présentation, organisation) </li>
+                    <li> Informations / Offres promotionnelles </li>
+                    <li> Contact </li>
+                    <li> Gestion du site Web (présentation, organisation) </li>
                 </ul>
                 <p>
                 Vos renseignements sont également collectés par le biais de l'interactivité pouvant s'établir entre

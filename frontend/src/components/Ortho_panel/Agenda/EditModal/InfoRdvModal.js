@@ -12,14 +12,14 @@ import {
     ListItemText,
     Tooltip,
     Typography
-} from "@material-ui/core"
-import {Comment, Event, Person, Schedule, Warning,HowToReg} from "@material-ui/icons"
+} from "@material-ui/core";
+import {Comment, Event, Person, Schedule, Warning,HowToReg} from "@material-ui/icons";
 import {withStyles} from "@material-ui/core/styles";
 import axiosAuth from "Components/Axios";
-import moment from 'moment'
+import moment from 'moment';
 import ModifyRdvModal from "./ModifyRdv_Modal";
-import {connect} from 'react-redux'
-import * as actions_alerte from "Components/store/actions/alerte"
+import {connect} from 'react-redux';
+import * as actions_alerte from "Components/store/actions/alerte";
 
 const TooltipEmail = withStyles({
     tooltip: {
@@ -67,7 +67,7 @@ const ButtonDelete = withStyles({
 class InfoRdvModal extends Component {
     constructor(props) {
         super(props);
-        const {rdv_data} = this.props
+        const {rdv_data} = this.props;
         let minutes = moment(rdv_data.end).diff(moment(rdv_data.start), "minutes");
         const hours = Math.floor(minutes / 60);
         minutes %= 60;
@@ -88,7 +88,7 @@ class InfoRdvModal extends Component {
             loading: false,
             minutes: minutes,
             hours: hours 
-        }
+        };
     }
 
 
@@ -97,7 +97,7 @@ class InfoRdvModal extends Component {
      * Supprime le rendez-vous
      */
     handleDelete = () => {
-        const rdv_id = this.state.rdv.id
+        const rdv_id = this.state.rdv.id;
         this.setState({loading: true});
         axiosAuth.delete(`/ortho/rendez_vous/${rdv_id}/supprime/`)
             .then(response => {
@@ -106,18 +106,18 @@ class InfoRdvModal extends Component {
                 // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été supprimé
                 const today = new Date();
                 if (new Date(this.state.rdv.debut) >= today && this.state.rdv.confirme === false) {
-                    this.props.newRdv_minus_one()
+                    this.props.newRdv_minus_one();
                 }
             })
             .catch(error => {
-                alert("Une erreur est survenue")
-            })
+                alert("Une erreur est survenue");
+            });
     };
 
     /**
      * Lors du clic sur modifié, ouvre le modal pour modifié le rendez-vous
      */
-    handleModify = () => { this.setState({ showModifyModal: true, }) };
+    handleModify = () => { this.setState({ showModifyModal: true, }); };
 
     render() {
         const {dateDebut, heureDebut, heureFin, rdv} = this.state;
@@ -130,25 +130,25 @@ class InfoRdvModal extends Component {
                     Information du rendez-vous
                 </DialogTitle>
                 <DialogContent dividers>
-                    <List aria-label="info-rendez-vous">
+                    <List aria-label='info-rendez-vous'>
                         <ListItem>
                             <ListItemIcon>
                                 <Person/>
                             </ListItemIcon>
-                            <ListItemText primary="Nom du patient"
-                                          secondary={rdv.patient}/>
+                            <ListItemText primary='Nom du patient'
+                                secondary={rdv.patient}/>
                         </ListItem>
                         <ListItem>
                             <ListItemIcon>
                                 <Event/>
                             </ListItemIcon>
-                            <ListItemText primary="Jour du rendez-vous" secondary={`${dateDebut}`}/>
+                            <ListItemText primary='Jour du rendez-vous' secondary={`${dateDebut}`}/>
                         </ListItem>
                         <ListItem>
                             <ListItemIcon>
                                 <Schedule/>
                             </ListItemIcon>
-                            <ListItemText primary="Durée" secondary=
+                            <ListItemText primary='Durée' secondary=
                                 {`${hours > 0 ? `${hours} heure(s)` : ""} ${minutes > 0 ? `${minutes} minutes` : ""} (${heureDebut} - ${heureFin})`}
                             />
                         </ListItem>
@@ -156,13 +156,13 @@ class InfoRdvModal extends Component {
                             <ListItemIcon>
                                 <HowToReg/>
                             </ListItemIcon>
-                            <ListItemText primary="Pris par" secondary={rdv.pris_par === "Ortho" ? "Vous" : "Le patient"}/>
+                            <ListItemText primary='Pris par' secondary={rdv.pris_par === "Ortho" ? "Vous" : "Le patient"}/>
                         </ListItem>
                         <ListItem hidden={rdv.commentaire === ""}>
                             <ListItemIcon>
                                 <Comment/>
                             </ListItemIcon>
-                            <ListItemText primary="Commentaire" secondary={`${rdv.commentaire}`}/>
+                            <ListItemText primary='Commentaire' secondary={`${rdv.commentaire}`}/>
                         </ListItem>
                         <ListItem hidden={rdv.confirme} >
                             <ListItemIcon>
@@ -179,23 +179,23 @@ class InfoRdvModal extends Component {
                     </List>
                 </DialogContent>
                 <DialogActions>
-                    <Grid container justify="space-between">
+                    <Grid container justify='space-between'>
                         {this.state.loading ?
-                            <ButtonDelete variant="contained" disabled>
+                            <ButtonDelete variant='contained' disabled>
                                 <CircularProgress size={24}/>
                                 Suppression...
                             </ButtonDelete>
                             :
                             <TooltipEmail arrow title={rdv.confirme || rdv.pris_par === "Patient" ? "Un email sera envoyé au patient" : ""}
-                                          placement="top">
-                                <ButtonDelete variant="contained" onClick={this.handleDelete}>Supprimer </ButtonDelete>
+                                placement='top'>
+                                <ButtonDelete variant='contained' onClick={this.handleDelete}>Supprimer </ButtonDelete>
                             </TooltipEmail>
                         }
-                        <ButtonModify variant="contained" onClick={this.handleModify}>Modifier </ButtonModify>
+                        <ButtonModify variant='contained' onClick={this.handleModify}>Modifier </ButtonModify>
                     </Grid>
                 </DialogActions>
             </>
-        )
+        );
     }
 
 }
@@ -203,7 +203,7 @@ class InfoRdvModal extends Component {
 const mapDispatchToProps = dispatch => {
     return {
         newRdv_minus_one: () => dispatch(actions_alerte.newRdv_minus_one())
-    }
+    };
 };
 
-export default connect(null, mapDispatchToProps)(InfoRdvModal)
+export default connect(null, mapDispatchToProps)(InfoRdvModal);

@@ -1,18 +1,18 @@
 import axios from 'axios';
 import store from "./store/store";
-import TokenStorage from "./store/tokenStorage"
-import * as actions from "./store/actions/auth"
+import TokenStorage from "./store/tokenStorage";
+import * as actions from "./store/actions/auth";
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
 
 
 
 const axiosAuth = axios.create({
     withCredentials: true
-})
+});
 
 // Permet de se connecter à l'api en development
 if (process.env.NODE_ENV === "development"){
-    axiosAuth.defaults.baseURL = process.env.REACT_APP_BASE_URL
+    axiosAuth.defaults.baseURL = process.env.REACT_APP_BASE_URL;
 }
 
 /**
@@ -20,12 +20,12 @@ if (process.env.NODE_ENV === "development"){
  */
 axiosAuth.interceptors.request.use( 
     config => {
-        const token = TokenStorage.getToken()
+        const token = TokenStorage.getToken();
         config.headers.Authorization =  `Bearer ${token}`;
         return config;
     }, error => {
-        Promise.reject(error)
-  },
+        Promise.reject(error);
+    },
 );
 
 
@@ -36,17 +36,17 @@ axiosAuth.interceptors.request.use(
  */
 const refreshAuthLogic = failedRequest => axios.post('/auth/jwt/refresh/',{
     'refresh': TokenStorage.getRefreshToken()
-    }).then(response => {
-        TokenStorage.storeToken(response.data.access)
-        failedRequest.response.config.headers['Authorization'] = 'Bearer ' + TokenStorage.getToken()
-        return Promise.resolve();
-    }).catch(error => {
-        store.dispatch(actions.logout())
-        return Promise.reject()
+}).then(response => {
+    TokenStorage.storeToken(response.data.access);
+    failedRequest.response.config.headers['Authorization'] = 'Bearer ' + TokenStorage.getToken();
+    return Promise.resolve();
+}).catch(error => {
+    store.dispatch(actions.logout());
+    return Promise.reject();
 });
 
 createAuthRefreshInterceptor(axiosAuth, refreshAuthLogic,  {
-  skipWhileRefreshing: false // default: true
+    skipWhileRefreshing: false // default: true
 });
 
 

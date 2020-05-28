@@ -1,6 +1,6 @@
 import * as actionTypes from '../actions/actionTypes';
 import {updateObject} from '../utility';
-import TokenStorage from "../tokenStorage"
+import TokenStorage from "../tokenStorage";
 
 const initialState = {
     isAuthenticated: TokenStorage.isAuthenticated(),
@@ -52,16 +52,16 @@ const authLogout = (state, action) => {
  */
 const authReducer = (state = initialState, action) => {
     switch (action.type) {
-        case actionTypes.AUTH_START:
-            return authStart(state, action);
-        case actionTypes.AUTH_SUCCESS:
-            return authSuccess(state, action);
-        case actionTypes.AUTH_FAIL:
-            return authFail(state, action);
-        case actionTypes.AUTH_LOGOUT:
-            return authLogout(state, action);
-        default:
-            return state;
+    case actionTypes.AUTH_START:
+        return authStart(state, action);
+    case actionTypes.AUTH_SUCCESS:
+        return authSuccess(state, action);
+    case actionTypes.AUTH_FAIL:
+        return authFail(state, action);
+    case actionTypes.AUTH_LOGOUT:
+        return authLogout(state, action);
+    default:
+        return state;
     }
 };
 

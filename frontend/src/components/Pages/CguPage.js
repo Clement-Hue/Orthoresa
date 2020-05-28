@@ -1,12 +1,12 @@
 import React, {Component} from 'react';
-import {Container} from "@material-ui/core"
+import {Container} from "@material-ui/core";
 
 
 class Cgu extends Component {
 
     render() {
         return (
-            <Container className="mb-5" maxWidth="md">
+            <Container className='mb-5' maxWidth='md'>
                 <h1> Conditions générale d’utilisation de Orthoresa </h1>
                 <h2> ARTICLE 1 : Objet </h2>
                 <p> 
@@ -18,7 +18,7 @@ class Cgu extends Component {
                 « l’Utilisateur ».
                 Les conditions générales d'utilisation doivent être acceptées par tout Utilisateur, et son accès au
                 site vaut acceptation de ces conditions.
-                 </p>
+                </p>
                 <h2> ARTICLE 2 : Mentions légales </h2>
                 <p> Le site Orthoresa est édité par Clément Hue, domicilié au 31 route de Carquefou, 44300 Nantes. </p>
                 <h2> ARTICLE 3 : Accès aux services </h2>

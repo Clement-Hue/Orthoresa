@@ -8,7 +8,7 @@ import {
     FormControl,
     Input,
     InputLabel
-} from "@material-ui/core"
+} from "@material-ui/core";
 import {withStyles} from "@material-ui/core/styles";
 import axios from "axios";
 import Alert from '@material-ui/lab/Alert';
@@ -39,7 +39,7 @@ class ResetPassword extends Component {
             errors: [],
             errorIndicator: {email: false},
             item: "form",
-        }
+        };
     }
 
 
@@ -63,14 +63,14 @@ class ResetPassword extends Component {
                 const list_errors = error.response.data.errors;
                 list_errors.forEach(error => {
                     errors.push(error.message);
-                    errorIndicator[error.field] = true
+                    errorIndicator[error.field] = true;
                 });
                 this.setState({
                     errorIndicator,
                     errors,
                     item: "form"
                 });
-            })
+            });
     }
 
     /**
@@ -83,14 +83,14 @@ class ResetPassword extends Component {
         let data = {email: this.state.email};
         if (this.state.email === "") {
             errors.push("Veuillez saisir une adresse mail");
-            errorIndicator.email = true
+            errorIndicator.email = true;
         }
         if (errors.length > 0) {
             this.setState({
                 errorIndicator,
                 errors
             });
-            return
+            return;
         }
         this.resetPassword(data);
     };
@@ -110,7 +110,7 @@ class ResetPassword extends Component {
     handleKeyPress = (event) => {
         if (event.key === "Enter") {
             event.preventDefault();
-            this.handleResetPassword(event)
+            this.handleResetPassword(event);
         }
     };
 
@@ -146,12 +146,12 @@ class ResetPassword extends Component {
                     Un email a été envoyé à votre adresse mail pour rénitialiser votre mot de passe
                 </DialogContent>
                 <DialogActions>
-                    <Button className={classes.button} variant="contained" onClick={this.props.handleClose}>
+                    <Button className={classes.button} variant='contained' onClick={this.props.handleClose}>
                         Fermer
                     </Button>
                 </DialogActions>
             </>
-        )
+        );
     };
 
     /**
@@ -166,33 +166,33 @@ class ResetPassword extends Component {
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>
                     <form noValidate>
                         {errors.map(error => (
-                            <Alert variant="filled" severity="error" key={error}>{error}</Alert>
+                            <Alert variant='filled' severity='error' key={error}>{error}</Alert>
                         ))}
                         <FormControl fullWidth error={errorIndicator.email}>
-                            <InputLabel htmlFor="email-input">Veuillez saisir votre adresse email</InputLabel>
+                            <InputLabel htmlFor='email-input'>Veuillez saisir votre adresse email</InputLabel>
                             <Input
-                                name="email"
+                                name='email'
                                 autoFocus
                                 value={email}
-                                placeholder="Entrez votre adresse email"
-                                type="email"
-                                id="email-input"
+                                placeholder='Entrez votre adresse email'
+                                type='email'
+                                id='email-input'
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
                     </form>
                 </DialogContent>
                 <DialogActions>
-                    <Button className={classes.button} variant="contained" onClick={this.handleResetPassword}>
+                    <Button className={classes.button} variant='contained' onClick={this.handleResetPassword}>
                         Envoyer
                     </Button>
                 </DialogActions>
             </>
-        )
+        );
     };
 
     componentDidMount() {
-        this.props.hidenTab()
+        this.props.hidenTab();
     }
 
     render() {
@@ -204,7 +204,7 @@ class ResetPassword extends Component {
                 </DialogTitle>
                 <this.switchAffichage item={item}/>
             </>
-        )
+        );
     }
 }
 

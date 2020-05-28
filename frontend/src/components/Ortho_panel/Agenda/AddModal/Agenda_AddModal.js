@@ -1,5 +1,5 @@
 import React, {Component} from 'react';
-import {Tab, Tabs} from "@material-ui/core"
+import {Tab, Tabs} from "@material-ui/core";
 import {withStyles} from "@material-ui/core/styles";
 import moment from 'moment';
 import AbsenceModal from "./AbsenceModal";
@@ -38,7 +38,7 @@ class Agenda_AddModal extends Component {
             dateFin: '',
             heureFin: '',
             tab: 0
-        }
+        };
     }
 
     /**
@@ -48,7 +48,7 @@ class Agenda_AddModal extends Component {
     showModal = (modalName) => {
         this.setState({
             modalName,
-        })
+        });
     };
 
 
@@ -76,7 +76,7 @@ class Agenda_AddModal extends Component {
         this.setState({
             modalName,
             tab
-        })
+        });
     };
 
     /**
@@ -90,7 +90,7 @@ class Agenda_AddModal extends Component {
             dateFin: moment(this.props.selected_cell.end).format('YYYY-MM-DD'),
             heureFin: moment(this.props.selected_cell.end).format('HH:mm'),
             modalName: "rendez_vous"
-        })
+        });
     }
 
     render() {
@@ -101,8 +101,8 @@ class Agenda_AddModal extends Component {
                 <MyTabs
                     value={tab}
                     onChange={this.handleChangeTab}
-                    variant="fullWidth"
-                    aria-label="switch-event"
+                    variant='fullWidth'
+                    aria-label='switch-event'
                     className={classes.tabs}
                 >
                     <Mytab label={<div> Ajouter un rendez-vous</div>}/>
@@ -110,7 +110,7 @@ class Agenda_AddModal extends Component {
                 </MyTabs>
                 <this.switchModal modal={modalName}/>
             </>
-        )
+        );
 
     }
 

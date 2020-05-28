@@ -11,10 +11,10 @@ import {
     StepLabel,
     Stepper,
     Typography
-} from "@material-ui/core"
-import {ArrowBackIos, ArrowForwardIos} from "@material-ui/icons"
-import moment from 'moment'
-import axiosAuth from "../Axios"
+} from "@material-ui/core";
+import {ArrowBackIos, ArrowForwardIos} from "@material-ui/icons";
+import moment from 'moment';
+import axiosAuth from "../Axios";
 
 const styles = theme => ({
     center: {
@@ -86,7 +86,8 @@ class Calendrier extends Component {
             minDate: new Date(),
             maxDate: undefined,
             etapeActive: 0,
-        }
+        };
+        this.SwitchEtapteContent = this.SwitchEtapteContent.bind(this);
     }
 
     /**
@@ -106,14 +107,14 @@ class Calendrier extends Component {
                     loading: false
                 });
                 this.handleSuivant();
-                this.props.new_rdv(nouveau_rdv)
+                this.props.new_rdv(nouveau_rdv);
             })
             .catch(error => {
                 alert("Impossible de prendre ce rendez-vous");
                 this.setState({
                     loading: false
-                })
-            })
+                });
+            });
     };
 
 
@@ -129,11 +130,11 @@ class Calendrier extends Component {
                     liste_horaire: response.data.heure,
                     date
                 });
-                this.handleSuivant()
+                this.handleSuivant();
             })
             .catch(error => {
-                alert("Impossible de charger les horaires disponibles")
-            })
+                alert("Impossible de charger les horaires disponibles");
+            });
     }
 
     /**
@@ -166,12 +167,12 @@ class Calendrier extends Component {
                     maxDate,
                     dayOff
                 }, () => {
-                    this.load_liste_date()
-                })
+                    this.load_liste_date();
+                });
             })
             .catch(error => {
-                alert("Impossible de charger les créneaux disponibles")
-            })
+                alert("Impossible de charger les créneaux disponibles");
+            });
     }
 
 
@@ -187,7 +188,7 @@ class Calendrier extends Component {
         this.setState({
             data_create_rdv,
         });
-        this.handleSuivant()
+        this.handleSuivant();
     }
 
     /**
@@ -201,11 +202,11 @@ class Calendrier extends Component {
         for (let i = 1; day < maxDate;) {
             if (!(dayOff.includes(day.day())))
                 liste_date.push(day);
-            day = moment(day).add(i, "days")
+            day = moment(day).add(i, "days");
         }
         this.setState({
             liste_date
-        })
+        });
     };
 
     /**
@@ -223,17 +224,17 @@ class Calendrier extends Component {
                     <ArrowBackIos/>
                 </IconButton>
                 {liste_date.slice(rangeDateInf, rangeDateSup).map((date, key) => (
-                        <ChipDate
+                    <ChipDate
                         key={date}
                         onClick={this.load_listeHoraire.bind(this, date.toDate())}
                         label={moment(date).format("dddd Do MMMM")}
-                        />
+                    />
                 ))}
                 <IconButton hidden={rangeDateSup >= liste_date.length} onClick={this.showSuivant}>
                     <ArrowForwardIos/>
                 </IconButton>
             </div>
-        )
+        );
     };
 
     /**
@@ -256,7 +257,7 @@ class Calendrier extends Component {
                     />
                 ))}
             </div>
-        )
+        );
     };
 
     /**
@@ -278,7 +279,7 @@ class Calendrier extends Component {
                     Voulez-vous prendre rendez-vous avec votre orthophoniste le {date} ?
                 </Typography>
             </>
-        )
+        );
     };
 
     /**
@@ -290,7 +291,7 @@ class Calendrier extends Component {
             <>
                 <Typography className={classes.center}>
                     Rendez-vous pris avec succès.
-                    Un email vous sera envoyé quand votre orthophoniste aura confirmé votre rendez-vous
+                    Un email vous sera envoyé dès que votre orthophoniste aura confirmé le rendez-vous
                 </Typography>
                 <div className={classes.center}>
                     <ButtonClose onClick={this.props.handleClose}>
@@ -298,26 +299,19 @@ class Calendrier extends Component {
                     </ButtonClose>
                 </div>
             </>
-        )
+        );
     };
 
     /**
      * Permet de switcher entre les différentes étape
      * @param {int} etape: numéro de l'étape en cours
      */
-    SwitchEtapteContent = ({etape}) => (
-        <>
-            {
-                {
-                    0: <this.Etape_select_date/>,
-                    1: <this.Etape_select_heure/>,
-                    2: <this.Etape_validation/>,
-                    3: <this.Success_message/>
-                }[etape]
-            }
-        </>
-    );
-
+    SwitchEtapteContent ({etape}) {
+        if (etape === 0) return (<this.Etape_select_date/>);
+        if (etape === 1) return (<this.Etape_select_heure/>);
+        if (etape === 2) return (<this.Etape_validation/>);
+        if (etape === 3) return (<this.Success_message/>);
+    }
 
 
     /**
@@ -328,7 +322,7 @@ class Calendrier extends Component {
         etapeActive += 1;
         this.setState({
             etapeActive,
-        })
+        });
     };
 
     /**
@@ -339,7 +333,7 @@ class Calendrier extends Component {
         etapeActive -= 1;
         this.setState({
             etapeActive
-        })
+        });
     };
 
     /**
@@ -349,7 +343,7 @@ class Calendrier extends Component {
         this.setState({
             rangeDateInf: this.state.rangeDateInf + 5,
             rangeDateSup: this.state.rangeDateSup + 5
-        })
+        });
     };
 
     /**
@@ -359,21 +353,21 @@ class Calendrier extends Component {
         this.setState({
             rangeDateInf: this.state.rangeDateInf - 5,
             rangeDateSup: this.state.rangeDateSup - 5
-        })
+        });
     };
 
     /**
      * Liste des étapes
      */
     getEtapte = () => {
-        return ["Sélectionnez une date", "Sélectionnez une heure", "Validation"]
+        return ["Sélectionnez une date", "Sélectionnez une heure", "Validation"];
     };
 
     componentDidUpdate(prevProps, prevState) {
         if (prevState.loading === true) {
             this.setState({
                 loading: false
-            })
+            });
         }
     }
 
@@ -381,7 +375,7 @@ class Calendrier extends Component {
      * Charge la liste des jours disponibles au chargement du composant
      */
     componentDidMount() {
-        this.load_jourOuvert()
+        this.load_jourOuvert();
     }
 
     render() {
@@ -389,42 +383,42 @@ class Calendrier extends Component {
         const {etapeActive} = this.state;
         const etapes = this.getEtapte();
         return (
-                <Container maxWidth="md">
-                    <Stepper className={classes.stepper} activeStep={etapeActive} alternativeLabel>
-                        {etapes.map((label, index) => {
-                            const etapeProps = {};
-                            const labelProps = {};
-                            return (
-                                <Step key={label} {...etapeProps}>
-                                    <StepLabel {...labelProps}>{label}</StepLabel>
-                                </Step>
-                            );
-                        })}
-                    </Stepper>
-                    <Grid justify="center" container>
-                        <Grid item>
-                            <this.SwitchEtapteContent etape={etapeActive}/>
-                            <div className={classes.center}>
-                                {etapeActive === 0 || etapeActive === 3 ? "" :
-                                    <Button onClick={this.handleRetour} className={classes.button}>
+            <Container maxWidth='md'>
+                <Stepper className={classes.stepper} activeStep={etapeActive} alternativeLabel>
+                    {etapes.map((label, index) => {
+                        const etapeProps = {};
+                        const labelProps = {};
+                        return (
+                            <Step key={label} {...etapeProps}>
+                                <StepLabel {...labelProps}>{label}</StepLabel>
+                            </Step>
+                        );
+                    })}
+                </Stepper>
+                <Grid justify='center' container>
+                    <Grid item>
+                        <this.SwitchEtapteContent etape={etapeActive}/>
+                        <div className={classes.center}>
+                            {etapeActive === 0 || etapeActive === 3 ? "" :
+                                <Button onClick={this.handleRetour} className={classes.button}>
                                         Retour
-                                    </Button>
-                                }
+                                </Button>
+                            }
 
-                                {etapeActive === etapes.length - 1 ?
-                                    <Button
-                                        variant="contained"
-                                        color="primary"
-                                        onClick={this.Create_Rendez_vous}
-                                        className={classes.button}
-                                    >
+                            {etapeActive === etapes.length - 1 ?
+                                <Button
+                                    variant='contained'
+                                    color='primary'
+                                    onClick={this.Create_Rendez_vous}
+                                    className={classes.button}
+                                >
                                         Valider
-                                    </Button>
-                                    : ""}
-                            </div>
-                        </Grid>
+                                </Button>
+                                : ""}
+                        </div>
                     </Grid>
-                </Container>
+                </Grid>
+            </Container>
             
         );
     }

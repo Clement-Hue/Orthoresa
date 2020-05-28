@@ -1,9 +1,9 @@
 import React, {Component} from 'react';
-import {Button, Dialog, Tab, Tabs} from "@material-ui/core"
+import {Button, Dialog, Tab, Tabs} from "@material-ui/core";
 import Connexion from "./SousModal/Connexion";
 import Inscription from "./SousModal/Inscription";
 import ResetPassword from "./SousModal/ResetPassword";
-import {Person, PersonAdd} from "@material-ui/icons"
+import {Person, PersonAdd} from "@material-ui/icons";
 
 
 class ConnectModal extends Component {
@@ -19,7 +19,7 @@ class ConnectModal extends Component {
             connexion: <Connexion showModal={this.showModal} handleClose={this.handleClose}/>,
             inscription: <Inscription hidenTab={this.hidenTab} handleClose={this.handleClose}/>,
             resetPassword: <ResetPassword hidenTab={this.hidenTab} handleClose={this.handleClose}/>
-        }
+        };
     }
 
     /**
@@ -28,7 +28,7 @@ class ConnectModal extends Component {
     hidenTab = () => {
         this.setState({
             hidenTab: true
-        })
+        });
     };
 
 
@@ -39,7 +39,7 @@ class ConnectModal extends Component {
     showModal = (modalName) => {
         this.setState({
             modalName,
-        })
+        });
     };
 
     switchModal = ({modal}) => (
@@ -58,7 +58,7 @@ class ConnectModal extends Component {
         this.setState({
             modalName,
             tab
-        })
+        });
     };
 
 
@@ -70,33 +70,33 @@ class ConnectModal extends Component {
         const {show, modalName, tab, hidenTab} = this.state;
         return (
             <>
-                <Button style={{backgroundColor: "#ff4000"}} variant="contained" color="primary"
-                        onClick={this.handleShow}>
+                <Button style={{backgroundColor: "#ff4000"}} variant='contained' color='primary'
+                    onClick={this.handleShow}>
                     Connexion
                 </Button>
 
                 <Dialog
                     open={show}
-                    fullWidth maxWidth="xs"
+                    fullWidth maxWidth='xs'
                     onClose={this.handleClose}
-                    aria-labelledby="form-dialog-title">
+                    aria-labelledby='form-dialog-title'>
                     <Tabs
                         value={tab}
                         onChange={this.handleChangeTab}
                         hidden={hidenTab}
-                        variant="fullWidth"
-                        indicatorColor="secondary"
+                        variant='fullWidth'
+                        indicatorColor='secondary'
                         style={{minHeight: 75}}
-                        textColor="secondary"
-                        aria-label="icon label tabs example"
+                        textColor='secondary'
+                        aria-label='icon label tabs example'
                     >
-                        <Tab icon={<Person/>} label="Connexion"/>
-                        <Tab icon={<PersonAdd/>} label="Inscription"/>
+                        <Tab icon={<Person/>} label='Connexion'/>
+                        <Tab icon={<PersonAdd/>} label='Inscription'/>
                     </Tabs>
                     <this.switchModal modal={modalName}/>
                 </Dialog>
             </>
-        )
+        );
     }
 }
 

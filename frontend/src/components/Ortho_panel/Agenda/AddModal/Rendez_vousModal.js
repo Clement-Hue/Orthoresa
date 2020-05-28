@@ -12,13 +12,13 @@ import {
     MenuItem,
     Select,
     Switch
-} from "@material-ui/core"
+} from "@material-ui/core";
 import {withStyles} from "@material-ui/core/styles";
 import Alert from '@material-ui/lab/Alert';
-import moment from 'moment'
-import axiosAuth from "Components/Axios"
-import {connect} from 'react-redux'
-import * as actions_alerte from "Components/store/actions/alerte"
+import moment from 'moment';
+import axiosAuth from "Components/Axios";
+import {connect} from 'react-redux';
+import * as actions_alerte from "Components/store/actions/alerte";
 
 const styles = theme => ({
     tabTitle: {
@@ -54,7 +54,7 @@ class Rendez_vousModal extends Component {
             errors: [],
             errorIndicator: {},
             loading: false
-        }
+        };
     }
 
     /**
@@ -70,22 +70,22 @@ class Rendez_vousModal extends Component {
                 this.props.closeModal();
                 const today = new Date();
                 if (data.debut >= today && data.confirme === false) {
-                    this.props.newRdv_plus_one()
+                    this.props.newRdv_plus_one();
                 }
             }).catch(error => {
-            let errors = [];
-            let errorIndicator = {};
-            const list_errors = error.response.data.errors;
-            list_errors.forEach(error => {
-                errors.push(error.message);
-                errorIndicator[error.field] = true
+                let errors = [];
+                let errorIndicator = {};
+                const list_errors = error.response.data.errors;
+                list_errors.forEach(error => {
+                    errors.push(error.message);
+                    errorIndicator[error.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                    loading: false
+                });
             });
-            this.setState({
-                errorIndicator,
-                errors,
-                loading: false
-            });
-        });
     }
 
     /**
@@ -96,11 +96,11 @@ class Rendez_vousModal extends Component {
             .then(response => {
                 this.setState({
                     list_patient: response.data
-                })
+                });
 
             }).catch(error => {
-            console.log("error", error);
-        });
+                console.log("error", error);
+            });
     }
 
     /**
@@ -114,11 +114,11 @@ class Rendez_vousModal extends Component {
         const endDateTime = moment(this.state.dateDebut + ' ' + this.state.heureFin).toDate();
         if (!this.state.patient) {
             errors.push('Veuillez choisir un patient');
-            errorIndicator.patient = true
+            errorIndicator.patient = true;
         }
         if (startDateTime >= endDateTime) {
             errors.push('Veuillez saisir des heures correctes');
-            errorIndicator.date = true
+            errorIndicator.date = true;
         }
         if (errors.length > 0) {
             this.setState({
@@ -133,7 +133,7 @@ class Rendez_vousModal extends Component {
                 commentaire: this.state.commentaire,
                 confirme: this.state.confirme
             };
-            this.Create_Rendez_vous(data)
+            this.Create_Rendez_vous(data);
         }
     };
 
@@ -142,7 +142,7 @@ class Rendez_vousModal extends Component {
         e.preventDefault();
         this.setState({
             [e.target.name]: e.target.value
-        })
+        });
     };
 
     /**
@@ -151,7 +151,7 @@ class Rendez_vousModal extends Component {
     handleKeyPress = (event) => {
         if (event.key === "Enter") {
             event.preventDefault();
-            this.handleSubmit()
+            this.handleSubmit();
         }
     };
 
@@ -162,11 +162,11 @@ class Rendez_vousModal extends Component {
     handleSwitch = (e) => {
         this.setState({
             [e.target.name]: e.target.checked,
-        })
+        });
     };
 
     componentDidMount() {
-        this.load_Patients()
+        this.load_Patients();
     }
 
     render() {
@@ -178,17 +178,17 @@ class Rendez_vousModal extends Component {
             <>
                 <DialogContent onKeyPress={this.handleKeyPress}>
                     {errors.map(error => (
-                        <Alert variant="filled" severity="error" key={error}>{error}</Alert>
+                        <Alert variant='filled' severity='error' key={error}>{error}</Alert>
                     ))}
 
                     <form noValidate>
                         <FormControl fullWidth error={errorIndicator.patient}>
-                            <InputLabel id="choix-patient-input">Choix du patient</InputLabel>
+                            <InputLabel id='choix-patient-input'>Choix du patient</InputLabel>
                             <Select
-                                labelId="choix-patient-input"
-                                id="select-input"
+                                labelId='choix-patient-input'
+                                id='select-input'
                                 value={patient}
-                                name="patient"
+                                name='patient'
                                 onChange={this.handleInputChange}
                             >
                                 {list_patient.map((patient, key) => (
@@ -199,43 +199,43 @@ class Rendez_vousModal extends Component {
                         </FormControl>
 
                         <FormControl error={errorIndicator.debut || errorIndicator.fin} fullWidth>
-                            <InputLabel htmlFor="jour-input">Jour</InputLabel>
+                            <InputLabel htmlFor='jour-input'>Jour</InputLabel>
                             <Input
-                                name="dateDebut"
-                                type="date"
-                                id="jour-input"
+                                name='dateDebut'
+                                type='date'
+                                id='jour-input'
                                 value={dateDebut}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
-                        <FormControl error={errorIndicator.debut || errorIndicator.date} margin="normal"
-                                     className={classes.input}>
-                            <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
+                        <FormControl error={errorIndicator.debut || errorIndicator.date} margin='normal'
+                            className={classes.input}>
+                            <InputLabel htmlFor='heureDebut-input'>Heure de début</InputLabel>
                             <Input
-                                name="heureDebut"
-                                type="time"
-                                id="heureDebut-input"
+                                name='heureDebut'
+                                type='time'
+                                id='heureDebut-input'
                                 value={heureDebut}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
-                        <FormControl error={errorIndicator.fin || errorIndicator.date} margin="normal"
-                                     className={classes.input}>
-                            <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
+                        <FormControl error={errorIndicator.fin || errorIndicator.date} margin='normal'
+                            className={classes.input}>
+                            <InputLabel htmlFor='heureFin-input'>Heure de fin</InputLabel>
                             <Input
-                                name="heureFin"
-                                type="time"
-                                id="heureFin-input"
+                                name='heureFin'
+                                type='time'
+                                id='heureFin-input'
                                 value={heureFin}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
                         <FormControl error={errorIndicator.commentaire} fullWidth>
-                            <InputLabel htmlFor="commentaire-input">Commentaire (Optionnel)</InputLabel>
+                            <InputLabel htmlFor='commentaire-input'>Commentaire (Optionnel)</InputLabel>
                             <Input
-                                name="commentaire"
-                                type="text"
-                                id="commentaire-input"
+                                name='commentaire'
+                                type='text'
+                                id='commentaire-input'
                                 multiline={true}
                                 rows={4}
                                 value={commentaire}
@@ -245,9 +245,9 @@ class Rendez_vousModal extends Component {
                         <FormGroup row>
                             <FormControlLabel
                                 control={
-                                    <Switch name="confirme" checked={confirme} onChange={this.handleSwitch}/>
+                                    <Switch name='confirme' checked={confirme} onChange={this.handleSwitch}/>
                                 }
-                                label="Confirmer le rendez-vous"
+                                label='Confirmer le rendez-vous'
                             />
                         </FormGroup>
                     </form>
@@ -255,17 +255,17 @@ class Rendez_vousModal extends Component {
                 <DialogActions>
                     {(!confirme) ? "" : <div className='col text-muted'>Un email sera envoyé au patient</div>}
                     {(this.state.loading && confirme) ? (
-                        <Button className={classes.button} variant="contained" disabled>
+                        <Button className={classes.button} variant='contained' disabled>
                             <CircularProgress size={24}/>
                             Envoi du mail...
                         </Button>
                     ) : (
-                        <Button className={classes.button} variant="contained"
-                                onClick={this.handleSubmit}>Ajouter </Button>
+                        <Button className={classes.button} variant='contained'
+                            onClick={this.handleSubmit}>Ajouter </Button>
                     )}
                 </DialogActions>
             </>
-        )
+        );
     }
 
 }
@@ -273,7 +273,7 @@ class Rendez_vousModal extends Component {
 const mapDispatchToProps = dispatch => {
     return {
         newRdv_plus_one: () => dispatch(actions_alerte.newRdv_plus_one())
-    }
+    };
 };
 
 export default connect(null,mapDispatchToProps)(withStyles(styles)(Rendez_vousModal));

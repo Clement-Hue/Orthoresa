@@ -1,15 +1,15 @@
 import React, {Component} from 'react';
 import axiosAuth from "Components/Axios";
-import {connect} from "react-redux"
+import {connect} from "react-redux";
 import {Dialog} from "@material-ui/core";
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import frLocale from '@fullcalendar/core/locales/fr';
-import './fullcalendar.scss' // webpack must be configured to do this
+import './fullcalendar.scss'; // webpack must be configured to do this
 import interactionPlugin from '@fullcalendar/interaction';
-import {AgendaAddModal, InfoRdvModal, ModifyAbsModal} from '.'
+import {AgendaAddModal, InfoRdvModal, ModifyAbsModal} from '.';
 
 
 const colorRdvConfirme = "#7fdae6";
@@ -32,7 +32,7 @@ class AgendaPage extends Component {
             abs_data: {},
             abs_id: 0,
             selected_cell: {},
-        }
+        };
     }
 
     /**
@@ -40,12 +40,12 @@ class AgendaPage extends Component {
      * @param {object} socket_message 
      */
     socket_listener(socket_message){
-        const event = socket_message.event
+        const event = socket_message.event;
         if (event === "RDV_CANCELED"){
-            this.delete_event(socket_message.id,"rdv")
+            this.delete_event(socket_message.id,"rdv");
         }
         else if (event === "RDV_CREATED"){
-            this.ajout_event(socket_message,"rdv")
+            this.ajout_event(socket_message,"rdv");
         }
     }
 
@@ -63,11 +63,11 @@ class AgendaPage extends Component {
                     const rdv = this.create_rdvObject(data);
                     liste_rdv.push(rdv);
                 });
-                successCallback(liste_rdv)
+                successCallback(liste_rdv);
             })
             .catch(error => {
-                alert("Impossible de charger les rendez-vous")
-            })
+                alert("Impossible de charger les rendez-vous");
+            });
 
     };
 
@@ -86,11 +86,11 @@ class AgendaPage extends Component {
                     const rdv = this.create_absenceObject(data);
                     liste_abs.push(rdv);
                 });
-                successCallback(liste_abs)
+                successCallback(liste_abs);
             })
             .catch(error => {
-                alert("Impossible de charger les rendez-vous")
-            })
+                alert("Impossible de charger les rendez-vous");
+            });
 
     };
 
@@ -117,15 +117,15 @@ class AgendaPage extends Component {
                             startTime: data[jour].finPause_midi,
                             endTime: data[jour].fin_jour
                         }
-                    )
+                    );
                 });
                 this.setState({
                     businessHours
-                })
+                });
             })
             .catch(error => {
-                alert("Une erreur s'est produite")
-            })
+                alert("Une erreur s'est produite");
+            });
     }
 
     /**
@@ -139,8 +139,8 @@ class AgendaPage extends Component {
                 let update_abs = response.data;
                 this.update_event(update_abs, "abs");
             }).catch(error => {
-            alert("Une erreur s'est produite")
-        });
+                alert("Une erreur s'est produite");
+            });
     }
 
     /**
@@ -154,8 +154,8 @@ class AgendaPage extends Component {
                 let update_rdv = response.data;
                 this.update_event(update_rdv, 'rdv');
             }).catch(error => {
-            alert("Une erreur s'est produite")
-        });
+                alert("Une erreur s'est produite");
+            });
     }
 
     /**
@@ -172,7 +172,7 @@ class AgendaPage extends Component {
             extendedProps: {
                 type: 'abs'
             },
-        }
+        };
     }
 
     /**
@@ -192,7 +192,7 @@ class AgendaPage extends Component {
                 commentaire: data.commentaire,
                 pris_par: data.pris_par
             },
-        }
+        };
     }
 
     /**
@@ -208,7 +208,7 @@ class AgendaPage extends Component {
         } else if (type === "abs") {
             new_event = this.create_absenceObject(new_event_data);
         }
-        calendar.addEvent(new_event,type)
+        calendar.addEvent(new_event,type);
     };
 
     /**
@@ -223,9 +223,9 @@ class AgendaPage extends Component {
         if (type === "rdv") {
             event.setExtendedProp("confirme", event_data.confirme);
             event.setExtendedProp("commentaire", event_data.commentaire);
-            event.setProp("backgroundColor", event_data.confirme ? colorRdvConfirme : colorRdvNonConfirme)
+            event.setProp("backgroundColor", event_data.confirme ? colorRdvConfirme : colorRdvNonConfirme);
         } else if (type === "abs") {
-            event.setProp("title", event_data.raison)
+            event.setProp("title", event_data.raison);
         }
     };
 
@@ -236,7 +236,7 @@ class AgendaPage extends Component {
         const calendar = this.calendar.current.getApi();
         const event = calendar.getEventById(`${event_id}-${type}`);
         if (event !== null){
-            event.remove()
+            event.remove();
         }
     };
 
@@ -289,31 +289,31 @@ class AgendaPage extends Component {
         this.setState({
             show_AddModal: true,
             selected_cell: {...info}
-        })
+        });
     };
 
     /* Control l'affichage du modal d'ajout */
     closeAddModal = () => {
-        this.setState({show_AddModal: false})
+        this.setState({show_AddModal: false});
     };
 
 
     /* Control l'affichage du modal d'edition d'un rdv */
     close_RdvEditdModal = () => {
-        this.setState({show_RdvEditModal: false})
+        this.setState({show_RdvEditModal: false});
     };
 
     open_RdvEditModal = () => {
-        this.setState({show_RdvEditModal: true})
+        this.setState({show_RdvEditModal: true});
     };
 
     /* Control l'affichage du modal d'edition d'une absence */
     close_AbsEditdModal = () => {
-        this.setState({show_AbsEditModal: false})
+        this.setState({show_AbsEditModal: false});
     };
 
     open_AbsEditModal = () => {
-        this.setState({show_AbsEditModal: true})
+        this.setState({show_AbsEditModal: true});
     };
 
     /**
@@ -321,7 +321,7 @@ class AgendaPage extends Component {
      */
     componentDidUpdate(prevProps, prevState, snapshot) {
         if (prevProps.socket_message !== this.props.socket_message){
-            this.socket_listener(this.props.socket_message)
+            this.socket_listener(this.props.socket_message);
         }
     }
 
@@ -349,9 +349,9 @@ class AgendaPage extends Component {
                     selectOverlap={true}
                     weekNumbers={true}
                     hiddenDays={this.state.hiddenDays}
-                    minTime="07:00:00"
-                    maxTime="20:00:00"
-                    slotDuration="00:15:00"
+                    minTime='07:00:00'
+                    maxTime='20:00:00'
+                    slotDuration='00:15:00'
                     businessHours={this.state.businessHours}
                     nowIndicator={true}
                     locales={[frLocale]}
@@ -361,7 +361,7 @@ class AgendaPage extends Component {
                     eventClick={this.handleEventClick}
                     eventDrop={this.handleEventDropResize}
                     eventResize={this.handleEventDropResize}
-                    defaultView="timeGridWeek"
+                    defaultView='timeGridWeek'
                     fixedWeekCount={false}
                     plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]}
                     eventSources={[
@@ -372,9 +372,9 @@ class AgendaPage extends Component {
 
                 <Dialog
                     open={this.state.show_AddModal}
-                    fullWidth maxWidth="xs"
+                    fullWidth maxWidth='xs'
                     onClose={this.closeAddModal}
-                    aria-labelledby="form-add-event"
+                    aria-labelledby='form-add-event'
                 >
                     <AgendaAddModal
                         new_event={this.ajout_event}
@@ -386,9 +386,9 @@ class AgendaPage extends Component {
 
                 <Dialog
                     open={this.state.show_RdvEditModal}
-                    fullWidth maxWidth="xs"
+                    fullWidth maxWidth='xs'
                     onClose={this.close_RdvEditdModal}
-                    aria-labelledby="form-rdv"
+                    aria-labelledby='form-rdv'
                 >
 
                     <InfoRdvModal
@@ -402,9 +402,9 @@ class AgendaPage extends Component {
 
                 <Dialog
                     open={this.state.show_AbsEditModal}
-                    fullWidth maxWidth="xs"
+                    fullWidth maxWidth='xs'
                     onClose={this.close_AbsEditdModal}
-                    aria-labelledby="form-abs"
+                    aria-labelledby='form-abs'
                 >
 
                     <ModifyAbsModal
@@ -417,7 +417,7 @@ class AgendaPage extends Component {
 
                 </Dialog>
             </>
-        )
+        );
 
     }
 }
@@ -426,7 +426,7 @@ class AgendaPage extends Component {
 const mapStateToProps = state => {
     return {
         socket_message: state.alerteReducer.socket_message
-    }
+    };
 };
 
 

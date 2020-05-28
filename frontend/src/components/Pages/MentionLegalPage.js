@@ -1,12 +1,12 @@
 import React, {Component} from 'react';
-import {Container} from "@material-ui/core"
+import {Container} from "@material-ui/core";
 
 
 class MentionLegal extends Component {
 
     render() {
         return (
-            <Container className="mb-5" maxWidth="md">
+            <Container className='mb-5' maxWidth='md'>
                 <h1>Mentions Légales </h1>
                 <p>
                 Conformément aux dispositions des articles 6-III et 19 de la Loi n° 2004-575 du 21 juin 2004 pour
@@ -14,18 +14,18 @@ class MentionLegal extends Component {
                 utilisateurs et visiteurs du site : www.orthoresa.fr les informations suivantes :
                 </p>
                 <h2> 1. Informations légales </h2>
-                    <ul>
-                        <li> Statut du propriétaire : particulier </li>
-                        <li> Le Propriétaire est : Clément Hue </li>
-                        <li>Adresse postale du propriétaire : 31 route de Carquefou 44300 Nantes </li>
-                        <li> Le Créateur du site est : Clément Hue </li>
-                        <li>Le Responsable de la publication est : Clément Hue  </li>
-                        <li> Contacter le responsable de la publication : clementhue@hotmail.Fr 
+                <ul>
+                    <li> Statut du propriétaire : particulier </li>
+                    <li> Le Propriétaire est : Clément Hue </li>
+                    <li>Adresse postale du propriétaire : 31 route de Carquefou 44300 Nantes </li>
+                    <li> Le Créateur du site est : Clément Hue </li>
+                    <li>Le Responsable de la publication est : Clément Hue  </li>
+                    <li> Contacter le responsable de la publication : clementhue@hotmail.Fr 
                         Le responsable de la publication est une personne physique</li>
-                        <li> Le Webmaster est : Clément Hue </li>
-                        <li> Contacter le Webmaster : clementhue@hotmail.fr </li>
-                        <li> L’hebergeur du site est : Amazon 67 Boulevard du Général Leclerc 92110 Clichy </li>
-                    </ul>
+                    <li> Le Webmaster est : Clément Hue </li>
+                    <li> Contacter le Webmaster : clementhue@hotmail.fr </li>
+                    <li> L’hebergeur du site est : Amazon 67 Boulevard du Général Leclerc 92110 Clichy </li>
+                </ul>
                 <h2> 2. Présentation et principe </h2>
                 <p> 
                 Est désigné ci-après : Utilisateur, tout internaute se connectant et utilisant le site susnommé :

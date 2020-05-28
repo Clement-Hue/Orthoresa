@@ -1,4 +1,4 @@
-import React, {Component} from 'react'
+import React, {Component} from 'react';
 import {
     Box,
     Button,
@@ -16,18 +16,18 @@ import {
     TableRow,
     Tabs,
     Typography
-} from "@material-ui/core"
-import {withStyles} from "@material-ui/core/styles"
-import {Cancel, CheckCircle, Edit, Info, Lock} from "@material-ui/icons"
-import Alert from '@material-ui/lab/Alert'
-import axiosAuth from "../Axios"
+} from "@material-ui/core";
+import {withStyles} from "@material-ui/core/styles";
+import {Cancel, CheckCircle, Edit, Info, Lock} from "@material-ui/icons";
+import Alert from '@material-ui/lab/Alert';
+import axiosAuth from "../Axios";
 
 const TabPanel = (props) => {
     const {children, value, index, ...other} = props;
     return (
         <Typography
-            component="div"
-            role="tabpanel"
+            component='div'
+            role='tabpanel'
             hidden={value !== index}
             id={`vertical-tabpanel-${index}`}
             aria-labelledby={`vertical-tab-${index}`}
@@ -115,7 +115,7 @@ class ComptePage extends Component {
             tabValue: 0,
             nom: "", prenom: "", email: "", numero_tel: "",
             old_password: "", new_password: "", confirm_password: ""
-        }
+        };
     }
 
     /**
@@ -129,11 +129,11 @@ class ComptePage extends Component {
                     user,
                     nom: user.nom, prenom: user.prenom,
                     email: user.email, numero_tel: user.numero_tel
-                })
+                });
             })
             .catch(error => {
-                alert("Une erreur s'est produite")
-            })
+                alert("Une erreur s'est produite");
+            });
     }
 
     /**
@@ -148,7 +148,7 @@ class ComptePage extends Component {
                     errors: [],
                     errorIndicator: {},
                     old_password: "", new_password: "", confirm_password: ""
-                })
+                });
             })
             .catch(error => {
                 let errorIndicator = {};
@@ -157,13 +157,13 @@ class ComptePage extends Component {
                 list_errors.forEach(error => {
                     if (errors.length === 0)
                         errors.push(error.message);
-                    errorIndicator[error.field] = true
+                    errorIndicator[error.field] = true;
                 });
                 this.setState({
                     errorIndicator,
                     errors,
                 });
-            })
+            });
     }
 
     /**
@@ -181,7 +181,7 @@ class ComptePage extends Component {
             if (this.state[field] === '') {
                 errorIndicator[field] = true;
                 if (errors.length === 0)
-                    errors.push("Veuillez saisir tous les champs")
+                    errors.push("Veuillez saisir tous les champs");
             }
         });
         if (errors.length > 0) {
@@ -189,13 +189,13 @@ class ComptePage extends Component {
                 errorIndicator,
                 errors
             });
-            return
+            return;
         }
         const data = {
             old_password: this.state.old_password,
             new_password: this.state.new_password
         };
-        this.change_password(data)
+        this.change_password(data);
     };
 
     /**
@@ -216,7 +216,7 @@ class ComptePage extends Component {
                     fields,
                     errors: [],
                     user
-                })
+                });
             })
             .catch(error => {
                 let errors = [];
@@ -231,7 +231,7 @@ class ComptePage extends Component {
                     nom: user.nom, prenom: user.prenom,
                     numero_tel: user.numero_tel, email: user.email
                 });
-            })
+            });
     }
 
     /**
@@ -243,7 +243,7 @@ class ComptePage extends Component {
         fields[field] = false;
         this.setState({
             fields,
-        })
+        });
     }
 
     /**
@@ -255,13 +255,13 @@ class ComptePage extends Component {
         fields[field] = true;
         this.setState({
             fields,
-        })
+        });
     }
 
     handleKeyPress = (event) => {
         if (event.key === "Enter") {
             event.preventDefault();
-            this.handleChangePassword()
+            this.handleChangePassword();
         }
     };
 
@@ -273,7 +273,7 @@ class ComptePage extends Component {
         e.preventDefault();
         this.setState({
             [e.target.name]: e.target.value
-        })
+        });
     };
 
 
@@ -288,7 +288,7 @@ class ComptePage extends Component {
         this.setState({
             success_message: false,
             errors: []
-        })
+        });
     };
 
     /**
@@ -301,12 +301,12 @@ class ComptePage extends Component {
             tabValue,
             errorIndicator: {},
             old_password:"", new_password:"", confirm_password:""
-        })
+        });
     };
 
 
     componentDidMount() {
-        this.load_userDetail()
+        this.load_userDetail();
     }
 
     render() {
@@ -314,7 +314,7 @@ class ComptePage extends Component {
         const {errors, success_message} = this.state;
         const {classes} = this.props;
         return (
-            <Grid justify="center" container>
+            <Grid justify='center' container>
                 {errors.map(error => (
                     <Snackbar
                         key={error}
@@ -323,7 +323,7 @@ class ComptePage extends Component {
                         autoHideDuration={3000}
                         onClose={this.handleCloseAlert}
                     >
-                        <Alert onClose={this.handleCloseAlert} variant="filled" severity="error">{error}</Alert>
+                        <Alert onClose={this.handleCloseAlert} variant='filled' severity='error'>{error}</Alert>
                     </Snackbar>
                 ))}
                 <Snackbar
@@ -332,30 +332,30 @@ class ComptePage extends Component {
                     autoHideDuration={1500}
                     onClose={this.handleCloseAlert}
                 >
-                    <Alert onClose={this.handleCloseAlert} variant="filled" severity="success">
+                    <Alert onClose={this.handleCloseAlert} variant='filled' severity='success'>
                         Modification effectuée !
                     </Alert>
                 </Snackbar>
 
                 <Tabs
-                    orientation="vertical"
+                    orientation='vertical'
                     value={tabValue}
                     onChange={this.handleTabChange}
-                    aria-label="tab compte"
+                    aria-label='tab compte'
                     className={classes.tabs}
                     centered
                 >
-                    <Mytab icon={<Info fontSize="small"/>} label="Informations personnelles"/>
-                    <Mytab icon={<Lock fontSize="small"/>} label="Changer de mot de passe"/>
+                    <Mytab icon={<Info fontSize='small'/>} label='Informations personnelles'/>
+                    <Mytab icon={<Lock fontSize='small'/>} label='Changer de mot de passe'/>
                 </Tabs>
                 <Grid  xs={7} item>
                     <TabPanel value={tabValue} index={0}>
                         <TableContainer>
-                            <Table size="small" className={classes.table}>
+                            <Table size='small' className={classes.table}>
                                 <TableHead>
                                     <TableRow className={classes.tableHead}>
-                                        <TableCell colSpan="2"> Informations personnelles</TableCell>
-                                        <TableCell colSpan="1"> Modifier</TableCell>
+                                        <TableCell colSpan='2'> Informations personnelles</TableCell>
+                                        <TableCell colSpan='1'> Modifier</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -364,18 +364,18 @@ class ComptePage extends Component {
                                         <InputCell>
                                             {fields.nom ?
                                                 <>
-                                                    <Input autoFocus name="nom" type="text" defaultValue={user.nom}
-                                                           onChange={this.handleInputUserChange}/>
+                                                    <Input autoFocus name='nom' type='text' defaultValue={user.nom}
+                                                        onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
-                                                                 onClick={this.update_user.bind(this, "nom")}/>
+                                                        onClick={this.update_user.bind(this, "nom")}/>
                                                     <Cancel className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit.bind(this, "nom")}/>
+                                                        onClick={this.handleAnnulteEdit.bind(this, "nom")}/>
                                                 </>
                                                 : user.nom}
                                         </InputCell>
                                         <TableCell>
                                             <Edit className={classes.button}
-                                                  onClick={this.handleEdit.bind(this, "nom")}/>
+                                                onClick={this.handleEdit.bind(this, "nom")}/>
                                         </TableCell>
                                     </TableRow>
                                     <TableRow className={classes.tableRow}>
@@ -383,19 +383,19 @@ class ComptePage extends Component {
                                         <InputCell>
                                             {fields.prenom ?
                                                 <>
-                                                    <Input autoFocus name="prenom" type="text"
-                                                           defaultValue={user.prenom}
-                                                           onChange={this.handleInputUserChange}/>
+                                                    <Input autoFocus name='prenom' type='text'
+                                                        defaultValue={user.prenom}
+                                                        onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
-                                                                 onClick={this.update_user.bind(this, "prenom")}/>
+                                                        onClick={this.update_user.bind(this, "prenom")}/>
                                                     <Cancel className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit.bind(this, "prenom")}/>
+                                                        onClick={this.handleAnnulteEdit.bind(this, "prenom")}/>
                                                 </>
                                                 : user.prenom}
                                         </InputCell>
                                         <TableCell>
                                             <Edit className={classes.button}
-                                                  onClick={this.handleEdit.bind(this, "prenom")}/>
+                                                onClick={this.handleEdit.bind(this, "prenom")}/>
                                         </TableCell>
                                     </TableRow>
                                     <TableRow className={classes.tableRow}>
@@ -403,19 +403,19 @@ class ComptePage extends Component {
                                         <InputCell>
                                             {fields.email ?
                                                 <>
-                                                    <Input autoFocus name="email" type="text"
-                                                           defaultValue={user.email}
-                                                           onChange={this.handleInputUserChange}/>
+                                                    <Input autoFocus name='email' type='text'
+                                                        defaultValue={user.email}
+                                                        onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
-                                                                 onClick={this.update_user.bind(this, "email")}/>
+                                                        onClick={this.update_user.bind(this, "email")}/>
                                                     <Cancel className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit.bind(this, "email")}/>
+                                                        onClick={this.handleAnnulteEdit.bind(this, "email")}/>
                                                 </>
                                                 : user.email}
                                         </InputCell>
                                         <TableCell>
                                             <Edit className={classes.button}
-                                                  onClick={this.handleEdit.bind(this, "email")}/>
+                                                onClick={this.handleEdit.bind(this, "email")}/>
                                         </TableCell>
                                     </TableRow>
                                     <TableRow className={classes.tableRow}>
@@ -423,19 +423,19 @@ class ComptePage extends Component {
                                         <InputCell>
                                             {fields.numero_tel ?
                                                 <>
-                                                    <Input autoFocus name="numero_tel" type="text"
-                                                           defaultValue={user.numero_tel}
-                                                           onChange={this.handleInputUserChange}/>
+                                                    <Input autoFocus name='numero_tel' type='text'
+                                                        defaultValue={user.numero_tel}
+                                                        onChange={this.handleInputUserChange}/>
                                                     <CheckCircle className={classes.checkButton}
-                                                                 onClick={this.update_user.bind(this, "numero_tel")}/>
+                                                        onClick={this.update_user.bind(this, "numero_tel")}/>
                                                     <Cancel className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit.bind(this, "numero_tel")}/> </>
+                                                        onClick={this.handleAnnulteEdit.bind(this, "numero_tel")}/> </>
                                                 :
                                                 user.numero_tel}
                                         </InputCell>
                                         <TableCell>
                                             <Edit className={classes.button}
-                                                  onClick={this.handleEdit.bind(this, "numero_tel")}/>
+                                                onClick={this.handleEdit.bind(this, "numero_tel")}/>
                                         </TableCell>
                                     </TableRow>
                                 </TableBody>
@@ -445,45 +445,45 @@ class ComptePage extends Component {
 
                     <TabPanel value={tabValue} index={1}>
                         <form className={classes.form} onKeyPress={this.handleKeyPress} noValidate>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.old_password}>
-                                <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
+                            <FormControl fullWidth margin='dense' error={errorIndicator.old_password}>
+                                <InputLabel htmlFor='password-input'>Mot de passe actuel</InputLabel>
                                 <Input
-                                    name="old_password"
-                                    placeholder="Entrez votre mot de passe actuel"
-                                    type="password"
-                                    id="password-input"
+                                    name='old_password'
+                                    placeholder='Entrez votre mot de passe actuel'
+                                    type='password'
+                                    id='password-input'
                                     onChange={this.handleInputUserChange}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
-                                <InputLabel htmlFor="new-password-input">Nouveau mot de passe</InputLabel>
+                            <FormControl fullWidth margin='dense' error={errorIndicator.new_password}>
+                                <InputLabel htmlFor='new-password-input'>Nouveau mot de passe</InputLabel>
                                 <Input
-                                    name="new_password"
-                                    placeholder="Entrez votre nouveau mot de passe"
-                                    type="password"
-                                    id="new-password-input"
+                                    name='new_password'
+                                    placeholder='Entrez votre nouveau mot de passe'
+                                    type='password'
+                                    id='new-password-input'
                                     onChange={this.handleInputUserChange}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
-                                <InputLabel htmlFor="confirm-password-input">Confirmez le nouveau mot de
+                            <FormControl fullWidth margin='dense' error={errorIndicator.new_password}>
+                                <InputLabel htmlFor='confirm-password-input'>Confirmez le nouveau mot de
                                     passe</InputLabel>
                                 <Input
-                                    name="confirm_password"
-                                    placeholder="Confirmez votre nouveau mot de passe"
-                                    type="password"
-                                    id="confirm-password-input"
+                                    name='confirm_password'
+                                    placeholder='Confirmez votre nouveau mot de passe'
+                                    type='password'
+                                    id='confirm-password-input'
                                     onChange={this.handleInputUserChange}
                                 />
                             </FormControl>
-                            <SaveButton variant="contained" onClick={this.handleChangePassword}>
+                            <SaveButton variant='contained' onClick={this.handleChangePassword}>
                                 Enregistrer
                             </SaveButton>
                         </form>
                     </TabPanel>
                 </Grid>
             </Grid>
-        )
+        );
     }
 }
 

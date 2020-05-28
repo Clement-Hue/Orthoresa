@@ -13,8 +13,8 @@ const socketMessage = (state,action) => {
     return updateObject(state,{
         socket_message: action.socket_message,
         socket: action.socket
-    })
-}
+    });
+};
 
 /**
  * Met à jour le nombre de nouveau patient
@@ -24,7 +24,7 @@ const socketMessage = (state,action) => {
 const nb_newPatient = (state, action) => {
     return updateObject(state, {
         new_patient: action.new_patient
-    })
+    });
 };
 
 /**
@@ -35,7 +35,7 @@ const nb_newPatient = (state, action) => {
 const nb_newRdv = (state, action) => {
     return updateObject(state, {
         new_rdv: action.new_rdv
-    })
+    });
 };
 
 
@@ -47,14 +47,14 @@ const nb_newRdv = (state, action) => {
  */
 const alerteReducer = (state = initialState, action) => {
     switch (action.type) {
-        case actionTypes.NB_NEW_PATIENT:
-            return nb_newPatient(state, action);
-        case actionTypes.NB_NEW_RDV:
-            return nb_newRdv(state, action);
-        case actionTypes.SOCKET_MESSAGE: // stocks les messages du socket
-            return socketMessage(state,action);
-        default:
-            return state;
+    case actionTypes.NB_NEW_PATIENT:
+        return nb_newPatient(state, action);
+    case actionTypes.NB_NEW_RDV:
+        return nb_newRdv(state, action);
+    case actionTypes.SOCKET_MESSAGE: // stocks les messages du socket
+        return socketMessage(state,action);
+    default:
+        return state;
     }
 };
 

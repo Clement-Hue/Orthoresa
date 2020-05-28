@@ -1,16 +1,16 @@
 import React, {Component, lazy, Suspense} from 'react';
 import {BrowserRouter as Router, Route, Switch} from "react-router-dom";
-import {CircularProgress} from "@material-ui/core"
-import NavDrawer from "./Header/NavigationBar"
-import Footer from "./Footer/Footer"
-import {HomePage, NotFoundPage,CguPage,ConfidentialitePage,MentionLegalPage} from "./Pages/"
-import ResetPasswordPage from './Users/ResetPasswordPage'
+import {CircularProgress} from "@material-ui/core";
+import NavDrawer from "./Header/NavigationBar";
+import Footer from "./Footer/Footer";
+import {HomePage, NotFoundPage,CguPage,ConfidentialitePage,MentionLegalPage} from "./Pages/";
+import ResetPasswordPage from './Users/ResetPasswordPage';
 import {withSnackbar} from 'notistack';
-import {connect} from 'react-redux'
+import {connect} from 'react-redux';
 import routes from "./Routes";
-import moment from 'moment'
-import * as actions_auth from "./store/actions/auth"
-import * as actions_alerte from "./store/actions/alerte"
+import moment from 'moment';
+import * as actions_auth from "./store/actions/auth";
+import * as actions_alerte from "./store/actions/alerte";
 
 
 // importe les modules dynamiquements (split de bundel)
@@ -28,35 +28,35 @@ class App extends Component {
      * @param {*} socket_message: message envoyé par le socket
      */
     socket_listener(socket_message) {
-        const event = socket_message.event
+        const event = socket_message.event;
         if (event === "RDV_CANCELED"){
-            const {patient} = socket_message
-            const {confirme} = socket_message
-            const date =  moment(socket_message.debut).format('dddd DD MMMM à HH:mm')
-            this.props.newRdv_minus_one()
+            const {patient} = socket_message;
+            const {confirme} = socket_message;
+            const date =  moment(socket_message.debut).format('dddd DD MMMM à HH:mm');
+            this.props.newRdv_minus_one();
             this.props.enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a annulé le rendez-vous
             ${confirme ? "": "non"} confirmé du ${date}`, {
                 variant: "warning",
                 persist: true
-            })
+            });
         }
         else if (event === "RDV_CREATED"){
-            const {patient} = socket_message
-            const date =  moment(socket_message.debut).format('dddd DD MMMM à HH:mm')
-            this.props.newRdv_plus_one()
+            const {patient} = socket_message;
+            const date =  moment(socket_message.debut).format('dddd DD MMMM à HH:mm');
+            this.props.newRdv_plus_one();
             this.props.enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a pris un rendez-vous
             le ${date}`, {
                 variant: "success",
                 persist: true
-            })
+            });
         }
         else if (event === "NEW_PATIENT"){
-            const {patient} = socket_message
+            const {patient} = socket_message;
             this.props.newPatient_plus_one();
             this.props.enqueueSnackbar(`Votre patient ${patient.prenom} ${patient.nom} s'est inscrit`, {
                 variant: "info",
                 persist: true
-            })
+            });
         }
     }
 
@@ -82,14 +82,14 @@ class App extends Component {
                     <Componenent {...props} />
                     : <NotFoundPage/>
             )}/>
-        )
+        );
     };
 
     /**
      * Spinner de chargement des pages
      */
     loadingPage = () => (
-        <div className="d-flex py-5 justify-content-center"><CircularProgress/></div>
+        <div className='d-flex py-5 justify-content-center'><CircularProgress/></div>
     );
 
     /**
@@ -97,7 +97,7 @@ class App extends Component {
      */
     componentDidUpdate(prevProps, prevState, snapshot) {
         if (prevProps.socket_message !== this.props.socket_message){
-            this.socket_listener(this.props.socket_message)
+            this.socket_listener(this.props.socket_message);
         }
     }
 
@@ -106,7 +106,7 @@ class App extends Component {
      * Auto-connect au rafraichissement de page.
      */
     componentDidMount() {
-        this.props.autoLogin()
+        this.props.autoLogin();
     }
 
 
@@ -142,7 +142,7 @@ const mapStateToProps = state => {
         new_patient: state.alerteReducer.new_patient,
         new_rdv: state.alerteReducer.new_rdv,
         socket_message: state.alerteReducer.socket_message
-    }
+    };
 };
 
 const mapDispatchToProps = dispatch => {
@@ -151,7 +151,7 @@ const mapDispatchToProps = dispatch => {
         newRdv_minus_one: () => dispatch(actions_alerte.newRdv_minus_one()),
         newRdv_plus_one: () => dispatch(actions_alerte.newRdv_plus_one()),
         newPatient_plus_one: () => dispatch(actions_alerte.newPatient_plus_one())
-    }
+    };
 };
 
 
