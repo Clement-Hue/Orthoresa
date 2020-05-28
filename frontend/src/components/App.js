@@ -29,8 +29,8 @@ class App extends Component {
      */
     socket_listener(socket_message) {
         const event = socket_message.event;
+        const {patient} = socket_message;
         if (event === "RDV_CANCELED"){
-            const {patient} = socket_message;
             const {confirme} = socket_message;
             const date =  moment(socket_message.debut).format('dddd DD MMMM à HH:mm');
             this.props.newRdv_minus_one();
@@ -41,7 +41,6 @@ class App extends Component {
             });
         }
         else if (event === "RDV_CREATED"){
-            const {patient} = socket_message;
             const date =  moment(socket_message.debut).format('dddd DD MMMM à HH:mm');
             this.props.newRdv_plus_one();
             this.props.enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a pris un rendez-vous
@@ -51,7 +50,6 @@ class App extends Component {
             });
         }
         else if (event === "NEW_PATIENT"){
-            const {patient} = socket_message;
             this.props.newPatient_plus_one();
             this.props.enqueueSnackbar(`Votre patient ${patient.prenom} ${patient.nom} s'est inscrit`, {
                 variant: "info",
