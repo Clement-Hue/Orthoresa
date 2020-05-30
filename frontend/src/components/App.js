@@ -1,13 +1,13 @@
 import React, {Component, lazy, Suspense} from 'react';
 import {BrowserRouter as Router, Route, Switch} from "react-router-dom";
 import {CircularProgress} from "@material-ui/core";
-import NavDrawer from "./Header";
-import Footer from "./Footer";
+import NavDrawer from "#components/Header";
+import Footer from "#components/Footer";
 import {HomePage, NotFoundPage,CguPage,ConfidentialitePage,MentionLegalPage} from "./Autres";
 import {ResetPasswordPage} from "#components/Users";
 import {withSnackbar} from 'notistack';
 import {connect} from 'react-redux';
-import routes from "./Routes";
+import routes from "#components/Routes";
 import moment from 'moment';
 import * as actions_auth from "#actions/auth";
 import * as actions_alerte from "#actions/alerte";
@@ -21,43 +21,62 @@ const ListeRdvPage = lazy(() => import('./Patient/ListeRdv.page.js'));
 const ComptePage = lazy(() => import("./Users/Compte.page"));
 
 class App extends Component {
-
+    constructor() {
+        super();
+        this.RdvCreateNotif = this.RdvCreateNotif.bind(this);
+        this.RdvCancelNotif = this.RdvCancelNotif.bind(this);
+        this.NewPatientNotif = this.NewPatientNotif.bind(this);
+    }
     /**
      * Envoie une notification si il y'a un nouveau rendez-vous ou un nouveau patient.
      * Et met à jour les indicateurs.
      * @param {*} socket_message: message envoyé par le socket
      */
     socket_listener(socket_message) {
-        const event = socket_message.event;
-        const {patient} = socket_message;
-        if (event === "RDV_CANCELED"){
-            const {confirme} = socket_message;
-            const date =  moment(socket_message.debut).format('dddd DD MMMM à HH:mm');
-            this.props.newRdv_minus_one();
-            this.props.enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a annulé le rendez-vous
-            ${confirme ? "": "non"} confirmé du ${date}`, {
-                variant: "warning",
-                persist: true
-            });
+        const {event} = socket_message;
+        const notification = this.getNotification(event);
+        return notification(socket_message);
+    }
+
+    getNotification(event){
+        if (event === 'RDV_CANCELED'){
+            return this.RdvCancelNotif;
         }
-        else if (event === "RDV_CREATED"){
-            const date =  moment(socket_message.debut).format('dddd DD MMMM à HH:mm');
-            this.props.newRdv_plus_one();
-            this.props.enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a pris un rendez-vous
-            le ${date}`, {
-                variant: "success",
-                persist: true
-            });
+        else if (event === 'RDV_CREATED'){
+            return this.RdvCreateNotif;
         }
-        else if (event === "NEW_PATIENT"){
-            this.props.newPatient_plus_one();
-            this.props.enqueueSnackbar(`Votre patient ${patient.prenom} ${patient.nom} s'est inscrit`, {
-                variant: "info",
-                persist: true
-            });
+        else if (event === 'NEW_PATIENT'){
+            return this.NewPatientNotif;
         }
     }
 
+    RdvCancelNotif({debut, patient, confirme}) {
+        const date =  moment(debut).format('dddd DD MMMM à HH:mm');
+        this.props.newRdv_minus_one();
+        this.props.enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a annulé le rendez-vous
+        ${confirme ? "": "non"} confirmé du ${date}`, {
+            variant: "warning",
+            persist: true
+        });
+    }
+
+    RdvCreateNotif({debut, patient}){
+        const date =  moment(debut).format('dddd DD MMMM à HH:mm');
+        this.props.newRdv_plus_one();
+        this.props.enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a pris un rendez-vous
+        le ${date}`, {
+            variant: "success",
+            persist: true
+        });
+    }
+
+    NewPatientNotif({patient}){
+        this.props.newPatient_plus_one();
+        this.props.enqueueSnackbar(`Votre patient ${patient.prenom} ${patient.nom} s'est inscrit`, {
+            variant: "info",
+            persist: true
+        });
+    }
 
     /**
      * Route pour les utilisateurs authentifié

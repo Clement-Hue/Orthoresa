@@ -192,6 +192,10 @@ AUTHENTICATION_BACKENDS = [
     # Django ModelBackend is the default authentication backend.
     'django.contrib.auth.backends.ModelBackend',
 ]
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=10),
+    'REFRESH_TOKEN_LIFETIME': timedelta(weeks=4),
+}
 AXES_FAILURE_LIMIT = 7 
 AXES_COOLOFF_TIME = timedelta(minutes=15) 
 AXE_REST_FRAMEWORK_ACTIVE = True
@@ -228,3 +232,4 @@ CHANNEL_LAYERS = {
         },
     },
 }
+
