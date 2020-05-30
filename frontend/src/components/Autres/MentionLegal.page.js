@@ -1,12 +1,11 @@
-import React, {Component} from 'react';
-import {Container} from "@material-ui/core";
+import React, { Component } from 'react';
+import { Container } from '@material-ui/core';
 
 
 class MentionLegal extends Component {
-
     render() {
         return (
-            <Container className='mb-5' maxWidth='md'>
+            <Container className="mb-5" maxWidth="md">
                 <h1>Mentions Légales </h1>
                 <p>
                 Conformément aux dispositions des articles 6-III et 19 de la Loi n° 2004-575 du 21 juin 2004 pour
@@ -20,14 +19,17 @@ class MentionLegal extends Component {
                     <li>Adresse postale du propriétaire : 31 route de Carquefou 44300 Nantes </li>
                     <li> Le Créateur du site est : Clément Hue </li>
                     <li>Le Responsable de la publication est : Clément Hue  </li>
-                    <li> Contacter le responsable de la publication : clementhue@hotmail.Fr 
-                        Le responsable de la publication est une personne physique</li>
+                    <li>
+                        {' '}
+Contacter le responsable de la publication : clementhue@hotmail.Fr
+                        Le responsable de la publication est une personne physique
+                    </li>
                     <li> Le Webmaster est : Clément Hue </li>
                     <li> Contacter le Webmaster : clementhue@hotmail.fr </li>
                     <li> L’hebergeur du site est : Amazon 67 Boulevard du Général Leclerc 92110 Clichy </li>
                 </ul>
                 <h2> 2. Présentation et principe </h2>
-                <p> 
+                <p>
                 Est désigné ci-après : Utilisateur, tout internaute se connectant et utilisant le site susnommé :
                 www.orthoresa.fr.
                 Le site www.orthoresa.fr regroupe un ensemble de services, dans l'état, mis à la disposition des
@@ -42,7 +44,7 @@ class MentionLegal extends Component {
                 exhaustives et susceptibles d'évoluer) sous sa responsabilité exclusive.
                 </p>
                 <h2>3. Accessibilité </h2>
-                <p> 
+                <p>
                 Le site www.orthoresa.fr est par principe accessible aux utilisateurs 24/24h, 7/7j, sauf interruption,
                 programmée ou non, pour les besoins de sa maintenance ou en cas de force majeure. En cas
                 d’impossibilité d’accès au service, www.orthoresa.fr s’engage à faire son maximum afin de rétablir

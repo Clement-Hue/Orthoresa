@@ -1,38 +1,46 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import App from '#components/App';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import "./css/base.css";
-import store from "#components/store/store";
-import {Provider} from 'react-redux';
+import './css/base.css';
+import { Provider } from 'react-redux';
+import axios from 'axios';
+import { SnackbarProvider } from 'notistack';
+import { Button } from '@material-ui/core';
 import * as serviceWorker from './serviceWorker';
-import axios from "axios";
-import {SnackbarProvider} from 'notistack';
-import {Button} from "@material-ui/core";
+import store from '#components/store/store';
+import App from '#components/App';
 import 'moment/locale/fr';
 
 
 // Permet de se connecter à l'api en development
-if (process.env.NODE_ENV === "development") {
+if (process.env.NODE_ENV === 'development') {
     axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
 }
 
 // Notifications
 const notistackRef = React.createRef();
-const closeNotifications = key => () => {
+const closeNotifications = (key) => () => {
     notistackRef.current.closeSnackbar(key);
 };
 
 
 ReactDOM.render(
     <Provider store={store}>
-        <SnackbarProvider maxSnack={5} ref={notistackRef} action={(key) => (
-            <Button onClick={closeNotifications(key)}> Ok </Button>
-        )}>
-            <App/>
+        <SnackbarProvider
+            maxSnack={5}
+            ref={notistackRef}
+            action={(key) => (
+                <Button
+                    onClick={closeNotifications(key)}
+                >
+                    Ok
+                </Button>
+            )}
+        >
+            <App />
         </SnackbarProvider>
     </Provider>,
-    document.getElementById('root')
+    document.getElementById('root'),
 );
 
 // If you want your app to work offline and load faster, you can change

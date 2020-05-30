@@ -1,15 +1,14 @@
-import React, {Component} from 'react';
-import {Container} from "@material-ui/core";
+import React, { Component } from 'react';
+import { Container } from '@material-ui/core';
 
 
 class Cgu extends Component {
-
     render() {
         return (
-            <Container className='mb-5' maxWidth='md'>
+            <Container className="mb-5" maxWidth="md">
                 <h1> Conditions générale d’utilisation de Orthoresa </h1>
                 <h2> ARTICLE 1 : Objet </h2>
-                <p> 
+                <p>
                 Les présentes « conditions générales d'utilisation » ont pour objet l'encadrement juridique de l’utili-
                 sation du site [votre site] et de ses services.
                 Ce contrat est conclu entre :
@@ -22,7 +21,9 @@ class Cgu extends Component {
                 <h2> ARTICLE 2 : Mentions légales </h2>
                 <p> Le site Orthoresa est édité par Clément Hue, domicilié au 31 route de Carquefou, 44300 Nantes. </p>
                 <h2> ARTICLE 3 : Accès aux services </h2>
-                <p> L’Utilisateur du site Orthoresa a accès aux services suivants :
+                <p>
+                    {' '}
+L’Utilisateur du site Orthoresa a accès aux services suivants :
                 • Prise de rendez-vous en ligne
                 Tout Utilisateur ayant accès a internet peut accéder gratuitement et depuis n’importe où au site.
                 Les frais supportés par l’Utilisateur pour y accéder (connexion internet, matériel informatique, etc.)
@@ -34,7 +35,7 @@ class Cgu extends Component {
                 à l’occasion d’une maintenance, sans obligation de préavis ou de justification.
                 </p>
                 <h2> ARTICLE 4 : Responsabilité de l’Utilisateur </h2>
-                <p> 
+                <p>
                 L'Utilisateur est responsable des risques liés à l’utilisation de son identifiant de connexion et de
                 son mot de passe.Le mot de passe de l’Utilisateur doit rester secret. En cas de divulgation de mot de passe, l’Éditeur
                 décline toute responsabilité.

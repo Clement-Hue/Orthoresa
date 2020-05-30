@@ -1,4 +1,4 @@
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import {
     Button,
     CircularProgress,
@@ -7,27 +7,27 @@ import {
     DialogTitle,
     FormControl,
     Input,
-    InputLabel
-} from "@material-ui/core";
-import {withStyles} from "@material-ui/core/styles";
-import axios from "axios";
+    InputLabel,
+} from '@material-ui/core';
+import { withStyles } from '@material-ui/core/styles';
+import axios from 'axios';
 import Alert from '@material-ui/lab/Alert';
 
-const styles = theme => ({
+const styles = (theme) => ({
     spinnerModal: {
-        display: "flex",
-        justifyContent: "center",
-        padding: theme.spacing(8)
+        display: 'flex',
+        justifyContent: 'center',
+        padding: theme.spacing(8),
     },
     button: {
-        backgroundColor: "#cc7000",
+        backgroundColor: '#cc7000',
         borderRadius: 15,
-        "&:disabled": {
-            backgroundColor: "#FF8C00"
+        '&:disabled': {
+            backgroundColor: '#FF8C00',
         },
-        "&:hover": {
-            backgroundColor: "#ffa333"
-        }
+        '&:hover': {
+            backgroundColor: '#ffa333',
+        },
     },
 });
 
@@ -35,10 +35,10 @@ class ResetPassword extends Component {
     constructor() {
         super();
         this.state = {
-            email: "",
+            email: '',
             errors: [],
-            errorIndicator: {email: false},
-            item: "form",
+            errorIndicator: { email: false },
+            item: 'form',
         };
     }
 
@@ -50,25 +50,25 @@ class ResetPassword extends Component {
      * @param {*} data: adresse mail a envoyé au serveur
      */
     resetPassword(data) {
-        this.setState({item: "loading"});
-        axios.post("/auth/initiate_reset_password/", data)
-            .then(response => {
+        this.setState({ item: 'loading' });
+        axios.post('/auth/initiate_reset_password/', data)
+            .then((response) => {
                 this.setState({
-                    item: "successMessage"
+                    item: 'successMessage',
                 });
             })
-            .catch(error => {
-                let errorIndicator = {};
-                let errors = [];
+            .catch((error) => {
+                const errorIndicator = {};
+                const errors = [];
                 const list_errors = error.response.data.errors;
-                list_errors.forEach(error => {
+                list_errors.forEach((error) => {
                     errors.push(error.message);
                     errorIndicator[error.field] = true;
                 });
                 this.setState({
                     errorIndicator,
                     errors,
-                    item: "form"
+                    item: 'form',
                 });
             });
     }
@@ -78,17 +78,17 @@ class ResetPassword extends Component {
      * Emet une erreur si le champ est envoyé vide
      */
     handleResetPassword = (e) => {
-        let errors = [];
-        let errorIndicator = {};
-        let data = {email: this.state.email};
-        if (this.state.email === "") {
-            errors.push("Veuillez saisir une adresse mail");
+        const errors = [];
+        const errorIndicator = {};
+        const data = { email: this.state.email };
+        if (this.state.email === '') {
+            errors.push('Veuillez saisir une adresse mail');
             errorIndicator.email = true;
         }
         if (errors.length > 0) {
             this.setState({
                 errorIndicator,
-                errors
+                errors,
             });
             return;
         }
@@ -103,12 +103,12 @@ class ResetPassword extends Component {
     handleInputChange = (e) => {
         e.preventDefault();
         this.setState({
-            [e.target.name]: e.target.value
+            [e.target.name]: e.target.value,
         });
     };
 
     handleKeyPress = (event) => {
-        if (event.key === "Enter") {
+        if (event.key === 'Enter') {
             event.preventDefault();
             this.handleResetPassword(event);
         }
@@ -122,14 +122,18 @@ class ResetPassword extends Component {
      * Message de succé si l'adresse mail a été trouvé
      * @param item: item à afficher
      */
-    switchAffichage = ({item}) => (
+    switchAffichage = ({ item }) => (
         <>
             {
                 {
-                    form: <this.resetPasswordForm/>,
-                    successMessage: <this.successMessage/>,
+                    form: <this.resetPasswordForm />,
+                    successMessage: <this.successMessage />,
                     loading: <DialogContent
-                        className={this.props.classes.spinnerModal}><CircularProgress/>,</DialogContent>
+                        className={this.props.classes.spinnerModal}
+                    >
+                        <CircularProgress />
+,
+                             </DialogContent>,
                 }[item]
             }
         </>
@@ -139,14 +143,14 @@ class ResetPassword extends Component {
      * Message affiché si l'adresse mail existe et qu'aucun problème n'est survenue
      */
     successMessage = () => {
-        const {classes} = this.props;
+        const { classes } = this.props;
         return (
             <>
                 <DialogContent dividers>
                     Un email a été envoyé à votre adresse mail pour rénitialiser votre mot de passe
                 </DialogContent>
                 <DialogActions>
-                    <Button className={classes.button} variant='contained' onClick={this.props.handleClose}>
+                    <Button className={classes.button} variant="contained" onClick={this.props.handleClose}>
                         Fermer
                     </Button>
                 </DialogActions>
@@ -159,31 +163,31 @@ class ResetPassword extends Component {
      * Demande l'adresse mail de l'utilisateur.
      */
     resetPasswordForm = () => {
-        const {errors, errorIndicator, email} = this.state;
-        const {classes} = this.props;
+        const { errors, errorIndicator, email } = this.state;
+        const { classes } = this.props;
         return (
             <>
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>
                     <form noValidate>
-                        {errors.map(error => (
-                            <Alert variant='filled' severity='error' key={error}>{error}</Alert>
+                        {errors.map((error) => (
+                            <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                         ))}
                         <FormControl fullWidth error={errorIndicator.email}>
-                            <InputLabel htmlFor='email-input'>Veuillez saisir votre adresse email</InputLabel>
+                            <InputLabel htmlFor="email-input">Veuillez saisir votre adresse email</InputLabel>
                             <Input
-                                name='email'
+                                name="email"
                                 autoFocus
                                 value={email}
-                                placeholder='Entrez votre adresse email'
-                                type='email'
-                                id='email-input'
+                                placeholder="Entrez votre adresse email"
+                                type="email"
+                                id="email-input"
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
                     </form>
                 </DialogContent>
                 <DialogActions>
-                    <Button className={classes.button} variant='contained' onClick={this.handleResetPassword}>
+                    <Button className={classes.button} variant="contained" onClick={this.handleResetPassword}>
                         Envoyer
                     </Button>
                 </DialogActions>
@@ -196,13 +200,13 @@ class ResetPassword extends Component {
     }
 
     render() {
-        const {item} = this.state;
+        const { item } = this.state;
         return (
             <>
                 <DialogTitle>
                     Récupération de mot de passe
                 </DialogTitle>
-                <this.switchAffichage item={item}/>
+                <this.switchAffichage item={item} />
             </>
         );
     }

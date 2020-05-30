@@ -1,42 +1,36 @@
 import * as actionTypes from '#actions/actionTypes';
-import {updateObject} from '../utility';
+import { updateObject } from '../utility';
 
 const initialState = {
     new_patient: 0,
     new_rdv: 0,
-    socket:null,
-    socket_message:null
+    socket: null,
+    socket_message: null,
 };
 
 
-const socketMessage = (state,action) => {
-    return updateObject(state,{
-        socket_message: action.socket_message,
-        socket: action.socket
-    });
-};
+const socketMessage = (state, action) => updateObject(state, {
+    socket_message: action.socket_message,
+    socket: action.socket,
+});
 
 /**
  * Met à jour le nombre de nouveau patient
  * @param {object} state
  * @param {object} action
  */
-const nb_newPatient = (state, action) => {
-    return updateObject(state, {
-        new_patient: action.new_patient
-    });
-};
+const nb_newPatient = (state, action) => updateObject(state, {
+    new_patient: action.new_patient,
+});
 
 /**
  * Met à jour le nombre de nouveau rendez-vous
  * @param {object} state
  * @param {object} action
  */
-const nb_newRdv = (state, action) => {
-    return updateObject(state, {
-        new_rdv: action.new_rdv
-    });
-};
+const nb_newRdv = (state, action) => updateObject(state, {
+    new_rdv: action.new_rdv,
+});
 
 
 /**
@@ -52,7 +46,7 @@ const alerteReducer = (state = initialState, action) => {
     case actionTypes.NB_NEW_RDV:
         return nb_newRdv(state, action);
     case actionTypes.SOCKET_MESSAGE: // stocks les messages du socket
-        return socketMessage(state,action);
+        return socketMessage(state, action);
     default:
         return state;
     }

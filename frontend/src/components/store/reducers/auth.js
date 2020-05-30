@@ -1,6 +1,6 @@
 import * as actionTypes from '#actions/actionTypes';
-import {updateObject} from '../utility';
-import TokenStorage from "../tokenStorage";
+import { updateObject } from '../utility';
+import TokenStorage from '../tokenStorage';
 
 const initialState = {
     isAuthenticated: TokenStorage.isAuthenticated(),
@@ -9,40 +9,32 @@ const initialState = {
     loading: false,
 };
 
-const authStart = (state, action) => {
-    return updateObject(state, {
-        isAuthenticated: false,
-        is_ortho: false,
-        error: null,
-        loading: true
-    });
-};
+const authStart = (state, action) => updateObject(state, {
+    isAuthenticated: false,
+    is_ortho: false,
+    error: null,
+    loading: true,
+});
 
-const authSuccess = (state, action) => {
-    return updateObject(state, {
-        isAuthenticated: true,
-        is_ortho: action.is_ortho,
-        socket: action.socket,
-        error: null,
-        loading: false,
-    });
-};
+const authSuccess = (state, action) => updateObject(state, {
+    isAuthenticated: true,
+    is_ortho: action.is_ortho,
+    socket: action.socket,
+    error: null,
+    loading: false,
+});
 
-const authFail = (state, action) => {
-    return updateObject(state, {
-        isAuthenticated: false,
-        is_ortho: false,
-        error: action.error,
-        loading: false
-    });
-};
+const authFail = (state, action) => updateObject(state, {
+    isAuthenticated: false,
+    is_ortho: false,
+    error: action.error,
+    loading: false,
+});
 
-const authLogout = (state, action) => {
-    return updateObject(state, {
-        isAuthenticated: false,
-        is_ortho: false,
-    });
-};
+const authLogout = (state, action) => updateObject(state, {
+    isAuthenticated: false,
+    is_ortho: false,
+});
 
 
 /**

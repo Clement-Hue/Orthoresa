@@ -1,5 +1,5 @@
-import React, {Component} from 'react';
-import {withStyles} from "@material-ui/core/styles";
+import React, { Component } from 'react';
+import { withStyles } from '@material-ui/core/styles';
 import {
     AppBar,
     Button,
@@ -17,54 +17,54 @@ import {
     TableRow,
     TableCell,
     Toolbar,
-    Typography
-} from "@material-ui/core";
-import {Alert} from "@material-ui/lab";
-import {Close} from "@material-ui/icons";
-import {PrendreRdvModal} from ".";
+    Typography,
+} from '@material-ui/core';
+import { Alert } from '@material-ui/lab';
+import { Close } from '@material-ui/icons';
 import moment from 'moment';
-import axiosAuth from "#components/Axios";
+import { PrendreRdvModal } from '.';
+import axiosAuth from '#components/Axios';
 
-const styles = theme => ({
+const styles = (theme) => ({
     button: {
-        backgroundColor: "#cc7000",
+        backgroundColor: '#cc7000',
         borderRadius: 15,
-        "&:disabled": {
-            backgroundColor: "#FF8C00"
+        '&:disabled': {
+            backgroundColor: '#FF8C00',
         },
-        "&:hover": {
-            backgroundColor: "#ffa333"
-        }
+        '&:hover': {
+            backgroundColor: '#ffa333',
+        },
     },
     paperDialog: {
-        backgroundColor: "#fcf1e9"
+        backgroundColor: '#fcf1e9',
     },
     tableRow: {
-        "&:hover": {
-            backgroundColor: "#f9e2d2"
-        }
+        '&:hover': {
+            backgroundColor: '#f9e2d2',
+        },
     },
-    textConfirmed:{
-        color:"green"
+    textConfirmed: {
+        color: 'green',
     },
-    textNotConfirmed:{
-        color:"#e6b800"
-    }
+    textNotConfirmed: {
+        color: '#e6b800',
+    },
 });
 
 const OrthoresaTitle = withStyles({
     root: {
-        fontFamily: "Pacifico",
+        fontFamily: 'Pacifico',
         flexGrow: 1,
-        fontSize: 30
+        fontSize: 30,
     },
 })(Typography);
 
-const TopBar = withStyles(theme => ({
+const TopBar = withStyles((theme) => ({
     root: {
         position: 'relative',
         marginBottom: theme.spacing(4),
-        backgroundColor: "#ff7f50"
+        backgroundColor: '#ff7f50',
     },
 }))(AppBar);
 
@@ -86,29 +86,29 @@ class ListeRdvPage extends Component {
      * l'id du rendez-vous à supprimé est obtenue gràce au state rdv_id
      */
     Annule_Rendez_vous() {
-        const {rdv_id} = this.state;
-        this.setState({loading: true, rdv_id_annule: rdv_id});
+        const { rdv_id } = this.state;
+        this.setState({ loading: true, rdv_id_annule: rdv_id });
         axiosAuth.delete(`/calendrier/rendez_vous/${rdv_id}/annulation/`)
-            .then(response => {
+            .then((response) => {
                 // Suppression du rendez-vous de la liste
-                let index = this.state.liste_futurRdv.findIndex(rdv => rdv.id === rdv_id);
-                let liste_futurRdv = [...this.state.liste_futurRdv];
+                const index = this.state.liste_futurRdv.findIndex((rdv) => rdv.id === rdv_id);
+                const liste_futurRdv = [...this.state.liste_futurRdv];
                 liste_futurRdv.splice(index, 1);
                 this.setState({
                     liste_futurRdv,
-                    loading: false
+                    loading: false,
                 });
                 this.handleCloseConfirme();
             })
-            .catch(error => {
-                let errors = [];
+            .catch((error) => {
+                const errors = [];
                 const list_errors = error.response.data.errors;
-                list_errors.forEach(error => {
+                list_errors.forEach((error) => {
                     errors.push(error.message);
                 });
                 this.setState({
                     errors,
-                    loading: false
+                    loading: false,
                 });
             });
     }
@@ -118,14 +118,14 @@ class ListeRdvPage extends Component {
      * viennent
      */
     load_listeFutureRdv() {
-        axiosAuth.get("/calendrier/rendez_vous/")
-            .then(response => {
+        axiosAuth.get('/calendrier/rendez_vous/')
+            .then((response) => {
                 this.setState({
-                    liste_futurRdv: response.data
+                    liste_futurRdv: response.data,
                 });
             })
-            .catch(error => {
-                alert("Impossible de charger les rendez-vous");
+            .catch((error) => {
+                alert('Impossible de charger les rendez-vous');
             });
     }
 
@@ -138,7 +138,7 @@ class ListeRdvPage extends Component {
         this.setState({
             rdv_id,
             errors: [],
-            showConfirme: true
+            showConfirme: true,
         });
     };
 
@@ -149,7 +149,7 @@ class ListeRdvPage extends Component {
     handleNewRdv = (new_rdv) => {
         const liste_futurRdv = [...this.state.liste_futurRdv, new_rdv];
         this.setState({
-            liste_futurRdv
+            liste_futurRdv,
         });
     };
 
@@ -158,7 +158,7 @@ class ListeRdvPage extends Component {
      */
     handleOpenModal = () => {
         this.setState({
-            openModal: true
+            openModal: true,
         });
     };
 
@@ -167,7 +167,7 @@ class ListeRdvPage extends Component {
      */
     handleCloseModal = () => {
         this.setState({
-            openModal: false
+            openModal: false,
         });
     };
 
@@ -176,39 +176,48 @@ class ListeRdvPage extends Component {
      * Dialog de confirmation d'annulation de rendez-vous
      */
     dialogConfirme = () => {
-        const {showConfirme, errors} = this.state;
+        const { showConfirme, errors } = this.state;
         return (
             <Dialog
                 open={showConfirme}
                 onClose={this.handleCloseConfirme}
-                aria-labelledby='alert-annule-rendez-vous'
-                aria-describedby='alert-confirmation'
+                aria-labelledby="alert-annule-rendez-vous"
+                aria-describedby="alert-confirmation"
             >
-                <DialogTitle id='alert-annule-rendez-vous'>Êtes-vous sûr de vouloir annuler ce rendez-vous
-                    ?</DialogTitle>
+                <DialogTitle id="alert-annule-rendez-vous">
+Êtes-vous sûr de vouloir annuler ce rendez-vous
+                    ?
+                </DialogTitle>
                 <DialogContent>
-                    {errors.map(error => (
-                        <Alert severity='error' variant='filled' key={error}>{error}</Alert>
+                    {errors.map((error) => (
+                        <Alert severity="error" variant="filled" key={error}>{error}</Alert>
                     ))}
-                    <DialogContentText hidden={errors.length > 0} id='alert-confirmation'>
+                    <DialogContentText hidden={errors.length > 0} id="alert-confirmation">
                         Ce rendez-vous sera définitivement annulé
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={this.handleCloseConfirme} color='primary'>
+                    <Button onClick={this.handleCloseConfirme} color="primary">
                         Fermer
                     </Button>
-                    {this.state.loading ?
-                        <Button color='secondary' variant='contained' disabled>
-                            <CircularProgress size={24}/>
+                    {this.state.loading
+                        ? (
+                            <Button color="secondary" variant="contained" disabled>
+                                <CircularProgress size={24} />
                             Annulation...
-                        </Button>
-                        :
-                        <Button hidden={errors.length > 0} onClick={this.Annule_Rendez_vous.bind(this)} color='secondary' variant='contained'
-                            autoFocus>
+                            </Button>
+                        )
+                        : (
+                            <Button
+                                hidden={errors.length > 0}
+                                onClick={this.Annule_Rendez_vous.bind(this)}
+                                color="secondary"
+                                variant="contained"
+                                autoFocus
+                            >
                             Annuler le rendez-vous
-                        </Button>
-                    }
+                            </Button>
+                        )}
                 </DialogActions>
             </Dialog>
         );
@@ -219,11 +228,11 @@ class ListeRdvPage extends Component {
      * Liste des rendez-vous que le patient a dans les prochaines jours
      */
     listeRdvEnCour = () => {
-        const {liste_futurRdv} = this.state;
-        const {classes} = this.props;
+        const { liste_futurRdv } = this.state;
+        const { classes } = this.props;
         return (
             <TableContainer>
-                <Table size='small' aria-label='table'>
+                <Table size="small" aria-label="table">
                     <TableHead>
                         <TableRow>
                             <TableCell>Rendez-vous</TableCell>
@@ -231,18 +240,25 @@ class ListeRdvPage extends Component {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {liste_futurRdv.map(rdv => (
+                        {liste_futurRdv.map((rdv) => (
                             <TableRow className={classes.tableRow} key={rdv.id}>
-                                <TableCell> {moment(rdv.debut).format("dddd DD MMMM à HH:mm")} </TableCell>
                                 <TableCell>
-                                    {rdv.confirme ?
-                                        <Typography className={classes.textConfirmed}> Confirmé</Typography>
-                                        : <Typography className={classes.textNotConfirmed} > Non confirmé</Typography>
-                                    }
+                                    {' '}
+                                    {moment(rdv.debut).format('dddd DD MMMM à HH:mm')}
+                                    {' '}
                                 </TableCell>
                                 <TableCell>
-                                    <Button color='secondary' value={rdv.id} variant='contained'
-                                        onClick={this.handleDeleteRdv.bind(this, rdv.id)}>
+                                    {rdv.confirme
+                                        ? <Typography className={classes.textConfirmed}> Confirmé</Typography>
+                                        : <Typography className={classes.textNotConfirmed}> Non confirmé</Typography>}
+                                </TableCell>
+                                <TableCell>
+                                    <Button
+                                        color="secondary"
+                                        value={rdv.id}
+                                        variant="contained"
+                                        onClick={this.handleDeleteRdv.bind(this, rdv.id)}
+                                    >
                                         Annuler
                                     </Button>
                                 </TableCell>
@@ -259,7 +275,7 @@ class ListeRdvPage extends Component {
      * Ferme le dialog de confirmation de suppression
      */
     handleCloseConfirme = () => {
-        this.setState({showConfirme: false});
+        this.setState({ showConfirme: false });
     };
 
     /**
@@ -270,40 +286,43 @@ class ListeRdvPage extends Component {
     }
 
     render() {
-        const {classes} = this.props;
-        const {openModal} = this.state;
+        const { classes } = this.props;
+        const { openModal } = this.state;
         return (
             <>
-                <this.dialogConfirme/>
+                <this.dialogConfirme />
                 <Dialog
                     fullScreen
                     open={openModal}
                     onClose={this.handleCloseModal}
                     PaperProps={{
-                        className: classes.paperDialog
+                        className: classes.paperDialog,
                     }}
                 >
-                    <TopBar position='static' elevation={0} className={classes.appBar}>
+                    <TopBar position="static" elevation={0} className={classes.appBar}>
                         <Toolbar>
                             <OrthoresaTitle noWrap>
                                 Orthoresa
                             </OrthoresaTitle>
-                            <Button onClick={this.handleCloseModal} startIcon={<Close/>}>
+                            <Button onClick={this.handleCloseModal} startIcon={<Close />}>
                                 Annuler
                             </Button>
                         </Toolbar>
                     </TopBar>
 
-                    <PrendreRdvModal new_rdv={this.handleNewRdv} handleClose={this.handleCloseModal}/>
+                    <PrendreRdvModal new_rdv={this.handleNewRdv} handleClose={this.handleCloseModal} />
                 </Dialog>
 
-                <Container maxWidth='sm'>
-                    <Typography style={{marginBottom: 10}} variant='h5'>
+                <Container maxWidth="sm">
+                    <Typography style={{ marginBottom: 10 }} variant="h5">
                         Mes rendez-vous
                     </Typography>
-                    <this.listeRdvEnCour/>
-                    <Button variant='contained' className={classes.button} onClick={this.handleOpenModal}> Prendre
-                        rendez-vous</Button>
+                    <this.listeRdvEnCour />
+                    <Button variant="contained" className={classes.button} onClick={this.handleOpenModal}>
+                        {' '}
+Prendre
+                        rendez-vous
+                    </Button>
                 </Container>
             </>
         );

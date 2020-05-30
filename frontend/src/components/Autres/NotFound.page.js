@@ -1,11 +1,8 @@
 import React, { Component } from 'react';
 
 
-
-class NotFoundPage extends Component 
-{
-    render()
-    {
+class NotFoundPage extends Component {
+    render() {
         return (
             <div>
                 <p>Page non trouvé </p>

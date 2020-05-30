@@ -1,4 +1,4 @@
-import React, {Component} from 'react';
+import React, { Component } from 'react';
 import {
     Button,
     CircularProgress,
@@ -15,55 +15,56 @@ import {
     TableCell,
     TableContainer,
     TableHead,
-    TableRow
-} from "@material-ui/core";
+    TableRow,
+} from '@material-ui/core';
 import Alert from '@material-ui/lab/Alert';
-import {withStyles} from "@material-ui/core/styles";
-import axiosAuth from "#components/Axios";
-import {AjoutPatientModal} from ".";
-import * as actions_alerte from "#actions/alerte";
-import {connect} from 'react-redux';
-import moment from "moment";
+import { withStyles } from '@material-ui/core/styles';
+import { connect } from 'react-redux';
+import moment from 'moment';
 import durationFormat from 'moment-duration-format';
+import axiosAuth from '#components/Axios';
+import { AjoutPatientModal } from '.';
+import * as actions_alerte from '#actions/alerte';
+
 durationFormat(moment);
 
 
-const styles = theme => ({
+const styles = (theme) => ({
     activeButton: {
-        color: "#006600",
+        color: '#006600',
     },
     rowTitle: {
-        backgroundColor: "#e99b63",
+        backgroundColor: '#e99b63',
     },
     buttonDelete: {
-        borderRadius: "20px",
+        borderRadius: '20px',
     },
     tableRow: {
         '&:nth-of-type(odd)': {
-            backgroundColor: "#f9e2d2"
+            backgroundColor: '#f9e2d2',
         },
-        "&:hover": {
-            backgroundColor: "#f2c6a6"
-        }
+        '&:hover': {
+            backgroundColor: '#f2c6a6',
+        },
     },
     tableNonActive: {
         marginTop: 10,
-        marginBottom: 10
+        marginBottom: 10,
     },
     slider: {
         minWidth: 150,
-        color: "#a95747",
-    }
+        color: '#a95747',
+    },
 });
 
-const TitleCell = withStyles(theme => ({
+const TitleCell = withStyles((theme) => ({
     root: {
-        fontWeight: "bold",
-    }
+        fontWeight: 'bold',
+    },
 }))(TableCell);
 
 const StyledTableCell = withStyles({
-    root: {}
+    root: {},
 })(TableCell);
 
 
@@ -78,17 +79,17 @@ class listePatientPage extends Component {
             showConfirme: false,
             refused: false,
             patient_id: -1,
-            errors: []
+            errors: [],
         };
     }
 
     /**
-     * Met à jour la page en tant réel via les messages du socket 
-     * @param {object} socket_message 
+     * Met à jour la page en tant réel via les messages du socket
+     * @param {object} socket_message
      */
-    socket_listener(socket_message){
-        const event = socket_message.event;
-        if (event === "NEW_PATIENT"){
+    socket_listener(socket_message) {
+        const { event } = socket_message;
+        if (event === 'NEW_PATIENT') {
             this.ajout_patient(socket_message.patient);
         }
     }
@@ -98,10 +99,10 @@ class listePatientPage extends Component {
      * Liste de tous les patient (actif ou non) que possède l'orthophoniste
      */
     load_patient() {
-        axiosAuth.get("/ortho/patient/")
-            .then(response => {
+        axiosAuth.get('/ortho/patient/')
+            .then((response) => {
                 this.setState({
-                    liste_patient: response.data
+                    liste_patient: response.data,
                 });
             });
     }
@@ -115,12 +116,12 @@ class listePatientPage extends Component {
     activate_patient(patient_id) {
         this.setState({
             activatedPatient_id: patient_id,
-            loading: true
+            loading: true,
         });
         axiosAuth.put(`/ortho/patient/${patient_id}/activation/`)
-            .then(response => {
-                let index = this.state.liste_patient.findIndex(patient => patient.id === patient_id);
-                let liste_patient = [...this.state.liste_patient];
+            .then((response) => {
+                const index = this.state.liste_patient.findIndex((patient) => patient.id === patient_id);
+                const liste_patient = [...this.state.liste_patient];
                 liste_patient[index].is_active = true;
                 this.setState({
                     liste_patient,
@@ -128,9 +129,9 @@ class listePatientPage extends Component {
                 // Met à jour l'indicateur dans le menu
                 this.props.newPatient_minus_one();
             })
-            .catch(error => {
+            .catch((error) => {
                 this.setState({
-                    loading: false
+                    loading: false,
                 });
                 alert("Impossible d'activer ce patient");
             });
@@ -144,13 +145,13 @@ class listePatientPage extends Component {
      * @param {bool} refused: permet de savoir si le patient a été supprimé ou refusé
      */
     supprime_patient() {
-        const {patient_id, refused} = this.state;
+        const { patient_id, refused } = this.state;
         this.handleCloseConfirme();
         axiosAuth.delete(`/ortho/patient/${patient_id}/supprime/`)
-            .then(response => {
+            .then((response) => {
                 // Suppression du patient de la liste des patient
-                let index = this.state.liste_patient.findIndex(patient => patient.id === patient_id);
-                let liste_patient = [...this.state.liste_patient];
+                const index = this.state.liste_patient.findIndex((patient) => patient.id === patient_id);
+                const liste_patient = [...this.state.liste_patient];
                 liste_patient.splice(index, 1);
                 this.setState({
                     liste_patient,
@@ -160,10 +161,9 @@ class listePatientPage extends Component {
                     this.props.newPatient_minus_one();
                 }
             })
-            .catch(error => {
-                alert("Impossible de supprimer ce patient");
+            .catch((error) => {
+                alert('Impossible de supprimer ce patient');
             });
-
     }
 
     /**
@@ -172,20 +172,20 @@ class listePatientPage extends Component {
      * @param {object} e:
      */
     change_rdv_duration = (patient_id, e, value) => {
-        const rdv_duration = moment.duration(value, "minutes").format("HH:mm:ss");
+        const rdv_duration = moment.duration(value, 'minutes').format('HH:mm:ss');
         axiosAuth.put(`/ortho/patient/${patient_id}/update/`, {
-            rdv_duration
+            rdv_duration,
         })
-            .then(response => {
+            .then((response) => {
                 this.setState({
-                    successChange: true
+                    successChange: true,
                 });
             })
-            .catch(error => {
-                let errorIndicator = {};
-                let errors = [];
+            .catch((error) => {
+                const errorIndicator = {};
+                const errors = [];
                 const list_errors = error.response.data.errors;
-                list_errors.forEach(error => {
+                list_errors.forEach((error) => {
                     errors.push(error.message);
                     errorIndicator[error.field] = true;
                 });
@@ -202,7 +202,7 @@ class listePatientPage extends Component {
      */
     ajout_patient = (new_patient) => {
         this.setState({
-            liste_patient: [...this.state.liste_patient, new_patient]
+            liste_patient: [...this.state.liste_patient, new_patient],
         });
     };
 
@@ -215,7 +215,7 @@ class listePatientPage extends Component {
         this.setState({
             patient_id,
             refused,
-            showConfirme: true
+            showConfirme: true,
         });
     }
 
@@ -225,36 +225,42 @@ class listePatientPage extends Component {
      * Bouton d'activation présent pour pouvoir activé le patient
      */
     listPatient_nonActive = () => {
-        const {liste_patient} = this.state;
-        const {classes} = this.props;
+        const { liste_patient } = this.state;
+        const { classes } = this.props;
         return (
             <TableContainer className={classes.tableNonActive}>
-                <Table size='small' aria-label='liste-patient-nonActive'>
+                <Table size="small" aria-label="liste-patient-nonActive">
                     <TableHead>
                         <TableRow className={classes.rowTitle}>
                             <TitleCell colSpan={3}>Liste des patients non activés</TitleCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {liste_patient.map(patient => (
+                        {liste_patient.map((patient) => (
                             !patient.is_active ? (
                                 <TableRow className={classes.tableRow} key={patient.id}>
-                                    <StyledTableCell style={{width: "60%"}}>
-                                        {patient.nom} {patient.prenom}
+                                    <StyledTableCell style={{ width: '60%' }}>
+                                        {patient.nom}
+                                        {' '}
+                                        {patient.prenom}
                                     </StyledTableCell>
-                                    <StyledTableCell style={{textAlign: "center"}}>
-                                        {(this.state.activatedPatient_id === patient.id && this.state.loading) ?
-                                            <CircularProgress size={20}/>
-                                            :
-                                            <Button className={classes.activeButton}
-                                                onClick={this.activate_patient.bind(this, patient.id)}>
+                                    <StyledTableCell style={{ textAlign: 'center' }}>
+                                        {(this.state.activatedPatient_id === patient.id && this.state.loading)
+                                            ? <CircularProgress size={20} />
+                                            : (
+                                                <Button
+                                                    className={classes.activeButton}
+                                                    onClick={this.activate_patient.bind(this, patient.id)}
+                                                >
                                                 Accepter
-                                            </Button>
-                                        }
+                                                </Button>
+                                            )}
                                     </StyledTableCell>
                                     <StyledTableCell>
-                                        <Button color='secondary'
-                                            onClick={this.handleDeletePatient.bind(this, patient.id, true)}>
+                                        <Button
+                                            color="secondary"
+                                            onClick={this.handleDeletePatient.bind(this, patient.id, true)}
+                                        >
                                             Refuser
                                         </Button>
                                     </StyledTableCell>
@@ -267,9 +273,7 @@ class listePatientPage extends Component {
         );
     };
 
-    valuetext = (value) => {
-        return `${value}m`;
-    };
+    valuetext = (value) => `${value}m`;
 
     /**
      * Liste des patients active représenté sous forme de tableau.
@@ -277,14 +281,14 @@ class listePatientPage extends Component {
      * SelectBox disponible pour changer la durée de rendez-vous d'un patient donné
      */
     listPatient_Active = () => {
-        const {liste_patient} = this.state;
-        const {classes} = this.props;
-        const marks = [{value: 30, label: '30min'}, {value: 60, label: '1h'}, {value: 90, label: '1h30'},
-            {value: 120, label: '2h'},
+        const { liste_patient } = this.state;
+        const { classes } = this.props;
+        const marks = [{ value: 30, label: '30min' }, { value: 60, label: '1h' }, { value: 90, label: '1h30' },
+            { value: 120, label: '2h' },
         ];
         return (
             <TableContainer>
-                <Table size='small' aria-label='liste-patient-active'>
+                <Table size="small" aria-label="liste-patient-active">
                     <TableHead>
                         <TableRow className={classes.rowTitle}>
                             <TitleCell colSpan={1}>Liste des patients</TitleCell>
@@ -292,29 +296,39 @@ class listePatientPage extends Component {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {liste_patient.map(patient => (
+                        {liste_patient.map((patient) => (
                             patient.is_active ? (
                                 <TableRow className={classes.tableRow} key={patient.id}>
-                                    <StyledTableCell> {patient.nom} {patient.prenom} </StyledTableCell>
+                                    <StyledTableCell>
+                                        {' '}
+                                        {patient.nom}
+                                        {' '}
+                                        {patient.prenom}
+                                        {' '}
+                                    </StyledTableCell>
                                     <StyledTableCell>
                                         <Slider
-                                            name='rdv_duration'
+                                            name="rdv_duration"
                                             defaultValue={moment.duration(patient.details.rdv_duration).asMinutes()}
                                             getAriaValueText={this.valuetext}
-                                            aria-labelledby='slider-patient-rdvDuration'
+                                            aria-labelledby="slider-patient-rdvDuration"
                                             onChangeCommitted={this.change_rdv_duration.bind(this, patient.id)}
                                             step={15}
                                             marks={marks}
                                             min={15}
                                             max={120}
                                             valueLabelFormat={this.valuetext}
-                                            valueLabelDisplay='auto'
+                                            valueLabelDisplay="auto"
                                             className={classes.slider}
                                         />
                                     </StyledTableCell>
                                     <StyledTableCell>
-                                        <Button className={classes.buttonDelete} color='secondary' variant='contained'
-                                            onClick={this.handleDeletePatient.bind(this, patient.id, false)}>
+                                        <Button
+                                            className={classes.buttonDelete}
+                                            color="secondary"
+                                            variant="contained"
+                                            onClick={this.handleDeletePatient.bind(this, patient.id, false)}
+                                        >
                                             Supprimer
                                         </Button>
                                     </StyledTableCell>
@@ -331,29 +345,39 @@ class listePatientPage extends Component {
      * Dialog de demande confirmation lorsque l'ortho refuse ou supprime un patient
      */
     dialogConfirme = () => {
-        const {showConfirme, refused} = this.state;
-        const {classes} = this.props;
+        const { showConfirme, refused } = this.state;
+        const { classes } = this.props;
         return (
             <Dialog
                 open={showConfirme}
                 onClose={this.handleCloseConfirme}
-                aria-labelledby='alert-supprime-patient'
-                aria-describedby='alert-confirmation'
+                aria-labelledby="alert-supprime-patient"
+                aria-describedby="alert-confirmation"
             >
-                <DialogTitle id='alert-supprime-patient'>Êtes-vous sûr de vouloir {refused ? "refuser" : "supprimer"} ce
-                    patient ?</DialogTitle>
+                <DialogTitle id="alert-supprime-patient">
+Êtes-vous sûr de vouloir
+                    {refused ? 'refuser' : 'supprimer'}
+                    {' '}
+ce
+                    patient ?
+                </DialogTitle>
                 <DialogContent>
-                    <DialogContentText id='alert-confirmation'>
+                    <DialogContentText id="alert-confirmation">
                         Ce patient sera définitivement supprimé
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={this.handleCloseConfirme} color='primary'>
+                    <Button onClick={this.handleCloseConfirme} color="primary">
                         Annuler
                     </Button>
-                    <Button className={classes.buttonDelete} onClick={this.supprime_patient.bind(this)}
-                        color='secondary' variant='contained' autoFocus>
-                        {refused ? "Refuser" : "Supprimer"}
+                    <Button
+                        className={classes.buttonDelete}
+                        onClick={this.supprime_patient.bind(this)}
+                        color="secondary"
+                        variant="contained"
+                        autoFocus
+                    >
+                        {refused ? 'Refuser' : 'Supprimer'}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -361,23 +385,22 @@ class listePatientPage extends Component {
     };
 
     handleCloseAlert = (event, reason) => {
-        if (reason === "clickaway")
-            return;
+        if (reason === 'clickaway') return;
         this.setState({
             successChange: false,
-            errors: []
+            errors: [],
         });
     };
 
     handleCloseConfirme = () => {
-        this.setState({showConfirme: false});
+        this.setState({ showConfirme: false });
     };
 
     /**
      * Récupére les changements de messages du socket
      */
     componentDidUpdate(prevProps, prevState, snapshot) {
-        if (prevProps.socket_message !== this.props.socket_message){
+        if (prevProps.socket_message !== this.props.socket_message) {
             this.socket_listener(this.props.socket_message);
         }
     }
@@ -392,36 +415,45 @@ class listePatientPage extends Component {
 
 
     render() {
-        const {successChange, errors} = this.state;
+        const { successChange, errors } = this.state;
         return (
             <>
-                <this.dialogConfirme/>
-                <Container maxWidth='sm'>
+                <this.dialogConfirme />
+                <Container maxWidth="sm">
                     <Snackbar
-                        anchorOrigin={{vertical: "top", horizontal: "center"}}
+                        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
                         open={successChange}
                         autoHideDuration={1500}
                         onClose={this.handleCloseAlert}
                     >
-                        <Alert onClose={this.handleCloseAlert} variant='filled' severity='success'>
+                        <Alert onClose={this.handleCloseAlert} variant="filled" severity="success">
                             Modification effectuée !
                         </Alert>
                     </Snackbar>
-                    {errors.map(error => (
+                    {errors.map((error) => (
                         <Snackbar
                             key={error}
-                            anchorOrigin={{vertical: "top", horizontal: "center"}}
+                            anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
                             open={errors.length > 0}
                             autoHideDuration={3000}
                             onClose={this.handleCloseAlert}
                         >
-                            <Alert onClose={this.handleCloseAlert} variant='filled' severity='error'
-                                key={error}> {error} </Alert>
+                            <Alert
+                                onClose={this.handleCloseAlert}
+                                variant="filled"
+                                severity="error"
+                                key={error}
+                            >
+                                {' '}
+                                {error}
+                                {' '}
+
+                            </Alert>
                         </Snackbar>
                     ))}
-                    <AjoutPatientModal ajout_patient={this.ajout_patient}/>
-                    <this.listPatient_nonActive/>
-                    <this.listPatient_Active/>
+                    <AjoutPatientModal ajout_patient={this.ajout_patient} />
+                    <this.listPatient_nonActive />
+                    <this.listPatient_Active />
                 </Container>
             </>
         );
@@ -429,17 +461,13 @@ class listePatientPage extends Component {
 }
 
 
-const mapStateToProps = state => {
-    return {
-        socket_message: state.alerteReducer.socket_message
-    };
-};
+const mapStateToProps = (state) => ({
+    socket_message: state.alerteReducer.socket_message,
+});
 
 
-const mapDispatchToProps = dispatch => {
-    return {
-        newPatient_minus_one: () => dispatch(actions_alerte.newPatient_minus_one()),
-    };
-};
+const mapDispatchToProps = (dispatch) => ({
+    newPatient_minus_one: () => dispatch(actions_alerte.newPatient_minus_one()),
+});
 
 export default connect(mapStateToProps, mapDispatchToProps)(withStyles(styles)(listePatientPage));

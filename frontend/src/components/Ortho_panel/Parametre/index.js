@@ -1,3 +1,3 @@
-import ParametrePage from "./Parametre.page";
+import ParametrePage from './Parametre.page';
 
 export default ParametrePage;

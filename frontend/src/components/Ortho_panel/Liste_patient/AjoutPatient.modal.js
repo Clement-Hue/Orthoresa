@@ -1,5 +1,5 @@
-import React, {Component} from 'react';
-import {withStyles} from "@material-ui/core/styles";
+import React, { Component } from 'react';
+import { withStyles } from '@material-ui/core/styles';
 import {
     Button,
     CircularProgress,
@@ -11,44 +11,46 @@ import {
     FormControl,
     Input,
     InputAdornment,
-    InputLabel
-} from "@material-ui/core";
-import {Face, Mail, Person, PersonAdd, Phone} from "@material-ui/icons";
+    InputLabel,
+} from '@material-ui/core';
+import {
+    Face, Mail, Person, PersonAdd, Phone,
+} from '@material-ui/icons';
 import Alert from '@material-ui/lab/Alert';
-import axiosAuth from "#components/Axios";
+import axiosAuth from '#components/Axios';
 
 
-const styles = theme => ({
+const styles = (theme) => ({
     dialogPaper: {
-        backgroundColor: "#fcf1e9",
-        borderStyle: "solid",
+        backgroundColor: '#fcf1e9',
+        borderStyle: 'solid',
         borderWidth: 10,
-        borderColor: "#eca979",
-        borderRadius: 30
+        borderColor: '#eca979',
+        borderRadius: 30,
     },
     iconAdd: {
-        backgroundColor: "#77b300",
-        "&:hover": {
-            backgroundColor: "#99e600",
-        }
+        backgroundColor: '#77b300',
+        '&:hover': {
+            backgroundColor: '#99e600',
+        },
     },
     valideButton: {
-        backgroundColor: "#cc7000",
+        backgroundColor: '#cc7000',
         borderRadius: 15,
-        "&:disabled": {
-            backgroundColor: "#FF8C00"
+        '&:disabled': {
+            backgroundColor: '#FF8C00',
         },
-        "&:hover": {
-            backgroundColor: "#ffa333"
-        }
+        '&:hover': {
+            backgroundColor: '#ffa333',
+        },
     },
     input: {
-        width: "50%"
+        width: '50%',
     },
     title: {},
     iconTitle: {
         fontSize: 40,
-    }
+    },
 });
 
 
@@ -59,11 +61,11 @@ class AjoutPatientModal extends Component {
             show: false,
             loading: false,
             errors: [],
-            errorIndicator: {email: false, nom: false, prenom: false},
+            errorIndicator: { email: false, nom: false, prenom: false },
             email: '',
             nom: '',
             prenom: '',
-            numero_tel: ''
+            numero_tel: '',
         };
     }
 
@@ -76,29 +78,29 @@ class AjoutPatientModal extends Component {
      * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif)
      */
     ajout_patient(data) {
-        this.setState({loading: true});
-        axiosAuth.post("/ortho/patient/create/", data)
-            .then(response => {
+        this.setState({ loading: true });
+        axiosAuth.post('/ortho/patient/create/', data)
+            .then((response) => {
                 // Met à jour la liste des patients
-                let new_patient = {...response.data};
+                const new_patient = { ...response.data };
                 this.props.ajout_patient(new_patient);
                 this.handleClose();
                 this.setState({
-                    loading: false
+                    loading: false,
                 });
             })
-            .catch(error => {
-                let errorIndicator = {};
-                let errors = [];
+            .catch((error) => {
+                const errorIndicator = {};
+                const errors = [];
                 const list_errors = error.response.data.errors;
-                list_errors.forEach(error => {
+                list_errors.forEach((error) => {
                     errors.push(error.message);
                     errorIndicator[error.field] = true;
                 });
                 this.setState({
                     errorIndicator,
                     errors,
-                    loading: false
+                    loading: false,
                 });
             });
     }
@@ -109,13 +111,12 @@ class AjoutPatientModal extends Component {
      * sont remplis et créer les data a envoyé
      */
     handleSubmit = (e) => {
-        let errors = [];
-        let errorIndicator = {};
-        ["email", "nom", "prenom"].forEach(field => {
+        const errors = [];
+        const errorIndicator = {};
+        ['email', 'nom', 'prenom'].forEach((field) => {
             if (this.state[field] === '') {
                 errorIndicator[field] = true;
-                if (errors.length === 0)
-                    errors.push("Veuillez remplir tous les champs obligatoires");
+                if (errors.length === 0) errors.push('Veuillez remplir tous les champs obligatoires');
             }
         });
         if (errors.length > 0) {
@@ -139,7 +140,7 @@ class AjoutPatientModal extends Component {
      * Ajoute le patient lorsqu'on appuie sur Entré
      */
     handleKeyPress = (event) => {
-        if (event.key === "Enter") {
+        if (event.key === 'Enter') {
             event.preventDefault();
             this.handleSubmit();
         }
@@ -153,13 +154,14 @@ class AjoutPatientModal extends Component {
     handleInputChange = (e) => {
         e.preventDefault();
         this.setState({
-            [e.target.name]: e.target.value
+            [e.target.name]: e.target.value,
         });
     };
 
     handleOpen = () => {
-        this.setState({show: true});
+        this.setState({ show: true });
     };
+
     /**
      * Renitialise tout lorsque l'on quitte le modal
      */
@@ -167,113 +169,121 @@ class AjoutPatientModal extends Component {
         this.setState({
             show: false,
             errors: [],
-            errorIndicator: {email: false, nom: false, prenom: false},
+            errorIndicator: { email: false, nom: false, prenom: false },
             email: '',
             nom: '',
             prenom: '',
-            numero_tel: ''
+            numero_tel: '',
         });
     };
 
     render() {
-        const {errors, errorIndicator, show} = this.state;
-        const {classes} = this.props;
+        const { errors, errorIndicator, show } = this.state;
+        const { classes } = this.props;
         return (
             <>
-                <Fab variant='extended' className={classes.iconAdd} onClick={this.handleOpen} aria-label='add-patient'>
-                    <PersonAdd/>
+                <Fab variant="extended" className={classes.iconAdd} onClick={this.handleOpen} aria-label="add-patient">
+                    <PersonAdd />
                 </Fab>
                 <Dialog
                     open={show}
-                    fullWidth maxWidth='xs'
+                    fullWidth
+                    maxWidth="xs"
                     onClose={this.handleClose}
-                    aria-labelledby='ajout-patient-dialog'
+                    aria-labelledby="ajout-patient-dialog"
                     PaperProps={{
                         className: classes.dialogPaper,
                     }}
                 >
                     <DialogTitle className={classes.title}>
-                        <Face className={classes.iconTitle}/> Ajouter un patient
+                        <Face className={classes.iconTitle} />
+                        {' '}
+Ajouter un patient
                     </DialogTitle>
                     <DialogContent onKeyPress={this.handleKeyPress}>
                         <form noValidate>
-                            {errors.map(error => (
-                                <Alert variant='filled' severity='error' key={error}>{error}</Alert>
+                            {errors.map((error) => (
+                                <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                             ))}
 
-                            <FormControl className={classes.input} margin='dense' error={errorIndicator.nom}>
-                                <InputLabel htmlFor='nom-input'>Nom</InputLabel>
+                            <FormControl className={classes.input} margin="dense" error={errorIndicator.nom}>
+                                <InputLabel htmlFor="nom-input">Nom</InputLabel>
                                 <Input
-                                    name='nom'
-                                    placeholder='Entrez votre nom'
-                                    type='text'
-                                    id='nom-input'
+                                    name="nom"
+                                    placeholder="Entrez votre nom"
+                                    type="text"
+                                    id="nom-input"
                                     onChange={this.handleInputChange}
-                                    startAdornment={
-                                        <InputAdornment position='start'>
-                                            <Person/>
+                                    startAdornment={(
+                                        <InputAdornment position="start">
+                                            <Person />
                                         </InputAdornment>
-                                    }
+                                    )}
                                 />
                             </FormControl>
-                            <FormControl className={classes.input} margin='dense' error={errorIndicator.prenom}>
-                                <InputLabel htmlFor='prenom-input'>Prénom</InputLabel>
+                            <FormControl className={classes.input} margin="dense" error={errorIndicator.prenom}>
+                                <InputLabel htmlFor="prenom-input">Prénom</InputLabel>
                                 <Input
-                                    name='prenom'
-                                    placeholder='Entrez votre prénom'
-                                    type='text'
-                                    id='prenom-input'
+                                    name="prenom"
+                                    placeholder="Entrez votre prénom"
+                                    type="text"
+                                    id="prenom-input"
                                     onChange={this.handleInputChange}
-                                    startAdornment={
-                                        <InputAdornment position='start'>
-                                            <Person/>
+                                    startAdornment={(
+                                        <InputAdornment position="start">
+                                            <Person />
                                         </InputAdornment>
-                                    }
+                                    )}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin='dense' error={errorIndicator.email}>
-                                <InputLabel htmlFor='email-input'>Adresse email</InputLabel>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.email}>
+                                <InputLabel htmlFor="email-input">Adresse email</InputLabel>
                                 <Input
-                                    name='email'
-                                    placeholder='Entrez votre adresse email'
-                                    type='email'
-                                    id='email-input'
+                                    name="email"
+                                    placeholder="Entrez votre adresse email"
+                                    type="email"
+                                    id="email-input"
                                     onChange={this.handleInputChange}
-                                    startAdornment={
-                                        <InputAdornment position='start'>
-                                            <Mail/>
+                                    startAdornment={(
+                                        <InputAdornment position="start">
+                                            <Mail />
                                         </InputAdornment>
-                                    }
+                                    )}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin='dense' error={errorIndicator.numero_tel}>
-                                <InputLabel htmlFor='phone-input'>Numéro de téléphone (Optionnel</InputLabel>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.numero_tel}>
+                                <InputLabel htmlFor="phone-input">Numéro de téléphone (Optionnel</InputLabel>
                                 <Input
-                                    name='numero_tel'
-                                    placeholder='Entrez votre numéro de téléphone'
-                                    type='text'
-                                    id='phone-input'
+                                    name="numero_tel"
+                                    placeholder="Entrez votre numéro de téléphone"
+                                    type="text"
+                                    id="phone-input"
                                     onChange={this.handleInputChange}
-                                    startAdornment={
-                                        <InputAdornment position='start'>
-                                            <Phone/>
+                                    startAdornment={(
+                                        <InputAdornment position="start">
+                                            <Phone />
                                         </InputAdornment>
-                                    }
+                                    )}
                                 />
                             </FormControl>
 
                         </form>
                     </DialogContent>
                     <DialogActions>
-                        <div className='col text-muted'>Un email sera envoyé au patient</div>
+                        <div className="col text-muted">Un email sera envoyé au patient</div>
                         {this.state.loading ? (
-                            <Button className={classes.valideButton} variant='contained' disabled>
-                                <CircularProgress size={24}/>
+                            <Button className={classes.valideButton} variant="contained" disabled>
+                                <CircularProgress size={24} />
                                 Ajout en cours...
                             </Button>
                         ) : (
-                            <Button className={classes.valideButton} variant='contained'
-                                onClick={this.handleSubmit}>Ajouter</Button>
+                            <Button
+                                className={classes.valideButton}
+                                variant="contained"
+                                onClick={this.handleSubmit}
+                            >
+Ajouter
+                            </Button>
                         )}
                     </DialogActions>
                 </Dialog>

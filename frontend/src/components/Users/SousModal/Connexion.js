@@ -1,9 +1,7 @@
-import React, {Component} from 'react';
-import {withRouter} from 'react-router-dom';
-import {connect} from 'react-redux';
-import * as actions_auth from "#actions/auth";
-import routes from "#components/Routes";
-import {withStyles} from "@material-ui/core/styles";
+import React, { Component } from 'react';
+import { withRouter } from 'react-router-dom';
+import { connect } from 'react-redux';
+import { withStyles } from '@material-ui/core/styles';
 import {
     Button,
     CircularProgress,
@@ -15,25 +13,27 @@ import {
     Input,
     InputAdornment,
     InputLabel,
-    Link
-} from "@material-ui/core";
+    Link,
+} from '@material-ui/core';
 import Alert from '@material-ui/lab/Alert';
-import {AccountCircle, Lock, Mail} from "@material-ui/icons";
+import { AccountCircle, Lock, Mail } from '@material-ui/icons';
+import routes from '#components/Routes';
+import * as actions_auth from '#actions/auth';
 
-const styles = theme => ({
+const styles = (theme) => ({
     button: {
-        backgroundColor: "#cc7000",
+        backgroundColor: '#cc7000',
         borderRadius: 15,
-        "&:disabled": {
-            backgroundColor: "#FF8C00"
+        '&:disabled': {
+            backgroundColor: '#FF8C00',
         },
-        "&:hover": {
-            backgroundColor: "#ffa333"
-        }
+        '&:hover': {
+            backgroundColor: '#ffa333',
+        },
     },
     dialogActions: {
-        justifyContent: "center"
-    }
+        justifyContent: 'center',
+    },
 });
 
 
@@ -44,7 +44,7 @@ class Connexion extends Component {
             email: '',
             password: '',
             errors: [],
-            errorIndicator: {}
+            errorIndicator: {},
         };
     }
 
@@ -53,13 +53,12 @@ class Connexion extends Component {
      * @param  {} e
      */
     handleSubmit = (e) => {
-        let errors = [];
-        let errorIndicator = {};
-        ["email", "password"].forEach(field => {
+        const errors = [];
+        const errorIndicator = {};
+        ['email', 'password'].forEach((field) => {
             if (this.state[field] === '') {
                 errorIndicator[field] = true;
-                if (errors.length === 0)
-                    errors.push("Veuillez saisir tous les champs");
+                if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
             }
         });
         if (errors.length > 0) {
@@ -77,31 +76,29 @@ class Connexion extends Component {
      */
     connectUser() {
         this.props.authLogin(this.state.email, this.state.password)
-            .then(response => {
-                if (response.data.is_ortho)
-                    this.props.history.push(routes.Ortho_panel.agenda);
-                else
-                    this.props.history.push(routes.rendezVous);
+            .then((response) => {
+                if (response.data.is_ortho) this.props.history.push(routes.Ortho_panel.agenda);
+                else this.props.history.push(routes.rendezVous);
             })
-            .catch(error => {
-                let errors = [];
-                let errorIndicator = {};
+            .catch((error) => {
+                const errors = [];
+                const errorIndicator = {};
                 const liste_errors = error.response?.data?.errors || [];
-                liste_errors.forEach(error => {
+                liste_errors.forEach((error) => {
                     errorIndicator[error.field] = true;
-                    if (errors.length === 0){
+                    if (errors.length === 0) {
                         errors.push(error.message);
                     }
                 });
                 this.setState({
                     errors,
-                    errorIndicator
+                    errorIndicator,
                 });
             });
     }
 
     handleKeyPress = (event) => {
-        if (event.key === "Enter") {
+        if (event.key === 'Enter') {
             event.preventDefault();
             this.handleSubmit();
         }
@@ -115,72 +112,80 @@ class Connexion extends Component {
     handleInputChange = (e) => {
         e.preventDefault();
         this.setState({
-            [e.target.name]: e.target.value
+            [e.target.name]: e.target.value,
         });
     };
 
 
     render() {
-        const {errors, errorIndicator} = this.state;
-        const {classes} = this.props;
+        const { errors, errorIndicator } = this.state;
+        const { classes } = this.props;
         return (
             <>
-                <DialogTitle id='dialog-title' onClose={this.props.handleClose}>
-                    <AccountCircle style={{fontSize: 40}}/> Connexion
+                <DialogTitle id="dialog-title" onClose={this.props.handleClose}>
+                    <AccountCircle style={{ fontSize: 40 }} />
+                    {' '}
+Connexion
                 </DialogTitle>
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>
-                    {errors.map(error => (
-                        <Alert variant='filled' severity='error' key={error}>{error}</Alert>
+                    {errors.map((error) => (
+                        <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                     ))}
                     <form noValidate>
                         <FormControl fullWidth error={errorIndicator.email}>
-                            <InputLabel htmlFor='email-input'>Adresse email</InputLabel>
+                            <InputLabel htmlFor="email-input">Adresse email</InputLabel>
                             <Input
-                                name='email'
-                                placeholder='Entrez votre adresse email'
-                                type='email'
+                                name="email"
+                                placeholder="Entrez votre adresse email"
+                                type="email"
                                 autoFocus
-                                id='email-input'
+                                id="email-input"
                                 onChange={this.handleInputChange}
-                                startAdornment={
-                                    <InputAdornment position='start'>
-                                        <Mail/>
+                                startAdornment={(
+                                    <InputAdornment position="start">
+                                        <Mail />
                                     </InputAdornment>
-                                }
+                                )}
                             />
                         </FormControl>
 
                         <FormControl fullWidth error={errorIndicator.password}>
-                            <InputLabel htmlFor='password-input'>Mot de passe</InputLabel>
+                            <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
                             <Input
-                                name='password'
-                                placeholder='Entrez votre mot de passe'
-                                type='password'
-                                id='password-input'
+                                name="password"
+                                placeholder="Entrez votre mot de passe"
+                                type="password"
+                                id="password-input"
                                 onChange={this.handleInputChange}
-                                startAdornment={
-                                    <InputAdornment position='start'>
-                                        <Lock/>
+                                startAdornment={(
+                                    <InputAdornment position="start">
+                                        <Lock />
                                     </InputAdornment>
-                                }
+                                )}
                             />
                         </FormControl>
                         <DialogContentText>
-                            Mot de passe oublié ? <Link component='button'
-                                onClick={this.props.showModal.bind(this, "resetPassword")}>cliquez
-                            ici</Link>
+                            Mot de passe oublié ?
+                            {' '}
+                            <Link
+                                component="button"
+                                onClick={this.props.showModal.bind(this, 'resetPassword')}
+                            >
+cliquez
+                            ici
+                            </Link>
                         </DialogContentText>
                     </form>
                 </DialogContent>
 
                 <DialogActions className={classes.dialogActions}>
                     {this.props.loading ? (
-                        <Button variant='contained' disabled className={classes.button}>
-                            <CircularProgress size={24}/>
+                        <Button variant="contained" disabled className={classes.button}>
+                            <CircularProgress size={24} />
                             Chargement...
                         </Button>
                     ) : (
-                        <Button variant='contained' className={classes.button} onClick={this.handleSubmit}>
+                        <Button variant="contained" className={classes.button} onClick={this.handleSubmit}>
                             Connexion
                         </Button>
                     )}
@@ -191,19 +196,15 @@ class Connexion extends Component {
 }
 
 
-const mapStateToProps = state => {
-    return {
-        isAuthenticated: state.authReducer.isAuthenticated,
-        loading: state.authReducer.loading,
-        error: state.authReducer.error
-    };
-};
+const mapStateToProps = (state) => ({
+    isAuthenticated: state.authReducer.isAuthenticated,
+    loading: state.authReducer.loading,
+    error: state.authReducer.error,
+});
 
-const mapDispatchToProps = dispatch => {
-    return {
-        authLogin: (email, password) => dispatch(actions_auth.authLogin(email, password))
-    };
-};
+const mapDispatchToProps = (dispatch) => ({
+    authLogin: (email, password) => dispatch(actions_auth.authLogin(email, password)),
+});
 
 
-export default withRouter(connect(mapStateToProps, mapDispatchToProps) (withStyles(styles, {withTheme: true})(Connexion)));
+export default withRouter(connect(mapStateToProps, mapDispatchToProps)(withStyles(styles, { withTheme: true })(Connexion)));

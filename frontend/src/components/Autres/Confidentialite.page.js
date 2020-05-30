@@ -1,12 +1,11 @@
-import React, {Component} from 'react';
-import {Container} from "@material-ui/core";
+import React, { Component } from 'react';
+import { Container } from '@material-ui/core';
 
 
 class Confidentialite extends Component {
-
     render() {
         return (
-            <Container className='mb-5' maxWidth='md'>
+            <Container className="mb-5" maxWidth="md">
                 <h1> Politique de confidentialité </h1>
                 <h2> Introduction </h2>
                 Devant le développement des nouveaux outils de communication, il est nécessaire de porter une
@@ -83,7 +82,7 @@ class Confidentialite extends Component {
                 comme aucun mécanisme n'offre une sécurité maximale, une part de risque est toujours présente
                 lorsque l'on utilise Internet pour transmettre des renseignements personnels.
                 </p>
-        
+
             </Container>
         );
     }

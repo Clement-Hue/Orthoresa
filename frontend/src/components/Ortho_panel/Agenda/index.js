@@ -1,1 +1,1 @@
-export {default as AgendaPage} from './Agenda.page';
+export { default as AgendaPage } from './Agenda.page';

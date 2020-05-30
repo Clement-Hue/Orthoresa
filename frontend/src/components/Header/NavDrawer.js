@@ -1,8 +1,6 @@
-import React, {Component} from 'react';
-import {connect} from 'react-redux';
-import {Link, withRouter} from 'react-router-dom';
-import routes from "#components/Routes";
-import * as actions_auth from "#actions/auth";
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { Link, withRouter } from 'react-router-dom';
 import clsx from 'clsx';
 import {
     AppBar,
@@ -16,9 +14,9 @@ import {
     MenuItem,
     MenuList,
     Toolbar,
-    Typography
-} from "@material-ui/core";
-import {withStyles} from "@material-ui/core/styles";
+    Typography,
+} from '@material-ui/core';
+import { withStyles } from '@material-ui/core/styles';
 import HomeIcon from '@material-ui/icons/Home';
 import DateRangeIcon from '@material-ui/icons/DateRange';
 import AccountCircleIcon from '@material-ui/icons/AccountCircle';
@@ -27,11 +25,13 @@ import SettingsIcon from '@material-ui/icons/Settings';
 import MenuIcon from '@material-ui/icons/Menu';
 import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import {ConnexionModal} from "#components/Users";
+import * as actions_auth from '#actions/auth';
+import routes from '#components/Routes';
+import { ConnexionModal } from '#components/Users';
 
 const drawerWidth = 240;
 
-const styles = theme => ({
+const styles = (theme) => ({
     root: {
         display: 'flex',
     },
@@ -40,8 +40,8 @@ const styles = theme => ({
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.leavingScreen,
         }),
-        zIndex: "1000",
-        backgroundColor: "#FF7F50"
+        zIndex: '1000',
+        backgroundColor: '#FF7F50',
     },
     appBarShift: {
         width: `calc(100% - ${drawerWidth}px)`,
@@ -52,10 +52,10 @@ const styles = theme => ({
         }),
     },
     button: {
-        backgroundColor: "#FF2F2F",
+        backgroundColor: '#FF2F2F',
         '&:hover': {
-            backgroundColor: "#FF8181",
-        }
+            backgroundColor: '#FF8181',
+        },
     },
     menuButton: {
         marginRight: theme.spacing(2),
@@ -69,8 +69,8 @@ const styles = theme => ({
     },
     drawerPaper: {
         width: drawerWidth,
-        backgroundColor: "#984141",
-        color: "white",
+        backgroundColor: '#984141',
+        color: 'white',
     },
     drawerHeader: {
         display: 'flex',
@@ -97,15 +97,15 @@ const styles = theme => ({
     },
     menuItem: {
         padding: theme.spacing(2),
-        "&:hover": {
-            color: "#540606"
-        }
+        '&:hover': {
+            color: '#540606',
+        },
     },
     orthoresa: {
-        fontFamily: "Pacifico",
+        fontFamily: 'Pacifico',
         marginRight: theme.spacing(3),
-        fontSize: 30
-    }
+        fontSize: 30,
+    },
 });
 
 class NavDrawer extends Component {
@@ -120,14 +120,14 @@ class NavDrawer extends Component {
      * Permet la fermeture du menu drawer
      */
     handleDrawerOpen = () => {
-        this.setState({open: true});
+        this.setState({ open: true });
     };
 
     /**
      * Permet l'ouverture du menu drawer
      */
     handleDrawerClose = () => {
-        this.setState({open: false});
+        this.setState({ open: false });
     };
 
     /**
@@ -140,18 +140,22 @@ class NavDrawer extends Component {
     };
 
 
-
     /**
      * Menu affiché spécifique pour les patients
      */
     Patient_menu = (props) => {
-        const {pathname} = props;
-        const {classes} = this.props;
+        const { pathname } = props;
+        const { classes } = this.props;
         return (
-            <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                to={routes.rendezVous} selected={routes.rendezVous === pathname}>
+            <MenuItem
+                className={classes.menuItem}
+                onClick={this.handleDrawerClose}
+                component={Link}
+                to={routes.rendezVous}
+                selected={routes.rendezVous === pathname}
+            >
                 <ListItemIcon>
-                    <DateRangeIcon/>
+                    <DateRangeIcon />
                 </ListItemIcon>
                 Mes rendez-vous
             </MenuItem>
@@ -162,32 +166,47 @@ class NavDrawer extends Component {
      * Menu affiché spécifique pour les orthos
      */
     Ortho_menu = (props) => {
-        const {pathname} = props;
-        const {classes} = this.props;
+        const { pathname } = props;
+        const { classes } = this.props;
         return (
             <div>
-                <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                    to={routes.Ortho_panel.agenda} selected={routes.Ortho_panel.agenda === pathname}>
+                <MenuItem
+                    className={classes.menuItem}
+                    onClick={this.handleDrawerClose}
+                    component={Link}
+                    to={routes.Ortho_panel.agenda}
+                    selected={routes.Ortho_panel.agenda === pathname}
+                >
                     <ListItemIcon>
-                        <Badge badgeContent={this.props.new_rdv} color='primary'>
-                            <DateRangeIcon/>
+                        <Badge badgeContent={this.props.new_rdv} color="primary">
+                            <DateRangeIcon />
                         </Badge>
                     </ListItemIcon>
                     Agenda
                 </MenuItem>
-                <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                    to={routes.Ortho_panel.listePatient} selected={routes.Ortho_panel.listePatient === pathname}>
+                <MenuItem
+                    className={classes.menuItem}
+                    onClick={this.handleDrawerClose}
+                    component={Link}
+                    to={routes.Ortho_panel.listePatient}
+                    selected={routes.Ortho_panel.listePatient === pathname}
+                >
                     <ListItemIcon>
-                        <Badge badgeContent={this.props.new_patient} color='secondary'>
-                            <PeopleIcon/>
+                        <Badge badgeContent={this.props.new_patient} color="secondary">
+                            <PeopleIcon />
                         </Badge>
                     </ListItemIcon>
                     Liste des patients
                 </MenuItem>
-                <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                    to={routes.Ortho_panel.parametre} selected={routes.Ortho_panel.parametre === pathname}>
+                <MenuItem
+                    className={classes.menuItem}
+                    onClick={this.handleDrawerClose}
+                    component={Link}
+                    to={routes.Ortho_panel.parametre}
+                    selected={routes.Ortho_panel.parametre === pathname}
+                >
                     <ListItemIcon>
-                        <SettingsIcon/>
+                        <SettingsIcon />
                     </ListItemIcon>
                     Paramètres
                 </MenuItem>
@@ -197,41 +216,47 @@ class NavDrawer extends Component {
 
 
     render() {
-        const {classes, location: {pathname}, theme} = this.props;
-        const {open} = this.state;
+        const { classes, location: { pathname }, theme } = this.props;
+        const { open } = this.state;
         return (
             <div className={classes.root}>
-                <CssBaseline/>
+                <CssBaseline />
                 <AppBar
-                    position='fixed'
+                    position="fixed"
                     className={clsx(classes.appBar, {
                         [classes.appBarShift]: open,
                     })}
                 >
                     <Toolbar>
                         <IconButton
-                            color='inherit'
-                            aria-label='open drawer'
+                            color="inherit"
+                            aria-label="open drawer"
                             onClick={this.handleDrawerOpen}
-                            edge='start'
+                            edge="start"
                             className={clsx(classes.menuButton, open && classes.hide)}
                         >
-                            <MenuIcon/>
+                            <MenuIcon />
                         </IconButton>
                         <Typography className={classes.orthoresa} noWrap>
                             Orthoresa
                         </Typography>
-                        {this.props.isAuthenticated ?
-                            <Button variant='contained' className={classes.button}
-                                onClick={this.handleDeconnexion}> Déconnexion</Button>
-                            :
-                            <ConnexionModal/>
-                        }
+                        {this.props.isAuthenticated
+                            ? (
+                                <Button
+                                    variant="contained"
+                                    className={classes.button}
+                                    onClick={this.handleDeconnexion}
+                                >
+                                    {' '}
+Déconnexion
+                                </Button>
+                            )
+                            : <ConnexionModal />}
                     </Toolbar>
                 </AppBar>
                 <Drawer
                     className={classes.drawer}
-                    anchor='left'
+                    anchor="left"
                     open={open}
                     onClose={this.handleDrawerClose}
                     classes={{
@@ -240,38 +265,47 @@ class NavDrawer extends Component {
                 >
                     <div className={classes.drawerHeader}>
                         <IconButton onClick={this.handleDrawerClose}>
-                            {theme.direction === 'ltr' ? <ChevronLeftIcon/> : <ChevronRightIcon/>}
+                            {theme.direction === 'ltr' ? <ChevronLeftIcon /> : <ChevronRightIcon />}
                         </IconButton>
                     </div>
                     <MenuList>
-                        {!this.props.isAuthenticated ?
-                            <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                                to={routes.home} selected={routes.home === pathname}>
-                                <ListItemIcon>
-                                    <HomeIcon/>
-                                </ListItemIcon>
-                                Accueil
-                            </MenuItem>
-
-                            :
-
-                            <div>
-                                <Divider/>
-                                {this.props.is_ortho ?
-                                    <this.Ortho_menu pathname={pathname}/>
-                                    :
-                                    <this.Patient_menu pathname={pathname}/>
-                                }
-                                <Divider/>
-                                <MenuItem className={classes.menuItem} onClick={this.handleDrawerClose} component={Link}
-                                    to={routes.compte} selected={routes.compte === pathname}>
+                        {!this.props.isAuthenticated
+                            ? (
+                                <MenuItem
+                                    className={classes.menuItem}
+                                    onClick={this.handleDrawerClose}
+                                    component={Link}
+                                    to={routes.home}
+                                    selected={routes.home === pathname}
+                                >
                                     <ListItemIcon>
-                                        <AccountCircleIcon/>
+                                        <HomeIcon />
                                     </ListItemIcon>
-                                    Compte
+                                Accueil
                                 </MenuItem>
-                            </div>
-                        }
+                            )
+
+                            : (
+                                <div>
+                                    <Divider />
+                                    {this.props.is_ortho
+                                        ? <this.Ortho_menu pathname={pathname} />
+                                        : <this.Patient_menu pathname={pathname} />}
+                                    <Divider />
+                                    <MenuItem
+                                        className={classes.menuItem}
+                                        onClick={this.handleDrawerClose}
+                                        component={Link}
+                                        to={routes.compte}
+                                        selected={routes.compte === pathname}
+                                    >
+                                        <ListItemIcon>
+                                            <AccountCircleIcon />
+                                        </ListItemIcon>
+                                    Compte
+                                    </MenuItem>
+                                </div>
+                            )}
                     </MenuList>
                 </Drawer>
                 <main
@@ -279,7 +313,7 @@ class NavDrawer extends Component {
                         [classes.contentShift]: open,
                     })}
                 >
-                    <div className={classes.drawerHeader}/>
+                    <div className={classes.drawerHeader} />
 
                 </main>
             </div>
@@ -287,20 +321,16 @@ class NavDrawer extends Component {
     }
 }
 
-const mapStateToProps = state => {
-    return {
-        isAuthenticated: state.authReducer.isAuthenticated,
-        is_ortho: state.authReducer.is_ortho,
-        new_patient: state.alerteReducer.new_patient,
-        new_rdv: state.alerteReducer.new_rdv
-    };
-};
+const mapStateToProps = (state) => ({
+    isAuthenticated: state.authReducer.isAuthenticated,
+    is_ortho: state.authReducer.is_ortho,
+    new_patient: state.alerteReducer.new_patient,
+    new_rdv: state.alerteReducer.new_rdv,
+});
 
-const mapDispatchToProps = dispatch => {
-    return {
-        logout: () => dispatch(actions_auth.logout()),
-    };
-};
+const mapDispatchToProps = (dispatch) => ({
+    logout: () => dispatch(actions_auth.logout()),
+});
 
 // withRouter pour l'history
-export default withRouter(connect(mapStateToProps, mapDispatchToProps) (withStyles(styles, {withTheme: true})(NavDrawer)));
+export default withRouter(connect(mapStateToProps, mapDispatchToProps)(withStyles(styles, { withTheme: true })(NavDrawer)));
