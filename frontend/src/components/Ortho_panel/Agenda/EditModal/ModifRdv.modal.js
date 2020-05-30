@@ -68,7 +68,7 @@ class ModifRdvModal extends Component {
                 // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été confirmé
                 const today = new Date();
                 if (data.debut >= today && this.props.rdv.confirme === false && data.confirme === true) {
-                    this.props.newRdv_minus_one();
+                    this.props.newRdvMinusOne();
                 }
             }).catch((error) => {
                 const errors = [];
@@ -260,7 +260,7 @@ Enregistrer
 }
 
 const mapDispatchToProps = (dispatch) => ({
-    newRdv_minus_one: () => dispatch(actions_alerte.newRdv_minus_one()),
+    newRdvMinusOne: () => dispatch(actions_alerte.newRdvMinusOne()),
 });
 
 export default connect(null, mapDispatchToProps)(withStyles(styles)(ModifRdvModal));

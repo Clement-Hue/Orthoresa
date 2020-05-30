@@ -65,12 +65,12 @@ class Rendez_vousModal extends Component {
         this.setState({ loading: true });
         axiosAuth.post('/ortho/rendez_vous/create/', data)
             .then((response) => {
-                const new_rdv = response.data;
-                this.props.new_event(new_rdv, 'rdv');
+                const newRdv = response.data;
+                this.props.new_event(newRdv, 'rdv');
                 this.props.closeModal();
                 const today = new Date();
                 if (data.debut >= today && data.confirme === false) {
-                    this.props.newRdv_plus_one();
+                    this.props.newRdvPlusOne();
                 }
             }).catch((error) => {
                 const errors = [];
@@ -284,7 +284,7 @@ Ajouter
 }
 
 const mapDispatchToProps = (dispatch) => ({
-    newRdv_plus_one: () => dispatch(actions_alerte.newRdv_plus_one()),
+    newRdvPlusOne: () => dispatch(actions_alerte.newRdvPlusOne()),
 });
 
 export default connect(null, mapDispatchToProps)(withStyles(styles)(Rendez_vousModal));

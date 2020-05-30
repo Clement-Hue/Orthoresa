@@ -1,16 +1,16 @@
 import * as actionTypes from '#actions/actionTypes';
-import { updateObject } from '../utility';
+import updateObject from '../utility';
 
 const initialState = {
-    new_patient: 0,
-    new_rdv: 0,
+    newPatient: 0,
+    newRdv: 0,
     socket: null,
-    socket_message: null,
+    socketMessage: null,
 };
 
 
 const socketMessage = (state, action) => updateObject(state, {
-    socket_message: action.socket_message,
+    socketMessage: action.message,
     socket: action.socket,
 });
 
@@ -20,7 +20,7 @@ const socketMessage = (state, action) => updateObject(state, {
  * @param {object} action
  */
 const nb_newPatient = (state, action) => updateObject(state, {
-    new_patient: action.new_patient,
+    newPatient: action.newPatient,
 });
 
 /**
@@ -29,7 +29,7 @@ const nb_newPatient = (state, action) => updateObject(state, {
  * @param {object} action
  */
 const nb_newRdv = (state, action) => updateObject(state, {
-    new_rdv: action.new_rdv,
+    newRdv: action.newRdv,
 });
 
 

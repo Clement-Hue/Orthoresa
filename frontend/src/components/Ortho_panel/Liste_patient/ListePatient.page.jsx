@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import {
     Button,
     CircularProgress,
@@ -24,12 +25,12 @@ import moment from 'moment';
 import durationFormat from 'moment-duration-format';
 import axiosAuth from '#components/Axios';
 import { AjoutPatientModal } from '.';
-import * as actions_alerte from '#actions/alerte';
+import * as actionsAlerte from '#actions/alerte';
 
 durationFormat(moment);
 
 
-const styles = (theme) => ({
+const styles = () => ({
     activeButton: {
         color: '#006600',
     },
@@ -57,7 +58,7 @@ const styles = (theme) => ({
     },
 });
 
-const TitleCell = withStyles((theme) => ({
+const TitleCell = withStyles(() => ({
     root: {
         fontWeight: 'bold',
     },
@@ -72,125 +73,80 @@ class listePatientPage extends Component {
     constructor() {
         super();
         this.state = {
-            liste_patient: [],
-            activatedPatient_id: -1,
+            listPatient: [],
+            activatedPatientId: -1,
             loading: false,
             successChange: false,
             showConfirme: false,
             refused: false,
-            patient_id: -1,
+            patientId: -1,
             errors: [],
         };
+        this.deletePatient = this.deletePatient.bind(this);
+        this.handleDeletePatient = this.handleDeletePatient.bind(this);
+        this.activePatient = this.activePatient.bind(this);
+    }
+
+
+    /**
+     * Load la liste des patient et indique la page a été refresh
+     */
+    componentDidMount() {
+        this.getListPatient();
     }
 
     /**
-     * Met à jour la page en tant réel via les messages du socket
-     * @param {object} socket_message
+     * Récupére les changements de messages du socket
      */
-    socket_listener(socket_message) {
-        const { event } = socket_message;
-        if (event === 'NEW_PATIENT') {
-            this.ajout_patient(socket_message.patient);
+    componentDidUpdate(prevProps) {
+        const { socketMessage } = this.props;
+        if (prevProps.socketMessage !== socketMessage) {
+            this.socketListener(socketMessage);
         }
     }
 
 
+    getEventHandler(event) {
+        if (event === 'NEW_PATIENT') {
+            return this.addPatient;
+        } throw Error('invalid event');
+    }
+
     /**
      * Liste de tous les patient (actif ou non) que possède l'orthophoniste
      */
-    load_patient() {
+    getListPatient() {
         axiosAuth.get('/ortho/patient/')
             .then((response) => {
                 this.setState({
-                    liste_patient: response.data,
+                    listPatient: response.data,
                 });
             });
     }
 
-    /**
-     * Active le patient lorsqu'on a cliqué sur le bouton activé et met à jour la liste des
-     * patient affiché, émet l'action nonActive_patient_diminish pour mettre à jour l'icone "Nouveau"
-     * à côté de l'onglet "liste des patients"
-     * @param {int} patient_id: id du patient à activer
-     */
-    activate_patient(patient_id) {
-        this.setState({
-            activatedPatient_id: patient_id,
-            loading: true,
-        });
-        axiosAuth.put(`/ortho/patient/${patient_id}/activation/`)
-            .then((response) => {
-                const index = this.state.liste_patient.findIndex((patient) => patient.id === patient_id);
-                const liste_patient = [...this.state.liste_patient];
-                liste_patient[index].is_active = true;
-                this.setState({
-                    liste_patient,
-                });
-                // Met à jour l'indicateur dans le menu
-                this.props.newPatient_minus_one();
-            })
-            .catch((error) => {
-                this.setState({
-                    loading: false,
-                });
-                alert("Impossible d'activer ce patient");
-            });
-    }
-
-    /**
-     * Supprime un patient lorsqu'on a cliqué sur supprimé, et met à jour la liste des patient
-     * affiché.
-     * Demande à l'orthophoniste confirmation avant suppresion
-     * @param {int} patient_id: id du patient à supprimé
-     * @param {bool} refused: permet de savoir si le patient a été supprimé ou refusé
-     */
-    supprime_patient() {
-        const { patient_id, refused } = this.state;
-        this.handleCloseConfirme();
-        axiosAuth.delete(`/ortho/patient/${patient_id}/supprime/`)
-            .then((response) => {
-                // Suppression du patient de la liste des patient
-                const index = this.state.liste_patient.findIndex((patient) => patient.id === patient_id);
-                const liste_patient = [...this.state.liste_patient];
-                liste_patient.splice(index, 1);
-                this.setState({
-                    liste_patient,
-                });
-                if (refused === true) {
-                    // Met à jour l'indicateur dans le menu
-                    this.props.newPatient_minus_one();
-                }
-            })
-            .catch((error) => {
-                alert('Impossible de supprimer ce patient');
-            });
-    }
 
     /**
      * Change la durée de rendez-vous d'un patient donnée
-     * @param {int} patient_id: id du patient à changer la durée de rendez-vous
+     * @param {int} patientId: id du patient à changer la durée de rendez-vous
      * @param {object} e:
      */
-    change_rdv_duration = (patient_id, e, value) => {
-        const rdv_duration = moment.duration(value, 'minutes').format('HH:mm:ss');
-        axiosAuth.put(`/ortho/patient/${patient_id}/update/`, {
-            rdv_duration,
+    changePatientRdvDuration = (patientId, e, value) => {
+        const rdvDuration = moment.duration(value, 'minutes').format('HH:mm:ss');
+        axiosAuth.put(`/ortho/patient/${patientId}/update/`, {
+            rdv_duration: rdvDuration,
         })
-            .then((response) => {
+            .then(() => {
                 this.setState({
                     successChange: true,
                 });
             })
             .catch((error) => {
-                const errorIndicator = {};
                 const errors = [];
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                    errorIndicator[error.field] = true;
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
                 });
                 this.setState({
-                    errorIndicator,
                     errors,
                 });
             });
@@ -198,34 +154,24 @@ class listePatientPage extends Component {
 
     /**
      * Ajoute un patient à la liste
-     * @param {object} new_patient: information du patient dans un object
+     * @param {object} newPatient: information du patient dans un object
      */
-    ajout_patient = (new_patient) => {
-        this.setState({
-            liste_patient: [...this.state.liste_patient, new_patient],
+    addPatient = ({ patient }) => {
+        this.setState((state) => {
+            const listPatient = [...state.listPatient, patient];
+            return {
+                listPatient,
+            };
         });
     };
-
-    /**
-     * Ouvre le dialog de confirmation et met à jour le state patient_id
-     * @param {int} patient_id : id du patient
-     * @param {bool} refused : permet de savoir si l'ortho a refusé ou supprimé un patient
-     */
-    handleDeletePatient(patient_id, refused) {
-        this.setState({
-            patient_id,
-            refused,
-            showConfirme: true,
-        });
-    }
 
 
     /**
      * liste des patients non active représenté sous forme de tableau.
      * Bouton d'activation présent pour pouvoir activé le patient
      */
-    listPatient_nonActive = () => {
-        const { liste_patient } = this.state;
+    listPatientNonActive = () => {
+        const { listPatient, activatedPatientId, loading } = this.state;
         const { classes } = this.props;
         return (
             <TableContainer className={classes.tableNonActive}>
@@ -236,7 +182,7 @@ class listePatientPage extends Component {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {liste_patient.map((patient) => (
+                        {listPatient.map((patient) => (
                             !patient.is_active ? (
                                 <TableRow className={classes.tableRow} key={patient.id}>
                                     <StyledTableCell style={{ width: '60%' }}>
@@ -245,12 +191,12 @@ class listePatientPage extends Component {
                                         {patient.prenom}
                                     </StyledTableCell>
                                     <StyledTableCell style={{ textAlign: 'center' }}>
-                                        {(this.state.activatedPatient_id === patient.id && this.state.loading)
+                                        {(activatedPatientId === patient.id && loading)
                                             ? <CircularProgress size={20} />
                                             : (
                                                 <Button
                                                     className={classes.activeButton}
-                                                    onClick={this.activate_patient.bind(this, patient.id)}
+                                                    onClick={this.activePatient(patient.id)}
                                                 >
                                                 Accepter
                                                 </Button>
@@ -259,7 +205,7 @@ class listePatientPage extends Component {
                                     <StyledTableCell>
                                         <Button
                                             color="secondary"
-                                            onClick={this.handleDeletePatient.bind(this, patient.id, true)}
+                                            onClick={this.handleDeletePatient(patient.id, true)}
                                         >
                                             Refuser
                                         </Button>
@@ -280,8 +226,8 @@ class listePatientPage extends Component {
      * Bouton de suppression disponbile pour supprimé le patient
      * SelectBox disponible pour changer la durée de rendez-vous d'un patient donné
      */
-    listPatient_Active = () => {
-        const { liste_patient } = this.state;
+    listPatientActive = () => {
+        const { listPatient } = this.state;
         const { classes } = this.props;
         const marks = [{ value: 30, label: '30min' }, { value: 60, label: '1h' }, { value: 90, label: '1h30' },
             { value: 120, label: '2h' },
@@ -296,23 +242,25 @@ class listePatientPage extends Component {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {liste_patient.map((patient) => (
+                        {listPatient.map((patient) => (
                             patient.is_active ? (
                                 <TableRow className={classes.tableRow} key={patient.id}>
                                     <StyledTableCell>
-                                        {' '}
                                         {patient.nom}
-                                        {' '}
                                         {patient.prenom}
-                                        {' '}
                                     </StyledTableCell>
                                     <StyledTableCell>
                                         <Slider
                                             name="rdv_duration"
-                                            defaultValue={moment.duration(patient.details.rdv_duration).asMinutes()}
+                                            defaultValue={
+                                                moment.duration(patient.details.rdv_duration)
+                                                    .asMinutes()
+                                            }
                                             getAriaValueText={this.valuetext}
                                             aria-labelledby="slider-patient-rdvDuration"
-                                            onChangeCommitted={this.change_rdv_duration.bind(this, patient.id)}
+                                            onChangeCommitted={
+                                                this.changePatientRdvDuration(patient.id)
+                                            }
                                             step={15}
                                             marks={marks}
                                             min={15}
@@ -327,7 +275,7 @@ class listePatientPage extends Component {
                                             className={classes.buttonDelete}
                                             color="secondary"
                                             variant="contained"
-                                            onClick={this.handleDeletePatient.bind(this, patient.id, false)}
+                                            onClick={this.handleDeletePatient(patient.id, false)}
                                         >
                                             Supprimer
                                         </Button>
@@ -355,11 +303,9 @@ class listePatientPage extends Component {
                 aria-describedby="alert-confirmation"
             >
                 <DialogTitle id="alert-supprime-patient">
-Êtes-vous sûr de vouloir
+                    Êtes-vous sûr de vouloir
                     {refused ? 'refuser' : 'supprimer'}
-                    {' '}
-ce
-                    patient ?
+                    ce patient ?
                 </DialogTitle>
                 <DialogContent>
                     <DialogContentText id="alert-confirmation">
@@ -372,7 +318,7 @@ ce
                     </Button>
                     <Button
                         className={classes.buttonDelete}
-                        onClick={this.supprime_patient.bind(this)}
+                        onClick={this.deletePatient}
                         color="secondary"
                         variant="contained"
                         autoFocus
@@ -397,22 +343,96 @@ ce
     };
 
     /**
-     * Récupére les changements de messages du socket
+     * Ouvre le dialog de confirmation et met à jour le state patientId
+     * @param {int} patientId : id du patient
+     * @param {bool} refused : permet de savoir si l'ortho a refusé ou supprimé un patient
      */
-    componentDidUpdate(prevProps, prevState, snapshot) {
-        if (prevProps.socket_message !== this.props.socket_message) {
-            this.socket_listener(this.props.socket_message);
-        }
+    handleDeletePatient(patientId, refused) {
+        this.setState({
+            patientId,
+            refused,
+            showConfirme: true,
+        });
     }
 
 
     /**
-     * Load la liste des patient et indique la page a été refresh
+     * Supprime un patient lorsqu'on a cliqué sur supprimé, et met à jour la liste des patient
+     * affiché.
+     * Demande à l'orthophoniste confirmation avant suppresion
+     * @param {int} patientId: id du patient à supprimé
+     * @param {bool} refused: permet de savoir si le patient a été supprimé ou refusé
      */
-    componentDidMount() {
-        this.load_patient();
+    deletePatient() {
+        const { patientId, refused, listPatient } = this.state;
+        const { newPatientMinusOne } = this.props;
+        this.handleCloseConfirme();
+        axiosAuth.delete(`/ortho/patient/${patientId}/supprime/`)
+            .then(() => {
+                // Suppression du patient de la liste des patient
+                const index = listPatient.findIndex((patient) => patient.id === patientId);
+                this.setState((state) => {
+                    const list = [...state.listPatient];
+                    list.splice(index, 1);
+                    return {
+                        listPatient: list,
+                    };
+                });
+                if (refused === true) {
+                    // Met à jour l'indicateur dans le menu
+                    newPatientMinusOne();
+                }
+            })
+            .catch(() => {
+                alert('Impossible de supprimer ce patient');
+            });
     }
 
+
+    /**
+     * Active le patient lorsqu'on a cliqué sur le bouton activé et met à jour la liste des
+     * patient affiché, émet l'action nonActive_patient_diminish pour
+     * mettre à jour l'icone "Nouveau"
+     * à côté de l'onglet "liste des patients"
+     * @param {int} patientId: id du patient à activer
+     */
+    activePatient(patientId) {
+        const { listPatient } = this.state;
+        const { newPatientMinusOne } = this.props;
+        this.setState({
+            activatedPatientId: patientId,
+            loading: true,
+        });
+        axiosAuth.put(`/ortho/patient/${patientId}/activation/`)
+            .then(() => {
+                const index = listPatient.findIndex((patient) => patient.id === patientId);
+                this.setState((state) => {
+                    const list = [...state.listPatient];
+                    list[index].is_active = true;
+                    return {
+                        listPatient: list,
+                    };
+                });
+                // Met à jour l'indicateur dans le menu
+                newPatientMinusOne();
+            })
+            .catch(() => {
+                this.setState({
+                    loading: false,
+                });
+                alert("Impossible d'activer ce patient");
+            });
+    }
+
+    /**
+     * Met à jour la page en tant réel via les messages du socket
+     * @param {object} socketMessage
+     */
+    socketListener(socketMessage) {
+        const { event } = socketMessage;
+        const handler = this.getEventHandler(event);
+        return handler(socketMessage);
+    }
 
     render() {
         const { successChange, errors } = this.state;
@@ -444,16 +464,13 @@ ce
                                 severity="error"
                                 key={error}
                             >
-                                {' '}
                                 {error}
-                                {' '}
-
                             </Alert>
                         </Snackbar>
                     ))}
-                    <AjoutPatientModal ajout_patient={this.ajout_patient} />
-                    <this.listPatient_nonActive />
-                    <this.listPatient_Active />
+                    <AjoutPatientModal addPatient={this.addPatient} />
+                    <this.listPatientNonActive />
+                    <this.listPatientActive />
                 </Container>
             </>
         );
@@ -462,12 +479,23 @@ ce
 
 
 const mapStateToProps = (state) => ({
-    socket_message: state.alerteReducer.socket_message,
+    socketMessage: state.alerteReducer.socketMessage,
 });
 
 
 const mapDispatchToProps = (dispatch) => ({
-    newPatient_minus_one: () => dispatch(actions_alerte.newPatient_minus_one()),
+    newPatientMinusOne: () => dispatch(actionsAlerte.newPatientMinusOne()),
 });
+
+listePatientPage.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+    newPatientMinusOne: PropTypes.func.isRequired,
+    socketMessage: PropTypes.shape({
+        event: PropTypes.string,
+        debut: PropTypes,
+        patient: PropTypes.objectOf(PropTypes.string),
+        confirme: PropTypes.bool,
+    }).isRequired,
+};
 
 export default connect(mapStateToProps, mapDispatchToProps)(withStyles(styles)(listePatientPage));

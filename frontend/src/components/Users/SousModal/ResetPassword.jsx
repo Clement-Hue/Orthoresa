@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import {
     Button,
     CircularProgress,
@@ -42,58 +43,10 @@ class ResetPassword extends Component {
         };
     }
 
-
-    /**
-     * Envoie l'adresse mail au serveur
-     * Affiche message d'erreur si l'adresse mail est non trouvé ou autre problème
-     * Affiche le message de succé si tout c'est bien passé
-     * @param {*} data: adresse mail a envoyé au serveur
-     */
-    resetPassword(data) {
-        this.setState({ item: 'loading' });
-        axios.post('/auth/initiate_reset_password/', data)
-            .then((response) => {
-                this.setState({
-                    item: 'successMessage',
-                });
-            })
-            .catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                    errorIndicator[error.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                    item: 'form',
-                });
-            });
+    componentDidMount() {
+        const { hidenTab } = this.props;
+        hidenTab();
     }
-
-    /**
-     * Vérifie le formulaire de reset password.
-     * Emet une erreur si le champ est envoyé vide
-     */
-    handleResetPassword = (e) => {
-        const errors = [];
-        const errorIndicator = {};
-        const data = { email: this.state.email };
-        if (this.state.email === '') {
-            errors.push('Veuillez saisir une adresse mail');
-            errorIndicator.email = true;
-        }
-        if (errors.length > 0) {
-            this.setState({
-                errorIndicator,
-                errors,
-            });
-            return;
-        }
-        this.resetPassword(data);
-    };
 
 
     /**
@@ -106,6 +59,7 @@ class ResetPassword extends Component {
             [e.target.name]: e.target.value,
         });
     };
+
 
     handleKeyPress = (event) => {
         if (event.key === 'Enter') {
@@ -122,18 +76,16 @@ class ResetPassword extends Component {
      * Message de succé si l'adresse mail a été trouvé
      * @param item: item à afficher
      */
-    switchAffichage = ({ item }) => (
+    /* eslint-disable react/jsx-closing-tag-location */
+    switchAffichage = ({ item, spinnerModal }) => (
         <>
             {
                 {
                     form: <this.resetPasswordForm />,
                     successMessage: <this.successMessage />,
-                    loading: <DialogContent
-                        className={this.props.classes.spinnerModal}
-                    >
+                    loading: <DialogContent className={spinnerModal}>
                         <CircularProgress />
-,
-                             </DialogContent>,
+                    </DialogContent>,
                 }[item]
             }
         </>
@@ -143,14 +95,14 @@ class ResetPassword extends Component {
      * Message affiché si l'adresse mail existe et qu'aucun problème n'est survenue
      */
     successMessage = () => {
-        const { classes } = this.props;
+        const { classes, handleClose } = this.props;
         return (
             <>
                 <DialogContent dividers>
                     Un email a été envoyé à votre adresse mail pour rénitialiser votre mot de passe
                 </DialogContent>
                 <DialogActions>
-                    <Button className={classes.button} variant="contained" onClick={this.props.handleClose}>
+                    <Button className={classes.button} variant="contained" onClick={handleClose}>
                         Fermer
                     </Button>
                 </DialogActions>
@@ -195,21 +147,79 @@ class ResetPassword extends Component {
         );
     };
 
-    componentDidMount() {
-        this.props.hidenTab();
+    /**
+     * Vérifie le formulaire de reset password.
+     * Emet une erreur si le champ est envoyé vide
+     */
+    handleResetPassword = () => {
+        const errors = [];
+        const errorIndicator = {};
+        const { email } = this.state;
+        const data = { email };
+        if (email === '') {
+            errors.push('Veuillez saisir une adresse mail');
+            errorIndicator.email = true;
+        }
+        if (errors.length > 0) {
+            this.setState({
+                errorIndicator,
+                errors,
+            });
+        } else this.resetPassword(data);
+    };
+
+    /**
+     * Envoie l'adresse mail au serveur
+     * Affiche message d'erreur si l'adresse mail est non trouvé ou autre problème
+     * Affiche le message de succé si tout c'est bien passé
+     * @param {*} data: adresse mail a envoyé au serveur
+     */
+    resetPassword(data) {
+        this.setState({ item: 'loading' });
+        axios.post('/auth/initiate_reset_password/', data)
+            .then(() => {
+                this.setState({
+                    item: 'successMessage',
+                });
+            })
+            .catch((error) => {
+                const errorIndicator = {};
+                const errors = [];
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                    errorIndicator[err.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                    item: 'form',
+                });
+            });
     }
+
 
     render() {
         const { item } = this.state;
+        const { spinnerModal } = this.props;
         return (
             <>
                 <DialogTitle>
                     Récupération de mot de passe
                 </DialogTitle>
-                <this.switchAffichage item={item} />
+                <this.switchAffichage spinnerModal={spinnerModal} item={item} />
             </>
         );
     }
 }
+
+
+ResetPassword.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+    hidenTab: PropTypes.func.isRequired,
+    handleClose: PropTypes.func.isRequired,
+    spinnerModal: PropTypes.elementType.isRequired,
+};
+
 
 export default withStyles(styles)(ResetPassword);

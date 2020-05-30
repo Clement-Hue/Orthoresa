@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { Link, withRouter } from 'react-router-dom';
 import clsx from 'clsx';
@@ -25,7 +26,7 @@ import SettingsIcon from '@material-ui/icons/Settings';
 import MenuIcon from '@material-ui/icons/Menu';
 import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import * as actions_auth from '#actions/auth';
+import * as actionsAuth from '#actions/auth';
 import routes from '#components/Routes';
 import { ConnexionModal } from '#components/Users';
 
@@ -135,15 +136,16 @@ class NavDrawer extends Component {
      * sur la page d'accueil
      */
     handleDeconnexion = () => {
-        this.props.logout();
-        this.props.history.push(routes.home);
+        const { logout, history } = this.props;
+        logout();
+        history.push(routes.home);
     };
 
 
     /**
      * Menu affiché spécifique pour les patients
      */
-    Patient_menu = (props) => {
+    patientMenu = (props) => {
         const { pathname } = props;
         const { classes } = this.props;
         return (
@@ -165,20 +167,20 @@ class NavDrawer extends Component {
     /**
      * Menu affiché spécifique pour les orthos
      */
-    Ortho_menu = (props) => {
+    orthoMenu = (props) => {
         const { pathname } = props;
-        const { classes } = this.props;
+        const { classes, newRdv, newPatient } = this.props;
         return (
             <div>
                 <MenuItem
                     className={classes.menuItem}
                     onClick={this.handleDrawerClose}
                     component={Link}
-                    to={routes.Ortho_panel.agenda}
-                    selected={routes.Ortho_panel.agenda === pathname}
+                    to={routes.orthoPanel.agenda}
+                    selected={routes.orthoPanel.agenda === pathname}
                 >
                     <ListItemIcon>
-                        <Badge badgeContent={this.props.new_rdv} color="primary">
+                        <Badge badgeContent={newRdv} color="primary">
                             <DateRangeIcon />
                         </Badge>
                     </ListItemIcon>
@@ -188,11 +190,11 @@ class NavDrawer extends Component {
                     className={classes.menuItem}
                     onClick={this.handleDrawerClose}
                     component={Link}
-                    to={routes.Ortho_panel.listePatient}
-                    selected={routes.Ortho_panel.listePatient === pathname}
+                    to={routes.orthoPanel.listePatient}
+                    selected={routes.orthoPanel.listePatient === pathname}
                 >
                     <ListItemIcon>
-                        <Badge badgeContent={this.props.new_patient} color="secondary">
+                        <Badge badgeContent={newPatient} color="secondary">
                             <PeopleIcon />
                         </Badge>
                     </ListItemIcon>
@@ -202,8 +204,8 @@ class NavDrawer extends Component {
                     className={classes.menuItem}
                     onClick={this.handleDrawerClose}
                     component={Link}
-                    to={routes.Ortho_panel.parametre}
-                    selected={routes.Ortho_panel.parametre === pathname}
+                    to={routes.orthoPanel.parametre}
+                    selected={routes.orthoPanel.parametre === pathname}
                 >
                     <ListItemIcon>
                         <SettingsIcon />
@@ -216,7 +218,9 @@ class NavDrawer extends Component {
 
 
     render() {
-        const { classes, location: { pathname }, theme } = this.props;
+        const {
+            classes, location: { pathname }, theme, isAuthenticated, isOrtho,
+        } = this.props;
         const { open } = this.state;
         return (
             <div className={classes.root}>
@@ -240,15 +244,14 @@ class NavDrawer extends Component {
                         <Typography className={classes.orthoresa} noWrap>
                             Orthoresa
                         </Typography>
-                        {this.props.isAuthenticated
+                        {isAuthenticated
                             ? (
                                 <Button
                                     variant="contained"
                                     className={classes.button}
                                     onClick={this.handleDeconnexion}
                                 >
-                                    {' '}
-Déconnexion
+                                    Déconnexion
                                 </Button>
                             )
                             : <ConnexionModal />}
@@ -269,28 +272,26 @@ Déconnexion
                         </IconButton>
                     </div>
                     <MenuList>
-                        {!this.props.isAuthenticated
-                            ? (
-                                <MenuItem
-                                    className={classes.menuItem}
-                                    onClick={this.handleDrawerClose}
-                                    component={Link}
-                                    to={routes.home}
-                                    selected={routes.home === pathname}
-                                >
-                                    <ListItemIcon>
-                                        <HomeIcon />
-                                    </ListItemIcon>
-                                Accueil
-                                </MenuItem>
-                            )
-
+                        {!isAuthenticated ? (
+                            <MenuItem
+                                className={classes.menuItem}
+                                onClick={this.handleDrawerClose}
+                                component={Link}
+                                to={routes.home}
+                                selected={routes.home === pathname}
+                            >
+                                <ListItemIcon>
+                                    <HomeIcon />
+                                </ListItemIcon>
+                            Accueil
+                            </MenuItem>
+                        )
                             : (
                                 <div>
                                     <Divider />
-                                    {this.props.is_ortho
-                                        ? <this.Ortho_menu pathname={pathname} />
-                                        : <this.Patient_menu pathname={pathname} />}
+                                    {isOrtho
+                                        ? <this.orthoMenu pathname={pathname} />
+                                        : <this.patientMenu pathname={pathname} />}
                                     <Divider />
                                     <MenuItem
                                         className={classes.menuItem}
@@ -323,14 +324,31 @@ Déconnexion
 
 const mapStateToProps = (state) => ({
     isAuthenticated: state.authReducer.isAuthenticated,
-    is_ortho: state.authReducer.is_ortho,
-    new_patient: state.alerteReducer.new_patient,
-    new_rdv: state.alerteReducer.new_rdv,
+    isOrtho: state.authReducer.isOrtho,
+    newPatient: state.alerteReducer.newPatient,
+    newRdv: state.alerteReducer.newRdv,
 });
 
 const mapDispatchToProps = (dispatch) => ({
-    logout: () => dispatch(actions_auth.logout()),
+    logout: () => dispatch(actionsAuth.logout()),
 });
 
+NavDrawer.propTypes = {
+    classes: PropTypes.string.isRequired,
+    logout: PropTypes.func.isRequired,
+    history: PropTypes.func.isRequired,
+    newPatient: PropTypes.number.isRequired,
+    newRdv: PropTypes.number.isRequired,
+    location: PropTypes.shape({
+        pathname: PropTypes.string,
+    }).isRequired,
+    theme: PropTypes.shape({
+        direction: PropTypes.string,
+    }).isRequired,
+    isAuthenticated: PropTypes.bool.isRequired,
+    isOrtho: PropTypes.bool.isRequired,
+};
+
 // withRouter pour l'history
-export default withRouter(connect(mapStateToProps, mapDispatchToProps)(withStyles(styles, { withTheme: true })(NavDrawer)));
+export default withRouter(connect(mapStateToProps, mapDispatchToProps)(withStyles(styles,
+    { withTheme: true })(NavDrawer)));

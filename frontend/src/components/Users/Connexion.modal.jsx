@@ -17,15 +17,15 @@ class ConnectModal extends Component {
         };
         this.SOUS_MODAL = {
             connexion: <Connexion showModal={this.showModal} handleClose={this.handleClose} />,
-            inscription: <Inscription hidenTab={this.hidenTab} handleClose={this.handleClose} />,
-            resetPassword: <ResetPassword hidenTab={this.hidenTab} handleClose={this.handleClose} />,
+            inscription: <Inscription hidenTab={this.hideTab} handleClose={this.handleClose} />,
+            resetPassword: <ResetPassword hidenTab={this.hideTab} handleClose={this.handleClose} />,
         };
     }
 
     /**
      * Permet de cacher le tab de navigation entre connexion et inscription
      */
-    hidenTab = () => {
+    hideTab = () => {
         this.setState({
             hidenTab: true,
         });

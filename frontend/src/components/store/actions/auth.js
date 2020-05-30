@@ -3,7 +3,7 @@ import SecureLS from 'secure-ls';
 import ReconnectingWebSocket from 'reconnecting-websocket';
 import TokenStorage from '../tokenStorage';
 import * as actionTypes from '#actions/actionTypes';
-import * as actions_alerte from '#actions/alerte';
+import * as actionsAlerte from '#actions/alerte';
 
 // on set le endpoint
 const loc = window.location;
@@ -20,13 +20,45 @@ if (process.env.NODE_ENV === 'development') { // connect le websocket au port 80
 
 /*-------------------------------------*/
 
+/**
+ * Connection au websocket quand on rafriachit ou on se connecte
+ */
+const connectWebsocket = () => (dispatch) => {
+    // essaie de reconnecter le websocket en cas d'erreur
+    const options = {
+        connectionTimeout: 1000,
+        maxRetries: 10,
+    };
+    const token = TokenStorage.getRefreshToken();
+    const socket = new ReconnectingWebSocket(`${endpoint}?token=${token}`, null, options);
+    dispatch(actionsAlerte.socketMessage(null, socket));
+    // websocket onopen event listener
+    socket.onopen = (e) => {
+        console.log('connecté', e);
+    };
+    socket.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        dispatch(actionsAlerte.socketMessage(data, socket));
+    };
+    // websocket onclose event listener
+    socket.onclose = (e) => {
+        console.log('Socket fermé');
+    };
+
+    // websocket onerror event listener
+    socket.onerror = (error) => {
+        console.error('le socket a rencontré une erreur', error);
+    };
+};
+
+
 export const authStart = () => ({
     type: actionTypes.AUTH_START,
 });
 
-export const authSuccess = (is_ortho) => ({
+export const authSuccess = (isOrtho) => ({
     type: actionTypes.AUTH_SUCCESS,
-    is_ortho,
+    isOrtho,
 });
 
 export const authFail = (error) => ({
@@ -62,20 +94,19 @@ export const authLogin = (email, password) => (dispatch) => new Promise((resolve
         password,
     })
         .then((response) => {
-            console.log(response);
             const ls = new SecureLS();
             const { data } = response;
-            const { is_ortho } = data;
+            const { isOrtho } = data;
             // on store les tokens et le role
             TokenStorage.storeToken(response.data.access);
             TokenStorage.storeRefreshToken(response.data.refresh);
-            ls.set('role', (is_ortho) ? 'orthophoniste' : 'patient');
-            if (is_ortho) {
-                dispatch(connect_websocket()); // connection websocket si l'user est ortho
-                dispatch(actions_alerte.nb_newPatient(data.notifications.nb_newPatient));
-                dispatch(actions_alerte.nb_newRdv(data.notifications.nb_newRdv));
+            ls.set('role', (isOrtho) ? 'orthophoniste' : 'patient');
+            if (isOrtho) {
+                dispatch(connectWebsocket()); // connection websocket si l'user est ortho
+                dispatch(actionsAlerte.nb_newPatient(data.notifications.nb_newPatient));
+                dispatch(actionsAlerte.nb_newRdv(data.notifications.nb_newRdv));
             }
-            dispatch(authSuccess(is_ortho));
+            dispatch(authSuccess(isOrtho));
             resolve(response);
         })
         .catch((error) => {
@@ -95,48 +126,16 @@ export const autoLogin = () => (dispatch, getState) => {
         token: TokenStorage.getRefreshToken(),
     })
         .then((response) => {
-            const { is_ortho } = getState().authReducer;
+            const { isOrtho } = getState().authReducer;
             const { data } = response;
-            if (is_ortho) {
-                dispatch(connect_websocket()); // connection websocket si l'user est ortho
-                dispatch(actions_alerte.nb_newPatient(data.notifications.nb_newPatient));
-                dispatch(actions_alerte.nb_newRdv(data.notifications.nb_newRdv));
+            if (isOrtho) {
+                dispatch(connectWebsocket()); // connection websocket si l'user est ortho
+                dispatch(actionsAlerte.nb_newPatient(data.notifications.nb_newPatient));
+                dispatch(actionsAlerte.nb_newRdv(data.notifications.nb_newRdv));
             }
-            dispatch(authSuccess(is_ortho));
+            dispatch(authSuccess(isOrtho));
         })
-        .catch((error) => {
+        .catch(() => {
             dispatch(logout());
         });
-};
-
-
-/**
- * Connection au websocket quand on rafriachit ou on se connecte
- */
-const connect_websocket = () => (dispatch) => {
-    // essaie de reconnecter le websocket en cas d'erreur
-    const options = {
-        connectionTimeout: 1000,
-        maxRetries: 10,
-    };
-    const token = TokenStorage.getRefreshToken();
-    const socket = new ReconnectingWebSocket(`${endpoint}?token=${token}`, null, options);
-    dispatch(actions_alerte.socket_message(null, socket));
-    // websocket onopen event listener
-    socket.onopen = (e) => {
-        console.log('connecté', e);
-    };
-    socket.onmessage = (e) => {
-        const data = JSON.parse(e.data);
-        dispatch(actions_alerte.socket_message(data, socket));
-    };
-    // websocket onclose event listener
-    socket.onclose = (e) => {
-        console.log('Socket fermé');
-    };
-
-    // websocket onerror event listener
-    socket.onerror = (error) => {
-        console.error('le socket a rencontré une erreur', error);
-    };
 };

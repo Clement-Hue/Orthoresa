@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import { withStyles } from '@material-ui/core/styles';
 import {
     AppBar,
@@ -25,7 +26,7 @@ import moment from 'moment';
 import { PrendreRdvModal } from '.';
 import axiosAuth from '#components/Axios';
 
-const styles = (theme) => ({
+const styles = () => ({
     button: {
         backgroundColor: '#cc7000',
         borderRadius: 15,
@@ -72,84 +73,61 @@ class ListeRdvPage extends Component {
     constructor() {
         super();
         this.state = {
-            liste_futurRdv: [],
+            listFuturRdv: [],
             openModal: false,
             showConfirme: false,
-            rdv_id: -1,
+            rdvId: -1,
             errors: [],
         };
+        this.cancelRdv = this.cancelRdv.bind(this);
+        this.handleDeleteRdv = this.handleDeleteRdv.bind(this);
     }
 
-
     /**
-     * Annule un rendez-vous, et réaffiche la liste des rendez-vous et horaire mis à jour
-     * l'id du rendez-vous à supprimé est obtenue gràce au state rdv_id
+     * Charge la liste des rendez-vous au chargment de la page
      */
-    Annule_Rendez_vous() {
-        const { rdv_id } = this.state;
-        this.setState({ loading: true, rdv_id_annule: rdv_id });
-        axiosAuth.delete(`/calendrier/rendez_vous/${rdv_id}/annulation/`)
-            .then((response) => {
-                // Suppression du rendez-vous de la liste
-                const index = this.state.liste_futurRdv.findIndex((rdv) => rdv.id === rdv_id);
-                const liste_futurRdv = [...this.state.liste_futurRdv];
-                liste_futurRdv.splice(index, 1);
-                this.setState({
-                    liste_futurRdv,
-                    loading: false,
-                });
-                this.handleCloseConfirme();
-            })
-            .catch((error) => {
-                const errors = [];
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                });
-                this.setState({
-                    errors,
-                    loading: false,
-                });
-            });
+    componentDidMount() {
+        this.getListFuturRdv();
     }
 
     /**
      * Liste des rendez-vous que le patient a déjà avec son orthophoniste dans les jours qui
      * viennent
      */
-    load_listeFutureRdv() {
+    getListFuturRdv() {
         axiosAuth.get('/calendrier/rendez_vous/')
             .then((response) => {
                 this.setState({
-                    liste_futurRdv: response.data,
+                    listFuturRdv: response.data,
                 });
             })
-            .catch((error) => {
+            .catch(() => {
                 alert('Impossible de charger les rendez-vous');
             });
     }
 
     /**
      * Affiche le dialog de confirmation d'annulation de rendez-vous et met à jour le state
-     * rdv_id
-     * @param {int} rdv_id: id du rendez-vousà supprimé
+     * rdvId
+     * @param {int} rdvId: id du rendez-vousà supprimé
      */
-    handleDeleteRdv = (rdv_id) => {
+    handleDeleteRdv = (rdvId) => {
         this.setState({
-            rdv_id,
+            rdvId,
             errors: [],
             showConfirme: true,
         });
     };
 
+
     /**
      * Ajoute le nouveau rendez-vous juste pris à la liste
-     * @param {object} new_rdv: nouveau rendez-vous juste pris dans le modal
+     * @param {object} newRdv: nouveau rendez-vous juste pris dans le modal
      */
-    handleNewRdv = (new_rdv) => {
-        const liste_futurRdv = [...this.state.liste_futurRdv, new_rdv];
-        this.setState({
-            liste_futurRdv,
+    handleNewRdv = (newRdv) => {
+        this.setState((state) => {
+            const listFuturRdv = [...state.listFuturRdv, newRdv];
+            return { listFuturRdv };
         });
     };
 
@@ -176,7 +154,7 @@ class ListeRdvPage extends Component {
      * Dialog de confirmation d'annulation de rendez-vous
      */
     dialogConfirme = () => {
-        const { showConfirme, errors } = this.state;
+        const { showConfirme, errors, loading } = this.state;
         return (
             <Dialog
                 open={showConfirme}
@@ -185,8 +163,7 @@ class ListeRdvPage extends Component {
                 aria-describedby="alert-confirmation"
             >
                 <DialogTitle id="alert-annule-rendez-vous">
-Êtes-vous sûr de vouloir annuler ce rendez-vous
-                    ?
+                Êtes-vous sûr de vouloir annuler ce rendez-vous ?
                 </DialogTitle>
                 <DialogContent>
                     {errors.map((error) => (
@@ -200,7 +177,7 @@ class ListeRdvPage extends Component {
                     <Button onClick={this.handleCloseConfirme} color="primary">
                         Fermer
                     </Button>
-                    {this.state.loading
+                    {loading
                         ? (
                             <Button color="secondary" variant="contained" disabled>
                                 <CircularProgress size={24} />
@@ -210,7 +187,7 @@ class ListeRdvPage extends Component {
                         : (
                             <Button
                                 hidden={errors.length > 0}
-                                onClick={this.Annule_Rendez_vous.bind(this)}
+                                onClick={this.cancelRdv}
                                 color="secondary"
                                 variant="contained"
                                 autoFocus
@@ -228,7 +205,7 @@ class ListeRdvPage extends Component {
      * Liste des rendez-vous que le patient a dans les prochaines jours
      */
     listeRdvEnCour = () => {
-        const { liste_futurRdv } = this.state;
+        const { listFuturRdv } = this.state;
         const { classes } = this.props;
         return (
             <TableContainer>
@@ -240,24 +217,30 @@ class ListeRdvPage extends Component {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {liste_futurRdv.map((rdv) => (
+                        {listFuturRdv.map((rdv) => (
                             <TableRow className={classes.tableRow} key={rdv.id}>
                                 <TableCell>
-                                    {' '}
                                     {moment(rdv.debut).format('dddd DD MMMM à HH:mm')}
-                                    {' '}
                                 </TableCell>
                                 <TableCell>
                                     {rdv.confirme
-                                        ? <Typography className={classes.textConfirmed}> Confirmé</Typography>
-                                        : <Typography className={classes.textNotConfirmed}> Non confirmé</Typography>}
+                                        ? (
+                                            <Typography className={classes.textConfirmed}>
+                                                Confirmé
+                                            </Typography>
+                                        )
+                                        : (
+                                            <Typography className={classes.textNotConfirmed}>
+                                                Non confirmé
+                                            </Typography>
+                                        ) }
                                 </TableCell>
                                 <TableCell>
                                     <Button
                                         color="secondary"
                                         value={rdv.id}
                                         variant="contained"
-                                        onClick={this.handleDeleteRdv.bind(this, rdv.id)}
+                                        onClick={this.handleDeleteRdv(rdv.id)}
                                     >
                                         Annuler
                                     </Button>
@@ -279,11 +262,36 @@ class ListeRdvPage extends Component {
     };
 
     /**
-     * Charge la liste des rendez-vous au chargment de la page
+     * Annule un rendez-vous, et réaffiche la liste des rendez-vous et horaire mis à jour
+     * l'id du rendez-vous à supprimé est obtenue gràce au state rdvId
      */
-    componentDidMount() {
-        this.load_listeFutureRdv();
+    cancelRdv() {
+        const { rdvId, listFuturRdv } = this.state;
+        this.setState({ loading: true });
+        axiosAuth.delete(`/calendrier/rendez_vous/${rdvId}/annulation/`)
+            .then(() => {
+                // Suppression du rendez-vous de la liste
+                const index = listFuturRdv.findIndex((rdv) => rdv.id === rdvId);
+                listFuturRdv.splice(index, 1);
+                this.setState({
+                    listFuturRdv,
+                    loading: false,
+                });
+                this.handleCloseConfirme();
+            })
+            .catch((error) => {
+                const errors = [];
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                });
+                this.setState({
+                    errors,
+                    loading: false,
+                });
+            });
     }
+
 
     render() {
         const { classes } = this.props;
@@ -310,7 +318,10 @@ class ListeRdvPage extends Component {
                         </Toolbar>
                     </TopBar>
 
-                    <PrendreRdvModal new_rdv={this.handleNewRdv} handleClose={this.handleCloseModal} />
+                    <PrendreRdvModal
+                        newRdv={this.handleNewRdv}
+                        handleClose={this.handleCloseModal}
+                    />
                 </Dialog>
 
                 <Container maxWidth="sm">
@@ -319,14 +330,15 @@ class ListeRdvPage extends Component {
                     </Typography>
                     <this.listeRdvEnCour />
                     <Button variant="contained" className={classes.button} onClick={this.handleOpenModal}>
-                        {' '}
-Prendre
-                        rendez-vous
+                        Prendre rendez-vous
                     </Button>
                 </Container>
             </>
         );
     }
 }
+ListeRdvPage.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+};
 
 export default withStyles(styles)(ListeRdvPage);

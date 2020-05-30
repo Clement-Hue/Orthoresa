@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import axios from 'axios';
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
 import store from './store/store';
@@ -40,7 +41,7 @@ const refreshAuthLogic = (failedRequest) => axios.post('/auth/jwt/refresh/', {
     TokenStorage.storeToken(access);
     failedRequest.response.config.headers.Authorization = `Bearer ${TokenStorage.getToken()}`;
     return Promise.resolve();
-}).catch((error) => {
+}).catch(() => {
     store.dispatch(actions.logout());
     return Promise.reject();
 });

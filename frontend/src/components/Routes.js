@@ -1,11 +1,11 @@
-const Ortho_panel = {
+const orthoPanel = {
     listePatient: '/panel/listePatient',
     agenda: '/panel/agenda',
     parametre: '/panel/parametre',
 };
 
 const routes = {
-    Ortho_panel,
+    orthoPanel,
     home: '/',
     rendezVous: '/Rendez_vous',
     compte: '/user/compte/',

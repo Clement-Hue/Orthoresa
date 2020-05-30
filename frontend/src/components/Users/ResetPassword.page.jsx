@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import {
     Container, Button, FormControl, Input, InputLabel,
     InputAdornment, Typography,
@@ -14,38 +15,10 @@ class ResetPasswordPage extends Component {
         this.state = {
             errors: [],
             errorIndicator: {},
-            resetPassword_reussi: false,
-            new_password: '',
-            password_confirm: '',
+            resetPasswordSucceeded: false,
+            newPassword: '',
+            passwordConfirmed: '',
         };
-    }
-
-    /**
-     * Envoie au serveur le nouveau mot de passe. Emet un message en cas d'erreur renvoyé
-     * par le serveur
-     * @param {object} data
-     */
-    sendNewPassword(data) {
-        axios.post('/auth/reset_password/', data)
-            .then((response) => {
-                this.setState({
-                    resetPassword_reussi: true,
-                });
-            })
-            .catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const list_errors = error.response.data.errors;
-                console.log(list_errors);
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                    errorIndicator[error.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                });
-            });
     }
 
     /**
@@ -53,29 +26,31 @@ class ResetPasswordPage extends Component {
      * coincide, si tous les champs ont été remplis et prépare les data a envoyé
      * au serveur
      */
-    handleNewPassword = (e) => {
+    handleNewPassword = () => {
+        const { newPassword, passwordConfirmed } = this.state;
+        const { match } = this.props;
         const errors = [];
         const errorIndicator = {};
-        if (this.state.new_password !== this.state.password_confirm) {
+        if (newPassword !== passwordConfirmed) {
             errors.push('Les mots de passe ne correspondent pas');
-            errorIndicator.new_password = true;
-        } else if (this.state.new_password === '' || this.state.password_confirm === '') {
+            errorIndicator.newPassword = true;
+        } else if (newPassword === '' || passwordConfirmed === '') {
             errors.push('Veuillez remplir tous champs');
-            errorIndicator.new_password = true;
+            errorIndicator.newPassword = true;
         }
         if (errors.length > 0) {
             this.setState({
                 errorIndicator,
                 errors,
             });
-            return;
+        } else {
+            const data = {
+                password: newPassword,
+                uid: match.params.uid,
+                token: match.params.token,
+            };
+            this.sendNewPassword(data);
         }
-        const data = {
-            password: this.state.new_password,
-            uid: this.props.match.params.uid,
-            token: this.props.match.params.token,
-        };
-        this.sendNewPassword(data);
     };
 
     handleKeyPress = (event) => {
@@ -105,21 +80,49 @@ class ResetPasswordPage extends Component {
         </Container>
     );
 
+    /**
+     * Envoie au serveur le nouveau mot de passe. Emet un message en cas d'erreur renvoyé
+     * par le serveur
+     * @param {object} data
+     */
+    sendNewPassword(data) {
+        axios.post('/auth/reset_password/', data)
+            .then(() => {
+                this.setState({
+                    resetPasswordSucceeded: true,
+                });
+            })
+            .catch((error) => {
+                const errorIndicator = {};
+                const errors = [];
+                const listErrors = error.response.data.errors;
+                console.log(listErrors);
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                    errorIndicator[err.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                });
+            });
+    }
+
 
     render() {
-        const { errors, errorIndicator } = this.state;
-        if (this.state.resetPassword_reussi) return (<this.successMessage />);
+        const { errors, errorIndicator, resetPasswordSucceeded } = this.state;
+        if (resetPasswordSucceeded) return (<this.successMessage />);
         return (
-            <Container maxWidth="xs">
+            <Container onKeyPress={this.handleKeyPress} maxWidth="xs">
                 <Typography variant="h6"> Changement de mot de passe  </Typography>
-                <form onKeyPress={this.handleKeyPress} noValidate>
+                <form noValidate>
                     {errors.map((error) => (
                         <Alert severity="error" variant="filled" key={error}>{error}</Alert>
                     ))}
-                    <FormControl fullWidth margin="normal" error={errorIndicator.new_password}>
+                    <FormControl fullWidth margin="normal" error={errorIndicator.newPassword}>
                         <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
                         <Input
-                            name="new_password"
+                            name="newPassword"
                             placeholder="Entrez votre mot de passe"
                             type="password"
                             id="password-input"
@@ -131,10 +134,10 @@ class ResetPasswordPage extends Component {
                             )}
                         />
                     </FormControl>
-                    <FormControl fullWidth margin="normal" error={errorIndicator.new_password}>
+                    <FormControl fullWidth margin="normal" error={errorIndicator.newPassword}>
                         <InputLabel htmlFor="password-confirm-input">Confirmez votre mot de passe</InputLabel>
                         <Input
-                            name="password_confirm"
+                            name="passwordConfirmed"
                             placeholder="Confirmez votre mot de passe"
                             type="password"
                             id="password-confirm-input"
@@ -154,5 +157,11 @@ class ResetPasswordPage extends Component {
         );
     }
 }
+
+ResetPasswordPage.propTypes = {
+    match: PropTypes.shape({
+        params: PropTypes.object,
+    }).isRequired,
+};
 
 export default ResetPasswordPage;

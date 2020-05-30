@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import { withRouter } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { withStyles } from '@material-ui/core/styles';
@@ -13,14 +14,13 @@ import {
     Input,
     InputAdornment,
     InputLabel,
-    Link,
 } from '@material-ui/core';
 import Alert from '@material-ui/lab/Alert';
 import { AccountCircle, Lock, Mail } from '@material-ui/icons';
 import routes from '#components/Routes';
-import * as actions_auth from '#actions/auth';
+import * as actionsAuth from '#actions/auth';
 
-const styles = (theme) => ({
+const styles = () => ({
     button: {
         backgroundColor: '#cc7000',
         borderRadius: 15,
@@ -52,50 +52,26 @@ class Connexion extends Component {
      * Vérifie le formulaire, si tous les champs on été saisie et connecte l'utilisateur
      * @param  {} e
      */
-    handleSubmit = (e) => {
+    handleSubmit = () => {
+        const { email, password } = this.state;
         const errors = [];
         const errorIndicator = {};
-        ['email', 'password'].forEach((field) => {
-            if (this.state[field] === '') {
-                errorIndicator[field] = true;
-                if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
-            }
-        });
+        if (email === '') {
+            errorIndicator.email = true;
+            if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
+        }
+        if (password === '') {
+            errorIndicator.password = true;
+            if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
+        }
         if (errors.length > 0) {
             this.setState({
                 errorIndicator,
                 errors,
             });
-            return;
-        }
-        this.connectUser();
+        } else this.connectUser();
     };
 
-    /**
-     * Connecte l'utilisateur
-     */
-    connectUser() {
-        this.props.authLogin(this.state.email, this.state.password)
-            .then((response) => {
-                if (response.data.is_ortho) this.props.history.push(routes.Ortho_panel.agenda);
-                else this.props.history.push(routes.rendezVous);
-            })
-            .catch((error) => {
-                const errors = [];
-                const errorIndicator = {};
-                const liste_errors = error.response?.data?.errors || [];
-                liste_errors.forEach((error) => {
-                    errorIndicator[error.field] = true;
-                    if (errors.length === 0) {
-                        errors.push(error.message);
-                    }
-                });
-                this.setState({
-                    errors,
-                    errorIndicator,
-                });
-            });
-    }
 
     handleKeyPress = (event) => {
         if (event.key === 'Enter') {
@@ -116,16 +92,44 @@ class Connexion extends Component {
         });
     };
 
+    /**
+     * Connecte l'utilisateur
+     */
+    connectUser() {
+        const { authLogin, history } = this.props;
+        const { email, password } = this.state;
+        authLogin(email, password)
+            .then((response) => {
+                if (response.data.is_ortho) history.push(routes.orthoPanel.agenda);
+                else history.push(routes.rendezVous);
+            })
+            .catch((error) => {
+                const errors = [];
+                const errorIndicator = {};
+                const listErrors = error.response?.data?.errors || [];
+                listErrors.forEach((err) => {
+                    errorIndicator[err.field] = true;
+                    if (errors.length === 0) {
+                        errors.push(err.message);
+                    }
+                });
+                this.setState({
+                    errors,
+                    errorIndicator,
+                });
+            });
+    }
 
     render() {
         const { errors, errorIndicator } = this.state;
-        const { classes } = this.props;
+        const {
+            classes, handleClose, showModal, loading,
+        } = this.props;
         return (
             <>
-                <DialogTitle id="dialog-title" onClose={this.props.handleClose}>
+                <DialogTitle id="dialog-title" onClose={handleClose}>
                     <AccountCircle style={{ fontSize: 40 }} />
-                    {' '}
-Connexion
+                        Connexion
                 </DialogTitle>
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>
                     {errors.map((error) => (
@@ -166,20 +170,17 @@ Connexion
                         </FormControl>
                         <DialogContentText>
                             Mot de passe oublié ?
-                            {' '}
-                            <Link
-                                component="button"
-                                onClick={this.props.showModal.bind(this, 'resetPassword')}
+                            <Button
+                                onClick={showModal('resetPassword')}
                             >
-cliquez
-                            ici
-                            </Link>
+                            cliquez ici
+                            </Button>
                         </DialogContentText>
                     </form>
                 </DialogContent>
 
                 <DialogActions className={classes.dialogActions}>
-                    {this.props.loading ? (
+                    {loading ? (
                         <Button variant="contained" disabled className={classes.button}>
                             <CircularProgress size={24} />
                             Chargement...
@@ -203,8 +204,24 @@ const mapStateToProps = (state) => ({
 });
 
 const mapDispatchToProps = (dispatch) => ({
-    authLogin: (email, password) => dispatch(actions_auth.authLogin(email, password)),
+    authLogin: (email, password) => dispatch(actionsAuth.authLogin(email, password)),
 });
 
+Connexion.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+    loading: PropTypes.bool.isRequired,
+    showModal: PropTypes.func.isRequired,
+    handleClose: PropTypes.func.isRequired,
+    authLogin: PropTypes.func.isRequired,
+    history: PropTypes.func.isRequired,
+    error: PropTypes.shape({
+        response: PropTypes.object,
+    }),
+};
+Connexion.defaultProps = {
+    error: null,
+};
 
-export default withRouter(connect(mapStateToProps, mapDispatchToProps)(withStyles(styles, { withTheme: true })(Connexion)));
+
+export default withRouter(connect(mapStateToProps, mapDispatchToProps)(withStyles(styles,
+    { withTheme: true })(Connexion)));

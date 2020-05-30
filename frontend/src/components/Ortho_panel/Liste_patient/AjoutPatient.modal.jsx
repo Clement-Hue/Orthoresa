@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import { withStyles } from '@material-ui/core/styles';
 import {
     Button,
@@ -20,7 +21,7 @@ import Alert from '@material-ui/lab/Alert';
 import axiosAuth from '#components/Axios';
 
 
-const styles = (theme) => ({
+const styles = () => ({
     dialogPaper: {
         backgroundColor: '#fcf1e9',
         borderStyle: 'solid',
@@ -65,44 +66,8 @@ class AjoutPatientModal extends Component {
             email: '',
             nom: '',
             prenom: '',
-            numero_tel: '',
+            numeroTel: '',
         };
-    }
-
-    /**
-     * Ajout un patietn dans la Base de donnée avec un mot de passe généré ou émet
-     *  un erreur en cas d'adresse mail déjà utilisé
-     * @param {*} nom: nom de l'utilisateur
-     * @param {*} prenom: prénom de l'utilisateur
-     * @param {*} email: email de l'utilisateur
-     * @param {*} numero_tel numéro de téléphone de l'utilisateur (facultatif)
-     */
-    ajout_patient(data) {
-        this.setState({ loading: true });
-        axiosAuth.post('/ortho/patient/create/', data)
-            .then((response) => {
-                // Met à jour la liste des patients
-                const new_patient = { ...response.data };
-                this.props.ajout_patient(new_patient);
-                this.handleClose();
-                this.setState({
-                    loading: false,
-                });
-            })
-            .catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                    errorIndicator[error.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                    loading: false,
-                });
-            });
     }
 
 
@@ -110,29 +75,35 @@ class AjoutPatientModal extends Component {
      * Traite le formulaire avant l'envoie au serveur, vérifie si tous les champs obligatoires
      * sont remplis et créer les data a envoyé
      */
-    handleSubmit = (e) => {
+    handleSubmit = () => {
+        const {
+            nom, prenom, email, numeroTel,
+        } = this.state;
         const errors = [];
         const errorIndicator = {};
-        ['email', 'nom', 'prenom'].forEach((field) => {
-            if (this.state[field] === '') {
-                errorIndicator[field] = true;
-                if (errors.length === 0) errors.push('Veuillez remplir tous les champs obligatoires');
-            }
-        });
+        if (nom === '') {
+            errorIndicator.nom = true;
+            if (errors.length === 0) errors.push('Veuillez remplir tous les champs obligatoires');
+        }
+        if (email === '') {
+            errorIndicator.email = true;
+            if (errors.length === 0) errors.push('Veuillez remplir tous les champs obligatoires');
+        }
+        if (prenom === '') {
+            errorIndicator.prenom = true;
+            if (errors.length === 0) errors.push('Veuillez remplir tous les champs obligatoires');
+        }
         if (errors.length > 0) {
             this.setState({
                 errorIndicator,
                 errors,
             });
-            return;
+        } else {
+            const data = {
+                nom, prenom, email, numeroTel,
+            };
+            this.addPatient(data);
         }
-        const data = {
-            nom: this.state.nom,
-            prenom: this.state.prenom,
-            email: this.state.email,
-            numero_tel: this.state.numero_tel,
-        };
-        this.ajout_patient(data);
     };
 
 
@@ -173,12 +144,52 @@ class AjoutPatientModal extends Component {
             email: '',
             nom: '',
             prenom: '',
-            numero_tel: '',
+            numeroTel: '',
         });
     };
 
+
+    /**
+     * Ajout un patietn dans la Base de donnée avec un mot de passe généré ou émet
+     *  un erreur en cas d'adresse mail déjà utilisé
+     * @param {*} nom: nom de l'utilisateur
+     * @param {*} prenom: prénom de l'utilisateur
+     * @param {*} email: email de l'utilisateur
+     * @param {*} numeroTel numéro de téléphone de l'utilisateur (facultatif)
+     */
+    addPatient(data) {
+        const { addPatient } = this.props;
+        this.setState({ loading: true });
+        axiosAuth.post('/ortho/patient/create/', data)
+            .then((response) => {
+                // Met à jour la liste des patients
+                const newPatient = { ...response.data };
+                addPatient(newPatient);
+                this.handleClose();
+                this.setState({
+                    loading: false,
+                });
+            })
+            .catch((error) => {
+                const errorIndicator = {};
+                const errors = [];
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                    errorIndicator[err.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                    loading: false,
+                });
+            });
+    }
+
     render() {
-        const { errors, errorIndicator, show } = this.state;
+        const {
+            errors, errorIndicator, show, loading,
+        } = this.state;
         const { classes } = this.props;
         return (
             <>
@@ -197,8 +208,7 @@ class AjoutPatientModal extends Component {
                 >
                     <DialogTitle className={classes.title}>
                         <Face className={classes.iconTitle} />
-                        {' '}
-Ajouter un patient
+                        Ajouter un patient
                     </DialogTitle>
                     <DialogContent onKeyPress={this.handleKeyPress}>
                         <form noValidate>
@@ -251,10 +261,10 @@ Ajouter un patient
                                     )}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.numero_tel}>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.numeroTel}>
                                 <InputLabel htmlFor="phone-input">Numéro de téléphone (Optionnel</InputLabel>
                                 <Input
-                                    name="numero_tel"
+                                    name="numeroTel"
                                     placeholder="Entrez votre numéro de téléphone"
                                     type="text"
                                     id="phone-input"
@@ -271,7 +281,7 @@ Ajouter un patient
                     </DialogContent>
                     <DialogActions>
                         <div className="col text-muted">Un email sera envoyé au patient</div>
-                        {this.state.loading ? (
+                        {loading ? (
                             <Button className={classes.valideButton} variant="contained" disabled>
                                 <CircularProgress size={24} />
                                 Ajout en cours...
@@ -282,7 +292,7 @@ Ajouter un patient
                                 variant="contained"
                                 onClick={this.handleSubmit}
                             >
-Ajouter
+                                Ajouter
                             </Button>
                         )}
                     </DialogActions>
@@ -291,5 +301,10 @@ Ajouter
         );
     }
 }
+
+AjoutPatientModal.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+    addPatient: PropTypes.func.isRequired,
+};
 
 export default withStyles(styles)(AjoutPatientModal);

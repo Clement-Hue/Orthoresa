@@ -9,7 +9,7 @@ export default class TokenStorage {
        return this.getToken() !== null;
    }
 
-   static is_ortho() {
+   static isOrtho() {
        const ls = new SecureLS();
        return ls.get('role') === 'orthophoniste';
    }

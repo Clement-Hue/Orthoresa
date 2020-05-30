@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Route, Switch } from 'react-router-dom';
 import { CircularProgress } from '@material-ui/core';
 import { withSnackbar } from 'notistack';
 import { connect } from 'react-redux';
+import PropTypes from 'prop-types';
 import moment from 'moment';
 import NavDrawer from '#components/Header';
 import Footer from '#components/Footer';
@@ -31,12 +32,20 @@ class App extends Component {
     }
 
     /**
+     * Auto-connect au rafraichissement de page.
+     */
+    componentDidMount() {
+        const { autoLogin } = this.props;
+        autoLogin();
+    }
+
+    /**
      * Récupére les changements de messages envoyé par le socket
      */
     componentDidUpdate(prevProps) {
-        const {socket_message} = this.props;
-        if (prevProps.socket_message !== socket_message) {
-            this.socketListener(this.props.socket_message);
+        const { socketMessage } = this.props;
+        if (prevProps.socketMessage !== socketMessage) {
+            this.socketListener(socketMessage);
         }
     }
 
@@ -53,62 +62,39 @@ class App extends Component {
         } throw Error('invalide format');
     }
 
-    RdvCancelNotif({ debut, patient, confirme }) {
-        const { newRdvMinusOne, enqueueSnackbar} = this.props;
-        const date = moment(debut).format('dddd DD MMMM à HH:mm');
-        newRdvMinusOne();
-        enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a annulé le rendez-vous
-        ${confirme ? '' : 'non'} confirmé du ${date}`, {
-            variant: 'warning',
-            persist: true,
-        });
-    }
-
-    RdvCreateNotif({ debut, patient }) {
-        const date = moment(debut).format('dddd DD MMMM à HH:mm');
-        this.props.newRdv_plus_one();
-        this.props.enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a pris un rendez-vous
-        le ${date}`, {
-            variant: 'success',
-            persist: true,
-        });
-    }
-
-    NewPatientNotif({ patient }) {
-        this.props.newPatient_plus_one();
-        this.props.enqueueSnackbar(`Votre patient ${patient.prenom} ${patient.nom} s'est inscrit`, {
-            variant: 'info',
-            persist: true,
-        });
-    }
-
     /**
      * Route pour les utilisateurs authentifié
      */
-    AuthenticateRoute = ({ component: Componenent, ...rest }) => (
-        <Route
-            {...rest}
-            render={(props) => (
-                this.props.isAuthenticated === true
-                    ? <Componenent {...props} />
-                    : <NotFoundPage />
-            )}
-        />
-    );
+    AuthenticateRoute = ({ component: Componenent, path }) => {
+        const { isAuthenticated } = this.props;
+        return (
+            <Route
+                path={path}
+                render={() => (
+                    isAuthenticated === true
+                        ? <Componenent />
+                        : <NotFoundPage />
+                )}
+            />
+        );
+    };
 
     /**
      * Route pour les utilisateurs authentifié et orthophoniste
      */
-    OrthoRoute = ({ component: Componenent, ...rest }) => (
-        <Route
-            {...rest}
-            render={(props) => (
-                (this.props.isAuthenticated && this.props.is_ortho)
-                    ? <Componenent {...props} />
-                    : <NotFoundPage />
-            )}
-        />
-    );
+    OrthoRoute = ({ component: Componenent, path }) => {
+        const { isAuthenticated, isOrtho } = this.props;
+        return (
+            <Route
+                path={path}
+                render={() => (
+                    (isAuthenticated && isOrtho)
+                        ? <Componenent />
+                        : <NotFoundPage />
+                )}
+            />
+        );
+    };
 
     /**
      * Spinner de chargement des pages
@@ -128,14 +114,36 @@ class App extends Component {
         return notifier(socketMessage);
     }
 
-
-    /**
-     * Auto-connect au rafraichissement de page.
-     */
-    componentDidMount() {
-        this.props.autoLogin();
+    NewPatientNotif({ patient }) {
+        const { newPatientPlusOne, enqueueSnackbar } = this.props;
+        newPatientPlusOne();
+        enqueueSnackbar(`Votre patient ${patient.prenom} ${patient.nom} s'est inscrit`, {
+            variant: 'info',
+            persist: true,
+        });
     }
 
+    RdvCreateNotif({ debut, patient }) {
+        const { newRdvPlusOne, enqueueSnackbar } = this.props;
+        const date = moment(debut).format('dddd DD MMMM à HH:mm');
+        newRdvPlusOne();
+        enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a pris un rendez-vous
+        le ${date}`, {
+            variant: 'success',
+            persist: true,
+        });
+    }
+
+    RdvCancelNotif({ debut, patient, confirme }) {
+        const { newRdvMinusOne, enqueueSnackbar } = this.props;
+        const date = moment(debut).format('dddd DD MMMM à HH:mm');
+        newRdvMinusOne();
+        enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a annulé le rendez-vous
+        ${confirme ? '' : 'non'} confirmé du ${date}`, {
+            variant: 'warning',
+            persist: true,
+        });
+    }
 
     render() {
         return (
@@ -144,9 +152,15 @@ class App extends Component {
                 <Suspense fallback={<this.loadingPage />}>
                     <Switch>
                         <Route path={routes.home} exact component={HomePage} />
-                        <this.OrthoRoute path={routes.Ortho_panel.agenda} component={AgendaPage} />
-                        <this.OrthoRoute path={routes.Ortho_panel.listePatient} component={listePatientPage} />
-                        <this.OrthoRoute path={routes.Ortho_panel.parametre} component={ParametrePage} />
+                        <this.OrthoRoute path={routes.orthoPanel.agenda} component={AgendaPage} />
+                        <this.OrthoRoute
+                            path={routes.orthoPanel.listePatient}
+                            component={listePatientPage}
+                        />
+                        <this.OrthoRoute
+                            path={routes.orthoPanel.parametre}
+                            component={ParametrePage}
+                        />
                         <this.AuthenticateRoute path={routes.rendezVous} component={ListeRdvPage} />
                         <this.AuthenticateRoute path={routes.compte} component={ComptePage} />
                         <Route path={routes.resetPassword} component={ResetPasswordPage} />
@@ -164,18 +178,34 @@ class App extends Component {
 
 const mapStateToProps = (state) => ({
     isAuthenticated: state.authReducer.isAuthenticated,
-    is_ortho: state.authReducer.is_ortho,
-    new_patient: state.alerteReducer.new_patient,
-    new_rdv: state.alerteReducer.new_rdv,
-    socket_message: state.alerteReducer.socket_message,
+    isOrtho: state.authReducer.isOrtho,
+    newPatient: state.alerteReducer.newPatient,
+    newRdv: state.alerteReducer.newRdv,
+    socketMessage: state.alerteReducer.socketMessage,
 });
 
 const mapDispatchToProps = (dispatch) => ({
     autoLogin: () => dispatch(actionsAuth.autoLogin()),
     newRdvMinusOne: () => dispatch(actionsAlerte.newRdvMinusOne()),
-    newRdv_plus_one: () => dispatch(actionsAlerte.newRdv_plus_one()),
-    newPatient_plus_one: () => dispatch(actionsAlerte.newPatient_plus_one()),
+    newRdvPlusOne: () => dispatch(actionsAlerte.newRdvPlusOne()),
+    newPatientPlusOne: () => dispatch(actionsAlerte.newPatientPlusOne()),
 });
+
+App.propTypes = {
+    autoLogin: PropTypes.func.isRequired,
+    newRdvMinusOne: PropTypes.func.isRequired,
+    newRdvPlusOne: PropTypes.func.isRequired,
+    newPatientPlusOne: PropTypes.func.isRequired,
+    enqueueSnackbar: PropTypes.func.isRequired,
+    socketMessage: PropTypes.shape({
+        event: PropTypes.string,
+        debut: PropTypes,
+        patient: PropTypes.objectOf(PropTypes.string),
+        confirme: PropTypes.bool,
+    }).isRequired,
+    isAuthenticated: PropTypes.bool.isRequired,
+    isOrtho: PropTypes.bool.isRequired,
+};
 
 
 export default connect(mapStateToProps, mapDispatchToProps)(withSnackbar(App));

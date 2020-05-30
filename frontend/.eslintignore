@@ -2,3 +2,4 @@ config/*
 build/*
 public/*
 scripts/*
+src/components/Autres/*

@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import {
     MenuItem, InputLabel, Select, FormControl, Table, TableBody,
     TableCell, TableContainer, TableHead, TableRow, Switch, TextField,
@@ -44,17 +45,26 @@ class ParametrePage extends Component {
         this.state = {
             jours: [],
             changement: false,
-            success_message: false,
-            nb_semaineOuverte_rdv: 0,
+            successMessage: false,
+            nbOpenWeeks: 0,
             errors: [],
             errorIndicator: {},
         };
+        this.handleInputCheckbox = this.handleInputCheckbox.bind(this);
+        this.handleInputHoraireChange = this.handleInputHoraireChange.bind(this);
+    }
+
+    /**
+     * Charge les paramètres de l'ortho connecté au chargement de la page
+     */
+    componentDidMount() {
+        this.getParametre();
     }
 
     /**
      * Fetch du serveur les paramètres courant de l'ortho connecté
      */
-    load_orthoParametre() {
+    getParametre() {
         axiosAuth.get('/ortho/parametre/')
             .then((response) => {
                 const { data } = response;
@@ -67,54 +77,25 @@ class ParametrePage extends Component {
                 jours.push(data.samedi);
                 this.setState({
                     jours,
-                    nb_semaineOuverte_rdv: data.nb_semaineOuverte_rdv,
+                    nbOpenWeeks: data.nb_semaineOuverte_rdv,
                 });
             })
-            .catch((error) => {
+            .catch(() => {
                 alert('Erreur de chargement des paramètres');
             });
     }
 
     /**
-     * Modifications des paramètres effectuées à envoyer au serveur
-     * @param {object} data: data à put au serveur
-     */
-    update_parametre(data) {
-        axiosAuth.put('/ortho/parametre/update/', data)
-            .then((response) => {
-                this.setState({
-                    errors: [],
-                    errorIndicator: {},
-                    success_message: true,
-                    changement: false,
-                });
-            })
-            .catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                    errorIndicator[error.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                });
-            });
-    }
-
-    /**
      * Met à jour les states du formulaire en cas d'événemnt onChange
-     * @param {int} jour_id: id du jour modifié
-     * @param {str} horaire_name: permet de savoir quelle horaires a été modifié
+     * @param {int} jourId: id du jour modifié
+     * @param {str} horaireName: permet de savoir quelle horaires a été modifié
      * @param {object} e: event
      */
-    handleInputHoraireChange = (jour_id, horaire_name, e) => {
+    handleInputHoraireChange = (jourId, horaireName, e) => {
         e.preventDefault();
         const { jours } = this.state;
-        const jour = jours.find((jour) => jour.id === jour_id);
-        switch (horaire_name) {
+        const jour = jours.find((j) => j.id === jourId);
+        switch (horaireName) {
         case 'debut_jour':
             jour.debut_jour = e.target.value;
             break;
@@ -135,11 +116,12 @@ class ParametrePage extends Component {
         });
     }
 
+
     /**
      * Prépare les datas à envoyer au serveur
      */
     handleSubmit = () => {
-        const { jours } = this.state;
+        const { jours, nbOpenWeeks } = this.state;
         const data = {
             lundi: jours[0],
             mardi: jours[1],
@@ -147,9 +129,9 @@ class ParametrePage extends Component {
             jeudi: jours[3],
             vendredi: jours[4],
             samedi: jours[5],
-            nb_semaineOuverte_rdv: this.state.nb_semaineOuverte_rdv,
+            nb_semaineOuverte_rdv: nbOpenWeeks,
         };
-        this.update_parametre(data);
+        this.updateParametre(data);
     }
 
     /**
@@ -158,19 +140,19 @@ class ParametrePage extends Component {
      */
     handleSelectSemaine = (event) => {
         this.setState({
-            nb_semaineOuverte_rdv: event.target.value,
+            nbOpenWeeks: event.target.value,
             changement: true,
         });
     }
 
     /**
      * Met à jour les day-off de l'ortho
-     * @param {int} jour_id: id du jour à activer ou désactiver
+     * @param {int} jourId: id du jour à activer ou désactiver
      * @param  {object} e : event
      */
-    handleInputCheckbox = (jour_id, e) => {
+    handleInputCheckbox = (jourId, e) => {
         const { jours } = this.state;
-        jours.find((jour) => jour.id === jour_id).jourOnOff = e.target.checked;
+        jours.find((jour) => jour.id === jourId).jourOnOff = e.target.checked;
         this.setState({
             jours,
             changement: true,
@@ -184,22 +166,43 @@ class ParametrePage extends Component {
     handleCloseAlert = (event, reason) => {
         if (reason === 'clickaway') return;
         this.setState({
-            success_message: false,
+            successMessage: false,
             errors: [],
         });
     }
 
-
     /**
-     * Charge les paramètres de l'ortho connecté au chargement de la page
+     * Modifications des paramètres effectuées à envoyer au serveur
+     * @param {object} data: data à put au serveur
      */
-    componentDidMount() {
-        this.load_orthoParametre();
+    updateParametre(data) {
+        axiosAuth.put('/ortho/parametre/update/', data)
+            .then(() => {
+                this.setState({
+                    errors: [],
+                    errorIndicator: {},
+                    successMessage: true,
+                    changement: false,
+                });
+            })
+            .catch((error) => {
+                const errorIndicator = {};
+                const errors = [];
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                    errorIndicator[err.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                });
+            });
     }
 
     render() {
         const {
-            jours, changement, errors, success_message, errorIndicator,
+            jours, changement, errors, successMessage, errorIndicator, nbOpenWeeks,
         } = this.state;
         const { classes } = this.props;
         return (
@@ -209,7 +212,7 @@ class ParametrePage extends Component {
                 </Typography>
                 <Snackbar
                     anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-                    open={success_message}
+                    open={successMessage}
                     autoHideDuration={1500}
                     onClose={this.handleCloseAlert}
                 >
@@ -228,13 +231,16 @@ class ParametrePage extends Component {
                         <Alert onClose={this.handleCloseAlert} variant="filled" severity="error" key={error}>{error}</Alert>
                     </Snackbar>
                 ))}
-                <FormControl className={classes.formControl} error={errorIndicator.nb_semaineOuverte_rdv}>
+                <FormControl
+                    className={classes.formControl}
+                    error={errorIndicator.nb_semaineOuverte_rdv}
+                >
                     <InputLabel variant="outlined" id="select-plage-label">Ouverture de la plage de rendez-vous:</InputLabel>
                     <Select
                         labelId="select-plage-label"
                         onChange={this.handleSelectSemaine}
                         id="select-plage"
-                        value={this.state.nb_semaineOuverte_rdv}
+                        value={nbOpenWeeks}
                     >
                         <MenuItem value={0}>Fermé</MenuItem>
                         <MenuItem value={1}>1 semaine</MenuItem>
@@ -267,7 +273,7 @@ class ParametrePage extends Component {
                                     <TableCell key={jour.id}>
                                         <Switch
                                             checked={jour.jourOnOff}
-                                            onChange={this.handleInputCheckbox.bind(this, jour.id)}
+                                            onChange={this.handleInputCheckbox(jour.id)}
                                             value="jourOnOff"
                                             classes={{
                                                 switchBase: classes.switchBase,
@@ -283,7 +289,9 @@ class ParametrePage extends Component {
                                 {jours.map((jour) => (
                                     <TableCell key={jour.id}>
                                         <TextField
-                                            error={errorIndicator[jour.id] || errorIndicator.debut_jour}
+                                            error={
+                                                errorIndicator[jour.id] || errorIndicator.debut_jour
+                                            }
                                             disabled={!jour.jourOnOff}
                                             id="time"
                                             label="Début de la journée"
@@ -293,7 +301,7 @@ class ParametrePage extends Component {
                                             InputLabelProps={{
                                                 variant: 'outlined',
                                             }}
-                                            onChange={this.handleInputHoraireChange.bind(this, jour.id, 'debut_jour')}
+                                            onChange={this.handleInputHoraireChange(jour.id, 'debut_jour')}
                                         />
                                     </TableCell>
                                 ))}
@@ -302,7 +310,10 @@ class ParametrePage extends Component {
                                 {jours.map((jour) => (
                                     <TableCell key={jour.id}>
                                         <TextField
-                                            error={errorIndicator[jour.id] || errorIndicator.debutPause_midi}
+                                            error={
+                                                errorIndicator[jour.id]
+                                                || errorIndicator.debutPause_midi
+                                            }
                                             disabled={!jour.jourOnOff}
                                             id="time"
                                             label="Début de la pause du midi"
@@ -312,7 +323,7 @@ class ParametrePage extends Component {
                                             InputLabelProps={{
                                                 variant: 'outlined',
                                             }}
-                                            onChange={this.handleInputHoraireChange.bind(this, jour.id, 'debutPause_midi')}
+                                            onChange={this.handleInputHoraireChange(jour.id, 'debutPause_midi')}
                                         />
                                     </TableCell>
                                 ))}
@@ -321,7 +332,10 @@ class ParametrePage extends Component {
                                 {jours.map((jour) => (
                                     <TableCell key={jour.id}>
                                         <TextField
-                                            error={errorIndicator[jour.id] || errorIndicator.finPause_midi}
+                                            error={
+                                                errorIndicator[jour.id]
+                                                || errorIndicator.finPause_midi
+                                            }
                                             disabled={!jour.jourOnOff}
                                             id="time"
                                             label="Fin de la pause du midi"
@@ -331,7 +345,7 @@ class ParametrePage extends Component {
                                             InputLabelProps={{
                                                 variant: 'outlined',
                                             }}
-                                            onChange={this.handleInputHoraireChange.bind(this, jour.id, 'finPause_midi')}
+                                            onChange={this.handleInputHoraireChange(jour.id, 'finPause_midi')}
                                         />
                                     </TableCell>
                                 ))}
@@ -340,7 +354,9 @@ class ParametrePage extends Component {
                                 {jours.map((jour) => (
                                     <TableCell key={jour.id}>
                                         <TextField
-                                            error={errorIndicator[jour.id] || errorIndicator.fin_jour}
+                                            error={
+                                                errorIndicator[jour.id] || errorIndicator.fin_jour
+                                            }
                                             disabled={!jour.jourOnOff}
                                             id="time"
                                             label="Fin de la journée"
@@ -350,7 +366,7 @@ class ParametrePage extends Component {
                                             InputLabelProps={{
                                                 variant: 'outlined',
                                             }}
-                                            onChange={this.handleInputHoraireChange.bind(this, jour.id, 'fin_jour')}
+                                            onChange={this.handleInputHoraireChange(jour.id, 'fin_jour')}
                                         />
                                     </TableCell>
                                 ))}
@@ -366,5 +382,10 @@ class ParametrePage extends Component {
         );
     }
 }
+
+ParametrePage.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+};
+
 
 export default withStyles(styles)(ParametrePage);

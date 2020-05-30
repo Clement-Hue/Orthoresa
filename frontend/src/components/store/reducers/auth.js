@@ -1,24 +1,24 @@
 import * as actionTypes from '#actions/actionTypes';
-import { updateObject } from '../utility';
+import updateObject from '../utility';
 import TokenStorage from '../tokenStorage';
 
 const initialState = {
     isAuthenticated: TokenStorage.isAuthenticated(),
-    is_ortho: TokenStorage.is_ortho(),
+    isOrtho: TokenStorage.isOrtho(),
     error: null,
     loading: false,
 };
 
-const authStart = (state, action) => updateObject(state, {
+const authStart = (state) => updateObject(state, {
     isAuthenticated: false,
-    is_ortho: false,
+    isOrtho: false,
     error: null,
     loading: true,
 });
 
 const authSuccess = (state, action) => updateObject(state, {
     isAuthenticated: true,
-    is_ortho: action.is_ortho,
+    isOrtho: action.isOrtho,
     socket: action.socket,
     error: null,
     loading: false,
@@ -26,14 +26,14 @@ const authSuccess = (state, action) => updateObject(state, {
 
 const authFail = (state, action) => updateObject(state, {
     isAuthenticated: false,
-    is_ortho: false,
+    isOrtho: false,
     error: action.error,
     loading: false,
 });
 
-const authLogout = (state, action) => updateObject(state, {
+const authLogout = (state) => updateObject(state, {
     isAuthenticated: false,
-    is_ortho: false,
+    isOrtho: false,
 });
 
 

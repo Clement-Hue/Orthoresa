@@ -3,31 +3,31 @@ import * as actionTypes from '#actions/actionTypes';
 /**
  * Emet les messages du socket
  */
-export const socket_message = (socket_message, socket) => ({
+export const socketMessage = (message, socket) => ({
     type: actionTypes.SOCKET_MESSAGE,
-    socket_message,
+    message,
     socket,
 });
 
 /**
  * Action d'alert d'un nouveau patient non active, indique le nombre de patient
  * non activé
- * @param {int} nonActive_patient: nombre de patient non activé de l'orthophoniste
+ * @param {int} noActivatePatient: nombre de patient non activé de l'orthophoniste
  * connecté
  */
-export const nb_newPatient = (nonActive_patient) => ({
+export const nb_newPatient = (noActivatePatient) => ({
     type: actionTypes.NB_NEW_PATIENT,
-    new_patient: nonActive_patient,
+    newPatient: noActivatePatient,
 });
 
 /**
  * Alerte en cas de rendez-vous non confirmé: indique le nombre de rendez-vous non confirmé
- * @param {int} rdv_nonConfirme: nombre de rendez-vous non confirmé de l'orthphoniste
+ * @param {int} noConfirmedRdv: nombre de rendez-vous non confirmé de l'orthphoniste
  * connecté
  */
-export const nb_newRdv = (rdv_nonConfirme) => ({
+export const nb_newRdv = (noConfirmedRdv) => ({
     type: actionTypes.NB_NEW_RDV,
-    new_rdv: rdv_nonConfirme,
+    newRdv: noConfirmedRdv,
 });
 
 
@@ -35,26 +35,26 @@ export const nb_newRdv = (rdv_nonConfirme) => ({
  * Diminue de 1 le nombre de non active patient, car un patient a été activé ou refusé.
  * Celà évite de refaire un fetch au serveur
  */
-export const newPatient_minus_one = () => (dispatch, getState) => {
-    const { new_patient } = getState().alerteReducer;
-    dispatch(nb_newPatient(new_patient - 1));
+export const newPatientMinusOne = () => (dispatch, getState) => {
+    const { newPatient } = getState().alerteReducer;
+    dispatch(nb_newPatient(newPatient - 1));
 };
 
 /**
  * Augmente de 1 le nombre de non active patient, car un nouveau patient vient de s'inscrire
  */
-export const newPatient_plus_one = () => (dispatch, getState) => {
-    const { new_patient } = getState().alerteReducer;
-    dispatch(nb_newPatient(new_patient + 1));
+export const newPatientPlusOne = () => (dispatch, getState) => {
+    const { newPatient } = getState().alerteReducer;
+    dispatch(nb_newPatient(newPatient + 1));
 };
 
 /**
  * Diminue de 1 le nombre de rendez-vous non confirmé
  * Celà évite de refaire un fetch au serveur
  */
-export const newRdv_minus_one = () => (dispatch, getState) => {
-    const { new_rdv } = getState().alerteReducer;
-    dispatch(nb_newRdv(new_rdv - 1));
+export const newRdvMinusOne = () => (dispatch, getState) => {
+    const { newRdv } = getState().alerteReducer;
+    dispatch(nb_newRdv(newRdv - 1));
 };
 
 
@@ -62,7 +62,7 @@ export const newRdv_minus_one = () => (dispatch, getState) => {
  * Augmente de 1 le nombre de rendez-vous non confirmé
  * Celà évite de refaire un fetch au serveur
  */
-export const newRdv_plus_one = () => (dispatch, getState) => {
-    const { new_rdv } = getState().alerteReducer;
-    dispatch(nb_newRdv(new_rdv + 1));
+export const newRdvPlusOne = () => (dispatch, getState) => {
+    const { newRdv } = getState().alerteReducer;
+    dispatch(nb_newRdv(newRdv + 1));
 };

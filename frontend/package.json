@@ -29,6 +29,7 @@
     "bootstrap": "^4.5.0",
     "camelcase": "^5.3.1",
     "case-sensitive-paths-webpack-plugin": "2.3.0",
+    "clsx": "^1.1.1",
     "css-loader": "3.4.2",
     "dotenv": "8.2.0",
     "dotenv-expand": "5.1.0",
@@ -52,6 +53,7 @@
     "jest-watch-typeahead": "0.4.2",
     "mini-css-extract-plugin": "0.9.0",
     "moment": "^2.26.0",
+    "moment-duration-format": "^2.3.2",
     "node-sass": "^4.14.1",
     "notistack": "^0.9.16",
     "optimize-css-assets-webpack-plugin": "5.0.3",
@@ -61,6 +63,7 @@
     "postcss-normalize": "8.0.1",
     "postcss-preset-env": "6.7.0",
     "postcss-safe-parser": "4.0.1",
+    "prop-types": "^15.7.2",
     "react": "^16.13.1",
     "react-app-polyfill": "^1.0.6",
     "react-bootstrap": "^1.0.1",
@@ -114,14 +117,21 @@
         "error",
         4
       ],
+      "react/no-unescaped-entities": "off",
       "import/no-unresolved": "off",
       "semi": [
         "error",
         "always"
       ],
       "no-var": "error",
-      "react/jsx-indent": [ "error", 4 ],
-      "react/jsx-indent-props": [ "error", 4 ],
+      "react/jsx-indent": [
+        "error",
+        4
+      ],
+      "react/jsx-indent-props": [
+        "error",
+        4
+      ],
       "import/extensions": "off"
     }
   },

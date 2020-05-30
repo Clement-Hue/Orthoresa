@@ -3,7 +3,9 @@
  * @param {*} oldObject: objet à mettre à jour
  * @param {*} updatedProperties: prorpiéte de l'objet à changer
  */
-export const updateObject = (oldObject, updatedProperties) => ({
+const updateObject = (oldObject, updatedProperties) => ({
     ...oldObject,
     ...updatedProperties,
 });
+
+export default updateObject;

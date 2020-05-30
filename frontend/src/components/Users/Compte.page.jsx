@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import {
     Box,
     Button,
@@ -25,9 +26,7 @@ import Alert from '@material-ui/lab/Alert';
 import axiosAuth from '#components/Axios';
 
 const TabPanel = (props) => {
-    const {
-        children, value, index, ...other
-    } = props;
+    const { children, value, index } = props;
     return (
         <Typography
             component="div"
@@ -35,11 +34,16 @@ const TabPanel = (props) => {
             hidden={value !== index}
             id={`vertical-tabpanel-${index}`}
             aria-labelledby={`vertical-tab-${index}`}
-            {...other}
         >
             {value === index && <Box pl={4}>{children}</Box>}
         </Typography>
     );
+};
+
+TabPanel.propTypes = {
+    value: PropTypes.number.isRequired,
+    index: PropTypes.number.isRequired,
+    children: PropTypes.elementType.isRequired,
 };
 
 const styles = (theme) => ({
@@ -101,7 +105,7 @@ const Mytab = withStyles({
     },
 })(Tab);
 
-const InputCell = withStyles((theme) => ({
+const InputCell = withStyles(() => ({
     root: {
         minWidth: '50%',
     },
@@ -113,26 +117,35 @@ class ComptePage extends Component {
         this.state = {
             user: {},
             fields: {
-                nom: false, prenom: false, email: false, numero_tel: false,
+                nom: false, prenom: false, email: false, numeroTel: false,
             },
             errors: [],
             errorIndicator: {},
-            success_message: false,
+            successMessage: false,
             tabValue: 0,
             nom: '',
             prenom: '',
             email: '',
-            numero_tel: '',
-            old_password: '',
-            new_password: '',
-            confirm_password: '',
+            numeroTel: '',
+            oldPassword: '',
+            newPassword: '',
+            confirmPassword: '',
         };
+        this.handleEdit = this.handleEdit.bind(this);
+        this.handleAnnulteEdit = this.handleAnnulteEdit.bind(this);
+        this.updateUserData = this.updateUserData.bind(this);
+        this.handleAnnulteEdit = this.handleAnnulteEdit.bind(this);
     }
+
+    componentDidMount() {
+        this.getUserData();
+    }
+
 
     /**
      * Charge du serveur les informations personnelles de l'utilisateur
      */
-    load_userDetail() {
+    getUserData() {
         axiosAuth.get('/auth/user/')
             .then((response) => {
                 const user = response.data;
@@ -141,143 +154,38 @@ class ComptePage extends Component {
                     nom: user.nom,
                     prenom: user.prenom,
                     email: user.email,
-                    numero_tel: user.numero_tel,
-                });
-            })
-            .catch((error) => {
-                alert("Une erreur s'est produite");
-            });
-    }
-
-    /**
-     * Envoie au serveur le nouveau et ancine mot de passe afin de le changer
-     * @param {object} data
-     */
-    change_password(data) {
-        axiosAuth.put('/auth/user/change_password/', data)
-            .then((response) => {
-                this.setState({
-                    success_message: true,
-                    errors: [],
-                    errorIndicator: {},
-                    old_password: '',
-                    new_password: '',
-                    confirm_password: '',
-                });
-            })
-            .catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    if (errors.length === 0) errors.push(error.message);
-                    errorIndicator[error.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
+                    numeroTel: user.numero_tel,
                 });
             });
     }
 
     /**
-     * Vérfie que l'ancien mot de passe est bon, si oui, change le mot
-     * de passe de l'utilisateur
+     * Passse d'un tab à un autre
+     * @param event
+     * @param {int} tabValue: numéro du tab selectionné
      */
-    handleChangePassword = () => {
-        const errors = [];
-        const errorIndicator = {};
-        if (this.state.new_password !== this.state.confirm_password) {
-            errorIndicator.new_password = true;
-            errors.push('Les mots de passe ne correspondent pas');
-        }
-        ['old_password', 'new_password'].forEach((field) => {
-            if (this.state[field] === '') {
-                errorIndicator[field] = true;
-                if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
-            }
+    handleTabChange = (event, tabValue) => {
+        this.setState({
+            tabValue,
+            errorIndicator: {},
+            oldPassword: '',
+            newPassword: '',
+            confirmPassword: '',
         });
-        if (errors.length > 0) {
-            this.setState({
-                errorIndicator,
-                errors,
-            });
-            return;
-        }
-        const data = {
-            old_password: this.state.old_password,
-            new_password: this.state.new_password,
-        };
-        this.change_password(data);
     };
 
-    /**
-     * Envoie au serveur les données changé par l'utilisateur lorsqu'il clique sur le logo
-     * de check.
-     * Il peut changer son nom, prénom, email et numéro de téléphone
-     * @param {str} field: nom du champ ("nom","prenom","email","numero_tel")
-     */
-    update_user(field) {
-        const user = { ...this.state.user };
-        const fields = { ...this.state.fields };
-        fields[field] = false;
-        user[field] = this.state[field];
-        axiosAuth.put('/auth/user/update/', user)
-            .then((response) => {
-                this.setState({
-                    success_message: true,
-                    fields,
-                    errors: [],
-                    user,
-                });
-            })
-            .catch((error) => {
-                const errors = [];
-                const user = { ...this.state.user };
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                });
-                this.setState({
-                    fields,
-                    errors,
-                    nom: user.nom,
-                    prenom: user.prenom,
-                    numero_tel: user.numero_tel,
-                    email: user.email,
-                });
-            });
-    }
 
     /**
-     * Ferme l'input d'edition
-     * @param {str} field
+     * Ferme le snackBar
+     * @param event
+     * @param reason
      */
-    handleAnnulteEdit(field) {
-        const fields = { ...this.state.fields };
-        fields[field] = false;
+    handleCloseAlert = (event, reason) => {
+        if (reason === 'clickaway') return;
         this.setState({
-            fields,
+            successMessage: false,
+            errors: [],
         });
-    }
-
-    /**
-     * Permet à l'utilisateur d'éditer son nom, prénoom, email et numéro de tel quand il
-     * clique sur le pencil
-     */
-    handleEdit(field) {
-        const fields = { ...this.state.fields };
-        fields[field] = true;
-        this.setState({
-            fields,
-        });
-    }
-
-    handleKeyPress = (event) => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            this.handleChangePassword();
-        }
     };
 
     /**
@@ -292,44 +200,143 @@ class ComptePage extends Component {
     };
 
 
-    /**
-     * Ferme le snackBar
-     * @param event
-     * @param reason
-     */
-    handleCloseAlert = (event, reason) => {
-        if (reason === 'clickaway') return;
-        this.setState({
-            success_message: false,
-            errors: [],
-        });
-    };
-
-    /**
-     * Passse d'un tab à un autre
-     * @param event
-     * @param {int} tabValue: numéro du tab selectionné
-     */
-    handleTabChange = (event, tabValue) => {
-        this.setState({
-            tabValue,
-            errorIndicator: {},
-            old_password: '',
-            new_password: '',
-            confirm_password: '',
-        });
+    handleKeyPress = (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            this.handleChangePassword();
+        }
     };
 
 
-    componentDidMount() {
-        this.load_userDetail();
+    /**
+     * Vérfie que l'ancien mot de passe est bon, si oui, change le mot
+     * de passe de l'utilisateur
+     */
+    handleChangePassword = () => {
+        const { newPassword, confirmPassword, oldPassword } = this.state;
+        const errors = [];
+        const errorIndicator = {};
+        if (newPassword !== confirmPassword) {
+            errorIndicator.newPassword = true;
+            errors.push('Les mots de passe ne correspondent pas');
+        }
+        if (oldPassword === '') {
+            errorIndicator.oldPassword = true;
+            if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
+        }
+        if (newPassword === '') {
+            errorIndicator.newPassword = true;
+            if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
+        }
+        if (errors.length > 0) {
+            this.setState({
+                errorIndicator,
+                errors,
+            });
+        } else {
+            const data = {
+                oldPassword,
+                newPassword,
+            };
+            this.changePassword(data);
+        }
+    };
+
+    /**
+     * Permet à l'utilisateur d'éditer son nom, prénoom, email et numéro de tel quand il
+     * clique sur le pencil
+     */
+    handleEdit(field) {
+        const { fields } = this.state;
+        this.setState({
+            [fields[field]]: true,
+        });
+    }
+
+    /**
+     * Envoie au serveur les données changé par l'utilisateur lorsqu'il clique sur le logo
+     * de check.
+     * Il peut changer son nom, prénom, email et numéro de téléphone
+     * @param {str} field: nom du champ ("nom","prenom","email","numeroTel")
+     * @param {str} value: valeur du champ qui a été changé
+     */
+    updateUserData(field, value) {
+        const { user, fields } = this.state;
+        fields[field] = false;
+        user[field] = value;
+        axiosAuth.put('/auth/user/update/', user)
+            .then(() => {
+                this.setState({
+                    successMessage: true,
+                    fields,
+                    errors: [],
+                    user,
+                });
+            })
+            .catch((error) => {
+                const errors = [];
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                });
+                this.setState({
+                    fields,
+                    errors,
+                    nom: user.nom,
+                    prenom: user.prenom,
+                    numeroTel: user.numero_tel,
+                    email: user.email,
+                });
+            });
+    }
+
+    /**
+     * Envoie au serveur le nouveau et ancine mot de passe afin de le changer
+     * @param {object} data
+     */
+    changePassword(data) {
+        axiosAuth.put('/auth/user/change_password/', data)
+            .then(() => {
+                this.setState({
+                    successMessage: true,
+                    errors: [],
+                    errorIndicator: {},
+                    oldPassword: '',
+                    newPassword: '',
+                    confirmPassword: '',
+                });
+            })
+            .catch((error) => {
+                const errorIndicator = {};
+                const errors = [];
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    if (errors.length === 0) errors.push(err.message);
+                    errorIndicator[err.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                });
+            });
+    }
+
+    /**
+     * Ferme l'input d'edition
+     * @param {str} field
+     */
+    handleAnnulteEdit(field) {
+        const { fields } = this.state;
+        this.setState({
+            [fields[field]]: false,
+        });
     }
 
     render() {
         const {
-            user, fields, tabValue, errorIndicator,
+            user, fields, tabValue, errorIndicator, nom, prenom, numeroTel, email,
         } = this.state;
-        const { errors, success_message } = this.state;
+        const { errors, successMessage } = this.state;
         const { classes } = this.props;
         return (
             <Grid justify="center" container>
@@ -346,7 +353,7 @@ class ComptePage extends Component {
                 ))}
                 <Snackbar
                     anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-                    open={success_message}
+                    open={successMessage}
                     autoHideDuration={1500}
                     onClose={this.handleCloseAlert}
                 >
@@ -392,11 +399,11 @@ class ComptePage extends Component {
                                                         />
                                                         <CheckCircle
                                                             className={classes.checkButton}
-                                                            onClick={this.update_user.bind(this, 'nom')}
+                                                            onClick={this.updateUserData('nom', nom)}
                                                         />
                                                         <Cancel
                                                             className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit.bind(this, 'nom')}
+                                                            onClick={this.handleAnnulteEdit('nom')}
                                                         />
                                                     </>
                                                 )
@@ -405,7 +412,7 @@ class ComptePage extends Component {
                                         <TableCell>
                                             <Edit
                                                 className={classes.button}
-                                                onClick={this.handleEdit.bind(this, 'nom')}
+                                                onClick={this.handleEdit('nom')}
                                             />
                                         </TableCell>
                                     </TableRow>
@@ -424,11 +431,11 @@ class ComptePage extends Component {
                                                         />
                                                         <CheckCircle
                                                             className={classes.checkButton}
-                                                            onClick={this.update_user.bind(this, 'prenom')}
+                                                            onClick={this.updateUserData('prenom', prenom)}
                                                         />
                                                         <Cancel
                                                             className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit.bind(this, 'prenom')}
+                                                            onClick={this.handleAnnulteEdit('prenom')}
                                                         />
                                                     </>
                                                 )
@@ -437,7 +444,7 @@ class ComptePage extends Component {
                                         <TableCell>
                                             <Edit
                                                 className={classes.button}
-                                                onClick={this.handleEdit.bind(this, 'prenom')}
+                                                onClick={this.handleEdit('prenom')}
                                             />
                                         </TableCell>
                                     </TableRow>
@@ -456,11 +463,11 @@ class ComptePage extends Component {
                                                         />
                                                         <CheckCircle
                                                             className={classes.checkButton}
-                                                            onClick={this.update_user.bind(this, 'email')}
+                                                            onClick={this.updateUserData('email', email)}
                                                         />
                                                         <Cancel
                                                             className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit.bind(this, 'email')}
+                                                            onClick={this.handleAnnulteEdit('email')}
                                                         />
                                                     </>
                                                 )
@@ -469,30 +476,30 @@ class ComptePage extends Component {
                                         <TableCell>
                                             <Edit
                                                 className={classes.button}
-                                                onClick={this.handleEdit.bind(this, 'email')}
+                                                onClick={this.handleEdit('email')}
                                             />
                                         </TableCell>
                                     </TableRow>
                                     <TableRow className={classes.tableRow}>
                                         <TableCell>Numéro de téléphone</TableCell>
                                         <InputCell>
-                                            {fields.numero_tel
+                                            {fields.numeroTel
                                                 ? (
                                                     <>
                                                         <Input
                                                             autoFocus
-                                                            name="numero_tel"
+                                                            name="numeroTel"
                                                             type="text"
                                                             defaultValue={user.numero_tel}
                                                             onChange={this.handleInputUserChange}
                                                         />
                                                         <CheckCircle
                                                             className={classes.checkButton}
-                                                            onClick={this.update_user.bind(this, 'numero_tel')}
+                                                            onClick={this.updateUserData('numeroTel', numeroTel)}
                                                         />
                                                         <Cancel
                                                             className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit.bind(this, 'numero_tel')}
+                                                            onClick={this.handleAnnulteEdit('numeroTel')}
                                                         />
                                                     </>
                                                 )
@@ -501,7 +508,7 @@ class ComptePage extends Component {
                                         <TableCell>
                                             <Edit
                                                 className={classes.button}
-                                                onClick={this.handleEdit.bind(this, 'numero_tel')}
+                                                onClick={this.handleEdit('numeroTel')}
                                             />
                                         </TableCell>
                                     </TableRow>
@@ -510,35 +517,34 @@ class ComptePage extends Component {
                         </TableContainer>
                     </TabPanel>
 
-                    <TabPanel value={tabValue} index={1}>
-                        <form className={classes.form} onKeyPress={this.handleKeyPress} noValidate>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.old_password}>
+                    <TabPanel value={tabValue} onKeyPress={this.handleKeyPress} index={1}>
+                        <form className={classes.form} noValidate>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.oldPassword}>
                                 <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
                                 <Input
-                                    name="old_password"
+                                    name="oldPassword"
                                     placeholder="Entrez votre mot de passe actuel"
                                     type="password"
                                     id="password-input"
                                     onChange={this.handleInputUserChange}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.newPassword}>
                                 <InputLabel htmlFor="new-password-input">Nouveau mot de passe</InputLabel>
                                 <Input
-                                    name="new_password"
+                                    name="newPassword"
                                     placeholder="Entrez votre nouveau mot de passe"
                                     type="password"
                                     id="new-password-input"
                                     onChange={this.handleInputUserChange}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.newPassword}>
                                 <InputLabel htmlFor="confirm-password-input">
-Confirmez le nouveau mot de
-                                    passe
+                                Confirmez le nouveau mot de passe
                                 </InputLabel>
                                 <Input
-                                    name="confirm_password"
+                                    name="confirmPassword"
                                     placeholder="Confirmez votre nouveau mot de passe"
                                     type="password"
                                     id="confirm-password-input"
@@ -555,5 +561,9 @@ Confirmez le nouveau mot de
         );
     }
 }
+
+ComptePage.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+};
 
 export default withStyles(styles)(ComptePage);

@@ -107,7 +107,7 @@ class InfoRdvModal extends Component {
                 // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été supprimé
                 const today = new Date();
                 if (new Date(this.state.rdv.debut) >= today && this.state.rdv.confirme === false) {
-                    this.props.newRdv_minus_one();
+                    this.props.newRdvMinusOne();
                 }
             })
             .catch((error) => {
@@ -210,7 +210,7 @@ class InfoRdvModal extends Component {
 }
 
 const mapDispatchToProps = (dispatch) => ({
-    newRdv_minus_one: () => dispatch(actions_alerte.newRdv_minus_one()),
+    newRdvMinusOne: () => dispatch(actions_alerte.newRdvMinusOne()),
 });
 
 export default connect(null, mapDispatchToProps)(InfoRdvModal);
