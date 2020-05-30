@@ -20,7 +20,7 @@ import {
 import Alert from '@material-ui/lab/Alert';
 import {withStyles} from "@material-ui/core/styles";
 import axiosAuth from "#components/Axios";
-import AjoutPatientModal from "./AjoutPatient.modal";
+import {AjoutPatientModal} from ".";
 import * as actions_alerte from "#actions/alerte";
 import {connect} from 'react-redux';
 import moment from "moment";

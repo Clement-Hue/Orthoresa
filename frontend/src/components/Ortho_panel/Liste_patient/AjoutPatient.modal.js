@@ -15,7 +15,7 @@ import {
 } from "@material-ui/core";
 import {Face, Mail, Person, PersonAdd, Phone} from "@material-ui/icons";
 import Alert from '@material-ui/lab/Alert';
-import axiosAuth from "../../Axios";
+import axiosAuth from "#components/Axios";
 
 
 const styles = theme => ({
