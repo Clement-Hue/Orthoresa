@@ -1,5 +1,5 @@
 import React, {Component} from 'react';
-import routes from "../Routes";
+import routes from "#components/Routes";
 import {Link, withRouter} from 'react-router-dom';
 import {AppBar,Toolbar,MenuItem} from '@material-ui/core';
 import {withStyles} from "@material-ui/core/styles";

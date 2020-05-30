@@ -1,24 +1,24 @@
 import React, {Component, lazy, Suspense} from 'react';
 import {BrowserRouter as Router, Route, Switch} from "react-router-dom";
 import {CircularProgress} from "@material-ui/core";
-import NavDrawer from "./Header/NavigationBar";
-import Footer from "./Footer/Footer";
-import {HomePage, NotFoundPage,CguPage,ConfidentialitePage,MentionLegalPage} from "./Pages/";
-import ResetPasswordPage from './Users/ResetPasswordPage';
+import NavDrawer from "./Header";
+import Footer from "./Footer";
+import {HomePage, NotFoundPage,CguPage,ConfidentialitePage,MentionLegalPage} from "./Autres";
+import {ResetPasswordPage} from "#components/Users";
 import {withSnackbar} from 'notistack';
 import {connect} from 'react-redux';
 import routes from "./Routes";
 import moment from 'moment';
-import * as actions_auth from "./store/actions/auth";
-import * as actions_alerte from "./store/actions/alerte";
+import * as actions_auth from "#actions/auth";
+import * as actions_alerte from "#actions/alerte";
 
 
 // importe les modules dynamiquements (split de bundel)
-const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'));
-const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/listePatientPage'));
-const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/parametre'));
-const ListeRdvPage = lazy(() => import('./Patient/ListeRdvPage'));
-const ComptePage = lazy(() => import("./Users/ComptePage"));
+const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/Agenda.page'));
+const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/ListePatient.page'));
+const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/Parametre.page'));
+const ListeRdvPage = lazy(() => import('./Patient/ListeRdv.page.js'));
+const ComptePage = lazy(() => import("./Users/Compte.page"));
 
 class App extends Component {
 

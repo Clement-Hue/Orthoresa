@@ -289,8 +289,10 @@ module.exports = function(webpackEnv) {
       alias: {
         // Support React Native Web
         // https://www.smashingmagazine.com/2016/08/a-glimpse-into-the-future-with-react-native-for-web/
-        "Components": path.resolve(paths.appSrc,"components"),
-        "Image": path.resolve(paths.appSrc,"img"),
+        "#components": path.resolve(paths.appSrc,"components"),
+        "#actions": path.resolve(paths.appSrc,"components/store/actions"),
+        "#image": path.resolve(paths.appSrc,"img"),
+        "#root": path.resolve(paths.appSrc),
         'react-native': 'react-native-web',
         // Allows for better profiling with ReactDevTools
         ...(isEnvProductionProfile && {

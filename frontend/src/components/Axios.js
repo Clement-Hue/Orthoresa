@@ -1,7 +1,7 @@
 import axios from 'axios';
 import store from "./store/store";
 import TokenStorage from "./store/tokenStorage";
-import * as actions from "./store/actions/auth";
+import * as actions from "#actions/auth";
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
 
 
@@ -37,7 +37,8 @@ axiosAuth.interceptors.request.use(
 const refreshAuthLogic = failedRequest => axios.post('/auth/jwt/refresh/',{
     'refresh': TokenStorage.getRefreshToken()
 }).then(response => {
-    TokenStorage.storeToken(response.data.access);
+    const {access} = response.data;
+    TokenStorage.storeToken(access);
     failedRequest.response.config.headers['Authorization'] = 'Bearer ' + TokenStorage.getToken();
     return Promise.resolve();
 }).catch(error => {

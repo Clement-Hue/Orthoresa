@@ -1,8 +1,8 @@
 import React, {Component} from 'react';
 import {withRouter} from 'react-router-dom';
 import {connect} from 'react-redux';
-import * as actions_auth from "../../store/actions/auth";
-import routes from "../../Routes";
+import * as actions_auth from "#actions/auth";
+import routes from "#components/Routes";
 import {withStyles} from "@material-ui/core/styles";
 import {
     Button,
@@ -86,11 +86,12 @@ class Connexion extends Component {
             .catch(error => {
                 let errors = [];
                 let errorIndicator = {};
-                const liste_errors = error.response.data.errors;
+                const liste_errors = error.response?.data?.errors || [];
                 liste_errors.forEach(error => {
                     errorIndicator[error.field] = true;
-                    if (errors.length === 0)
+                    if (errors.length === 0){
                         errors.push(error.message);
+                    }
                 });
                 this.setState({
                     errors,

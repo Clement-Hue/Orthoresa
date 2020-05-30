@@ -1,9 +1,9 @@
-import * as actionTypes from './actionTypes';
+import * as actionTypes from '#actions/actionTypes';
 import axios from 'axios';
 import TokenStorage from "../tokenStorage";
 import SecureLS from 'secure-ls';
 import ReconnectingWebSocket from 'reconnecting-websocket';
-import * as actions_alerte from "./alerte";
+import * as actions_alerte from "#actions/alerte";
 
 // on set le endpoint
 const loc = window.location;
@@ -74,6 +74,7 @@ export const authLogin = (email, password) => {
             password: password
         })
             .then(response => {
+                console.log(response);
                 let ls = new SecureLS();
                 const {data} = response;
                 const is_ortho =  data.is_ortho;
