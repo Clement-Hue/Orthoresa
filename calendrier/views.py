@@ -2,6 +2,7 @@ from django.shortcuts import  get_object_or_404, render
 from rest_framework import generics,permissions,status
 from rest_framework.views import APIView
 from rest_framework.generics import ListAPIView
+from rest_framework.exceptions import NotFound
 from Website.mixins import ApiErrorsMixin
 from rest_framework import serializers
 from rest_framework.response import Response
@@ -23,10 +24,10 @@ class HoraireDisponibleView(ApiErrorsMixin,APIView):
         try:
             ortho = self.request.user.Patient.ortho
         except ObjectDoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            raise NotFound
         param = get_paramOrtho(ortho=ortho,jour=jour,mois=mois,annee=annee)
         if param is None: # à revoir en cas d'erreur
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            raise NotFound
         patient_rdv_duration = request.user.Patient.rdv_duration
         liste_heure = liste_horaire(ortho=ortho,param=param,rdv_duration=patient_rdv_duration,
             annee=annee,mois=mois,jour=jour)
@@ -59,7 +60,7 @@ class CalendrierJourOuvertView(ApiErrorsMixin,ListAPIView):
             ortho = User.objects.get(Ortho__patient=self.request.user)
             queryset = ParametreOrtho.objects.select_related("lundi","mardi","mercredi","jeudi","vendredi","samedi").get(ortho=ortho)
         except ObjectDoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            raise NotFound
         serializer = self.get_serializer(queryset, many=False)
         return Response(serializer.data)
 
@@ -73,7 +74,7 @@ class PriseDeRendezVousView(ApiErrorsMixin,APIView):
         try:
             ortho = request.user.Patient.ortho
         except ObjectDoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            raise NotFound
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         patient_rdv_duration = request.user.Patient.rdv_duration

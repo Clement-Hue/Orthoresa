@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import {
     Button,
     CircularProgress,
@@ -18,9 +19,9 @@ import Alert from '@material-ui/lab/Alert';
 import moment from 'moment';
 import { connect } from 'react-redux';
 import axiosAuth from '#components/Axios';
-import * as actions_alerte from '#actions/alerte';
+import * as actionsAlerte from '#actions/alerte';
 
-const styles = (theme) => ({
+const styles = () => ({
     tabTitle: {
         fontSize: 12,
         color: '#be6b02',
@@ -40,16 +41,16 @@ const styles = (theme) => ({
     },
 });
 
-class Rendez_vousModal extends Component {
+class RendezVousModal extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            dateDebut: this.props.dateDebut,
-            heureDebut: this.props.heureDebut,
-            heureFin: this.props.heureFin,
+            dateDebut: props.dateDebut,
+            heureDebut: props.heureDebut,
+            heureFin: props.heureFin,
             patient: '',
             commentaire: '',
-            list_patient: [],
+            listPatient: [],
             confirme: true,
             errors: [],
             errorIndicator: {},
@@ -57,45 +58,18 @@ class Rendez_vousModal extends Component {
         };
     }
 
-    /**
-     * Créer un rendez-vous dans la Base de donnée
-     * @param  {} data: data a envoyer à la Base de donnée
-     */
-    Create_Rendez_vous(data) {
-        this.setState({ loading: true });
-        axiosAuth.post('/ortho/rendez_vous/create/', data)
-            .then((response) => {
-                const newRdv = response.data;
-                this.props.new_event(newRdv, 'rdv');
-                this.props.closeModal();
-                const today = new Date();
-                if (data.debut >= today && data.confirme === false) {
-                    this.props.newRdvPlusOne();
-                }
-            }).catch((error) => {
-                const errors = [];
-                const errorIndicator = {};
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                    errorIndicator[error.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                    loading: false,
-                });
-            });
+    componentDidMount() {
+        this.getListPatient();
     }
 
     /**
      * Charge les patients que l'ortho possède
      */
-    load_Patients() {
+    getListPatient() {
         axiosAuth.get('/ortho/patient/active/')
             .then((response) => {
                 this.setState({
-                    list_patient: response.data,
+                    listPatient: response.data,
                 });
             }).catch((error) => {
                 console.log('error', error);
@@ -103,15 +77,18 @@ class Rendez_vousModal extends Component {
     }
 
     /**
-     * Gére le formulaire, envoie une erreur en cas de début avant fin ou de non selection de patient
-     * ou parse les datas à envoyer à la Base de donnée
+     * Gére le formulaire, envoie une erreur en cas de début avant
+     * fin ou de non selection de patient * ou parse les datas à envoyer à la Base de donnée
      */
     handleSubmit = () => {
+        const {
+            dateDebut, heureDebut, heureFin, patient, commentaire, confirme,
+        } = this.state;
         const errors = [];
         const errorIndicator = {};
-        const startDateTime = moment(`${this.state.dateDebut} ${this.state.heureDebut}`).toDate();
-        const endDateTime = moment(`${this.state.dateDebut} ${this.state.heureFin}`).toDate();
-        if (!this.state.patient) {
+        const startDateTime = moment(`${dateDebut} ${heureDebut}`).toDate();
+        const endDateTime = moment(`${dateDebut} ${heureFin}`).toDate();
+        if (!patient) {
             errors.push('Veuillez choisir un patient');
             errorIndicator.patient = true;
         }
@@ -128,11 +105,11 @@ class Rendez_vousModal extends Component {
             const data = {
                 debut: startDateTime,
                 fin: endDateTime,
-                patient: this.state.patient,
-                commentaire: this.state.commentaire,
-                confirme: this.state.confirme,
+                patient,
+                commentaire,
+                confirme,
             };
-            this.Create_Rendez_vous(data);
+            this.createRdv(data);
         }
     };
 
@@ -164,14 +141,44 @@ class Rendez_vousModal extends Component {
         });
     };
 
-    componentDidMount() {
-        this.load_Patients();
+    /**
+     * Créer un rendez-vous dans la Base de donnée
+     * @param  {} data: data a envoyer à la Base de donnée
+     */
+    createRdv(data) {
+        const { newEvent, closeModal, newRdvPlusOne } = this.props;
+        this.setState({ loading: true });
+        axiosAuth.post('/ortho/rendez_vous/create/', data)
+            .then((response) => {
+                const newRdv = response.data;
+                newEvent(newRdv, 'rdv');
+                closeModal();
+                const today = new Date();
+                if (data.debut >= today && data.confirme === false) {
+                    newRdvPlusOne();
+                }
+            }).catch((error) => {
+                const errors = [];
+                const errorIndicator = {};
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                    errorIndicator[err.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                    loading: false,
+                });
+            });
     }
 
+
     render() {
-        const { dateDebut, heureDebut, heureFin } = this.state;
-        const { commentaire, confirme, errors } = this.state;
-        const { list_patient, patient, errorIndicator } = this.state;
+        const {
+            commentaire, confirme, errors, loading,
+            dateDebut, heureDebut, heureFin, listPatient, patient, errorIndicator,
+        } = this.state;
         const { classes } = this.props;
         return (
             <>
@@ -190,11 +197,11 @@ class Rendez_vousModal extends Component {
                                 name="patient"
                                 onChange={this.handleInputChange}
                             >
-                                {list_patient.map((patient, key) => (
-                                    <MenuItem value={patient.id} key={key}>
-                                        {patient.prenom}
+                                {listPatient.map((pat) => (
+                                    <MenuItem value={pat.id} key={pat.id}>
+                                        {pat.prenom}
                                         {' '}
-                                        {patient.nom}
+                                        {pat.nom}
                                     </MenuItem>
                                 ))}
 
@@ -263,7 +270,7 @@ class Rendez_vousModal extends Component {
                 </DialogContent>
                 <DialogActions>
                     {(!confirme) ? '' : <div className="col text-muted">Un email sera envoyé au patient</div>}
-                    {(this.state.loading && confirme) ? (
+                    {(loading && confirme) ? (
                         <Button className={classes.button} variant="contained" disabled>
                             <CircularProgress size={24} />
                             Envoi du mail...
@@ -274,7 +281,7 @@ class Rendez_vousModal extends Component {
                             variant="contained"
                             onClick={this.handleSubmit}
                         >
-Ajouter
+                            Ajouter
                         </Button>
                     )}
                 </DialogActions>
@@ -284,7 +291,17 @@ Ajouter
 }
 
 const mapDispatchToProps = (dispatch) => ({
-    newRdvPlusOne: () => dispatch(actions_alerte.newRdvPlusOne()),
+    newRdvPlusOne: () => dispatch(actionsAlerte.newRdvPlusOne()),
 });
 
-export default connect(null, mapDispatchToProps)(withStyles(styles)(Rendez_vousModal));
+RendezVousModal.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+    newRdvPlusOne: PropTypes.func.isRequired,
+    closeModal: PropTypes.func.isRequired,
+    newEvent: PropTypes.func.isRequired,
+    dateDebut: PropTypes.string.isRequired,
+    heureDebut: PropTypes.string.isRequired,
+    heureFin: PropTypes.string.isRequired,
+};
+
+export default connect(null, mapDispatchToProps)(withStyles(styles)(RendezVousModal));

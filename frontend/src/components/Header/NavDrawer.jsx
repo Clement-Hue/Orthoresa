@@ -334,9 +334,9 @@ const mapDispatchToProps = (dispatch) => ({
 });
 
 NavDrawer.propTypes = {
-    classes: PropTypes.string.isRequired,
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
     logout: PropTypes.func.isRequired,
-    history: PropTypes.func.isRequired,
+    history: PropTypes.objectOf(PropTypes.any).isRequired,
     newPatient: PropTypes.number.isRequired,
     newRdv: PropTypes.number.isRequired,
     location: PropTypes.shape({

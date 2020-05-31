@@ -100,7 +100,7 @@ class AjoutPatientModal extends Component {
             });
         } else {
             const data = {
-                nom, prenom, email, numeroTel,
+                nom, prenom, email, numero_tel: numeroTel,
             };
             this.addPatient(data);
         }
@@ -163,8 +163,8 @@ class AjoutPatientModal extends Component {
         axiosAuth.post('/ortho/patient/create/', data)
             .then((response) => {
                 // Met à jour la liste des patients
-                const newPatient = { ...response.data };
-                addPatient(newPatient);
+                const patient = { ...response.data };
+                addPatient({ patient });
                 this.handleClose();
                 this.setState({
                     loading: false,

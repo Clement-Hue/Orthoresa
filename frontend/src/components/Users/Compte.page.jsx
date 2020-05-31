@@ -43,7 +43,7 @@ const TabPanel = (props) => {
 TabPanel.propTypes = {
     value: PropTypes.number.isRequired,
     index: PropTypes.number.isRequired,
-    children: PropTypes.elementType.isRequired,
+    children: PropTypes.element.isRequired,
 };
 
 const styles = (theme) => ({
@@ -216,17 +216,17 @@ class ComptePage extends Component {
         const { newPassword, confirmPassword, oldPassword } = this.state;
         const errors = [];
         const errorIndicator = {};
-        if (newPassword !== confirmPassword) {
-            errorIndicator.newPassword = true;
-            errors.push('Les mots de passe ne correspondent pas');
+        if (newPassword === '') {
+            errorIndicator.new_password = true;
+            if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
         }
         if (oldPassword === '') {
-            errorIndicator.oldPassword = true;
+            errorIndicator.old_password = true;
             if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
         }
-        if (newPassword === '') {
-            errorIndicator.newPassword = true;
-            if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
+        if (newPassword !== confirmPassword) {
+            errorIndicator.new_password = true;
+            errors.push('Les mots de passe ne correspondent pas');
         }
         if (errors.length > 0) {
             this.setState({
@@ -235,8 +235,8 @@ class ComptePage extends Component {
             });
         } else {
             const data = {
-                oldPassword,
-                newPassword,
+                old_password: oldPassword,
+                new_password: newPassword,
             };
             this.changePassword(data);
         }
@@ -247,9 +247,12 @@ class ComptePage extends Component {
      * clique sur le pencil
      */
     handleEdit(field) {
-        const { fields } = this.state;
-        this.setState({
-            [fields[field]]: true,
+        this.setState((state) => {
+            const fields = { ...state.fields };
+            fields[field] = true;
+            return {
+                fields,
+            };
         });
     }
 
@@ -260,17 +263,24 @@ class ComptePage extends Component {
      * @param {str} field: nom du champ ("nom","prenom","email","numeroTel")
      * @param {str} value: valeur du champ qui a été changé
      */
-    updateUserData(field, value) {
-        const { user, fields } = this.state;
-        fields[field] = false;
-        user[field] = value;
-        axiosAuth.put('/auth/user/update/', user)
+    updateUserData(field) {
+        const {
+            user, nom, prenom, numeroTel, email,
+        } = this.state;
+        const data = {
+            nom, prenom, email, numero_tel: numeroTel,
+        };
+        axiosAuth.put('/auth/user/update/', data)
             .then(() => {
-                this.setState({
-                    successMessage: true,
-                    fields,
-                    errors: [],
-                    user,
+                this.setState((state) => {
+                    const fields = { ...state.fields };
+                    fields[field] = false;
+                    return {
+                        successMessage: true,
+                        fields,
+                        errors: [],
+                        user: data,
+                    };
                 });
             })
             .catch((error) => {
@@ -279,13 +289,17 @@ class ComptePage extends Component {
                 listErrors.forEach((err) => {
                     errors.push(err.message);
                 });
-                this.setState({
-                    fields,
-                    errors,
-                    nom: user.nom,
-                    prenom: user.prenom,
-                    numeroTel: user.numero_tel,
-                    email: user.email,
+                this.setState((state) => {
+                    const fields = { ...state.fields };
+                    fields[field] = false;
+                    return {
+                        fields,
+                        errors,
+                        nom: user.nom,
+                        prenom: user.prenom,
+                        numeroTel: user.numero_tel,
+                        email: user.email,
+                    };
                 });
             });
     }
@@ -301,9 +315,6 @@ class ComptePage extends Component {
                     successMessage: true,
                     errors: [],
                     errorIndicator: {},
-                    oldPassword: '',
-                    newPassword: '',
-                    confirmPassword: '',
                 });
             })
             .catch((error) => {
@@ -326,15 +337,18 @@ class ComptePage extends Component {
      * @param {str} field
      */
     handleAnnulteEdit(field) {
-        const { fields } = this.state;
-        this.setState({
-            [fields[field]]: false,
+        this.setState((state) => {
+            const fields = { ...state.fields };
+            fields[field] = false;
+            return {
+                fields,
+            };
         });
     }
 
     render() {
         const {
-            user, fields, tabValue, errorIndicator, nom, prenom, numeroTel, email,
+            user, fields, tabValue, errorIndicator,
         } = this.state;
         const { errors, successMessage } = this.state;
         const { classes } = this.props;
@@ -399,11 +413,11 @@ class ComptePage extends Component {
                                                         />
                                                         <CheckCircle
                                                             className={classes.checkButton}
-                                                            onClick={this.updateUserData('nom', nom)}
+                                                            onClick={() => this.updateUserData('nom')}
                                                         />
                                                         <Cancel
                                                             className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit('nom')}
+                                                            onClick={() => this.handleAnnulteEdit('nom')}
                                                         />
                                                     </>
                                                 )
@@ -412,7 +426,7 @@ class ComptePage extends Component {
                                         <TableCell>
                                             <Edit
                                                 className={classes.button}
-                                                onClick={this.handleEdit('nom')}
+                                                onClick={() => this.handleEdit('nom')}
                                             />
                                         </TableCell>
                                     </TableRow>
@@ -431,11 +445,11 @@ class ComptePage extends Component {
                                                         />
                                                         <CheckCircle
                                                             className={classes.checkButton}
-                                                            onClick={this.updateUserData('prenom', prenom)}
+                                                            onClick={() => this.updateUserData('prenom')}
                                                         />
                                                         <Cancel
                                                             className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit('prenom')}
+                                                            onClick={() => this.handleAnnulteEdit('prenom')}
                                                         />
                                                     </>
                                                 )
@@ -444,7 +458,7 @@ class ComptePage extends Component {
                                         <TableCell>
                                             <Edit
                                                 className={classes.button}
-                                                onClick={this.handleEdit('prenom')}
+                                                onClick={() => this.handleEdit('prenom')}
                                             />
                                         </TableCell>
                                     </TableRow>
@@ -463,11 +477,11 @@ class ComptePage extends Component {
                                                         />
                                                         <CheckCircle
                                                             className={classes.checkButton}
-                                                            onClick={this.updateUserData('email', email)}
+                                                            onClick={() => this.updateUserData('email')}
                                                         />
                                                         <Cancel
                                                             className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit('email')}
+                                                            onClick={() => this.handleAnnulteEdit('email')}
                                                         />
                                                     </>
                                                 )
@@ -476,7 +490,7 @@ class ComptePage extends Component {
                                         <TableCell>
                                             <Edit
                                                 className={classes.button}
-                                                onClick={this.handleEdit('email')}
+                                                onClick={() => this.handleEdit('email')}
                                             />
                                         </TableCell>
                                     </TableRow>
@@ -495,11 +509,11 @@ class ComptePage extends Component {
                                                         />
                                                         <CheckCircle
                                                             className={classes.checkButton}
-                                                            onClick={this.updateUserData('numeroTel', numeroTel)}
+                                                            onClick={() => this.updateUserData('numeroTel')}
                                                         />
                                                         <Cancel
                                                             className={classes.cancelButton}
-                                                            onClick={this.handleAnnulteEdit('numeroTel')}
+                                                            onClick={() => this.handleAnnulteEdit('numeroTel')}
                                                         />
                                                     </>
                                                 )
@@ -508,7 +522,7 @@ class ComptePage extends Component {
                                         <TableCell>
                                             <Edit
                                                 className={classes.button}
-                                                onClick={this.handleEdit('numeroTel')}
+                                                onClick={() => this.handleEdit('numeroTel')}
                                             />
                                         </TableCell>
                                     </TableRow>
@@ -519,7 +533,7 @@ class ComptePage extends Component {
 
                     <TabPanel value={tabValue} onKeyPress={this.handleKeyPress} index={1}>
                         <form className={classes.form} noValidate>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.oldPassword}>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.old_password}>
                                 <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
                                 <Input
                                     name="oldPassword"
@@ -529,7 +543,7 @@ class ComptePage extends Component {
                                     onChange={this.handleInputUserChange}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.newPassword}>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
                                 <InputLabel htmlFor="new-password-input">Nouveau mot de passe</InputLabel>
                                 <Input
                                     name="newPassword"
@@ -539,7 +553,7 @@ class ComptePage extends Component {
                                     onChange={this.handleInputUserChange}
                                 />
                             </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.newPassword}>
+                            <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
                                 <InputLabel htmlFor="confirm-password-input">
                                 Confirmez le nouveau mot de passe
                                 </InputLabel>

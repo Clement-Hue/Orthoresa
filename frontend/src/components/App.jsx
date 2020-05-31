@@ -20,7 +20,7 @@ import * as actionsAlerte from '#actions/alerte';
 const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/Agenda.page'));
 const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/ListePatient.page'));
 const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/Parametre.page'));
-const ListeRdvPage = lazy(() => import('./Patient/ListeRdv.page.js'));
+const ListeRdvPage = lazy(() => import('./Patient/ListeRdv.page'));
 const ComptePage = lazy(() => import('./Users/Compte.page'));
 
 class App extends Component {
@@ -202,9 +202,13 @@ App.propTypes = {
         debut: PropTypes,
         patient: PropTypes.objectOf(PropTypes.string),
         confirme: PropTypes.bool,
-    }).isRequired,
+    }),
     isAuthenticated: PropTypes.bool.isRequired,
     isOrtho: PropTypes.bool.isRequired,
+};
+
+App.defaultProps = {
+    socketMessage: null,
 };
 
 

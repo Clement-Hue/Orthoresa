@@ -17,44 +17,44 @@ const colorRdvConfirme = '#7fdae6';
 const colorRdvNonConfirme = '#2737d6';
 const colorAbsence = '#9df0c7';
 
+/**
+ *  Créer un event object pour fullcalendar à partir des donnée fetch
+ * @param {object} data : data d'une absence fetch au serveur
+ */
+function createAbsObject(data) {
+    return {
+        id: `${data.id}-abs`,
+        start: data.debut,
+        end: data.fin,
+        title: data.raison,
+        backgroundColor: colorAbsence,
+        extendedProps: {
+            type: 'abs',
+        },
+    };
+}
+
+/**
+ *  Créer un event object pour fullcalendar à partir des donnée fetch
+ * @param {object} data : data d'un rendez-vous fetch au serveur
+ */
+function createRdvObject(data) {
+    return {
+        id: `${data.id}-rdv`,
+        start: data.debut,
+        end: data.fin,
+        title: `${data.patient.prenom} ${data.patient.nom}`,
+        backgroundColor: data.confirme ? colorRdvConfirme : colorRdvNonConfirme,
+        extendedProps: {
+            type: 'rdv',
+            confirme: data.confirme,
+            commentaire: data.commentaire,
+            pris_par: data.pris_par,
+        },
+    };
+}
+
 class AgendaPage extends Component {
-    /**
-     *  Créer un event object pour fullcalendar à partir des donnée fetch
-     * @param {object} data : data d'une absence fetch au serveur
-     */
-    static createAbsObject(data) {
-        return {
-            id: `${data.id}-abs`,
-            start: data.debut,
-            end: data.fin,
-            title: data.raison,
-            backgroundColor: colorAbsence,
-            extendedProps: {
-                type: 'abs',
-            },
-        };
-    }
-
-    /**
-     *  Créer un event object pour fullcalendar à partir des donnée fetch
-     * @param {object} data : data d'un rendez-vous fetch au serveur
-     */
-    static createRdvObject(data) {
-        return {
-            id: `${data.id}-rdv`,
-            start: data.debut,
-            end: data.fin,
-            title: `${data.patient.prenom} ${data.patient.nom}`,
-            backgroundColor: data.confirme ? colorRdvConfirme : colorRdvNonConfirme,
-            extendedProps: {
-                type: 'rdv',
-                confirme: data.confirme,
-                commentaire: data.commentaire,
-                pris_par: data.pris_par,
-            },
-        };
-    }
-
     calendar = React.createRef();
 
     constructor() {
@@ -111,7 +111,7 @@ class AgendaPage extends Component {
                 const absDatas = response.data;
                 const listAbs = [];
                 absDatas.forEach((data) => {
-                    const rdv = this.create_absenceObject(data);
+                    const rdv = createAbsObject(data);
                     listAbs.push(rdv);
                 });
                 successCallback(listAbs);
@@ -166,7 +166,7 @@ class AgendaPage extends Component {
                 const rdvDatas = response.data;
                 const listRdv = [];
                 rdvDatas.forEach((data) => {
-                    const rdv = this.createRdvObject(data);
+                    const rdv = createRdvObject(data);
                     listRdv.push(rdv);
                 });
                 successCallback(listRdv);
@@ -186,9 +186,9 @@ class AgendaPage extends Component {
         const calendar = this.calendar.current.getApi();
         let newEvent = {};
         if (type === 'rdv') {
-            newEvent = this.createRdvObject(newEventData);
+            newEvent = createRdvObject(newEventData);
         } else if (type === 'abs') {
-            newEvent = this.create_absenceObject(newEventData);
+            newEvent = createAbsObject(newEventData);
         }
         calendar.addEvent(newEvent, type);
     };
@@ -390,7 +390,7 @@ class AgendaPage extends Component {
                     aria-labelledby="form-add-event"
                 >
                     <AgendaAddModal
-                        new_event={this.addEvent}
+                        newEvent={this.addEvent}
                         selectedCell={selectedCell}
                         closeModal={this.closeAddModal}
                     />
@@ -406,8 +406,8 @@ class AgendaPage extends Component {
                 >
 
                     <InfoRdvModal
-                        update_event={this.updateEvent}
-                        delete_event={this.deleteEvent}
+                        updateEvent={this.updateEvent}
+                        deleteEvent={this.deleteEvent}
                         closeModal={this.closeRdvEditdModal}
                         rdvData={rdvData}
                     />
@@ -423,8 +423,8 @@ class AgendaPage extends Component {
                 >
 
                     <ModifAbsModal
-                        update_event={this.updateEvent}
-                        delete_event={this.deleteEvent}
+                        updateEvent={this.updateEvent}
+                        deleteEvent={this.deleteEvent}
                         closeModal={this.closeAbsEditdModal}
                         absId={absId}
                         absData={absData}
@@ -447,8 +447,11 @@ AgendaPage.propTypes = {
         debut: PropTypes,
         patient: PropTypes.objectOf(PropTypes.string),
         confirme: PropTypes.bool,
-    }).isRequired,
+    }),
 };
 
+AgendaPage.defaultProps = {
+    socketMessage: null,
+};
 
 export default connect(mapStateToProps)(AgendaPage);

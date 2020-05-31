@@ -197,8 +197,7 @@ class Inscription extends Component {
                                 >
                                     {listeOrtho.map((orth) => (
                                         <MenuItem value={orth.id} key={orth.id}>
-                                            {orth.prenom}
-                                            {orth.nom}
+                                            {`${orth.prenom} ${orth.nom}`}
                                         </MenuItem>
                                     ))}
                                 </Select>

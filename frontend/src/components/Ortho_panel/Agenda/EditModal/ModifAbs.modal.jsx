@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import {
     Button,
     DialogActions,
@@ -14,7 +15,7 @@ import Alert from '@material-ui/lab/Alert';
 import moment from 'moment';
 import axiosAuth from '#components/Axios';
 
-const styles = (theme) => ({
+const styles = () => ({
     button: {
         backgroundColor: '#cc7000',
         borderRadius: 15,
@@ -44,43 +45,17 @@ const styles = (theme) => ({
 class ModifAbsModal extends Component {
     constructor(props) {
         super(props);
-        const { abs_data } = this.props;
+        const { absData } = this.props;
         this.state = {
-            dateDebut: moment(abs_data.start).format('YYYY-MM-DD'),
-            dateFin: moment(abs_data.end).format('YYYY-MM-DD'),
-            heureDebut: moment(abs_data.start).format('HH:mm'),
-            heureFin: moment(abs_data.end).format('HH:mm'),
-            raison: abs_data.title, // le title c'est la raison pour une absence
-            abs_id: this.props.abs_data.id.split('-')[0],
+            dateDebut: moment(absData.start).format('YYYY-MM-DD'),
+            dateFin: moment(absData.end).format('YYYY-MM-DD'),
+            heureDebut: moment(absData.start).format('HH:mm'),
+            heureFin: moment(absData.end).format('HH:mm'),
+            raison: absData.title, // le title c'est la raison pour une absence
+            absId: absData.id.split('-')[0],
             errors: [],
             errorIndicator: {},
         };
-    }
-
-
-    /**
-     * Met à jour l'absence dans la Base de donnée
-     * @param  {} data: data à envoyer à la Base de donnée
-     */
-    Modify_absence(data) {
-        axiosAuth.put(`/ortho/absence/${this.state.abs_id}/update/`, data)
-            .then((response) => {
-                const update_abs = response.data;
-                this.props.update_event(update_abs, 'abs');
-                this.props.closeModal();
-            }).catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                    errorIndicator[error.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                });
-            });
     }
 
 
@@ -89,8 +64,11 @@ class ModifAbsModal extends Component {
      * ou créer les datas à envoyer à la Base de donnée
      */
     handleSubmit = () => {
-        const startDateTime = moment(`${this.state.dateDebut} ${this.state.heureDebut}`).toDate();
-        const endDateTime = moment(`${this.state.dateFin} ${this.state.heureFin}`).toDate();
+        const {
+            dateDebut, dateFin, heureDebut, heureFin, raison,
+        } = this.state;
+        const startDateTime = moment(`${dateDebut} ${heureDebut}`).toDate();
+        const endDateTime = moment(`${dateFin} ${heureFin}`).toDate();
         const errors = [];
         const errorIndicator = {};
         if (startDateTime >= endDateTime) {
@@ -103,8 +81,8 @@ class ModifAbsModal extends Component {
                 errors,
             });
         } else {
-            const data = { debut: startDateTime, fin: endDateTime, raison: this.state.raison };
-            this.Modify_absence(data);
+            const data = { debut: startDateTime, fin: endDateTime, raison };
+            this.modifAbs(data);
         }
     };
 
@@ -112,11 +90,12 @@ class ModifAbsModal extends Component {
      * Supprime l'absence
      */
     handelDelete = () => {
-        const { abs_id } = this.state;
-        axiosAuth.delete(`/ortho/absence/${abs_id}/supprime/`)
-            .then((response) => {
-                this.props.delete_event(abs_id, 'abs');
-                this.props.closeModal();
+        const { absId } = this.state;
+        const { deleteEvent, closeModal } = this.props;
+        axiosAuth.delete(`/ortho/absence/${absId}/supprime/`)
+            .then(() => {
+                deleteEvent({ id: absId }, 'abs');
+                closeModal();
             });
     };
 
@@ -137,6 +116,33 @@ class ModifAbsModal extends Component {
             this.handleSubmit();
         }
     };
+
+    /**
+     * Met à jour l'absence dans la Base de donnée
+     * @param  {} data: data à envoyer à la Base de donnée
+     */
+    modifAbs(data) {
+        const { updateEvent, closeModal } = this.props;
+        const { absId } = this.state;
+        axiosAuth.put(`/ortho/absence/${absId}/update/`, data)
+            .then((response) => {
+                const updatedAbs = response.data;
+                updateEvent(updatedAbs, 'abs');
+                closeModal();
+            }).catch((error) => {
+                const errorIndicator = {};
+                const errors = [];
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                    errorIndicator[err.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                });
+            });
+    }
 
 
     render() {
@@ -239,16 +245,14 @@ class ModifAbsModal extends Component {
                             color="secondary"
                             onClick={this.handelDelete}
                         >
-                            {' '}
-Supprimer
+                            Supprimer
                         </Button>
                         <Button
                             className={classes.button}
                             variant="contained"
                             onClick={this.handleSubmit}
                         >
-                            {' '}
-Enregistrer
+                            Enregistrer
                         </Button>
                     </Grid>
                 </DialogActions>
@@ -256,5 +260,18 @@ Enregistrer
         );
     }
 }
+
+ModifAbsModal.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+    updateEvent: PropTypes.func.isRequired,
+    closeModal: PropTypes.func.isRequired,
+    deleteEvent: PropTypes.func.isRequired,
+    absData: PropTypes.shape({
+        start: PropTypes.instanceOf(Date),
+        end: PropTypes.instanceOf(Date),
+        title: PropTypes.string,
+        id: PropTypes.string,
+    }).isRequired,
+};
 
 export default withStyles(styles)(ModifAbsModal);

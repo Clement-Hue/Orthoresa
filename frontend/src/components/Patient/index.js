@@ -1,2 +1,3 @@
-export { default as ListeRdvPage } from './ListeRdv.page';
-export { default as PrendreRdvModal } from './PrendreRdv.modal';
+import ListeRdvPage from './ListeRdv.page';
+
+export default ListeRdvPage;

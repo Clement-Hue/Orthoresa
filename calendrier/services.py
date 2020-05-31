@@ -73,7 +73,7 @@ def liste_horaire(*,
     liste_RdvAbs = liste_events(ortho=ortho,annee=annee,mois=mois,jour=jour)
 
     heure = debut_jour
-    while heure <= fin_jour - rdv_duration:
+    while heure + rdv_duration <= fin_jour:
         # Affichage des rendez-vous 24h avant
         if heure < today + timedelta(days=1):
             heure = heure + Rendez_vous.DUREE_RDV_DEFAULT 
@@ -81,7 +81,7 @@ def liste_horaire(*,
         heure = check_overlap_event(liste_event=liste_RdvAbs ,annee=annee,mois=mois,jour=jour,
             heure=heure,debut_pause_midi=debut_pause_midi,fin_pause_midi=fin_pause_midi,
             rdv_duration=rdv_duration)
-        if heure <= fin_jour - rdv_duration :
+        if heure + rdv_duration <= fin_jour :
             liste_heure.append(time_to_string(heure))
         heure = heure + Rendez_vous.DUREE_RDV_DEFAULT 
     return liste_heure

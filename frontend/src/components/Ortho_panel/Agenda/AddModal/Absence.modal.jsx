@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import {
     Button, DialogActions, DialogContent, FormControl, Input, InputLabel,
 } from '@material-ui/core';
@@ -7,7 +8,7 @@ import Alert from '@material-ui/lab/Alert';
 import moment from 'moment';
 import axiosAuth from '#components/Axios';
 
-const styles = (theme) => ({
+const styles = () => ({
     tabTitle: {
         fontSize: 12,
         color: '#be6b02',
@@ -32,48 +33,27 @@ class AbsenceModal extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            dateDebut: this.props.dateDebut,
-            heureDebut: this.props.heureDebut,
-            dateFin: this.props.dateFin,
-            heureFin: this.props.heureFin,
+            dateDebut: props.dateDebut,
+            heureDebut: props.heureDebut,
+            dateFin: props.dateFin,
+            heureFin: props.heureFin,
             raison: '',
             errors: [],
             errorIndicator: { date: false, debut: false, fin: false },
         };
     }
 
-    /**
-     * Créer une absence dans la base de donnée ou émet une erreur en cas de chevauchement
-     * @param  {} data: donnée à envoyé à la Base de donnée
-     */
-    Create_Absence(data) {
-        axiosAuth.post('/ortho/absence/create/', data)
-            .then((response) => {
-                const new_abs = response.data;
-                this.props.new_event(new_abs, 'abs');
-                this.props.closeModal();
-            }).catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                    errorIndicator[error.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                });
-            });
-    }
 
     /**
      * Gére l'envoie du formulaire, émet une erreur si le début est après la fin ou
      * créer les datas a envoyer ensuite à la base de déonne
      */
     handleSubmit = () => {
-        const startDateTime = moment(`${this.state.dateDebut} ${this.state.heureDebut}`).toDate();
-        const endDateTime = moment(`${this.state.dateFin} ${this.state.heureFin}`).toDate();
+        const {
+            dateDebut, dateFin, heureDebut, heureFin, raison,
+        } = this.state;
+        const startDateTime = moment(`${dateDebut} ${heureDebut}`).toDate();
+        const endDateTime = moment(`${dateFin} ${heureFin}`).toDate();
         const errors = [];
         const errorIndicator = {};
         if (startDateTime >= endDateTime) {
@@ -86,8 +66,8 @@ class AbsenceModal extends Component {
                 errors,
             });
         } else {
-            const data = { debut: startDateTime, fin: endDateTime, raison: this.state.raison };
-            this.Create_Absence(data);
+            const data = { debut: startDateTime, fin: endDateTime, raison };
+            this.createAbsence(data);
         }
     };
 
@@ -113,6 +93,31 @@ class AbsenceModal extends Component {
         });
     };
 
+    /**
+     * Créer une absence dans la base de donnée ou émet une erreur en cas de chevauchement
+     * @param  {} data: donnée à envoyé à la Base de donnée
+     */
+    createAbsence(data) {
+        const { newEvent, closeModal } = this.props;
+        axiosAuth.post('/ortho/absence/create/', data)
+            .then((response) => {
+                const newAbs = response.data;
+                newEvent(newAbs, 'abs');
+                closeModal();
+            }).catch((error) => {
+                const errorIndicator = {};
+                const errors = [];
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                    errorIndicator[err.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                });
+            });
+    }
 
     render() {
         const {
@@ -193,5 +198,16 @@ class AbsenceModal extends Component {
         );
     }
 }
+
+AbsenceModal.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+    closeModal: PropTypes.func.isRequired,
+    newEvent: PropTypes.func.isRequired,
+    dateDebut: PropTypes.string.isRequired,
+    dateFin: PropTypes.string.isRequired,
+    heureDebut: PropTypes.string.isRequired,
+    heureFin: PropTypes.string.isRequired,
+};
+
 
 export default withStyles(styles)(AbsenceModal);

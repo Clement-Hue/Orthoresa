@@ -85,37 +85,6 @@ class ParametrePage extends Component {
             });
     }
 
-    /**
-     * Met à jour les states du formulaire en cas d'événemnt onChange
-     * @param {int} jourId: id du jour modifié
-     * @param {str} horaireName: permet de savoir quelle horaires a été modifié
-     * @param {object} e: event
-     */
-    handleInputHoraireChange = (jourId, horaireName, e) => {
-        e.preventDefault();
-        const { jours } = this.state;
-        const jour = jours.find((j) => j.id === jourId);
-        switch (horaireName) {
-        case 'debut_jour':
-            jour.debut_jour = e.target.value;
-            break;
-        case 'debutPause_midi':
-            jour.debutPause_midi = e.target.value;
-            break;
-        case 'finPause_midi':
-            jour.finPause_midi = e.target.value;
-            break;
-        case 'fin_jour':
-            jour.fin_jour = e.target.value;
-            break;
-        default: break;
-        }
-        this.setState({
-            jours,
-            changement: true,
-        });
-    }
-
 
     /**
      * Prépare les datas à envoyer au serveur
@@ -146,20 +115,6 @@ class ParametrePage extends Component {
     }
 
     /**
-     * Met à jour les day-off de l'ortho
-     * @param {int} jourId: id du jour à activer ou désactiver
-     * @param  {object} e : event
-     */
-    handleInputCheckbox = (jourId, e) => {
-        const { jours } = this.state;
-        jours.find((jour) => jour.id === jourId).jourOnOff = e.target.checked;
-        this.setState({
-            jours,
-            changement: true,
-        });
-    }
-
-    /**
      * Permet de fermer le snackbar qui pop quand les modifications ont été
      * effectuées
      */
@@ -168,6 +123,51 @@ class ParametrePage extends Component {
         this.setState({
             successMessage: false,
             errors: [],
+        });
+    }
+
+    /**
+     * Met à jour les states du formulaire en cas d'événemnt onChange
+     * @param {int} jourId: id du jour modifié
+     * @param {str} horaireName: permet de savoir quelle horaires a été modifié
+     * @param {object} e: event
+     */
+    handleInputHoraireChange(jourId, horaireName, e) {
+        e.preventDefault();
+        const { jours } = this.state;
+        const jour = jours.find((j) => j.id === jourId);
+        switch (horaireName) {
+        case 'debut_jour':
+            jour.debut_jour = e.target.value;
+            break;
+        case 'debutPause_midi':
+            jour.debutPause_midi = e.target.value;
+            break;
+        case 'finPause_midi':
+            jour.finPause_midi = e.target.value;
+            break;
+        case 'fin_jour':
+            jour.fin_jour = e.target.value;
+            break;
+        default: break;
+        }
+        this.setState({
+            jours,
+            changement: true,
+        });
+    }
+
+    /**
+     * Met à jour les day-off de l'ortho
+     * @param {int} jourId: id du jour à activer ou désactiver
+     * @param  {object} e : event
+     */
+    handleInputCheckbox(jourId, e) {
+        const { jours } = this.state;
+        jours.find((jour) => jour.id === jourId).jourOnOff = e.target.checked;
+        this.setState({
+            jours,
+            changement: true,
         });
     }
 
@@ -273,7 +273,7 @@ class ParametrePage extends Component {
                                     <TableCell key={jour.id}>
                                         <Switch
                                             checked={jour.jourOnOff}
-                                            onChange={this.handleInputCheckbox(jour.id)}
+                                            onChange={(e) => this.handleInputCheckbox(jour.id, e)}
                                             value="jourOnOff"
                                             classes={{
                                                 switchBase: classes.switchBase,
@@ -301,7 +301,7 @@ class ParametrePage extends Component {
                                             InputLabelProps={{
                                                 variant: 'outlined',
                                             }}
-                                            onChange={this.handleInputHoraireChange(jour.id, 'debut_jour')}
+                                            onChange={(e) => this.handleInputHoraireChange(jour.id, 'debut_jour', e)}
                                         />
                                     </TableCell>
                                 ))}
@@ -323,7 +323,7 @@ class ParametrePage extends Component {
                                             InputLabelProps={{
                                                 variant: 'outlined',
                                             }}
-                                            onChange={this.handleInputHoraireChange(jour.id, 'debutPause_midi')}
+                                            onChange={(e) => this.handleInputHoraireChange(jour.id, 'debutPause_midi', e)}
                                         />
                                     </TableCell>
                                 ))}
@@ -345,7 +345,7 @@ class ParametrePage extends Component {
                                             InputLabelProps={{
                                                 variant: 'outlined',
                                             }}
-                                            onChange={this.handleInputHoraireChange(jour.id, 'finPause_midi')}
+                                            onChange={(e) => this.handleInputHoraireChange(jour.id, 'finPause_midi', e)}
                                         />
                                     </TableCell>
                                 ))}
@@ -366,7 +366,7 @@ class ParametrePage extends Component {
                                             InputLabelProps={{
                                                 variant: 'outlined',
                                             }}
-                                            onChange={this.handleInputHoraireChange(jour.id, 'fin_jour')}
+                                            onChange={(e) => this.handleInputHoraireChange(jour.id, 'fin_jour', e)}
                                         />
                                     </TableCell>
                                 ))}

@@ -19,7 +19,7 @@ const socketMessage = (state, action) => updateObject(state, {
  * @param {object} state
  * @param {object} action
  */
-const nb_newPatient = (state, action) => updateObject(state, {
+const nbNewPatient = (state, action) => updateObject(state, {
     newPatient: action.newPatient,
 });
 
@@ -28,7 +28,7 @@ const nb_newPatient = (state, action) => updateObject(state, {
  * @param {object} state
  * @param {object} action
  */
-const nb_newRdv = (state, action) => updateObject(state, {
+const nbNewRdv = (state, action) => updateObject(state, {
     newRdv: action.newRdv,
 });
 
@@ -42,9 +42,9 @@ const nb_newRdv = (state, action) => updateObject(state, {
 const alerteReducer = (state = initialState, action) => {
     switch (action.type) {
     case actionTypes.NB_NEW_PATIENT:
-        return nb_newPatient(state, action);
+        return nbNewPatient(state, action);
     case actionTypes.NB_NEW_RDV:
-        return nb_newRdv(state, action);
+        return nbNewRdv(state, action);
     case actionTypes.SOCKET_MESSAGE: // stocks les messages du socket
         return socketMessage(state, action);
     default:

@@ -41,7 +41,7 @@ const connectWebsocket = () => (dispatch) => {
         dispatch(actionsAlerte.socketMessage(data, socket));
     };
     // websocket onclose event listener
-    socket.onclose = (e) => {
+    socket.onclose = () => {
         console.log('Socket fermé');
     };
 
@@ -103,8 +103,8 @@ export const authLogin = (email, password) => (dispatch) => new Promise((resolve
             ls.set('role', (isOrtho) ? 'orthophoniste' : 'patient');
             if (isOrtho) {
                 dispatch(connectWebsocket()); // connection websocket si l'user est ortho
-                dispatch(actionsAlerte.nb_newPatient(data.notifications.nb_newPatient));
-                dispatch(actionsAlerte.nb_newRdv(data.notifications.nb_newRdv));
+                dispatch(actionsAlerte.nbNewPatient(data.notifications.nb_newPatient));
+                dispatch(actionsAlerte.nbNewRdv(data.notifications.nb_newRdv));
             }
             dispatch(authSuccess(isOrtho));
             resolve(response);
@@ -130,8 +130,8 @@ export const autoLogin = () => (dispatch, getState) => {
             const { data } = response;
             if (isOrtho) {
                 dispatch(connectWebsocket()); // connection websocket si l'user est ortho
-                dispatch(actionsAlerte.nb_newPatient(data.notifications.nb_newPatient));
-                dispatch(actionsAlerte.nb_newRdv(data.notifications.nb_newRdv));
+                dispatch(actionsAlerte.nbNewPatient(data.notifications.nb_newPatient));
+                dispatch(actionsAlerte.nbNewRdv(data.notifications.nb_newRdv));
             }
             dispatch(authSuccess(isOrtho));
         })

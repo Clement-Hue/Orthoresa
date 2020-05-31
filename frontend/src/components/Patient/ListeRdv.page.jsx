@@ -23,7 +23,7 @@ import {
 import { Alert } from '@material-ui/lab';
 import { Close } from '@material-ui/icons';
 import moment from 'moment';
-import { PrendreRdvModal } from '.';
+import PrendreRdvModal from './PrendreRdv.modal';
 import axiosAuth from '#components/Axios';
 
 const styles = () => ({

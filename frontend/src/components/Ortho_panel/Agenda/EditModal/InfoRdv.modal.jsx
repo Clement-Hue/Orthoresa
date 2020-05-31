@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import {
     Button,
     CircularProgress,
@@ -20,8 +21,8 @@ import { withStyles } from '@material-ui/core/styles';
 import moment from 'moment';
 import { connect } from 'react-redux';
 import axiosAuth from '#components/Axios';
-import { ModifRdvModal } from '.';
-import * as actions_alerte from '#actions/alerte';
+import ModifRdvModal from './ModifRdv.modal';
+import * as actionsAlerte from '#actions/alerte';
 
 const TooltipEmail = withStyles({
     tooltip: {
@@ -69,23 +70,23 @@ const ButtonDelete = withStyles({
 class InfoRdvModal extends Component {
     constructor(props) {
         super(props);
-        const { rdv_data } = this.props;
-        let minutes = moment(rdv_data.end).diff(moment(rdv_data.start), 'minutes');
+        const { rdvData } = this.props;
+        let minutes = moment(rdvData.end).diff(moment(rdvData.start), 'minutes');
         const hours = Math.floor(minutes / 60);
         minutes %= 60;
         this.state = {
             rdv: {
-                debut: rdv_data.start,
-                fin: rdv_data.end,
-                id: rdv_data.id.split('-')[0],
-                patient: rdv_data.title, // le title c'est le prénom et nom du patient pour un rdv
-                commentaire: rdv_data.extendedProps.commentaire,
-                confirme: rdv_data.extendedProps.confirme,
-                pris_par: rdv_data.extendedProps.pris_par,
+                debut: rdvData.start,
+                fin: rdvData.end,
+                id: rdvData.id.split('-')[0],
+                patient: rdvData.title, // le title c'est le prénom et nom du patient pour un rdv
+                commentaire: rdvData.extendedProps.commentaire,
+                confirme: rdvData.extendedProps.confirme,
+                pris_par: rdvData.extendedProps.pris_par,
             },
-            dateDebut: moment(rdv_data.start).format('dddd DD MMMM YYYY'),
-            heureDebut: moment(rdv_data.start).format('HH:mm'),
-            heureFin: moment(rdv_data.end).format('HH:mm'),
+            dateDebut: moment(rdvData.start).format('dddd DD MMMM YYYY'),
+            heureDebut: moment(rdvData.start).format('HH:mm'),
+            heureFin: moment(rdvData.end).format('HH:mm'),
             showModifyModal: false,
             loading: false,
             minutes,
@@ -98,19 +99,20 @@ class InfoRdvModal extends Component {
      * Supprime le rendez-vous
      */
     handleDelete = () => {
-        const rdv_id = this.state.rdv.id;
+        const { rdv } = this.state;
+        const { closeModal, deleteEvent, newRdvMinusOne } = this.props;
         this.setState({ loading: true });
-        axiosAuth.delete(`/ortho/rendez_vous/${rdv_id}/supprime/`)
-            .then((response) => {
-                this.props.delete_event(rdv_id, 'rdv');
-                this.props.closeModal();
+        axiosAuth.delete(`/ortho/rendez_vous/${rdv.id}/supprime/`)
+            .then(() => {
+                deleteEvent({ id: rdv.id }, 'rdv');
+                closeModal();
                 // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été supprimé
                 const today = new Date();
-                if (new Date(this.state.rdv.debut) >= today && this.state.rdv.confirme === false) {
-                    this.props.newRdvMinusOne();
+                if (new Date(rdv.debut) >= today && rdv.confirme === false) {
+                    newRdvMinusOne();
                 }
             })
-            .catch((error) => {
+            .catch(() => {
                 alert('Une erreur est survenue');
             });
     };
@@ -122,10 +124,21 @@ class InfoRdvModal extends Component {
 
     render() {
         const {
-            dateDebut, heureDebut, heureFin, rdv,
+            dateDebut, heureDebut, heureFin, rdv, loading, showModifyModal,
+            minutes, hours,
         } = this.state;
-        const { minutes, hours } = this.state;
-        if (this.state.showModifyModal) return <ModifRdvModal {...this.props} {...this.state} />;
+        const { updateEvent, closeModal } = this.props;
+        if (showModifyModal) {
+            return (
+                <ModifRdvModal
+                    rdv={rdv}
+                    updateEvent={updateEvent}
+                    closeModal={closeModal}
+                    heureDebut={heureDebut}
+                    heureFin={heureFin}
+                />
+            );
+        }
         return (
             <>
                 <DialogTitle>
@@ -185,7 +198,7 @@ class InfoRdvModal extends Component {
                 </DialogContent>
                 <DialogActions>
                     <Grid container justify="space-between">
-                        {this.state.loading
+                        {loading
                             ? (
                                 <ButtonDelete variant="contained" disabled>
                                     <CircularProgress size={24} />
@@ -210,7 +223,16 @@ class InfoRdvModal extends Component {
 }
 
 const mapDispatchToProps = (dispatch) => ({
-    newRdvMinusOne: () => dispatch(actions_alerte.newRdvMinusOne()),
+    newRdvMinusOne: () => dispatch(actionsAlerte.newRdvMinusOne()),
 });
+
+InfoRdvModal.propTypes = {
+    rdvData: PropTypes.objectOf(PropTypes.object).isRequired,
+    newRdvMinusOne: PropTypes.func.isRequired,
+    closeModal: PropTypes.func.isRequired,
+    updateEvent: PropTypes.func.isRequired,
+    deleteEvent: PropTypes.func.isRequired,
+};
+
 
 export default connect(null, mapDispatchToProps)(InfoRdvModal);

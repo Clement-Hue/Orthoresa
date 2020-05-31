@@ -100,7 +100,7 @@ class Connexion extends Component {
         const { email, password } = this.state;
         authLogin(email, password)
             .then((response) => {
-                if (response.data.is_ortho) history.push(routes.orthoPanel.agenda);
+                if (response.data.isOrtho) history.push(routes.orthoPanel.agenda);
                 else history.push(routes.rendezVous);
             })
             .catch((error) => {
@@ -171,7 +171,7 @@ class Connexion extends Component {
                         <DialogContentText>
                             Mot de passe oublié ?
                             <Button
-                                onClick={showModal('resetPassword')}
+                                onClick={() => showModal('resetPassword')}
                             >
                             cliquez ici
                             </Button>
@@ -213,7 +213,7 @@ Connexion.propTypes = {
     showModal: PropTypes.func.isRequired,
     handleClose: PropTypes.func.isRequired,
     authLogin: PropTypes.func.isRequired,
-    history: PropTypes.func.isRequired,
+    history: PropTypes.objectOf(PropTypes.any).isRequired,
     error: PropTypes.shape({
         response: PropTypes.object,
     }),

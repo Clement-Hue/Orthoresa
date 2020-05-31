@@ -15,7 +15,7 @@ export const socketMessage = (message, socket) => ({
  * @param {int} noActivatePatient: nombre de patient non activé de l'orthophoniste
  * connecté
  */
-export const nb_newPatient = (noActivatePatient) => ({
+export const nbNewPatient = (noActivatePatient) => ({
     type: actionTypes.NB_NEW_PATIENT,
     newPatient: noActivatePatient,
 });
@@ -25,7 +25,7 @@ export const nb_newPatient = (noActivatePatient) => ({
  * @param {int} noConfirmedRdv: nombre de rendez-vous non confirmé de l'orthphoniste
  * connecté
  */
-export const nb_newRdv = (noConfirmedRdv) => ({
+export const nbNewRdv = (noConfirmedRdv) => ({
     type: actionTypes.NB_NEW_RDV,
     newRdv: noConfirmedRdv,
 });
@@ -37,7 +37,7 @@ export const nb_newRdv = (noConfirmedRdv) => ({
  */
 export const newPatientMinusOne = () => (dispatch, getState) => {
     const { newPatient } = getState().alerteReducer;
-    dispatch(nb_newPatient(newPatient - 1));
+    dispatch(nbNewPatient(newPatient - 1));
 };
 
 /**
@@ -45,7 +45,7 @@ export const newPatientMinusOne = () => (dispatch, getState) => {
  */
 export const newPatientPlusOne = () => (dispatch, getState) => {
     const { newPatient } = getState().alerteReducer;
-    dispatch(nb_newPatient(newPatient + 1));
+    dispatch(nbNewPatient(newPatient + 1));
 };
 
 /**
@@ -54,7 +54,7 @@ export const newPatientPlusOne = () => (dispatch, getState) => {
  */
 export const newRdvMinusOne = () => (dispatch, getState) => {
     const { newRdv } = getState().alerteReducer;
-    dispatch(nb_newRdv(newRdv - 1));
+    dispatch(nbNewRdv(newRdv - 1));
 };
 
 
@@ -64,5 +64,5 @@ export const newRdvMinusOne = () => (dispatch, getState) => {
  */
 export const newRdvPlusOne = () => (dispatch, getState) => {
     const { newRdv } = getState().alerteReducer;
-    dispatch(nb_newRdv(newRdv + 1));
+    dispatch(nbNewRdv(newRdv + 1));
 };

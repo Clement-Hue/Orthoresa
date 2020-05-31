@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import {
     Button,
     CircularProgress,
@@ -17,10 +18,10 @@ import Alert from '@material-ui/lab/Alert';
 import moment from 'moment';
 import { connect } from 'react-redux';
 import axiosAuth from '#components/Axios';
-import * as actions_alerte from '#actions/alerte';
+import * as actionsAlerte from '#actions/alerte';
 
 
-const styles = (theme) => ({
+const styles = () => ({
     button: {
         backgroundColor: '#cc7000',
         borderRadius: 15,
@@ -41,59 +42,28 @@ class ModifRdvModal extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            dateDebut: moment(this.props.rdv.debut).format('YYYY-MM-DD'),
-            heureDebut: this.props.heureDebut,
-            heureFin: this.props.heureFin,
-            commentaire: this.props.rdv.commentaire,
-            confirme: this.props.rdv.confirme,
+            dateDebut: moment(props.rdv.debut).format('YYYY-MM-DD'),
+            heureDebutState: props.heureDebut,
+            heureFinState: props.heureFin,
+            commentaire: props.rdv.commentaire,
+            confirme: props.rdv.confirme,
             errors: [],
             errorIndicator: {},
-            alert_mail: false,
+            alertMail: false,
             loading: false,
         };
     }
-
-    /**
-     * Envoie les modifications du rendez-vous à la Base de donnée, et met à jour
-     * l'icone du menu, ou en cas d'erreur, les affiches à l'utilisateur
-     * @param  {} data: data à envoyer à la Base de donnée
-     */
-    Modify_Rendez_vous(data) {
-        this.setState({ loading: true });
-        axiosAuth.put(`/ortho/rendez_vous/${this.props.rdv.id}/update/`, data)
-            .then((response) => {
-                const update_rdv = response.data;
-                this.props.update_event(update_rdv, 'rdv');
-                this.props.closeModal();
-                // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été confirmé
-                const today = new Date();
-                if (data.debut >= today && this.props.rdv.confirme === false && data.confirme === true) {
-                    this.props.newRdvMinusOne();
-                }
-            }).catch((error) => {
-                const errors = [];
-                const errorIndicator = {};
-                const list_errors = error.response.data.errors;
-                list_errors.forEach((error) => {
-                    errors.push(error.message);
-                    errorIndicator[error.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                    loading: false,
-                });
-            });
-    }
-
 
     /**
      * Gére l'envoie du formulaire, émet une erreur si le début est avant la fin
      * ou créer les datas à envoyer à la Base de donnée
      */
     handleSubmit = () => {
-        const startDateTime = moment(`${this.state.dateDebut} ${this.state.heureDebut}`).toDate();
-        const endDateTime = moment(`${this.state.dateDebut} ${this.state.heureFin}`).toDate();
+        const {
+            dateDebut, heureDebutState, heureFinState, commentaire, confirme,
+        } = this.state;
+        const startDateTime = moment(`${dateDebut} ${heureDebutState}`).toDate();
+        const endDateTime = moment(`${dateDebut} ${heureFinState}`).toDate();
         const errors = [];
         const errorIndicator = {};
         if (startDateTime >= endDateTime) {
@@ -109,10 +79,10 @@ class ModifRdvModal extends Component {
             const data = {
                 debut: startDateTime,
                 fin: endDateTime,
-                commentaire: this.state.commentaire,
-                confirme: this.state.confirme,
+                commentaire,
+                confirme,
             };
-            this.Modify_Rendez_vous(data);
+            this.modifRdv(data);
         }
     };
 
@@ -124,16 +94,18 @@ class ModifRdvModal extends Component {
      * @param  {} e
      */
     handleInputChange = (e) => {
-        const { confirme, alert_mail } = this.state;
+        const { confirme, alertMail } = this.state;
+        const { rdv, heureDebut } = this.props;
         // met sous format pour pouvoir comparé avec dateDebut
-        const rdv_debut = moment(this.props.rdv.debut).format('YYYY-MM-DD');
+        const rdvDebut = moment(rdv.debut).format('YYYY-MM-DD');
         this.setState({
             [e.target.name]: e.target.value,
         }, () => {
-            if (confirme === true && (rdv_debut !== this.state.dateDebut || this.props.heureDebut !== this.state.heureDebut)) {
-                this.setState({ alert_mail: true });
-            } else if (alert_mail === true) {
-                this.setState({ alert_mail: false });
+            const { dateDebut, heureDebutState } = this.state;
+            if (confirme === true && (rdvDebut !== dateDebut || heureDebut !== heureDebutState)) {
+                this.setState({ alertMail: true });
+            } else if (alertMail === true) {
+                this.setState({ alertMail: false });
             }
         });
     };
@@ -145,7 +117,7 @@ class ModifRdvModal extends Component {
     handleSwitch = (e) => {
         this.setState({
             [e.target.name]: e.target.checked,
-            alert_mail: e.target.checked,
+            alertMail: e.target.checked,
         });
     };
 
@@ -159,12 +131,49 @@ class ModifRdvModal extends Component {
         }
     };
 
+    /**
+     * Envoie les modifications du rendez-vous à la Base de donnée, et met à jour
+     * l'icone du menu, ou en cas d'erreur, les affiches à l'utilisateur
+     * @param  {} data: data à envoyer à la Base de donnée
+     */
+    modifRdv(data) {
+        const {
+            updateEvent, closeModal, newRdvMinusOne, rdv,
+        } = this.props;
+        this.setState({ loading: true });
+        axiosAuth.put(`/ortho/rendez_vous/${rdv.id}/update/`, data)
+            .then((response) => {
+                const updatedRdv = response.data;
+                updateEvent(updatedRdv, 'rdv');
+                closeModal();
+                // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été confirmé
+                const today = new Date();
+                if (data.debut >= today && rdv.confirme === false && data.confirme === true) {
+                    newRdvMinusOne();
+                }
+            }).catch((error) => {
+                const errors = [];
+                const errorIndicator = {};
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                    errorIndicator[err.field] = true;
+                });
+                this.setState({
+                    errorIndicator,
+                    errors,
+                    loading: false,
+                });
+            });
+    }
+
+
     render() {
         const {
-            dateDebut, heureDebut, heureFin, commentaire,
+            dateDebut, heureDebutState, heureFinState, commentaire, confirme,
+            errors, alertMail, errorIndicator, loading,
         } = this.state;
-        const { errors, alert_mail, errorIndicator } = this.state;
-        const { classes } = this.props;
+        const { classes, rdv } = this.props;
         return (
             <>
                 <DialogTitle>
@@ -193,10 +202,10 @@ class ModifRdvModal extends Component {
                         >
                             <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
                             <Input
-                                name="heureDebut"
+                                name="heureDebutState"
                                 type="time"
                                 id="heureDebut-input"
-                                value={heureDebut}
+                                value={heureDebutState}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
@@ -207,10 +216,10 @@ class ModifRdvModal extends Component {
                         >
                             <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
                             <Input
-                                name="heureFin"
+                                name="heureFinState"
                                 type="time"
                                 id="heureFin-input"
-                                value={heureFin}
+                                value={heureFinState}
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
@@ -226,10 +235,10 @@ class ModifRdvModal extends Component {
                                 onChange={this.handleInputChange}
                             />
                         </FormControl>
-                        <FormGroup hidden={this.props.rdv.confirme} row>
+                        <FormGroup hidden={rdv.confirme} row>
                             <FormControlLabel
                                 control={
-                                    <Switch name="confirme" checked={this.state.confirme} onChange={this.handleSwitch} />
+                                    <Switch name="confirme" checked={confirme} onChange={this.handleSwitch} />
                                 }
                                 label="Confirmer le rendez-vous"
                             />
@@ -238,8 +247,8 @@ class ModifRdvModal extends Component {
                     </form>
                 </DialogContent>
                 <DialogActions>
-                    <div hidden={!alert_mail} className="col text-muted">Un email sera envoyé au patient</div>
-                    {(this.state.loading && alert_mail) ? (
+                    <div hidden={!alertMail} className="col text-muted">Un email sera envoyé au patient</div>
+                    {(loading && alertMail) ? (
                         <Button className={classes.button} variant="contained" disabled>
                             <CircularProgress size={24} />
                             Envoi du mail...
@@ -250,7 +259,7 @@ class ModifRdvModal extends Component {
                             variant="contained"
                             onClick={this.handleSubmit}
                         >
-Enregistrer
+                        Enregistrer
                         </Button>
                     )}
                 </DialogActions>
@@ -260,7 +269,26 @@ Enregistrer
 }
 
 const mapDispatchToProps = (dispatch) => ({
-    newRdvMinusOne: () => dispatch(actions_alerte.newRdvMinusOne()),
+    newRdvMinusOne: () => dispatch(actionsAlerte.newRdvMinusOne()),
 });
+
+
+ModifRdvModal.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+    newRdvMinusOne: PropTypes.func.isRequired,
+    updateEvent: PropTypes.func.isRequired,
+    rdv: PropTypes.shape({
+        debut: PropTypes.instanceOf(Date),
+        fin: PropTypes.instanceOf(Date),
+        id: PropTypes.string,
+        patient: PropTypes.string,
+        commentaire: PropTypes.string,
+        confirme: PropTypes.bool,
+        pris_par: PropTypes.string,
+    }).isRequired,
+    closeModal: PropTypes.func.isRequired,
+    heureDebut: PropTypes.string.isRequired,
+    heureFin: PropTypes.string.isRequired,
+};
 
 export default connect(null, mapDispatchToProps)(withStyles(styles)(ModifRdvModal));

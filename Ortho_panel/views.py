@@ -1,134 +1,139 @@
-from django.shortcuts import render, get_object_or_404
 from django.core.exceptions import ObjectDoesNotExist
-from rest_framework import generics,permissions,viewsets,mixins,status
-from rest_framework.views import APIView 
+from django.shortcuts import get_object_or_404
+from rest_framework import serializers
+from rest_framework import status
+from rest_framework.exceptions import NotFound
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
-from Website.permissions import IsOrthoPermission
-from .models import Rendez_vous, Absence, ParametreOrtho, HoraireJour
-from users.models import User, Patient
-from rest_framework import serializers
-from Website.mixins import ApiErrorsMixin
-from Website.utils import inline_serializer
-from .serializers import InputParametreSerializer 
-from .services import (active_patient, change_rdv_duration,ajout_patient, supprime_patient, 
-    create_absence, update_absence, supprime_absence, create_rendezVous,update_rendezVous,
-    supprime_rendezVous, update_parametre)
-from .querysets import (get_absence, get_rendez_vous)
+from rest_framework.views import APIView
 
-class AbsenceListeView(ApiErrorsMixin,IsOrthoPermission,APIView):
+from Website.mixins import ApiErrorsMixin
+from Website.permissions import IsOrthoPermission
+from Website.utils import inline_serializer
+from users.models import User, Patient
+from .models import Rendez_vous, Absence, ParametreOrtho, HoraireJour
+from .querysets import (get_absence, get_rendez_vous)
+from .serializers import InputParametreSerializer
+from .services import (active_patient, change_rdv_duration, ajout_patient, supprime_patient,
+                       create_absence, update_absence, supprime_absence, create_rendezVous, update_rendezVous,
+                       supprime_rendezVous, update_parametre)
+
+
+class AbsenceListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = Absence
-            fields = ["id","debut","fin","raison"]
+            fields = ["id", "debut", "fin", "raison"]
 
-    serializer_class = OutputSerializer 
+    serializer_class = OutputSerializer
 
-
-    def get(self,request,dateDebut,dateFin):
-        queryset =  get_absence(ortho=self.request.user,dateDebut=dateDebut,dateFin=dateFin)   
-        serializer = self.OutputSerializer(queryset,many=True)
+    def get(self, request, dateDebut, dateFin):
+        queryset = get_absence(ortho=self.request.user, dateDebut=dateDebut, dateFin=dateFin)
+        serializer = self.OutputSerializer(queryset, many=True)
         return Response(serializer.data)
 
-class AbsenceDetailView(ApiErrorsMixin,IsOrthoPermission,APIView):
+
+class AbsenceDetailView(ApiErrorsMixin, IsOrthoPermission, APIView):
     """
     Non utilisé
     """
+
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = Absence
-            fields = ["id","debut","fin","raison"]
+            fields = ["id", "debut", "fin", "raison"]
 
-    serializer_class = OutputSerializer 
+    serializer_class = OutputSerializer
 
     def get_queryset(self):
         return Absence.objects.filter(ortho=self.request.user)
 
-    def get(self,request,abs_id):
-        absence = get_object_or_404(self.get_queryset(),pk=abs_id)
+    def get(self, request, abs_id):
+        absence = get_object_or_404(self.get_queryset(), pk=abs_id)
         serializer = self.OutputSerializer(absence)
         return Response(serializer.data)
 
 
-class AbsenceCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
+class AbsenceCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
         raison = serializers.CharField(allow_blank=True)
 
-
-    def post(self,request):
+    def post(self, request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        absence = create_absence(ortho=self.request.user,**serializer.validated_data)
+        absence = create_absence(ortho=self.request.user, **serializer.validated_data)
         data = {
-            "id":absence.id,
-            "debut":absence.debut,
+            "id": absence.id,
+            "debut": absence.debut,
             "fin": absence.fin,
-            "raison":absence.raison
+            "raison": absence.raison
         }
-        return Response(data=data,status=status.HTTP_201_CREATED)
- 
+        return Response(data=data, status=status.HTTP_201_CREATED)
 
-class AbsenceUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
+
+class AbsenceUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
         raison = serializers.CharField(allow_blank=True)
 
-
-    def put(self,request,abs_id):
+    def put(self, request, abs_id):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        absence = get_object_or_404(Absence,pk=abs_id,ortho=self.request.user)
-        absence = update_absence(ortho=self.request.user,absence=absence,**serializer.validated_data)
+        absence = get_object_or_404(Absence, pk=abs_id, ortho=self.request.user)
+        absence = update_absence(ortho=self.request.user, absence=absence, **serializer.validated_data)
         data = {
-            "id":absence.id,
-            "debut":absence.debut,
+            "id": absence.id,
+            "debut": absence.debut,
             "fin": absence.fin,
-            "raison":absence.raison
+            "raison": absence.raison
         }
-        return Response(data=data,status=status.HTTP_200_OK)
+        return Response(data=data, status=status.HTTP_200_OK)
 
 
-class AbsenceSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
+class AbsenceSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
-    def delete(self,request,abs_id):
-        absence = get_object_or_404(Absence,pk=abs_id,ortho=self.request.user)
+    def delete(self, request, abs_id):
+        absence = get_object_or_404(Absence, pk=abs_id, ortho=self.request.user)
         supprime_absence(absence=absence)
         return Response(status=status.HTTP_200_OK)
 
 
-class Rendez_vousListeView(ApiErrorsMixin,IsOrthoPermission,APIView):
+class Rendez_vousListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class OutputSerializer(serializers.ModelSerializer):
-        patient = inline_serializer(many= False, fields={
+        patient = inline_serializer(many=False, fields={
             "nom": serializers.CharField(),
             "prenom": serializers.CharField(),
         })
+
         class Meta:
             model = Rendez_vous
-            fields = ['id','debut','fin',"confirme",'patient',"commentaire","pris_par"]
+            fields = ['id', 'debut', 'fin', "confirme", 'patient', "commentaire", "pris_par"]
 
     serializer_class = OutputSerializer
 
-    def get(self,request,dateDebut,dateFin):
-        queryset = get_rendez_vous(ortho=self.request.user,dateDebut=dateDebut,dateFin=dateFin)
-        serializer = self.OutputSerializer(queryset,many=True)
+    def get(self, request, dateDebut, dateFin):
+        queryset = get_rendez_vous(ortho=self.request.user, dateDebut=dateDebut, dateFin=dateFin)
+        serializer = self.OutputSerializer(queryset, many=True)
         return Response(serializer.data)
 
 
-class Rendez_vousDetailView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
+class Rendez_vousDetailView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
     """
     Non utilisé
     """
+
     class OutputSerializer(serializers.ModelSerializer):
-        patient = inline_serializer(many= False, fields={
+        patient = inline_serializer(many=False, fields={
             "nom": serializers.CharField(),
             "prenom": serializers.CharField(),
         })
+
         class Meta:
             model = Rendez_vous
-            fields = ['id','debut','fin','commentaire',"confirme",'patient']
+            fields = ['id', 'debut', 'fin', 'commentaire', "confirme", 'patient']
 
     serializer_class = OutputSerializer
 
@@ -136,204 +141,204 @@ class Rendez_vousDetailView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
         queryset = Rendez_vous.objects.select_related('patient').filter(patient__Patient__ortho=self.request.user)
         return queryset
 
-    def get(self,request,rdv_id):
-        rendez_vous = get_object_or_404(self.get_queryset(),pk=rdv_id)
+    def get(self, request, rdv_id):
+        rendez_vous = get_object_or_404(self.get_queryset(), pk=rdv_id)
         serializer = self.OutputSerializer(rendez_vous)
         return Response(serializer.data)
 
 
-class Rendez_vousCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
+class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
         patient = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(),
-        error_messages={
-            "null":"Veuillez choisir un patient"
-        })
-        commentaire = serializers.CharField(allow_blank= True)
+                                                     error_messages={
+                                                         "null": "Veuillez choisir un patient"
+                                                     })
+        commentaire = serializers.CharField(allow_blank=True)
         confirme = serializers.BooleanField()
 
-
-    def post(self,request):
+    def post(self, request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        rendez_vous = create_rendezVous(ortho=self.request.user,pris_par=Rendez_vous.Role.ORTHO,**serializer.validated_data)
+        rendez_vous = create_rendezVous(ortho=self.request.user, pris_par=Rendez_vous.Role.ORTHO,
+                                        **serializer.validated_data)
         data = {
-            "id":rendez_vous.id,
+            "id": rendez_vous.id,
             "debut": rendez_vous.debut,
             "fin": rendez_vous.fin,
-            "confirme":rendez_vous.confirme,
+            "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire,
             "patient": {
-                "nom":rendez_vous.patient.nom,
+                "nom": rendez_vous.patient.nom,
                 "prenom": rendez_vous.patient.prenom
             }
         }
-        return Response(data=data,status=status.HTTP_201_CREATED)
+        return Response(data=data, status=status.HTTP_201_CREATED)
 
 
-class Rendez_vousUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
+class Rendez_vousUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
-        commentaire = serializers.CharField(allow_blank= True)
+        commentaire = serializers.CharField(allow_blank=True)
         confirme = serializers.BooleanField()
 
-
-    def put(self,request,rdv_id):
+    def put(self, request, rdv_id):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        rendez_vous = get_object_or_404(Rendez_vous.objects.select_related("patient"),pk=rdv_id,patient__Patient__ortho=self.request.user)
-        rendez_vous = update_rendezVous(ortho=self.request.user,rendez_vous=rendez_vous,**serializer.validated_data)
+        rendez_vous = get_object_or_404(Rendez_vous.objects.select_related("patient"), pk=rdv_id,
+                                        patient__Patient__ortho=self.request.user)
+        rendez_vous = update_rendezVous(ortho=self.request.user, rendez_vous=rendez_vous, **serializer.validated_data)
         data = {
-            "id":rendez_vous.id,
+            "id": rendez_vous.id,
             "debut": rendez_vous.debut,
             "fin": rendez_vous.fin,
-            "confirme":rendez_vous.confirme,
+            "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire,
             "patient": {
-                "nom":rendez_vous.patient.nom,
+                "nom": rendez_vous.patient.nom,
                 "prenom": rendez_vous.patient.prenom
             }
         }
-        return Response(data=data,status=status.HTTP_200_OK)
+        return Response(data=data, status=status.HTTP_200_OK)
 
 
-class Rendez_vousSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
+class Rendez_vousSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
-    def delete(self,request,rdv_id):
-        supprime_rendezVous(rdv_id=rdv_id,ortho=request.user)
+    def delete(self, request, rdv_id):
+        supprime_rendezVous(rdv_id=rdv_id, ortho=request.user)
         return Response(status=status.HTTP_200_OK)
 
 
-class ParametreListView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
-
+class ParametreListView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
     class OutputSerializer(serializers.ModelSerializer):
         class HoraireJourSerializer(serializers.ModelSerializer):
             class Meta:
-                model = HoraireJour 
-                fields = ["id",'jourOnOff', 'debut_jour', 'fin_jour',"debutPause_midi","finPause_midi"]
+                model = HoraireJour
+                fields = ["id", 'jourOnOff', 'debut_jour', 'fin_jour', "debutPause_midi", "finPause_midi"]
+
         lundi = HoraireJourSerializer()
         mardi = HoraireJourSerializer()
         mercredi = HoraireJourSerializer()
         jeudi = HoraireJourSerializer()
         vendredi = HoraireJourSerializer()
         samedi = HoraireJourSerializer()
+
         class Meta:
             model = ParametreOrtho
             fields = ["nb_semaineOuverte_rdv",
-                    "lundi","mardi","mercredi","jeudi","vendredi","samedi"]
+                      "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
 
-    serializer_class = OutputSerializer 
+    serializer_class = OutputSerializer
 
     def list(self, request, *args, **kwargs):
         try:
-            queryset = ParametreOrtho.objects.select_related("lundi","mardi","mercredi","jeudi","vendredi","samedi").get(ortho=self.request.user)
+            queryset = ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi", "jeudi", "vendredi",
+                                                             "samedi").get(ortho=self.request.user)
         except ObjectDoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            raise NotFound
 
         serializer = self.get_serializer(queryset, many=False)
         return Response(serializer.data)
 
-class ParametreUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
-    def put(self,request):
+class ParametreUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
+
+    def put(self, request):
         serializer = InputParametreSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        
-        parametre = get_object_or_404(ParametreOrtho.objects.select_related("lundi").select_related("mardi").\
-            select_related("mercredi").select_related("jeudi").select_related("vendredi").\
-            select_related("samedi"),ortho=self.request.user)
-        update_parametre(parametre=parametre,**serializer.validated_data)
+
+        parametre = get_object_or_404(ParametreOrtho.objects.select_related("lundi").select_related("mardi"). \
+                                      select_related("mercredi").select_related("jeudi").select_related("vendredi"). \
+                                      select_related("samedi"), ortho=self.request.user)
+        update_parametre(parametre=parametre, **serializer.validated_data)
         return Response(status=status.HTTP_200_OK)
 
 
-
-
-class PatientListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
+class PatientListeView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
     """
     Affichage des patient et de leur duré de rendez-vous par défault dans le panel ortho
     """
+
     class OutputSerializer(serializers.ModelSerializer):
-        details = inline_serializer(source="Patient",many=False, fields={
+        details = inline_serializer(source="Patient", many=False, fields={
             "rdv_duration": serializers.DurationField()
         })
+
         class Meta:
             model = User
-            fields = ['id','nom',"prenom","is_active","details"]
-    
+            fields = ['id', 'nom', "prenom", "is_active", "details"]
+
     serializer_class = OutputSerializer
 
     def get_queryset(self):
         return User.objects.select_related("Patient").filter(Patient__ortho=self.request.user)
-    
 
-class PatientActiveListeView(ApiErrorsMixin,IsOrthoPermission,ListAPIView):
+
+class PatientActiveListeView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
     """
     Liste des patient active pour prendre rendez-vous dans l'agenda
     """
+
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
             model = User
-            fields = ["id","nom","prenom"]
-        
+            fields = ["id", "nom", "prenom"]
+
     serializer_class = OutputSerializer
-     
+
     def get_queryset(self):
-        return User.objects.filter(is_active=True,Patient__ortho=self.request.user) 
-     
+        return User.objects.filter(is_active=True, Patient__ortho=self.request.user)
 
-class PatientActivationView(ApiErrorsMixin,IsOrthoPermission,APIView):
 
-    def put(self,request,patient_id):
-        patient = get_object_or_404(User,id=patient_id,Patient__ortho=self.request.user)
-        active_patient(ortho=self.request.user,patient=patient)
+class PatientActivationView(ApiErrorsMixin, IsOrthoPermission, APIView):
+
+    def put(self, request, patient_id):
+        patient = get_object_or_404(User, id=patient_id, Patient__ortho=self.request.user)
+        active_patient(ortho=self.request.user, patient=patient)
         return Response(status=status.HTTP_200_OK)
-        
-class PatientCreateView(ApiErrorsMixin,IsOrthoPermission,APIView):
+
+
+class PatientCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
         nom = serializers.CharField()
         prenom = serializers.CharField()
-        numero_tel = serializers.CharField(required=False,allow_blank=True)
+        numero_tel = serializers.CharField(required=False, allow_blank=True)
         email = serializers.EmailField()
 
-    def post(self,request):
+    def post(self, request):
         serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True) 
-        patient = ajout_patient(ortho=request.user,**serializer.validated_data)
+        serializer.is_valid(raise_exception=True)
+        patient = ajout_patient(ortho=request.user, **serializer.validated_data)
         data = {
-            "id": patient.id, "nom": patient.nom,"prenom":patient.prenom, "is_active":patient.is_active,
+            "id": patient.id, "nom": patient.nom, "prenom": patient.prenom, "is_active": patient.is_active,
             "details": {
                 "rdv_duration": str(Rendez_vous.DUREE_RDV_DEFAULT)
             }
         }
-        return Response(data=data,status=status.HTTP_201_CREATED)
+        return Response(data=data, status=status.HTTP_201_CREATED)
 
 
+class PatientSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
-class PatientSupprimeView(ApiErrorsMixin,IsOrthoPermission,APIView):
-
-    def delete(self,request,patient_id):
-        patient = get_object_or_404(User,id=patient_id,Patient__ortho=self.request.user)
+    def delete(self, request, patient_id):
+        patient = get_object_or_404(User, id=patient_id, Patient__ortho=self.request.user)
         supprime_patient(patient=patient)
         return Response(status=status.HTTP_200_OK)
 
 
-
-class PatientUpdateView(ApiErrorsMixin,IsOrthoPermission,APIView):
+class PatientUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
     """
     Permet de changer les infos du patient du model patient
     """
+
     class InputSerializer(serializers.Serializer):
         rdv_duration = serializers.DurationField()
 
-
-    def put(self,request,patient_id):
+    def put(self, request, patient_id):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        patient = get_object_or_404(Patient,patient=patient_id,ortho=self.request.user)
-        change_rdv_duration(patient=patient,**serializer.validated_data)
+        patient = get_object_or_404(Patient, patient=patient_id, ortho=self.request.user)
+        change_rdv_duration(patient=patient, **serializer.validated_data)
         return Response(status=status.HTTP_200_OK)
-
-
-

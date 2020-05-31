@@ -24,7 +24,7 @@ import { connect } from 'react-redux';
 import moment from 'moment';
 import durationFormat from 'moment-duration-format';
 import axiosAuth from '#components/Axios';
-import { AjoutPatientModal } from '.';
+import AjoutPatientModal from './AjoutPatient.modal';
 import * as actionsAlerte from '#actions/alerte';
 
 durationFormat(moment);
@@ -85,6 +85,7 @@ class listePatientPage extends Component {
         this.deletePatient = this.deletePatient.bind(this);
         this.handleDeletePatient = this.handleDeletePatient.bind(this);
         this.activePatient = this.activePatient.bind(this);
+        this.changePatientRdvDuration = this.changePatientRdvDuration.bind(this);
     }
 
 
@@ -126,33 +127,6 @@ class listePatientPage extends Component {
 
 
     /**
-     * Change la durée de rendez-vous d'un patient donnée
-     * @param {int} patientId: id du patient à changer la durée de rendez-vous
-     * @param {object} e:
-     */
-    changePatientRdvDuration = (patientId, e, value) => {
-        const rdvDuration = moment.duration(value, 'minutes').format('HH:mm:ss');
-        axiosAuth.put(`/ortho/patient/${patientId}/update/`, {
-            rdv_duration: rdvDuration,
-        })
-            .then(() => {
-                this.setState({
-                    successChange: true,
-                });
-            })
-            .catch((error) => {
-                const errors = [];
-                const listErrors = error.response.data.errors;
-                listErrors.forEach((err) => {
-                    errors.push(err.message);
-                });
-                this.setState({
-                    errors,
-                });
-            });
-    };
-
-    /**
      * Ajoute un patient à la liste
      * @param {object} newPatient: information du patient dans un object
      */
@@ -187,7 +161,6 @@ class listePatientPage extends Component {
                                 <TableRow className={classes.tableRow} key={patient.id}>
                                     <StyledTableCell style={{ width: '60%' }}>
                                         {patient.nom}
-                                        {' '}
                                         {patient.prenom}
                                     </StyledTableCell>
                                     <StyledTableCell style={{ textAlign: 'center' }}>
@@ -196,7 +169,7 @@ class listePatientPage extends Component {
                                             : (
                                                 <Button
                                                     className={classes.activeButton}
-                                                    onClick={this.activePatient(patient.id)}
+                                                    onClick={() => this.activePatient(patient.id)}
                                                 >
                                                 Accepter
                                                 </Button>
@@ -205,7 +178,9 @@ class listePatientPage extends Component {
                                     <StyledTableCell>
                                         <Button
                                             color="secondary"
-                                            onClick={this.handleDeletePatient(patient.id, true)}
+                                            onClick={
+                                                () => this.handleDeletePatient(patient.id, true)
+                                            }
                                         >
                                             Refuser
                                         </Button>
@@ -246,8 +221,7 @@ class listePatientPage extends Component {
                             patient.is_active ? (
                                 <TableRow className={classes.tableRow} key={patient.id}>
                                     <StyledTableCell>
-                                        {patient.nom}
-                                        {patient.prenom}
+                                        {`${patient.prenom} ${patient.nom}`}
                                     </StyledTableCell>
                                     <StyledTableCell>
                                         <Slider
@@ -259,7 +233,9 @@ class listePatientPage extends Component {
                                             getAriaValueText={this.valuetext}
                                             aria-labelledby="slider-patient-rdvDuration"
                                             onChangeCommitted={
-                                                this.changePatientRdvDuration(patient.id)
+                                                (e, value) => this.changePatientRdvDuration(
+                                                    patient.id, e, value,
+                                                )
                                             }
                                             step={15}
                                             marks={marks}
@@ -275,7 +251,9 @@ class listePatientPage extends Component {
                                             className={classes.buttonDelete}
                                             color="secondary"
                                             variant="contained"
-                                            onClick={this.handleDeletePatient(patient.id, false)}
+                                            onClick={
+                                                () => this.handleDeletePatient(patient.id, false)
+                                            }
                                         >
                                             Supprimer
                                         </Button>
@@ -341,6 +319,33 @@ class listePatientPage extends Component {
     handleCloseConfirme = () => {
         this.setState({ showConfirme: false });
     };
+
+    /**
+     * Change la durée de rendez-vous d'un patient donnée
+     * @param {int} patientId: id du patient à changer la durée de rendez-vous
+     * @param {object} e:
+     */
+    changePatientRdvDuration(patientId, e, value) {
+        const rdvDuration = moment.duration(value, 'minutes').format('HH:mm:ss');
+        axiosAuth.put(`/ortho/patient/${patientId}/update/`, {
+            rdv_duration: rdvDuration,
+        })
+            .then(() => {
+                this.setState({
+                    successChange: true,
+                });
+            })
+            .catch((error) => {
+                const errors = [];
+                const listErrors = error.response.data.errors;
+                listErrors.forEach((err) => {
+                    errors.push(err.message);
+                });
+                this.setState({
+                    errors,
+                });
+            });
+    }
 
     /**
      * Ouvre le dialog de confirmation et met à jour le state patientId
@@ -495,7 +500,11 @@ listePatientPage.propTypes = {
         debut: PropTypes,
         patient: PropTypes.objectOf(PropTypes.string),
         confirme: PropTypes.bool,
-    }).isRequired,
+    }),
+};
+
+listePatientPage.defaultProps = {
+    socketMessage: null,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(withStyles(styles)(listePatientPage));

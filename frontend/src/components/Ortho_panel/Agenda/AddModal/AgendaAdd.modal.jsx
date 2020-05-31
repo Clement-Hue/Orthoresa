@@ -7,7 +7,7 @@ import AbsenceModal from './Absence.modal';
 import RendezVousModal from './RendezVous.modal';
 
 
-const styles = (theme) => ({});
+const styles = () => ({});
 
 const MyTabs = withStyles({
     root: {
@@ -29,7 +29,7 @@ const Mytab = withStyles({
 })(Tab);
 
 
-class Agenda_AddModal extends Component {
+class AgendaAddModal extends Component {
     constructor() {
         super();
         this.state = {
@@ -40,6 +40,22 @@ class Agenda_AddModal extends Component {
             heureFin: '',
             tab: 0,
         };
+    }
+
+    /**
+     * Check si c'est une range selection ou un click selection et met à
+     * jour les states en conséquence * pour pré-remplir les formulaire
+     * d'ajout d'absence ou de rendez-vous
+     */
+    componentDidMount() {
+        const { selectedCell } = this.props;
+        this.setState({
+            dateDebut: moment(selectedCell.start).format('YYYY-MM-DD'),
+            heureDebut: moment(selectedCell.start).format('HH:mm'),
+            dateFin: moment(selectedCell.end).format('YYYY-MM-DD'),
+            heureFin: moment(selectedCell.end).format('HH:mm'),
+            modalName: 'rendezVous',
+        });
     }
 
     /**
@@ -56,21 +72,40 @@ class Agenda_AddModal extends Component {
     /**
      * Switch de entre le modal absence ou rendez-vous
      */
-    switchModal = ({ modal }) => (
-        <>
-            {{
-                rendez_vous: <RendezVousModal {...this.props} {...this.state} />,
-                absence: <AbsenceModal {...this.props} {...this.state} />,
-            }[modal]}
-        </>
-    );
+    switchModal = ({ modal }) => {
+        const { newEvent, closeModal } = this.props;
+        const {
+            dateDebut, dateFin, heureFin, heureDebut,
+        } = this.state;
+        return (
+            <>
+                {{
+                    rendezVous: <RendezVousModal
+                        newEvent={newEvent}
+                        closeModal={closeModal}
+                        dateDebut={dateDebut}
+                        heureDebut={heureDebut}
+                        heureFin={heureFin}
+                    />,
+                    absence: <AbsenceModal
+                        newEvent={newEvent}
+                        closeModal={closeModal}
+                        dateDebut={dateDebut}
+                        dateFin={dateFin}
+                        heureDebut={heureDebut}
+                        heureFin={heureFin}
+                    />,
+                }[modal]}
+            </>
+        );
+    };
 
     /**
      * Permet de basculer du modal ajout rendez-vous et absence lors du clique sur le tab
      */
     handleChangeTab = (event, tab) => {
         let modalName = '';
-        if (tab === 0) modalName = 'rendez_vous';
+        if (tab === 0) modalName = 'rendezVous';
         else if (tab === 1) modalName = 'absence';
         this.setState({
             modalName,
@@ -78,19 +113,6 @@ class Agenda_AddModal extends Component {
         });
     };
 
-    /**
-     * Check si c'est une range selection ou un click selection et met à jour les states en conséquence
-     * pour pré-remplir les formulaire d'ajout d'absence ou de rendez-vous
-     */
-    componentDidMount() {
-        this.setState({
-            dateDebut: moment(this.props.selected_cell.start).format('YYYY-MM-DD'),
-            heureDebut: moment(this.props.selected_cell.start).format('HH:mm'),
-            dateFin: moment(this.props.selected_cell.end).format('YYYY-MM-DD'),
-            heureFin: moment(this.props.selected_cell.end).format('HH:mm'),
-            modalName: 'rendez_vous',
-        });
-    }
 
     render() {
         const { modalName, tab } = this.state;
@@ -113,10 +135,11 @@ class Agenda_AddModal extends Component {
     }
 }
 
-AbsenceModal.propTypes = {
-    new_event: PropTypes.func.isRequired,
-    selected_cell: PropTypes.object.isRequired,
+AgendaAddModal.propTypes = {
+    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+    newEvent: PropTypes.func.isRequired,
+    selectedCell: PropTypes.objectOf(PropTypes.any).isRequired,
     closeModal: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(Agenda_AddModal);
+export default withStyles(styles)(AgendaAddModal);

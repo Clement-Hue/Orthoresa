@@ -218,7 +218,11 @@ ResetPassword.propTypes = {
     classes: PropTypes.objectOf(PropTypes.string).isRequired,
     hidenTab: PropTypes.func.isRequired,
     handleClose: PropTypes.func.isRequired,
-    spinnerModal: PropTypes.elementType.isRequired,
+    spinnerModal: PropTypes.elementType,
+};
+
+ResetPassword.defaultProps = {
+    spinnerModal: null,
 };
 
 

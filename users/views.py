@@ -36,7 +36,7 @@ class MyTokenObtainPairView(TokenObtainPairView):
         serializer.is_valid(raise_exception=True)
         user = serializer.user
         data = serializer.validated_data 
-        data["is_ortho"] = user.is_ortho
+        data["isOrtho"] = user.is_ortho
         if user.is_ortho:
             data['notifications'] = get_notifications(ortho=user)
         return Response(data=data, status=status.HTTP_200_OK)
