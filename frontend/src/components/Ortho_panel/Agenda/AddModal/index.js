@@ -1,3 +1,3 @@
-export { default as AbsenceModal } from './Absence.modal';
-export { default as AgendaAddModal } from './AgendaAdd.modal';
-export { default as RendezVousModal } from './RendezVous.modal';
+export { default as AddAbsence } from './AddAbsence';
+export { default as AddContainer } from './AddModalContainer';
+export { default as AddRendezVous } from './AddRendezVous';

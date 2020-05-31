@@ -10,8 +10,8 @@ import frLocale from '@fullcalendar/core/locales/fr';
 import './fullcalendar.scss'; // webpack must be configured to do this
 import interactionPlugin from '@fullcalendar/interaction';
 import axiosAuth from '#components/Axios';
-import { AgendaAddModal } from './AddModal';
-import { InfoRdvModal, ModifAbsModal } from './EditModal';
+import { AddContainer } from './AddModal';
+import { InfoRdvModal, EditAbsence } from './EditModal';
 
 const colorRdvConfirme = '#7fdae6';
 const colorRdvNonConfirme = '#2737d6';
@@ -389,7 +389,7 @@ class AgendaPage extends Component {
                     onClose={this.closeAddModal}
                     aria-labelledby="form-add-event"
                 >
-                    <AgendaAddModal
+                    <AddContainer
                         newEvent={this.addEvent}
                         selectedCell={selectedCell}
                         closeModal={this.closeAddModal}
@@ -422,7 +422,7 @@ class AgendaPage extends Component {
                     aria-labelledby="form-abs"
                 >
 
-                    <ModifAbsModal
+                    <EditAbsence
                         updateEvent={this.updateEvent}
                         deleteEvent={this.deleteEvent}
                         closeModal={this.closeAbsEditdModal}

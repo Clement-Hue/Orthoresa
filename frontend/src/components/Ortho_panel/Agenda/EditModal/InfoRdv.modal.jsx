@@ -21,7 +21,7 @@ import { withStyles } from '@material-ui/core/styles';
 import moment from 'moment';
 import { connect } from 'react-redux';
 import axiosAuth from '#components/Axios';
-import ModifRdvModal from './ModifRdv.modal';
+import EditRendezVous from './EditRendezVous';
 import * as actionsAlerte from '#actions/alerte';
 
 const TooltipEmail = withStyles({
@@ -130,12 +130,11 @@ class InfoRdvModal extends Component {
         const { updateEvent, closeModal } = this.props;
         if (showModifyModal) {
             return (
-                <ModifRdvModal
+                <EditRendezVous
                     rdv={rdv}
                     updateEvent={updateEvent}
                     closeModal={closeModal}
-                    heureDebut={heureDebut}
-                    heureFin={heureFin}
+                    heures={{ debut: heureDebut, fin: heureFin }}
                 />
             );
         }
