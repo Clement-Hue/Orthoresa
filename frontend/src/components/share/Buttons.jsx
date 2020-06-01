@@ -14,7 +14,7 @@ const TooltipButton = withStyles({
 
 function MyButton(props) {
     const {
-        classes, onClick, tooltip, loading, text, disabled,
+        classes, onClick, tooltip, loading, children, disabled,
     } = props;
     return (
         <>
@@ -30,7 +30,7 @@ function MyButton(props) {
                     placement="top"
                 >
                     <Button classes={classes} disabled={disabled} variant="contained" onClick={onClick}>
-                        { text }
+                        {children}
                     </Button>
                 </TooltipButton>
             )}
@@ -40,7 +40,10 @@ function MyButton(props) {
 
 MyButton.propTypes = {
     classes: PropTypes.objectOf(PropTypes.string).isRequired,
-    text: PropTypes.string.isRequired,
+    children: PropTypes.oneOfType([
+        PropTypes.arrayOf(PropTypes.node),
+        PropTypes.node,
+    ]).isRequired,
     disabled: PropTypes.bool,
     loading: PropTypes.bool,
     onClick: PropTypes.func.isRequired,

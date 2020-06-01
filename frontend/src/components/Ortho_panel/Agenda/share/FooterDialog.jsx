@@ -15,9 +15,10 @@ function FooterDialog(props) {
             <ButtonNormal
                 loading={loading}
                 tooltip={tooltipButton1}
-                text={buttonText[0]}
                 onClick={handleSubmit}
-            />
+            >
+                {buttonText[0]}
+            </ButtonNormal>
         );
     }
     if (buttonText.length === 2) {
@@ -26,15 +27,17 @@ function FooterDialog(props) {
                 <ButtonDelete
                     loading={loading}
                     tooltip={tooltipButton1}
-                    text={buttonText[0]}
                     onClick={handleDelete}
-                />
+                >
+                    {buttonText[0]}
+                </ButtonDelete>
 
                 <ButtonNormal
                     loading={loading}
-                    text={buttonText[1]}
                     onClick={handleSubmit}
-                />
+                >
+                    {buttonText[1]}
+                </ButtonNormal>
 
             </Grid>
         );

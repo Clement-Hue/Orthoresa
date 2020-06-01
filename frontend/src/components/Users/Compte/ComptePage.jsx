@@ -1,96 +1,6 @@
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import {
-    Box,
-    Button,
-    FormControl,
-    Grid,
-    Input,
-    InputLabel,
-    Tab,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Tabs,
-    Typography,
-} from '@material-ui/core';
-import { withStyles } from '@material-ui/core/styles';
-import {
-    Info, Lock,
-} from '@material-ui/icons';
 import axiosAuth from '#components/Axios';
-import { Feedback } from '#components/share';
-import Field from './Field';
-
-const TabPanel = (props) => {
-    const { children, value, index } = props;
-    return (
-        <Typography
-            component="div"
-            role="tabpanel"
-            hidden={value !== index}
-            id={`vertical-tabpanel-${index}`}
-            aria-labelledby={`vertical-tab-${index}`}
-        >
-            {value === index && <Box pl={4}>{children}</Box>}
-        </Typography>
-    );
-};
-
-TabPanel.propTypes = {
-    value: PropTypes.number.isRequired,
-    index: PropTypes.number.isRequired,
-    children: PropTypes.element.isRequired,
-};
-
-const styles = () => ({
-    form: {
-        maxWidth: '60%',
-    },
-    table: {
-        maxWidth: '80%',
-    },
-    tableHead: {
-        backgroundColor: '#858585',
-    },
-    tableRow: {
-        '&:nth-of-type(odd)': {
-            backgroundColor: '#ededed',
-        },
-        '&:hover': {
-            backgroundColor: '#e5e5e5',
-        },
-    },
-});
-
-const SaveButton = withStyles((theme) => ({
-    root: {
-        backgroundColor: '#cc7000',
-        borderRadius: 15,
-        marginTop: theme.spacing(2),
-        '&:disabled': {
-            backgroundColor: '#FF8C00',
-        },
-        '&:hover': {
-            backgroundColor: '#ffa333',
-        },
-    },
-}))(Button);
-
-const Mytab = withStyles({
-    root: {
-        maxWidth: 100,
-        fontSize: 12,
-    },
-    selected: {
-        backgroundColor: '#007bff',
-        color: 'white',
-    },
-})(Tab);
-
+import CompteContainer from './CompteContainer';
 
 class ComptePage extends Component {
     constructor() {
@@ -120,7 +30,6 @@ class ComptePage extends Component {
     componentDidMount() {
         this.getUserData();
     }
-
 
     /**
      * Charge du serveur les informations personnelles de l'utilisateur
@@ -328,139 +237,28 @@ class ComptePage extends Component {
 
     render() {
         const {
-            user, fields, tabValue, errorIndicator,
+            user, fields, tabValue, errorIndicator, errors, successMessage,
         } = this.state;
-        const { errors, successMessage } = this.state;
-        const { classes } = this.props;
         return (
-            <Grid justify="center" container>
-                <Feedback
-                    errors={errors}
-                    show={successMessage}
-                    handleClose={this.handleCloseAlert}
-                />
-                <Tabs
-                    orientation="vertical"
-                    value={tabValue}
-                    onChange={this.handleTabChange}
-                    aria-label="tab compte"
-                    className={classes.tabs}
-                    centered
-                >
-                    <Mytab icon={<Info fontSize="small" />} label="Informations personnelles" />
-                    <Mytab icon={<Lock fontSize="small" />} label="Changer de mot de passe" />
-                </Tabs>
-                <Grid xs={7} item>
-                    <TabPanel value={tabValue} index={0}>
-                        <TableContainer>
-                            <Table size="small" className={classes.table}>
-                                <TableHead>
-                                    <TableRow className={classes.tableHead}>
-                                        <TableCell colSpan="2"> Informations personnelles</TableCell>
-                                        <TableCell colSpan="1"> Modifier</TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    <TableRow className={classes.tableRow}>
-                                        <Field
-                                            defaultValue={user.nom}
-                                            name="Nom"
-                                            fieldName="nom"
-                                            edit={fields.nom}
-                                            handleEdit={this.handleEdit}
-                                            handleCancelEdit={this.handleCancelEdit}
-                                            handleSubmit={this.updateUserData}
-                                            handleInputChange={this.handleInputUserChange}
-                                        />
-                                    </TableRow>
-                                    <TableRow className={classes.tableRow}>
-                                        <Field
-                                            defaultValue={user.prenom}
-                                            name="Prénom"
-                                            fieldName="prenom"
-                                            edit={fields.prenom}
-                                            handleEdit={this.handleEdit}
-                                            handleCancelEdit={this.handleCancelEdit}
-                                            handleSubmit={this.updateUserData}
-                                            handleInputChange={this.handleInputUserChange}
-                                        />
-                                    </TableRow>
-                                    <TableRow className={classes.tableRow}>
-                                        <Field
-                                            defaultValue={user.email}
-                                            name="Adresse email"
-                                            fieldName="email"
-                                            edit={fields.email}
-                                            handleEdit={this.handleEdit}
-                                            handleCancelEdit={this.handleCancelEdit}
-                                            handleSubmit={this.updateUserData}
-                                            handleInputChange={this.handleInputUserChange}
-                                        />
-                                    </TableRow>
-                                    <TableRow className={classes.tableRow}>
-                                        <Field
-                                            defaultValue={user.numero_tel}
-                                            name="Numéro de téléphone"
-                                            fieldName="numeroTel"
-                                            edit={fields.numeroTel}
-                                            handleEdit={this.handleEdit}
-                                            handleCancelEdit={this.handleCancelEdit}
-                                            handleSubmit={this.updateUserData}
-                                            handleInputChange={this.handleInputUserChange}
-                                        />
-                                    </TableRow>
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
-                    </TabPanel>
-
-                    <TabPanel value={tabValue} onKeyPress={this.handleKeyPress} index={1}>
-                        <form className={classes.form} noValidate>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.old_password}>
-                                <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
-                                <Input
-                                    name="oldPassword"
-                                    placeholder="Entrez votre mot de passe actuel"
-                                    type="password"
-                                    id="password-input"
-                                    onChange={this.handleInputUserChange}
-                                />
-                            </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
-                                <InputLabel htmlFor="new-password-input">Nouveau mot de passe</InputLabel>
-                                <Input
-                                    name="newPassword"
-                                    placeholder="Entrez votre nouveau mot de passe"
-                                    type="password"
-                                    id="new-password-input"
-                                    onChange={this.handleInputUserChange}
-                                />
-                            </FormControl>
-                            <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
-                                <InputLabel htmlFor="confirm-password-input">
-                                Confirmez le nouveau mot de passe
-                                </InputLabel>
-                                <Input
-                                    name="confirmPassword"
-                                    placeholder="Confirmez votre nouveau mot de passe"
-                                    type="password"
-                                    id="confirm-password-input"
-                                    onChange={this.handleInputUserChange}
-                                />
-                            </FormControl>
-                            <SaveButton variant="contained" onClick={this.handleChangePassword}>
-                                Enregistrer
-                            </SaveButton>
-                        </form>
-                    </TabPanel>
-                </Grid>
-            </Grid>
+            <CompteContainer
+                handleTabChange={this.handleTabChange}
+                handleInputChange={this.handleInputUserChange}
+                handleCancelEdit={this.handleCancelEdit}
+                handleEdit={this.handleEdit}
+                handleKeyPress={this.handleKeyPress}
+                handleChangePassword={this.handleChangePassword}
+                updateUserData={this.updateUserData}
+                handleCloseAlert={this.handleCloseAlert}
+                tabValue={tabValue}
+                errors={errors}
+                errorIndicator={errorIndicator}
+                successMessage={successMessage}
+                user={user}
+                fields={fields}
+            />
         );
     }
 }
 
-ComptePage.propTypes = {
-    classes: PropTypes.objectOf(PropTypes.string).isRequired,
-};
 
-export default withStyles(styles)(ComptePage);
+export default ComptePage;

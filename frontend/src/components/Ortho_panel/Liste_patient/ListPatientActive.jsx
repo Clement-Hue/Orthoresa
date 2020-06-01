@@ -88,11 +88,12 @@ function ListPatientActive(props) {
                                 </TableCell>
                                 <TableCell>
                                     <ButtonDelete
-                                        text="Supprimer"
                                         onClick={
                                             () => handleDeletePatient(patient.id, false)
                                         }
-                                    />
+                                    >
+                                        Supprimer
+                                    </ButtonDelete>
                                 </TableCell>
                             </TableRow>
                         ) : undefined

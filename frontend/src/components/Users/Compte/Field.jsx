@@ -32,6 +32,13 @@ const InputCell = withStyles(() => ({
     },
 }))(TableCell);
 
+function handleKeyPress(event, handleSubmit, fieldName) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        handleSubmit(fieldName);
+    }
+}
+
 
 function Field(props) {
     const {
@@ -41,7 +48,7 @@ function Field(props) {
     return (
         <>
             <TableCell>{name}</TableCell>
-            <InputCell>
+            <InputCell onKeyPress={(e) => handleKeyPress(e, handleSubmit, fieldName)}>
                 {edit
                     ? (
                         <>

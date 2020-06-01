@@ -134,8 +134,9 @@ function RendezVousForm(props) {
                 <ButtonNormal
                     loading={loading}
                     onClick={handleSubmit}
-                    text={buttonText}
-                />
+                >
+                    {buttonText}
+                </ButtonNormal>
             </DialogActions>
         </>
     );

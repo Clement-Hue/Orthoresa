@@ -194,10 +194,11 @@ function Param(props) {
                 </Table>
             </TableContainer>
             <ButtonNormal
-                text="Enregistrer"
                 onClick={handleSubmit}
                 disabled={!changement}
-            />
+            >
+                Enregistrer
+            </ButtonNormal>
         </Container>
     );
 }

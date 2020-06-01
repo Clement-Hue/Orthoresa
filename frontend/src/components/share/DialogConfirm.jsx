@@ -35,8 +35,9 @@ function DialogConfirm(props) {
                 </Button>
                 <ButtonDelete
                     onClick={handleConfirme}
-                    text={buttonText}
-                />
+                >
+                    {buttonText}
+                </ButtonDelete>
             </DialogActions>
         </Dialog>
     );

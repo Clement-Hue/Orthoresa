@@ -61,8 +61,9 @@ function AddPatient(props) {
                         loading={loading}
                         onClick={handleSubmit}
                         tooltip="Le patient recevra un mot de passe aléatoire"
-                        text="Ajouter"
-                    />
+                    >
+                        Ajouter
+                    </ButtonNormal>
                 </DialogActions>
             </Dialog>
         </>
