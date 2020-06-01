@@ -1,3 +1,2 @@
-export { default as AddAbsence } from './AddAbsence';
-export { default as AddContainer } from './AddModalContainer';
-export { default as AddRendezVous } from './AddRendezVous';
+export { default as AddAbsContainer } from './AddAbsContainer';
+export { default as AddRdvContainer } from './AddRdvContainer';

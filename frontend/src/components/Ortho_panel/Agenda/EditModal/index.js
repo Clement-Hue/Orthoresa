@@ -1,2 +1,2 @@
-export { default as InfoRdvModal } from './InfoRdv.modal';
-export { default as EditAbsence } from './EditAbsence';
+export { default as EditAbsContainer } from './EditAbsContainer';
+export { default as EditRdvContainer } from './EditRdvContainer';

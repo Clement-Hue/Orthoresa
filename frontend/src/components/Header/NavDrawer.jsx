@@ -5,7 +5,6 @@ import { Link, withRouter } from 'react-router-dom';
 import clsx from 'clsx';
 import {
     AppBar,
-    Badge,
     Button,
     CssBaseline,
     Divider,
@@ -19,16 +18,15 @@ import {
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import HomeIcon from '@material-ui/icons/Home';
-import DateRangeIcon from '@material-ui/icons/DateRange';
 import AccountCircleIcon from '@material-ui/icons/AccountCircle';
-import PeopleIcon from '@material-ui/icons/People';
-import SettingsIcon from '@material-ui/icons/Settings';
 import MenuIcon from '@material-ui/icons/Menu';
 import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 import * as actionsAuth from '#actions/auth';
 import routes from '#components/Routes';
 import { ConnexionModal } from '#components/Users';
+import OrthoMenu from './OrthoMenu';
+import PatientMenu from './PatientMenu';
 
 const drawerWidth = 240;
 
@@ -142,84 +140,10 @@ class NavDrawer extends Component {
     };
 
 
-    /**
-     * Menu affiché spécifique pour les patients
-     */
-    patientMenu = (props) => {
-        const { pathname } = props;
-        const { classes } = this.props;
-        return (
-            <MenuItem
-                className={classes.menuItem}
-                onClick={this.handleDrawerClose}
-                component={Link}
-                to={routes.rendezVous}
-                selected={routes.rendezVous === pathname}
-            >
-                <ListItemIcon>
-                    <DateRangeIcon />
-                </ListItemIcon>
-                Mes rendez-vous
-            </MenuItem>
-        );
-    };
-
-    /**
-     * Menu affiché spécifique pour les orthos
-     */
-    orthoMenu = (props) => {
-        const { pathname } = props;
-        const { classes, newRdv, newPatient } = this.props;
-        return (
-            <div>
-                <MenuItem
-                    className={classes.menuItem}
-                    onClick={this.handleDrawerClose}
-                    component={Link}
-                    to={routes.orthoPanel.agenda}
-                    selected={routes.orthoPanel.agenda === pathname}
-                >
-                    <ListItemIcon>
-                        <Badge badgeContent={newRdv} color="primary">
-                            <DateRangeIcon />
-                        </Badge>
-                    </ListItemIcon>
-                    Agenda
-                </MenuItem>
-                <MenuItem
-                    className={classes.menuItem}
-                    onClick={this.handleDrawerClose}
-                    component={Link}
-                    to={routes.orthoPanel.listePatient}
-                    selected={routes.orthoPanel.listePatient === pathname}
-                >
-                    <ListItemIcon>
-                        <Badge badgeContent={newPatient} color="secondary">
-                            <PeopleIcon />
-                        </Badge>
-                    </ListItemIcon>
-                    Liste des patients
-                </MenuItem>
-                <MenuItem
-                    className={classes.menuItem}
-                    onClick={this.handleDrawerClose}
-                    component={Link}
-                    to={routes.orthoPanel.parametre}
-                    selected={routes.orthoPanel.parametre === pathname}
-                >
-                    <ListItemIcon>
-                        <SettingsIcon />
-                    </ListItemIcon>
-                    Paramètres
-                </MenuItem>
-            </div>
-        );
-    };
-
-
     render() {
         const {
             classes, location: { pathname }, theme, isAuthenticated, isOrtho,
+            newPatient, newRdv,
         } = this.props;
         const { open } = this.state;
         return (
@@ -290,8 +214,22 @@ class NavDrawer extends Component {
                                 <div>
                                     <Divider />
                                     {isOrtho
-                                        ? <this.orthoMenu pathname={pathname} />
-                                        : <this.patientMenu pathname={pathname} />}
+                                        ? (
+                                            <OrthoMenu
+                                                pathname={pathname}
+                                                newPatient={newPatient}
+                                                newRdv={newRdv}
+                                                classes={classes}
+                                                handleDrawerClose={this.handleDrawerClose}
+                                            />
+                                        )
+                                        : (
+                                            <PatientMenu
+                                                pathname={pathname}
+                                                classes={classes}
+                                                handleDrawerClose={this.handleDrawerClose}
+                                            />
+                                        )}
                                     <Divider />
                                     <MenuItem
                                         className={classes.menuItem}

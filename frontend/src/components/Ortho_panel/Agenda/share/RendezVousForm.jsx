@@ -1,8 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {
-    Button,
-    CircularProgress,
     DialogActions,
     DialogContent,
     FormControl,
@@ -16,22 +14,9 @@ import {
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import Alert from '@material-ui/lab/Alert';
+import { ButtonNormal } from '#components/share/Buttons';
 
 const styles = () => ({
-    tabTitle: {
-        fontSize: 12,
-        color: '#be6b02',
-    },
-    button: {
-        backgroundColor: '#cc7000',
-        borderRadius: 15,
-        '&:disabled': {
-            backgroundColor: '#FF8C00',
-        },
-        '&:hover': {
-            backgroundColor: '#ffa333',
-        },
-    },
     input: {
         width: '50%',
     },
@@ -66,9 +51,8 @@ function RendezVousForm(props) {
     const {
         classes, handleKeyPress, errorIndicator, handleInputChange,
         handleSwitch, handleSubmit, errors, patient, listPatient, dateDebut,
-        heureDebut, heureFin, confirme, loading, commentaire, type, showSwitch, alertMail,
+        heureDebut, heureFin, confirme, loading, commentaire, buttonText, showSwitch, alertMail,
     } = props;
-
     return (
         <>
             <DialogContent onKeyPress={handleKeyPress}>
@@ -147,28 +131,18 @@ function RendezVousForm(props) {
             </DialogContent>
             <DialogActions>
                 {alertMail && <div className="col text-muted">Un email sera envoyé au patient</div>}
-                {(loading && alertMail) ? (
-                    <Button className={classes.button} variant="contained" disabled>
-                        <CircularProgress size={24} />
-                            Envoi du mail...
-                    </Button>
-                ) : (
-                    <Button
-                        className={classes.button}
-                        variant="contained"
-                        onClick={handleSubmit}
-                    >
-                        {type === 'add' && 'Ajouter' }
-                        {type === 'edit' && 'Enregistrer' }
-                    </Button>
-                )}
+                <ButtonNormal
+                    loading={loading}
+                    onClick={handleSubmit}
+                    text={buttonText}
+                />
             </DialogActions>
         </>
     );
 }
 
 RendezVousForm.propTypes = {
-    type: PropTypes.string.isRequired,
+    buttonText: PropTypes.string.isRequired,
     showSwitch: PropTypes.bool,
     alertMail: PropTypes.bool.isRequired,
     classes: PropTypes.objectOf(PropTypes.string).isRequired,
@@ -176,7 +150,7 @@ RendezVousForm.propTypes = {
     errors: PropTypes.arrayOf(PropTypes.string).isRequired,
     listPatient: PropTypes.arrayOf(PropTypes.object),
     confirme: PropTypes.bool.isRequired,
-    loading: PropTypes.bool.isRequired,
+    loading: PropTypes.bool,
     handleSubmit: PropTypes.func.isRequired,
     handleSwitch: PropTypes.func.isRequired,
     handleKeyPress: PropTypes.func.isRequired,
@@ -191,6 +165,7 @@ RendezVousForm.defaultProps = {
     patient: '',
     listPatient: null,
     showSwitch: true,
+    loading: false,
 };
 
 SelectPatient.propTypes = {

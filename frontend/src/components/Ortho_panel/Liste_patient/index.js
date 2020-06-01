@@ -1,1 +1,1 @@
-export { default as ListePatientPage } from './ListePatient.page';
+export { default as ListPatientPage } from './ListPatientPage';

@@ -90,7 +90,8 @@ class Inscription extends Component {
 
 
     handleKeyPress = (event) => {
-        if (event.key === 'Enter') {
+        const { CGU } = this.state;
+        if (event.key === 'Enter' && CGU) {
             event.preventDefault();
             this.handleInscription(event);
         }
@@ -152,7 +153,7 @@ class Inscription extends Component {
             });
         } else {
             const data = {
-                nom, prenom, email, numeroTel, ortho, password,
+                nom, prenom, email, numero_tel: numeroTel, ortho, password,
             };
             this.inscription(data);
         }
@@ -305,7 +306,7 @@ class Inscription extends Component {
                             label={(
                                 <>
                                     J'accepte
-                                    <a href={routes.cgu} target="_blank" rel="noopener noreferrer">les conditions d\'utilisation</a>
+                                    <a href={routes.cgu} target="_blank" rel="noopener noreferrer"> les conditions d\'utilisation</a>
                                 </>
                             )}
                         />

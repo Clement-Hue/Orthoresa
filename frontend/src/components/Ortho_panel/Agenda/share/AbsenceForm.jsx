@@ -5,13 +5,9 @@ import {
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import Alert from '@material-ui/lab/Alert';
-import Footer from './FooterForm';
+import FooterDialog from './FooterDialog';
 
 const styles = () => ({
-    tabTitle: {
-        fontSize: 12,
-        color: '#be6b02',
-    },
     input: {
         width: '50%',
     },
@@ -89,7 +85,11 @@ function AbsenceForm(props) {
                 </form>
             </DialogContent>
             <DialogActions>
-                <Footer type={type} handleSubmit={handleSubmit} handleDelete={handleDelete} />
+                <FooterDialog
+                    handleSubmit={handleSubmit}
+                    handleDelete={handleDelete}
+                    buttonText={(type === 'edit' && ['Supprimer', 'Modifier']) || (type === 'add' && ['Ajouter'])}
+                />
             </DialogActions>
         </>
     );
