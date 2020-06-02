@@ -3,19 +3,15 @@ import PropTypes from 'prop-types';
 import { withStyles } from '@material-ui/core/styles';
 import {
     Button,
-    Chip,
-    CircularProgress,
     Container,
     Grid,
-    IconButton,
     Step,
     StepLabel,
     Stepper,
-    Typography,
 } from '@material-ui/core';
-import { ArrowBackIos, ArrowForwardIos } from '@material-ui/icons';
 import moment from 'moment';
 import axiosAuth from '#components/Axios';
+import StepSwitch from './StepSwitch';
 
 const styles = (theme) => ({
     center: {
@@ -35,42 +31,6 @@ const styles = (theme) => ({
     },
 });
 
-const ButtonClose = withStyles((theme) => ({
-    root: {
-        marginTop: theme.spacing(3),
-        backgroundColor: '#cc7000',
-        borderRadius: 15,
-        '&:disabled': {
-            backgroundColor: '#FF8C00',
-        },
-        '&:hover': {
-            backgroundColor: '#ffa333',
-        },
-    },
-}))(Button);
-
-
-const ChipDate = withStyles((theme) => ({
-    root: {
-        margin: theme.spacing(0.5),
-        padding: theme.spacing(2),
-        borderRadius: 0,
-        backgroundColor: '#efb78f',
-        '&:hover': {
-            backgroundColor: '#c9641d',
-        },
-    },
-}))(Chip);
-
-const ChipHeure = withStyles((theme) => ({
-    root: {
-        margin: theme.spacing(0.5),
-        backgroundColor: '#efb78f',
-        '&:hover': {
-            backgroundColor: '#c9641d',
-        },
-    },
-}))(Chip);
 
 class StepperContainer extends Component {
     constructor() {
@@ -79,8 +39,6 @@ class StepperContainer extends Component {
             date: undefined,
             listHoraire: [],
             listDate: [],
-            rangeDateSup: 5,
-            rangeDateInf: 0,
             dataRdv: {},
             dayOff: [],
             loading: false,
@@ -88,11 +46,12 @@ class StepperContainer extends Component {
             maxDate: undefined,
             etapeActive: 0,
         };
-        this.switchEtapteContent = this.switchEtapteContent.bind(this);
         this.handleClickHeure = this.handleClickHeure.bind(this);
         this.getListHoraire = this.getListHoraire.bind(this);
+        this.createRdv = this.createRdv.bind(this);
+        this.handleSuivant = this.handleSuivant.bind(this);
+        this.handleRetour = this.handleRetour.bind(this);
     }
-
 
     /**
      * Charge la liste des jours disponibles au chargement du composant
@@ -145,7 +104,7 @@ class StepperContainer extends Component {
     /**
      * Liste des étapes
      */
-    getEtapte = () => ['Sélectionnez une date', 'Sélectionnez une heure', 'Validation'];
+    getEtape = () => ['Sélectionnez une date', 'Sélectionnez une heure', 'Validation'];
 
     /**
      * Charge la liste des horaires disponbile pour un jour donnée et met à jour
@@ -167,162 +126,10 @@ class StepperContainer extends Component {
     }
 
     /**
-     * Affiche les 5 jours suivant
-     */
-    showSuivant = () => {
-        this.setState((state) => {
-            const rangeDateInf = state.rangeDateInf + 5;
-            const rangeDateSup = state.rangeDateSup + 5;
-            return {
-                rangeDateInf,
-                rangeDateSup,
-            };
-        });
-    };
-
-    /**
-     * Affiche les 5 jours précédents
-     */
-    showPrecedent = () => {
-        this.setState((state) => {
-            const rangeDateInf = state.rangeDateInf - 5;
-            const rangeDateSup = state.rangeDateSup - 5;
-            return {
-                rangeDateInf,
-                rangeDateSup,
-            };
-        });
-    };
-
-
-    /**
-     * Permet de passer à l'étape précédente
-     */
-    handleRetour = () => {
-        let { etapeActive } = this.state;
-        etapeActive -= 1;
-        this.setState({
-            etapeActive,
-        });
-    };
-
-
-    /**
-     * Permet de passé à l'étape suivante
-     */
-    handleSuivant = () => {
-        let { etapeActive } = this.state;
-        etapeActive += 1;
-        this.setState({
-            etapeActive,
-        });
-    };
-
-    /**
-     * Message affiché quand le rendez-vous a été pris
-     */
-    successMessage = () => {
-        const { classes, handleClose } = this.props;
-        return (
-            <>
-                <Typography className={classes.center}>
-                    Rendez-vous pris avec succès.
-                    Un email vous sera envoyé dès que votre orthophoniste
-                    aura confirmé le rendez-vous
-                </Typography>
-                <div className={classes.center}>
-                    <ButtonClose onClick={handleClose}>
-                        Fermer
-                    </ButtonClose>
-                </div>
-            </>
-        );
-    };
-
-
-    /**
-     * Dernière étape, l'utilistaeur doit valider le rendez-vous
-     */
-    etapeValidation = () => {
-        const { dataRdv, loading } = this.state;
-        let date = dataRdv.debut;
-        date = moment(date).format('dddd DD MMMM à HH:mm');
-        const { classes } = this.props;
-        if (loading) {
-            return (
-                <div className={classes.center}>
-                    <CircularProgress />
-                </div>
-            );
-        }
-        return (
-            <>
-                <Typography className={classes.center}>
-                    Voulez-vous prendre rendez-vous avec votre orthophoniste le
-                    {date}
-                    ?
-                </Typography>
-            </>
-        );
-    };
-
-    /**
-     * Seconde étape, l'utilisateur choisit l'heure
-     */
-    etapeSelectHours = () => {
-        const { listHoraire } = this.state;
-        const { classes } = this.props;
-        return (
-            <div className={classes.centerChip}>
-                <Typography>
-                    Horaire disponible
-                </Typography>
-                {listHoraire.map((horaire) => (
-                    <ChipHeure
-                        key={horaire}
-                        className={classes.chipHeure}
-                        onClick={this.handleClickHeure(horaire)}
-                        label={moment(horaire, 'HH:mm:ss').format('HH:mm')}
-                    />
-                ))}
-            </div>
-        );
-    };
-
-
-    /**
-     * Première étape, l'utilisateur choisit le jour
-     */
-    etapeSelectDate = () => {
-        const { listDate, rangeDateSup, rangeDateInf } = this.state;
-        const { classes } = this.props;
-        return (
-            <div className={classes.centerChip}>
-                <Typography>
-                    Liste des jours
-                </Typography>
-                <IconButton hidden={rangeDateInf === 0} onClick={this.showPrecedent}>
-                    <ArrowBackIos />
-                </IconButton>
-                {listDate.slice(rangeDateInf, rangeDateSup).map((date) => (
-                    <ChipDate
-                        key={date}
-                        onClick={this.getListHoraire(date.toDate())}
-                        label={moment(date).format('dddd Do MMMM')}
-                    />
-                ))}
-                <IconButton hidden={rangeDateSup >= listDate.length} onClick={this.showSuivant}>
-                    <ArrowForwardIos />
-                </IconButton>
-            </div>
-        );
-    };
-
-    /**
      * Créer la liste des dates disponibles en fonction des day-off et du
      * l'ouverture de la plage de rendez-vous
      */
-    getListDate = () => {
+    getListDate() {
         const { maxDate, dayOff } = this.state;
         let day = moment().add(1, 'days');
         const listDate = [];
@@ -333,8 +140,32 @@ class StepperContainer extends Component {
         this.setState({
             listDate,
         });
-    };
+    }
 
+
+    /**
+     * Permet de passé à l'étape suivante
+     */
+    handleSuivant() {
+        this.setState((state) => {
+            const etapeActive = state.etapeActive + 1;
+            return {
+                etapeActive,
+            };
+        });
+    }
+
+    /**
+     * Permet de passer à l'étape précédente
+     */
+    handleRetour() {
+        this.setState((state) => {
+            const etapeActive = state.etapeActive - 1;
+            return {
+                etapeActive,
+            };
+        });
+    }
 
     /**
      * Créer un rendez-vous lorsque le patient confirme sa prise de rendez-vous en cliquant sur
@@ -343,7 +174,7 @@ class StepperContainer extends Component {
      * de succé
      * Les data sont accessible via le state dataRdv
      */
-    createRdv = () => {
+    createRdv() {
         const { dataRdv } = this.state;
         const { newRdv } = this.props;
         this.setState({ loading: true });
@@ -363,20 +194,7 @@ class StepperContainer extends Component {
                     loading: false,
                 });
             });
-    };
-
-    /**
-     * Permet de switcher entre les différentes étape
-     * @param {int} etape: numéro de l'étape en cours
-     */
-    switchEtapteContent({ etape }) {
-        if (etape === 0) return (<this.etapeSelectDate />);
-        if (etape === 1) return (<this.etapeSelectHours />);
-        if (etape === 2) return (<this.etapeValidation />);
-        if (etape === 3) return (<this.successMessage />);
-        return this;
     }
-
 
     /**
      * Créer les data a envoyé au serveur pour la création de rendez-vous et passe à
@@ -395,9 +213,12 @@ class StepperContainer extends Component {
 
 
     render() {
-        const { classes } = this.props;
-        const { etapeActive } = this.state;
-        const etapes = this.getEtapte();
+        const { classes, handleClose } = this.props;
+        const {
+            etapeActive, loading, listDate, listHoraire, dataRdv,
+        } = this.state;
+        const etapes = this.getEtape();
+        const date = moment(dataRdv.debut).format('dddd DD MMMM à HH:mm');
         return (
             <Container maxWidth="md">
                 <Stepper className={classes.stepper} activeStep={etapeActive} alternativeLabel>
@@ -409,25 +230,24 @@ class StepperContainer extends Component {
                 </Stepper>
                 <Grid justify="center" container>
                     <Grid item>
-                        <this.switchEtapteContent etape={etapeActive} />
+                        <StepSwitch
+                            etape={etapeActive}
+                            classes={classes}
+                            loading={loading}
+                            listDate={listDate}
+                            date={date}
+                            listHoraire={listHoraire}
+                            handleClose={handleClose}
+                            handleSelectDate={this.getListHoraire}
+                            handleSelectHours={this.handleClickHeure}
+                            handleValidation={this.createRdv}
+                        />
                         <div className={classes.center}>
-                            {(etapeActive === 1 || etapeActive === 2) && (
+                            {(etapeActive > 0 && etapeActive < 3) && (
                                 <Button onClick={this.handleRetour} className={classes.button}>
                                         Retour
                                 </Button>
                             )}
-
-                            {etapeActive === etapes.length - 1
-                                && (
-                                    <Button
-                                        variant="contained"
-                                        color="primary"
-                                        onClick={this.createRdv}
-                                        className={classes.button}
-                                    >
-                                        Valider
-                                    </Button>
-                                ) }
                         </div>
                     </Grid>
                 </Grid>

@@ -4,7 +4,7 @@ import { DialogTitle } from '@material-ui/core';
 import moment from 'moment';
 import { connect } from 'react-redux';
 import axiosAuth from '#components/Axios';
-import RendezVousForm from '../share/RendezVousForm';
+import RendezVousForm from '../../share/RendezVousForm';
 import * as actionsAlerte from '#actions/alerte';
 import { rdvValidator, handleError } from '#components/share/helper';
 

@@ -7,10 +7,9 @@ import { connect } from 'react-redux';
 import moment from 'moment';
 import durationFormat from 'moment-duration-format';
 import axiosAuth from '#components/Axios';
-import AddPatientContainer from './AddPatientContainer';
+import AddPatientContainer from './AddPatient';
 import { Feedback, DialogConfirm } from '#components/share';
-import ListPatientActive from './ListPatientActive';
-import ListPatientNonActive from './ListPatientNonActive';
+import { ListPatientActive, ListPatientNonActive } from './Liste';
 import * as actionsAlerte from '#actions/alerte';
 import { handleError } from '#components/share/helper';
 

@@ -14,7 +14,7 @@ import {
 } from '@material-ui/icons';
 import moment from 'moment';
 import { withStyles } from '@material-ui/core/styles';
-import FooterDialog from '../share/FooterDialog';
+import FooterDialog from '../../share/FooterDialog';
 
 const WarningMessage = withStyles({
     root: {

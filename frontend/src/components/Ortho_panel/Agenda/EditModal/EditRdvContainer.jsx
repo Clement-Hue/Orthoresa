@@ -4,8 +4,7 @@ import { DialogTitle } from '@material-ui/core';
 import { connect } from 'react-redux';
 import moment from 'moment';
 import axiosAuth from '#components/Axios';
-import EditRdv from './EditRdv';
-import RdvDetail from './RdvDetail';
+import { EditRdv, RdvDetail } from './Rdv';
 import * as actionsAlerte from '#actions/alerte';
 
 class EditRdvContainer extends Component {

@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { handleError } from '#components/share/helper';
 import axiosAuth from '#components/Axios';
-import CompteContainer from './CompteContainer';
+import TabContainer from './TabContainer';
 
 class ComptePage extends Component {
     constructor() {
@@ -220,7 +220,7 @@ class ComptePage extends Component {
             user, fields, tabValue, errorIndicator, errors, successMessage,
         } = this.state;
         return (
-            <CompteContainer
+            <TabContainer
                 handleTabChange={this.handleTabChange}
                 handleInputChange={this.handleInputUserChange}
                 handleCancelEdit={this.handleCancelEdit}

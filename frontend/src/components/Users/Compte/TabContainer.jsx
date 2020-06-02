@@ -12,8 +12,7 @@ import {
 } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
 import { Feedback } from '#components/share';
-import InfoPerso from './InfoPerso';
-import ChangePassword from './ChangePassword';
+import { InfoPerso, ChangePassword } from './Tabs';
 
 const TabPanel = (props) => {
     const { children, value, index } = props;
@@ -48,7 +47,7 @@ const Mytab = withStyles({
     },
 })(Tab);
 
-function CompteContainer(props) {
+function TabContainer(props) {
     const {
         handleCloseAlert, errors, errorIndicator, successMessage,
         handleTabChange, tabValue, handleInputChange, updateUserData,
@@ -98,7 +97,7 @@ function CompteContainer(props) {
     );
 }
 
-CompteContainer.propTypes = {
+TabContainer.propTypes = {
     handleInputChange: PropTypes.func.isRequired,
     handleCancelEdit: PropTypes.func.isRequired,
     handleEdit: PropTypes.func.isRequired,
@@ -114,10 +113,10 @@ CompteContainer.propTypes = {
     fields: PropTypes.objectOf(PropTypes.bool).isRequired,
 };
 
-CompteContainer.defaultProps = {
+TabContainer.defaultProps = {
     errors: [],
     errorIndicator: {},
     successMessage: false,
 };
 
-export default CompteContainer;
+export default TabContainer;
