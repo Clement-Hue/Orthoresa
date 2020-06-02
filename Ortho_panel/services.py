@@ -96,10 +96,10 @@ def update_absence(*,
 
 
 def supprime_absence(*,
-                    absence: Absence 
+                    absence: Absence
                     ) :
     absence.delete()
-    return 
+    return
 
 def create_rendezVous(*,
                         debut,

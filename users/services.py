@@ -55,7 +55,7 @@ def create_patient(*,
                 "patient": patient
             }
         )
-    return patient 
+    return patient
 
 @transaction.atomic
 def create_ortho(*,
@@ -138,3 +138,9 @@ def reset_password(*,
     user.set_password(password)
     user.save()
     return user 
+
+def supprime_user(*,
+                user: User
+                ) :
+    user.delete()
+    

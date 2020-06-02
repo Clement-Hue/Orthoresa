@@ -5,7 +5,7 @@ from rest_framework import permissions,status
 from rest_framework.response import Response
 from .models import User
 from .services import (create_patient, create_ortho, initiate_reset_password, reset_password,
-                    update_user,change_password)
+                    update_user,change_password, supprime_user)
 from .querysets import get_user_from_email
 from Ortho_panel.querysets import get_notifications
 from Website.mixins import ApiErrorsMixin
@@ -182,7 +182,7 @@ class InitiateResetPasswordView(ApiErrorsMixin,APIView):
         initiate_reset_password(user=user,**serializer.validated_data)
         return Response(status=status.HTTP_202_ACCEPTED)
 
-class ResetPasswordView(ApiErrorsMixin,APIView):
+class ResetPasswordView(ApiErrorsMixin, APIView):
     """
     Permet à l'utilisateur de rentrer son nouveau mot de passe.
     Check si l'uid et le token envoyé sont correct.
@@ -200,3 +200,10 @@ class ResetPasswordView(ApiErrorsMixin,APIView):
         reset_password(**serializer.validated_data)
         return Response(status=status.HTTP_202_ACCEPTED)
         
+
+class UserSupprimeView(ApiErrorsMixin, APIView):
+    permission_classes  = [permissions.IsAuthenticated]
+
+    def delete(self, request ):
+        supprime_user(user=request.user)
+        return Response(status=status.HTTP_200_OK)

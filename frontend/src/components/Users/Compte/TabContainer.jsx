@@ -52,7 +52,7 @@ function TabContainer(props) {
         handleCloseAlert, errors, errorIndicator, successMessage,
         handleTabChange, tabValue, handleInputChange, updateUserData,
         handleEdit, handleCancelEdit, user, fields,
-        handleChangePassword,
+        handleChangePassword, handleDeleteCompte,
     } = props;
     return (
         <Grid justify="center" container>
@@ -78,6 +78,7 @@ function TabContainer(props) {
                         handleInputChange={handleInputChange}
                         handleSubmit={updateUserData}
                         handleCancelEdit={handleCancelEdit}
+                        handleDeleteCompte={handleDeleteCompte}
                         handleEdit={handleEdit}
                         user={user}
                         fields={fields}
@@ -100,6 +101,7 @@ function TabContainer(props) {
 TabContainer.propTypes = {
     handleInputChange: PropTypes.func.isRequired,
     handleCancelEdit: PropTypes.func.isRequired,
+    handleDeleteCompte: PropTypes.func.isRequired,
     handleEdit: PropTypes.func.isRequired,
     handleChangePassword: PropTypes.func.isRequired,
     tabValue: PropTypes.number.isRequired,

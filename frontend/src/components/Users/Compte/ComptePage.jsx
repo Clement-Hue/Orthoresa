@@ -1,4 +1,9 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
+import { connect } from 'react-redux';
+import { withRouter } from 'react-router-dom';
+import * as actionsAuth from '#actions/auth';
+import routes from '#components/Routes';
 import { handleError } from '#components/share/helper';
 import axiosAuth from '#components/Axios';
 import TabContainer from './TabContainer';
@@ -26,6 +31,7 @@ class ComptePage extends Component {
         this.handleEdit = this.handleEdit.bind(this);
         this.handleCancelEdit = this.handleCancelEdit.bind(this);
         this.updateUserData = this.updateUserData.bind(this);
+        this.handleDeleteCompte = this.handleDeleteCompte.bind(this);
     }
 
     componentDidMount() {
@@ -138,6 +144,18 @@ class ComptePage extends Component {
         });
     }
 
+    handleDeleteCompte() {
+        axiosAuth.delete('/auth/user/supprime')
+            .then(() => {
+                const { logout, history } = this.props;
+                logout();
+                history.push(routes.home);
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+    }
+
     /**
      * Envoie au serveur les données changé par l'utilisateur lorsqu'il clique sur le logo
      * de check.
@@ -228,6 +246,7 @@ class ComptePage extends Component {
                 handleChangePassword={this.handleChangePassword}
                 updateUserData={this.updateUserData}
                 handleCloseAlert={this.handleCloseAlert}
+                handleDeleteCompte={this.handleDeleteCompte}
                 tabValue={tabValue}
                 errors={errors}
                 errorIndicator={errorIndicator}
@@ -239,5 +258,14 @@ class ComptePage extends Component {
     }
 }
 
+const mapDispatchToProps = (dispatch) => ({
+    logout: () => dispatch(actionsAuth.logout()),
+});
 
-export default ComptePage;
+ComptePage.propTypes = {
+    logout: PropTypes.func.isRequired,
+    history: PropTypes.objectOf(PropTypes.any).isRequired,
+};
+
+// withRouter pour l'history
+export default withRouter((connect(null, mapDispatchToProps))(ComptePage));

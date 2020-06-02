@@ -5,6 +5,8 @@ import {
     Input,
     InputAdornment,
     InputLabel,
+    MenuItem,
+    Select,
 } from '@material-ui/core';
 import {
     Mail, Person, Phone, Lock,
@@ -21,12 +23,33 @@ const styles = () => ({
 function UserForm(props) {
     const {
         classes, errors, handleInputChange, errorIndicator, fields,
+        ortho, listeOrtho,
     } = props;
     return (
         <form noValidate>
             {errors.map((error) => (
                 <Alert variant="filled" severity="error" key={error}>{error}</Alert>
             ))}
+            {fields.includes('ortho') && (
+                <FormControl fullWidth margin="dense" error={errorIndicator.ortho}>
+                    <InputLabel variant="outlined" id="select-ortho-label">
+                        Selectionnez votre orthophoniste:
+                    </InputLabel>
+                    <Select
+                        labelId="select-ortho-label"
+                        name="ortho"
+                        onChange={handleInputChange}
+                        id="select-plage"
+                        value={ortho}
+                    >
+                        {listeOrtho.map((orth) => (
+                            <MenuItem value={orth.id} key={orth.id}>
+                                {`${orth.prenom} ${orth.nom}`}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+            )}
 
             {fields.includes('nom') && (
                 <FormControl className={classes.input} margin="dense" error={errorIndicator.nom}>
@@ -80,7 +103,7 @@ function UserForm(props) {
                 </FormControl>
             )}
             {fields.includes('numeroTel') && (
-                <FormControl fullWidth margin="dense" error={errorIndicator.numeroTel}>
+                <FormControl fullWidth margin="dense" error={errorIndicator.numero_tel}>
                     <InputLabel htmlFor="phone-input">Numéro de téléphone (Optionnel</InputLabel>
                     <Input
                         name="numeroTel"
@@ -117,7 +140,7 @@ function UserForm(props) {
                 <FormControl fullWidth margin="dense" error={errorIndicator.password}>
                     <InputLabel htmlFor="password-confirm-input">Confirmez votre mot de passe</InputLabel>
                     <Input
-                        name="passwordConfirmed"
+                        name="confirmPassword"
                         placeholder="Confirmez votre mot de passe"
                         type="password"
                         id="password-confirm-input"
@@ -140,11 +163,15 @@ UserForm.propTypes = {
     errors: PropTypes.arrayOf(PropTypes.string),
     errorIndicator: PropTypes.objectOf(PropTypes.bool),
     handleInputChange: PropTypes.func.isRequired,
+    ortho: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    listeOrtho: PropTypes.arrayOf(PropTypes.object),
 };
 
 UserForm.defaultProps = {
     errors: [],
     errorIndicator: {},
+    ortho: '',
+    listeOrtho: [],
 };
 
 export default withStyles(styles)(UserForm);
