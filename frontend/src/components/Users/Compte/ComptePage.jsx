@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import { handleError } from '#components/share/helper';
 import axiosAuth from '#components/Axios';
 import CompteContainer from './CompteContainer';
 
@@ -89,14 +90,6 @@ class ComptePage extends Component {
     };
 
 
-    handleKeyPress = (event) => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            this.handleChangePassword();
-        }
-    };
-
-
     /**
      * Vérfie que l'ancien mot de passe est bon, si oui, change le mot
      * de passe de l'utilisateur
@@ -106,15 +99,15 @@ class ComptePage extends Component {
         const errors = [];
         const errorIndicator = {};
         if (newPassword === '') {
-            errorIndicator.new_password = true;
+            errorIndicator.newPassword = true;
             if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
         }
         if (oldPassword === '') {
-            errorIndicator.old_password = true;
+            errorIndicator.oldPassword = true;
             if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
         }
         if (newPassword !== confirmPassword) {
-            errorIndicator.new_password = true;
+            errorIndicator.newPassword = true;
             errors.push('Les mots de passe ne correspondent pas');
         }
         if (errors.length > 0) {
@@ -173,11 +166,7 @@ class ComptePage extends Component {
                 });
             })
             .catch((error) => {
-                const errors = [];
-                const listErrors = error.response.data.errors;
-                listErrors.forEach((err) => {
-                    errors.push(err.message);
-                });
+                const { errors } = handleError(error);
                 this.setState((state) => {
                     const fields = { ...state.fields };
                     fields[field] = false;
@@ -207,17 +196,8 @@ class ComptePage extends Component {
                 });
             })
             .catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const listErrors = error.response.data.errors;
-                listErrors.forEach((err) => {
-                    if (errors.length === 0) errors.push(err.message);
-                    errorIndicator[err.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                });
+                const { errors, errorIndicator } = handleError(error);
+                this.setState({ errors, errorIndicator });
             });
     }
 
@@ -245,7 +225,6 @@ class ComptePage extends Component {
                 handleInputChange={this.handleInputUserChange}
                 handleCancelEdit={this.handleCancelEdit}
                 handleEdit={this.handleEdit}
-                handleKeyPress={this.handleKeyPress}
                 handleChangePassword={this.handleChangePassword}
                 updateUserData={this.updateUserData}
                 handleCloseAlert={this.handleCloseAlert}

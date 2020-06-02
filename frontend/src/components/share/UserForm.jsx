@@ -113,7 +113,7 @@ function UserForm(props) {
                     />
                 </FormControl>
             )}
-            {fields.includes('passwordConfirm') && (
+            {fields.includes('confirmPassword') && (
                 <FormControl fullWidth margin="dense" error={errorIndicator.password}>
                     <InputLabel htmlFor="password-confirm-input">Confirmez votre mot de passe</InputLabel>
                     <Input

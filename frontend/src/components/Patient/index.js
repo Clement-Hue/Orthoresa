@@ -1,3 +1,3 @@
-import ListeRdvPage from './ListeRdv.page';
+import ListeRdvPage from './ListRdvPage';
 
 export default ListeRdvPage;

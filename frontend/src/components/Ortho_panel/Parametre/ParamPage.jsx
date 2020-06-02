@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import Param from './Param';
 import axiosAuth from '#components/Axios';
 import { Feedback } from '#components/share';
+import { handleError } from '#components/share/helper';
 
 class ParamPage extends Component {
     constructor() {
@@ -150,17 +151,8 @@ class ParamPage extends Component {
                 });
             })
             .catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const listErrors = error.response.data.errors;
-                listErrors.forEach((err) => {
-                    errors.push(err.message);
-                    errorIndicator[err.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                });
+                const { errors, errorIndicator } = handleError(error);
+                this.setState({ errorIndicator, errors });
             });
     }
 

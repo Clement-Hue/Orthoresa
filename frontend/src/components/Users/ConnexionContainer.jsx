@@ -6,7 +6,7 @@ import { Person, PersonAdd } from '@material-ui/icons';
 import { Connexion, Inscription, ResetPassword } from './SousModal';
 
 
-class ConnectModal extends Component {
+class ConnexionContainer extends Component {
     constructor() {
         super();
         this.state = {
@@ -109,4 +109,4 @@ class ConnectModal extends Component {
     }
 }
 
-export default ConnectModal;
+export default ConnexionContainer;

@@ -20,7 +20,7 @@ import * as actionsAlerte from '#actions/alerte';
 const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'));
 const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/ListPatientPage'));
 const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/ParamPage'));
-const ListeRdvPage = lazy(() => import('./Patient/ListeRdv.page'));
+const ListeRdvPage = lazy(() => import('./Patient/ListRdvPage'));
 const ComptePage = lazy(() => import('./Users/Compte/ComptePage'));
 
 class App extends Component {

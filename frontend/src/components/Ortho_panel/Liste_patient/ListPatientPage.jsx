@@ -12,6 +12,7 @@ import { Feedback, DialogConfirm } from '#components/share';
 import ListPatientActive from './ListPatientActive';
 import ListPatientNonActive from './ListPatientNonActive';
 import * as actionsAlerte from '#actions/alerte';
+import { handleError } from '#components/share/helper';
 
 durationFormat(moment);
 
@@ -113,14 +114,8 @@ class ListPatientPage extends Component {
                 });
             })
             .catch((error) => {
-                const errors = [];
-                const listErrors = error.response.data.errors;
-                listErrors.forEach((err) => {
-                    errors.push(err.message);
-                });
-                this.setState({
-                    errors,
-                });
+                const { errors } = handleError(error);
+                this.setState({ errors });
             });
     }
 
@@ -226,11 +221,12 @@ class ListPatientPage extends Component {
                 <DialogConfirm
                     show={showConfirme}
                     title={`Êtes-vous sûr de vouloir ${refused ? 'refuser' : 'supprimer'} ce patient ? `}
-                    contentText="Ce patient sera définitivement supprimé"
                     buttonText={refused ? 'Refuser' : 'Supprimer'}
                     handleConfirme={this.deletePatient}
                     handleClose={this.handleCloseConfirme}
-                />
+                >
+                    Ce patient sera définitivement supprimé
+                </DialogConfirm>
                 <Container maxWidth="sm">
                     <Feedback
                         show={successChange}

@@ -1,12 +1,12 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import {
-    Container, Button, FormControl, Input, InputLabel,
-    InputAdornment, Typography,
+    Container, Typography,
 } from '@material-ui/core';
-import { Lock } from '@material-ui/icons';
-import { Alert } from '@material-ui/lab';
 import axios from 'axios';
+import { ButtonNormal } from '#components/share/Buttons';
+import { PasswordForm } from '#components/share';
+import { handleError } from '#components/share/helper';
 
 
 class ResetPasswordPage extends Component {
@@ -17,7 +17,7 @@ class ResetPasswordPage extends Component {
             errorIndicator: {},
             resetPasswordSucceeded: false,
             newPassword: '',
-            passwordConfirmed: '',
+            confirmPassword: '',
         };
     }
 
@@ -27,14 +27,14 @@ class ResetPasswordPage extends Component {
      * au serveur
      */
     handleNewPassword = () => {
-        const { newPassword, passwordConfirmed } = this.state;
+        const { newPassword, confirmPassword } = this.state;
         const { match } = this.props;
         const errors = [];
         const errorIndicator = {};
-        if (newPassword !== passwordConfirmed) {
+        if (newPassword !== confirmPassword) {
             errors.push('Les mots de passe ne correspondent pas');
             errorIndicator.newPassword = true;
-        } else if (newPassword === '' || passwordConfirmed === '') {
+        } else if (newPassword === '' || confirmPassword === '') {
             errors.push('Veuillez remplir tous champs');
             errorIndicator.newPassword = true;
         }
@@ -93,18 +93,8 @@ class ResetPasswordPage extends Component {
                 });
             })
             .catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const listErrors = error.response.data.errors;
-                console.log(listErrors);
-                listErrors.forEach((err) => {
-                    errors.push(err.message);
-                    errorIndicator[err.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                });
+                const { errorIndicator, errors } = handleError(error);
+                this.setState({ errorIndicator, errors });
             });
     }
 
@@ -115,44 +105,15 @@ class ResetPasswordPage extends Component {
         return (
             <Container onKeyPress={this.handleKeyPress} maxWidth="xs">
                 <Typography variant="h6"> Changement de mot de passe  </Typography>
-                <form noValidate>
-                    {errors.map((error) => (
-                        <Alert severity="error" variant="filled" key={error}>{error}</Alert>
-                    ))}
-                    <FormControl fullWidth margin="normal" error={errorIndicator.newPassword}>
-                        <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
-                        <Input
-                            name="newPassword"
-                            placeholder="Entrez votre mot de passe"
-                            type="password"
-                            id="password-input"
-                            onChange={this.handleInputChange}
-                            startAdornment={(
-                                <InputAdornment position="start">
-                                    <Lock />
-                                </InputAdornment>
-                            )}
-                        />
-                    </FormControl>
-                    <FormControl fullWidth margin="normal" error={errorIndicator.newPassword}>
-                        <InputLabel htmlFor="password-confirm-input">Confirmez votre mot de passe</InputLabel>
-                        <Input
-                            name="passwordConfirmed"
-                            placeholder="Confirmez votre mot de passe"
-                            type="password"
-                            id="password-confirm-input"
-                            onChange={this.handleInputChange}
-                            startAdornment={(
-                                <InputAdornment position="start">
-                                    <Lock />
-                                </InputAdornment>
-                            )}
-                        />
-                    </FormControl>
-                </form>
-                <Button color="primary" variant="contained" onClick={this.handleNewPassword}>
+                <PasswordForm
+                    handleInputChange={this.handleInputChange}
+                    errors={errors}
+                    errorIndicator={errorIndicator}
+                    fields={['newPassword', 'confirmPassword']}
+                />
+                <ButtonNormal onClick={this.handleNewPassword}>
                     Enregistrer
-                </Button>
+                </ButtonNormal>
             </Container>
         );
     }

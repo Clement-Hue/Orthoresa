@@ -72,7 +72,7 @@ const ChipHeure = withStyles((theme) => ({
     },
 }))(Chip);
 
-class Calendrier extends Component {
+class StepperContainer extends Component {
     constructor() {
         super();
         this.state = {
@@ -437,10 +437,10 @@ class Calendrier extends Component {
     }
 }
 
-Calendrier.propTypes = {
+StepperContainer.propTypes = {
     classes: PropTypes.objectOf(PropTypes.string).isRequired,
     handleClose: PropTypes.func.isRequired,
     newRdv: PropTypes.func.isRequired,
 };
 
-export default withStyles(styles)(Calendrier);
+export default withStyles(styles)(StepperContainer);

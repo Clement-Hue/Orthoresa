@@ -1,2 +1,2 @@
-export { default as ConnexionModal } from './Connexion.modal';
-export { default as ResetPasswordPage } from './ResetPassword.page';
+export { default as ConnexionContainer } from './ConnexionContainer';
+export { default as ResetPasswordPage } from './ResetPasswordPage';

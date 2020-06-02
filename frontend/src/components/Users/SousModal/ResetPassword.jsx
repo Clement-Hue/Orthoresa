@@ -13,6 +13,7 @@ import {
 import { withStyles } from '@material-ui/core/styles';
 import axios from 'axios';
 import Alert from '@material-ui/lab/Alert';
+import { handleError } from '#components/share/helper';
 
 const styles = (theme) => ({
     spinnerModal: {
@@ -183,18 +184,8 @@ class ResetPassword extends Component {
                 });
             })
             .catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const listErrors = error.response.data.errors;
-                listErrors.forEach((err) => {
-                    errors.push(err.message);
-                    errorIndicator[err.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                    item: 'form',
-                });
+                const { errors, errorIndicator } = handleError(error);
+                this.setState({ errorIndicator, errors, item: 'form' });
             });
     }
 

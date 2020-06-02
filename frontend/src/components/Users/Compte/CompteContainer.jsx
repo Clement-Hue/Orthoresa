@@ -1,10 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {
-    FormControl,
     Grid,
-    Input,
-    InputLabel,
     Tabs,
     Typography,
     Box,
@@ -15,8 +12,8 @@ import {
 } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
 import { Feedback } from '#components/share';
-import { ButtonNormal } from '#components/share/Buttons';
 import InfoPerso from './InfoPerso';
+import ChangePassword from './ChangePassword';
 
 const TabPanel = (props) => {
     const { children, value, index } = props;
@@ -39,11 +36,6 @@ TabPanel.propTypes = {
     children: PropTypes.element.isRequired,
 };
 
-const styles = () => ({
-    form: {
-        maxWidth: '60%',
-    },
-});
 
 const Mytab = withStyles({
     root: {
@@ -58,9 +50,9 @@ const Mytab = withStyles({
 
 function CompteContainer(props) {
     const {
-        classes, handleCloseAlert, errors, errorIndicator, successMessage,
+        handleCloseAlert, errors, errorIndicator, successMessage,
         handleTabChange, tabValue, handleInputChange, updateUserData,
-        handleEdit, handleCancelEdit, user, fields, handleKeyPress,
+        handleEdit, handleCancelEdit, user, fields,
         handleChangePassword,
     } = props;
     return (
@@ -75,13 +67,13 @@ function CompteContainer(props) {
                 value={tabValue}
                 onChange={handleTabChange}
                 aria-label="tab compte"
-                className={classes.tabs}
                 centered
             >
                 <Mytab icon={<Info fontSize="small" />} label="Informations personnelles" />
                 <Mytab icon={<Lock fontSize="small" />} label="Changer de mot de passe" />
             </Tabs>
             <Grid xs={7} item>
+
                 <TabPanel value={tabValue} index={0}>
                     <InfoPerso
                         handleInputChange={handleInputChange}
@@ -93,56 +85,23 @@ function CompteContainer(props) {
                     />
                 </TabPanel>
 
-                <TabPanel value={tabValue} onKeyPress={handleKeyPress} index={1}>
-                    <form className={classes.form} noValidate>
-                        <FormControl fullWidth margin="dense" error={errorIndicator.old_password}>
-                            <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
-                            <Input
-                                name="oldPassword"
-                                placeholder="Entrez votre mot de passe actuel"
-                                type="password"
-                                id="password-input"
-                                onChange={handleInputChange}
-                            />
-                        </FormControl>
-                        <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
-                            <InputLabel htmlFor="new-password-input">Nouveau mot de passe</InputLabel>
-                            <Input
-                                name="newPassword"
-                                placeholder="Entrez votre nouveau mot de passe"
-                                type="password"
-                                id="new-password-input"
-                                onChange={handleInputChange}
-                            />
-                        </FormControl>
-                        <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
-                            <InputLabel htmlFor="confirm-password-input">
-                            Confirmez le nouveau mot de passe
-                            </InputLabel>
-                            <Input
-                                name="confirmPassword"
-                                placeholder="Confirmez votre nouveau mot de passe"
-                                type="password"
-                                id="confirm-password-input"
-                                onChange={handleInputChange}
-                            />
-                        </FormControl>
-                        <ButtonNormal onClick={handleChangePassword}>
-                            Enregistrer
-                        </ButtonNormal>
-                    </form>
+                <TabPanel value={tabValue} index={1}>
+                    <ChangePassword
+                        errorIndicator={errorIndicator}
+                        handleChangePassword={handleChangePassword}
+                        handleInputChange={handleInputChange}
+                    />
                 </TabPanel>
+
             </Grid>
         </Grid>
     );
 }
 
 CompteContainer.propTypes = {
-    classes: PropTypes.objectOf(PropTypes.string).isRequired,
     handleInputChange: PropTypes.func.isRequired,
     handleCancelEdit: PropTypes.func.isRequired,
     handleEdit: PropTypes.func.isRequired,
-    handleKeyPress: PropTypes.func.isRequired,
     handleChangePassword: PropTypes.func.isRequired,
     tabValue: PropTypes.number.isRequired,
     updateUserData: PropTypes.func.isRequired,
@@ -161,4 +120,4 @@ CompteContainer.defaultProps = {
     successMessage: false,
 };
 
-export default withStyles(styles)(CompteContainer);
+export default CompteContainer;

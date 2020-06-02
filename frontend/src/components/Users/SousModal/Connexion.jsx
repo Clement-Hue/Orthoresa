@@ -5,32 +5,19 @@ import { connect } from 'react-redux';
 import { withStyles } from '@material-ui/core/styles';
 import {
     Button,
-    CircularProgress,
     DialogActions,
     DialogContent,
     DialogContentText,
     DialogTitle,
-    FormControl,
-    Input,
-    InputAdornment,
-    InputLabel,
 } from '@material-ui/core';
-import Alert from '@material-ui/lab/Alert';
-import { AccountCircle, Lock, Mail } from '@material-ui/icons';
+import { AccountCircle } from '@material-ui/icons';
+import { ButtonNormal } from '#components/share/Buttons';
+import { UserForm } from '#components/share';
+import { handleError } from '#components/share/helper';
 import routes from '#components/Routes';
 import * as actionsAuth from '#actions/auth';
 
 const styles = () => ({
-    button: {
-        backgroundColor: '#cc7000',
-        borderRadius: 15,
-        '&:disabled': {
-            backgroundColor: '#FF8C00',
-        },
-        '&:hover': {
-            backgroundColor: '#ffa333',
-        },
-    },
     dialogActions: {
         justifyContent: 'center',
     },
@@ -104,19 +91,8 @@ class Connexion extends Component {
                 else history.push(routes.rendezVous);
             })
             .catch((error) => {
-                const errors = [];
-                const errorIndicator = {};
-                const listErrors = error.response?.data?.errors || [];
-                listErrors.forEach((err) => {
-                    errorIndicator[err.field] = true;
-                    if (errors.length === 0) {
-                        errors.push(err.message);
-                    }
-                });
-                this.setState({
-                    errors,
-                    errorIndicator,
-                });
+                const { errors, errorIndicator } = handleError(error);
+                this.setState({ errors, errorIndicator });
             });
     }
 
@@ -132,64 +108,26 @@ class Connexion extends Component {
                         Connexion
                 </DialogTitle>
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>
-                    {errors.map((error) => (
-                        <Alert variant="filled" severity="error" key={error}>{error}</Alert>
-                    ))}
-                    <form noValidate>
-                        <FormControl fullWidth error={errorIndicator.email}>
-                            <InputLabel htmlFor="email-input">Adresse email</InputLabel>
-                            <Input
-                                name="email"
-                                placeholder="Entrez votre adresse email"
-                                type="email"
-                                autoFocus
-                                id="email-input"
-                                onChange={this.handleInputChange}
-                                startAdornment={(
-                                    <InputAdornment position="start">
-                                        <Mail />
-                                    </InputAdornment>
-                                )}
-                            />
-                        </FormControl>
-
-                        <FormControl fullWidth error={errorIndicator.password}>
-                            <InputLabel htmlFor="password-input">Mot de passe</InputLabel>
-                            <Input
-                                name="password"
-                                placeholder="Entrez votre mot de passe"
-                                type="password"
-                                id="password-input"
-                                onChange={this.handleInputChange}
-                                startAdornment={(
-                                    <InputAdornment position="start">
-                                        <Lock />
-                                    </InputAdornment>
-                                )}
-                            />
-                        </FormControl>
-                        <DialogContentText>
-                            Mot de passe oublié ?
-                            <Button
-                                onClick={() => showModal('resetPassword')}
-                            >
-                            cliquez ici
-                            </Button>
-                        </DialogContentText>
-                    </form>
+                    <UserForm
+                        fields={['email', 'password']}
+                        errors={errors}
+                        errorIndicator={errorIndicator}
+                        handleInputChange={this.handleInputChange}
+                    />
+                    <DialogContentText>
+                        Mot de passe oublié ?
+                        <Button
+                            onClick={() => showModal('resetPassword')}
+                        >
+                        cliquez ici
+                        </Button>
+                    </DialogContentText>
                 </DialogContent>
 
                 <DialogActions className={classes.dialogActions}>
-                    {loading ? (
-                        <Button variant="contained" disabled className={classes.button}>
-                            <CircularProgress size={24} />
-                            Chargement...
-                        </Button>
-                    ) : (
-                        <Button variant="contained" className={classes.button} onClick={this.handleSubmit}>
-                            Connexion
-                        </Button>
-                    )}
+                    <ButtonNormal onClick={this.handleSubmit} loading={loading}>
+                        Connexion
+                    </ButtonNormal>
                 </DialogActions>
             </>
         );

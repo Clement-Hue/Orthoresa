@@ -10,9 +10,9 @@ import moment from 'moment';
 export function handleError(error) {
     const errorIndicator = {};
     const errors = [];
-    const listErrors = error.response.data.errors;
+    const listErrors = error.response?.data?.errors || [];
     listErrors.forEach((err) => {
-        errors.push(err.message);
+        if (!errors.length) errors.push(err.message);
         errorIndicator[err.field] = true;
     });
     return { errors, errorIndicator };

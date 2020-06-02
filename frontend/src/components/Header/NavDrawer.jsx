@@ -24,7 +24,7 @@ import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 import * as actionsAuth from '#actions/auth';
 import routes from '#components/Routes';
-import { ConnexionModal } from '#components/Users';
+import { ConnexionContainer } from '#components/Users';
 import OrthoMenu from './OrthoMenu';
 import PatientMenu from './PatientMenu';
 
@@ -178,7 +178,7 @@ class NavDrawer extends Component {
                                     Déconnexion
                                 </Button>
                             )
-                            : <ConnexionModal />}
+                            : <ConnexionContainer />}
                     </Toolbar>
                 </AppBar>
                 <Drawer

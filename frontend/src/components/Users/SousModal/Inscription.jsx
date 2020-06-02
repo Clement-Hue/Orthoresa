@@ -21,6 +21,7 @@ import {
 } from '@material-ui/icons';
 import Alert from '@material-ui/lab/Alert';
 import routes from '#components/Routes';
+import { handleError } from '#components/share/helper';
 
 const styles = () => ({
     button: {
@@ -371,18 +372,8 @@ class Inscription extends Component {
                 hidenTab();
             })
             .catch((error) => {
-                // Formatage des erreurs
-                const errorIndicator = {};
-                const errors = [];
-                const listErrors = error.response.data.errors;
-                listErrors.forEach((err) => {
-                    errors.push(err.message);
-                    errorIndicator[err.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                });
+                const { errors, errorIndicator } = handleError(error);
+                this.setState({ errorIndicator, errors });
             });
     }
 

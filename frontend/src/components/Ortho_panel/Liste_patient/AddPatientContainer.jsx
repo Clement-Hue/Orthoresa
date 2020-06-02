@@ -9,6 +9,7 @@ import {
 } from '@material-ui/icons';
 import AddPatient from './AddPatient';
 import axiosAuth from '#components/Axios';
+import { handleError } from '#components/share/helper';
 
 const styles = () => ({
     iconAdd: {
@@ -135,18 +136,8 @@ class AddPatientContainer extends Component {
                 });
             })
             .catch((error) => {
-                const errorIndicator = {};
-                const errors = [];
-                const listErrors = error.response.data.errors;
-                listErrors.forEach((err) => {
-                    errors.push(err.message);
-                    errorIndicator[err.field] = true;
-                });
-                this.setState({
-                    errorIndicator,
-                    errors,
-                    loading: false,
-                });
+                const { errors, errorIndicator } = handleError(error);
+                this.setState({ errorIndicator, errors, loading: false });
             });
     }
 
