@@ -11,7 +11,7 @@ from Ortho_panel.querysets import get_notifications
 from Website.mixins import ApiErrorsMixin
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenVerifyView
-from rest_framework_simplejwt.tokens import UntypedToken
+from rest_framework_simplejwt.tokens import UntypedToken, RefreshToken
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from jwt import decode
 from axes.decorators import axes_dispatch
@@ -46,8 +46,13 @@ class MyTokenVerifyView(TokenVerifyView):
         token = serializers.CharField()
 
         def validate(self,attrs):
+            refresh = RefreshToken(attrs['token'])
+            refresh.set_jti()
+            refresh.set_exp()
+
             UntypedToken(attrs['token'])
             data = decode(attrs['token'], settings.SECRET_KEY, algorithms=['HS256'])
+            data['refresh'] = str(refresh)
             return data 
         
 
@@ -59,7 +64,8 @@ class MyTokenVerifyView(TokenVerifyView):
             raise InvalidToken(e.args[0])
         user_id = serializer.validated_data.get("user_id")
         data = {
-            'notifications' : get_notifications(ortho=user_id)
+            'notifications' : get_notifications(ortho=user_id),
+            "refresh": serializer.validated_data.get('refresh')
         }
         return Response(data=data, status=status.HTTP_200_OK)
 

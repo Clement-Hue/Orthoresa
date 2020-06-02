@@ -34,12 +34,13 @@ def send_rdvChange_email(rdv_id,was_confirmed,date_ancien_rdv):
 
 
 @task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
-def send_rdvSupprime_email(rdv_id,ortho_id):
+def send_rdvSupprime_email(rdv_id, ortho_id, raison):
     rdv = Rendez_vous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id,patient__Patient__ortho=ortho_id)
     context = {
     "patient": rdv.patient,
     "ortho": rdv.patient.Patient.ortho,
-    "date_rdv": rdv.debut
+    "date_rdv": rdv.debut,
+    "raison": raison
     }
     if rdv.confirme is True or rdv.pris_par == Rendez_vous.Role.PATIENT: # Si le rdv était confirmé, on envoie un mail pour prévenir le patient, ou si le patient a pris le rdv.
         RendezVousSupprime(context=context).send(to=[rdv.patient.email])

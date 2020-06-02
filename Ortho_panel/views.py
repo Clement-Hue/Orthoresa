@@ -205,9 +205,13 @@ class Rendez_vousUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
 
 class Rendez_vousSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
+    class InputSerializer(serializers.Serializer):
+        raison = serializers.CharField(required=False, allow_blank=True)
 
     def delete(self, request, rdv_id):
-        supprime_rendezVous(rdv_id=rdv_id, ortho=request.user)
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        supprime_rendezVous(rdv_id=rdv_id, ortho=request.user, **serializer.validated_data)
         return Response(status=status.HTTP_200_OK)
 
 

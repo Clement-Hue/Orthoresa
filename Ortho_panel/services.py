@@ -156,14 +156,15 @@ def update_rendezVous(*,
 
 def supprime_rendezVous(*,
                         rdv_id: int,
-                        ortho: User
+                        ortho: User,
+                        raison=None
                         ): 
     """
     L'envoie de mail et la suppression ce font de manière asyncrhone via celery.
     Si une erreur s'est produite durant l'envoie de mail, le rendez-vous ne sera pas
     supprimé, tout du moins aux premiers essaie.
     """
-    send_rdvSupprime_email.delay(rdv_id=rdv_id,ortho_id=ortho.id)
+    send_rdvSupprime_email.delay(rdv_id=rdv_id,ortho_id=ortho.id, raison=raison)
     return
 
 @transaction.atomic

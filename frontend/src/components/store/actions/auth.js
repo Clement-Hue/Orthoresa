@@ -98,8 +98,8 @@ export const authLogin = (email, password) => (dispatch) => new Promise((resolve
             const { data } = response;
             const { isOrtho } = data;
             // on store les tokens et le role
-            TokenStorage.storeToken(response.data.access);
-            TokenStorage.storeRefreshToken(response.data.refresh);
+            TokenStorage.storeToken(data.access);
+            TokenStorage.storeRefreshToken(data.refresh);
             ls.set('role', (isOrtho) ? 'orthophoniste' : 'patient');
             if (isOrtho) {
                 dispatch(connectWebsocket()); // connection websocket si l'user est ortho
@@ -120,6 +120,7 @@ export const authLogin = (email, password) => (dispatch) => new Promise((resolve
  * Auto connecte l'utilisateur au rafraichissement de page si son refresh token est
  * toujours valide.
  * Sinon le déconnecte
+ * Rafraichit le refresh token
  */
 export const autoLogin = () => (dispatch, getState) => {
     axios.post('/auth/jwt/verify/', {
@@ -128,6 +129,7 @@ export const autoLogin = () => (dispatch, getState) => {
         .then((response) => {
             const { isOrtho } = getState().authReducer;
             const { data } = response;
+            TokenStorage.storeRefreshToken(data.refresh);
             if (isOrtho) {
                 dispatch(connectWebsocket()); // connection websocket si l'user est ortho
                 dispatch(actionsAlerte.nbNewPatient(data.notifications.nb_newPatient));

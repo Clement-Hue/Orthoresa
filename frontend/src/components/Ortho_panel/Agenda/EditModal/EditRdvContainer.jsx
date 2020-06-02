@@ -38,11 +38,11 @@ class EditRdvContainer extends Component {
     /**
      * Supprime le rendez-vous
      */
-    handleDelete() {
+    handleDelete(raison = '') {
         const { rdv } = this.state;
         const { closeModal, deleteEvent, newRdvMinusOne } = this.props;
         this.setState({ loading: true });
-        axiosAuth.delete(`/ortho/rendez_vous/${rdv.id}/supprime/`)
+        axiosAuth.delete(`/ortho/rendez_vous/${rdv.id}/supprime/`, { data: { raison } })
             .then(() => {
                 deleteEvent({ id: rdv.id }, 'rdv');
                 closeModal();
@@ -52,7 +52,8 @@ class EditRdvContainer extends Component {
                     newRdvMinusOne();
                 }
             })
-            .catch(() => {
+            .catch((error) => {
+                console.log(error.response);
                 alert('Une erreur est survenue');
             });
     }

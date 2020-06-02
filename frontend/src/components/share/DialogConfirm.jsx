@@ -8,13 +8,12 @@ import {
     DialogContentText,
     DialogTitle,
 } from '@material-ui/core';
-import { Alert } from '@material-ui/lab';
 import { ButtonDelete } from './Buttons';
 
 function DialogConfirm(props) {
     const {
-        show, handleClose, handleConfirme, title, children, buttonText, errors,
-        loading,
+        show, handleClose, handleConfirme, title, children, buttonText,
+        loading, disabled,
     } = props;
     return (
         <Dialog
@@ -27,27 +26,21 @@ function DialogConfirm(props) {
                 {title}
             </DialogTitle>
             <DialogContent>
-                {errors.map((error) => (
-                    <Alert severity="error" variant="filled" key={error}>{error}</Alert>
-                ))}
-                {!errors.length && (
-                    <DialogContentText id="alert-confirmation">
-                        {children}
-                    </DialogContentText>
-                )}
+                <DialogContentText id="alert-confirmation">
+                    {children}
+                </DialogContentText>
             </DialogContent>
             <DialogActions>
                 <Button onClick={handleClose} color="primary">
                     Annuler
                 </Button>
-                {!errors.length && (
-                    <ButtonDelete
-                        onClick={handleConfirme}
-                        loading={loading}
-                    >
-                        {buttonText}
-                    </ButtonDelete>
-                )}
+                <ButtonDelete
+                    onClick={handleConfirme}
+                    loading={loading}
+                    disabled={disabled}
+                >
+                    {buttonText}
+                </ButtonDelete>
             </DialogActions>
         </Dialog>
     );
@@ -55,8 +48,8 @@ function DialogConfirm(props) {
 
 DialogConfirm.propTypes = {
     show: PropTypes.bool.isRequired,
+    disabled: PropTypes.bool,
     loading: PropTypes.bool,
-    errors: PropTypes.arrayOf(PropTypes.string),
     title: PropTypes.string.isRequired,
     buttonText: PropTypes.string.isRequired,
     handleConfirme: PropTypes.func.isRequired,
@@ -68,8 +61,8 @@ DialogConfirm.propTypes = {
 };
 
 DialogConfirm.defaultProps = {
-    errors: [],
     loading: false,
+    disabled: false,
 };
 
 export default DialogConfirm;

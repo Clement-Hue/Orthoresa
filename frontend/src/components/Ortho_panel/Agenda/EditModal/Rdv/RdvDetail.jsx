@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import {
     DialogActions,
@@ -15,6 +15,7 @@ import {
 import moment from 'moment';
 import { withStyles } from '@material-ui/core/styles';
 import FooterDialog from '../../share/FooterDialog';
+import { RaisonDialog } from '#components/share';
 
 const WarningMessage = withStyles({
     root: {
@@ -35,12 +36,24 @@ function RdvDetail(props) {
         nom, commentaire, confirme, prisPar,
         handleDelete, handleModif, date, heureDebut, heureFin,
     } = props;
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [raison, setRaison] = useState('');
     const dateDebut = moment(date).format('dddd DD MMMM YYYY');
     let minutes = moment(heureFin, 'HH:mm').diff(moment(heureDebut, 'HH:mm'), 'minutes');
     const hours = Math.floor(minutes / 60);
     minutes %= 60;
     return (
         <>
+            <RaisonDialog
+                show={confirmDelete}
+                title="Veuillez indiquer une raison pour le patient"
+                buttonText="Supprimer"
+                raison={raison}
+                disabled={!raison}
+                handleConfirme={() => handleDelete(raison)}
+                handleClose={() => setConfirmDelete(false)}
+                handleInputChange={(e) => setRaison(e.target.value)}
+            />
             <DialogContent dividers>
                 <List aria-label="info-rendez-vous">
                     <ListItem>
@@ -95,7 +108,7 @@ function RdvDetail(props) {
             </DialogContent>
             <DialogActions>
                 <FooterDialog
-                    handleDelete={handleDelete}
+                    handleDelete={confirme || prisPar === 'Patient' ? () => setConfirmDelete(true) : () => handleDelete()}
                     handleSubmit={handleModif}
                     nbButton={2}
                     tooltipButton1={confirme || prisPar === 'Patient' ? 'Un email sera envoyé au patient' : ''}
@@ -112,7 +125,7 @@ RdvDetail.propTypes = {
     commentaire: PropTypes.string,
     nom: PropTypes.string.isRequired,
     confirme: PropTypes.bool.isRequired,
-    prisPar: PropTypes.string.isRequired,
+    prisPar: PropTypes.string,
     date: PropTypes.instanceOf(Date).isRequired,
     heureDebut: PropTypes.string.isRequired,
     heureFin: PropTypes.string.isRequired,
@@ -120,6 +133,7 @@ RdvDetail.propTypes = {
 
 RdvDetail.defaultProps = {
     commentaire: '',
+    prisPar: '',
 };
 
 export default RdvDetail;

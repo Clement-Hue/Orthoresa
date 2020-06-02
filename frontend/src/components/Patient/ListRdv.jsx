@@ -66,7 +66,7 @@ function ListRdv(props) {
                                 </TableCell>
                                 <TableCell>
                                     <ButtonDelete
-                                        onClick={() => handleDeleteRdv(rdv.id)}
+                                        onClick={() => handleDeleteRdv(rdv.id, rdv.confirme)}
                                     >
                                         Annuler
                                     </ButtonDelete>

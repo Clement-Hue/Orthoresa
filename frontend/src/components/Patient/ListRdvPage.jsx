@@ -6,7 +6,7 @@ import axiosAuth from '#components/Axios';
 import ListRdv from './ListRdv';
 import { ButtonNormal } from '#components/share/Buttons';
 import { handleError } from '#components/share/helper';
-import { DialogConfirm } from '#components/share';
+import { DialogConfirm, RaisonDialog } from '#components/share';
 import PrendreRdvContainer from './PrendreRdvContainer';
 
 
@@ -16,12 +16,15 @@ class ListeRdvPage extends Component {
         this.state = {
             listRdv: [],
             openModal: false,
-            showConfirme: false,
+            showConfirmeDialog: false,
+            showRaisonDialog: false,
             rdvId: -1,
             errors: [],
+            raison: '',
         };
         this.cancelRdv = this.cancelRdv.bind(this);
         this.handleDeleteRdv = this.handleDeleteRdv.bind(this);
+        this.handleInputChange = this.handleInputChange.bind(this);
     }
 
     /**
@@ -80,8 +83,8 @@ class ListeRdvPage extends Component {
     /**
      * Ferme le dialog de confirmation de suppression
      */
-    handleCloseConfirme = () => {
-        this.setState({ showConfirme: false });
+    closeDialog = () => {
+        this.setState({ showConfirmeDialog: false, showRaisonDialog: false, raison: '' });
     };
 
     /**
@@ -89,11 +92,12 @@ class ListeRdvPage extends Component {
      * rdvId
      * @param {int} rdvId: id du rendez-vousà supprimé
      */
-    handleDeleteRdv(rdvId) {
+    handleDeleteRdv(rdvId, confirme) {
         this.setState({
             rdvId,
             errors: [],
-            showConfirme: true,
+            showConfirmeDialog: !confirme,
+            showRaisonDialog: confirme,
         });
     }
 
@@ -102,9 +106,9 @@ class ListeRdvPage extends Component {
      * l'id du rendez-vous à supprimé est obtenue gràce au state rdvId
      */
     cancelRdv() {
-        const { rdvId } = this.state;
+        const { rdvId, raison } = this.state;
         this.setState({ loading: true });
-        axiosAuth.delete(`/calendrier/rendez_vous/${rdvId}/annulation/`)
+        axiosAuth.delete(`/calendrier/rendez_vous/${rdvId}/annulation/`, { data: { raison } })
             .then(() => {
                 // Suppression du rendez-vous de la liste
                 this.setState((state) => {
@@ -116,29 +120,48 @@ class ListeRdvPage extends Component {
                         loading: false,
                     };
                 });
-                this.handleCloseConfirme();
+                this.closeDialog();
             })
             .catch((error) => {
+                console.log(error.response);
                 const { errors } = handleError(error);
                 this.setState({ errors, loading: false });
             });
     }
 
+    handleInputChange(e) {
+        e.preventDefault();
+        this.setState({
+            [e.target.name]: e.target.value,
+        });
+    }
+
 
     render() {
         const {
-            openModal, listRdv, showConfirme, errors, loading,
+            openModal, listRdv, showConfirmeDialog, errors, loading, raison,
+            showRaisonDialog,
         } = this.state;
         return (
             <>
-                <DialogConfirm
-                    show={showConfirme}
+                <RaisonDialog
+                    show={showRaisonDialog}
+                    title="Veuillez indiquer une raison pour votre orthophoniste"
+                    buttonText="Annuler le rendez-vous"
+                    raison={raison}
                     errors={errors}
+                    disabled={!raison}
+                    handleConfirme={this.cancelRdv}
+                    handleClose={this.closeDialog}
+                    handleInputChange={this.handleInputChange}
+                />
+                <DialogConfirm
+                    show={showConfirmeDialog}
                     loading={loading}
                     title="Êtes-vous sûr de vouloir annuler ce rendez-vous ?"
                     buttonText="Annuler le rendez-vous"
                     handleConfirme={this.cancelRdv}
-                    handleClose={this.handleCloseConfirme}
+                    handleClose={this.closeDialog}
                 >
                     Ce rendez-vous sera définitivement annulé
                 </DialogConfirm>

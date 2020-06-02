@@ -44,7 +44,7 @@ function InfoPerso(props) {
             <DialogConfirm
                 show={confirmDelete}
                 title="Êtes-vous sûr de vouloir supprimer votre compte ?"
-                buttonText="Supprimer"
+                buttonText="Supprimer mon compte"
                 handleConfirme={handleDeleteCompte}
                 handleClose={() => setConfirmDelete(false)}
             >

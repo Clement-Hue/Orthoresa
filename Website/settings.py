@@ -194,7 +194,7 @@ AUTHENTICATION_BACKENDS = [
 ]
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=10),
-    'REFRESH_TOKEN_LIFETIME': timedelta(weeks=4),
+    'REFRESH_TOKEN_LIFETIME': timedelta(weeks=1),
 }
 AXES_FAILURE_LIMIT = 7 
 AXES_COOLOFF_TIME = timedelta(minutes=15) 
