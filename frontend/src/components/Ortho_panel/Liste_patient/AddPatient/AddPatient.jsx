@@ -12,6 +12,7 @@ import {
 } from '@material-ui/icons';
 import { UserForm } from '#components/share';
 import { ButtonNormal } from '#components/share/Buttons';
+import { EMAIL_ALERTE } from '#components/share/Constants';
 
 const styles = () => ({
     dialogPaper: {
@@ -56,7 +57,7 @@ function AddPatient(props) {
                     />
                 </DialogContent>
                 <DialogActions>
-                    <div className="col text-muted">Un email sera envoyé au patient</div>
+                    <div className="col text-muted">{EMAIL_ALERTE}</div>
                     <ButtonNormal
                         loading={loading}
                         onClick={handleSubmit}

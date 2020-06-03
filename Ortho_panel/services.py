@@ -101,7 +101,7 @@ def supprime_absence(*,
     absence.delete()
     return
 
-def duplicate_absence(*,
+def renew_absence(*,
                         ortho:User,
                         absence: Absence
                         ) -> Absence:
@@ -174,7 +174,7 @@ def supprime_rendezVous(*,
     send_rdvSupprime_email.delay(rdv_id=rdv_id,ortho_id=ortho.id, raison=raison)
     return
 
-def duplicate_rendezVous(*,
+def renew_rendezVous(*,
                         ortho: User,
                         rendez_vous: Rendez_vous
                         ) -> Rendez_vous:

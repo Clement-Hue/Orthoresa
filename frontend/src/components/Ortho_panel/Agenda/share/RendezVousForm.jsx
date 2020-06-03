@@ -15,6 +15,7 @@ import {
 import { withStyles } from '@material-ui/core/styles';
 import Alert from '@material-ui/lab/Alert';
 import { ButtonNormal } from '#components/share/Buttons';
+import { EMAIL_ALERTE } from '#components/share/Constants';
 
 const styles = () => ({
     input: {
@@ -130,7 +131,7 @@ function RendezVousForm(props) {
                 </form>
             </DialogContent>
             <DialogActions>
-                {alertMail && <div className="col text-muted">Un email sera envoyé au patient</div>}
+                {alertMail && <div className="col text-muted">{EMAIL_ALERTE}</div>}
                 <ButtonNormal
                     loading={loading}
                     onClick={handleSubmit}

@@ -17,7 +17,7 @@ import moment from 'moment';
 import { withStyles } from '@material-ui/core/styles';
 import FooterDialog from '../../share/FooterDialog';
 import { RaisonDialog } from '#components/share';
-import { DUPLICATE_MESSAGE, EMAIL_MESSAGE } from '#components/share/Constants';
+import { DUPLICATE_MESSAGE, EMAIL_ALERTE } from '#components/share/Constants';
 
 const WarningMessage = withStyles({
     root: {
@@ -117,8 +117,8 @@ function RdvDetail(props) {
                     handleSubmit={handleModif}
                     handleExtraButton={handleExtraButton}
                     nbButton={2}
-                    tooltips={(confirme || prisPar === 'Patient') ? [EMAIL_MESSAGE, DUPLICATE_MESSAGE.RDV] : ['', DUPLICATE_MESSAGE.RDV]}
-                    buttonText={['Supprimer', 'Dupliquer', 'Modifier']}
+                    tooltips={(confirme || prisPar === 'Patient') ? [EMAIL_ALERTE, DUPLICATE_MESSAGE.RDV] : ['', DUPLICATE_MESSAGE.RDV]}
+                    buttonText={['Supprimer', 'Renouveler', 'Modifier']}
                 />
             </DialogActions>
         </>

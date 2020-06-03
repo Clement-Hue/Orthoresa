@@ -30,7 +30,7 @@ class EditRdvContainer extends Component {
         };
         this.handleDelete = this.handleDelete.bind(this);
         this.handleModif = this.handleModif.bind(this);
-        this.duplicateRdv = this.duplicateRdv.bind(this);
+        this.renewRdv = this.renewRdv.bind(this);
     }
 
     /**
@@ -38,12 +38,12 @@ class EditRdvContainer extends Component {
      */
     handleModif() { this.setState({ modal: 'edit' }); }
 
-    duplicateRdv() {
+    renewRdv() {
         const {
             newEvent, closeModal, newRdvPlusOne,
         } = this.props;
         const { rdv } = this.state;
-        axiosAuth.post(`/ortho/rendez_vous/${rdv.id}/duplicate/`)
+        axiosAuth.post(`/ortho/rendez_vous/${rdv.id}/renew/`)
             .then((response) => {
                 const newRdv = response.data;
                 newEvent(newRdv, 'rdv');
@@ -105,7 +105,7 @@ class EditRdvContainer extends Component {
                     <RdvDetail
                         handleDelete={this.handleDelete}
                         handleModif={this.handleModif}
-                        handleExtraButton={this.duplicateRdv}
+                        handleExtraButton={this.renewRdv}
                         errors={errors}
                         commentaire={rdv.commentaire}
                         loading={loading}

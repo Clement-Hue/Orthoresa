@@ -21,7 +21,7 @@ class EditAbsContainer extends Component {
             errors: [],
             errorIndicator: {},
         };
-        this.duplicateAbs = this.duplicateAbs.bind(this);
+        this.renewAbs = this.renewAbs.bind(this);
     }
 
 
@@ -74,10 +74,10 @@ class EditAbsContainer extends Component {
     /**
      * Duplique l'absence la semaine porchaine
      */
-    duplicateAbs() {
+    renewAbs() {
         const { absId } = this.state;
         const { newEvent, closeModal } = this.props;
-        axiosAuth.post(`/ortho/absence/${absId}/duplicate/`)
+        axiosAuth.post(`/ortho/absence/${absId}/renew/`)
             .then((response) => {
                 const newAbs = response.data;
                 newEvent(newAbs, 'abs');
@@ -122,7 +122,7 @@ class EditAbsContainer extends Component {
                     dateFin={dateFin}
                     heureFin={heureFin}
                     heureDebut={heureDebut}
-                    handleExtraButton={this.duplicateAbs}
+                    handleExtraButton={this.renewAbs}
                     errors={errors}
                     errorIndicator={errorIndicator}
                     raison={raison}

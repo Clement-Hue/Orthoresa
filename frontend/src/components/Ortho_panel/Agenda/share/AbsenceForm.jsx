@@ -6,6 +6,7 @@ import {
 import { withStyles } from '@material-ui/core/styles';
 import Alert from '@material-ui/lab/Alert';
 import FooterDialog from './FooterDialog';
+import { DUPLICATE_MESSAGE } from '#components/share/Constants';
 
 const styles = () => ({
     input: {
@@ -89,8 +90,8 @@ function AbsenceForm(props) {
                     handleSubmit={handleSubmit}
                     handleDelete={handleDelete}
                     handleExtraButton={handleExtraButton}
-                    buttonText={(type === 'edit' && ['Supprimer', 'Dupliquer', 'Modifier']) || (type === 'add' && ['Ajouter'])}
-                    tooltips={['', 'l\'absence sera dupliqué la semaine prochaine']}
+                    buttonText={(type === 'edit' && ['Supprimer', 'Renouveler', 'Modifier']) || (type === 'add' && ['Ajouter'])}
+                    tooltips={['', DUPLICATE_MESSAGE.ABS]}
                 />
             </DialogActions>
         </>
