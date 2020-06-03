@@ -44,15 +44,14 @@ def create_patient(*,
     # notification à l'ortho qu'un patient s'est inscrit par lui-même
     if (self_inscription == True): 
         channel_layer = get_channel_layer()
-        patient = model_to_dict(patient)
-        patient["details"] = {
-            "rdv_duration": str(Rendez_vous.DUREE_RDV_DEFAULT)
-        }
+        pat = model_to_dict(patient)
+        pat["rdv_duration"] = str(Rendez_vous.DUREE_RDV_DEFAULT)
+        pat['pseudo'] = patient.Patient.pseudo
         async_to_sync(channel_layer.group_send)(
             ortho.group_name, {
                 "type":"ortho_notification",
                 "event":NEW_PATIENT,
-                "patient": patient
+                "patient": pat
             }
         )
     return patient

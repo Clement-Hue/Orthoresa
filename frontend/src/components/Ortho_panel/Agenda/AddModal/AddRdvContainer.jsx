@@ -39,7 +39,7 @@ class AddRdvContainer extends Component {
                     listPatient: response.data,
                 });
             }).catch((error) => {
-                console.log('error', error);
+                console.log('error', error.response);
             });
     }
 

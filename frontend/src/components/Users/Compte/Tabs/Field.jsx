@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import {
     Input,
@@ -32,23 +32,31 @@ const InputCell = withStyles(() => ({
     },
 }))(TableCell);
 
-function handleKeyPress(event, handleSubmit, fieldName) {
-    if (event.key === 'Enter') {
-        event.preventDefault();
-        handleSubmit(fieldName);
-    }
-}
-
-
 function Field(props) {
     const {
-        classes, handleInputChange, defaultValue, fieldName,
-        handleSubmit, handleCancelEdit, edit, handleEdit, name,
+        classes, defaultValue, fieldName,
+        handleSubmit, name,
     } = props;
+    const [value, setValue] = useState(defaultValue);
+    const [edit, setEdit] = useState(false);
+    useEffect(() => {
+        setValue(defaultValue);
+    }, [edit, defaultValue]);
+    const onKeyPress = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSubmit(value, fieldName);
+            setEdit(false);
+        }
+    };
+    const onClick = () => {
+        handleSubmit(value, fieldName);
+        setEdit(false);
+    };
     return (
         <>
-            <TableCell>{name}</TableCell>
-            <InputCell onKeyPress={(e) => handleKeyPress(e, handleSubmit, fieldName)}>
+            <TableCell hidden={!name}>{name}</TableCell>
+            <InputCell onKeyPress={onKeyPress}>
                 {edit
                     ? (
                         <>
@@ -56,25 +64,25 @@ function Field(props) {
                                 autoFocus
                                 name={fieldName}
                                 type="text"
-                                defaultValue={defaultValue}
-                                onChange={handleInputChange}
+                                value={value}
+                                onChange={(e) => setValue(e.target.value)}
                             />
                             <CheckCircle
                                 className={classes.checkButton}
-                                onClick={() => handleSubmit(fieldName)}
+                                onClick={onClick}
                             />
                             <Cancel
                                 className={classes.cancelButton}
-                                onClick={() => handleCancelEdit(fieldName)}
+                                onClick={() => setEdit(false)}
                             />
                         </>
                     )
-                    : defaultValue}
+                    : value}
             </InputCell>
             <TableCell>
                 <Edit
                     className={classes.button}
-                    onClick={() => handleEdit(fieldName)}
+                    onClick={() => setEdit(true)}
                 />
             </TableCell>
         </>
@@ -84,18 +92,14 @@ function Field(props) {
 Field.propTypes = {
     classes: PropTypes.objectOf(PropTypes.string).isRequired,
     defaultValue: PropTypes.string,
-    handleEdit: PropTypes.func.isRequired,
     handleSubmit: PropTypes.func.isRequired,
-    handleCancelEdit: PropTypes.func.isRequired,
-    handleInputChange: PropTypes.func.isRequired,
-    name: PropTypes.string.isRequired,
+    name: PropTypes.string,
     fieldName: PropTypes.string.isRequired,
-    edit: PropTypes.bool,
 };
 
 Field.defaultProps = {
-    edit: false,
     defaultValue: '',
+    name: '',
 };
 
 export default withStyles(styles)(Field);

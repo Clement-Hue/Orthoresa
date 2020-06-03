@@ -72,8 +72,7 @@ class EditRdvContainer extends Component {
                     newRdvMinusOne();
                 }
             })
-            .catch((error) => {
-                console.log(error.response);
+            .catch(() => {
                 alert('Une erreur est survenue');
             });
     }

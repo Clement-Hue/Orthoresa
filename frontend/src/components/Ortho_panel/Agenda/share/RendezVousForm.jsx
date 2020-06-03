@@ -39,7 +39,7 @@ function SelectPatient(props) {
             >
                 {listPatient.map((pat) => (
                     <MenuItem value={pat.id} key={pat.id}>
-                        {`${pat.prenom} ${pat.nom}`}
+                        {pat.pseudo}
                     </MenuItem>
                 ))}
 

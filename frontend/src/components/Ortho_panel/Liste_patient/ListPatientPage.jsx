@@ -28,6 +28,7 @@ class ListPatientPage extends Component {
             patientId: -1,
             errors: [],
         };
+        this.changePatientPseudo = this.changePatientPseudo.bind(this);
         this.deletePatient = this.deletePatient.bind(this);
         this.handleDeletePatient = this.handleDeletePatient.bind(this);
         this.activePatient = this.activePatient.bind(this);
@@ -56,7 +57,8 @@ class ListPatientPage extends Component {
     getEventHandler(event) {
         if (event === 'NEW_PATIENT') {
             return this.addPatient;
-        } throw Error('invalid event');
+        }
+        return null;
     }
 
     /**
@@ -98,24 +100,46 @@ class ListPatientPage extends Component {
     };
 
     /**
-     * Change la durée de rendez-vous d'un patient donnée
-     * @param {int} patientId: id du patient à changer la durée de rendez-vous
-     * @param {object} e:
+     *  Met à jour les informations du patient de l'ortho (table patient)
+     * @param {} data: data a envoyé
+     * @param {*} patientId: id du patient
      */
-    changePatientRdvDuration(patientId, e, value) {
-        const rdvDuration = moment.duration(value, 'minutes').format('HH:mm:ss');
-        axiosAuth.put(`/ortho/patient/${patientId}/update/`, {
-            rdv_duration: rdvDuration,
-        })
+    updatePatient(data, patientId) {
+        axiosAuth.put(`/ortho/patient/${patientId}/update/`, data)
             .then(() => {
-                this.setState({
-                    successChange: true,
+                this.setState((state) => {
+                    const listPatient = [...state.listPatient];
+                    const index = listPatient.findIndex((pat) => pat.id === patientId);
+                    if (data.pseudo) listPatient[index].pseudo = data.pseudo;
+                    return {
+                        listPatient,
+                        successChange: true,
+                    };
                 });
             })
             .catch((error) => {
                 const { errors } = handleError(error);
                 this.setState({ errors });
             });
+    }
+
+    /**
+     * Change le peudo d'un patient
+     * @param {obj} value: nouveau psuedo
+     * @param {*} patientId: id du patient
+     */
+    changePatientPseudo(value, patientId) {
+        this.updatePatient({ pseudo: value }, Number(patientId));
+    }
+
+    /**
+     * Change la durée de rendez-vous d'un patient donnée
+     * @param {int} patientId: id du patient à changer la durée de rendez-vous
+     * @param {object} e:
+     */
+    changePatientRdvDuration(patientId, e, value) {
+        const rdvDuration = moment.duration(value, 'minutes').format('HH:mm:ss');
+        this.updatePatient({ rdv_duration: rdvDuration }, patientId);
     }
 
     /**
@@ -130,7 +154,6 @@ class ListPatientPage extends Component {
             showConfirme: true,
         });
     }
-
 
     /**
      * Supprime un patient lorsqu'on a cliqué sur supprimé, et met à jour la liste des patient
@@ -207,6 +230,7 @@ class ListPatientPage extends Component {
     socketListener(socketMessage) {
         const { event } = socketMessage;
         const handler = this.getEventHandler(event);
+        if (!handler) return null;
         return handler(socketMessage);
     }
 
@@ -242,6 +266,7 @@ class ListPatientPage extends Component {
                     />
                     <ListPatientActive
                         listPatient={listPatient}
+                        changePatientPseudo={this.changePatientPseudo}
                         handleDeletePatient={this.handleDeletePatient}
                         changePatientRdvDuration={this.changePatientRdvDuration}
                     />

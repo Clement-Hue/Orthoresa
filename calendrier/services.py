@@ -1,5 +1,4 @@
-from Ortho_panel.models import Absence, ParametreOrtho, Rendez_vous, HoraireJour
-from django.db import transaction
+from Ortho_panel.models import Rendez_vous
 from django.core.exceptions import ValidationError
 from users.models import User
 from Ortho_panel.services import create_rendezVous
@@ -10,7 +9,6 @@ from pytz import timezone
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 from Ortho_panel.consumers import RDV_CANCELED, RDV_CREATED
-from django.forms.models import model_to_dict
 from .tasks import send_rdvCanceled_email 
 
 
@@ -114,7 +112,7 @@ def prise_de_rendez_vous(*,
             "id":rendez_vous.id,
             "debut": str(rendez_vous.debut),
             "fin": str(rendez_vous.fin),
-            "patient": model_to_dict(rendez_vous.patient),
+            "patient": rendez_vous.patient.Patient.pseudo,
             "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire
         }
@@ -140,7 +138,7 @@ def annulation_rendezVous(*,
             "id": rendez_vous.id,
             "debut": str(rendez_vous.debut),
             "confirme": rendez_vous.confirme,
-            "patient": model_to_dict(patient)
+            "patient": rendez_vous.patient.Patient.pseudo,
         }
     )
     send_rdvCanceled_email.delay(rdv_id=rendez_vous.id, raison=raison)

@@ -51,8 +51,8 @@ function TabContainer(props) {
     const {
         handleCloseAlert, errors, errorIndicator, successMessage,
         handleTabChange, tabValue, handleInputChange, updateUserData,
-        handleEdit, handleCancelEdit, user, fields,
         handleChangePassword, handleDeleteCompte,
+        user,
     } = props;
     return (
         <Grid justify="center" container>
@@ -75,13 +75,9 @@ function TabContainer(props) {
 
                 <TabPanel value={tabValue} index={0}>
                     <InfoPerso
-                        handleInputChange={handleInputChange}
                         handleSubmit={updateUserData}
-                        handleCancelEdit={handleCancelEdit}
                         handleDeleteCompte={handleDeleteCompte}
-                        handleEdit={handleEdit}
                         user={user}
-                        fields={fields}
                     />
                 </TabPanel>
 
@@ -100,9 +96,7 @@ function TabContainer(props) {
 
 TabContainer.propTypes = {
     handleInputChange: PropTypes.func.isRequired,
-    handleCancelEdit: PropTypes.func.isRequired,
     handleDeleteCompte: PropTypes.func.isRequired,
-    handleEdit: PropTypes.func.isRequired,
     handleChangePassword: PropTypes.func.isRequired,
     tabValue: PropTypes.number.isRequired,
     updateUserData: PropTypes.func.isRequired,
@@ -111,14 +105,14 @@ TabContainer.propTypes = {
     errorIndicator: PropTypes.objectOf(PropTypes.bool),
     successMessage: PropTypes.bool,
     handleTabChange: PropTypes.func.isRequired,
-    user: PropTypes.objectOf(PropTypes.string).isRequired,
-    fields: PropTypes.objectOf(PropTypes.bool).isRequired,
+    user: PropTypes.objectOf(PropTypes.string),
 };
 
 TabContainer.defaultProps = {
     errors: [],
     errorIndicator: {},
     successMessage: false,
+    user: {},
 };
 
 export default TabContainer;

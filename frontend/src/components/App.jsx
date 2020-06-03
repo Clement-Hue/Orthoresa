@@ -59,7 +59,8 @@ class App extends Component {
         }
         if (event === 'NEW_PATIENT') {
             return this.NewPatientNotif;
-        } throw Error('invalide format');
+        }
+        return null;
     }
 
     /**
@@ -111,13 +112,14 @@ class App extends Component {
     socketListener(socketMessage) {
         const { event } = socketMessage;
         const notifier = this.getNotifier(event);
+        if (!notifier) return null;
         return notifier(socketMessage);
     }
 
     NewPatientNotif({ patient }) {
         const { newPatientPlusOne, enqueueSnackbar } = this.props;
         newPatientPlusOne();
-        enqueueSnackbar(`Votre patient ${patient.prenom} ${patient.nom} s'est inscrit`, {
+        enqueueSnackbar(`Votre patient ${patient.pseudo} s'est inscrit`, {
             variant: 'info',
             persist: true,
         });
@@ -127,7 +129,7 @@ class App extends Component {
         const { newRdvPlusOne, enqueueSnackbar } = this.props;
         const date = moment(debut).format('dddd DD MMMM à HH:mm');
         newRdvPlusOne();
-        enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a pris un rendez-vous
+        enqueueSnackbar(`Vous patient ${patient} a pris un rendez-vous
         le ${date}`, {
             variant: 'success',
             persist: true,
@@ -138,7 +140,7 @@ class App extends Component {
         const { newRdvMinusOne, enqueueSnackbar } = this.props;
         const date = moment(debut).format('dddd DD MMMM à HH:mm');
         newRdvMinusOne();
-        enqueueSnackbar(`Vous patient ${patient.prenom} ${patient.nom} a annulé le rendez-vous
+        enqueueSnackbar(`Vous patient ${patient} a annulé le rendez-vous
         ${confirme ? '' : 'non'} confirmé du ${date}`, {
             variant: 'warning',
             persist: true,

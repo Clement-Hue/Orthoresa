@@ -12,24 +12,15 @@ class ComptePage extends Component {
     constructor() {
         super();
         this.state = {
-            user: {},
-            fields: {
-                nom: false, prenom: false, email: false, numeroTel: false,
-            },
+            user: {}, // permet de reset les valeurs par défault en cas d'erreur
             errors: [],
             errorIndicator: {},
             successMessage: false,
             tabValue: 0,
-            nom: '',
-            prenom: '',
-            email: '',
-            numeroTel: '',
             oldPassword: '',
             newPassword: '',
             confirmPassword: '',
         };
-        this.handleEdit = this.handleEdit.bind(this);
-        this.handleCancelEdit = this.handleCancelEdit.bind(this);
         this.updateUserData = this.updateUserData.bind(this);
         this.handleDeleteCompte = this.handleDeleteCompte.bind(this);
     }
@@ -47,10 +38,6 @@ class ComptePage extends Component {
                 const user = response.data;
                 this.setState({
                     user,
-                    nom: user.nom,
-                    prenom: user.prenom,
-                    email: user.email,
-                    numeroTel: user.numero_tel,
                 });
             });
     }
@@ -130,19 +117,6 @@ class ComptePage extends Component {
         }
     };
 
-    /**
-     * Permet à l'utilisateur d'éditer son nom, prénoom, email et numéro de tel quand il
-     * clique sur le pencil
-     */
-    handleEdit(field) {
-        this.setState((state) => {
-            const fields = { ...state.fields };
-            fields[field] = true;
-            return {
-                fields,
-            };
-        });
-    }
 
     handleDeleteCompte() {
         axiosAuth.delete('/auth/user/supprime')
@@ -150,9 +124,6 @@ class ComptePage extends Component {
                 const { logout, history } = this.props;
                 logout();
                 history.push(routes.home);
-            })
-            .catch((error) => {
-                console.log(error);
             });
     }
 
@@ -160,42 +131,29 @@ class ComptePage extends Component {
      * Envoie au serveur les données changé par l'utilisateur lorsqu'il clique sur le logo
      * de check.
      * Il peut changer son nom, prénom, email et numéro de téléphone
-     * @param {str} field: nom du champ ("nom","prenom","email","numeroTel")
      * @param {str} value: valeur du champ qui a été changé
      */
-    updateUserData(field) {
-        const {
-            user, nom, prenom, numeroTel, email,
-        } = this.state;
+    updateUserData(value, fieldname) {
+        const { user } = this.state;
         const data = {
-            nom, prenom, email, numero_tel: numeroTel,
+            nom: user.nom,
+            prenom: user.prenom,
+            email: user.email,
+            numero_tel: user.numero_tel,
         };
+        data[fieldname] = value;
         axiosAuth.put('/auth/user/update/', data)
             .then(() => {
-                this.setState((state) => {
-                    const fields = { ...state.fields };
-                    fields[field] = false;
-                    return {
-                        successMessage: true,
-                        fields,
-                        errors: [],
-                        user: data,
-                    };
+                this.setState({
+                    successMessage: true,
+                    errors: [],
+                    user: data,
                 });
             })
             .catch((error) => {
                 const { errors } = handleError(error);
-                this.setState((state) => {
-                    const fields = { ...state.fields };
-                    fields[field] = false;
-                    return {
-                        fields,
-                        errors,
-                        nom: user.nom,
-                        prenom: user.prenom,
-                        numeroTel: user.numero_tel,
-                        email: user.email,
-                    };
+                this.setState({
+                    errors,
                 });
             });
     }
@@ -219,30 +177,14 @@ class ComptePage extends Component {
             });
     }
 
-    /**
-     * Ferme l'input d'edition
-     * @param {str} field
-     */
-    handleCancelEdit(field) {
-        this.setState((state) => {
-            const fields = { ...state.fields };
-            fields[field] = false;
-            return {
-                fields,
-            };
-        });
-    }
-
     render() {
         const {
-            user, fields, tabValue, errorIndicator, errors, successMessage,
+            tabValue, errorIndicator, errors, successMessage, user,
         } = this.state;
         return (
             <TabContainer
                 handleTabChange={this.handleTabChange}
                 handleInputChange={this.handleInputUserChange}
-                handleCancelEdit={this.handleCancelEdit}
-                handleEdit={this.handleEdit}
                 handleChangePassword={this.handleChangePassword}
                 updateUserData={this.updateUserData}
                 handleCloseAlert={this.handleCloseAlert}
@@ -252,7 +194,6 @@ class ComptePage extends Component {
                 errorIndicator={errorIndicator}
                 successMessage={successMessage}
                 user={user}
-                fields={fields}
             />
         );
     }

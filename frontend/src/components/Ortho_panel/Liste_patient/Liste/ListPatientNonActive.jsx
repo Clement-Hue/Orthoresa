@@ -58,7 +58,7 @@ function ListPatientNonActive(props) {
                         !patient.is_active && (
                             <TableRow className={classes.tableRow} key={patient.id}>
                                 <TableCell style={{ width: '60%' }}>
-                                    {`${patient.prenom} ${patient.nom}`}
+                                    {patient.pseudo}
                                 </TableCell>
                                 <TableCell style={{ textAlign: 'center' }}>
                                     {(activatedPatientId === patient.id && loading)

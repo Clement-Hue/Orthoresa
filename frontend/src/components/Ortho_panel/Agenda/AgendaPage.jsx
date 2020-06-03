@@ -43,7 +43,7 @@ function createRdvObject(data) {
         id: `${data.id}-rdv`,
         start: data.debut,
         end: data.fin,
-        title: `${data.patient.prenom} ${data.patient.nom}`,
+        title: data.patient,
         backgroundColor: data.confirme ? colorRdvConfirme : colorRdvNonConfirme,
         extendedProps: {
             type: 'rdv',
@@ -95,7 +95,8 @@ class AgendaPage extends Component {
         }
         if (event === 'RDV_CREATED') {
             return this.addEvent;
-        } throw Error('Invalide event');
+        }
+        return null;
     }
 
 
@@ -334,6 +335,7 @@ class AgendaPage extends Component {
     socketListener(socketMessage) {
         const { event } = socketMessage;
         const handler = this.getEventHandler(event);
+        if (!handler) return null;
         return handler(socketMessage, 'rdv');
     }
 

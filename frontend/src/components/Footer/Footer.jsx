@@ -10,6 +10,7 @@ const styles = () => ({
         top: 'auto',
         bottom: 0,
         backgroundColor: '#FF7F50',
+        marginTop: '10px',
     },
     toolbar: {
         minHeight: '20px',

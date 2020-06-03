@@ -29,7 +29,7 @@ class MyTokenObtainPairView(TokenObtainPairView):
         default_error_messages = {
             'no_active_account': {"email":errorMessage,"password":errorMessage}
         }
-    serializer_class = MyTokenObtainPairSerializer 
+    serializer_class = MyTokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -45,6 +45,7 @@ class MyTokenVerifyView(TokenVerifyView):
     class InputSerializer(serializers.Serializer):
         token = serializers.CharField()
 
+        # nouveau refresh token a chaque refresh de apge
         def validate(self,attrs):
             refresh = RefreshToken(attrs['token'])
             refresh.set_jti()
@@ -101,7 +102,7 @@ class UserUpdateView(ApiErrorsMixin,APIView):
 class UserChangePasswordView(ApiErrorsMixin,APIView):
     class InputSerializer(serializers.Serializer):
         old_password = serializers.CharField()
-        new_password = serializers.CharField()        
+        new_password = serializers.CharField()
 
     
     def put(self,request,*args, **kwargs):

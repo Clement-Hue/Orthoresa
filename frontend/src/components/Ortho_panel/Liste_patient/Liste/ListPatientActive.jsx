@@ -9,8 +9,9 @@ import {
     TableHead,
     TableRow,
 } from '@material-ui/core';
-import moment from 'moment';
 import { withStyles } from '@material-ui/core/styles';
+import moment from 'moment';
+import Field from '#components/Users/Compte/Tabs/Field';
 import { ButtonDelete } from '#components/share/Buttons';
 
 const styles = () => ({
@@ -43,6 +44,7 @@ const valuetext = (value) => `${value}m`;
 function ListPatientActive(props) {
     const {
         classes, listPatient, handleDeletePatient, changePatientRdvDuration,
+        changePatientPseudo,
     } = props;
     const marks = [{ value: 30, label: '30min' }, { value: 60, label: '1h' }, { value: 90, label: '1h30' },
         { value: 120, label: '2h' },
@@ -52,7 +54,7 @@ function ListPatientActive(props) {
             <Table size="small" aria-label="liste-patient-active">
                 <TableHead>
                     <TableRow className={classes.rowTitle}>
-                        <TitleCell colSpan={1}>Liste des patients</TitleCell>
+                        <TitleCell colSpan={2}>Liste des patients</TitleCell>
                         <TitleCell colSpan={2}>Durée des rendez-vous</TitleCell>
                     </TableRow>
                 </TableHead>
@@ -60,15 +62,16 @@ function ListPatientActive(props) {
                     {listPatient.map((patient) => (
                         patient.is_active ? (
                             <TableRow className={classes.tableRow} key={patient.id}>
-                                <TableCell>
-                                    {`${patient.prenom} ${patient.nom}`}
-                                </TableCell>
+                                <Field
+                                    fieldName={`${patient.id}`}
+                                    defaultValue={patient.pseudo}
+                                    handleSubmit={changePatientPseudo}
+                                />
                                 <TableCell>
                                     <Slider
                                         name="rdv_duration"
                                         defaultValue={
-                                            moment.duration(patient.details.rdv_duration)
-                                                .asMinutes()
+                                            moment.duration(patient.rdv_duration).asMinutes()
                                         }
                                         getAriaValueText={valuetext}
                                         aria-labelledby="slider-patient-rdvDuration"
@@ -109,6 +112,7 @@ ListPatientActive.propTypes = {
     listPatient: PropTypes.arrayOf(PropTypes.object).isRequired,
     changePatientRdvDuration: PropTypes.func.isRequired,
     handleDeletePatient: PropTypes.func.isRequired,
+    changePatientPseudo: PropTypes.func.isRequired,
 };
 
 export default withStyles(styles)(ListPatientActive);

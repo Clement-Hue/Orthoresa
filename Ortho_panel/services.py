@@ -43,9 +43,10 @@ def ajout_patient(*,
     return patient 
 
 
-def change_rdv_duration(*,
+def update_patient(*,
                         patient:Patient,
-                        rdv_duration:timedelta
+                        rdv_duration = None,
+                        pseudo = None
                         ) -> Patient :
     durations = [
         timedelta(minutes=15),
@@ -57,9 +58,12 @@ def change_rdv_duration(*,
         timedelta(hours=1, minutes=45),
         timedelta(hours=2)
     ]
-    if  rdv_duration not in durations:
-        raise ValidationError({"rdv_duration":"Durée invalide"})
-    patient.rdv_duration = rdv_duration
+    if pseudo is not None:
+        patient.pseudo = pseudo
+    if rdv_duration is not None:
+        if  rdv_duration not in durations:
+            raise ValidationError({"rdv_duration":"Durée invalide"})
+        patient.rdv_duration = rdv_duration
     patient.save()
     return patient
     

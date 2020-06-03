@@ -35,8 +35,7 @@ const styles = () => ({
 
 function InfoPerso(props) {
     const {
-        classes, user, fields, handleEdit, handleCancelEdit, handleInputChange,
-        handleSubmit, handleDeleteCompte,
+        classes, handleSubmit, handleDeleteCompte, user,
     } = props;
     const [confirmDelete, setConfirmDelete] = useState(false);
     return (
@@ -65,11 +64,7 @@ function InfoPerso(props) {
                                 defaultValue={user.nom}
                                 name="Nom"
                                 fieldName="nom"
-                                edit={fields.nom}
-                                handleEdit={handleEdit}
-                                handleCancelEdit={handleCancelEdit}
                                 handleSubmit={handleSubmit}
-                                handleInputChange={handleInputChange}
                             />
                         </TableRow>
                         <TableRow className={classes.tableRow}>
@@ -77,11 +72,7 @@ function InfoPerso(props) {
                                 defaultValue={user.prenom}
                                 name="Prénom"
                                 fieldName="prenom"
-                                edit={fields.prenom}
-                                handleEdit={handleEdit}
-                                handleCancelEdit={handleCancelEdit}
                                 handleSubmit={handleSubmit}
-                                handleInputChange={handleInputChange}
                             />
                         </TableRow>
                         <TableRow className={classes.tableRow}>
@@ -89,23 +80,15 @@ function InfoPerso(props) {
                                 defaultValue={user.email}
                                 name="Adresse email"
                                 fieldName="email"
-                                edit={fields.email}
-                                handleEdit={handleEdit}
-                                handleCancelEdit={handleCancelEdit}
                                 handleSubmit={handleSubmit}
-                                handleInputChange={handleInputChange}
                             />
                         </TableRow>
                         <TableRow className={classes.tableRow}>
                             <Field
                                 defaultValue={user.numero_tel}
                                 name="Numéro de téléphone"
-                                fieldName="numeroTel"
-                                edit={fields.numeroTel}
-                                handleEdit={handleEdit}
-                                handleCancelEdit={handleCancelEdit}
+                                fieldName="numero_tel"
                                 handleSubmit={handleSubmit}
-                                handleInputChange={handleInputChange}
                             />
                         </TableRow>
                     </TableBody>
@@ -126,13 +109,13 @@ function InfoPerso(props) {
 
 InfoPerso.propTypes = {
     classes: PropTypes.objectOf(PropTypes.string).isRequired,
-    handleInputChange: PropTypes.func.isRequired,
     handleSubmit: PropTypes.func.isRequired,
-    handleCancelEdit: PropTypes.func.isRequired,
-    handleEdit: PropTypes.func.isRequired,
-    user: PropTypes.objectOf(PropTypes.string).isRequired,
-    fields: PropTypes.objectOf(PropTypes.bool).isRequired,
     handleDeleteCompte: PropTypes.func.isRequired,
+    user: PropTypes.objectOf(PropTypes.string),
+};
+
+InfoPerso.defaultProps = {
+    user: {},
 };
 
 export default withStyles(styles)(InfoPerso);
