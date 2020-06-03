@@ -8,7 +8,7 @@ import moment from 'moment';
 import durationFormat from 'moment-duration-format';
 import axiosAuth from '#components/Axios';
 import AddPatientContainer from './AddPatient';
-import { Feedback, DialogConfirm } from '#components/share';
+import { Feedback, ConfirmDialog } from '#components/share';
 import { ListPatientActive, ListPatientNonActive } from './Liste';
 import * as actionsAlerte from '#actions/alerte';
 import { handleError } from '#components/share/helper';
@@ -217,7 +217,7 @@ class ListPatientPage extends Component {
         } = this.state;
         return (
             <>
-                <DialogConfirm
+                <ConfirmDialog
                     show={showConfirme}
                     title={`Êtes-vous sûr de vouloir ${refused ? 'refuser' : 'supprimer'} ce patient ? `}
                     buttonText={refused ? 'Refuser' : 'Supprimer'}
@@ -225,7 +225,7 @@ class ListPatientPage extends Component {
                     handleClose={this.handleCloseConfirme}
                 >
                     Ce patient sera définitivement supprimé
-                </DialogConfirm>
+                </ConfirmDialog>
                 <Container maxWidth="sm">
                     <Feedback
                         show={successChange}

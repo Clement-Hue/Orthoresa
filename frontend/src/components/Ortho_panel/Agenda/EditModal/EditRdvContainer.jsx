@@ -5,6 +5,7 @@ import { connect } from 'react-redux';
 import moment from 'moment';
 import axiosAuth from '#components/Axios';
 import { EditRdv, RdvDetail } from './Rdv';
+import { handleError } from '#components/share/helper';
 import * as actionsAlerte from '#actions/alerte';
 
 class EditRdvContainer extends Component {
@@ -23,17 +24,36 @@ class EditRdvContainer extends Component {
             },
             heureDebut: moment(rdvData.start).format('HH:mm'),
             heureFin: moment(rdvData.end).format('HH:mm'),
+            errors: [],
             modal: 'detail',
             loading: false,
         };
         this.handleDelete = this.handleDelete.bind(this);
         this.handleModif = this.handleModif.bind(this);
+        this.duplicateRdv = this.duplicateRdv.bind(this);
     }
 
     /**
      * Lors du clic sur modifié, ouvre le modal pour modifié le rendez-vous
      */
     handleModif() { this.setState({ modal: 'edit' }); }
+
+    duplicateRdv() {
+        const {
+            newEvent, closeModal, newRdvPlusOne,
+        } = this.props;
+        const { rdv } = this.state;
+        axiosAuth.post(`/ortho/rendez_vous/${rdv.id}/duplicate/`)
+            .then((response) => {
+                const newRdv = response.data;
+                newEvent(newRdv, 'rdv');
+                closeModal();
+                newRdvPlusOne();
+            }).catch((error) => {
+                const { errors } = handleError(error);
+                this.setState({ errors });
+            });
+    }
 
     /**
      * Supprime le rendez-vous
@@ -61,7 +81,7 @@ class EditRdvContainer extends Component {
 
     render() {
         const {
-            rdv, loading, modal, heureDebut, heureFin,
+            rdv, loading, modal, heureDebut, heureFin, errors,
         } = this.state;
         const { updateEvent, closeModal } = this.props;
         if (modal === 'edit') {
@@ -85,6 +105,8 @@ class EditRdvContainer extends Component {
                     <RdvDetail
                         handleDelete={this.handleDelete}
                         handleModif={this.handleModif}
+                        handleExtraButton={this.duplicateRdv}
+                        errors={errors}
                         commentaire={rdv.commentaire}
                         loading={loading}
                         nom={rdv.patient}
@@ -103,14 +125,17 @@ class EditRdvContainer extends Component {
 
 const mapDispatchToProps = (dispatch) => ({
     newRdvMinusOne: () => dispatch(actionsAlerte.newRdvMinusOne()),
+    newRdvPlusOne: () => dispatch(actionsAlerte.newRdvPlusOne()),
 });
 
 EditRdvContainer.propTypes = {
     rdvData: PropTypes.objectOf(PropTypes.object).isRequired,
     newRdvMinusOne: PropTypes.func.isRequired,
+    newRdvPlusOne: PropTypes.func.isRequired,
     closeModal: PropTypes.func.isRequired,
     updateEvent: PropTypes.func.isRequired,
     deleteEvent: PropTypes.func.isRequired,
+    newEvent: PropTypes.func.isRequired,
 };
 
 

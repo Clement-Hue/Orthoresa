@@ -97,9 +97,16 @@ def update_absence(*,
 
 def supprime_absence(*,
                     absence: Absence
-                    ) :
+                    ):
     absence.delete()
     return
+
+def duplicate_absence(*,
+                        ortho:User,
+                        absence: Absence
+                        ) -> Absence:
+    return create_absence(debut=absence.debut + timedelta(weeks=1), fin=absence.fin + timedelta(weeks=1),
+                            raison=absence.raison, ortho=ortho)
 
 def create_rendezVous(*,
                         debut,
@@ -157,7 +164,7 @@ def update_rendezVous(*,
 def supprime_rendezVous(*,
                         rdv_id: int,
                         ortho: User,
-                        raison=None
+                        raison = '' 
                         ): 
     """
     L'envoie de mail et la suppression ce font de manière asyncrhone via celery.
@@ -166,6 +173,15 @@ def supprime_rendezVous(*,
     """
     send_rdvSupprime_email.delay(rdv_id=rdv_id,ortho_id=ortho.id, raison=raison)
     return
+
+def duplicate_rendezVous(*,
+                        ortho: User,
+                        rendez_vous: Rendez_vous
+                        ) -> Rendez_vous:
+    return create_rendezVous(debut=rendez_vous.debut + timedelta(weeks=1), fin=rendez_vous.fin+timedelta(weeks=1),
+                    commentaire='', confirme=False, patient=rendez_vous.patient, ortho=ortho,
+                    pris_par=Rendez_vous.Role.ORTHO)
+    
 
 @transaction.atomic
 def update_parametre(*,

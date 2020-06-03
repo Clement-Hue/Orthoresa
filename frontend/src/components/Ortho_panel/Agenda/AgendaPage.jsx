@@ -405,6 +405,7 @@ class AgendaPage extends Component {
 
                     <EditContainer
                         type={type}
+                        newEvent={this.addEvent}
                         updateEvent={this.updateEvent}
                         deleteEvent={this.deleteEvent}
                         closeModal={this.closeEditModal}

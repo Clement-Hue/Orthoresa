@@ -10,7 +10,7 @@ import {
 } from '@material-ui/core';
 import { ButtonDelete } from './Buttons';
 
-function DialogConfirm(props) {
+function ConfirmDialog(props) {
     const {
         show, handleClose, handleConfirme, title, children, buttonText,
         loading, disabled,
@@ -46,7 +46,7 @@ function DialogConfirm(props) {
     );
 }
 
-DialogConfirm.propTypes = {
+ConfirmDialog.propTypes = {
     show: PropTypes.bool.isRequired,
     disabled: PropTypes.bool,
     loading: PropTypes.bool,
@@ -60,9 +60,9 @@ DialogConfirm.propTypes = {
     ]).isRequired,
 };
 
-DialogConfirm.defaultProps = {
+ConfirmDialog.defaultProps = {
     loading: false,
     disabled: false,
 };
 
-export default DialogConfirm;
+export default ConfirmDialog;

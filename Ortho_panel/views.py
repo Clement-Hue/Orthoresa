@@ -16,7 +16,7 @@ from .querysets import (get_absence, get_rendez_vous)
 from .serializers import InputParametreSerializer
 from .services import (active_patient, change_rdv_duration, ajout_patient, supprime_patient,
                        create_absence, update_absence, supprime_absence, create_rendezVous, update_rendezVous,
-                       supprime_rendezVous, update_parametre)
+                       supprime_rendezVous, update_parametre, duplicate_rendezVous, duplicate_absence)
 
 
 class AbsenceListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
@@ -100,6 +100,18 @@ class AbsenceSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
         supprime_absence(absence=absence)
         return Response(status=status.HTTP_200_OK)
 
+class Absence_DuplicateView(ApiErrorsMixin, IsOrthoPermission, APIView):
+
+    def post(self, request, abs_id):
+        absence = get_object_or_404(Absence, pk=abs_id)
+        absence = duplicate_absence(absence=absence, ortho=request.user)
+        data = {
+            "id": absence.id,
+            "debut": absence.debut,
+            "fin": absence.fin,
+            "raison": absence.raison
+        }
+        return Response(data=data, status=status.HTTP_200_OK)
 
 class Rendez_vousListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class OutputSerializer(serializers.ModelSerializer):
@@ -213,6 +225,24 @@ class Rendez_vousSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
         serializer.is_valid(raise_exception=True)
         supprime_rendezVous(rdv_id=rdv_id, ortho=request.user, **serializer.validated_data)
         return Response(status=status.HTTP_200_OK)
+
+class Rendez_vousDuplicateView(ApiErrorsMixin, IsOrthoPermission, APIView):
+    
+    def post(self, request, rdv_id):
+        rendez_vous = get_object_or_404(Rendez_vous, pk=rdv_id)
+        rendez_vous = duplicate_rendezVous(ortho=request.user, rendez_vous=rendez_vous)
+        data = {
+            "id": rendez_vous.id,
+            "debut": rendez_vous.debut,
+            "fin": rendez_vous.fin,
+            "confirme": rendez_vous.confirme,
+            "commentaire": rendez_vous.commentaire,
+            "patient": {
+                "nom": rendez_vous.patient.nom,
+                "prenom": rendez_vous.patient.prenom
+            }
+        }
+        return Response(data=data, status=status.HTTP_200_OK)
 
 
 class ParametreListView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):

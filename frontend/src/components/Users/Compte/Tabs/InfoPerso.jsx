@@ -16,7 +16,7 @@ import {
 import { HighlightOff } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
 import Field from './Field';
-import { DialogConfirm } from '#components/share';
+import { ConfirmDialog } from '#components/share';
 
 const styles = () => ({
     tableHead: {
@@ -41,7 +41,7 @@ function InfoPerso(props) {
     const [confirmDelete, setConfirmDelete] = useState(false);
     return (
         <>
-            <DialogConfirm
+            <ConfirmDialog
                 show={confirmDelete}
                 title="Êtes-vous sûr de vouloir supprimer votre compte ?"
                 buttonText="Supprimer mon compte"
@@ -50,7 +50,7 @@ function InfoPerso(props) {
             >
             Toutes vos informations personnelles seront définitivement supprimées.
             Vous serez aussitôt déconnecté.
-            </DialogConfirm>
+            </ConfirmDialog>
             <TableContainer>
                 <Table size="small" className={classes.table}>
                     <TableHead>

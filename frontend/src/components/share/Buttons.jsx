@@ -82,7 +82,23 @@ const ButtonDelete = withStyles({
     },
 })(MyButton);
 
+
+const ButtonLight = withStyles({
+    root: {
+        backgroundColor: '#ffb366',
+        borderRadius: 15,
+        '&:disabled': {
+            backgroundColor: '#ffd9b3',
+        },
+        '&:hover': {
+            backgroundColor: '#ffcc99',
+        },
+    },
+})(MyButton);
+
+
 export {
     ButtonNormal,
     ButtonDelete,
+    ButtonLight,
 };

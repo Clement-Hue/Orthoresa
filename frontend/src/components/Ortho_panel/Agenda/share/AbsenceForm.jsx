@@ -18,7 +18,7 @@ function AbsenceForm(props) {
     const {
         handleKeyPress, errors, classes, handleInputChange,
         handleSubmit, errorIndicator, dateDebut, raison, heureFin, heureDebut,
-        dateFin, type, handleDelete,
+        dateFin, type, handleDelete, handleExtraButton,
     } = props;
     return (
         <>
@@ -88,7 +88,9 @@ function AbsenceForm(props) {
                 <FooterDialog
                     handleSubmit={handleSubmit}
                     handleDelete={handleDelete}
-                    buttonText={(type === 'edit' && ['Supprimer', 'Modifier']) || (type === 'add' && ['Ajouter'])}
+                    handleExtraButton={handleExtraButton}
+                    buttonText={(type === 'edit' && ['Supprimer', 'Dupliquer', 'Modifier']) || (type === 'add' && ['Ajouter'])}
+                    tooltips={['', 'l\'absence sera dupliqué la semaine prochaine']}
                 />
             </DialogActions>
         </>
@@ -109,10 +111,12 @@ AbsenceForm.propTypes = {
     dateFin: PropTypes.string.isRequired,
     errors: PropTypes.arrayOf(PropTypes.string).isRequired,
     type: PropTypes.string.isRequired,
+    handleExtraButton: PropTypes.func,
 };
 
 AbsenceForm.defaultProps = {
     handleDelete: null,
+    handleExtraButton: null,
 };
 
 export default withStyles(styles)(AbsenceForm);

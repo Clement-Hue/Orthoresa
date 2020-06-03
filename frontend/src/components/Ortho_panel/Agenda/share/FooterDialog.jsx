@@ -3,18 +3,19 @@ import PropTypes from 'prop-types';
 import {
     Grid,
 } from '@material-ui/core';
-import { ButtonNormal, ButtonDelete } from '#components/share/Buttons';
+import { ButtonNormal, ButtonDelete, ButtonLight } from '#components/share/Buttons';
 
 
 function FooterDialog(props) {
     const {
-        handleSubmit, handleDelete, tooltipButton1, loading, buttonText,
+        handleSubmit, handleDelete, tooltips, loading, buttonText,
+        handleExtraButton,
     } = props;
     if (buttonText.length === 1) {
         return (
             <ButtonNormal
                 loading={loading}
-                tooltip={tooltipButton1}
+                tooltip={tooltips[0]}
                 onClick={handleSubmit}
             >
                 {buttonText[0]}
@@ -26,7 +27,7 @@ function FooterDialog(props) {
             <Grid container justify="space-between">
                 <ButtonDelete
                     loading={loading}
-                    tooltip={tooltipButton1}
+                    tooltip={tooltips[0]}
                     onClick={handleDelete}
                 >
                     {buttonText[0]}
@@ -34,11 +35,41 @@ function FooterDialog(props) {
 
                 <ButtonNormal
                     loading={loading}
+                    tooltip={tooltips[1]}
                     onClick={handleSubmit}
                 >
                     {buttonText[1]}
                 </ButtonNormal>
 
+            </Grid>
+        );
+    }
+    if (buttonText.length === 3) {
+        return (
+            <Grid container justify="space-between">
+                <ButtonDelete
+                    loading={loading}
+                    tooltip={tooltips[0]}
+                    onClick={handleDelete}
+                >
+                    {buttonText[0]}
+                </ButtonDelete>
+
+                <ButtonLight
+                    loading={loading}
+                    onClick={handleExtraButton}
+                    tooltip={tooltips[1]}
+                >
+                    {buttonText[1]}
+                </ButtonLight>
+
+                <ButtonNormal
+                    loading={loading}
+                    tooltip={tooltips[2]}
+                    onClick={handleSubmit}
+                >
+                    {buttonText[2]}
+                </ButtonNormal>
             </Grid>
         );
     }
@@ -50,12 +81,14 @@ FooterDialog.propTypes = {
     loading: PropTypes.bool,
     handleSubmit: PropTypes.func.isRequired,
     handleDelete: PropTypes.func,
-    tooltipButton1: PropTypes.string,
+    tooltips: PropTypes.arrayOf(PropTypes.string),
+    handleExtraButton: PropTypes.func,
 };
 
 FooterDialog.defaultProps = {
+    handleExtraButton: null,
     handleDelete: null,
-    tooltipButton1: '',
+    tooltips: [],
     loading: false,
 };
 

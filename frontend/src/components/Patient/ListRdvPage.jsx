@@ -6,7 +6,7 @@ import axiosAuth from '#components/Axios';
 import ListRdv from './ListRdv';
 import { ButtonNormal } from '#components/share/Buttons';
 import { handleError } from '#components/share/helper';
-import { DialogConfirm, RaisonDialog } from '#components/share';
+import { ConfirmDialog, RaisonDialog } from '#components/share';
 import PrendreRdvContainer from './PrendreRdvContainer';
 
 
@@ -155,7 +155,7 @@ class ListeRdvPage extends Component {
                     handleClose={this.closeDialog}
                     handleInputChange={this.handleInputChange}
                 />
-                <DialogConfirm
+                <ConfirmDialog
                     show={showConfirmeDialog}
                     loading={loading}
                     title="Êtes-vous sûr de vouloir annuler ce rendez-vous ?"
@@ -164,7 +164,7 @@ class ListeRdvPage extends Component {
                     handleClose={this.closeDialog}
                 >
                     Ce rendez-vous sera définitivement annulé
-                </DialogConfirm>
+                </ConfirmDialog>
                 <PrendreRdvContainer
                     show={openModal}
                     handleSubmit={this.handleNewRdv}

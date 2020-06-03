@@ -12,10 +12,12 @@ import {
 import {
     Comment, Event, Person, Schedule, Warning, HowToReg,
 } from '@material-ui/icons';
+import Alert from '@material-ui/lab/Alert';
 import moment from 'moment';
 import { withStyles } from '@material-ui/core/styles';
 import FooterDialog from '../../share/FooterDialog';
 import { RaisonDialog } from '#components/share';
+import { DUPLICATE_MESSAGE, EMAIL_MESSAGE } from '#components/share/Constants';
 
 const WarningMessage = withStyles({
     root: {
@@ -33,8 +35,8 @@ const WarningIcon = withStyles({
 
 function RdvDetail(props) {
     const {
-        nom, commentaire, confirme, prisPar,
-        handleDelete, handleModif, date, heureDebut, heureFin,
+        nom, commentaire, confirme, prisPar, handleExtraButton,
+        handleDelete, handleModif, date, heureDebut, heureFin, errors,
     } = props;
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [raison, setRaison] = useState('');
@@ -55,6 +57,9 @@ function RdvDetail(props) {
                 handleInputChange={(e) => setRaison(e.target.value)}
             />
             <DialogContent dividers>
+                {errors.map((error) => (
+                    <Alert variant="filled" severity="error" key={error}>{error}</Alert>
+                ))}
                 <List aria-label="info-rendez-vous">
                     <ListItem>
                         <ListItemIcon>
@@ -110,9 +115,10 @@ function RdvDetail(props) {
                 <FooterDialog
                     handleDelete={confirme || prisPar === 'Patient' ? () => setConfirmDelete(true) : () => handleDelete()}
                     handleSubmit={handleModif}
+                    handleExtraButton={handleExtraButton}
                     nbButton={2}
-                    tooltipButton1={confirme || prisPar === 'Patient' ? 'Un email sera envoyé au patient' : ''}
-                    buttonText={['Supprimer', 'Modifier']}
+                    tooltips={(confirme || prisPar === 'Patient') ? [EMAIL_MESSAGE, DUPLICATE_MESSAGE.RDV] : ['', DUPLICATE_MESSAGE.RDV]}
+                    buttonText={['Supprimer', 'Dupliquer', 'Modifier']}
                 />
             </DialogActions>
         </>
@@ -122,10 +128,12 @@ function RdvDetail(props) {
 RdvDetail.propTypes = {
     handleDelete: PropTypes.func.isRequired,
     handleModif: PropTypes.func.isRequired,
+    handleExtraButton: PropTypes.func.isRequired,
     commentaire: PropTypes.string,
     nom: PropTypes.string.isRequired,
     confirme: PropTypes.bool.isRequired,
     prisPar: PropTypes.string,
+    errors: PropTypes.arrayOf(PropTypes.string),
     date: PropTypes.instanceOf(Date).isRequired,
     heureDebut: PropTypes.string.isRequired,
     heureFin: PropTypes.string.isRequired,
@@ -134,6 +142,7 @@ RdvDetail.propTypes = {
 RdvDetail.defaultProps = {
     commentaire: '',
     prisPar: '',
+    errors: [],
 };
 
 export default RdvDetail;

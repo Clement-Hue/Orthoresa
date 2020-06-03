@@ -6,6 +6,7 @@ class EditContainer extends PureComponent {
     render() {
         const {
             updateEvent, deleteEvent, closeModal, rdvData, absData, type,
+            newEvent,
         } = this.props;
         return (
             <>
@@ -13,12 +14,14 @@ class EditContainer extends PureComponent {
                     rdv: <EditRdvContainer
                         updateEvent={updateEvent}
                         deleteEvent={deleteEvent}
+                        newEvent={newEvent}
                         closeModal={closeModal}
                         rdvData={rdvData}
                     />,
                     abs: <EditAbsContainer
                         updateEvent={updateEvent}
                         deleteEvent={deleteEvent}
+                        newEvent={newEvent}
                         closeModal={closeModal}
                         absData={absData}
                     />,
@@ -33,6 +36,7 @@ EditContainer.propTypes = {
     updateEvent: PropTypes.func.isRequired,
     closeModal: PropTypes.func.isRequired,
     deleteEvent: PropTypes.func.isRequired,
+    newEvent: PropTypes.func.isRequired,
     rdvData: PropTypes.objectOf(PropTypes.object).isRequired,
     absData: PropTypes.objectOf(PropTypes.object).isRequired,
 };
