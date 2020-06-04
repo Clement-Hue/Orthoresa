@@ -11,13 +11,14 @@ import {
     Input,
 } from '@material-ui/core';
 import { Alert } from '@material-ui/lab';
-import { ButtonDelete } from './Buttons';
+import { ButtonDelete, ButtonNormal } from './Buttons';
 
 
 function RaisonDialog(props) {
     const {
         show, handleClose, handleConfirme, title, buttonText,
-        disabled, raison, handleInputChange, errors,
+        disabled, raison, handleInputChange, errors, tooltip,
+        buttonType,
     } = props;
     return (
         <Dialog
@@ -53,13 +54,23 @@ function RaisonDialog(props) {
                 <Button onClick={handleClose} color="primary">
                     Annuler
                 </Button>
-                {!errors.length && (
+                {!errors.length && buttonType === 'delete' && (
                     <ButtonDelete
                         onClick={handleConfirme}
                         disabled={disabled}
+                        tooltip={tooltip}
                     >
                         {buttonText}
                     </ButtonDelete>
+                )}
+                {!errors.length && buttonType === 'normal' && (
+                    <ButtonNormal
+                        onClick={handleConfirme}
+                        disabled={disabled}
+                        tooltip={tooltip}
+                    >
+                        {buttonText}
+                    </ButtonNormal>
                 )}
             </DialogActions>
         </Dialog>
@@ -76,11 +87,15 @@ RaisonDialog.propTypes = {
     handleClose: PropTypes.func.isRequired,
     handleInputChange: PropTypes.func.isRequired,
     errors: PropTypes.arrayOf(PropTypes.string),
+    tooltip: PropTypes.string,
+    buttonType: PropTypes.string,
 };
 
 RaisonDialog.defaultProps = {
     disabled: false,
     errors: [],
+    tooltip: '',
+    buttonType: 'delete',
 };
 
 export default RaisonDialog;

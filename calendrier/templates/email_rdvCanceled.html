@@ -4,8 +4,11 @@
 
 Bonjour
 
-<p>Votre patient {{patient.prenom}} {{patient.nom}} a annulé le rendez-vous du {{date_rdv}},
-raison: "{{raison}}" </p>
+<p>Votre patient {{patient.prenom}} {{patient.nom}} a annulé le rendez-vous du {{date_rdv}}. <br>
+{% if raison %}
+Raison: "{{raison}}" <br>
+{% endif %}
+</p>
 
 <p>À Bientôt </p>
 

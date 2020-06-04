@@ -62,7 +62,7 @@ class Inscription extends Component {
                     listeOrtho,
                     ortho: listeOrtho[0] !== undefined ? listeOrtho[0].id : '',
                 });
-            }).catch((error) => console.log(error));
+            });
     }
 
     handleCheckCGU = (e) => {

@@ -19,39 +19,9 @@ class ResetPasswordPage extends Component {
             newPassword: '',
             confirmPassword: '',
         };
+        this.handleNewPassword = this.handleNewPassword.bind(this);
     }
 
-    /**
-     * Traite le formulaire avant l'envoie au serveur, vérifie si les mots de passe
-     * coincide, si tous les champs ont été remplis et prépare les data a envoyé
-     * au serveur
-     */
-    handleNewPassword = () => {
-        const { newPassword, confirmPassword } = this.state;
-        const { match } = this.props;
-        const errors = [];
-        const errorIndicator = {};
-        if (newPassword !== confirmPassword) {
-            errors.push('Les mots de passe ne correspondent pas');
-            errorIndicator.newPassword = true;
-        } else if (newPassword === '' || confirmPassword === '') {
-            errors.push('Veuillez remplir tous champs');
-            errorIndicator.newPassword = true;
-        }
-        if (errors.length > 0) {
-            this.setState({
-                errorIndicator,
-                errors,
-            });
-        } else {
-            const data = {
-                password: newPassword,
-                uid: match.params.uid,
-                token: match.params.token,
-            };
-            this.sendNewPassword(data);
-        }
-    };
 
     handleKeyPress = (event) => {
         if (event.key === 'Enter') {
@@ -79,6 +49,38 @@ class ResetPasswordPage extends Component {
             Votre mot de passe a bien été changé, vous pouvez à présent vous connecter
         </Container>
     );
+
+    /**
+     * Traite le formulaire avant l'envoie au serveur, vérifie si les mots de passe
+     * coincide, si tous les champs ont été remplis et prépare les data a envoyé
+     * au serveur
+     */
+    handleNewPassword() {
+        const { newPassword, confirmPassword } = this.state;
+        const { match } = this.props;
+        const errors = [];
+        const errorIndicator = {};
+        if (newPassword !== confirmPassword) {
+            errors.push('Les mots de passe ne correspondent pas');
+            errorIndicator.new_password = true;
+        } else if (newPassword === '' || confirmPassword === '') {
+            errors.push('Veuillez remplir tous champs');
+            errorIndicator.new_password = true;
+        }
+        if (errors.length > 0) {
+            this.setState({
+                errorIndicator,
+                errors,
+            });
+        } else {
+            const data = {
+                password: newPassword,
+                uid: match.params.uid,
+                token: match.params.token,
+            };
+            this.sendNewPassword(data);
+        }
+    }
 
     /**
      * Envoie au serveur le nouveau mot de passe. Emet un message en cas d'erreur renvoyé

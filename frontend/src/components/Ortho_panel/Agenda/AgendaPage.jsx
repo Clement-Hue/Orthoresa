@@ -12,6 +12,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 import * as api from '#api';
 import AddContainer from './AddContainer';
 import EditContainer from './EditContainer';
+import { RaisonDialog } from '#components/share';
 
 const colorRdvConfirme = '#7fdae6';
 const colorRdvNonConfirme = '#2737d6';
@@ -64,11 +65,18 @@ class AgendaPage extends Component {
             businessHours: [],
             showAddModal: false,
             showEditModal: false,
+            showRaisonDialog: false,
+            eventDropInfo: {},
+            raison: '',
             type: '',
             rdvData: {},
             absData: {},
             selectedCell: {},
         };
+        this.handleDrop = this.handleDrop.bind(this);
+        this.handleEventDropResize = this.handleEventDropResize.bind(this);
+        this.confirmRdvDrop = this.confirmRdvDrop.bind(this);
+        this.cancelRdvDrop = this.cancelRdvDrop.bind(this);
     }
 
     /**
@@ -223,32 +231,6 @@ class AgendaPage extends Component {
     };
 
     /**
-     * Met à jour l'event lorsque l'utilisateur le déplace sur le calendrier
-     */
-    handleEventDropResize = (eventDropInfo) => {
-        const { event } = eventDropInfo;
-        const id = event.id.split('-')[0];
-        const { type } = event.extendedProps;
-        let data = {};
-        if (type === 'abs') {
-            data = {
-                debut: event.start,
-                fin: event.end,
-                raison: event.title,
-            };
-            this.modifAbs(data, id);
-        } else if (type === 'rdv') {
-            data = {
-                debut: event.start,
-                fin: event.end,
-                commentaire: event.extendedProps.commentaire,
-                confirme: event.extendedProps.confirme,
-            };
-            this.modifRdv(data, id);
-        }
-    };
-
-    /**
      * Ouvre le modal d'absence ou de rendez-vous lors d'un clic sur un événement
      */
     handleEventClick = (info) => {
@@ -298,6 +280,74 @@ class AgendaPage extends Component {
         this.setState({ showEditModal: true, type: 'abs' });
     };
 
+
+    handleInputChange = (e) => {
+        this.setState({
+            [e.target.name]: e.target.value,
+        });
+    }
+
+    /**
+     * L'ortho a annulé le déplacement du rendez-vous, par conséquent, on ferme le raison
+     * dialogue et on replace le rendez-vous où il était avant le déplacement.
+     */
+    cancelRdvDrop() {
+        const { eventDropInfo } = this.state;
+        eventDropInfo.revert();
+        this.setState({ showRaisonDialog: false, raison: '' });
+    }
+
+    /**
+     * l'ortho a confirmé le déplacement du rendez-vous, par conséquent, on ferme le raison dialogue
+     * et on déplace le rendez-vous
+     */
+    confirmRdvDrop() {
+        const { eventDropInfo, raison } = this.state;
+        this.handleEventDropResize(eventDropInfo, raison);
+        this.setState({ showRaisonDialog: false, raison: '' });
+    }
+
+    /**
+     * Affiche le dialog de raison avant de bouger le rendez-vous confirmé, sauf pour une absence
+     */
+    handleDrop(eventDropInfo) {
+        this.setState({ eventDropInfo });
+        const { event } = eventDropInfo;
+        const { type, confirme } = event.extendedProps;
+        if (type === 'abs') {
+            this.handleEventDropResize(eventDropInfo);
+        } else if (type === 'rdv' && confirme) {
+            this.setState({ showRaisonDialog: true });
+        }
+    }
+
+    /**
+     * Met à jour l'event lorsque l'utilisateur le déplace sur le calendrier
+     */
+    handleEventDropResize(eventDropInfo, raison = '') {
+        const { event } = eventDropInfo;
+        const id = event.id.split('-')[0];
+        const { type } = event.extendedProps;
+        if (type === 'abs') {
+            const data = {
+                debut: event.start,
+                fin: event.end,
+                raison: event.title,
+            };
+            this.modifAbs(data, id);
+        } else if (type === 'rdv') {
+            const data = {
+                debut: event.start,
+                fin: event.end,
+                commentaire: event.extendedProps.commentaire,
+                confirme: event.extendedProps.confirme,
+                raison,
+            };
+            this.modifRdv(data, id);
+        }
+    }
+
+
     /**
      * Envoie les modifications du rendez-vous à la Base de donnée
      * @param  {} data: data à envoyer à la Base de donnée
@@ -343,7 +393,7 @@ class AgendaPage extends Component {
     render() {
         const {
             businessHours, absData, selectedCell, showAddModal, hiddenDays,
-            rdvData, showEditModal, type,
+            rdvData, showEditModal, type, showRaisonDialog, raison,
         } = this.state;
         return (
             <>
@@ -371,7 +421,7 @@ class AgendaPage extends Component {
                         eventOverlap={false}
                         select={this.handleDateSelect}
                         eventClick={this.handleEventClick}
-                        eventDrop={this.handleEventDropResize}
+                        eventDrop={this.handleDrop}
                         eventResize={this.handleEventDropResize}
                         defaultView="timeGridWeek"
                         fixedWeekCount={false}
@@ -381,6 +431,18 @@ class AgendaPage extends Component {
                         ]}
                     />
                 )}
+
+                <RaisonDialog
+                    raison={raison}
+                    show={showRaisonDialog}
+                    title="Vous avez changé la date du rendez-vous, veuillez indiquer une raison pour le patient (Optionnel)"
+                    buttonText="Modifier"
+                    buttonType="normal"
+                    tooltip="Un email sera envoyé au patient"
+                    handleConfirme={this.confirmRdvDrop}
+                    handleClose={this.cancelRdvDrop}
+                    handleInputChange={this.handleInputChange}
+                />
 
                 <Dialog
                     open={showAddModal}

@@ -123,7 +123,6 @@ class ListeRdvPage extends Component {
                 this.closeDialog();
             })
             .catch((error) => {
-                console.log(error.response);
                 const { errors } = handleError(error);
                 this.setState({ errors, loading: false });
             });

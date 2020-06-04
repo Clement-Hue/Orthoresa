@@ -16,7 +16,7 @@ export async function changePassword({ oldPassword, newPassword }) {
 }
 
 export async function getUserData() {
-    return axiosAuth.get('./auth/user/');
+    return axiosAuth.get('/auth/user/');
 }
 
 export async function deleteCompte() {

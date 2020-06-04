@@ -6,6 +6,7 @@ import { connect } from 'react-redux';
 import * as api from '#api';
 import RendezVousForm from '../../share/RendezVousForm';
 import * as actionsAlerte from '#actions/alerte';
+import { RaisonDialog } from '#components/share';
 import { rdvValidator, handleError } from '#components/share/helper';
 
 
@@ -18,51 +19,18 @@ class EditRdv extends Component {
             heureFin: props.heureFin,
             commentaire: props.rdv.commentaire,
             confirme: props.rdv.confirme,
+            raison: '',
             alertMail: false,
             errors: [],
             errorIndicator: {},
             loading: false,
+            showRaisonDialog: false,
         };
+        this.closeRaisonDialog = this.closeRaisonDialog.bind(this);
+        this.handleInputChange = this.handleInputChange.bind(this);
+        this.handleSubmit = this.handleSubmit.bind(this);
     }
 
-    /**
-     * Gére l'envoie du formulaire, émet une erreur si le début est avant la fin
-     * ou créer les datas à envoyer à la Base de donnée
-     */
-    handleSubmit = () => {
-        rdvValidator(this.state, (validateData) => {
-            this.modifRdv(validateData);
-        }, (err) => {
-            const { errors, errorIndicator } = err;
-            this.setState({ errors, errorIndicator });
-        });
-    };
-
-
-    /**
-     * Met à jour les states du formulaire en cas d'event onChange
-     * Alerte d'envoie d'un mail si la date ou l'heure de début du rendez-vous a changé
-     * d'un rendez-vous déjà confirmé
-     * @param  {} e
-     */
-    handleInputChange = (e) => {
-        const { confirme, alertMail } = this.state;
-        const { date } = this.props;
-        // met sous format pour pouvoir comparé avec dateDebut
-        const dateDebutInit = moment(date).format('YYYY-MM-DD');
-        const heureDebutInit = moment(date).format('HH:mm');
-        this.setState({
-            [e.target.name]: e.target.value,
-        }, () => {
-            const { dateDebut, heureDebut } = this.state;
-            if (confirme === true && (dateDebutInit !== dateDebut
-                || heureDebutInit !== heureDebut)) {
-                this.setState({ alertMail: true });
-            } else if (alertMail === true) {
-                this.setState({ alertMail: false });
-            }
-        });
-    };
 
     /**
      * Change le state du checkbox "confirmer" et indique qu'un mail sera envoyé
@@ -86,6 +54,30 @@ class EditRdv extends Component {
     };
 
     /**
+     * Ferme le raison dialogue, si l'ortho clique sur annuler
+     */
+    closeRaisonDialog() {
+        this.setState({ showRaisonDialog: false, raison: '' });
+    }
+
+    /**
+     * Gére l'envoie du formulaire, émet une erreur si le début est avant la fin
+     * ou créer les datas à envoyer à la Base de donnée
+     */
+    handleSubmit() {
+        const { rdv } = this.props;
+        const { alertMail, showRaisonDialog } = this.state;
+        rdvValidator(this.state, (validateData) => {
+            if (alertMail && rdv.confirme && !showRaisonDialog) {
+                this.setState({ showRaisonDialog: true });
+            } else this.modifRdv(validateData);
+        }, (err) => {
+            const { errors, errorIndicator } = err;
+            this.setState({ errors, errorIndicator });
+        });
+    }
+
+    /**
      * Envoie les modifications du rendez-vous à la Base de donnée, et met à jour
      * l'icone du menu, ou en cas d'erreur, les affiches à l'utilisateur
      * @param  {} data: data à envoyer à la Base de donnée
@@ -107,19 +99,56 @@ class EditRdv extends Component {
                 }
             }).catch((error) => {
                 const { errors, errorIndicator } = handleError(error);
-                this.setState({ errors, errorIndicator, loading: false });
+                this.setState({
+                    errors, errorIndicator, loading: false, showRaisonDialog: false,
+                });
             });
     }
 
+    /**
+     * Met à jour les states du formulaire en cas d'event onChange
+     * Alerte d'envoie d'un mail si la date ou l'heure de début du rendez-vous a changé
+     * d'un rendez-vous déjà confirmé
+     * @param  {} e
+     */
+    handleInputChange(e) {
+        const { confirme, alertMail } = this.state;
+        const { date } = this.props;
+        // met sous format pour pouvoir comparé avec dateDebut
+        const dateDebutInit = moment(date).format('YYYY-MM-DD');
+        const heureDebutInit = moment(date).format('HH:mm');
+        this.setState({
+            [e.target.name]: e.target.value,
+        }, () => {
+            const { dateDebut, heureDebut } = this.state;
+            if (confirme === true && (dateDebutInit !== dateDebut
+                || heureDebutInit !== heureDebut)) {
+                this.setState({ alertMail: true });
+            } else if (alertMail === true) {
+                this.setState({ alertMail: false });
+            }
+        });
+    }
 
     render() {
         const {
             dateDebut, heureDebut, heureFin, commentaire, confirme, alertMail,
-            errors, errorIndicator, loading,
+            errors, errorIndicator, loading, showRaisonDialog, raison,
         } = this.state;
         const { rdv } = this.props;
         return (
             <>
+                <RaisonDialog
+                    raison={raison}
+                    show={showRaisonDialog}
+                    title="Vous avez changé la date du rendez-vous, veuillez indiquer une raison pour le patient (Optionnel)"
+                    buttonText="Modifier"
+                    buttonType="normal"
+                    tooltip="Un email sera envoyé au patient"
+                    handleConfirme={this.handleSubmit}
+                    handleClose={this.closeRaisonDialog}
+                    handleInputChange={this.handleInputChange}
+                />
                 <DialogTitle>
                     Modifier le rendez-vous
                 </DialogTitle>

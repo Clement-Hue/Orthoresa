@@ -6,6 +6,9 @@ Bonjour {{patient.prenom}} {{patient.nom}}
 
 <p>Le rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}} prévu initialement le {{date_ancien_rdv}} a été
 reporté à la date suivante: {{date_rdv}}. <br>
+{% if raison %}
+Raison: "{{raison}}" <br>
+{% endif %}
 Merci de prévenir votre orthophoniste en cas d'empêchement. <br>
 Cordialement  </p>
 

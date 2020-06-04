@@ -18,14 +18,15 @@ def send_rdv_email(rdv_id):
 
 
 @task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
-def send_rdvChange_email(rdv_id,was_confirmed,date_ancien_rdv):
+def send_rdvChange_email(rdv_id, was_confirmed, date_ancien_rdv, raison):
     rdv = Rendez_vous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id)
     date_ancien_rdv = datetime.strptime(date_ancien_rdv,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=utc) #on formate pour pouvoir comparer les 2 dates et date_ancien_rdv est un str
     context = {
     "patient": rdv.patient,
     "ortho": rdv.patient.Patient.ortho,
     "date_rdv": rdv.debut,
-    "date_ancien_rdv": date_ancien_rdv 
+    "date_ancien_rdv": date_ancien_rdv,
+    "raison": raison
     }
     if was_confirmed is False and rdv.confirme is True: # vérifie si le rdv n'était pas confirmé
         RendezVousEmail(context=context).send(to=[rdv.patient.email])

@@ -4,9 +4,12 @@
 
 Bonjour {{patient.prenom}} {{patient.nom}}
 
-<p>Votre rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}} du {{date_rdv}}
-a été annulé, raison: "{{raison}}"</p>
+<p>Votre rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}} du {{date_rdv}} a été annulé <br>
+{% if raison %}
+Raison: "{{raison}}" <br>
+{% endif %}
 Merci de votre compréhension. Pour plus d'informations, merci de contacter votre orthophoniste.
+</p>
 
 <p>À Bientôt </p>
 

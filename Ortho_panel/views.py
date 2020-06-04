@@ -179,10 +179,7 @@ class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
             "fin": rendez_vous.fin,
             "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire,
-            "patient": {
-                "nom": rendez_vous.patient.nom,
-                "prenom": rendez_vous.patient.prenom
-            }
+            "patient": rendez_vous.patient.Patient.pseudo
         }
         return Response(data=data, status=status.HTTP_201_CREATED)
 
@@ -192,6 +189,7 @@ class Rendez_vousUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
         debut = serializers.DateTimeField()
         fin = serializers.DateTimeField()
         commentaire = serializers.CharField(allow_blank=True)
+        raison = serializers.CharField(allow_blank=True) # raison d'un changement d'horaire
         confirme = serializers.BooleanField()
 
     def put(self, request, rdv_id):
@@ -206,10 +204,7 @@ class Rendez_vousUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
             "fin": rendez_vous.fin,
             "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire,
-            "patient": {
-                "nom": rendez_vous.patient.nom,
-                "prenom": rendez_vous.patient.prenom
-            }
+            "patient": rendez_vous.patient.Patient.pseudo
         }
         return Response(data=data, status=status.HTTP_200_OK)
 
@@ -235,10 +230,7 @@ class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
             "fin": rendez_vous.fin,
             "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire,
-            "patient": {
-                "nom": rendez_vous.patient.nom,
-                "prenom": rendez_vous.patient.prenom
-            }
+            "patient": rendez_vous.patient.Patient.pseudo
         }
         return Response(data=data, status=status.HTTP_200_OK)
 

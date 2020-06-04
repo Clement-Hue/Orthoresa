@@ -15,41 +15,18 @@ class ConnexionContainer extends Component {
             tab: 0,
             hidenTab: false,
         };
-        this.SOUS_MODAL = {
-            connexion: <Connexion showModal={this.showModal} handleClose={this.handleClose} />,
-            inscription: <Inscription hidenTab={this.hideTab} handleClose={this.handleClose} />,
-            resetPassword: <ResetPassword hidenTab={this.hideTab} handleClose={this.handleClose} />,
-        };
+        this.switchModal = this.switchModal.bind(this);
+        this.hideTab = this.hideTab.bind(this);
+        this.showModal = this.showModal.bind(this);
+        this.handleChangeTab = this.handleChangeTab.bind(this);
+        this.handleClose = this.handleClose.bind(this);
+        this.handleShow = this.handleShow.bind(this);
     }
-
-    /**
-     * Permet de cacher le tab de navigation entre connexion et inscription
-     */
-    hideTab = () => {
-        this.setState({
-            hidenTab: true,
-        });
-    };
-
-
-    /**
-     * Définie le modal à afficher
-     * @param {str} modalNameœ: nom du modal à afficher selon l'énum SOUS_MODAL
-     */
-    showModal = (modalName) => {
-        this.setState({
-            modalName,
-        });
-    };
-
-    switchModal = ({ modal }) => (
-        <>{this.SOUS_MODAL[modal]}</>
-    );
 
     /**
      * Permet de basculer du modal connexion et inscription lors du clique sur le tab
      */
-    handleChangeTab = (event, tab) => {
+    handleChangeTab(event, tab) {
         let modalName = '';
         if (tab === 0) modalName = 'connexion';
         else if (tab === 1) modalName = 'inscription';
@@ -57,14 +34,57 @@ class ConnexionContainer extends Component {
             modalName,
             tab,
         });
-    };
+    }
 
+    switchModal({ modal }) {
+        return (
+            <>
+                {{
+                    connexion: <Connexion
+                        showModal={this.showModal}
+                        handleClose={this.handleClose}
+                    />,
+                    inscription: <Inscription
+                        hidenTab={this.hideTab}
+                        handleClose={this.handleClose}
+                    />,
+                    resetPassword: <ResetPassword
+                        hidenTab={this.hideTab}
+                        handleClose={this.handleClose}
+                    />,
+                }[modal] }
+            </>
+        );
+    }
 
-    handleClose = () => this.setState({ show: false });
+    /**
+     * Définie le modal à afficher
+     * @param {str} modalNameœ: nom du modal à afficher selon l'énum SOUS_MODAL
+     */
+    showModal(modalName) {
+        this.setState({
+            modalName,
+        });
+    }
 
-    handleShow = () => this.setState({
-        hidenTab: false, tab: 0, modalName: 'connexion', show: true,
-    });
+    handleClose() {
+        this.setState({ show: false });
+    }
+
+    handleShow() {
+        this.setState({
+            hidenTab: false, tab: 0, modalName: 'connexion', show: true,
+        });
+    }
+
+    /**
+     * Permet de cacher le tab de navigation entre connexion et inscription
+     */
+    hideTab() {
+        this.setState({
+            hidenTab: true,
+        });
+    }
 
 
     render() {

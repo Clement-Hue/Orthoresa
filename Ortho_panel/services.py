@@ -141,6 +141,7 @@ def update_rendezVous(*,
                         confirme:bool,
                         commentaire:str,
                         ortho:User,
+                        raison = '',
                         rendez_vous: Rendez_vous
                         ) -> Rendez_vous:
     """
@@ -161,7 +162,7 @@ def update_rendezVous(*,
     rendez_vous.confirme = confirme
     rendez_vous.save()
     #on envoie le mail une fois la mise à jour en bdd faite
-    send_rdvChange_email.delay(rdv_id=rendez_vous.id,was_confirmed=was_confirmed,date_ancien_rdv=date_ancien_rdv)
+    send_rdvChange_email.delay(rdv_id=rendez_vous.id,was_confirmed=was_confirmed,date_ancien_rdv=date_ancien_rdv, raison=raison)
     return rendez_vous
 
 

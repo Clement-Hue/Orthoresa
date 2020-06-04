@@ -55,7 +55,7 @@ export function absValidator({
  * fin ou de non selection de patient * ou parse les datas à envoyer à la Base de donnée
  */
 export function rdvValidator({
-    dateDebut, heureDebut, heureFin, patient, commentaire, confirme,
+    dateDebut, heureDebut, heureFin, patient = null, commentaire, confirme, raison = '',
 }, success, error) {
     const errors = [];
     const errorIndicator = {};
@@ -78,5 +78,6 @@ export function rdvValidator({
         patient,
         commentaire,
         confirme,
+        raison,
     });
 }

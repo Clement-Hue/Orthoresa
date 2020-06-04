@@ -143,7 +143,7 @@ class App extends Component {
         const date = moment(debut).format('dddd DD MMMM à HH:mm');
         newRdvMinusOne();
         enqueueSnackbar(`Vous patient ${patient} a annulé le rendez-vous
-        ${confirme ? '' : 'non'} confirmé du ${date}, raison: "${raison}"`, {
+        ${confirme ? '' : 'non'} confirmé du ${date}. ${raison && `Raison: "${raison}"`}`, {
             variant: 'warning',
             persist: true,
         });

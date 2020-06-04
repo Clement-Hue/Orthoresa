@@ -42,6 +42,11 @@ class ResetPassword extends Component {
             errorIndicator: { email: false },
             item: 'form',
         };
+        this.switchAffichage = this.switchAffichage.bind(this);
+        this.handleResetPassword = this.handleResetPassword.bind(this);
+        this.resetPasswordForm = this.resetPasswordForm.bind(this);
+        this.successMessage = this.successMessage.bind(this);
+        this.resetPassword = this.resetPassword.bind(this);
     }
 
     componentDidMount() {
@@ -69,33 +74,10 @@ class ResetPassword extends Component {
         }
     };
 
-
-    /**
-     * Permet de switch l'affichage:
-     * Affiche le formulaire par défault
-     * Spinner de loading lors de la requéte au serveur
-     * Message de succé si l'adresse mail a été trouvé
-     * @param item: item à afficher
-     */
-    /* eslint-disable react/jsx-closing-tag-location */
-    switchAffichage = ({ item, spinnerModal }) => (
-        <>
-            {
-                {
-                    form: <this.resetPasswordForm />,
-                    successMessage: <this.successMessage />,
-                    loading: <DialogContent className={spinnerModal}>
-                        <CircularProgress />
-                    </DialogContent>,
-                }[item]
-            }
-        </>
-    );
-
     /**
      * Message affiché si l'adresse mail existe et qu'aucun problème n'est survenue
      */
-    successMessage = () => {
+    successMessage() {
         const { classes, handleClose } = this.props;
         return (
             <>
@@ -109,13 +91,13 @@ class ResetPassword extends Component {
                 </DialogActions>
             </>
         );
-    };
+    }
 
     /**
      * Formulaire pour rénitialiser le mot de passe.
      * Demande l'adresse mail de l'utilisateur.
      */
-    resetPasswordForm = () => {
+    resetPasswordForm() {
         const { errors, errorIndicator, email } = this.state;
         const { classes } = this.props;
         return (
@@ -146,13 +128,13 @@ class ResetPassword extends Component {
                 </DialogActions>
             </>
         );
-    };
+    }
 
     /**
      * Vérifie le formulaire de reset password.
      * Emet une erreur si le champ est envoyé vide
      */
-    handleResetPassword = () => {
+    handleResetPassword() {
         const errors = [];
         const errorIndicator = {};
         const { email } = this.state;
@@ -167,7 +149,32 @@ class ResetPassword extends Component {
                 errors,
             });
         } else this.resetPassword(data);
-    };
+    }
+
+    /**
+     * Permet de switch l'affichage:
+     * Affiche le formulaire par défault
+     * Spinner de loading lors de la requéte au serveur
+     * Message de succé si l'adresse mail a été trouvé
+     * @param item: item à afficher
+     */
+    /* eslint-disable class-methods-use-this */
+    switchAffichage({ item, spinnerModal }) {
+        return (
+            <>
+                {
+                    {
+                        form: <this.resetPasswordForm />,
+                        successMessage: <this.successMessage />,
+                        loading: (
+                            <DialogContent className={spinnerModal}>
+                                <CircularProgress />
+                            </DialogContent>),
+                    }[item]
+                }
+            </>
+        );
+    }
 
     /**
      * Envoie l'adresse mail au serveur
