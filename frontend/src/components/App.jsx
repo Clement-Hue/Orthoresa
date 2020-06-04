@@ -136,12 +136,14 @@ class App extends Component {
         });
     }
 
-    RdvCancelNotif({ debut, patient, confirme }) {
+    RdvCancelNotif({
+        debut, patient, confirme, raison,
+    }) {
         const { newRdvMinusOne, enqueueSnackbar } = this.props;
         const date = moment(debut).format('dddd DD MMMM à HH:mm');
         newRdvMinusOne();
         enqueueSnackbar(`Vous patient ${patient} a annulé le rendez-vous
-        ${confirme ? '' : 'non'} confirmé du ${date}`, {
+        ${confirme ? '' : 'non'} confirmé du ${date}, raison: "${raison}"`, {
             variant: 'warning',
             persist: true,
         });

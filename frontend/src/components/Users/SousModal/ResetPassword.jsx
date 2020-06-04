@@ -10,9 +10,9 @@ import {
     Input,
     InputLabel,
 } from '@material-ui/core';
-import { withStyles } from '@material-ui/core/styles';
-import axios from 'axios';
 import Alert from '@material-ui/lab/Alert';
+import { withStyles } from '@material-ui/core/styles';
+import * as api from '#api';
 import { handleError } from '#components/share/helper';
 
 const styles = (theme) => ({
@@ -177,7 +177,7 @@ class ResetPassword extends Component {
      */
     resetPassword(data) {
         this.setState({ item: 'loading' });
-        axios.post('/auth/initiate_reset_password/', data)
+        api.initResetPassword(data)
             .then(() => {
                 this.setState({
                     item: 'successMessage',

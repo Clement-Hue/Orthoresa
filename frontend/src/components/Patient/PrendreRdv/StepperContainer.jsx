@@ -10,7 +10,7 @@ import {
     Stepper,
 } from '@material-ui/core';
 import moment from 'moment';
-import axiosAuth from '#components/Axios';
+import * as api from '#api';
 import StepSwitch from './StepSwitch';
 
 const styles = (theme) => ({
@@ -74,7 +74,7 @@ class StepperContainer extends Component {
      */
     getOpenDays() {
         const { minDate } = this.state;
-        axiosAuth.get('/calendrier/jour_ouvert/')
+        api.getOpenDays()
             .then((response) => {
                 const { data } = response;
                 const nbOpenWeeks = data.nb_semaineOuverte_rdv;
@@ -112,7 +112,7 @@ class StepperContainer extends Component {
      * @param {Date} date: jour sur lequel l'utilisateur à cliqué
      */
     getListHoraire(date) {
-        axiosAuth.get(`/calendrier/heureDisponible/${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}/`)
+        api.getListHoraire(date.getFullYear(), date.getMonth() + 1, date.getDate())
             .then((response) => {
                 this.setState({
                     listHoraire: response.data.heure,
@@ -178,7 +178,7 @@ class StepperContainer extends Component {
         const { dataRdv } = this.state;
         const { newRdv } = this.props;
         this.setState({ loading: true });
-        axiosAuth.post('/calendrier/rendez_vous/create/', dataRdv)
+        api.prendreRdv(dataRdv)
             .then((response) => {
                 // Met à jour la liste des futurs rendez-vous
                 const newRdvData = response.data;

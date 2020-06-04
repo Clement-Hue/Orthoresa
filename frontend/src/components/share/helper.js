@@ -1,6 +1,5 @@
 import moment from 'moment';
 
-
 /**
  * Renvoie l'erreur formater, errors contient les messages d'erreur, et errorIndicator
  * les champs où les erreurs se sont produite
@@ -16,6 +15,18 @@ export function handleError(error) {
         errorIndicator[err.field] = true;
     });
     return { errors, errorIndicator };
+}
+
+/**
+ *  gére les promesses proprement, renvoie un objet avec les dates ou les erreurs
+ * @param {obj} promise
+ */
+export async function resolve(promise) {
+    try {
+        return Promise.resolve(await promise.then((res) => res.data));
+    } catch (error) {
+        return Promise.reject(handleError(error));
+    }
 }
 
 /**

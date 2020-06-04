@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import axiosAuth from '#components/Axios';
+import * as api from '#api';
 import AbsenceForm from '../share/AbsenceForm';
 import { absValidator, handleError } from '#components/share/helper';
 
@@ -47,7 +47,7 @@ class AddAbsContainer extends Component {
      */
     createAbsence(data) {
         const { newEvent, closeModal } = this.props;
-        axiosAuth.post('/ortho/absence/create/', data)
+        api.createAbs(data)
             .then((response) => {
                 const newAbs = response.data;
                 newEvent(newAbs, 'abs');

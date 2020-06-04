@@ -5,7 +5,7 @@ import { withRouter } from 'react-router-dom';
 import * as actionsAuth from '#actions/auth';
 import routes from '#components/Routes';
 import { handleError } from '#components/share/helper';
-import axiosAuth from '#components/Axios';
+import * as api from '#api/user';
 import TabContainer from './TabContainer';
 
 class ComptePage extends Component {
@@ -33,7 +33,7 @@ class ComptePage extends Component {
      * Charge du serveur les informations personnelles de l'utilisateur
      */
     getUserData() {
-        axiosAuth.get('/auth/user/')
+        api.getUserData()
             .then((response) => {
                 const user = response.data;
                 this.setState({
@@ -92,15 +92,15 @@ class ComptePage extends Component {
         const errors = [];
         const errorIndicator = {};
         if (newPassword === '') {
-            errorIndicator.newPassword = true;
+            errorIndicator.new_password = true;
             if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
         }
         if (oldPassword === '') {
-            errorIndicator.oldPassword = true;
+            errorIndicator.old_password = true;
             if (errors.length === 0) errors.push('Veuillez saisir tous les champs');
         }
         if (newPassword !== confirmPassword) {
-            errorIndicator.newPassword = true;
+            errorIndicator.new_password = true;
             errors.push('Les mots de passe ne correspondent pas');
         }
         if (errors.length > 0) {
@@ -110,8 +110,8 @@ class ComptePage extends Component {
             });
         } else {
             const data = {
-                old_password: oldPassword,
-                new_password: newPassword,
+                oldPassword,
+                newPassword,
             };
             this.changePassword(data);
         }
@@ -119,7 +119,7 @@ class ComptePage extends Component {
 
 
     handleDeleteCompte() {
-        axiosAuth.delete('/auth/user/supprime')
+        api.deleteCompte()
             .then(() => {
                 const { logout, history } = this.props;
                 logout();
@@ -139,15 +139,15 @@ class ComptePage extends Component {
             nom: user.nom,
             prenom: user.prenom,
             email: user.email,
-            numero_tel: user.numero_tel,
+            numeroTel: user.numero_tel,
         };
         data[fieldname] = value;
-        axiosAuth.put('/auth/user/update/', data)
-            .then(() => {
+        api.updateUser(data)
+            .then((res) => {
                 this.setState({
                     successMessage: true,
                     errors: [],
-                    user: data,
+                    user: res.data,
                 });
             })
             .catch((error) => {
@@ -163,7 +163,7 @@ class ComptePage extends Component {
      * @param {object} data
      */
     changePassword(data) {
-        axiosAuth.put('/auth/user/change_password/', data)
+        api.changePassword(data)
             .then(() => {
                 this.setState({
                     successMessage: true,

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import {
     Container, Typography,
 } from '@material-ui/core';
-import axios from 'axios';
+import * as api from '#api';
 import { ButtonNormal } from '#components/share/Buttons';
 import { PasswordForm } from '#components/share';
 import { handleError } from '#components/share/helper';
@@ -86,7 +86,7 @@ class ResetPasswordPage extends Component {
      * @param {object} data
      */
     sendNewPassword(data) {
-        axios.post('/auth/reset_password/', data)
+        api.resetPassword(data)
             .then(() => {
                 this.setState({
                     resetPasswordSucceeded: true,

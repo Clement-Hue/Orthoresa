@@ -32,26 +32,28 @@ const InputCell = withStyles(() => ({
     },
 }))(TableCell);
 
-function Field(props) {
+function FieldEdit(props) {
     const {
-        classes, defaultValue, fieldName,
-        handleSubmit, name,
+        classes, fieldName, handleSubmit, name, defaultValue,
     } = props;
-    const [value, setValue] = useState(defaultValue);
     const [edit, setEdit] = useState(false);
+    const [value, setValue] = useState(defaultValue);
+
     useEffect(() => {
         setValue(defaultValue);
-    }, [edit, defaultValue]);
+    }, [defaultValue, edit]);
+
+    const onClick = () => {
+        handleSubmit(value, fieldName);
+        setEdit(false);
+    };
+
     const onKeyPress = (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             handleSubmit(value, fieldName);
             setEdit(false);
         }
-    };
-    const onClick = () => {
-        handleSubmit(value, fieldName);
-        setEdit(false);
     };
     return (
         <>
@@ -77,7 +79,7 @@ function Field(props) {
                             />
                         </>
                     )
-                    : value}
+                    : defaultValue}
             </InputCell>
             <TableCell>
                 <Edit
@@ -89,7 +91,7 @@ function Field(props) {
     );
 }
 
-Field.propTypes = {
+FieldEdit.propTypes = {
     classes: PropTypes.objectOf(PropTypes.string).isRequired,
     defaultValue: PropTypes.string,
     handleSubmit: PropTypes.func.isRequired,
@@ -97,9 +99,9 @@ Field.propTypes = {
     fieldName: PropTypes.string.isRequired,
 };
 
-Field.defaultProps = {
-    defaultValue: '',
+FieldEdit.defaultProps = {
     name: '',
+    defaultValue: '',
 };
 
-export default withStyles(styles)(Field);
+export default withStyles(styles)(FieldEdit);

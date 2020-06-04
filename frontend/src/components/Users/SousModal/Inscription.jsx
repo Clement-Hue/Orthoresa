@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import axios from 'axios';
 import { withStyles } from '@material-ui/core/styles';
 import {
     Button,
@@ -11,6 +10,7 @@ import {
     FormControlLabel,
 } from '@material-ui/core';
 import routes from '#components/Routes';
+import * as api from '#api';
 import { handleError } from '#components/share/helper';
 import { UserForm } from '#components/share';
 import { ButtonNormal } from '#components/share/Buttons';
@@ -55,7 +55,7 @@ class Inscription extends Component {
      * Par défault le premier de la liste affiché est selectionné (affecté au state ortho)
      */
     getOrthos() {
-        axios.get('/auth/liste_ortho/')
+        api.getListOrtho()
             .then((response) => {
                 const listeOrtho = response.data;
                 this.setState({
@@ -232,12 +232,10 @@ class Inscription extends Component {
         const { orthoIsncription } = this.state;
         const { hidenTab } = this.props;
         const data = attrs;
-        let url = '/auth/registration/ortho/';
         if (!orthoIsncription) {
-            url = '/auth/registration/';
             data.ortho = ortho;
         }
-        axios.post(url, data)
+        api.inscription(data, orthoIsncription)
             .then(() => {
                 // On affiche le message de succé et on s'assure que le tab ne s'affiche pas
                 this.setState({

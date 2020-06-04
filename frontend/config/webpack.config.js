@@ -293,6 +293,7 @@ module.exports = function(webpackEnv) {
         "#actions": path.resolve(paths.appSrc,"components/store/actions"),
         "#image": path.resolve(paths.appSrc,"img"),
         "#root": path.resolve(paths.appSrc),
+        "#api": path.resolve(paths.appSrc,"components/api"),
         'react-native': 'react-native-web',
         // Allows for better profiling with ReactDevTools
         ...(isEnvProductionProfile && {

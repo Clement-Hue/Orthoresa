@@ -9,7 +9,7 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import frLocale from '@fullcalendar/core/locales/fr';
 import './fullcalendar.scss'; // webpack must be configured to do this
 import interactionPlugin from '@fullcalendar/interaction';
-import axiosAuth from '#components/Axios';
+import * as api from '#api';
 import AddContainer from './AddContainer';
 import EditContainer from './EditContainer';
 
@@ -106,7 +106,7 @@ class AgendaPage extends Component {
      * @param successCallback: récupére une liste d'event
      */
     getAbsences = (info, successCallback) => {
-        axiosAuth.get(`/ortho/absence/${info.startStr}/${info.endStr}/`)
+        api.getAbsences(info.startStr, info.endStr)
             .then((response) => {
                 const absDatas = response.data;
                 const listAbs = [];
@@ -127,7 +127,7 @@ class AgendaPage extends Component {
      */
     getBusinessHours() {
         const businessHours = [];
-        axiosAuth.get('/ortho/parametre/')
+        api.getParam()
             .then((response) => {
                 const { data } = response;
                 ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'].forEach((jour, index) => {
@@ -161,7 +161,7 @@ class AgendaPage extends Component {
      * @param successCallback: récupére une liste d'event
      */
     getRdvs = (info, successCallback) => {
-        axiosAuth.get(`/ortho/rendez_vous/${info.startStr}/${info.endStr}/`)
+        api.getRdvs(info.startStr, info.endStr)
             .then((response) => {
                 const rdvDatas = response.data;
                 const listRdv = [];
@@ -304,7 +304,7 @@ class AgendaPage extends Component {
      * @param  {int} id: id du rendez-vous
      */
     modifRdv(data, id) {
-        axiosAuth.put(`/ortho/rendez_vous/${id}/update/`, data)
+        api.updateRdv(id, data)
             .then((response) => {
                 const updatedRdv = response.data;
                 this.updateEvent(updatedRdv, 'rdv');
@@ -319,7 +319,7 @@ class AgendaPage extends Component {
      * @param {int} id: id de l'absence
      */
     modifAbs(data, id) {
-        axiosAuth.put(`/ortho/absence/${id}/update/`, data)
+        api.updateAbs(id, data)
             .then((response) => {
                 const updatedAbs = response.data;
                 this.updateEvent(updatedAbs, 'abs');

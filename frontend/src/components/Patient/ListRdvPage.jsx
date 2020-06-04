@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import {
     Container,
 } from '@material-ui/core';
-import axiosAuth from '#components/Axios';
+import * as api from '#api';
 import ListRdv from './ListRdv';
 import { ButtonNormal } from '#components/share/Buttons';
 import { handleError } from '#components/share/helper';
@@ -39,7 +39,7 @@ class ListeRdvPage extends Component {
      * viennent
      */
     getListRdv() {
-        axiosAuth.get('/calendrier/rendez_vous/')
+        api.getRdvsPatient()
             .then((response) => {
                 this.setState({
                     listRdv: response.data,
@@ -108,7 +108,7 @@ class ListeRdvPage extends Component {
     cancelRdv() {
         const { rdvId, raison } = this.state;
         this.setState({ loading: true });
-        axiosAuth.delete(`/calendrier/rendez_vous/${rdvId}/annulation/`, { data: { raison } })
+        api.cancelRdv(rdvId, raison)
             .then(() => {
                 // Suppression du rendez-vous de la liste
                 this.setState((state) => {

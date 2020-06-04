@@ -6,7 +6,7 @@ import {
 import { connect } from 'react-redux';
 import moment from 'moment';
 import durationFormat from 'moment-duration-format';
-import axiosAuth from '#components/Axios';
+import * as api from '#api';
 import AddPatientContainer from './AddPatient';
 import { Feedback, ConfirmDialog } from '#components/share';
 import { ListPatientActive, ListPatientNonActive } from './Liste';
@@ -65,7 +65,7 @@ class ListPatientPage extends Component {
      * Liste de tous les patient (actif ou non) que possède l'orthophoniste
      */
     getListPatient() {
-        axiosAuth.get('/ortho/patient/')
+        api.getPatients()
             .then((response) => {
                 this.setState({
                     listPatient: response.data,
@@ -105,7 +105,7 @@ class ListPatientPage extends Component {
      * @param {*} patientId: id du patient
      */
     updatePatient(data, patientId) {
-        axiosAuth.put(`/ortho/patient/${patientId}/update/`, data)
+        api.updatePatient(patientId, data)
             .then(() => {
                 this.setState((state) => {
                     const listPatient = [...state.listPatient];
@@ -166,7 +166,7 @@ class ListPatientPage extends Component {
         const { patientId, refused, listPatient } = this.state;
         const { newPatientMinusOne } = this.props;
         this.handleCloseConfirme();
-        axiosAuth.delete(`/ortho/patient/${patientId}/supprime/`)
+        api.deletePatient(patientId)
             .then(() => {
                 // Suppression du patient de la liste des patient
                 const index = listPatient.findIndex((patient) => patient.id === patientId);
@@ -202,7 +202,7 @@ class ListPatientPage extends Component {
             activatedPatientId: patientId,
             loading: true,
         });
-        axiosAuth.put(`/ortho/patient/${patientId}/activation/`)
+        api.activePatient(patientId)
             .then(() => {
                 const index = listPatient.findIndex((patient) => patient.id === patientId);
                 this.setState((state) => {

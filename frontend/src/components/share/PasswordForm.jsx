@@ -20,7 +20,7 @@ function PasswordForm(props) {
                 <Alert severity="error" variant="filled" key={error}>{error}</Alert>
             ))}
             {fields.includes('oldPassword') && (
-                <FormControl fullWidth margin="dense" error={errorIndicator.oldPassword}>
+                <FormControl fullWidth margin="dense" error={errorIndicator.old_password}>
                     <InputLabel htmlFor="password-input">Mot de passe actuel</InputLabel>
                     <Input
                         name="oldPassword"
@@ -37,7 +37,7 @@ function PasswordForm(props) {
                 </FormControl>
             )}
             {fields.includes('newPassword') && (
-                <FormControl fullWidth margin="dense" error={errorIndicator.newPassword}>
+                <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
                     <InputLabel htmlFor="new-password-input">Nouveau mot de passe</InputLabel>
                     <Input
                         name="newPassword"
@@ -54,7 +54,7 @@ function PasswordForm(props) {
                 </FormControl>
             )}
             {fields.includes('confirmPassword') && (
-                <FormControl fullWidth margin="dense" error={errorIndicator.newPassword}>
+                <FormControl fullWidth margin="dense" error={errorIndicator.new_password}>
                     <InputLabel htmlFor="confirm-password-input">
                     Confirmez le nouveau mot de passe
                     </InputLabel>

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { DialogTitle } from '@material-ui/core';
 import moment from 'moment';
 import { connect } from 'react-redux';
-import axiosAuth from '#components/Axios';
+import * as api from '#api';
 import RendezVousForm from '../../share/RendezVousForm';
 import * as actionsAlerte from '#actions/alerte';
 import { rdvValidator, handleError } from '#components/share/helper';
@@ -95,7 +95,7 @@ class EditRdv extends Component {
             updateEvent, closeModal, newRdvMinusOne, rdv,
         } = this.props;
         this.setState({ loading: true });
-        axiosAuth.put(`/ortho/rendez_vous/${rdv.id}/update/`, data)
+        api.updateRdv(rdv.id, data)
             .then((response) => {
                 const updatedRdv = response.data;
                 updateEvent(updatedRdv, 'rdv');

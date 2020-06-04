@@ -3,9 +3,9 @@ import PropTypes from 'prop-types';
 import { DialogTitle } from '@material-ui/core';
 import { connect } from 'react-redux';
 import moment from 'moment';
-import axiosAuth from '#components/Axios';
 import { EditRdv, RdvDetail } from './Rdv';
 import { handleError } from '#components/share/helper';
+import * as api from '#api';
 import * as actionsAlerte from '#actions/alerte';
 
 class EditRdvContainer extends Component {
@@ -43,7 +43,7 @@ class EditRdvContainer extends Component {
             newEvent, closeModal, newRdvPlusOne,
         } = this.props;
         const { rdv } = this.state;
-        axiosAuth.post(`/ortho/rendez_vous/${rdv.id}/renew/`)
+        api.renewRdv(rdv.id)
             .then((response) => {
                 const newRdv = response.data;
                 newEvent(newRdv, 'rdv');
@@ -62,7 +62,7 @@ class EditRdvContainer extends Component {
         const { rdv } = this.state;
         const { closeModal, deleteEvent, newRdvMinusOne } = this.props;
         this.setState({ loading: true });
-        axiosAuth.delete(`/ortho/rendez_vous/${rdv.id}/supprime/`, { data: { raison } })
+        api.deleteRdv(rdv.id, raison)
             .then(() => {
                 deleteEvent({ id: rdv.id }, 'rdv');
                 closeModal();

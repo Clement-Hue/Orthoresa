@@ -15,8 +15,7 @@ import {
 } from '@material-ui/core';
 import { HighlightOff } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
-import Field from './Field';
-import { ConfirmDialog } from '#components/share';
+import { FieldEdit, ConfirmDialog } from '#components/share';
 
 const styles = () => ({
     tableHead: {
@@ -60,7 +59,7 @@ function InfoPerso(props) {
                     </TableHead>
                     <TableBody>
                         <TableRow className={classes.tableRow}>
-                            <Field
+                            <FieldEdit
                                 defaultValue={user.nom}
                                 name="Nom"
                                 fieldName="nom"
@@ -68,7 +67,7 @@ function InfoPerso(props) {
                             />
                         </TableRow>
                         <TableRow className={classes.tableRow}>
-                            <Field
+                            <FieldEdit
                                 defaultValue={user.prenom}
                                 name="Prénom"
                                 fieldName="prenom"
@@ -76,7 +75,7 @@ function InfoPerso(props) {
                             />
                         </TableRow>
                         <TableRow className={classes.tableRow}>
-                            <Field
+                            <FieldEdit
                                 defaultValue={user.email}
                                 name="Adresse email"
                                 fieldName="email"
@@ -84,10 +83,10 @@ function InfoPerso(props) {
                             />
                         </TableRow>
                         <TableRow className={classes.tableRow}>
-                            <Field
+                            <FieldEdit
                                 defaultValue={user.numero_tel}
                                 name="Numéro de téléphone"
-                                fieldName="numero_tel"
+                                fieldName="numeroTel"
                                 handleSubmit={handleSubmit}
                             />
                         </TableRow>

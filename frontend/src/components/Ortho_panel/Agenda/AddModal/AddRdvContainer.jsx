@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import axiosAuth from '#components/Axios';
+import * as api from '#api';
 import * as actionsAlerte from '#actions/alerte';
 import RendezVousForm from '../share/RendezVousForm';
 import { rdvValidator, handleError } from '#components/share/helper';
@@ -33,7 +33,7 @@ class AddRdvContainer extends Component {
      * Charge les patients que l'ortho possède
      */
     getListPatient() {
-        axiosAuth.get('/ortho/patient/active/')
+        api.getPatientsActive()
             .then((response) => {
                 this.setState({
                     listPatient: response.data,
@@ -93,7 +93,7 @@ class AddRdvContainer extends Component {
             newEvent, closeModal, newRdvPlusOne,
         } = this.props;
         this.setState({ loading: true });
-        axiosAuth.post('/ortho/rendez_vous/create/', data)
+        api.createRdv(data)
             .then((response) => {
                 const newRdv = response.data;
                 newEvent(newRdv, 'rdv');

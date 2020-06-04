@@ -8,7 +8,7 @@ import {
     PersonAdd,
 } from '@material-ui/icons';
 import AddPatient from './AddPatient';
-import axiosAuth from '#components/Axios';
+import * as api from '#api';
 import { handleError } from '#components/share/helper';
 
 const styles = () => ({
@@ -125,7 +125,7 @@ class AddPatientContainer extends Component {
     addPatient(data) {
         const { addPatient } = this.props;
         this.setState({ loading: true });
-        axiosAuth.post('/ortho/patient/create/', data)
+        api.createPatient(data)
             .then((response) => {
                 // Met à jour la liste des patients
                 const patient = { ...response.data };

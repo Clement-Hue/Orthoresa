@@ -114,7 +114,8 @@ def prise_de_rendez_vous(*,
             "fin": str(rendez_vous.fin),
             "patient": rendez_vous.patient.Patient.pseudo,
             "confirme": rendez_vous.confirme,
-            "commentaire": rendez_vous.commentaire
+            "commentaire": rendez_vous.commentaire,
+            "pris_par": rendez_vous.pris_par
         }
     )
     return rendez_vous
@@ -139,6 +140,7 @@ def annulation_rendezVous(*,
             "debut": str(rendez_vous.debut),
             "confirme": rendez_vous.confirme,
             "patient": rendez_vous.patient.Patient.pseudo,
+            "raison": raison
         }
     )
     send_rdvCanceled_email.delay(rdv_id=rendez_vous.id, raison=raison)

@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { DialogTitle } from '@material-ui/core';
 import moment from 'moment';
-import axiosAuth from '#components/Axios';
+import * as api from '#api';
 import AbsenceForm from '../share/AbsenceForm';
 import { absValidator, handleError } from '#components/share/helper';
 
@@ -44,7 +44,7 @@ class EditAbsContainer extends Component {
     handelDelete = () => {
         const { absId } = this.state;
         const { deleteEvent, closeModal } = this.props;
-        axiosAuth.delete(`/ortho/absence/${absId}/supprime/`)
+        api.deleteAbs(absId)
             .then(() => {
                 deleteEvent({ id: absId }, 'abs');
                 closeModal();
@@ -77,7 +77,7 @@ class EditAbsContainer extends Component {
     renewAbs() {
         const { absId } = this.state;
         const { newEvent, closeModal } = this.props;
-        axiosAuth.post(`/ortho/absence/${absId}/renew/`)
+        api.renewAbs(absId)
             .then((response) => {
                 const newAbs = response.data;
                 newEvent(newAbs, 'abs');
@@ -95,7 +95,7 @@ class EditAbsContainer extends Component {
     modifAbs(data) {
         const { updateEvent, closeModal } = this.props;
         const { absId } = this.state;
-        axiosAuth.put(`/ortho/absence/${absId}/update/`, data)
+        api.updateAbs(absId, data)
             .then((response) => {
                 const updatedAbs = response.data;
                 updateEvent(updatedAbs, 'abs');

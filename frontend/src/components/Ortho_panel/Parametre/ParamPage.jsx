@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import Param from './Param';
-import axiosAuth from '#components/Axios';
+import * as api from '#api';
 import { Feedback } from '#components/share';
 import { handleError } from '#components/share/helper';
 
@@ -30,7 +30,7 @@ class ParamPage extends Component {
      * Fetch du serveur les paramètres courant de l'ortho connecté
      */
     getParametre() {
-        axiosAuth.get('/ortho/parametre/')
+        api.getParam()
             .then((response) => {
                 const { data } = response;
                 const jours = [];
@@ -141,7 +141,7 @@ class ParamPage extends Component {
      * @param {object} data: data à put au serveur
      */
     updateParametre(data) {
-        axiosAuth.put('/ortho/parametre/update/', data)
+        api.updateParam(data)
             .then(() => {
                 this.setState({
                     errors: [],
