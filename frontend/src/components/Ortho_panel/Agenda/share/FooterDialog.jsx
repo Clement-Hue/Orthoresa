@@ -79,13 +79,14 @@ function FooterDialog(props) {
 FooterDialog.propTypes = {
     buttonText: PropTypes.arrayOf(PropTypes.string).isRequired,
     loading: PropTypes.bool,
-    handleSubmit: PropTypes.func.isRequired,
+    handleSubmit: PropTypes.func,
     handleDelete: PropTypes.func,
     tooltips: PropTypes.arrayOf(PropTypes.string),
     handleExtraButton: PropTypes.func,
 };
 
 FooterDialog.defaultProps = {
+    handleSubmit: null,
     handleExtraButton: null,
     handleDelete: null,
     tooltips: [],

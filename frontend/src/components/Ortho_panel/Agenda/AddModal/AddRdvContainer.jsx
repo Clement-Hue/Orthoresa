@@ -1,96 +1,53 @@
-import React, { Component } from 'react';
+import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import * as api from '#api';
 import * as actionsAlerte from '#actions/alerte';
 import RendezVousForm from '../share/RendezVousForm';
-import { rdvValidator, handleError } from '#components/share/helper';
+import { validateRdv, formatServError } from '#helper';
 
-class AddRdvContainer extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            dateDebut: props.dateDebut,
-            heureDebut: props.heureDebut,
-            heureFin: props.heureFin,
-            patient: '',
-            commentaire: '',
-            listPatient: [],
-            confirme: true,
-            errorIndicator: {},
-            errors: [],
-            loading: false,
-        };
-        this.handleSubmit = this.handleSubmit.bind(this);
-        this.createRdv = this.createRdv.bind(this);
-    }
 
-    componentDidMount() {
-        this.getListPatient();
-    }
+function AddRdvContainer({
+    dateDebut, heureDebut, heureFin, newEvent, closeModal, newRdvPlusOne,
+}) {
+    const [values, setValues] = useState({
+        dateDebut,
+        heureDebut,
+        heureFin,
+        patient: '',
+        commentaire: '',
+        listPatient: [],
+        confirme: true,
+    });
 
-    /**
-     * Charge les patients que l'ortho possède
-     */
-    getListPatient() {
+    const [errors, setErrors] = useState({});
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
         api.getPatientsActive()
-            .then((response) => {
-                this.setState({
-                    listPatient: response.data,
-                });
+            .then((res) => {
+                setValues((prevValues) => ({ ...prevValues, listPatient: res.data }));
             });
+    }, []);
+
+    function handleInputChange(e) {
+        setValues({ ...values, [e.target.name]: e.target.value });
     }
-
-
-    handleInputChange = (e) => {
-        e.preventDefault();
-        this.setState({
-            [e.target.name]: e.target.value,
-        });
-    };
-
-    /**
-     * Enregistre le rendez-vous lorsqu'on appuie sur Entré
-     */
-    handleKeyPress = (event) => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            this.handleSubmit();
-        }
-    };
-
 
     /**
      * Change le state confirme via le switch
      */
-    handleSwitch = (e) => {
-        this.setState({
-            [e.target.name]: e.target.checked,
-        });
-    };
-
-    /**
-     * Gére le formulaire, envoie une erreur en cas de début avant
-     * fin ou de non selection de patient * ou parse les datas à envoyer à la Base de donnée
-     */
-    handleSubmit() {
-        rdvValidator(this.state, (validateData) => {
-            this.createRdv(validateData);
-        }, (err) => {
-            const { errors, errorIndicator } = err;
-            this.setState({ errors, errorIndicator });
-        });
+    function handleSwitch(e) {
+        setValues({ ...values, [e.target.name]: e.target.checked });
     }
+
 
     /**
      * Créer un rendez-vous dans la Base de donnée
      * @param  {} data: data a envoyer à la Base de donnée
      */
-    createRdv(data) {
-        const {
-            newEvent, closeModal, newRdvPlusOne,
-        } = this.props;
-        this.setState({ loading: true });
+    function createRdv(data) {
+        setLoading(true);
         api.createRdv(data)
             .then((response) => {
                 const newRdv = response.data;
@@ -100,39 +57,35 @@ class AddRdvContainer extends Component {
                 if (data.debut >= today && data.confirme === false) {
                     newRdvPlusOne();
                 }
-            }).catch((error) => {
-                const { errors, errorIndicator } = handleError(error);
-                this.setState({ errors, errorIndicator, loading: false });
+            }).catch((err) => {
+                setErrors(formatServError(err));
+                setLoading(false);
             });
     }
-
-
-    render() {
-        const {
-            commentaire, confirme, dateDebut, heureDebut, heureFin, listPatient, patient,
-            errorIndicator, errors, loading,
-        } = this.state;
-        return (
-            <RendezVousForm
-                buttonText="Ajouter"
-                handleSubmit={this.handleSubmit}
-                handleSwitch={this.handleSwitch}
-                handleKeyPress={this.handleKeyPress}
-                handleInputChange={this.handleInputChange}
-                errorIndicator={errorIndicator}
-                errors={errors}
-                listPatient={listPatient}
-                confirme={confirme}
-                loading={loading}
-                patient={patient}
-                heureDebut={heureDebut}
-                heureFin={heureFin}
-                dateDebut={dateDebut}
-                commentaire={commentaire}
-                alertMail={confirme}
-            />
-        );
+    /**
+     * Gére le formulaire, envoie une erreur en cas de début avant
+     * fin ou de non selection de patient * ou parse les datas à envoyer à la Base de donnée
+     */
+    function handleSubmit(e) {
+        e.preventDefault();
+        const { err, data } = validateRdv(values);
+        if (err) setErrors(err);
+        else createRdv(data);
     }
+
+
+    return (
+        <RendezVousForm
+            buttonText="Ajouter"
+            handleSubmit={handleSubmit}
+            handleSwitch={handleSwitch}
+            handleInputChange={handleInputChange}
+            errors={errors}
+            loading={loading}
+            alertMail={values.confirme}
+            values={values}
+        />
+    );
 }
 
 const mapDispatchToProps = (dispatch) => ({
@@ -147,6 +100,5 @@ AddRdvContainer.propTypes = {
     heureDebut: PropTypes.string.isRequired,
     heureFin: PropTypes.string.isRequired,
 };
-
 
 export default connect(null, mapDispatchToProps)(AddRdvContainer);

@@ -1,13 +1,8 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import {
-    DialogActions,
-    DialogContent,
-    List,
-    ListItem,
-    ListItemIcon,
-    ListItemText,
-    Typography,
+    DialogActions, DialogContent, List, ListItem, ListItemIcon,
+    ListItemText, Typography, DialogTitle,
 } from '@material-ui/core';
 import {
     Comment, Event, Person, Schedule, Warning, HowToReg,
@@ -35,13 +30,13 @@ const WarningIcon = withStyles({
 
 function RdvDetail(props) {
     const {
-        nom, commentaire, confirme, prisPar, handleExtraButton,
-        handleDelete, handleModif, date, heureDebut, heureFin, errors,
+        handleExtraButton, values,
+        handleDelete, handleModif, errors,
     } = props;
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [raison, setRaison] = useState('');
-    const dateDebut = moment(date).format('dddd DD MMMM YYYY');
-    let minutes = moment(heureFin, 'HH:mm').diff(moment(heureDebut, 'HH:mm'), 'minutes');
+    const dateDebut = moment(values.date).format('dddd DD MMMM YYYY');
+    let minutes = moment(values.heureFin, 'HH:mm').diff(moment(values.heureDebut, 'HH:mm'), 'minutes');
     const hours = Math.floor(minutes / 60);
     minutes %= 60;
     return (
@@ -56,8 +51,11 @@ function RdvDetail(props) {
                 handleClose={() => setConfirmDelete(false)}
                 handleInputChange={(e) => setRaison(e.target.value)}
             />
+            <DialogTitle>
+                Information du rendez-vous
+            </DialogTitle>
             <DialogContent dividers>
-                {errors.map((error) => (
+                {Object.values(errors).map((error) => (
                     <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                 ))}
                 <List aria-label="info-rendez-vous">
@@ -67,7 +65,7 @@ function RdvDetail(props) {
                         </ListItemIcon>
                         <ListItemText
                             primary="Nom du patient"
-                            secondary={nom}
+                            secondary={values.patient}
                         />
                     </ListItem>
                     <ListItem>
@@ -82,22 +80,22 @@ function RdvDetail(props) {
                         </ListItemIcon>
                         <ListItemText
                             primary="Durée"
-                            secondary={`${hours > 0 ? `${hours} heure(s)` : ''} ${minutes > 0 ? `${minutes} minutes` : ''} (${heureDebut} - ${heureFin})`}
+                            secondary={`${hours > 0 ? `${hours} heure(s)` : ''} ${minutes > 0 ? `${minutes} minutes` : ''} (${values.heureDebut} - ${values.heureFin})`}
                         />
                     </ListItem>
                     <ListItem>
                         <ListItemIcon>
                             <HowToReg />
                         </ListItemIcon>
-                        <ListItemText primary="Pris par" secondary={prisPar === 'Ortho' ? 'Vous' : 'Le patient'} />
+                        <ListItemText primary="Pris par" secondary={values.prisPar === 'Ortho' ? 'Vous' : 'Le patient'} />
                     </ListItem>
-                    <ListItem hidden={!commentaire}>
+                    <ListItem hidden={!values.commentaire}>
                         <ListItemIcon>
                             <Comment />
                         </ListItemIcon>
-                        <ListItemText primary="Commentaire" secondary={commentaire} />
+                        <ListItemText primary="Commentaire" secondary={values.commentaire} />
                     </ListItem>
-                    <ListItem hidden={confirme}>
+                    <ListItem hidden={values.confirme}>
                         <ListItemIcon>
                             <WarningIcon size={40} />
                         </ListItemIcon>
@@ -113,11 +111,11 @@ function RdvDetail(props) {
             </DialogContent>
             <DialogActions>
                 <FooterDialog
-                    handleDelete={confirme || prisPar === 'Patient' ? () => setConfirmDelete(true) : () => handleDelete()}
+                    handleDelete={values.confirme || values.prisPar === 'Patient' ? () => setConfirmDelete(true) : () => handleDelete()}
                     handleSubmit={handleModif}
                     handleExtraButton={handleExtraButton}
                     nbButton={2}
-                    tooltips={(confirme || prisPar === 'Patient') ? [EMAIL_ALERTE, DUPLICATE_MESSAGE.RDV] : ['', DUPLICATE_MESSAGE.RDV]}
+                    tooltips={(values.confirme || values.prisPar === 'Patient') ? [EMAIL_ALERTE, DUPLICATE_MESSAGE.RDV] : ['', DUPLICATE_MESSAGE.RDV]}
                     buttonText={['Supprimer', 'Renouveler', 'Modifier']}
                 />
             </DialogActions>
@@ -129,19 +127,11 @@ RdvDetail.propTypes = {
     handleDelete: PropTypes.func.isRequired,
     handleModif: PropTypes.func.isRequired,
     handleExtraButton: PropTypes.func.isRequired,
-    commentaire: PropTypes.string,
-    nom: PropTypes.string.isRequired,
-    confirme: PropTypes.bool.isRequired,
-    prisPar: PropTypes.string,
-    errors: PropTypes.arrayOf(PropTypes.string),
-    date: PropTypes.instanceOf(Date).isRequired,
-    heureDebut: PropTypes.string.isRequired,
-    heureFin: PropTypes.string.isRequired,
+    errors: PropTypes.objectOf(PropTypes.string),
+    values: PropTypes.objectOf(PropTypes.any).isRequired,
 };
 
 RdvDetail.defaultProps = {
-    commentaire: '',
-    prisPar: '',
     errors: [],
 };
 

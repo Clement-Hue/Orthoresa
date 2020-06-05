@@ -29,7 +29,7 @@ function MyButton(props) {
                     title={tooltip}
                     placement="top"
                 >
-                    <Button classes={classes} disabled={disabled} variant="contained" onClick={onClick}>
+                    <Button type={onClick ? 'button' : 'submit'} classes={classes} disabled={disabled} variant="contained" onClick={onClick}>
                         {children}
                     </Button>
                 </TooltipButton>
@@ -46,11 +46,12 @@ MyButton.propTypes = {
     ]).isRequired,
     disabled: PropTypes.bool,
     loading: PropTypes.bool,
-    onClick: PropTypes.func.isRequired,
+    onClick: PropTypes.func,
     tooltip: PropTypes.string,
 };
 
 MyButton.defaultProps = {
+    onClick: null,
     loading: false,
     tooltip: '',
     disabled: false,

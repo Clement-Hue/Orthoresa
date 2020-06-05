@@ -1,34 +1,31 @@
-import React, { PureComponent } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import { EditAbsContainer, EditRdvContainer } from './EditModal';
 
-class EditContainer extends PureComponent {
-    render() {
-        const {
-            updateEvent, deleteEvent, closeModal, rdvData, absData, type,
-            newEvent,
-        } = this.props;
-        return (
-            <>
-                {{
-                    rdv: <EditRdvContainer
-                        updateEvent={updateEvent}
-                        deleteEvent={deleteEvent}
-                        newEvent={newEvent}
-                        closeModal={closeModal}
-                        rdvData={rdvData}
-                    />,
-                    abs: <EditAbsContainer
-                        updateEvent={updateEvent}
-                        deleteEvent={deleteEvent}
-                        newEvent={newEvent}
-                        closeModal={closeModal}
-                        absData={absData}
-                    />,
-                }[type]}
-            </>
-        );
-    }
+function EditContainer({
+    updateEvent, deleteEvent, closeModal, rdvData, absData, type,
+    newEvent,
+}) {
+    return (
+        <>
+            {{
+                rdv: <EditRdvContainer
+                    updateEvent={updateEvent}
+                    deleteEvent={deleteEvent}
+                    newEvent={newEvent}
+                    closeModal={closeModal}
+                    rdvData={rdvData}
+                />,
+                abs: <EditAbsContainer
+                    updateEvent={updateEvent}
+                    deleteEvent={deleteEvent}
+                    newEvent={newEvent}
+                    closeModal={closeModal}
+                    absData={absData}
+                />,
+            }[type]}
+        </>
+    );
 }
 
 EditContainer.propTypes = {

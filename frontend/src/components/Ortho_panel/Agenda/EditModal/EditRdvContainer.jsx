@@ -1,125 +1,87 @@
-import React, { Component } from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { DialogTitle } from '@material-ui/core';
 import { connect } from 'react-redux';
 import moment from 'moment';
 import { EditRdv, RdvDetail } from './Rdv';
-import { handleError } from '#components/share/helper';
 import * as api from '#api';
 import * as actionsAlerte from '#actions/alerte';
+import { formatServError } from '#helper';
 
-class EditRdvContainer extends Component {
-    constructor(props) {
-        super(props);
-        const { rdvData } = this.props;
-        this.state = {
-            rdv: {
-                debut: rdvData.start,
-                fin: rdvData.end,
-                id: rdvData.id.split('-')[0],
-                patient: rdvData.title, // le title c'est le prénom et nom du patient pour un rdv
-                commentaire: rdvData.extendedProps.commentaire,
-                confirme: rdvData.extendedProps.confirme,
-                pris_par: rdvData.extendedProps.pris_par,
-            },
-            heureDebut: moment(rdvData.start).format('HH:mm'),
-            heureFin: moment(rdvData.end).format('HH:mm'),
-            errors: [],
-            modal: 'detail',
-            loading: false,
-        };
-        this.handleDelete = this.handleDelete.bind(this);
-        this.handleModif = this.handleModif.bind(this);
-        this.renewRdv = this.renewRdv.bind(this);
-    }
 
-    /**
-     * Lors du clic sur modifié, ouvre le modal pour modifié le rendez-vous
-     */
-    handleModif() { this.setState({ modal: 'edit' }); }
+function EditRdvContainer({
+    closeModal, deleteEvent, newRdvMinusOne, newRdvPlusOne, newEvent, updateEvent,
+    rdvData,
+}) {
+    const values = {
+        debut: rdvData.start,
+        fin: rdvData.end,
+        id: rdvData.id.split('-')[0],
+        patient: rdvData.title, // le title c'est le prénom et nom du patient pour un rdv
+        commentaire: rdvData.extendedProps.commentaire,
+        confirme: rdvData.extendedProps.confirme,
+        pris_par: rdvData.extendedProps.pris_par,
+        heureDebut: moment(rdvData.start).format('HH:mm'),
+        heureFin: moment(rdvData.end).format('HH:mm'),
+    };
+    const [modal, setModal] = useState('detail');
+    const [errors, setErrors] = useState({});
+    const [loading, setLoading] = useState(false);
 
-    renewRdv() {
-        const {
-            newEvent, closeModal, newRdvPlusOne,
-        } = this.props;
-        const { rdv } = this.state;
-        api.renewRdv(rdv.id)
+    function renewRdv() {
+        api.renewRdv(values.id)
             .then((response) => {
                 const newRdv = response.data;
                 newEvent(newRdv, 'rdv');
-                closeModal();
                 newRdvPlusOne();
-            }).catch((error) => {
-                const { errors } = handleError(error);
-                this.setState({ errors });
+                closeModal();
+            }).catch((err) => {
+                setErrors(formatServError(err));
             });
     }
 
     /**
      * Supprime le rendez-vous
      */
-    handleDelete(raison = '') {
-        const { rdv } = this.state;
-        const { closeModal, deleteEvent, newRdvMinusOne } = this.props;
-        this.setState({ loading: true });
-        api.deleteRdv(rdv.id, raison)
+    function handleDelete(raison = '') {
+        setLoading(true);
+        api.deleteRdv(values.id, raison)
             .then(() => {
-                deleteEvent({ id: rdv.id }, 'rdv');
-                closeModal();
+                deleteEvent({ id: values.id }, 'rdv');
                 // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été supprimé
                 const today = new Date();
-                if (new Date(rdv.debut) >= today && rdv.confirme === false) {
+                if (new Date(values.debut) >= today && values.confirme === false) {
                     newRdvMinusOne();
                 }
+                closeModal();
             })
-            .catch(() => {
-                alert('Une erreur est survenue');
+            .catch((err) => {
+                setErrors(formatServError(err));
             });
     }
 
-
-    render() {
-        const {
-            rdv, loading, modal, heureDebut, heureFin, errors,
-        } = this.state;
-        const { updateEvent, closeModal } = this.props;
-        if (modal === 'edit') {
-            return (
-                <EditRdv
-                    updateEvent={updateEvent}
-                    closeModal={closeModal}
-                    heureDebut={heureDebut}
-                    heureFin={heureFin}
-                    date={rdv.debut}
-                    rdv={rdv}
-                />
-            );
-        }
-        if (modal === 'detail') {
-            return (
-                <>
-                    <DialogTitle>
-                        Information du rendez-vous
-                    </DialogTitle>
-                    <RdvDetail
-                        handleDelete={this.handleDelete}
-                        handleModif={this.handleModif}
-                        handleExtraButton={this.renewRdv}
-                        errors={errors}
-                        commentaire={rdv.commentaire}
-                        loading={loading}
-                        nom={rdv.patient}
-                        confirme={rdv.confirme}
-                        prisPar={rdv.pris_par}
-                        heureDebut={heureDebut}
-                        heureFin={heureFin}
-                        date={rdv.debut}
+    return (
+        <>
+            {{
+                edit: (
+                    <EditRdv
+                        updateEvent={updateEvent}
+                        closeModal={closeModal}
+                        initValues={values}
                     />
-                </>
-            );
-        }
-        return (<div> Erreur </div>);
-    }
+                ),
+                detail: (
+                    <RdvDetail
+                        handleDelete={handleDelete}
+                        handleModif={() => setModal('edit')}
+                        handleExtraButton={renewRdv}
+                        errors={errors}
+                        loading={loading}
+                        values={values}
+                    />
+                ),
+            }[modal]}
+        </>
+    );
 }
 
 const mapDispatchToProps = (dispatch) => ({

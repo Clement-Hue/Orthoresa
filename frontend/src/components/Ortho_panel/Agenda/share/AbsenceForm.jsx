@@ -17,100 +17,92 @@ const styles = () => ({
 
 function AbsenceForm(props) {
     const {
-        handleKeyPress, errors, classes, handleInputChange,
-        handleSubmit, errorIndicator, dateDebut, raison, heureFin, heureDebut,
-        dateFin, type, handleDelete, handleExtraButton,
+        errors, classes, handleInputChange,
+        handleSubmit, values, type, handleDelete, handleExtraButton,
     } = props;
     return (
         <>
-            <DialogContent onKeyPress={handleKeyPress}>
-                <form noValidate>
-                    {errors.map((error) => (
+            <form noValidate onSubmit={handleSubmit}>
+                <DialogContent>
+                    {Object.values(errors).map((error) => (
                         <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                     ))}
-                    <FormControl margin="dense" className={classes.input} error={errorIndicator.date || errorIndicator.debut}>
+                    <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.debut}>
                         <InputLabel htmlFor="date-debut-input">Date de début</InputLabel>
                         <Input
                             name="dateDebut"
                             type="date"
                             id="date-debut-input"
-                            value={dateDebut}
+                            value={values.dateDebut}
                             onChange={handleInputChange}
                         />
                     </FormControl>
 
-                    <FormControl margin="dense" className={classes.input} error={errorIndicator.date || errorIndicator.fin}>
+                    <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.fin}>
                         <InputLabel htmlFor="date-fin-input">Date de fin</InputLabel>
                         <Input
                             name="dateFin"
                             type="date"
                             id="date-fin-input"
-                            value={dateFin}
+                            value={values.dateFin}
                             onChange={handleInputChange}
                         />
                     </FormControl>
 
-                    <FormControl margin="dense" className={classes.input} error={errorIndicator.date || errorIndicator.debut}>
+                    <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.debut}>
                         <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
                         <Input
                             name="heureDebut"
                             type="time"
                             id="heureDebut-input"
-                            value={heureDebut}
+                            value={values.heureDebut}
                             onChange={handleInputChange}
                         />
                     </FormControl>
 
-                    <FormControl margin="dense" className={classes.input} error={errorIndicator.date || errorIndicator.fin}>
+                    <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.fin}>
                         <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
                         <Input
                             name="heureFin"
                             type="time"
                             id="heureFin-input"
-                            value={heureFin}
+                            value={values.heureFin}
                             onChange={handleInputChange}
                         />
                     </FormControl>
 
-                    <FormControl margin="normal" fullWidth error={errorIndicator.raison}>
+                    <FormControl margin="normal" fullWidth error={!!errors.raison}>
                         <InputLabel htmlFor="raison-input">Raison (Optionnel</InputLabel>
                         <Input
                             name="raison"
                             type="text"
                             id="raison-input"
-                            value={raison}
+                            value={values.raison}
                             onChange={handleInputChange}
                         />
                     </FormControl>
 
-                </form>
-            </DialogContent>
-            <DialogActions>
-                <FooterDialog
-                    handleSubmit={handleSubmit}
-                    handleDelete={handleDelete}
-                    handleExtraButton={handleExtraButton}
-                    buttonText={(type === 'edit' && ['Supprimer', 'Renouveler', 'Modifier']) || (type === 'add' && ['Ajouter'])}
-                    tooltips={['', DUPLICATE_MESSAGE.ABS]}
-                />
-            </DialogActions>
+                </DialogContent>
+                <DialogActions>
+                    <FooterDialog
+                        handleDelete={handleDelete}
+                        handleExtraButton={handleExtraButton}
+                        buttonText={(type === 'edit' && ['Supprimer', 'Renouveler', 'Modifier']) || (type === 'add' && ['Ajouter'])}
+                        tooltips={['', DUPLICATE_MESSAGE.ABS]}
+                    />
+                </DialogActions>
+            </form>
         </>
     );
 }
 
 AbsenceForm.propTypes = {
     classes: PropTypes.objectOf(PropTypes.string).isRequired,
-    errorIndicator: PropTypes.objectOf(PropTypes.bool).isRequired,
     handleDelete: PropTypes.func,
-    handleKeyPress: PropTypes.func.isRequired,
     handleInputChange: PropTypes.func.isRequired,
     handleSubmit: PropTypes.func.isRequired,
-    dateDebut: PropTypes.string.isRequired,
-    raison: PropTypes.string.isRequired,
-    heureFin: PropTypes.string.isRequired,
-    heureDebut: PropTypes.string.isRequired,
-    dateFin: PropTypes.string.isRequired,
-    errors: PropTypes.arrayOf(PropTypes.string).isRequired,
+    values: PropTypes.objectOf(PropTypes.string).isRequired,
+    errors: PropTypes.objectOf(PropTypes.string).isRequired,
     type: PropTypes.string.isRequired,
     handleExtraButton: PropTypes.func,
 };

@@ -25,10 +25,10 @@ const styles = () => ({
 
 function SelectPatient(props) {
     const {
-        errorIndicator, handleInputChange, listPatient, patient,
+        errors, handleInputChange, patient, listPatient,
     } = props;
     return (
-        <FormControl fullWidth error={errorIndicator.patient}>
+        <FormControl fullWidth error={!!errors.patient}>
             <InputLabel id="choix-patient-input">Choix du patient</InputLabel>
             <Select
                 labelId="choix-patient-input"
@@ -50,38 +50,37 @@ function SelectPatient(props) {
 
 function RendezVousForm(props) {
     const {
-        classes, handleKeyPress, errorIndicator, handleInputChange,
-        handleSwitch, handleSubmit, errors, patient, listPatient, dateDebut,
-        heureDebut, heureFin, confirme, loading, commentaire, buttonText, showSwitch, alertMail,
+        classes, handleInputChange, handleSwitch, handleSubmit, errors,
+        loading, buttonText, showSwitch, alertMail, values,
     } = props;
     return (
         <>
-            <DialogContent onKeyPress={handleKeyPress}>
-                {errors.map((error) => (
-                    <Alert variant="filled" severity="error" key={error}>{error}</Alert>
-                ))}
+            <form noValidate onSubmit={handleSubmit}>
+                <DialogContent>
+                    {Object.values(errors).map((error) => (
+                        <Alert variant="filled" severity="error" key={error}>{error}</Alert>
+                    ))}
 
-                <form noValidate>
-                    {listPatient && (
+                    {values.listPatient && (
                         <SelectPatient
-                            patient={patient}
-                            listPatient={listPatient}
-                            errorIndicator={errorIndicator}
+                            patient={values.patient}
+                            listPatient={values.listPatient}
+                            errors={errors}
                             handleInputChange={handleInputChange}
                         />
                     )}
-                    <FormControl error={errorIndicator.debut || errorIndicator.fin} fullWidth>
+                    <FormControl error={!!errors.debut || !!errors.fin} fullWidth>
                         <InputLabel htmlFor="jour-input">Jour</InputLabel>
                         <Input
                             name="dateDebut"
                             type="date"
                             id="jour-input"
-                            value={dateDebut}
+                            value={values.dateDebut}
                             onChange={handleInputChange}
                         />
                     </FormControl>
                     <FormControl
-                        error={errorIndicator.debut || errorIndicator.date}
+                        error={!!errors.debut || !!errors.date}
                         margin="normal"
                         className={classes.input}
                     >
@@ -90,12 +89,12 @@ function RendezVousForm(props) {
                             name="heureDebut"
                             type="time"
                             id="heureDebut-input"
-                            value={heureDebut}
+                            value={values.heureDebut}
                             onChange={handleInputChange}
                         />
                     </FormControl>
                     <FormControl
-                        error={errorIndicator.fin || errorIndicator.date}
+                        error={!!errors.fin || !!errors.date}
                         margin="normal"
                         className={classes.input}
                     >
@@ -104,11 +103,11 @@ function RendezVousForm(props) {
                             name="heureFin"
                             type="time"
                             id="heureFin-input"
-                            value={heureFin}
+                            value={values.heureFin}
                             onChange={handleInputChange}
                         />
                     </FormControl>
-                    <FormControl error={errorIndicator.commentaire} fullWidth>
+                    <FormControl error={!!errors.commentaire} fullWidth>
                         <InputLabel htmlFor="commentaire-input">Commentaire (Optionnel)</InputLabel>
                         <Input
                             name="commentaire"
@@ -116,65 +115,54 @@ function RendezVousForm(props) {
                             id="commentaire-input"
                             multiline
                             rows={4}
-                            value={commentaire}
+                            value={values.commentaire}
                             onChange={handleInputChange}
                         />
                     </FormControl>
                     <FormGroup row hidden={!showSwitch}>
                         <FormControlLabel
                             control={
-                                <Switch name="confirme" checked={confirme} onChange={handleSwitch} />
+                                <Switch name="confirme" checked={values.confirme} onChange={handleSwitch} />
                             }
                             label="Confirmer le rendez-vous"
                         />
                     </FormGroup>
-                </form>
-            </DialogContent>
-            <DialogActions>
-                {alertMail && <div className="col text-muted">{EMAIL_ALERTE}</div>}
-                <ButtonNormal
-                    loading={loading}
-                    onClick={handleSubmit}
-                >
-                    {buttonText}
-                </ButtonNormal>
-            </DialogActions>
+                </DialogContent>
+                <DialogActions>
+                    {alertMail && <div className="col text-muted">{EMAIL_ALERTE}</div>}
+                    <ButtonNormal
+                        loading={loading}
+                    >
+                        {buttonText}
+                    </ButtonNormal>
+                </DialogActions>
+            </form>
         </>
     );
 }
 
 RendezVousForm.propTypes = {
     buttonText: PropTypes.string.isRequired,
-    showSwitch: PropTypes.bool,
     alertMail: PropTypes.bool.isRequired,
     classes: PropTypes.objectOf(PropTypes.string).isRequired,
-    errorIndicator: PropTypes.objectOf(PropTypes.bool).isRequired,
-    errors: PropTypes.arrayOf(PropTypes.string).isRequired,
-    listPatient: PropTypes.arrayOf(PropTypes.object),
-    confirme: PropTypes.bool.isRequired,
-    loading: PropTypes.bool,
+    errors: PropTypes.objectOf(PropTypes.string).isRequired,
     handleSubmit: PropTypes.func.isRequired,
     handleSwitch: PropTypes.func.isRequired,
-    handleKeyPress: PropTypes.func.isRequired,
     handleInputChange: PropTypes.func.isRequired,
-    patient: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    heureDebut: PropTypes.string.isRequired,
-    heureFin: PropTypes.string.isRequired,
-    dateDebut: PropTypes.string.isRequired,
-    commentaire: PropTypes.string.isRequired,
+    values: PropTypes.objectOf(PropTypes.any).isRequired,
+    showSwitch: PropTypes.bool,
+    loading: PropTypes.bool,
 };
 RendezVousForm.defaultProps = {
-    patient: '',
-    listPatient: null,
     showSwitch: true,
     loading: false,
 };
 
 SelectPatient.propTypes = {
-    errorIndicator: PropTypes.objectOf(PropTypes.bool).isRequired,
     listPatient: PropTypes.arrayOf(PropTypes.object).isRequired,
-    handleInputChange: PropTypes.func.isRequired,
     patient: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    errors: PropTypes.objectOf(PropTypes.string).isRequired,
+    handleInputChange: PropTypes.func.isRequired,
 };
 
 export default withStyles(styles)(RendezVousForm);
