@@ -15,7 +15,7 @@ import {
 } from '@material-ui/core';
 import { HighlightOff } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
-import { FieldEdit, ConfirmDialog } from '#components/share';
+import { EditField, ConfirmDialog } from '#components/share';
 
 const styles = () => ({
     tableHead: {
@@ -59,7 +59,7 @@ function InfoPerso(props) {
                     </TableHead>
                     <TableBody>
                         <TableRow className={classes.tableRow}>
-                            <FieldEdit
+                            <EditField
                                 defaultValue={user.nom}
                                 name="Nom"
                                 fieldName="nom"
@@ -67,7 +67,7 @@ function InfoPerso(props) {
                             />
                         </TableRow>
                         <TableRow className={classes.tableRow}>
-                            <FieldEdit
+                            <EditField
                                 defaultValue={user.prenom}
                                 name="Prénom"
                                 fieldName="prenom"
@@ -75,7 +75,7 @@ function InfoPerso(props) {
                             />
                         </TableRow>
                         <TableRow className={classes.tableRow}>
-                            <FieldEdit
+                            <EditField
                                 defaultValue={user.email}
                                 name="Adresse email"
                                 fieldName="email"
@@ -83,7 +83,7 @@ function InfoPerso(props) {
                             />
                         </TableRow>
                         <TableRow className={classes.tableRow}>
-                            <FieldEdit
+                            <EditField
                                 defaultValue={user.numero_tel}
                                 name="Numéro de téléphone"
                                 fieldName="numeroTel"

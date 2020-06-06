@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import {
     Input,
@@ -32,7 +32,7 @@ const InputCell = withStyles(() => ({
     },
 }))(TableCell);
 
-function FieldEdit(props) {
+function EditField(props) {
     const {
         classes, fieldName, handleSubmit, name, defaultValue,
     } = props;
@@ -55,6 +55,10 @@ function FieldEdit(props) {
             setEdit(false);
         }
     };
+
+    const openEdit = useCallback(() => setEdit(true), [setEdit]);
+    const cancelEdit = useCallback(() => setEdit(false), [setEdit]);
+
     return (
         <>
             <TableCell hidden={!name}>{name}</TableCell>
@@ -75,7 +79,7 @@ function FieldEdit(props) {
                             />
                             <Cancel
                                 className={classes.cancelButton}
-                                onClick={() => setEdit(false)}
+                                onClick={cancelEdit}
                             />
                         </>
                     )
@@ -84,14 +88,14 @@ function FieldEdit(props) {
             <TableCell>
                 <Edit
                     className={classes.button}
-                    onClick={() => setEdit(true)}
+                    onClick={openEdit}
                 />
             </TableCell>
         </>
     );
 }
 
-FieldEdit.propTypes = {
+EditField.propTypes = {
     classes: PropTypes.objectOf(PropTypes.string).isRequired,
     defaultValue: PropTypes.string,
     handleSubmit: PropTypes.func.isRequired,
@@ -99,9 +103,9 @@ FieldEdit.propTypes = {
     fieldName: PropTypes.string.isRequired,
 };
 
-FieldEdit.defaultProps = {
+EditField.defaultProps = {
     name: '',
     defaultValue: '',
 };
 
-export default withStyles(styles)(FieldEdit);
+export default withStyles(styles)(EditField);

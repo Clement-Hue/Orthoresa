@@ -6,13 +6,13 @@ import {
     InputAdornment,
     InputLabel,
     MenuItem,
-    Select,
 } from '@material-ui/core';
 import {
     Mail, Person, Phone, Lock,
 } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
 import Alert from '@material-ui/lab/Alert';
+import SelectField from './SelectField';
 
 const styles = () => ({
     input: {
@@ -31,26 +31,20 @@ function UserForm(props) {
                 <Alert variant="filled" severity="error" key={error}>{error}</Alert>
             ))}
             {fields.includes('ortho') && (
-                <FormControl fullWidth margin="dense" error={errorIndicator.ortho}>
-                    <InputLabel variant="outlined" id="select-ortho-label">
-                        Selectionnez votre orthophoniste:
-                    </InputLabel>
-                    <Select
-                        labelId="select-ortho-label"
-                        name="ortho"
-                        onChange={handleInputChange}
-                        id="select-plage"
-                        value={ortho}
-                    >
-                        {listeOrtho.map((orth) => (
-                            <MenuItem value={orth.id} key={orth.id}>
-                                {`${orth.prenom} ${orth.nom}`}
-                            </MenuItem>
-                        ))}
-                    </Select>
-                </FormControl>
+                <SelectField
+                    value={ortho}
+                    error={errorIndicator.ortho}
+                    onChange={handleInputChange}
+                    name="ortho"
+                    label="Selectionnez votre orthophoniste:"
+                >
+                    {listeOrtho.map((orth) => (
+                        <MenuItem value={orth.id} key={orth.id}>
+                            {`${orth.prenom} ${orth.nom}`}
+                        </MenuItem>
+                    ))}
+                </SelectField>
             )}
-
             {fields.includes('nom') && (
                 <FormControl className={classes.input} margin="dense" error={errorIndicator.nom}>
                     <InputLabel htmlFor="nom-input">Nom</InputLabel>

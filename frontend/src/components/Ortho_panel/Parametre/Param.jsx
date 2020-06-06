@@ -1,17 +1,18 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {
-    MenuItem, InputLabel, Select, FormControl, Table, TableBody,
+    MenuItem, Table, TableBody,
     TableCell, TableContainer, TableHead, TableRow, Switch, TextField,
     Container, Typography,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import { ButtonNormal } from '#components/share/Buttons';
+import { SelectField } from '#components/share';
 
 const styles = (theme) => ({
     formControl: {
         margin: theme.spacing(3),
-        minWidth: 200,
+        maxWidth: 300,
     },
     table: {
         minWidth: 650,
@@ -50,28 +51,24 @@ function Param(props) {
                     Paramètres
             </Typography>
 
-            <FormControl
+            <SelectField
+                value={nbOpenWeeks}
+                onChange={handleSelectSemaine}
                 className={classes.formControl}
                 error={errorIndicator.nb_semaineOuverte_rdv}
+                name="nbOpenWeeks"
+                label="Ouverture de la plage de rendez-vous:"
             >
-                <InputLabel variant="outlined" id="select-plage-label">Ouverture de la plage de rendez-vous:</InputLabel>
-                <Select
-                    labelId="select-plage-label"
-                    onChange={handleSelectSemaine}
-                    id="select-plage"
-                    value={nbOpenWeeks}
-                >
-                    <MenuItem value={0}>Fermé</MenuItem>
-                    <MenuItem value={1}>1 semaine</MenuItem>
-                    <MenuItem value={2}>2 semaines</MenuItem>
-                    <MenuItem value={3}>3 semaines</MenuItem>
-                    <MenuItem value={4}>4 semaines</MenuItem>
-                    <MenuItem value={5}>5 semaines</MenuItem>
-                    <MenuItem value={6}>6 semaines</MenuItem>
-                    <MenuItem value={7}>7 semaines</MenuItem>
-                    <MenuItem value={8}>8 semaines</MenuItem>
-                </Select>
-            </FormControl>
+                <MenuItem value={0}>Fermé</MenuItem>
+                <MenuItem value={1}>1 semaine</MenuItem>
+                <MenuItem value={2}>2 semaines</MenuItem>
+                <MenuItem value={3}>3 semaines</MenuItem>
+                <MenuItem value={4}>4 semaines</MenuItem>
+                <MenuItem value={5}>5 semaines</MenuItem>
+                <MenuItem value={6}>6 semaines</MenuItem>
+                <MenuItem value={7}>7 semaines</MenuItem>
+                <MenuItem value={8}>8 semaines</MenuItem>
+            </SelectField>
 
             <TableContainer>
                 <Table className={classes.table} aria-label="simple table">

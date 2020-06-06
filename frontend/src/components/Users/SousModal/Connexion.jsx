@@ -21,6 +21,9 @@ const styles = () => ({
     dialogActions: {
         justifyContent: 'center',
     },
+    accountIcon: {
+        fontSize: 40,
+    },
 });
 
 
@@ -104,7 +107,7 @@ class Connexion extends Component {
         return (
             <>
                 <DialogTitle id="dialog-title" onClose={handleClose}>
-                    <AccountCircle style={{ fontSize: 40 }} />
+                    <AccountCircle className={classes.accountIcon} />
                         Connexion
                 </DialogTitle>
                 <DialogContent onKeyPress={this.handleKeyPress} dividers>

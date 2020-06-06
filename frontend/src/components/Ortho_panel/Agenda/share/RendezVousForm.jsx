@@ -9,44 +9,19 @@ import {
     Input,
     InputLabel,
     MenuItem,
-    Select,
     Switch,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import Alert from '@material-ui/lab/Alert';
 import { ButtonNormal } from '#components/share/Buttons';
 import { EMAIL_ALERTE } from '#components/share/Constants';
+import { SelectField } from '#components/share';
 
 const styles = () => ({
     input: {
         width: '50%',
     },
 });
-
-function SelectPatient(props) {
-    const {
-        errors, handleInputChange, patient, listPatient,
-    } = props;
-    return (
-        <FormControl fullWidth error={!!errors.patient}>
-            <InputLabel id="choix-patient-input">Choix du patient</InputLabel>
-            <Select
-                labelId="choix-patient-input"
-                id="select-input"
-                value={patient}
-                name="patient"
-                onChange={handleInputChange}
-            >
-                {listPatient.map((pat) => (
-                    <MenuItem value={pat.id} key={pat.id}>
-                        {pat.pseudo}
-                    </MenuItem>
-                ))}
-
-            </Select>
-        </FormControl>
-    );
-}
 
 function RendezVousForm(props) {
     const {
@@ -62,12 +37,21 @@ function RendezVousForm(props) {
                     ))}
 
                     {listPatient && (
-                        <SelectPatient
-                            patient={values.patient}
-                            listPatient={listPatient}
-                            errors={errors}
-                            handleInputChange={handleInputChange}
-                        />
+                        <>
+                            <SelectField
+                                value={values.patient}
+                                error={errors.patient}
+                                onChange={handleInputChange}
+                                name="patient"
+                                label="Choix du patient"
+                            >
+                                {listPatient.map((pat) => (
+                                    <MenuItem value={pat.id} key={pat.id}>
+                                        {pat.pseudo}
+                                    </MenuItem>
+                                ))}
+                            </SelectField>
+                        </>
                     )}
                     <FormControl error={!!errors.debut || !!errors.fin} fullWidth>
                         <InputLabel htmlFor="jour-input">Jour</InputLabel>
@@ -154,17 +138,11 @@ RendezVousForm.propTypes = {
     showSwitch: PropTypes.bool,
     loading: PropTypes.bool,
 };
+
 RendezVousForm.defaultProps = {
     listPatient: null,
     showSwitch: true,
     loading: false,
-};
-
-SelectPatient.propTypes = {
-    listPatient: PropTypes.arrayOf(PropTypes.object).isRequired,
-    patient: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-    errors: PropTypes.objectOf(PropTypes.string).isRequired,
-    handleInputChange: PropTypes.func.isRequired,
 };
 
 export default withStyles(styles)(RendezVousForm);

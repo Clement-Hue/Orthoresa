@@ -83,7 +83,7 @@ class AgendaPage extends Component {
     constructor() {
         super();
         this.state = {
-            hiddenDays: [0],
+            nbOpenWeek: 0,
             businessHours: [],
             showAddModal: false,
             showEditModal: false,
@@ -98,6 +98,7 @@ class AgendaPage extends Component {
         this.handleEventDropResize = this.handleEventDropResize.bind(this);
         this.confirmRdvDrop = this.confirmRdvDrop.bind(this);
         this.cancelRdvDrop = this.cancelRdvDrop.bind(this);
+        this.openWeek = this.openWeek.bind(this);
     }
 
     /**
@@ -150,7 +151,7 @@ class AgendaPage extends Component {
                         },
                     );
                 });
-                this.setState({ businessHours });
+                this.setState({ businessHours, nbOpenWeek: data.nb_semaineOuverte_rdv });
             });
     }
 
@@ -320,10 +321,17 @@ class AgendaPage extends Component {
         return handler(socketMessage, 'rdv');
     }
 
+    openWeek(dayInfo) {
+        const { nbOpenWeek } = this.state;
+        const limitDay = new Date();
+        limitDay.setDate(limitDay.getDate() + nbOpenWeek * 7);
+        if (dayInfo.date < new Date() || dayInfo.date >= limitDay) dayInfo.el.classList.add('fc-nonbusiness');
+    }
+
 
     render() {
         const {
-            businessHours, selectedCell, showAddModal, hiddenDays,
+            businessHours, selectedCell, showAddModal,
             showEditModal, type, showRaisonDialog, raison, eventData,
         } = this.state;
         return (
@@ -341,7 +349,7 @@ class AgendaPage extends Component {
                         selectMirror
                         selectOverlap
                         weekNumbers
-                        hiddenDays={hiddenDays}
+                        hiddenDays={[0]}
                         minTime="07:00:00"
                         maxTime="20:00:00"
                         slotDuration="00:15:00"
@@ -354,6 +362,7 @@ class AgendaPage extends Component {
                         eventClick={this.handleEventClick}
                         eventDrop={this.handleDrop}
                         eventResize={this.handleEventDropResize}
+                        dayRender={this.openWeek}
                         defaultView="timeGridWeek"
                         fixedWeekCount={false}
                         plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]}

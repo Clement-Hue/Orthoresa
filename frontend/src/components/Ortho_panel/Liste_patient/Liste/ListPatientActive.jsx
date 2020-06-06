@@ -11,7 +11,7 @@ import {
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import moment from 'moment';
-import { FieldEdit } from '#components/share';
+import { EditField } from '#components/share';
 import { ButtonDelete } from '#components/share/Buttons';
 
 const styles = () => ({
@@ -62,7 +62,7 @@ function ListPatientActive(props) {
                     {listPatient.map((patient) => (
                         patient.is_active ? (
                             <TableRow className={classes.tableRow} key={patient.id}>
-                                <FieldEdit
+                                <EditField
                                     fieldName={`${patient.id}`}
                                     defaultValue={patient.pseudo}
                                     handleSubmit={changePatientPseudo}
