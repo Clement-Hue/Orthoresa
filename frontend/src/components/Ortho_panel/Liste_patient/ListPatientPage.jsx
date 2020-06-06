@@ -181,9 +181,6 @@ class ListPatientPage extends Component {
                     // Met à jour l'indicateur dans le menu
                     newPatientMinusOne();
                 }
-            })
-            .catch(() => {
-                alert('Impossible de supprimer ce patient');
             });
     }
 
@@ -219,7 +216,6 @@ class ListPatientPage extends Component {
                 this.setState({
                     loading: false,
                 });
-                alert("Impossible d'activer ce patient");
             });
     }
 

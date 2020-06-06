@@ -35,7 +35,7 @@ function RdvDetail(props) {
     } = props;
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [raison, setRaison] = useState('');
-    const dateDebut = moment(values.date).format('dddd DD MMMM YYYY');
+    const dateDebut = moment(values.debut).format('dddd DD MMMM YYYY');
     let minutes = moment(values.heureFin, 'HH:mm').diff(moment(values.heureDebut, 'HH:mm'), 'minutes');
     const hours = Math.floor(minutes / 60);
     minutes %= 60;

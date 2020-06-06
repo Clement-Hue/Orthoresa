@@ -19,7 +19,7 @@ function EditRdvContainer({
         patient: rdvData.title, // le title c'est le prénom et nom du patient pour un rdv
         commentaire: rdvData.extendedProps.commentaire,
         confirme: rdvData.extendedProps.confirme,
-        pris_par: rdvData.extendedProps.pris_par,
+        prisPar: rdvData.extendedProps.pris_par,
         heureDebut: moment(rdvData.start).format('HH:mm'),
         heureFin: moment(rdvData.end).format('HH:mm'),
     };

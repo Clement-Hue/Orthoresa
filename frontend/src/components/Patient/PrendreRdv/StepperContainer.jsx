@@ -77,27 +77,15 @@ class StepperContainer extends Component {
         api.getOpenDays()
             .then((response) => {
                 const { data } = response;
-                const nbOpenWeeks = data.nb_semaineOuverte_rdv;
                 const dayOff = [];
-                dayOff.push(0); // on ajoute dimanche
-                if (!data.lundi.jourOnOff) dayOff.push(1);
-                if (!data.mardi.jourOnOff) dayOff.push(2);
-                if (!data.mercredi.jourOnOff) dayOff.push(3);
-                if (!data.jeudi.jourOnOff) dayOff.push(4);
-                if (!data.vendredi.jourOnOff) dayOff.push(5);
-                if (!data.samedi.jourOnOff) dayOff.push(6);
+                ['dimanche', 'lundi', 'mardi', 'mercredi', 'jedui', 'vendredi', 'samedi'].forEach((jour, index) => {
+                    if (!data[jour]?.jourOnOff) dayOff.push(index);
+                });
+                const nbOpenWeeks = data.nb_semaineOuverte_rdv;
                 const maxDate = new Date(minDate);
                 // Assigne le nombre de semaine ouverte à maxDate
                 maxDate.setDate(maxDate.getDate() + 7 * nbOpenWeeks);
-                this.setState({
-                    maxDate,
-                    dayOff,
-                }, () => {
-                    this.getListDate();
-                });
-            })
-            .catch(() => {
-                alert('Impossible de charger les créneaux disponibles');
+                this.setState({ maxDate, dayOff }, () => { this.getListDate(); });
             });
     }
 
@@ -119,9 +107,6 @@ class StepperContainer extends Component {
                     date,
                 });
                 this.handleSuivant();
-            })
-            .catch(() => {
-                alert('Impossible de charger les horaires disponibles');
             });
     }
 
@@ -189,7 +174,6 @@ class StepperContainer extends Component {
                 newRdv(newRdvData);
             })
             .catch(() => {
-                alert('Impossible de prendre ce rendez-vous');
                 this.setState({
                     loading: false,
                 });

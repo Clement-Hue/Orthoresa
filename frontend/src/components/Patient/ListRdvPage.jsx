@@ -44,9 +44,6 @@ class ListeRdvPage extends Component {
                 this.setState({
                     listRdv: response.data,
                 });
-            })
-            .catch(() => {
-                alert('Impossible de charger les rendez-vous');
             });
     }
 

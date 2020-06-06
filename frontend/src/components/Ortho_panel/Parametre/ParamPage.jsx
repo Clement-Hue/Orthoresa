@@ -44,9 +44,6 @@ class ParamPage extends Component {
                     jours,
                     nbOpenWeeks: data.nb_semaineOuverte_rdv,
                 });
-            })
-            .catch(() => {
-                alert('Erreur de chargement des paramètres');
             });
     }
 
