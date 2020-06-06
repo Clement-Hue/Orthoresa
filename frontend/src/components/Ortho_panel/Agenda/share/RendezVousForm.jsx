@@ -51,7 +51,7 @@ function SelectPatient(props) {
 function RendezVousForm(props) {
     const {
         classes, handleInputChange, handleSwitch, handleSubmit, errors,
-        loading, buttonText, showSwitch, alertMail, values,
+        loading, buttonText, showSwitch, alertMail, values, listPatient,
     } = props;
     return (
         <>
@@ -61,10 +61,10 @@ function RendezVousForm(props) {
                         <Alert variant="filled" severity="error" key={error}>{error}</Alert>
                     ))}
 
-                    {values.listPatient && (
+                    {listPatient && (
                         <SelectPatient
                             patient={values.patient}
-                            listPatient={values.listPatient}
+                            listPatient={listPatient}
                             errors={errors}
                             handleInputChange={handleInputChange}
                         />
@@ -149,11 +149,13 @@ RendezVousForm.propTypes = {
     handleSubmit: PropTypes.func.isRequired,
     handleSwitch: PropTypes.func.isRequired,
     handleInputChange: PropTypes.func.isRequired,
+    listPatient: PropTypes.arrayOf(PropTypes.object),
     values: PropTypes.objectOf(PropTypes.any).isRequired,
     showSwitch: PropTypes.bool,
     loading: PropTypes.bool,
 };
 RendezVousForm.defaultProps = {
+    listPatient: null,
     showSwitch: true,
     loading: false,
 };

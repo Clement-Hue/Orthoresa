@@ -26,7 +26,6 @@ function FooterDialog(props) {
         return (
             <Grid container justify="space-between">
                 <ButtonDelete
-                    loading={loading}
                     tooltip={tooltips[0]}
                     onClick={handleDelete}
                 >
@@ -48,7 +47,6 @@ function FooterDialog(props) {
         return (
             <Grid container justify="space-between">
                 <ButtonDelete
-                    loading={loading}
                     tooltip={tooltips[0]}
                     onClick={handleDelete}
                 >
@@ -56,7 +54,6 @@ function FooterDialog(props) {
                 </ButtonDelete>
 
                 <ButtonLight
-                    loading={loading}
                     onClick={handleExtraButton}
                     tooltip={tooltips[1]}
                 >

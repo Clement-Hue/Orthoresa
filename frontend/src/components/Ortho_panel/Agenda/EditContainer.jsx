@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { EditAbsContainer, EditRdvContainer } from './EditModal';
 
 function EditContainer({
-    updateEvent, deleteEvent, closeModal, rdvData, absData, type,
+    updateEvent, deleteEvent, closeModal, eventData, type,
     newEvent,
 }) {
     return (
@@ -14,14 +14,14 @@ function EditContainer({
                     deleteEvent={deleteEvent}
                     newEvent={newEvent}
                     closeModal={closeModal}
-                    rdvData={rdvData}
+                    rdvData={eventData}
                 />,
                 abs: <EditAbsContainer
                     updateEvent={updateEvent}
                     deleteEvent={deleteEvent}
                     newEvent={newEvent}
                     closeModal={closeModal}
-                    absData={absData}
+                    absData={eventData}
                 />,
             }[type]}
         </>
@@ -34,8 +34,7 @@ EditContainer.propTypes = {
     closeModal: PropTypes.func.isRequired,
     deleteEvent: PropTypes.func.isRequired,
     newEvent: PropTypes.func.isRequired,
-    rdvData: PropTypes.objectOf(PropTypes.object).isRequired,
-    absData: PropTypes.objectOf(PropTypes.object).isRequired,
+    eventData: PropTypes.objectOf(PropTypes.object).isRequired,
 };
 
 export default EditContainer;

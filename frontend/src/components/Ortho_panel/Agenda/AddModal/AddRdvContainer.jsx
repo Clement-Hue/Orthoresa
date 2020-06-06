@@ -4,75 +4,39 @@ import { connect } from 'react-redux';
 import * as api from '#api';
 import * as actionsAlerte from '#actions/alerte';
 import RendezVousForm from '../share/RendezVousForm';
-import { validateRdv, formatServError } from '#helper';
+import { validateRdv, useFormValidation } from '#helper';
 
 
 function AddRdvContainer({
     dateDebut, heureDebut, heureFin, newEvent, closeModal, newRdvPlusOne,
 }) {
-    const [values, setValues] = useState({
+    const [errors, setErrors] = useState({});
+    const [listPatient, setListPatient] = useState([]);
+    const {
+        handleSubmit, handleInputChange, handleSwitch, values, loading,
+    } = useFormValidation({
         dateDebut,
         heureDebut,
         heureFin,
         patient: '',
         commentaire: '',
-        listPatient: [],
         confirme: true,
+    }, setErrors, validateRdv, async (data) => {
+        const newRdv = await api.createRdv(data).then((res) => res.data);
+        newEvent(newRdv, 'rdv');
+        const today = new Date();
+        if (data.debut >= today && data.confirme === false) {
+            newRdvPlusOne();
+        }
+        closeModal();
     });
-
-    const [errors, setErrors] = useState({});
-    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         api.getPatientsActive()
             .then((res) => {
-                setValues((prevValues) => ({ ...prevValues, listPatient: res.data }));
+                setListPatient(res.data);
             });
     }, []);
-
-    function handleInputChange(e) {
-        setValues({ ...values, [e.target.name]: e.target.value });
-    }
-
-    /**
-     * Change le state confirme via le switch
-     */
-    function handleSwitch(e) {
-        setValues({ ...values, [e.target.name]: e.target.checked });
-    }
-
-
-    /**
-     * Créer un rendez-vous dans la Base de donnée
-     * @param  {} data: data a envoyer à la Base de donnée
-     */
-    function createRdv(data) {
-        setLoading(true);
-        api.createRdv(data)
-            .then((response) => {
-                const newRdv = response.data;
-                newEvent(newRdv, 'rdv');
-                closeModal();
-                const today = new Date();
-                if (data.debut >= today && data.confirme === false) {
-                    newRdvPlusOne();
-                }
-            }).catch((err) => {
-                setErrors(formatServError(err));
-                setLoading(false);
-            });
-    }
-    /**
-     * Gére le formulaire, envoie une erreur en cas de début avant
-     * fin ou de non selection de patient * ou parse les datas à envoyer à la Base de donnée
-     */
-    function handleSubmit(e) {
-        e.preventDefault();
-        const { err, data } = validateRdv(values);
-        if (err) setErrors(err);
-        else createRdv(data);
-    }
-
 
     return (
         <RendezVousForm
@@ -80,6 +44,7 @@ function AddRdvContainer({
             handleSubmit={handleSubmit}
             handleSwitch={handleSwitch}
             handleInputChange={handleInputChange}
+            listPatient={listPatient}
             errors={errors}
             loading={loading}
             alertMail={values.confirme}

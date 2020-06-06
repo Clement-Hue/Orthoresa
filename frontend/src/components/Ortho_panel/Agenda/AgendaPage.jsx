@@ -14,9 +14,9 @@ import AddContainer from './AddContainer';
 import EditContainer from './EditContainer';
 import { RaisonDialog } from '#components/share';
 
-const colorRdvConfirme = '#7fdae6';
-const colorRdvNonConfirme = '#2737d6';
-const colorAbsence = '#9df0c7';
+const COLOR_RDV_CONFIRME = '#7fdae6';
+const COLOR_RDV_NON_CONFIRME = '#2737d6';
+const COLOR_ABSENCE = '#9df0c7';
 
 /**
  *  Créer un event object pour fullcalendar à partir des donnée fetch
@@ -28,7 +28,7 @@ function createAbsObject(data) {
         start: data.debut,
         end: data.fin,
         title: data.raison,
-        backgroundColor: colorAbsence,
+        backgroundColor: COLOR_ABSENCE,
         extendedProps: {
             type: 'abs',
         },
@@ -45,7 +45,7 @@ function createRdvObject(data) {
         start: data.debut,
         end: data.fin,
         title: data.patient,
-        backgroundColor: data.confirme ? colorRdvConfirme : colorRdvNonConfirme,
+        backgroundColor: data.confirme ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME,
         extendedProps: {
             type: 'rdv',
             confirme: data.confirme,
@@ -53,6 +53,28 @@ function createRdvObject(data) {
             pris_par: data.pris_par,
         },
     };
+}
+
+/**
+ * Fetch les absences du serveur
+ * @param info: permet de récupérer la range de date
+ * @param successCallback: récupére une liste d'event
+ */
+async function getAbsences(info, successCallback) {
+    const absDatas = await api.getAbsences(info.startStr, info.endStr).then((res) => res.data);
+    const listAbs = absDatas.map((data) => createAbsObject(data));
+    successCallback(listAbs);
+}
+
+/**
+ * Fetch les rendez-vous du serveur
+ * @param info: permet de récupérer la range de date
+ * @param successCallback: récupére une liste d'event
+ */
+async function getRdvs(info, successCallback) {
+    const rdvDatas = await api.getRdvs(info.startStr, info.endStr).then((res) => res.data);
+    const listRdv = rdvDatas.map((data) => createRdvObject(data));
+    successCallback(listRdv);
 }
 
 class AgendaPage extends Component {
@@ -69,8 +91,7 @@ class AgendaPage extends Component {
             eventDropInfo: {},
             raison: '',
             type: '',
-            rdvData: {},
-            absData: {},
+            eventData: {},
             selectedCell: {},
         };
         this.handleDrop = this.handleDrop.bind(this);
@@ -96,39 +117,15 @@ class AgendaPage extends Component {
         }
     }
 
-
+    /**
+     * Renvoie la fonction qui gére l'évnément du websocket
+     * @param {*} event: événement du websocket
+     */
     getEventHandler(event) {
-        if (event === 'RDV_CANCELED') {
-            return this.deleteEvent;
-        }
-        if (event === 'RDV_CREATED') {
-            return this.addEvent;
-        }
+        if (event === 'RDV_CANCELED') return this.deleteEvent;
+        if (event === 'RDV_CREATED') return this.addEvent;
         return null;
     }
-
-
-    /**
-     * Fetch les absences du serveur
-     * @param info: permet de récupérer la range de date
-     * @param successCallback: récupére une liste d'event
-     */
-    getAbsences = (info, successCallback) => {
-        api.getAbsences(info.startStr, info.endStr)
-            .then((response) => {
-                const absDatas = response.data;
-                const listAbs = [];
-                absDatas.forEach((data) => {
-                    const rdv = createAbsObject(data);
-                    listAbs.push(rdv);
-                });
-                successCallback(listAbs);
-            })
-            .catch(() => {
-                alert('Impossible de charger les rendez-vous');
-            });
-    };
-
 
     /**
      * Charge du serveur les horaire des jours de travail
@@ -153,36 +150,9 @@ class AgendaPage extends Component {
                         },
                     );
                 });
-                this.setState({
-                    businessHours,
-                });
-            })
-            .catch(() => {
-                alert("Une erreur s'est produite");
+                this.setState({ businessHours });
             });
     }
-
-
-    /**
-     * Fetch les rendez-vous du serveur
-     * @param info: permet de récupérer la range de date
-     * @param successCallback: récupére une liste d'event
-     */
-    getRdvs = (info, successCallback) => {
-        api.getRdvs(info.startStr, info.endStr)
-            .then((response) => {
-                const rdvDatas = response.data;
-                const listRdv = [];
-                rdvDatas.forEach((data) => {
-                    const rdv = createRdvObject(data);
-                    listRdv.push(rdv);
-                });
-                successCallback(listRdv);
-            })
-            .catch(() => {
-                alert('Impossible de charger les rendez-vous');
-            });
-    };
 
 
     /**
@@ -192,12 +162,7 @@ class AgendaPage extends Component {
      */
     addEvent = (newEventData, type) => {
         const calendar = this.calendar.current.getApi();
-        let newEvent = {};
-        if (type === 'rdv') {
-            newEvent = createRdvObject(newEventData);
-        } else if (type === 'abs') {
-            newEvent = createAbsObject(newEventData);
-        }
+        const newEvent = type === 'abs' ? createAbsObject(newEventData) : createRdvObject(newEventData);
         calendar.addEvent(newEvent, type);
     };
 
@@ -213,7 +178,7 @@ class AgendaPage extends Component {
         if (type === 'rdv') {
             event.setExtendedProp('confirme', eventData.confirme);
             event.setExtendedProp('commentaire', eventData.commentaire);
-            event.setProp('backgroundColor', eventData.confirme ? colorRdvConfirme : colorRdvNonConfirme);
+            event.setProp('backgroundColor', eventData.confirme ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME);
         } else if (type === 'abs') {
             event.setProp('title', eventData.raison);
         }
@@ -225,9 +190,7 @@ class AgendaPage extends Component {
     deleteEvent = ({ id }, type) => {
         const calendar = this.calendar.current.getApi();
         const event = calendar.getEventById(`${id}-${type}`);
-        if (event !== null) {
-            event.remove();
-        }
+        if (event) event.remove();
     };
 
     /**
@@ -235,15 +198,9 @@ class AgendaPage extends Component {
      */
     handleEventClick = (info) => {
         const { type } = info.event.extendedProps;
-        let { id } = info.event;
-        [id] = id.split('-');
-        if (type === 'abs') {
-            this.setState({ absData: info.event });
-            this.openAbsEditModal();
-        } else if (type === 'rdv') {
-            this.setState({ rdvData: info.event });
-            this.openRdvEditModal();
-        }
+        this.setState({ eventData: info.event });
+        if (type === 'abs') this.openAbsEditModal();
+        else if (type === 'rdv') this.openRdvEditModal();
     };
 
     /**
@@ -257,35 +214,19 @@ class AgendaPage extends Component {
     };
 
     /* Control l'affichage du modal d'ajout */
-    closeAddModal = () => {
-        this.setState({ showAddModal: false });
-    };
-
+    closeAddModal = () => { this.setState({ showAddModal: false }); };
 
     /* Control l'affichage du modal d'edition d'un rdv */
-    closeEditModal = () => {
-        this.setState({ showEditModal: false });
-    };
+    closeEditModal = () => { this.setState({ showEditModal: false }); };
 
-    openRdvEditModal = () => {
-        this.setState({ showEditModal: true, type: 'rdv' });
-    };
+    openRdvEditModal = () => { this.setState({ showEditModal: true, type: 'rdv' }); };
 
     /* Control l'affichage du modal d'edition d'une absence */
-    closeAbsEditdModal = () => {
-        this.setState({ showEditModal: false });
-    };
+    closeAbsEditdModal = () => { this.setState({ showEditModal: false }); };
 
-    openAbsEditModal = () => {
-        this.setState({ showEditModal: true, type: 'abs' });
-    };
+    openAbsEditModal = () => { this.setState({ showEditModal: true, type: 'abs' }); };
 
-
-    handleInputChange = (e) => {
-        this.setState({
-            [e.target.name]: e.target.value,
-        });
-    }
+    handleInputChange = (e) => { this.setState({ [e.target.name]: e.target.value }); }
 
     /**
      * L'ortho a annulé le déplacement du rendez-vous, par conséquent, on ferme le raison
@@ -332,7 +273,7 @@ class AgendaPage extends Component {
             const data = {
                 debut: event.start,
                 fin: event.end,
-                raison: event.title,
+                raison: event.title, // motif de l'absence
             };
             this.modifAbs(data, id);
         } else if (type === 'rdv') {
@@ -341,7 +282,7 @@ class AgendaPage extends Component {
                 fin: event.end,
                 commentaire: event.extendedProps.commentaire,
                 confirme: event.extendedProps.confirme,
-                raison,
+                raison, // raison de la modification du rendez-vous
             };
             this.modifRdv(data, id);
         }
@@ -353,14 +294,9 @@ class AgendaPage extends Component {
      * @param  {} data: data à envoyer à la Base de donnée
      * @param  {int} id: id du rendez-vous
      */
-    modifRdv(data, id) {
-        api.updateRdv(id, data)
-            .then((response) => {
-                const updatedRdv = response.data;
-                this.updateEvent(updatedRdv, 'rdv');
-            }).catch(() => {
-                alert("Une erreur s'est produite");
-            });
+    async modifRdv(data, id) {
+        const updatedRdv = await api.updateRdv(id, data).then((res) => res.data);
+        this.updateEvent(updatedRdv, 'rdv');
     }
 
     /**
@@ -368,14 +304,9 @@ class AgendaPage extends Component {
      * @param  {obj} data: data à envoyer à la Base de donnée
      * @param {int} id: id de l'absence
      */
-    modifAbs(data, id) {
-        api.updateAbs(id, data)
-            .then((response) => {
-                const updatedAbs = response.data;
-                this.updateEvent(updatedAbs, 'abs');
-            }).catch(() => {
-                alert("Une erreur s'est produite");
-            });
+    async modifAbs(data, id) {
+        const updatedAbs = await api.updateAbs(id, data).then((res) => res.data);
+        this.updateEvent(updatedAbs, 'abs');
     }
 
     /**
@@ -392,8 +323,8 @@ class AgendaPage extends Component {
 
     render() {
         const {
-            businessHours, absData, selectedCell, showAddModal, hiddenDays,
-            rdvData, showEditModal, type, showRaisonDialog, raison,
+            businessHours, selectedCell, showAddModal, hiddenDays,
+            showEditModal, type, showRaisonDialog, raison, eventData,
         } = this.state;
         return (
             <>
@@ -427,7 +358,7 @@ class AgendaPage extends Component {
                         fixedWeekCount={false}
                         plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]}
                         eventSources={[
-                            { id: 'rdv', events: this.getRdvs }, { id: 'abs', events: this.getAbsences },
+                            { id: 'rdv', events: getRdvs }, { id: 'abs', events: getAbsences },
                         ]}
                     />
                 )}
@@ -473,8 +404,7 @@ class AgendaPage extends Component {
                         updateEvent={this.updateEvent}
                         deleteEvent={this.deleteEvent}
                         closeModal={this.closeEditModal}
-                        rdvData={rdvData}
-                        absData={absData}
+                        eventData={eventData}
                     />
 
                 </Dialog>

@@ -1,10 +1,9 @@
-import React, { Component } from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Tab, Tabs } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import moment from 'moment';
 import { AddAbsContainer, AddRdvContainer } from './AddModal';
-
 
 const styles = () => ({});
 
@@ -28,85 +27,54 @@ const MyTab = withStyles({
 })(Tab);
 
 
-class AddContainer extends Component {
+function AddContainer({
+    selectedCell, newEvent, closeModal, classes,
+}) {
     /**
      * Check si c'est une range selection ou un click selection et met à
      * jour les states en conséquence * pour pré-remplir les formulaire
      * d'ajout d'absence ou de rendez-vous
      */
-    constructor(props) {
-        super(props);
-        const { selectedCell } = props;
-        this.state = {
-            dateDebut: moment(selectedCell.start).format('YYYY-MM-DD'),
-            heureDebut: moment(selectedCell.start).format('HH:mm'),
-            dateFin: moment(selectedCell.end).format('YYYY-MM-DD'),
-            heureFin: moment(selectedCell.end).format('HH:mm'),
-            tab: 0,
-        };
-    }
-
-
-    /**
-     * Switch de entre le modal absence ou rendez-vous
-     */
-    switchModal = ({ modal }) => {
-        const { newEvent, closeModal } = this.props;
-        const {
-            dateDebut, dateFin, heureFin, heureDebut,
-        } = this.state;
-        return (
+    const values = {
+        dateDebut: moment(selectedCell.start).format('YYYY-MM-DD'),
+        heureDebut: moment(selectedCell.start).format('HH:mm'),
+        dateFin: moment(selectedCell.end).format('YYYY-MM-DD'),
+        heureFin: moment(selectedCell.end).format('HH:mm'),
+    };
+    const [tab, setTab] = useState(0);
+    return (
+        <>
+            <MyTabs
+                value={tab}
+                onChange={(e, tabValue) => setTab(tabValue)}
+                variant="fullWidth"
+                aria-label="switch-event"
+                className={classes.tabs}
+            >
+                <MyTab label={<div> Ajouter un rendez-vous</div>} />
+                <MyTab label={<div> Ajouter une absence </div>} />
+            </MyTabs>
             <>
                 {{
                     0: <AddRdvContainer
                         newEvent={newEvent}
                         closeModal={closeModal}
-                        dateDebut={dateDebut}
-                        heureDebut={heureDebut}
-                        heureFin={heureFin}
+                        dateDebut={values.dateDebut}
+                        heureDebut={values.heureDebut}
+                        heureFin={values.heureFin}
                     />,
                     1: <AddAbsContainer
                         newEvent={newEvent}
                         closeModal={closeModal}
-                        dateDebut={dateDebut}
-                        dateFin={dateFin}
-                        heureDebut={heureDebut}
-                        heureFin={heureFin}
+                        dateDebut={values.dateDebut}
+                        dateFin={values.dateFin}
+                        heureDebut={values.heureDebut}
+                        heureFin={values.heureFin}
                     />,
-                }[modal]}
+                }[tab]}
             </>
-        );
-    };
-
-    /**
-     * Permet de basculer du modal ajout rendez-vous et absence lors du clique sur le tab
-     */
-    handleChangeTab = (event, tab) => {
-        this.setState({
-            tab,
-        });
-    };
-
-
-    render() {
-        const { tab } = this.state;
-        const { classes } = this.props;
-        return (
-            <>
-                <MyTabs
-                    value={tab}
-                    onChange={this.handleChangeTab}
-                    variant="fullWidth"
-                    aria-label="switch-event"
-                    className={classes.tabs}
-                >
-                    <MyTab label={<div> Ajouter un rendez-vous</div>} />
-                    <MyTab label={<div> Ajouter une absence </div>} />
-                </MyTabs>
-                <this.switchModal modal={tab} />
-            </>
-        );
-    }
+        </>
+    );
 }
 
 AddContainer.propTypes = {

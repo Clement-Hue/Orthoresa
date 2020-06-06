@@ -6,7 +6,7 @@ import {
 import { withStyles } from '@material-ui/core/styles';
 import Alert from '@material-ui/lab/Alert';
 import FooterDialog from './FooterDialog';
-import { DUPLICATE_MESSAGE } from '#components/share/Constants';
+import { RENEW_MESSAGE } from '#components/share/Constants';
 
 const styles = () => ({
     input: {
@@ -88,7 +88,7 @@ function AbsenceForm(props) {
                         handleDelete={handleDelete}
                         handleExtraButton={handleExtraButton}
                         buttonText={(type === 'edit' && ['Supprimer', 'Renouveler', 'Modifier']) || (type === 'add' && ['Ajouter'])}
-                        tooltips={['', DUPLICATE_MESSAGE.ABS]}
+                        tooltips={['', RENEW_MESSAGE.ABS]}
                     />
                 </DialogActions>
             </form>

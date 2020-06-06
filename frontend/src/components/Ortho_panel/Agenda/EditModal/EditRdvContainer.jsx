@@ -25,7 +25,6 @@ function EditRdvContainer({
     };
     const [modal, setModal] = useState('detail');
     const [errors, setErrors] = useState({});
-    const [loading, setLoading] = useState(false);
 
     function renewRdv() {
         api.renewRdv(values.id)
@@ -43,7 +42,6 @@ function EditRdvContainer({
      * Supprime le rendez-vous
      */
     function handleDelete(raison = '') {
-        setLoading(true);
         api.deleteRdv(values.id, raison)
             .then(() => {
                 deleteEvent({ id: values.id }, 'rdv');
@@ -75,7 +73,6 @@ function EditRdvContainer({
                         handleModif={() => setModal('edit')}
                         handleExtraButton={renewRdv}
                         errors={errors}
-                        loading={loading}
                         values={values}
                     />
                 ),
@@ -98,6 +95,5 @@ EditRdvContainer.propTypes = {
     deleteEvent: PropTypes.func.isRequired,
     newEvent: PropTypes.func.isRequired,
 };
-
 
 export default connect(null, mapDispatchToProps)(EditRdvContainer);
