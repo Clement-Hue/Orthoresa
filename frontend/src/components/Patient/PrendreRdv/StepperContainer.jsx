@@ -78,7 +78,7 @@ class StepperContainer extends Component {
             .then((response) => {
                 const { data } = response;
                 const dayOff = [];
-                ['dimanche', 'lundi', 'mardi', 'mercredi', 'jedui', 'vendredi', 'samedi'].forEach((jour, index) => {
+                ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'].forEach((jour, index) => {
                     if (!data[jour]?.jourOnOff) dayOff.push(index);
                 });
                 const nbOpenWeeks = data.nb_semaineOuverte_rdv;
