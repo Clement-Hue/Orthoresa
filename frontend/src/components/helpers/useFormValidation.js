@@ -1,7 +1,7 @@
 import React from 'react';
 import formatServError from './formatServError';
 
-function useCreateEvent(initialValues, setErrors, validator, apiCall) {
+function useFromValidation(initialValues, setErrors, validator, apiCall) {
     const [values, setValues] = React.useState(initialValues);
     const [loading, setLoading] = React.useState(false);
 
@@ -36,4 +36,4 @@ function useCreateEvent(initialValues, setErrors, validator, apiCall) {
     };
 }
 
-export default useCreateEvent;
+export default useFromValidation;

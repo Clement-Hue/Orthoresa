@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "outDir": "./build/",
+        "sourceMap": true,
+        "noImplicitAny": true,
+        "module": "commonjs",
+        "target": "ES2020",
+        "jsx": "react",
+        "baseUrl": "src", 
+        "paths": {
+            "#api": ["components/api"],
+            "#share": ["components/share"],
+            "#helper": ["components/helpers"],
+        }
+    },
+}
