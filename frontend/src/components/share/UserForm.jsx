@@ -153,7 +153,7 @@ function UserForm(props) {
 
 UserForm.propTypes = {
     fields: PropTypes.arrayOf(PropTypes.string).isRequired,
-    classes: PropTypes.objectOf(PropTypes.string).isRequired,
+    classes: PropTypes.objectOf(PropTypes.string),
     errors: PropTypes.arrayOf(PropTypes.string),
     errorIndicator: PropTypes.objectOf(PropTypes.bool),
     handleInputChange: PropTypes.func.isRequired,
@@ -162,6 +162,7 @@ UserForm.propTypes = {
 };
 
 UserForm.defaultProps = {
+    classes: {},
     errors: [],
     errorIndicator: {},
     ortho: '',

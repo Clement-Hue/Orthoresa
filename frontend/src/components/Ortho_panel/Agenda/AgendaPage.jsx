@@ -85,8 +85,8 @@ class AgendaPage extends Component {
         this.state = {
             nbOpenWeek: 0,
             businessHours: [],
-            showAddModal: false,
-            showEditModal: false,
+            mode: '',
+            showModal: false,
             showRaisonDialog: false,
             eventDropInfo: {},
             raison: '',
@@ -131,28 +131,25 @@ class AgendaPage extends Component {
     /**
      * Charge du serveur les horaire des jours de travail
      */
-    getBusinessHours() {
+    async getBusinessHours() {
         const businessHours = [];
-        api.getParam()
-            .then((response) => {
-                const { data } = response;
-                ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'].forEach((jour, index) => {
-                    if (data[jour].jourOnOff === false) return;
-                    businessHours.push(
-                        {
-                            daysOfWeek: [index + 1],
-                            startTime: data[jour].debut_jour,
-                            endTime: data[jour].debutPause_midi,
-                        },
-                        {
-                            daysOfWeek: [index + 1],
-                            startTime: data[jour].finPause_midi,
-                            endTime: data[jour].fin_jour,
-                        },
-                    );
-                });
-                this.setState({ businessHours, nbOpenWeek: data.nb_semaineOuverte_rdv });
-            });
+        const data = await api.getParam().then((res) => res.data);
+        ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'].forEach((jour, index) => {
+            if (data[jour].jourOnOff === false) return;
+            businessHours.push(
+                {
+                    daysOfWeek: [index + 1],
+                    startTime: data[jour].debut_jour,
+                    endTime: data[jour].debutPause_midi,
+                },
+                {
+                    daysOfWeek: [index + 1],
+                    startTime: data[jour].finPause_midi,
+                    endTime: data[jour].fin_jour,
+                },
+            );
+        });
+        this.setState({ businessHours, nbOpenWeek: data.nb_semaineOuverte_rdv });
     }
 
 
@@ -209,23 +206,20 @@ class AgendaPage extends Component {
      */
     handleDateSelect = (info) => {
         this.setState({
-            showAddModal: true,
+            showModal: true,
+            mode: 'add',
             selectedCell: { ...info },
         });
     };
 
-    /* Control l'affichage du modal d'ajout */
-    closeAddModal = () => { this.setState({ showAddModal: false }); };
+
+    closeModal = () => { this.setState({ showModal: false }); };
 
     /* Control l'affichage du modal d'edition d'un rdv */
-    closeEditModal = () => { this.setState({ showEditModal: false }); };
-
-    openRdvEditModal = () => { this.setState({ showEditModal: true, type: 'rdv' }); };
+    openRdvEditModal = () => { this.setState({ showModal: true, mode: 'edit', type: 'rdv' }); };
 
     /* Control l'affichage du modal d'edition d'une absence */
-    closeAbsEditdModal = () => { this.setState({ showEditModal: false }); };
-
-    openAbsEditModal = () => { this.setState({ showEditModal: true, type: 'abs' }); };
+    openAbsEditModal = () => { this.setState({ showModal: true, mode: 'edit', type: 'abs' }); };
 
     handleInputChange = (e) => { this.setState({ [e.target.name]: e.target.value }); }
 
@@ -331,8 +325,8 @@ class AgendaPage extends Component {
 
     render() {
         const {
-            businessHours, selectedCell, showAddModal,
-            showEditModal, type, showRaisonDialog, raison, eventData,
+            businessHours, selectedCell, mode,
+            showModal, type, showRaisonDialog, raison, eventData,
         } = this.state;
         return (
             <>
@@ -385,36 +379,27 @@ class AgendaPage extends Component {
                 />
 
                 <Dialog
-                    open={showAddModal}
+                    open={showModal}
                     fullWidth
                     maxWidth="xs"
-                    onClose={this.closeAddModal}
+                    onClose={this.closeModal}
                     aria-labelledby="form-add-event"
                 >
-                    <AddContainer
-                        newEvent={this.addEvent}
-                        selectedCell={selectedCell}
-                        closeModal={this.closeAddModal}
-                    />
-
-                </Dialog>
-
-                <Dialog
-                    open={showEditModal}
-                    fullWidth
-                    maxWidth="xs"
-                    onClose={this.closeEditModal}
-                    aria-labelledby="form-rdv"
-                >
-
-                    <EditContainer
-                        type={type}
-                        newEvent={this.addEvent}
-                        updateEvent={this.updateEvent}
-                        deleteEvent={this.deleteEvent}
-                        closeModal={this.closeEditModal}
-                        eventData={eventData}
-                    />
+                    {{
+                        add: <AddContainer
+                            newEvent={this.addEvent}
+                            selectedCell={selectedCell}
+                            closeModal={this.closeModal}
+                        />,
+                        edit: <EditContainer
+                            type={type}
+                            newEvent={this.addEvent}
+                            updateEvent={this.updateEvent}
+                            deleteEvent={this.deleteEvent}
+                            closeModal={this.closeModal}
+                            eventData={eventData}
+                        />,
+                    }[mode]}
 
                 </Dialog>
             </>

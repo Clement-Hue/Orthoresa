@@ -4,9 +4,9 @@ import {
     DialogActions, DialogContent, FormControl, Input, InputLabel,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
-import Alert from '@material-ui/lab/Alert';
 import FooterDialog from './FooterDialog';
-import { RENEW_MESSAGE } from '#components/share/Constants';
+import { ShowErrors } from '#share';
+import { RENEW_MESSAGE } from '#helper';
 
 const styles = () => ({
     input: {
@@ -24,9 +24,7 @@ function AbsenceForm(props) {
         <>
             <form noValidate onSubmit={handleSubmit}>
                 <DialogContent>
-                    {Object.values(errors).map((error) => (
-                        <Alert variant="filled" severity="error" key={error}>{error}</Alert>
-                    ))}
+                    <ShowErrors errors={errors} />
                     <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.debut}>
                         <InputLabel htmlFor="date-debut-input">Date de début</InputLabel>
                         <Input

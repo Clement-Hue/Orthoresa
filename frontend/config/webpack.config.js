@@ -295,6 +295,7 @@ module.exports = function(webpackEnv) {
         "#root": path.resolve(paths.appSrc),
         "#api": path.resolve(paths.appSrc,"components/api"),
         "#helper": path.resolve(paths.appSrc,"components/helpers"), 
+        "#share": path.resolve(paths.appSrc,"components/share"), 
         'react-native': 'react-native-web',
         // Allows for better profiling with ReactDevTools
         ...(isEnvProductionProfile && {

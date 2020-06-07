@@ -12,7 +12,7 @@ import {
 } from '@material-ui/icons';
 import { UserForm } from '#components/share';
 import { ButtonNormal } from '#components/share/Buttons';
-import { EMAIL_ALERTE } from '#components/share/Constants';
+import { EMAIL_ALERTE } from '#helper';
 
 const styles = () => ({
     dialogPaper: {

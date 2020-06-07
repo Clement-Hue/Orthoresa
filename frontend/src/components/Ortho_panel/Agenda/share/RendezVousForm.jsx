@@ -12,10 +12,9 @@ import {
     Switch,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
-import Alert from '@material-ui/lab/Alert';
-import { ButtonNormal } from '#components/share/Buttons';
-import { EMAIL_ALERTE } from '#components/share/Constants';
-import { SelectField } from '#components/share';
+import { ButtonNormal } from '#share/Buttons';
+import { EMAIL_ALERTE } from '#helper';
+import { SelectField, ShowErrors } from '#share';
 
 const styles = () => ({
     input: {
@@ -32,10 +31,7 @@ function RendezVousForm(props) {
         <>
             <form noValidate onSubmit={handleSubmit}>
                 <DialogContent>
-                    {Object.values(errors).map((error) => (
-                        <Alert variant="filled" severity="error" key={error}>{error}</Alert>
-                    ))}
-
+                    <ShowErrors errors={errors} />
                     {listPatient && (
                         <>
                             <SelectField

@@ -7,12 +7,11 @@ import {
 import {
     Comment, Event, Person, Schedule, Warning, HowToReg,
 } from '@material-ui/icons';
-import Alert from '@material-ui/lab/Alert';
 import moment from 'moment';
 import { withStyles } from '@material-ui/core/styles';
 import FooterDialog from '../../share/FooterDialog';
-import { RaisonDialog } from '#components/share';
-import { RENEW_MESSAGE, EMAIL_ALERTE } from '#components/share/Constants';
+import { RaisonDialog, ShowErrors } from '#share';
+import { RENEW_MESSAGE, EMAIL_ALERTE } from '#helper';
 
 const WarningMessage = withStyles({
     root: {
@@ -55,9 +54,7 @@ function RdvDetail(props) {
                 Information du rendez-vous
             </DialogTitle>
             <DialogContent dividers>
-                {Object.values(errors).map((error) => (
-                    <Alert variant="filled" severity="error" key={error}>{error}</Alert>
-                ))}
+                <ShowErrors errors={errors} />
                 <List aria-label="info-rendez-vous">
                     <ListItem>
                         <ListItemIcon>

@@ -42,15 +42,6 @@ class ResetPasswordPage extends Component {
     };
 
     /**
-     * Message affiché si le changement de mot de passe s'est bien passé
-     */
-    successMessage = () => (
-        <Container maxWidth="xs">
-            Votre mot de passe a bien été changé, vous pouvez à présent vous connecter
-        </Container>
-    );
-
-    /**
      * Traite le formulaire avant l'envoie au serveur, vérifie si les mots de passe
      * coincide, si tous les champs ont été remplis et prépare les data a envoyé
      * au serveur
@@ -103,20 +94,25 @@ class ResetPasswordPage extends Component {
 
     render() {
         const { errors, errorIndicator, resetPasswordSucceeded } = this.state;
-        if (resetPasswordSucceeded) return (<this.successMessage />);
         return (
-            <Container onKeyPress={this.handleKeyPress} maxWidth="xs">
-                <Typography variant="h6"> Changement de mot de passe  </Typography>
-                <PasswordForm
-                    handleInputChange={this.handleInputChange}
-                    errors={errors}
-                    errorIndicator={errorIndicator}
-                    fields={['newPassword', 'confirmPassword']}
-                />
-                <ButtonNormal onClick={this.handleNewPassword}>
-                    Enregistrer
-                </ButtonNormal>
-            </Container>
+            resetPasswordSucceeded ? (
+                <Container maxWidth="xs">
+                    Votre mot de passe a bien été changé, vous pouvez à présent vous connecter
+                </Container>
+            ) : (
+                <Container onKeyPress={this.handleKeyPress} maxWidth="xs">
+                    <Typography variant="h6"> Changement de mot de passe  </Typography>
+                    <PasswordForm
+                        handleInputChange={this.handleInputChange}
+                        errors={errors}
+                        errorIndicator={errorIndicator}
+                        fields={['newPassword', 'confirmPassword']}
+                    />
+                    <ButtonNormal onClick={this.handleNewPassword}>
+                        Enregistrer
+                    </ButtonNormal>
+                </Container>
+            )
         );
     }
 }
