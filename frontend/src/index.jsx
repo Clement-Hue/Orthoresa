@@ -7,7 +7,7 @@ import axios from 'axios';
 import { SnackbarProvider } from 'notistack';
 import { Button } from '@material-ui/core';
 import * as serviceWorker from './serviceWorker';
-import store from '#components/store/store';
+import store from '#components/store';
 import App from '#components/App';
 import 'moment/locale/fr';
 

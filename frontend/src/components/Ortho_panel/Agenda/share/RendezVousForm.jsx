@@ -49,7 +49,7 @@ function RendezVousForm(props) {
                             </SelectField>
                         </>
                     )}
-                    <FormControl error={!!errors.debut || !!errors.fin} fullWidth>
+                    <FormControl error={!!errors.date} fullWidth>
                         <InputLabel htmlFor="jour-input">Jour</InputLabel>
                         <Input
                             name="dateDebut"

@@ -19,6 +19,7 @@ function SelectField(props) {
             <Select
                 labelId="choix-input"
                 id="select-input"
+                data-testid="my-wrapper"
                 value={value}
                 name={name}
                 onChange={onChange}
