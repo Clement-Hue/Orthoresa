@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "10": "0.0.1",
     "@babel/core": "7.8.4",
     "@fullcalendar/core": "^4.4.2",
     "@fullcalendar/daygrid": "^4.4.2",
@@ -15,7 +16,6 @@
     "@material-ui/lab": "^4.0.0-alpha.55",
     "@svgr/webpack": "4.3.3",
     "@testing-library/jest-dom": "^4.2.4",
-    "@testing-library/react": "^9.5.0",
     "@testing-library/user-event": "^7.2.1",
     "@typescript-eslint/eslint-plugin": "^2.34.0",
     "@typescript-eslint/parser": "^2.34.0",
@@ -179,7 +179,12 @@
     "modulePaths": [],
     "moduleNameMapper": {
       "^react-native$": "react-native-web",
-      "^.+\\.module\\.(css|sass|scss)$": "identity-obj-proxy"
+      "^.+\\.module\\.(css|sass|scss)$": "identity-obj-proxy",
+      "^#components(.*)$": "<rootDir>/src/components$1",
+      "^#api(.*)$": "<rootDir>/src/components/api$1",
+      "^#helper(.*)$": "<rootDir>/src/components/helpers$1",
+      "^#share(.*)$": "<rootDir>/src/components/share$1",
+      "^#actions(.*)$": "<rootDir>/src/components/store/actions$1"
     },
     "moduleFileExtensions": [
       "web.js",
@@ -202,5 +207,14 @@
     "presets": [
       "react-app"
     ]
+  },
+  "devDependencies": {
+    "@testing-library/react": "^10.2.1",
+    "@types/jest": "^25.2.3",
+    "axios-mock-adapter": "^1.18.1",
+    "i": "^0.3.6",
+    "npm": "^6.14.5",
+    "react-test-renderer": "^16.13.1",
+    "redux-mock-store": "^1.5.4"
   }
 }
