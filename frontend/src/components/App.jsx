@@ -51,15 +51,9 @@ class App extends Component {
 
 
     getNotifier(event) {
-        if (event === 'RDV_CANCELED') {
-            return this.RdvCancelNotif;
-        }
-        if (event === 'RDV_CREATED') {
-            return this.RdvCreateNotif;
-        }
-        if (event === 'NEW_PATIENT') {
-            return this.NewPatientNotif;
-        }
+        if (event === 'RDV_CANCELED') return this.RdvCancelNotif;
+        if (event === 'RDV_CREATED') return this.RdvCreateNotif;
+        if (event === 'NEW_PATIENT') return this.NewPatientNotif;
         return null;
     }
 
@@ -125,11 +119,11 @@ class App extends Component {
         });
     }
 
-    RdvCreateNotif({ debut, patient }) {
+    RdvCreateNotif({ debut, pseudo }) {
         const { newRdvPlusOne, enqueueSnackbar } = this.props;
         const date = moment(debut).format('dddd DD MMMM à HH:mm');
         newRdvPlusOne();
-        enqueueSnackbar(`Vous patient ${patient} a pris un rendez-vous
+        enqueueSnackbar(`Vous patient ${pseudo} a pris un rendez-vous
         le ${date}`, {
             variant: 'success',
             persist: true,
@@ -137,12 +131,12 @@ class App extends Component {
     }
 
     RdvCancelNotif({
-        debut, patient, confirme, raison,
+        debut, pseudo, confirme, raison,
     }) {
         const { newRdvMinusOne, enqueueSnackbar } = this.props;
         const date = moment(debut).format('dddd DD MMMM à HH:mm');
         newRdvMinusOne();
-        enqueueSnackbar(`Vous patient ${patient} a annulé le rendez-vous
+        enqueueSnackbar(`Vous patient ${pseudo} a annulé le rendez-vous
         ${confirme ? '' : 'non'} confirmé du ${date}. ${raison && `Raison: "${raison}"`}`, {
             variant: 'warning',
             persist: true,

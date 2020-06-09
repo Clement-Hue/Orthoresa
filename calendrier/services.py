@@ -112,10 +112,10 @@ def prise_de_rendez_vous(*,
             "id":rendez_vous.id,
             "debut": str(rendez_vous.debut),
             "fin": str(rendez_vous.fin),
-            "patient": rendez_vous.patient.Patient.pseudo,
+            "pseudo": rendez_vous.patient.Patient.pseudo,
             "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire,
-            "pris_par": rendez_vous.pris_par
+            "prisPar": rendez_vous.pris_par
         }
     )
     return rendez_vous
@@ -139,7 +139,7 @@ def annulation_rendezVous(*,
             "id": rendez_vous.id,
             "debut": str(rendez_vous.debut),
             "confirme": rendez_vous.confirme,
-            "patient": rendez_vous.patient.Patient.pseudo,
+            "pseudo": rendez_vous.patient.Patient.pseudo,
             "raison": raison
         }
     )

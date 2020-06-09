@@ -118,8 +118,8 @@ class Rendez_vousListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
         def to_representation(self, value):
             return {
                 "id": value.id, "debut": value.debut, "fin": value.fin, "confirme": value.confirme,
-                "commentaire": value.commentaire, "pris_par": value.pris_par,
-                "patient": value.patient.Patient.pseudo
+                "commentaire": value.commentaire, "prisPar": value.pris_par,
+                "pseudo": value.patient.Patient.pseudo
             }
 
     serializer_class = OutputSerializer
@@ -163,7 +163,7 @@ class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
         fin = serializers.DateTimeField()
         patient = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(),
                                                      error_messages={
-                                                         "null": "Veuillez choisir un patient"
+                                                         "required": "Veuillez choisir un patient"
                                                      })
         commentaire = serializers.CharField(allow_blank=True)
         confirme = serializers.BooleanField()
@@ -179,7 +179,7 @@ class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
             "fin": rendez_vous.fin,
             "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire,
-            "patient": rendez_vous.patient.Patient.pseudo
+            "pseudo": rendez_vous.patient.Patient.pseudo
         }
         return Response(data=data, status=status.HTTP_201_CREATED)
 
@@ -204,7 +204,7 @@ class Rendez_vousUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
             "fin": rendez_vous.fin,
             "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire,
-            "patient": rendez_vous.patient.Patient.pseudo
+            "pseudo": rendez_vous.patient.Patient.pseudo
         }
         return Response(data=data, status=status.HTTP_200_OK)
 
@@ -230,8 +230,8 @@ class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
             "fin": rendez_vous.fin,
             "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire,
-            "patient": rendez_vous.patient.Patient.pseudo,
-            "pris_par": rendez_vous.pris_par
+            "pseudo": rendez_vous.patient.Patient.pseudo,
+            "prisPar": rendez_vous.pris_par
         }
         return Response(data=data, status=status.HTTP_200_OK)
 
