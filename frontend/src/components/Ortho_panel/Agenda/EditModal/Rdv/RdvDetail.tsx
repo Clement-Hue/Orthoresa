@@ -61,7 +61,7 @@ const RdvDetail: React.FC<Props> = ({
                         </ListItemIcon>
                         <ListItemText
                             primary="Nom du patient"
-                            secondary={values.patient}
+                            secondary={values.pseudo}
                         />
                     </ListItem>
                     <ListItem>

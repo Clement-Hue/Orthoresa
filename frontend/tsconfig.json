@@ -22,8 +22,8 @@
         "jsx": "react",
         "baseUrl": "src", 
         "paths": {
-            "#components": ["components"],
-            "#actions": ["components/store/actions"],
+            "#components/*": ["components/*"],
+            "#actions/*": ["components/store/actions/*"],
             "#api": ["components/api"],
             "#share": ["components/share"],
             "#helper": ["components/helpers"],

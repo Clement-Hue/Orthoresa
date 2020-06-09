@@ -4,7 +4,9 @@ import { ThunkDispatch } from 'redux-thunk';
 import * as api from '#api';
 import * as actionsAlerte from '#actions/alerte';
 import RendezVousForm from '../share/RendezVousForm';
-import { RdvData, ValidatedRdvData, Type } from '#interfaces';
+import {
+    RdvData, ValidatedRdvData, Type, Mode,
+} from '#interfaces';
 import { validateRdv, useFormValidation } from '#helper';
 
 
@@ -14,11 +16,11 @@ const AddRdvContainer: React.FC<Props> = ({
     const [errors, setErrors] = useState({});
     const [listPatient, setListPatient] = useState([]);
     const initValues: RdvData = {
-        date, heureDebut, heureFin, patient: '', commentaire: '', confirme: true,
+        date, heureDebut, heureFin, patientId: undefined, commentaire: '', confirme: true,
     };
     const {
         handleSubmit, handleInputChange, handleSwitch, values, loading,
-    } = useFormValidation(initValues, setErrors, validateRdv, async (data) => {
+    } = useFormValidation(initValues, setErrors, validateRdv({ mode: Mode.add }), async (data) => {
         if (!data) return;
         const newRdv = await api.createRdv(data).then((res) => res.data);
         newEvent(newRdv, Type.rdv);
@@ -56,9 +58,9 @@ const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, any>) => ({
 });
 
 interface Props {
-    newRdvPlusOne: Function,
     closeModal: () => void,
     newEvent: (data: ValidatedRdvData, type: Type) => void,
+    newRdvPlusOne: Function,
     date: string,
     heureDebut: string,
     heureFin: string,

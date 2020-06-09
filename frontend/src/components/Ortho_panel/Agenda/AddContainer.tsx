@@ -53,8 +53,8 @@ const AddContainer: React.FC<Props> = ({
                 aria-label="switch-event"
                 className={classes.tabs}
             >
-                <MyTab label={<div> Ajouter un rendez-vous</div>} />
-                <MyTab label={<div> Ajouter une absence </div>} />
+                <MyTab value={Type.rdv} label={<div> Ajouter un rendez-vous</div>} />
+                <MyTab value={Type.abs} label={<div> Ajouter une absence </div>} />
             </MyTabs>
             <>
                 {{

@@ -52,13 +52,13 @@ function createRdvObject(data: ValidatedRdvData) {
         id: `${data.id}-rdv`,
         start: data.debut,
         end: data.fin,
-        title: data.patient,
+        title: data.pseudo,
         backgroundColor: data.confirme ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME,
         extendedProps: {
             type: 'rdv',
             confirme: data.confirme,
             commentaire: data.commentaire,
-            pris_par: data.prisPar,
+            prisPar: data.prisPar,
         },
     };
 }
@@ -234,7 +234,7 @@ class AgendaPage extends Component<Props, State> {
 
     /* Control l'affichage du modal d'edition d'un rdv */
     openRdvEditModal = () => {
-        this.setState({ showModal: true, mode: Mode.add, type: Type.rdv });
+        this.setState({ showModal: true, mode: Mode.edit, type: Type.rdv });
     };
 
     /* Control l'affichage du modal d'edition d'une absence */
@@ -243,7 +243,7 @@ class AgendaPage extends Component<Props, State> {
     };
 
     handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        this.setState((state) => ({ ...state, [e.target.name]: e.target.value }));
+        this.setState({ raison: e.target.value });
     }
 
     /**
@@ -281,7 +281,7 @@ class AgendaPage extends Component<Props, State> {
     }
 
     /**
-     * Met à jour l'event lorsque l'utilisateur le déplace sur le calendrier
+     * Met à jour l'event lorsque l'utilisateur le déplace ou le resize sur le calendrier
      */
     handleEventDropResize(eventDropInfo : EventDropInfo | EventResizeInfo, raison = '') {
         const { event } = eventDropInfo;
@@ -451,7 +451,7 @@ interface State {
     mode: Mode,
     showModal: boolean
     showRaisonDialog: boolean,
-    eventDropInfo: EventDropInfo | undefined,
+    eventDropInfo?: EventDropInfo,
     raison: string
     type: Type,
     eventData?: EventApi,

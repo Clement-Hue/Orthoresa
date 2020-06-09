@@ -23,7 +23,7 @@ const styles = () => ({
 
 const RendezVousForm: React.FC<Props> = ({
     classes, handleInputChange, handleSwitch, handleSubmit, errors,
-    loading = false, buttonText, showSwitch = false, alertMail, values, listPatient,
+    loading = false, buttonText, showSwitch = true, alertMail, values, listPatient,
 }) => (
     <>
         <form noValidate onSubmit={handleSubmit}>
@@ -32,10 +32,10 @@ const RendezVousForm: React.FC<Props> = ({
                 {listPatient && (
                     <>
                         <SelectField
-                            value={values.patient}
+                            value={values.patientId}
                             error={errors.patient}
                             onChange={handleInputChange}
-                            name="patient"
+                            name="patientId"
                             label="Choix du patient"
                         >
                             {listPatient.map((pat) => (
@@ -120,8 +120,7 @@ const RendezVousForm: React.FC<Props> = ({
 interface Props {
     handleSubmit: ((event: React.FormEvent<HTMLFormElement>) => void) | undefined,
     handleSwitch: ((e: React.ChangeEvent<HTMLInputElement>, checked: boolean) => void) | undefined,
-    handleInputChange: (
-        (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void) | undefined,
+    handleInputChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void,
     classes: { [key:string]: string},
     alertMail: boolean,
     buttonText: string,

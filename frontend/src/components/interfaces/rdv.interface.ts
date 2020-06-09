@@ -1,8 +1,9 @@
 export interface BaseRdv {
-    raison?: string
-    patient?: string,
+    raison?: string // raison d'un changement d'horaire
     commentaire: string,
     confirme: boolean,
+    patientId?: number,
+    pseudo?: string,
     prisPar?: 'Ortho' | 'Patient',
 }
 

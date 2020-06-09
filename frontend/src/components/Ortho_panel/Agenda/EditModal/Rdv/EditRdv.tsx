@@ -5,10 +5,12 @@ import { ThunkDispatch } from 'redux-thunk';
 import { connect } from 'react-redux';
 import * as api from '#api';
 import RendezVousForm from '../../share/RendezVousForm';
-import * as actionsAlerte from '#actions';
+import * as actionsAlerte from '#actions/alerte';
 import { RaisonDialog } from '#share';
 import { validateRdv, formatServError } from '#helper';
-import { ValidatedRdvData, Type, RdvData } from '#interfaces';
+import {
+    ValidatedRdvData, Type, RdvData, Mode,
+} from '#interfaces';
 
 
 const EditRdv: React.FC<Props> = ({
@@ -73,7 +75,7 @@ const EditRdv: React.FC<Props> = ({
      */
     function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        const { err, data } = validateRdv(values);
+        const { err, data } = validateRdv({ mode: Mode.edit })(values);
         if (err) setErrors(err);
         else if (data) {
             if (confirme && alertMail && !showRaisonDialog) setRaisonDialog(true);

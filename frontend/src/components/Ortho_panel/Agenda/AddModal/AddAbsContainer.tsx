@@ -34,12 +34,12 @@ const AddAbsContainer: React.FC<Props> = ({
 };
 
 interface Props {
+    closeModal: () => void,
+    newEvent: (data: ValidatedAbsData, type: Type) => void,
     dateDebut: string,
     dateFin: string,
     heureDebut: string,
     heureFin: string,
-    closeModal: () => void,
-    newEvent: (data: ValidatedAbsData, type: Type) => void,
 }
 
 

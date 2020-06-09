@@ -1,5 +1,5 @@
 /* eslint-disable no-param-reassign */
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
 import store from './store/store';
 import TokenStorage from './store/tokenStorage';
@@ -34,12 +34,12 @@ axiosAuth.interceptors.request.use(
  * Si le refresh token est invalide, l'utilisateur est déconnecté
  * @param {*} failedRequest Requête échoué à retry
  */
-const refreshAuthLogic = (failedRequest) => axios.post('/auth/jwt/refresh/', {
+const refreshAuthLogic = (failedRequest: AxiosError) => axios.post('/auth/jwt/refresh/', {
     refresh: TokenStorage.getRefreshToken(),
 }).then((response) => {
     const { access } = response.data;
     TokenStorage.storeToken(access);
-    failedRequest.response.config.headers.Authorization = `Bearer ${TokenStorage.getToken()}`;
+    failedRequest.response!.config.headers.Authorization = `Bearer ${TokenStorage.getToken()}`;
     return Promise.resolve();
 }).catch(() => {
     store.dispatch(actions.logout());

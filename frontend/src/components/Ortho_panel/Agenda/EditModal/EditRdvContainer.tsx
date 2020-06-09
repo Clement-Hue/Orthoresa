@@ -20,7 +20,7 @@ const EditRdvContainer: React.FC<Props> = ({
         date: moment(rdvData.start).format('YYYY-MM-DD'),
         heureDebut: moment(rdvData.start).format('HH:mm'),
         heureFin: moment(rdvData.end).format('HH:mm'),
-        patient: rdvData.title, // le title c'est le prénom et nom du patient pour un rdv
+        pseudo: rdvData.title, // le title c'est le prénom et nom du patient pour un rdv
         commentaire: rdvData.extendedProps.commentaire,
         confirme: rdvData.extendedProps.confirme,
         prisPar: rdvData.extendedProps.prisPar,

@@ -63,13 +63,13 @@ const EditAbsContainer: React.FC<Props> = ({
                 Modifier l'absence
             </DialogTitle>
             <AbsenceForm
-                mode={Mode.edit}
-                values={values}
-                errors={errors}
                 handleExtraButton={renewAbs}
                 handleInputChange={handleInputChange}
                 handleSubmit={handleSubmit}
                 handleDelete={handelDelete}
+                mode={Mode.edit}
+                values={values}
+                errors={errors}
             />
         </>
     );
