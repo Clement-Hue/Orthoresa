@@ -1,16 +1,36 @@
 {
     "compilerOptions": {
-        "outDir": "./build/",
+        "target": "es5",
+        "lib": [
+        "dom",
+        "dom.iterable",
+        "esnext"
+        ],
+        "allowJs": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "allowSyntheticDefaultImports": true,
+        "strict": true,
+        "forceConsistentCasingInFileNames": true,
+        "moduleResolution": "node",
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "noEmit": true,
         "sourceMap": true,
         "noImplicitAny": true,
-        "module": "commonjs",
-        "target": "ES2020",
+        "module": "esnext",
         "jsx": "react",
         "baseUrl": "src", 
         "paths": {
+            "#components": ["components"],
+            "#actions": ["components/store/actions"],
             "#api": ["components/api"],
             "#share": ["components/share"],
             "#helper": ["components/helpers"],
+            "#interfaces": ["components/interfaces"],
         }
     },
+    "include": [
+    "src"
+    ]
 }

@@ -1,0 +1,34 @@
+import { ValidatedRdvData } from '#interfaces';
+import axiosAuth from '#components/Axios';
+
+export async function getRdvs(start: string, end: string) {
+    return axiosAuth.get(`/ortho/rendez_vous/${start}/${end}/`);
+}
+
+export async function updateRdv(id: number, data: ValidatedRdvData) {
+    return axiosAuth.put(`/ortho/rendez_vous/${id}/update/`, data);
+}
+
+export async function cancelRdv(id: number, raison: string) {
+    return axiosAuth.delete(`/calendrier/rendez_vous/${id}/annulation/`, { data: { raison } });
+}
+
+export async function getRdvsPatient() {
+    return axiosAuth.get('/calendrier/rendez_vous/');
+}
+
+export async function renewRdv(id: number) {
+    return axiosAuth.post(`/ortho/rendez_vous/${id}/renew/`);
+}
+
+export async function deleteRdv(id: number, raison: string) {
+    return axiosAuth.delete(`/ortho/rendez_vous/${id}/supprime/`, { data: { raison } });
+}
+
+export async function createRdv(data: ValidatedRdvData) {
+    return axiosAuth.post('/ortho/rendez_vous/create/', data);
+}
+
+export async function prendreRdv(data: ValidatedRdvData) {
+    return axiosAuth.post('/calendrier/rendez_vous/create/', data);
+}

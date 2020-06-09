@@ -42,7 +42,9 @@ ReactDOM.render(
                 </Button>
             )}
         >
-            <App />
+            <React.StrictMode>
+                <App />
+            </React.StrictMode>
         </SnackbarProvider>
     </Provider>,
     document.getElementById('root'),

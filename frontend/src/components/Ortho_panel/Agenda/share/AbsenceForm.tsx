@@ -1,11 +1,11 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import {
     DialogActions, DialogContent, FormControl, Input, InputLabel,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import FooterDialog from './FooterDialog';
 import { ShowErrors } from '#share';
+import { AbsData, ErrorAbs, Mode } from '#interfaces';
 import { RENEW_MESSAGE } from '#helper';
 
 const styles = () => ({
@@ -15,10 +15,10 @@ const styles = () => ({
 });
 
 
-function AbsenceForm(props) {
+const AbsenceForm: React.FC<Props> = (props: Props) => {
     const {
         errors, classes, handleInputChange,
-        handleSubmit, values, type, handleDelete, handleExtraButton,
+        handleSubmit, values, mode, handleDelete, handleExtraButton,
     } = props;
     return (
         <>
@@ -85,29 +85,25 @@ function AbsenceForm(props) {
                     <FooterDialog
                         handleDelete={handleDelete}
                         handleExtraButton={handleExtraButton}
-                        buttonText={(type === 'edit' && ['Supprimer', 'Renouveler', 'Modifier']) || (type === 'add' && ['Ajouter'])}
+                        buttonText={mode === Mode.edit ? ['Supprimer', 'Renouveler', 'Modifier'] : ['Ajouter']}
                         tooltips={['', RENEW_MESSAGE.ABS]}
                     />
                 </DialogActions>
             </form>
         </>
     );
+};
+
+interface Props {
+    handleExtraButton?: () => void,
+    handleDelete?: () => void,
+    handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void,
+    handleSubmit: (e: React.FormEvent<HTMLFormElement>) => void,
+    classes: { input: string },
+    values: AbsData,
+    errors: ErrorAbs,
+    mode: Mode
 }
 
-AbsenceForm.propTypes = {
-    classes: PropTypes.objectOf(PropTypes.string).isRequired,
-    handleDelete: PropTypes.func,
-    handleInputChange: PropTypes.func.isRequired,
-    handleSubmit: PropTypes.func.isRequired,
-    values: PropTypes.objectOf(PropTypes.string).isRequired,
-    errors: PropTypes.objectOf(PropTypes.string).isRequired,
-    type: PropTypes.string.isRequired,
-    handleExtraButton: PropTypes.func,
-};
-
-AbsenceForm.defaultProps = {
-    handleDelete: null,
-    handleExtraButton: null,
-};
 
 export default withStyles(styles)(AbsenceForm);

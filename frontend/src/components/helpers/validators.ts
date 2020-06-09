@@ -1,11 +1,11 @@
-import * as moment from 'moment';
+import moment from 'moment';
 import {
     ValidatedAbsData, ValidatedRdvData, ErrorRdv, ErrorAbs, RdvData, AbsData,
-} from '#helper';
+} from '#interfaces';
 
 export function validateAbs({
     dateDebut, dateFin, heureDebut, heureFin, raison = '',
-}: AbsData): { err: ErrorAbs, data: ValidatedAbsData} {
+}: AbsData): { err: ErrorAbs | null, data: ValidatedAbsData | null} {
     const err: ErrorAbs = {};
     const startDateTime = moment(`${dateDebut} ${heureDebut}`).toDate();
     const endDateTime = moment(`${dateFin} ${heureFin}`).toDate();
@@ -13,7 +13,7 @@ export function validateAbs({
         err.date = 'Veuillez saisir des dates correctes';
     }
     if (Object.keys(err).length > 0) return { err, data: null };
-    const data = { debut: startDateTime, fin: endDateTime, raison };
+    const data: ValidatedAbsData = { debut: startDateTime, fin: endDateTime, raison };
     return { err: null, data };
 }
 
@@ -22,11 +22,11 @@ export function validateAbs({
  * fin ou de non selection de patient * ou parse les datas à envoyer à la Base de donnée
  */
 export function validateRdv({
-    dateDebut, heureDebut, heureFin, patient = null, commentaire, confirme, raison = '',
-}: RdvData): { err: ErrorRdv, data: ValidatedRdvData} {
+    date, heureDebut, heureFin, patient = undefined, commentaire, confirme, raison = '',
+}: RdvData): { err: ErrorRdv | null, data: ValidatedRdvData | null} {
     const err: ErrorRdv = {};
-    const startDateTime = moment(`${dateDebut} ${heureDebut}`).toDate();
-    const endDateTime = moment(`${dateDebut} ${heureFin}`).toDate();
+    const startDateTime = moment(`${date} ${heureDebut}`).toDate();
+    const endDateTime = moment(`${date} ${heureFin}`).toDate();
     if (patient === '') {
         err.patient = 'Veuillez choisir un patient';
     }
