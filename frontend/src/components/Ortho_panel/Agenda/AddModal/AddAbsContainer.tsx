@@ -17,7 +17,7 @@ const AddAbsContainer: React.FC<Props> = ({
         values, handleInputChange, handleSubmit,
     } = useFormValidation(initValues, setErrors, validateAbs, async (data) => {
         if (!data) return;
-        const newAbs = await api.createAbs(data).then((res) => res.data);
+        const newAbs = await api.createAbs(data);
         newEvent(newAbs, Type.abs);
         closeModal();
     });

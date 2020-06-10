@@ -22,7 +22,7 @@ const AddRdvContainer: React.FC<Props> = ({
         handleSubmit, handleInputChange, handleSwitch, values, loading,
     } = useFormValidation(initValues, setErrors, validateRdv({ mode: Mode.add }), async (data) => {
         if (!data) return;
-        const newRdv = await api.createRdv(data).then((res) => res.data);
+        const newRdv = await api.createRdv(data);
         newEvent(newRdv, Type.rdv);
         const today = new Date();
         if (data.debut >= today && data.confirme === false) {

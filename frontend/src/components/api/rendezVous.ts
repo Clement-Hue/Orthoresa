@@ -1,8 +1,8 @@
 import { ValidatedRdvData } from '#interfaces';
 import axiosAuth from '#components/Axios';
 
-export async function getRdvs(start: string, end: string) {
-    return axiosAuth.get(`/ortho/rendez_vous/${start}/${end}/`);
+export async function getRdvs(start: string, end: string): Promise<ValidatedRdvData[]> {
+    return axiosAuth.get(`/ortho/rendez_vous/${start}/${end}/`).then((res) => res.data);
 }
 
 export async function updateRdv(id: number, data: ValidatedRdvData) {
@@ -25,8 +25,8 @@ export async function deleteRdv(id: number, raison: string) {
     return axiosAuth.delete(`/ortho/rendez_vous/${id}/supprime/`, { data: { raison } });
 }
 
-export async function createRdv(data: ValidatedRdvData) {
-    return axiosAuth.post('/ortho/rendez_vous/create/', { ...data, patient: data.patientId });
+export async function createRdv(data: ValidatedRdvData):Promise<ValidatedRdvData> {
+    return axiosAuth.post('/ortho/rendez_vous/create/', { ...data, patient: data.patientId }).then((res) => res.data);
 }
 
 export async function prendreRdv(data: ValidatedRdvData) {

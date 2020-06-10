@@ -58,9 +58,8 @@ function createRdvObject(data: ValidatedRdvData): EventInput {
  * @param successCallback: récupére une liste d'event
  */
 function getAbsences(info: any, successCallback: (list: EventInput[]) => void) {
-    api.getAbsences(info.startStr, info.endStr).then((res) => {
-        const absDatas: Array<ValidatedAbsData> = res.data;
-        const listAbs = absDatas.map((data) => createAbsObject(data));
+    api.getAbsences(info.startStr, info.endStr).then((absDatas) => {
+        const listAbs = absDatas.map((abs) => createAbsObject(abs));
         successCallback(listAbs);
     });
 }
@@ -71,9 +70,8 @@ function getAbsences(info: any, successCallback: (list: EventInput[]) => void) {
  * @param successCallback: récupére une liste d'event
  */
 function getRdvs(info: any, successCallback: (list: EventInput[]) => void) {
-    api.getRdvs(info.startStr, info.endStr).then((res) => {
-        const rdvDatas: Array<ValidatedRdvData> = res.data;
-        const listRdv = rdvDatas.map((data) => createRdvObject(data));
+    api.getRdvs(info.startStr, info.endStr).then((rdvData) => {
+        const listRdv = rdvData.map((rdv) => createRdvObject(rdv));
         successCallback(listRdv);
     });
 }
