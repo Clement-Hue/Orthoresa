@@ -9,11 +9,12 @@ import {
     InputLabel,
     MenuItem,
     Switch,
+    TextField,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import { EMAIL_ALERTE } from '#helper';
-import { SelectField, ShowErrors, ButtonNormal } from '#share';
-import { ErrorRdv, RdvData, PatientActive } from '#interfaces';
+import { ShowErrors, ButtonNormal } from '#share';
+import { ErrorRdv, RdvData, PatientActive } from '#components/Interfaces';
 
 const styles = () => ({
     input: {
@@ -31,19 +32,23 @@ const RendezVousForm: React.FC<Props> = ({
                 <ShowErrors errors={errors} />
                 {listPatient && (
                     <>
-                        <SelectField
-                            value={values.patientId}
-                            error={errors.patient}
-                            onChange={handleInputChange}
+                        <TextField
+                            fullWidth
+                            id="select-patient"
+                            select
                             name="patientId"
                             label="Choix du patient"
+                            value={values.patientId}
+                            onChange={handleInputChange}
+                            error={!!errors.patient}
+                            helperText={errors.patient}
                         >
                             {listPatient.map((pat) => (
                                 <MenuItem value={pat.id} key={pat.id}>
                                     {pat.pseudo}
                                 </MenuItem>
                             ))}
-                        </SelectField>
+                        </TextField>
                     </>
                 )}
                 <FormControl error={!!errors.date} fullWidth>

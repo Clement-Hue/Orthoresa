@@ -17,7 +17,7 @@ import { RaisonDialog } from '#share';
 import {
     Type, Mode, ValidatedAbsData, ValidatedRdvData, SelectedCell,
     EventDropInfo, EventClick, EventResizeInfo,
-} from '#interfaces';
+} from '#components/Interfaces';
 
 
 class AgendaContainer extends Component<Props, State> {
@@ -70,7 +70,7 @@ class AgendaContainer extends Component<Props, State> {
     };
 
     handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        this.setState({ raison: e.target.value });
+        this.setState({ raison: e.currentTarget.value });
     }
 
     /**

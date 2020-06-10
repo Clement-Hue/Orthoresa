@@ -27,7 +27,7 @@
             "#api": ["components/api"],
             "#share": ["components/share"],
             "#helper": ["components/helpers"],
-            "#interfaces": ["components/interfaces"],
+            "#interfaces": ["components/Interfaces"],
         }
     },
     "include": [
