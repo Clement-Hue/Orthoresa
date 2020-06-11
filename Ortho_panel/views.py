@@ -179,7 +179,8 @@ class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
             "fin": rendez_vous.fin,
             "confirme": rendez_vous.confirme,
             "commentaire": rendez_vous.commentaire,
-            "patient": rendez_vous.patient.Patient.pseudo
+            "patient": rendez_vous.patient.Patient.pseudo,
+            "pris_par": rendez_vous.pris_par
         }
         return Response(data=data, status=status.HTTP_201_CREATED)
 
