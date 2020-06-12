@@ -5,7 +5,8 @@ import { EventApi } from '@fullcalendar/core';
 import * as api from '#api';
 import AbsenceForm from '../share/AbsenceForm';
 import { validateAbs, formatServError, useFormValidation } from '#helper';
-import {
+import
+{
     AbsData, ValidatedAbsData, Mode, Type,
 } from '#interfaces';
 
@@ -25,7 +26,7 @@ const EditAbsContainer: React.FC<Props> = ({
     const { values, handleInputChange, handleSubmit } = useFormValidation(initValues,
         setErrors, validateAbs, async (data) => {
             if (!data) return;
-            const updatedAbs = await api.updateAbs(absId, data).then((res) => res.data);
+            const updatedAbs = await api.updateAbs(absId, data);
             updateEvent(updatedAbs, Type.abs);
             closeModal();
         });
@@ -46,15 +47,14 @@ const EditAbsContainer: React.FC<Props> = ({
     /**
      * Duplique l'absence la semaine porchaine
      */
-    function renewAbs() {
-        api.renewAbs(absId)
-            .then((response) => {
-                const newAbs: ValidatedAbsData = response.data;
-                newEvent(newAbs, Type.abs);
-                closeModal();
-            }).catch((err) => {
-                setErrors(formatServError(err));
-            });
+    async function renewAbs() {
+        try {
+            const newAbs = await api.renewAbs(absId);
+            newEvent(newAbs, Type.abs);
+            closeModal();
+        } catch (err) {
+            setErrors(formatServError(err));
+        }
     }
 
     return (
@@ -79,7 +79,7 @@ interface Props {
     absData: EventApi,
     updateEvent: (data: ValidatedAbsData, type: Type) => void,
     closeModal: () => void,
-    deleteEvent: ({ id }: { id: number }, type: Type) => void,
+    deleteEvent: ({ id }: { id: number; }, type: Type) => void,
     newEvent: (data: ValidatedAbsData, type: Type) => void,
 }
 

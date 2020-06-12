@@ -5,6 +5,7 @@ import {
     Input,
     InputAdornment,
     InputLabel,
+    TextField,
     MenuItem,
 } from '@material-ui/core';
 import {
@@ -12,7 +13,6 @@ import {
 } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
 import Alert from '@material-ui/lab/Alert';
-import SelectField from './SelectField';
 
 const styles = () => ({
     input: {
@@ -31,7 +31,9 @@ function UserForm(props) {
                 <Alert variant="filled" severity="error" key={error}>{error}</Alert>
             ))}
             {fields.includes('ortho') && (
-                <SelectField
+                <TextField
+                    id="select-ortho"
+                    select
                     value={ortho}
                     error={errorIndicator.ortho}
                     onChange={handleInputChange}
@@ -43,7 +45,7 @@ function UserForm(props) {
                             {`${orth.prenom} ${orth.nom}`}
                         </MenuItem>
                     ))}
-                </SelectField>
+                </TextField>
             )}
             {fields.includes('nom') && (
                 <FormControl className={classes.input} margin="dense" error={errorIndicator.nom}>

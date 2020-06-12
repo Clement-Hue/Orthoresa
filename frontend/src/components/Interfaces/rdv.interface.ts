@@ -1,4 +1,4 @@
-export interface BaseRdv {
+interface BaseRdv {
     raison?: string // raison d'un changement d'horaire
     commentaire: string,
     confirme: boolean,
@@ -16,7 +16,6 @@ export interface RdvData extends BaseRdv {
 export interface ValidatedRdvData extends BaseRdv{
     debut: Date,
     fin: Date,
-    raison: string,
     id?: number,
 }
 

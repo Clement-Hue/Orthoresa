@@ -29,35 +29,29 @@ const EditRdvContainer: React.FC<Props> = ({
     const [modal, setModal] = useState<Mode>(Mode.detail);
     const [errors, setErrors] = useState({});
 
-    function renewRdv() {
-        api.renewRdv(rdvId)
-            .then((response) => {
-                const newRdv: ValidatedRdvData = response.data;
-                newEvent(newRdv, Type.rdv);
-                newRdvPlusOne();
-                closeModal();
-            }).catch((err) => {
-                setErrors(formatServError(err));
-            });
+    async function renewRdv() {
+        try {
+            const newRdv = await api.renewRdv(rdvId);
+            newEvent(newRdv, Type.rdv);
+            newRdvPlusOne();
+            closeModal();
+        } catch (err) { setErrors(formatServError(err)); }
     }
 
     /**
      * Supprime le rendez-vous
      */
-    function handleDelete(raison = '') {
-        api.deleteRdv(rdvId, raison)
-            .then(() => {
-                deleteEvent({ id: rdvId }, Type.rdv);
-                // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été supprimé
-                const today = new Date();
-                if (new Date(initValues.date) >= today && initValues.confirme === false) {
-                    newRdvMinusOne();
-                }
-                closeModal();
-            })
-            .catch((err) => {
-                setErrors(formatServError(err));
-            });
+    async function handleDelete(raison = '') {
+        try {
+            await api.deleteRdv(rdvId, raison);
+            deleteEvent({ id: rdvId }, Type.rdv);
+            // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été supprimé
+            const today = new Date();
+            if (new Date(initValues.date) >= today && initValues.confirme === false) {
+                newRdvMinusOne();
+            }
+            closeModal();
+        } catch (err) { setErrors(formatServError(err)); }
     }
 
     return (

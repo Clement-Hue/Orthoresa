@@ -86,7 +86,7 @@ function addEvent(newEventData: ValidatedAbsData | ValidatedRdvData, type: Type)
     const calendarApi = calendarRef.current.getApi();
     let newEvent;
     if (type === Type.rdv && isOfType<ValidatedRdvData>(newEventData, 'confirme')) newEvent = createRdvObject(newEventData);
-    else if (type === Type.abs) newEvent = createAbsObject(newEventData);
+    else if (type === Type.abs && isOfType<ValidatedAbsData>(newEventData, 'raison')) newEvent = createAbsObject(newEventData);
     else throw new Error('invalide type (abs ou rdv)');
     calendarApi.addEvent(newEvent, type);
 }
@@ -106,7 +106,7 @@ function updateEvent(eventInfo: ValidatedRdvData | ValidatedAbsData, type: Type)
         event.setProp('backgroundColor', eventInfo.confirme ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME);
         event.setExtendedProp('confirme', eventInfo.confirme);
         event.setExtendedProp('commentaire', eventInfo.commentaire);
-    } else if (type === Type.abs) event.setProp('title', eventInfo.raison);
+    } else if (type === Type.abs && isOfType<ValidatedAbsData>(eventInfo, 'raison')) event.setProp('title', eventInfo.raison);
 }
 
 /**
@@ -126,7 +126,7 @@ function deleteEvent({ id }: {id: number}, type: Type) {
  * @param  {int} id: id du rendez-vous
  */
 async function updateRdv(data: ValidatedRdvData, id: number) {
-    const updatedRdv: ValidatedRdvData = await api.updateRdv(id, data).then((res) => res.data);
+    const updatedRdv = await api.updateRdv(id, data);
     updateEvent(updatedRdv, Type.rdv);
 }
 
@@ -136,7 +136,7 @@ async function updateRdv(data: ValidatedRdvData, id: number) {
  * @param {int} id: id de l'absence
  */
 async function updateAbs(data: ValidatedAbsData, id: number) {
-    const updatedAbs: ValidatedAbsData = await api.updateAbs(id, data).then((res) => res.data);
+    const updatedAbs = await api.updateAbs(id, data);
     updateEvent(updatedAbs, Type.abs);
 }
 
@@ -168,24 +168,24 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
     useEffect(() => {
         (async () => {
             const busHours: BusinessHoursInput = [];
-            const data = await api.getParam().then((res) => res.data);
-            ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'].forEach((jour, index) => {
-                if (data[jour].jourOnOff === false) return;
+            const { jours, nbOpenWeek: openWeek } = await api.getParam();
+            jours.forEach((jour, index) => {
+                if (jour.jourOnOff === false) return;
                 busHours.push(
                     {
                         daysOfWeek: [index + 1],
-                        startTime: data[jour].debut_jour,
-                        endTime: data[jour].debutPause_midi,
+                        startTime: jour.debutJour,
+                        endTime: jour.debutPauseMidi,
                     },
                     {
                         daysOfWeek: [index + 1],
-                        startTime: data[jour].finPause_midi,
-                        endTime: data[jour].fin_jour,
+                        startTime: jour.finPauseMidi,
+                        endTime: jour.finJour,
                     },
                 );
             });
             setBusinessHours(busHours);
-            setNbOpenWeek(data.nb_semaineOuverte_rdv);
+            setNbOpenWeek(openWeek);
         })();
     }, []);
 

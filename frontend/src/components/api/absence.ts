@@ -5,12 +5,12 @@ export async function getAbsences(start: string, end: string): Promise<Validated
     return axiosAuth.get(`/ortho/absence/${start}/${end}/`).then((res) => res.data);
 }
 
-export async function updateAbs(id: number, data: ValidatedAbsData) {
-    return axiosAuth.put(`/ortho/absence/${id}/update/`, data);
+export async function updateAbs(id: number, data: ValidatedAbsData): Promise<ValidatedAbsData> {
+    return axiosAuth.put(`/ortho/absence/${id}/update/`, data).then((res) => res.data);
 }
 
-export async function renewAbs(id: number) {
-    return axiosAuth.post(`/ortho/absence/${id}/renew/`);
+export async function renewAbs(id: number): Promise<ValidatedAbsData> {
+    return axiosAuth.post(`/ortho/absence/${id}/renew/`).then((res) => res.data);
 }
 
 export async function deleteAbs(id: number) {

@@ -9,7 +9,7 @@ import * as actionsAlerte from '#actions/alerte';
 import { RaisonDialog } from '#share';
 import { validateRdv, formatServError } from '#helper';
 import {
-    ValidatedRdvData, Type, RdvData, Mode,
+    ValidatedRdvData, Type, RdvData, Mode, ErrorRdv,
 } from '#interfaces';
 
 
@@ -27,7 +27,7 @@ const EditRdv: React.FC<Props> = ({
         raison: '',
     });
     const [loading, setLoading] = useState(false);
-    const [errors, setErrors] = useState({});
+    const [errors, setErrors] = useState<ErrorRdv>({});
     const [showRaisonDialog, setRaisonDialog] = useState(false);
     const [alertMail, setAlertMail] = useState(false);
 
@@ -50,23 +50,20 @@ const EditRdv: React.FC<Props> = ({
      * l'icone du menu, ou en cas d'erreur, les affiches à l'utilisateur
      * @param  {} data: data à envoyer à la Base de donnée
      */
-    function modifRdv(data: ValidatedRdvData) {
+    async function modifRdv(data: ValidatedRdvData) {
         setLoading(true);
-        api.updateRdv(rdvId, data)
-            .then((response) => {
-                const updatedRdv: ValidatedRdvData = response.data;
-                updateEvent(updatedRdv, Type.rdv);
-                // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été confirmé
-                const today = new Date();
-                if (data.debut >= today && !confirme && data.confirme === true) {
-                    newRdvMinusOne();
-                }
-                closeModal();
-            }).catch((err) => {
-                setErrors(formatServError(err));
-                setLoading(false);
-                setRaisonDialog(false);
-            });
+        try {
+            const updatedRdv = await api.updateRdv(rdvId, data);
+            updateEvent(updatedRdv, Type.rdv);
+            // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été confirmé
+            const today = new Date();
+            if (data.debut >= today && !confirme && data.confirme === true) newRdvMinusOne();
+            closeModal();
+        } catch (err) {
+            setErrors(formatServError(err));
+            setLoading(false);
+            setRaisonDialog(false);
+        }
     }
 
     /**

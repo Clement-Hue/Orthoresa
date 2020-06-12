@@ -3,18 +3,14 @@ import Alert from '@material-ui/lab/Alert';
 
 const ShowErrors: React.FC<Props> = ({ errors }: Props) => (
     <>
-        {Object.values(errors).map((error) => (
+        {errors && Object.values(errors).map((error) => (
             <Alert variant="filled" severity="error" key={error}>{error}</Alert>
         ))}
     </>
 );
 
-interface Errors {
-    [key: string] : string | undefined,
-}
-
 interface Props {
-    errors: Errors,
+    errors?: {[key:string]: string | undefined},
 }
 
 export default ShowErrors;

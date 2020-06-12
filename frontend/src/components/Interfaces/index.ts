@@ -5,3 +5,5 @@ export * from './params.interface';
 export * from './patient.interface';
 export * from './agenda.interface';
 export * from './socket.interface';
+
+export type ChangeEvent = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;

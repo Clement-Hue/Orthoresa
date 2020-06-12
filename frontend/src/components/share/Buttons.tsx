@@ -35,7 +35,7 @@ const MyButton: React.FC<Props> = ({
 );
 
 interface Props {
-    onClick?: ((event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void) | undefined
+    onClick?: ((event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void),
     classes: { [key:string]: string }
     disabled?: boolean,
     loading?: boolean,

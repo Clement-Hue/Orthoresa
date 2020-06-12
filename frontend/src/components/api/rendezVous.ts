@@ -5,22 +5,25 @@ export async function getRdvs(start: string, end: string): Promise<ValidatedRdvD
     return axiosAuth.get(`/ortho/rendez_vous/${start}/${end}/`).then((res) => res.data);
 }
 
-export async function updateRdv(id: number, data: ValidatedRdvData) {
-    return axiosAuth.put(`/ortho/rendez_vous/${id}/update/`, data);
+export async function updateRdv(id: number, data: ValidatedRdvData): Promise<ValidatedRdvData> {
+    return axiosAuth.put(`/ortho/rendez_vous/${id}/update/`, data).then((res) => res.data);
 }
 
+/* le patient annule un rendez-vous */
 export async function cancelRdv(id: number, raison: string) {
     return axiosAuth.delete(`/calendrier/rendez_vous/${id}/annulation/`, { data: { raison } });
 }
 
+/* liste des rendez-vous du patient */
 export async function getRdvsPatient() {
     return axiosAuth.get('/calendrier/rendez_vous/');
 }
 
-export async function renewRdv(id: number) {
-    return axiosAuth.post(`/ortho/rendez_vous/${id}/renew/`);
+export async function renewRdv(id: number): Promise<ValidatedRdvData> {
+    return axiosAuth.post(`/ortho/rendez_vous/${id}/renew/`).then((res) => res.data);
 }
 
+/* l'orhto supprime un rendez-vous */
 export async function deleteRdv(id: number, raison: string) {
     return axiosAuth.delete(`/ortho/rendez_vous/${id}/supprime/`, { data: { raison } });
 }
