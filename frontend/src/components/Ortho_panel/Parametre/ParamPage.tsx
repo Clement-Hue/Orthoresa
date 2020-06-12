@@ -56,7 +56,7 @@ class ParamPage extends Component<null, State> {
      * Permet de fermer le snackbar qui pop quand les modifications ont été
      * effectuées
      */
-    handleCloseAlert = (event: React.SyntheticEvent<any, Event>, reason:string) => {
+    handleCloseAlert = (event: React.SyntheticEvent<any, Event>, reason?:string) => {
         if (reason === 'clickaway') return;
         this.setState({ successMessage: false, errors: undefined });
     }
@@ -72,7 +72,7 @@ class ParamPage extends Component<null, State> {
         const { jours } = this.state;
         const jour = jours.find((j) => j.id === jourId);
         if (!jour) throw new Error('Jour invalide');
-        if (horaireName === 'deubtJour') jour.debutJour = e.target.value;
+        if (horaireName === 'debutJour') jour.debutJour = e.target.value;
         else if (horaireName === 'debutPauseMidi') jour.debutPauseMidi = e.target.value;
         else if (horaireName === 'finPauseMidi') jour.finPauseMidi = e.target.value;
         else if (horaireName === 'finJour') jour.finJour = e.target.value;
@@ -100,7 +100,6 @@ class ParamPage extends Component<null, State> {
             await api.updateParam(data);
             this.setState({ errors: undefined, successMessage: true, changement: false });
         } catch (err) {
-            console.log('err', err.response);
             this.setState({ errors: formatServError(err) });
         }
     }

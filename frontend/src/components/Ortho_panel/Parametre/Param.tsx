@@ -11,7 +11,7 @@ import { Jour, ErrorParams, ChangeEvent } from '#interfaces';
 const styles = (theme: any) => ({
     formControl: {
         margin: theme.spacing(3),
-        maxWidth: 300,
+        minWidth: 300,
     },
     table: {
         minWidth: 650,
@@ -29,13 +29,6 @@ const styles = (theme: any) => ({
     timePicker: {
         minWidth: 150,
     },
-    button: {
-        backgroundColor: '#d2691e',
-        '&:hover': {
-            backgroundColor: '#71310F',
-        },
-        marginTop: theme.spacing(3),
-    },
 });
 
 const Param: React.FC<Props> = ({
@@ -51,6 +44,7 @@ const Param: React.FC<Props> = ({
             select
             name="nbOpenWeeks"
             label="Ouverture de la plage de rendez-vous:"
+            className={classes.formControl}
             onChange={handleNbOpenWeek}
             value={nbOpenWeek}
             error={!!errors?.nbOpenWeek}
@@ -100,7 +94,7 @@ const Param: React.FC<Props> = ({
                         {jours.map((jour) => (
                             <TableCell key={jour.id}>
                                 <TextField
-                                    error={!!(errors?.[jour.name] || errors?.debutJour)}
+                                    error={!!(errors?.[jour.id] || errors?.debutJour)}
                                     disabled={!jour.jourOnOff}
                                     id="time"
                                     label="Début de la journée"
@@ -119,7 +113,7 @@ const Param: React.FC<Props> = ({
                         {jours.map((jour) => (
                             <TableCell key={jour.id}>
                                 <TextField
-                                    error={!!(errors?.[jour.name] || errors?.debutPauseMidi)}
+                                    error={!!(errors?.[jour.id] || errors?.debutPauseMidi)}
                                     disabled={!jour.jourOnOff}
                                     id="time"
                                     label="Début de la pause du midi"
@@ -138,7 +132,7 @@ const Param: React.FC<Props> = ({
                         {jours.map((jour) => (
                             <TableCell key={jour.id}>
                                 <TextField
-                                    error={!!(errors?.[jour.name] || errors?.finPauseMidi)}
+                                    error={!!(errors?.[jour.id] || errors?.finPauseMidi)}
                                     disabled={!jour.jourOnOff}
                                     id="time"
                                     label="Fin de la pause du midi"
@@ -157,7 +151,7 @@ const Param: React.FC<Props> = ({
                         {jours.map((jour) => (
                             <TableCell key={jour.id}>
                                 <TextField
-                                    error={!!(errors?.[jour.name] || errors?.finJour)}
+                                    error={!!(errors?.[jour.id] || errors?.finJour)}
                                     disabled={!jour.jourOnOff}
                                     id="time"
                                     label="Fin de la journée"

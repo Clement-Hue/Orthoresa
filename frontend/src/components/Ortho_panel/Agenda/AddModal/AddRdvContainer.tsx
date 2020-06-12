@@ -25,17 +25,15 @@ const AddRdvContainer: React.FC<Props> = ({
         const newRdv = await api.createRdv(data);
         newEvent(newRdv, Type.rdv);
         const today = new Date();
-        if (data.debut >= today && data.confirme === false) {
-            newRdvPlusOne();
-        }
+        if (data.debut >= today && data.confirme === false) newRdvPlusOne();
         closeModal();
     });
 
     useEffect(() => {
-        api.getPatientsActive()
-            .then((res) => {
-                setListPatient(res.data);
-            });
+        (async () => {
+            const listPatientActived = await api.getPatientsActive();
+            setListPatient(listPatientActived);
+        })();
     }, []);
 
     return (

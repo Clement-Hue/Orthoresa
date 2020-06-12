@@ -14,7 +14,7 @@ const Feedback: React.FC<Props> = ({
             autoHideDuration={1500}
             onClose={handleClose}
         >
-            <Alert variant="filled" severity="success">
+            <Alert onClose={handleClose} variant="filled" severity="success">
                 Modification effectuée !
             </Alert>
         </Snackbar>
@@ -30,6 +30,7 @@ const Feedback: React.FC<Props> = ({
                     variant="filled"
                     severity="error"
                     key={error}
+                    onClose={handleClose}
                 >
                     {error}
                 </Alert>
@@ -41,7 +42,7 @@ const Feedback: React.FC<Props> = ({
 interface Props {
     errors?: {[key:string]: string | undefined},
     show?: boolean,
-    handleClose?: (event: React.SyntheticEvent<any, Event>, reason: SnackbarCloseReason) => void,
+    handleClose?: (event: React.SyntheticEvent<any, Event>, reason?: SnackbarCloseReason) => void,
 }
 
 

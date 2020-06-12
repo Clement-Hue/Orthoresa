@@ -126,7 +126,7 @@ class Rendez_vousListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
             return {
                 "id": value.id, "debut": value.debut, "fin": value.fin, "confirme": value.confirme,
                 "commentaire": value.commentaire, "prisPar": value.pris_par,
-                "pseudo": value.patient.Patient.pseudo, "patientId": value.patient
+                "pseudo": value.patient.Patient.pseudo, "patientId": value.patient_id
             }
 
     serializer_class = OutputSerializer
@@ -191,7 +191,7 @@ class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
             "commentaire": rendez_vous.commentaire,
             "pseudo": rendez_vous.patient.Patient.pseudo,
             "prisPar": rendez_vous.pris_par,
-            "patientId": rendez_vous.patient
+            "patientId": rendez_vous.patient_id
         }
         return Response(data=data, status=status.HTTP_201_CREATED)
 
@@ -220,7 +220,7 @@ class Rendez_vousUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
             "commentaire": rendez_vous.commentaire,
             "pseudo": rendez_vous.patient.Patient.pseudo,
             "prisPar": rendez_vous.pris_par,
-            "patientId": rendez_vous.patient
+            "patientId": rendez_vous.patient_id
         }
         return Response(data=data, status=status.HTTP_200_OK)
 
@@ -251,7 +251,7 @@ class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
             "commentaire": rendez_vous.commentaire,
             "pseudo": rendez_vous.patient.Patient.pseudo,
             "prisPar": rendez_vous.pris_par,
-            "patientId": rendez_vous.patient
+            "patientId": rendez_vous.patient_id
         }
         return Response(data=data, status=status.HTTP_200_OK)
 

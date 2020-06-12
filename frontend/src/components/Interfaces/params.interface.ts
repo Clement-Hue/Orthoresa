@@ -15,12 +15,6 @@ export interface Jour {
 
 export interface ErrorParams {
     [key:string] :string | undefined,
-    lundi?: string,
-    mardi?: string,
-    mercredi?: string,
-    jeudi?: string,
-    vendredi?: string,
-    samedi?: string,
     debutJour?: string,
     finJour?: string,
     debutPauseMidi?: string,
