@@ -1,7 +1,7 @@
 import axiosAuth from '#components/Axios';
-import { ValidatedParamData, Jour } from '#interfaces';
+import { ParamOrthoData, Jour } from '#interfaces';
 
-export async function getParam(): Promise<ValidatedParamData> {
+export async function getParamOrtho(): Promise<ParamOrthoData> {
     return axiosAuth.get('/ortho/parametre/').then((response) => {
         const { data } = response;
         const jours: Jour[] = [];
@@ -21,11 +21,11 @@ export async function getParam(): Promise<ValidatedParamData> {
     });
 }
 
-export async function updateParam(data: ValidatedParamData) {
+export async function updateParamOrtho(data: ParamOrthoData) {
     const res: any = {};
     const { nbOpenWeek, jours } = data;
     res.nb_semaineOuverte_rdv = nbOpenWeek;
-    (jours).forEach((jour) => {
+    jours.forEach((jour) => {
         res[jour.name] = {
             jourOnOff: jour.jourOnOff,
             debut_jour: jour.debutJour,

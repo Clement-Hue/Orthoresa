@@ -41,7 +41,6 @@ const RendezVousForm: React.FC<Props> = ({
                             value={values.patientId}
                             onChange={handleInputChange}
                             error={!!errors.patient}
-                            helperText={errors.patient}
                         >
                             {listPatient.map((pat) => (
                                 <MenuItem value={pat.id} key={pat.id}>

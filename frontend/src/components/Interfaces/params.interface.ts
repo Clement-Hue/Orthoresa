@@ -1,4 +1,4 @@
-export interface ValidatedParamData {
+export interface ParamOrthoData {
     jours: Jour[],
     nbOpenWeek: number,
 }
@@ -20,4 +20,11 @@ export interface ErrorParams {
     debutPauseMidi?: string,
     finPauseMidi?: string,
     nbOpenWeek?: string,
+}
+
+export enum Horaire {
+    DEBUT_JOUR = 'debutJour',
+    DEBUT_PAUSE_MIDI = 'debutPauseMidi',
+    FIN_PAUSE_MIDI = 'finPauseMidi',
+    FIN_JOUR = 'finJour',
 }

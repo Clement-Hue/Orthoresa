@@ -1,18 +1,12 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import {
-    Slider,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
+    Slider, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import moment from 'moment';
 import { EditField } from '#components/share';
 import { ButtonDelete } from '#components/share/Buttons';
+import { PatientData, ChangeEvent } from '#components/Interfaces';
 
 const styles = () => ({
     rowTitle: {
@@ -39,13 +33,12 @@ const TitleCell = withStyles(() => ({
 }))(TableCell);
 
 
-const valuetext = (value) => `${value}m`;
+const valuetext = (value: number) => `${value}m`;
 
-function ListPatientActive(props) {
-    const {
-        classes, listPatient, handleDeletePatient, changePatientRdvDuration,
-        changePatientPseudo,
-    } = props;
+const ListPatientActive: React.FC<Props> = ({
+    classes, listPatient, handleDeletePatient, changePatientRdvDuration,
+    changePatientPseudo,
+}) => {
     const marks = [{ value: 30, label: '30min' }, { value: 60, label: '1h' }, { value: 90, label: '1h30' },
         { value: 120, label: '2h' },
     ];
@@ -60,7 +53,7 @@ function ListPatientActive(props) {
                 </TableHead>
                 <TableBody>
                     {listPatient.map((patient) => (
-                        patient.is_active ? (
+                        patient.isActive && (
                             <TableRow className={classes.tableRow} key={patient.id}>
                                 <EditField
                                     fieldName={`${patient.id}`}
@@ -71,12 +64,13 @@ function ListPatientActive(props) {
                                     <Slider
                                         name="rdv_duration"
                                         defaultValue={
-                                            moment.duration(patient.rdv_duration).asMinutes()
+                                            moment.duration(patient.rdvDuration).asMinutes()
                                         }
                                         getAriaValueText={valuetext}
                                         aria-labelledby="slider-patient-rdvDuration"
                                         onChangeCommitted={
-                                            (e, value) => changePatientRdvDuration(
+                                            (e, value) => !Array.isArray(value)
+                                            && changePatientRdvDuration(
                                                 patient.id, e, value,
                                             )
                                         }
@@ -99,20 +93,21 @@ function ListPatientActive(props) {
                                     </ButtonDelete>
                                 </TableCell>
                             </TableRow>
-                        ) : undefined
+                        )
                     ))}
                 </TableBody>
             </Table>
         </TableContainer>
     );
-}
-
-ListPatientActive.propTypes = {
-    classes: PropTypes.objectOf(PropTypes.string).isRequired,
-    listPatient: PropTypes.arrayOf(PropTypes.object).isRequired,
-    changePatientRdvDuration: PropTypes.func.isRequired,
-    handleDeletePatient: PropTypes.func.isRequired,
-    changePatientPseudo: PropTypes.func.isRequired,
 };
+
+interface Props {
+    classes : {[key:string] : string },
+    listPatient: PatientData[],
+    changePatientRdvDuration: (
+        patientId: number, e: React.ChangeEvent<{}>, value: number) => void,
+    handleDeletePatient: (patientId: number, refused: boolean) => void,
+    changePatientPseudo: (value: string, patientId: number) => void,
+}
 
 export default withStyles(styles)(ListPatientActive);

@@ -6,7 +6,7 @@ import Agenda from './Agenda';
 import * as api from '#api';
 import { isOfType } from '#helper';
 import {
-    ValidatedAbsData, ValidatedRdvData, Type, SocketRdvEvent, Event,
+    ValidatedAbsData, ValidatedRdvData, Type, SocketRdvData, SocketEvent,
 } from '#interfaces';
 
 const COLOR_RDV_CONFIRME = '#7fdae6';
@@ -149,9 +149,9 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
      * Renvoie la fonction qui gére l'évnément du websocket
      * @param {*} event: événement du websocket
      */
-    function getEventHandler(event: Event) {
-        if (event === Event.RDV_CANCELED) return deleteEvent;
-        if (event === Event.RDV_CREATED) return addEvent;
+    function getEventHandler(event: SocketEvent) {
+        if (event === SocketEvent.RDV_CANCELED) return deleteEvent;
+        if (event === SocketEvent.RDV_CREATED) return addEvent;
         return null;
     }
 
@@ -168,7 +168,7 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
     useEffect(() => {
         (async () => {
             const busHours: BusinessHoursInput = [];
-            const { jours, nbOpenWeek: openWeek } = await api.getParam();
+            const { jours, nbOpenWeek: openWeek } = await api.getParamOrtho();
             jours.forEach((jour, index) => {
                 if (jour.jourOnOff === false) return;
                 busHours.push(
@@ -210,7 +210,7 @@ const mapStateToProps = (state: any) => ({
 });
 
 interface Props {
-    socketMessage?: SocketRdvEvent,
+    socketMessage?: SocketRdvData,
 }
 
 export default connect(mapStateToProps)(AgendaPage);

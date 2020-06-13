@@ -16,7 +16,7 @@ const AddRdvContainer: React.FC<Props> = ({
     const [errors, setErrors] = useState<ErrorRdv>({});
     const [listPatient, setListPatient] = useState<PatientActive[]>([]);
     const initValues: RdvData = {
-        date, heureDebut, heureFin, patientId: undefined, commentaire: '', confirme: true,
+        date, heureDebut, heureFin, patientId: 0, commentaire: '', confirme: true,
     };
     const {
         handleSubmit, handleInputChange, handleSwitch, values, loading,

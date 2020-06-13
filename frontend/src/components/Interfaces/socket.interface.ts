@@ -1,7 +1,9 @@
+import { PatientData } from './patient.interface';
+
 export interface Socket {
-    event: Event,
+    event: SocketEvent,
 }
-export interface SocketRdvEvent extends Socket{
+export interface SocketRdvData extends Socket{
     id: number,
     debut: Date,
     fin: Date,
@@ -11,7 +13,12 @@ export interface SocketRdvEvent extends Socket{
     raison: string,
 }
 
-export enum Event {
+export interface SocketPatientData extends Socket {
+    patient: PatientData,
+}
+
+export enum SocketEvent {
     RDV_CANCELED = 'RDV_CANCELED',
     RDV_CREATED = 'RDV_CREATED',
+    NEW_PATIENT = 'NEW_PATIENT',
 }

@@ -6,7 +6,9 @@ import {
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import { ButtonNormal } from '#components/share/Buttons';
-import { Jour, ErrorParams, ChangeEvent } from '#interfaces';
+import {
+    Jour, ErrorParams, ChangeEvent, Horaire,
+} from '#interfaces';
 
 const styles = (theme: any) => ({
     formControl: {
@@ -104,7 +106,9 @@ const Param: React.FC<Props> = ({
                                     InputLabelProps={{
                                         variant: 'outlined',
                                     }}
-                                    onChange={(e) => handleInputHoraire(jour.id, 'debutJour', e)}
+                                    onChange={
+                                        (e) => handleInputHoraire(jour.id, Horaire.DEBUT_JOUR, e)
+                                    }
                                 />
                             </TableCell>
                         ))}
@@ -123,7 +127,11 @@ const Param: React.FC<Props> = ({
                                     InputLabelProps={{
                                         variant: 'outlined',
                                     }}
-                                    onChange={(e) => handleInputHoraire(jour.id, 'debutPauseMidi', e)}
+                                    onChange={
+                                        (e) => handleInputHoraire(
+                                            jour.id, Horaire.DEBUT_PAUSE_MIDI, e,
+                                        )
+                                    }
                                 />
                             </TableCell>
                         ))}
@@ -142,7 +150,11 @@ const Param: React.FC<Props> = ({
                                     InputLabelProps={{
                                         variant: 'outlined',
                                     }}
-                                    onChange={(e) => handleInputHoraire(jour.id, 'finPauseMidi', e)}
+                                    onChange={
+                                        (e) => handleInputHoraire(
+                                            jour.id, Horaire.FIN_PAUSE_MIDI, e,
+                                        )
+                                    }
                                 />
                             </TableCell>
                         ))}
@@ -161,7 +173,9 @@ const Param: React.FC<Props> = ({
                                     InputLabelProps={{
                                         variant: 'outlined',
                                     }}
-                                    onChange={(e) => handleInputHoraire(jour.id, 'finJour', e)}
+                                    onChange={
+                                        (e) => handleInputHoraire(jour.id, Horaire.FIN_JOUR, e)
+                                    }
                                 />
                             </TableCell>
                         ))}
@@ -180,7 +194,7 @@ const Param: React.FC<Props> = ({
 
 interface Props {
     handleNbOpenWeek: (event: ChangeEvent) => void,
-    handleInputHoraire: (jourId: number, horaireName: string, e: ChangeEvent) => void,
+    handleInputHoraire: (jourId: number, horaireName: Horaire, e: ChangeEvent) => void,
     handleInputSwitch: (jourId: number, e: React.ChangeEvent<HTMLInputElement>) => void,
     handleSubmit: () => void,
     classes: { [key:string]: string },

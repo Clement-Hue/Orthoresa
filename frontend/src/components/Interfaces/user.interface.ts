@@ -12,8 +12,3 @@ export interface ResetPasswordData {
     uid: string,
     token: string,
 }
-
-export interface ValidatedPatientData {
-    rdvDuration: string,
-    pseudo: string,
-}

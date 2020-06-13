@@ -100,8 +100,8 @@ class AgendaContainer extends Component<Props, State> {
         this.setState({ eventDropInfo });
         const { event } = eventDropInfo;
         const { type, confirme } = event.extendedProps;
-        if (type === 'abs') this.handleEventDropResize(eventDropInfo);
-        else if (type === 'rdv' && confirme) this.setState({ showRaisonDialog: true });
+        if (type === 'rdv' && confirme) this.setState({ showRaisonDialog: true });
+        else this.handleEventDropResize(eventDropInfo);
     }
 
     /**
@@ -111,7 +111,7 @@ class AgendaContainer extends Component<Props, State> {
         const { raison } = this.state;
         const { event } = eventDropInfo;
         const { updateAbs, updateRdv } = this.props;
-        if (!event.start || !event.end) throw new Error('event n\'a pas de début/fin');
+        if (!event.start || !event.end) return;
         const id = Number(event.id.split('-')[0]);
         const { type } = event.extendedProps;
         if (type === Type.abs) {

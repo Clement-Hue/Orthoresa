@@ -32,6 +32,7 @@ function UserForm(props) {
             ))}
             {fields.includes('ortho') && (
                 <TextField
+                    fullWidth
                     id="select-ortho"
                     select
                     value={ortho}

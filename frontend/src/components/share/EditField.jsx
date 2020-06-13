@@ -44,14 +44,14 @@ function EditField(props) {
     }, [defaultValue, edit]);
 
     const onClick = () => {
-        handleSubmit(value, fieldName);
+        handleSubmit(value, Number(fieldName));
         setEdit(false);
     };
 
     const onKeyPress = (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
-            handleSubmit(value, fieldName);
+            handleSubmit(value, Number(fieldName));
             setEdit(false);
         }
     };

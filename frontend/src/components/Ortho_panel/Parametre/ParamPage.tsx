@@ -4,7 +4,7 @@ import * as api from '#api';
 import { Feedback } from '#share';
 import { formatServError } from '#helper';
 import {
-    ValidatedParamData, Jour, ErrorParams, ChangeEvent,
+    Jour, ErrorParams, ChangeEvent, Horaire,
 } from '#interfaces';
 
 class ParamPage extends Component<null, State> {
@@ -19,6 +19,7 @@ class ParamPage extends Component<null, State> {
         };
         this.handleInputSwitch = this.handleInputSwitch.bind(this);
         this.handleInputHoraire = this.handleInputHoraire.bind(this);
+        this.updateParams = this.updateParams.bind(this);
     }
 
     /**
@@ -32,20 +33,12 @@ class ParamPage extends Component<null, State> {
      * Fetch du serveur les paramètres courant de l'ortho connecté
      */
     async getParametre() {
-        const { jours, nbOpenWeek } = await api.getParam();
+        const { jours, nbOpenWeek } = await api.getParamOrtho();
         this.setState({ jours, nbOpenWeek });
     }
 
     /**
-     * Prépare les datas à envoyer au serveur
-     */
-    handleSubmit = () => {
-        const { jours, nbOpenWeek } = this.state;
-        this.updateParams({ jours, nbOpenWeek });
-    }
-
-    /**
-     * Met à jour le state nb_semaineOuverte_rdv lorsque l'ortho modifie la plage
+     * Met à jour le state nbOpenWeek lorsque l'ortho modifie la plage
      * d'ouverture des renez -vous
      */
     handleNbOpenWeek = (event: ChangeEvent) => {
@@ -64,18 +57,18 @@ class ParamPage extends Component<null, State> {
     /**
      * Met à jour les states du formulaire en cas d'événemnt onChange
      * @param {int} jourId: id du jour modifié
-     * @param {str} horaireName: permet de savoir quelle horaires a été modifié
+     * @param {str} horaire: permet de savoir quelle horaires a été modifié
      * @param {object} e: event
      */
-    handleInputHoraire(jourId: number, horaireName: string, e: ChangeEvent) {
+    handleInputHoraire(jourId: number, horaire: Horaire, e: ChangeEvent) {
         e.preventDefault();
         const { jours } = this.state;
         const jour = jours.find((j) => j.id === jourId);
         if (!jour) throw new Error('Jour invalide');
-        if (horaireName === 'debutJour') jour.debutJour = e.target.value;
-        else if (horaireName === 'debutPauseMidi') jour.debutPauseMidi = e.target.value;
-        else if (horaireName === 'finPauseMidi') jour.finPauseMidi = e.target.value;
-        else if (horaireName === 'finJour') jour.finJour = e.target.value;
+        if (horaire === Horaire.DEBUT_JOUR) jour.debutJour = e.target.value;
+        else if (horaire === Horaire.DEBUT_PAUSE_MIDI) jour.debutPauseMidi = e.target.value;
+        else if (horaire === Horaire.FIN_PAUSE_MIDI) jour.finPauseMidi = e.target.value;
+        else if (horaire === Horaire.FIN_JOUR) jour.finJour = e.target.value;
         this.setState({ jours, changement: true });
     }
 
@@ -95,9 +88,10 @@ class ParamPage extends Component<null, State> {
      * Modifications des paramètres effectuées à envoyer au serveur
      * @param {object} data: data à put au serveur
      */
-    async updateParams(data: ValidatedParamData) {
+    async updateParams() {
         try {
-            await api.updateParam(data);
+            const { jours, nbOpenWeek } = this.state;
+            await api.updateParamOrtho({ jours, nbOpenWeek });
             this.setState({ errors: undefined, successMessage: true, changement: false });
         } catch (err) {
             this.setState({ errors: formatServError(err) });
@@ -116,7 +110,7 @@ class ParamPage extends Component<null, State> {
                     handleClose={this.handleCloseAlert}
                 />
                 <Param
-                    handleSubmit={this.handleSubmit}
+                    handleSubmit={this.updateParams}
                     jours={jours}
                     errors={errors}
                     handleNbOpenWeek={this.handleNbOpenWeek}
