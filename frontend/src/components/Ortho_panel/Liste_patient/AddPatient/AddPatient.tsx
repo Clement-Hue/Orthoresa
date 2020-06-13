@@ -1,18 +1,13 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { withStyles } from '@material-ui/core/styles';
 import {
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
+    Dialog, DialogActions, DialogContent, DialogTitle,
 } from '@material-ui/core';
-import {
-    Face,
-} from '@material-ui/icons';
+import { Face } from '@material-ui/icons';
 import { UserForm } from '#components/share';
 import { ButtonNormal } from '#components/share/Buttons';
 import { EMAIL_ALERTE } from '#helper';
+import { ErrorUser, ChangeEvent, UserField } from '#components/Interfaces';
 
 const styles = () => ({
     dialogPaper: {
@@ -27,11 +22,16 @@ const styles = () => ({
     },
 });
 
-function AddPatient(props) {
-    const {
-        classes, errors, errorIndicator, show, loading, handleClose, handleInputChange,
-        handleKeyPress, handleSubmit,
-    } = props;
+const AddPatient: React.FC<Props> = ({
+    classes, errors, show, loading = false, handleClose, handleInputChange,
+    handleSubmit,
+}) => {
+    const handleKeyPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSubmit();
+        }
+    };
     return (
         <>
             <Dialog
@@ -50,9 +50,10 @@ function AddPatient(props) {
                 </DialogTitle>
                 <DialogContent onKeyPress={handleKeyPress}>
                     <UserForm
-                        fields={['nom', 'prenom', 'email', 'numeroTel']}
+                        fields={[
+                            UserField.NOM, UserField.PRENOM, UserField.EMAIL, UserField.NUMERO_TEL,
+                        ]}
                         errors={errors}
-                        errorIndicator={errorIndicator}
                         handleInputChange={handleInputChange}
                     />
                 </DialogContent>
@@ -69,24 +70,17 @@ function AddPatient(props) {
             </Dialog>
         </>
     );
+};
+
+interface Props {
+    classes: { [key:string]: string},
+    errors?: ErrorUser,
+    loading?: boolean,
+    show: boolean,
+    handleInputChange: ((event: ChangeEvent) => void) | undefined,
+    handleClose: () => void,
+    handleSubmit:() => void,
 }
 
-AddPatient.propTypes = {
-    classes: PropTypes.objectOf(PropTypes.string).isRequired,
-    errors: PropTypes.arrayOf(PropTypes.string),
-    errorIndicator: PropTypes.objectOf(PropTypes.bool),
-    loading: PropTypes.bool,
-    show: PropTypes.bool.isRequired,
-    handleInputChange: PropTypes.func.isRequired,
-    handleClose: PropTypes.func.isRequired,
-    handleSubmit: PropTypes.func.isRequired,
-    handleKeyPress: PropTypes.func.isRequired,
-};
-
-AddPatient.defaultProps = {
-    errors: [],
-    errorIndicator: {},
-    loading: false,
-};
 
 export default withStyles(styles)(AddPatient);

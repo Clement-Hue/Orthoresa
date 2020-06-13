@@ -1,8 +1,8 @@
 import axios from 'axios';
 import axiosAuth from '#components/Axios';
-import { ValidatedUserData, ResetPasswordData } from '#interfaces';
+import { UserData, ResetPasswordData } from '#interfaces';
 
-export async function updateUser(data: ValidatedUserData) {
+export async function updateUser(data: UserData) {
     return axiosAuth.put('/auth/user/update/', { ...data, numero_tel: data.numeroTel });
 }
 
@@ -29,7 +29,7 @@ export async function resetPassword(data: ResetPasswordData) {
     return axios.post('/auth/reset_password/', data);
 }
 
-export async function inscription(data: ValidatedUserData, ortho = false) {
+export async function inscription(data: UserData, ortho = false) {
     let url = '/auth/registration/';
     if (ortho) {
         url = '/auth/registration/ortho/';

@@ -1,5 +1,7 @@
 import axiosAuth from '#components/Axios';
-import { ValidatedPatientData, PatientActive, PatientData } from '#interfaces';
+import {
+    ValidatedPatientData, PatientActive, PatientData, UserData,
+} from '#interfaces';
 
 export async function updatePatient(id: number, data: ValidatedPatientData) {
     return axiosAuth.put(`/ortho/patient/${id}/update/`, { ...data, rdv_duration: data.rdvDuration });
@@ -26,8 +28,10 @@ export async function getPatients(): Promise<PatientData[]> {
     ));
 }
 
-export async function createPatient(data: number) {
-    return axiosAuth.post('/ortho/patient/create/', data);
+export async function createPatient(data: UserData): Promise<PatientData> {
+    return axiosAuth.post('/ortho/patient/create/', { ...data, numero_tel: data.numeroTel })
+        .then((res) => (
+            { ...res.data, isActive: res.data.is_active, rdvDuration: res.data.rdv_duration }));
 }
 
 export async function getPatientsActive(): Promise<PatientActive[]> {

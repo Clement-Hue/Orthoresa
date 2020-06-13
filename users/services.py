@@ -1,8 +1,8 @@
 from django.db import transaction
 from django.contrib.auth.tokens import default_token_generator
-from django.contrib.auth.password_validation import validate_password 
-from django.core.exceptions import ValidationError 
-from .models import User,Patient
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from .models import User, Patient
 from Ortho_panel.models import ParametreOrtho, HoraireJour, Rendez_vous
 from .utils import decode_uid
 from .tasks import send_resetPassword_email
@@ -11,60 +11,66 @@ from asgiref.sync import async_to_sync
 from django.forms.models import model_to_dict
 from Ortho_panel.consumers import NEW_PATIENT
 
+
 def create_user(*,
                 email: str,
-                password: str=None,
+                password: str = None,
                 nom: str,
-                prenom:str,
-                numero_tel:str,
+                prenom: str,
+                numero_tel: str,
                 is_ortho: bool = False,
-                is_active:bool = False
+                is_active: bool = False
                 ) -> User:
     try:
         validate_password(password)
     except ValidationError as e:
         raise ValidationError({"password": list(e.messages)})
-    
-    user = User.objects.create(email=email, password=password,numero_tel=numero_tel,nom=nom,prenom=prenom,is_ortho=is_ortho,is_active=is_active)
+
+    user = User.objects.create(email=email, password=password, numero_tel=numero_tel,
+                               nom=nom, prenom=prenom, is_ortho=is_ortho, is_active=is_active)
     return user
+
 
 @transaction.atomic
 def create_patient(*,
-                    self_inscription = True ,
-                    email: str,
-                    password: str,
-                    nom: str,
-                    prenom:str,
-                    numero_tel:str,
-                    ortho:User,
-                    is_active: bool = False
-                    ) -> User:
-    patient = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel,is_active=is_active)
-    Patient.objects.create(patient=patient,ortho=ortho)
+                   self_inscription=True,
+                   email: str,
+                   password: str,
+                   nom: str,
+                   prenom: str,
+                   numero_tel: str,
+                   ortho: User,
+                   is_active: bool = False
+                   ) -> User:
+    patient = create_user(email=email, password=password, nom=nom,
+                          prenom=prenom, numero_tel=numero_tel, is_active=is_active)
+    Patient.objects.create(patient=patient, ortho=ortho)
     # notification à l'ortho qu'un patient s'est inscrit par lui-même
-    if (self_inscription == True): 
+    if (self_inscription == True):
         channel_layer = get_channel_layer()
         pat = model_to_dict(patient)
-        pat["rdv_duration"] = str(Rendez_vous.DUREE_RDV_DEFAULT)
+        pat["rdvDuration"] = str(patient.Patient.rdv_duration),
         pat['pseudo'] = patient.Patient.pseudo
         async_to_sync(channel_layer.group_send)(
             ortho.group_name, {
-                "type":"ortho_notification",
-                "event":NEW_PATIENT,
+                "type": "ortho_notification",
+                "event": NEW_PATIENT,
                 "patient": pat
             }
         )
     return patient
 
+
 @transaction.atomic
 def create_ortho(*,
-                email: str,
-                password: str,
-                nom: str,
-                prenom:str,
-                numero_tel:str,
-                ) -> User:
-    ortho = create_user(email=email,password=password,nom=nom,prenom=prenom,numero_tel=numero_tel, is_ortho=True)
+                 email: str,
+                 password: str,
+                 nom: str,
+                 prenom: str,
+                 numero_tel: str,
+                 ) -> User:
+    ortho = create_user(email=email, password=password, nom=nom,
+                        prenom=prenom, numero_tel=numero_tel, is_ortho=True)
     lundi = HoraireJour.objects.create()
     mardi = HoraireJour.objects.create()
     mercredi = HoraireJour.objects.create()
@@ -72,16 +78,17 @@ def create_ortho(*,
     vendredi = HoraireJour.objects.create()
     samedi = HoraireJour.objects.create()
     ParametreOrtho.objects.create(
-        lundi=lundi,mardi=mardi,mercredi=mercredi,jeudi=jeudi,vendredi=vendredi,
-        samedi=samedi,ortho=ortho)
-    return ortho 
+        lundi=lundi, mardi=mardi, mercredi=mercredi, jeudi=jeudi, vendredi=vendredi,
+        samedi=samedi, ortho=ortho)
+    return ortho
+
 
 def update_user(*,
                 user: User,
-                nom:str,
-                prenom:str,
-                email:str,
-                numero_tel:str
+                nom: str,
+                prenom: str,
+                email: str,
+                numero_tel: str
                 ) -> User:
     user.nom = nom.title()
     user.prenom = prenom.title()
@@ -90,13 +97,15 @@ def update_user(*,
     user.save()
     return user
 
+
 def change_password(*,
                     user: User,
                     old_password: str,
                     new_password: str
                     ) -> User:
     if not user.check_password(old_password):
-        raise ValidationError({"old_password":"Le mot de passe actuel est incorrect"})
+        raise ValidationError(
+            {"old_password": "Le mot de passe actuel est incorrect"})
     try:
         validate_password(new_password, user)
     except ValidationError as e:
@@ -104,42 +113,44 @@ def change_password(*,
 
     user.set_password(new_password)
     user.save()
-    return user 
+    return user
+
 
 def initiate_reset_password(*,
-                    user: User
-                    ) -> User:
+                            user: User
+                            ) -> User:
     if not user.has_usable_password():
         raise ValidationError('password invalide')
     send_resetPassword_email.delay(user_id=user.id)
     return user
 
+
 def reset_password(*,
-                    password:str,
-                    uid:str,
-                    token:str
-                    ) -> User:
+                   password: str,
+                   uid: str,
+                   token: str
+                   ) -> User:
     try:
         uid = decode_uid(uid)
         user = User.objects.get(pk=uid)
     except (User.DoesNotExist, ValueError, TypeError, OverflowError):
-        raise ValidationError({"uid":"Utilisateur inconnu"})
+        raise ValidationError({"uid": "Utilisateur inconnu"})
 
-    is_token_valid = default_token_generator.check_token(user,token)
+    is_token_valid = default_token_generator.check_token(user, token)
     if not is_token_valid:
-        raise ValidationError({"token":"Page expiré"})
+        raise ValidationError({"token": "Page expiré"})
 
     try:
         validate_password(password, user)
     except ValidationError as e:
         raise ValidationError({"new_password": list(e.messages)})
-    
+
     user.set_password(password)
     user.save()
-    return user 
+    return user
+
 
 def supprime_user(*,
-                user: User
-                ) :
+                  user: User
+                  ):
     user.delete()
-    

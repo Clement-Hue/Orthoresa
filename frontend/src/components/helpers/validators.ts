@@ -1,6 +1,7 @@
 import moment from 'moment';
 import {
-    ValidatedAbsData, ValidatedRdvData, ErrorRdv, ErrorAbs, RdvData, AbsData, Mode,
+    ValidatedAbsData, ValidatedRdvData, ErrorRdv, ErrorAbs,
+    RdvData, AbsData, Mode, UserData, ErrorUser,
 } from '#interfaces';
 
 export function validateAbs({
@@ -45,4 +46,19 @@ export function validateRdv({ mode } : { mode: Mode}) {
         };
         return { err: null, data };
     };
+}
+
+export function validateUser({
+    nom, prenom, email, numeroTel, ortho, password,
+}: UserData): { err: ErrorUser | null, data: UserData | null } {
+    const err: any = {};
+    if (nom === '') err.nom = 'Ce champ est obligatoire';
+    if (email === '') err.email = 'Ce champ est obligatoire';
+    if (prenom === '') err.prenom = 'Ce champ est obligatoire';
+    if (password === '') err.prenom = 'Ce champ est obligatoire';
+    if (Object.keys(err).length > 0) return { err, data: null };
+    const data: UserData = {
+        email, nom, numeroTel, prenom, ortho, password,
+    };
+    return { err: null, data };
 }

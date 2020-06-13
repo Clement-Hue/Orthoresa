@@ -360,8 +360,8 @@ class PatientCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
         patient = ajout_patient(ortho=request.user, **
                                 serializer.validated_data)
         data = {
-            "id": patient.id, "nom": patient.nom, "prenom": patient.prenom, "is_active": patient.is_active,
-            "rdv_duration": str(Rendez_vous.DUREE_RDV_DEFAULT), "pseudo": patient.Patient.pseudo
+            "id": patient.id, "is_active": patient.is_active,
+            "rdv_duration": str(patient.Patient.rdv_duration), "pseudo": patient.Patient.pseudo
         }
         return Response(data=data, status=status.HTTP_201_CREATED)
 
