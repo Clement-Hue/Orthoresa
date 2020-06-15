@@ -70,7 +70,8 @@ const EditRdv: React.FC<Props> = ({
      * Gére l'envoie du formulaire, émet une erreur si le début est avant la fin
      * ou créer les datas à envoyer à la Base de donnée
      */
-    function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    function handleSubmit(e:
+        React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement, MouseEvent>) {
         e.preventDefault();
         const { err, data } = validateRdv({ mode: Mode.edit })(values);
         if (err) setErrors(err);
@@ -102,7 +103,7 @@ const EditRdv: React.FC<Props> = ({
                 buttonText="Modifier"
                 buttonType="normal"
                 tooltip="Un email sera envoyé au patient"
-                handleConfirme={handleSubmit}
+                handleConfirm={handleSubmit}
                 handleClose={() => setRaisonDialog(false)}
                 handleInputChange={handleInputChange}
             />

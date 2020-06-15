@@ -2,9 +2,9 @@
     "compilerOptions": {
         "target": "es5",
         "lib": [
-        "dom",
-        "dom.iterable",
-        "esnext"
+            "dom",
+            "dom.iterable",
+            "esnext"
         ],
         "allowJs": true,
         "skipLibCheck": true,
@@ -20,17 +20,32 @@
         "noImplicitAny": true,
         "module": "esnext",
         "jsx": "react",
-        "baseUrl": "src", 
+        "baseUrl": "src",
         "paths": {
-            "#components/*": ["components/*"],
-            "#actions/*": ["components/store/actions/*"],
-            "#api": ["components/api"],
-            "#share": ["components/share"],
-            "#helper": ["components/helpers"],
-            "#interfaces": ["components/Interfaces"],
+            "#components/*": [
+                "components/*"
+            ],
+            "#image/*": [
+                "img/*"
+            ],
+            "#actions/*": [
+                "components/store/actions/*"
+            ],
+            "#api": [
+                "components/api"
+            ],
+            "#share": [
+                "components/share"
+            ],
+            "#helper": [
+                "components/helpers"
+            ],
+            "#interfaces": [
+                "components/Interfaces"
+            ],
         }
     },
     "include": [
-    "src"
+        "src"
     ]
 }

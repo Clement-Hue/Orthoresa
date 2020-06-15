@@ -193,7 +193,7 @@ class AgendaContainer extends Component<Props, State> {
                     buttonText="Modifier"
                     buttonType="normal"
                     tooltip="Un email sera envoyé au patient"
-                    handleConfirme={this.confirmRdvDrop}
+                    handleConfirm={this.confirmRdvDrop}
                     handleClose={this.cancelRdvDrop}
                     handleInputChange={this.handleInputChange}
                 />

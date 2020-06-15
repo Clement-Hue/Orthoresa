@@ -4,7 +4,14 @@ export interface UserData {
     email: string,
     numeroTel?: string,
     password?: string,
-    ortho?: string,
+    confirmPassword?: string,
+    orthoId?: number,
+}
+
+export interface OrthoData {
+    id: number,
+    nom: string,
+    prenom: string,
 }
 
 export interface ResetPasswordData {
@@ -28,4 +35,10 @@ export enum UserField {
     CONFIRM_PASSWORD = 'confirmPassword',
     ORTHO = 'ortho',
     NUMERO_TEL = 'numeroTel'
+}
+
+export enum PasswordField {
+    NEW_PASSWORD = 'newPassword',
+    OLD_PASSWORD = 'oldPassword',
+    CONFIRM_PASSWORD = 'confirmPassword',
 }

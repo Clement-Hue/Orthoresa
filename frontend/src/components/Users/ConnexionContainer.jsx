@@ -45,7 +45,7 @@ class ConnexionContainer extends Component {
                         handleClose={this.handleClose}
                     />,
                     inscription: <Inscription
-                        hidenTab={this.hideTab}
+                        hiddenTab={this.hideTab}
                         handleClose={this.handleClose}
                     />,
                     resetPassword: <ResetPassword

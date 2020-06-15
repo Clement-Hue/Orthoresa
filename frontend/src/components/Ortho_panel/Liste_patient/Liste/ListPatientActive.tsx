@@ -107,7 +107,7 @@ interface Props {
     changePatientRdvDuration: (
         patientId: number, e: React.ChangeEvent<{}>, value: number) => void,
     handleDeletePatient: (patientId: number, refused: boolean) => void,
-    changePatientPseudo: (value: string, patientId: number) => void,
+    changePatientPseudo: (value: string, patientId: string) => void,
 }
 
 export default withStyles(styles)(ListPatientActive);

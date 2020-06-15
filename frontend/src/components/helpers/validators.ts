@@ -49,16 +49,17 @@ export function validateRdv({ mode } : { mode: Mode}) {
 }
 
 export function validateUser({
-    nom, prenom, email, numeroTel, ortho, password,
+    nom, prenom, email, numeroTel, orthoId, password, confirmPassword,
 }: UserData): { err: ErrorUser | null, data: UserData | null } {
     const err: any = {};
     if (nom === '') err.nom = 'Ce champ est obligatoire';
     if (email === '') err.email = 'Ce champ est obligatoire';
     if (prenom === '') err.prenom = 'Ce champ est obligatoire';
-    if (password === '') err.prenom = 'Ce champ est obligatoire';
+    if (password === '') err.password = 'Ce champ est obligatoire';
+    if (password !== confirmPassword) err.password = 'Les mots de passe ne correspondent pas';
     if (Object.keys(err).length > 0) return { err, data: null };
     const data: UserData = {
-        email, nom, numeroTel, prenom, ortho, password,
+        email, nom, numeroTel, prenom, orthoId, password,
     };
     return { err: null, data };
 }

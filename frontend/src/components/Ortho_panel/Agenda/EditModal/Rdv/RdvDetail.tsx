@@ -45,7 +45,7 @@ const RdvDetail: React.FC<Props> = ({
                 buttonText="Supprimer"
                 raison={raison}
                 disabled={!raison}
-                handleConfirme={() => handleDelete(raison)}
+                handleConfirm={() => handleDelete(raison)}
                 handleClose={() => setConfirmDelete(false)}
                 handleInputChange={(e) => setRaison(e.target.value)}
             />

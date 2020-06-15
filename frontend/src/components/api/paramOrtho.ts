@@ -37,10 +37,14 @@ export async function updateParamOrtho(data: ParamOrthoData) {
     return axiosAuth.put('/ortho/parametre/update/', res);
 }
 
-export async function getOpenDays() {
-    return axiosAuth.get('/calendrier/jour_ouvert/');
+export async function getOpenDays(): Promise<{ [key:string]:any, nbOpenWeek: number,
+    lundi: Jour, mardi: Jour, mercredi: Jour, jeudi: Jour, vendredi: Jour, samedi: Jour,
+}> {
+    return axiosAuth.get('/calendrier/jour_ouvert/').then((res) => ({
+        ...res.data, nbOpenWeek: res.data.nb_semaineOuverte_rdv,
+    }));
 }
 
-export async function getListHoraire(annee: string, mois: string, jour: string) {
-    return axiosAuth.get(`/calendrier/heureDisponible/${annee}/${mois}/${jour}/`);
+export async function getListHoraire(annee: number, mois: number, jour: number): Promise<string[]> {
+    return axiosAuth.get(`/calendrier/heureDisponible/${annee}/${mois}/${jour}/`).then((res) => res.data);
 }

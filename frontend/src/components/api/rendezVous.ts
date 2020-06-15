@@ -1,4 +1,4 @@
-import { ValidatedRdvData } from '#interfaces';
+import { ValidatedRdvData, RdvPatient } from '#interfaces';
 import axiosAuth from '#components/Axios';
 
 export async function getRdvs(start: string, end: string): Promise<ValidatedRdvData[]> {
@@ -15,8 +15,8 @@ export async function cancelRdv(id: number, raison: string) {
 }
 
 /* liste des rendez-vous du patient */
-export async function getRdvsPatient() {
-    return axiosAuth.get('/calendrier/rendez_vous/');
+export async function getRdvsPatient(): Promise<RdvPatient[]> {
+    return axiosAuth.get('/calendrier/rendez_vous/').then((res) => res.data);
 }
 
 export async function renewRdv(id: number): Promise<ValidatedRdvData> {
@@ -32,6 +32,6 @@ export async function createRdv(data: ValidatedRdvData):Promise<ValidatedRdvData
     return axiosAuth.post('/ortho/rendez_vous/create/', { ...data, patient: data.patientId }).then((res) => res.data);
 }
 
-export async function prendreRdv(data: ValidatedRdvData) {
-    return axiosAuth.post('/calendrier/rendez_vous/create/', data);
+export async function prendreRdv(data: { debut: Date }): Promise<RdvPatient> {
+    return axiosAuth.post('/calendrier/rendez_vous/create/', data).then((res) => res.data);
 }

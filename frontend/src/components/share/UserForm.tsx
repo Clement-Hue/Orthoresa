@@ -16,7 +16,7 @@ const UserForm: React.FC<Props> = ({
     classes, errors, handleInputChange, fields,
     orthoId, listeOrtho,
 }) => (
-    <form noValidate>
+    <>
         {fields.includes(UserField.ORTHO) && (
             <TextField
                 fullWidth
@@ -120,6 +120,7 @@ const UserForm: React.FC<Props> = ({
             <TextField
                 fullWidth
                 margin="dense"
+                type="password"
                 id="password-input"
                 label="Mot de passe"
                 name={UserField.PASSWORD}
@@ -140,6 +141,7 @@ const UserForm: React.FC<Props> = ({
             <TextField
                 fullWidth
                 margin="dense"
+                type="password"
                 id="confirmPassword-input"
                 label="Confirmez votre mot de passe"
                 name={UserField.CONFIRM_PASSWORD}
@@ -156,7 +158,7 @@ const UserForm: React.FC<Props> = ({
                 }}
             />
         )}
-    </form>
+    </>
 );
 
 interface Props {

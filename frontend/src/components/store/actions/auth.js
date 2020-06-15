@@ -1,5 +1,4 @@
 import axios from 'axios';
-import SecureLS from 'secure-ls';
 import ReconnectingWebSocket from 'reconnecting-websocket';
 import TokenStorage from '../tokenStorage';
 import * as actionTypes from '#actions/actionTypes';
@@ -33,22 +32,16 @@ const connectWebsocket = () => (dispatch) => {
     const socket = new ReconnectingWebSocket(`${endpoint}?token=${token}`, null, options);
     dispatch(actionsAlerte.socketMessage(null, socket));
     // websocket onopen event listener
-    socket.onopen = (e) => {
-        console.log('connecté', e);
-    };
+    socket.onopen = (e) => { console.log('connecté', e); };
     socket.onmessage = (e) => {
         const data = JSON.parse(e.data);
         dispatch(actionsAlerte.socketMessage(data, socket));
     };
     // websocket onclose event listener
-    socket.onclose = () => {
-        console.log('Socket fermé');
-    };
+    socket.onclose = () => { console.log('Socket fermé'); };
 
     // websocket onerror event listener
-    socket.onerror = (error) => {
-        console.error('le socket a rencontré une erreur', error);
-    };
+    socket.onerror = (error) => { console.error('le socket a rencontré une erreur', error); };
 };
 
 
@@ -69,12 +62,13 @@ export const authFail = (error) => ({
 export const authLogout = () => ({
     type: actionTypes.AUTH_LOGOUT,
 });
+
 /**
  * Action de déconnection, retire du store le token et l'expirationDate
  */
 export const logout = () => (dispatch, getState) => {
     const { socket } = getState().alerteReducer;
-    if (socket !== null) socket.close();
+    if (socket) socket.close();
     localStorage.clear();
     dispatch(authLogout());
 };
@@ -94,13 +88,11 @@ export const authLogin = (email, password) => (dispatch) => new Promise((resolve
         password,
     })
         .then((response) => {
-            const ls = new SecureLS();
             const { data } = response;
             const { isOrtho } = data;
             // on store les tokens et le role
             TokenStorage.storeToken(data.access);
             TokenStorage.storeRefreshToken(data.refresh);
-            ls.set('role', (isOrtho) ? 'orthophoniste' : 'patient');
             if (isOrtho) {
                 dispatch(connectWebsocket()); // connection websocket si l'user est ortho
                 dispatch(actionsAlerte.nbNewPatient(data.notifications.nb_newPatient));
@@ -122,13 +114,14 @@ export const authLogin = (email, password) => (dispatch) => new Promise((resolve
  * Sinon le déconnecte
  * Rafraichit le refresh token
  */
-export const autoLogin = () => (dispatch, getState) => {
+export const autoLogin = () => (dispatch) => new Promise((resolve, reject) => {
+    dispatch(authStart());
     axios.post('/auth/jwt/verify/', {
         token: TokenStorage.getRefreshToken(),
     })
         .then((response) => {
-            const { isOrtho } = getState().authReducer;
             const { data } = response;
+            const { isOrtho } = data;
             TokenStorage.storeRefreshToken(data.refresh);
             if (isOrtho) {
                 dispatch(connectWebsocket()); // connection websocket si l'user est ortho
@@ -136,8 +129,11 @@ export const autoLogin = () => (dispatch, getState) => {
                 dispatch(actionsAlerte.nbNewRdv(data.notifications.nb_newRdv));
             }
             dispatch(authSuccess(isOrtho));
+            resolve(response);
         })
-        .catch(() => {
+        .catch((error) => {
+            reject(error);
+            dispatch(authFail(error));
             dispatch(logout());
         });
-};
+});

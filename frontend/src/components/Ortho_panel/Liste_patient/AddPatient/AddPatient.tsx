@@ -7,7 +7,7 @@ import { Face } from '@material-ui/icons';
 import { UserForm } from '#components/share';
 import { ButtonNormal } from '#components/share/Buttons';
 import { EMAIL_ALERTE } from '#helper';
-import { ErrorUser, ChangeEvent, UserField } from '#components/Interfaces';
+import { ErrorUser, UserField, ChangeEvent } from '#components/Interfaces';
 
 const styles = () => ({
     dialogPaper: {
@@ -25,30 +25,24 @@ const styles = () => ({
 const AddPatient: React.FC<Props> = ({
     classes, errors, show, loading = false, handleClose, handleInputChange,
     handleSubmit,
-}) => {
-    const handleKeyPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            handleSubmit();
-        }
-    };
-    return (
-        <>
-            <Dialog
-                open={show}
-                fullWidth
-                maxWidth="xs"
-                onClose={handleClose}
-                aria-labelledby="ajout-patient-dialog"
-                PaperProps={{
-                    className: classes.dialogPaper,
-                }}
-            >
-                <DialogTitle className={classes.title}>
-                    <Face className={classes.iconTitle} />
-                    Ajouter un patient
-                </DialogTitle>
-                <DialogContent onKeyPress={handleKeyPress}>
+}) => (
+    <>
+        <Dialog
+            open={show}
+            fullWidth
+            maxWidth="xs"
+            onClose={handleClose}
+            aria-labelledby="ajout-patient-dialog"
+            PaperProps={{
+                className: classes.dialogPaper,
+            }}
+        >
+            <DialogTitle className={classes.title}>
+                <Face className={classes.iconTitle} />
+                Ajouter un patient
+            </DialogTitle>
+            <form noValidate onSubmit={handleSubmit}>
+                <DialogContent>
                     <UserForm
                         fields={[
                             UserField.NOM, UserField.PRENOM, UserField.EMAIL, UserField.NUMERO_TEL,
@@ -61,25 +55,24 @@ const AddPatient: React.FC<Props> = ({
                     <div className="col text-muted">{EMAIL_ALERTE}</div>
                     <ButtonNormal
                         loading={loading}
-                        onClick={handleSubmit}
                         tooltip="Le patient recevra un mot de passe aléatoire"
                     >
                         Ajouter
                     </ButtonNormal>
                 </DialogActions>
-            </Dialog>
-        </>
-    );
-};
+            </form>
+        </Dialog>
+    </>
+);
 
 interface Props {
     classes: { [key:string]: string},
     errors?: ErrorUser,
     loading?: boolean,
     show: boolean,
-    handleInputChange: ((event: ChangeEvent) => void) | undefined,
+    handleInputChange?: (event: ChangeEvent) => void,
     handleClose: () => void,
-    handleSubmit:() => void,
+    handleSubmit:(e: React.FormEvent<HTMLFormElement>) => void,
 }
 
 

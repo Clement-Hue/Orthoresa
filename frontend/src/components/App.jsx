@@ -26,6 +26,9 @@ const ComptePage = lazy(() => import('./Users/Compte/ComptePage'));
 class App extends Component {
     constructor() {
         super();
+        this.state = {
+            isRefreshing: false,
+        };
         this.RdvCreateNotif = this.RdvCreateNotif.bind(this);
         this.RdvCancelNotif = this.RdvCancelNotif.bind(this);
         this.NewPatientNotif = this.NewPatientNotif.bind(this);
@@ -34,9 +37,15 @@ class App extends Component {
     /**
      * Auto-connect au rafraichissement de page.
      */
-    componentDidMount() {
+    async componentDidMount() {
         const { autoLogin } = this.props;
-        autoLogin();
+        this.setState({ isRefreshing: true });
+        try {
+            await autoLogin();
+            this.setState({ isRefreshing: false });
+        } catch (err) {
+            this.setState({ isRefreshing: false });
+        }
     }
 
     /**
@@ -144,6 +153,8 @@ class App extends Component {
     }
 
     render() {
+        const { isRefreshing } = this.state;
+        if (isRefreshing) return <this.loadingPage />;
         return (
             <Router>
                 <NavDrawer />

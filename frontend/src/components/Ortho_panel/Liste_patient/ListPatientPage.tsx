@@ -116,8 +116,8 @@ class ListPatientPage extends Component<Props, State> {
      * @param value: nouveau psuedo
      * @param patientId: id du patient
      */
-    changePatientPseudo(value: string, patientId: number) {
-        this.updatePatient({ pseudo: value }, patientId);
+    changePatientPseudo(value: string, patientId: string) {
+        this.updatePatient({ pseudo: value }, Number(patientId));
     }
 
     /**
@@ -213,7 +213,7 @@ class ListPatientPage extends Component<Props, State> {
                     show={showConfirme}
                     title={`Êtes-vous sûr de vouloir ${refused ? 'refuser' : 'supprimer'} ce patient ? `}
                     buttonText={refused ? 'Refuser' : 'Supprimer'}
-                    handleConfirme={this.deletePatient}
+                    handleConfirm={this.deletePatient}
                     handleClose={this.handleCloseConfirme}
                 >
                     Ce patient sera définitivement supprimé

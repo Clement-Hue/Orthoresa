@@ -19,6 +19,12 @@ export interface ValidatedRdvData extends BaseRdv{
     id?: number,
 }
 
+export interface RdvPatient {
+    id: number,
+    debut: Date,
+    confirme: boolean,
+}
+
 export interface ErrorRdv {
     [key:string]: string | undefined,
     date?: string,

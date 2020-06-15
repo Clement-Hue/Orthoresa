@@ -1,6 +1,6 @@
 import axios from 'axios';
 import axiosAuth from '#components/Axios';
-import { UserData, ResetPasswordData } from '#interfaces';
+import { UserData, ResetPasswordData, OrthoData } from '#interfaces';
 
 export async function updateUser(data: UserData) {
     return axiosAuth.put('/auth/user/update/', { ...data, numero_tel: data.numeroTel });
@@ -34,9 +34,9 @@ export async function inscription(data: UserData, ortho = false) {
     if (ortho) {
         url = '/auth/registration/ortho/';
     }
-    return axios.post(url, data);
+    return axios.post(url, { ...data, numero_tel: data.numeroTel, ortho: data.orthoId });
 }
 
-export async function getListOrtho() {
-    return axios.get('/auth/liste_ortho/');
+export async function getListOrtho(): Promise<OrthoData[]> {
+    return axios.get('/auth/liste_ortho/').then((res) => res.data);
 }
