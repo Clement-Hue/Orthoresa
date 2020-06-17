@@ -5,7 +5,7 @@ import {
 } from '@material-ui/core';
 import moment from 'moment';
 import { ButtonDelete } from '#components/share/Buttons';
-import { RdvPatient } from '#components/Interfaces';
+import { RdvPatient } from '#types';
 
 const styles = () => ({
     tableRow: {

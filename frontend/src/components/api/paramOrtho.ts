@@ -1,5 +1,5 @@
 import axiosAuth from '#components/Axios';
-import { ParamOrthoData, Jour } from '#interfaces';
+import { ParamOrthoData, Jour } from '#types';
 
 export async function getParamOrtho(): Promise<ParamOrthoData> {
     return axiosAuth.get('/ortho/parametre/').then((response) => {

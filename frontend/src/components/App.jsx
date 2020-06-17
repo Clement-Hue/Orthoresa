@@ -26,9 +26,6 @@ const ComptePage = lazy(() => import('./Users/Compte/ComptePage'));
 class App extends Component {
     constructor() {
         super();
-        this.state = {
-            isRefreshing: false,
-        };
         this.RdvCreateNotif = this.RdvCreateNotif.bind(this);
         this.RdvCancelNotif = this.RdvCancelNotif.bind(this);
         this.NewPatientNotif = this.NewPatientNotif.bind(this);
@@ -39,13 +36,7 @@ class App extends Component {
      */
     async componentDidMount() {
         const { autoLogin } = this.props;
-        this.setState({ isRefreshing: true });
-        try {
-            await autoLogin();
-            this.setState({ isRefreshing: false });
-        } catch (err) {
-            this.setState({ isRefreshing: false });
-        }
+        await autoLogin();
     }
 
     /**
@@ -153,7 +144,7 @@ class App extends Component {
     }
 
     render() {
-        const { isRefreshing } = this.state;
+        const { isRefreshing } = this.props;
         if (isRefreshing) return <this.loadingPage />;
         return (
             <Router>
@@ -188,6 +179,7 @@ class App extends Component {
 const mapStateToProps = (state) => ({
     isAuthenticated: state.authReducer.isAuthenticated,
     isOrtho: state.authReducer.isOrtho,
+    isRefreshing: state.authReducer.isRefreshing,
     newPatient: state.alerteReducer.newPatient,
     newRdv: state.alerteReducer.newRdv,
     socketMessage: state.alerteReducer.socketMessage,

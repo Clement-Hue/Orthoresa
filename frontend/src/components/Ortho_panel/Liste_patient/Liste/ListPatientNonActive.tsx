@@ -3,7 +3,7 @@ import {
     Button, Table, TableBody, TableCell, TableContainer, CircularProgress, TableHead, TableRow,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
-import { PatientData } from '#components/Interfaces';
+import { PatientData } from '#types';
 
 const styles = () => ({
     activeButton: {

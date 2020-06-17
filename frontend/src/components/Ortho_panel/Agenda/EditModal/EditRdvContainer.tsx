@@ -3,13 +3,15 @@ import { connect } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 import moment from 'moment';
 import { EventApi } from '@fullcalendar/core';
+import { bindActionCreators } from 'redux';
 import { EditRdv, RdvDetail } from './Rdv';
 import * as api from '#api';
 import * as actionsAlerte from '#actions/alerte';
-import { formatServError } from '#helper';
+import { formatServError } from '#helpers';
 import {
     ValidatedRdvData, RdvData, Mode, Type,
-} from '#interfaces';
+} from '#types';
+import { AppActions } from '#components/store/types/actions';
 
 
 const EditRdvContainer: React.FC<Props> = ({
@@ -80,9 +82,9 @@ const EditRdvContainer: React.FC<Props> = ({
     );
 };
 
-const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, any>) => ({
-    newRdvMinusOne: () => dispatch(actionsAlerte.newRdvMinusOne()),
-    newRdvPlusOne: () => dispatch(actionsAlerte.newRdvPlusOne()),
+const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
+    newRdvMinusOne: bindActionCreators(actionsAlerte.newRdvMinusOne, dispatch),
+    newRdvPlusOne: bindActionCreators(actionsAlerte.newRdvPlusOne, dispatch),
 });
 
 
@@ -91,8 +93,8 @@ interface Props {
     closeModal: () => void,
     deleteEvent: ({ id }: { id: number }, type: Type) => void,
     newEvent: (data: ValidatedRdvData, type: Type) => void,
-    newRdvMinusOne: Function,
-    newRdvPlusOne: Function,
+    newRdvMinusOne: () => void,
+    newRdvPlusOne: () => void,
     rdvData: EventApi,
 }
 

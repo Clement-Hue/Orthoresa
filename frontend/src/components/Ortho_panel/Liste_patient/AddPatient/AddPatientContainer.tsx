@@ -5,10 +5,10 @@ import { Fab } from '@material-ui/core'; import {
 } from '@material-ui/icons';
 import AddPatient from './AddPatient';
 import * as api from '#api';
-import { validateUser, formatServError } from '#helper';
+import { validateUser, formatServError } from '#helpers';
 import {
     PatientData, ErrorUser, UserData, ChangeEvent,
-} from '#interfaces';
+} from '#types';
 
 const styles = () => ({
     iconAdd: {

@@ -1,7 +1,7 @@
 import axiosAuth from '#components/Axios';
 import {
     ValidatedPatientData, PatientActive, PatientData, UserData,
-} from '#interfaces';
+} from '#types';
 
 export async function updatePatient(id: number, data: ValidatedPatientData) {
     return axiosAuth.put(`/ortho/patient/${id}/update/`, { ...data, rdv_duration: data.rdvDuration });

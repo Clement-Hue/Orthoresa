@@ -1,4 +1,4 @@
-import { ValidatedRdvData, RdvPatient } from '#interfaces';
+import { ValidatedRdvData, RdvPatient } from '#types';
 import axiosAuth from '#components/Axios';
 
 export async function getRdvs(start: string, end: string): Promise<ValidatedRdvData[]> {

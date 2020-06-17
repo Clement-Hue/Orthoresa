@@ -8,7 +8,7 @@ import { withStyles } from '@material-ui/core/styles';
 import { ButtonNormal } from '#components/share/Buttons';
 import {
     Jour, ErrorParams, ChangeEvent, Horaire,
-} from '#interfaces';
+} from '#types';
 
 const styles = (theme: any) => ({
     formControl: {

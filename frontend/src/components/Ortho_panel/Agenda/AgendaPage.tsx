@@ -4,10 +4,11 @@ import FullCalendar from '@fullcalendar/react';
 import { EventInput, BusinessHoursInput } from '@fullcalendar/core';
 import Agenda from './Agenda';
 import * as api from '#api';
-import { isOfType } from '#helper';
+import { isOfType } from '#helpers';
 import {
-    ValidatedAbsData, ValidatedRdvData, Type, SocketRdvData, SocketEvent,
-} from '#interfaces';
+    ValidatedAbsData, ValidatedRdvData, Type, SocketRdvData, SocketEvent, SocketPatientData,
+} from '#types';
+import { AppState } from '#components/store/store';
 
 const COLOR_RDV_CONFIRME = '#7fdae6';
 const COLOR_RDV_NON_CONFIRME = '#2737d6';
@@ -159,7 +160,7 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
         if (!socketMessage) return;
         const { event } = socketMessage;
         const handler = getEventHandler(event);
-        if (handler) handler(socketMessage, Type.rdv);
+        if (handler) handler(socketMessage as SocketRdvData, Type.rdv);
     }, [socketMessage]);
 
     /**
@@ -205,12 +206,12 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
     );
 };
 
-const mapStateToProps = (state: any) => ({
+const mapStateToProps = (state: AppState) => ({
     socketMessage: state.alerteReducer.socketMessage,
 });
 
 interface Props {
-    socketMessage?: SocketRdvData,
+    socketMessage?: SocketRdvData | SocketPatientData,
 }
 
 export default connect(mapStateToProps)(AgendaPage);

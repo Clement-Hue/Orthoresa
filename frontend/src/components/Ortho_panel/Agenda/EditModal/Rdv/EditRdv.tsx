@@ -3,14 +3,16 @@ import { DialogTitle } from '@material-ui/core';
 import moment from 'moment';
 import { ThunkDispatch } from 'redux-thunk';
 import { connect } from 'react-redux';
+import { bindActionCreators } from 'redux';
 import * as api from '#api';
 import RendezVousForm from '../../share/RendezVousForm';
 import * as actionsAlerte from '#actions/alerte';
 import { RaisonDialog } from '#share';
-import { validateRdv, formatServError } from '#helper';
+import { validateRdv, formatServError } from '#helpers';
 import {
     ValidatedRdvData, Type, RdvData, Mode, ErrorRdv,
-} from '#interfaces';
+} from '#types';
+import { AppActions } from '#components/store/types/actions';
 
 
 const EditRdv: React.FC<Props> = ({
@@ -125,8 +127,8 @@ const EditRdv: React.FC<Props> = ({
     );
 };
 
-const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, any>) => ({
-    newRdvMinusOne: () => dispatch(actionsAlerte.newRdvMinusOne()),
+const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
+    newRdvMinusOne: bindActionCreators(actionsAlerte.newRdvMinusOne, dispatch),
 });
 
 interface Props {

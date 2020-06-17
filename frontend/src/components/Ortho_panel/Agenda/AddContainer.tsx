@@ -5,7 +5,7 @@ import moment from 'moment';
 import { AddAbsContainer, AddRdvContainer } from './AddModal';
 import {
     ValidatedAbsData, ValidatedRdvData, Type, SelectedCell,
-} from '#interfaces';
+} from '#types';
 
 const styles = () => ({});
 

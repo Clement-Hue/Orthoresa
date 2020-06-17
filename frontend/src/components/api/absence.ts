@@ -1,4 +1,4 @@
-import { ValidatedAbsData } from '#interfaces';
+import { ValidatedAbsData } from '#types';
 import axiosAuth from '#components/Axios';
 
 export async function getAbsences(start: string, end: string): Promise<ValidatedAbsData[]> {

@@ -21,6 +21,7 @@ const styles = () => ({
     },
     link: {
         fontSize: 12,
+        margin: '0 10px',
         color: '#160b03',
         '&:hover': {
             color: '#f5d4bc',

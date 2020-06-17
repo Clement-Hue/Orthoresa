@@ -4,9 +4,8 @@ import {
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import moment from 'moment';
-import { EditField } from '#components/share';
-import { ButtonDelete } from '#components/share/Buttons';
-import { PatientData, ChangeEvent } from '#components/Interfaces';
+import { EditField, ButtonDelete } from '#share';
+import { PatientData, ChangeEvent } from '#types';
 
 const styles = () => ({
     rowTitle: {

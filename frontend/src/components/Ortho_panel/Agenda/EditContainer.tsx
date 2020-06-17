@@ -3,7 +3,7 @@ import { EventApi } from '@fullcalendar/core';
 import { EditAbsContainer, EditRdvContainer } from './EditModal';
 import {
     Type, ValidatedAbsData, ValidatedRdvData,
-} from '#interfaces';
+} from '#types';
 
 const EditContainer: React.FC<Props> = ({
     updateEvent, deleteEvent, closeModal, eventData, type,

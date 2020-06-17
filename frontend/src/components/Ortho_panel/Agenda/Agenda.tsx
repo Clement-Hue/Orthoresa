@@ -17,7 +17,7 @@ import { RaisonDialog } from '#share';
 import {
     Type, Mode, ValidatedAbsData, ValidatedRdvData, SelectedCell,
     EventDropInfo, EventClick, EventResizeInfo,
-} from '#components/Interfaces';
+} from '#types';
 
 
 class AgendaContainer extends Component<Props, State> {

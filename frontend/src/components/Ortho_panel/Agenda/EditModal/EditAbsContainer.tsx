@@ -4,11 +4,11 @@ import moment from 'moment';
 import { EventApi } from '@fullcalendar/core';
 import * as api from '#api';
 import AbsenceForm from '../share/AbsenceForm';
-import { validateAbs, formatServError, useFormValidation } from '#helper';
+import { validateAbs, formatServError, useFormValidation } from '#helpers';
 import
 {
     AbsData, ValidatedAbsData, Mode, Type,
-} from '#interfaces';
+} from '#types';
 
 
 const EditAbsContainer: React.FC<Props> = ({

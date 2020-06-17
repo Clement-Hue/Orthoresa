@@ -4,7 +4,7 @@ import {
 } from '@material-ui/core';
 import { ButtonDelete, ButtonNormal } from './Buttons';
 import ShowErrors from './ShowErrors';
-import { ChangeEvent } from '#components/Interfaces';
+import { ChangeEvent } from '#types';
 
 
 const RaisonDialog: React.FC<Props> = ({
@@ -23,7 +23,7 @@ const RaisonDialog: React.FC<Props> = ({
         </DialogTitle>
         <DialogContent>
             <ShowErrors errors={errors} />
-            {!errors?.length && (
+            {!errors && (
                 <FormControl fullWidth>
                     <InputLabel htmlFor="raison-input">Raison</InputLabel>
                     <Input
@@ -43,7 +43,7 @@ const RaisonDialog: React.FC<Props> = ({
             <Button onClick={handleClose} color="primary">
                 Annuler
             </Button>
-            {!errors?.length && buttonType === 'delete' && (
+            {!errors && buttonType === 'delete' && (
                 <ButtonDelete
                     onClick={handleConfirm}
                     disabled={disabled}
@@ -52,7 +52,7 @@ const RaisonDialog: React.FC<Props> = ({
                     {buttonText}
                 </ButtonDelete>
             )}
-            {!errors?.length && buttonType === 'normal' && (
+            {!errors && buttonType === 'normal' && (
                 <ButtonNormal
                     onClick={handleConfirm}
                     disabled={disabled}

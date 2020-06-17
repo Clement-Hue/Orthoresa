@@ -6,8 +6,8 @@ import {
 import { Face } from '@material-ui/icons';
 import { UserForm } from '#components/share';
 import { ButtonNormal } from '#components/share/Buttons';
-import { EMAIL_ALERTE } from '#helper';
-import { ErrorUser, UserField, ChangeEvent } from '#components/Interfaces';
+import { EMAIL_ALERTE } from '#helpers';
+import { ErrorUser, UserField, ChangeEvent } from '#types';
 
 const styles = () => ({
     dialogPaper: {

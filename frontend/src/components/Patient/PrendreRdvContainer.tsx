@@ -5,7 +5,7 @@ import {
 } from '@material-ui/core';
 import { Close } from '@material-ui/icons';
 import StepperContainer from './PrendreRdv';
-import { RdvPatient } from '#components/Interfaces';
+import { RdvPatient } from '#types';
 
 const styles = () => ({
     paperDialog: {

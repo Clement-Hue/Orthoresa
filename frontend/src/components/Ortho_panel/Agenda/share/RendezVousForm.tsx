@@ -1,20 +1,12 @@
 import React from 'react';
 import {
-    DialogActions,
-    DialogContent,
-    FormControl,
-    FormControlLabel,
-    FormGroup,
-    Input,
-    InputLabel,
-    MenuItem,
-    Switch,
-    TextField,
+    DialogActions, DialogContent, FormControl, FormControlLabel, FormGroup, Input,
+    InputLabel, MenuItem, Switch, TextField,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
-import { EMAIL_ALERTE } from '#helper';
+import { EMAIL_ALERTE } from '#helpers';
 import { ShowErrors, ButtonNormal } from '#share';
-import { ErrorRdv, RdvData, PatientActive } from '#components/Interfaces';
+import { ErrorRdv, RdvData, PatientActive } from '#types';
 
 const styles = () => ({
     input: {

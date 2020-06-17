@@ -3,8 +3,8 @@ import * as api from '#api';
 import { AbsenceForm } from '../share';
 import {
     AbsData, ErrorAbs, ValidatedAbsData, Type, Mode,
-} from '#interfaces';
-import { validateAbs, useFormValidation } from '#helper';
+} from '#types';
+import { validateAbs, useFormValidation } from '#helpers';
 
 const AddAbsContainer: React.FC<Props> = ({
     dateDebut, dateFin, heureDebut, heureFin, newEvent, closeModal,

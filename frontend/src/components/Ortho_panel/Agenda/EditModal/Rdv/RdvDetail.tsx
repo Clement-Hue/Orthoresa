@@ -10,8 +10,8 @@ import moment from 'moment';
 import { withStyles } from '@material-ui/core/styles';
 import FooterDialog from '../../share/FooterDialog';
 import { RaisonDialog, ShowErrors } from '#share';
-import { RENEW_MESSAGE, EMAIL_ALERTE } from '#helper';
-import { ErrorRdv, RdvData } from '#interfaces';
+import { RENEW_MESSAGE, EMAIL_ALERTE } from '#helpers';
+import { ErrorRdv, RdvData } from '#types';
 
 const WarningMessage = withStyles({
     root: {

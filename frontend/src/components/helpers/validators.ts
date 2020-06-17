@@ -2,7 +2,7 @@ import moment from 'moment';
 import {
     ValidatedAbsData, ValidatedRdvData, ErrorRdv, ErrorAbs,
     RdvData, AbsData, Mode, UserData, ErrorUser,
-} from '#interfaces';
+} from '#types';
 
 export function validateAbs({
     dateDebut, dateFin, heureDebut, heureFin, raison = '',
@@ -49,17 +49,18 @@ export function validateRdv({ mode } : { mode: Mode}) {
 }
 
 export function validateUser({
-    nom, prenom, email, numeroTel, orthoId, password, confirmPassword,
+    nom, prenom, email, numeroTel, orthoId, password, confirmPassword, oldPassword,
 }: UserData): { err: ErrorUser | null, data: UserData | null } {
     const err: any = {};
     if (nom === '') err.nom = 'Ce champ est obligatoire';
     if (email === '') err.email = 'Ce champ est obligatoire';
     if (prenom === '') err.prenom = 'Ce champ est obligatoire';
     if (password === '') err.password = 'Ce champ est obligatoire';
-    if (password !== confirmPassword) err.password = 'Les mots de passe ne correspondent pas';
+    if (oldPassword === '') err.oldPassword = 'Ce champ est obligatoire';
+    if (password && confirmPassword && password !== confirmPassword) err.password = 'Les mots de passe ne correspondent pas';
     if (Object.keys(err).length > 0) return { err, data: null };
     const data: UserData = {
-        email, nom, numeroTel, prenom, orthoId, password,
+        email, nom, numeroTel, prenom, orthoId, password, oldPassword,
     };
     return { err: null, data };
 }

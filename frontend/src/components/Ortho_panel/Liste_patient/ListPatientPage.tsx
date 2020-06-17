@@ -4,15 +4,18 @@ import { connect } from 'react-redux';
 import moment from 'moment';
 import 'moment-duration-format';
 import { ThunkDispatch } from 'redux-thunk';
+import { bindActionCreators } from 'redux';
 import * as api from '#api';
 import AddPatientContainer from './AddPatient';
 import { Feedback, ConfirmDialog } from '#components/share';
 import { ListPatientActive, ListPatientNonActive } from './Liste';
 import * as actionsAlerte from '#actions/alerte';
 import {
-    SocketPatientData, SocketEvent, ValidatedPatientData, PatientData,
-} from '#components/Interfaces';
-import { formatServError } from '#helper';
+    SocketPatientData, SocketEvent, ValidatedPatientData, PatientData, SocketRdvData,
+} from '#types';
+import { formatServError } from '#helpers';
+import { AppState } from '#components/store/store';
+import { AppActions } from '#components/store/types/actions';
 
 
 class ListPatientPage extends Component<Props, State> {
@@ -50,7 +53,7 @@ class ListPatientPage extends Component<Props, State> {
     componentDidUpdate(prevProps: Props) {
         const { socketMessage } = this.props;
         if (socketMessage && prevProps.socketMessage !== socketMessage) {
-            this.socketListener(socketMessage);
+            this.socketListener(socketMessage as SocketPatientData);
         }
     }
 
@@ -240,17 +243,17 @@ class ListPatientPage extends Component<Props, State> {
 }
 
 
-const mapStateToProps = (state: any) => ({
+const mapStateToProps = (state: AppState) => ({
     socketMessage: state.alerteReducer.socketMessage,
 });
 
-const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, any>) => ({
-    newPatientMinusOne: () => dispatch(actionsAlerte.newPatientMinusOne()),
+const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
+    newPatientMinusOne: bindActionCreators(actionsAlerte.newPatientMinusOne, dispatch),
 });
 
 interface Props {
     newPatientMinusOne: Function,
-    socketMessage?: SocketPatientData,
+    socketMessage?: SocketRdvData | SocketPatientData,
 }
 
 interface State {

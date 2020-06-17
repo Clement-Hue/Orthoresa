@@ -4,7 +4,7 @@ import {
     Mail, Person, Phone, Lock,
 } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
-import { ErrorUser, ChangeEvent, UserField } from '#interfaces';
+import { ErrorUser, ChangeEvent, UserField } from '#types';
 
 const styles = () => ({
     input: {

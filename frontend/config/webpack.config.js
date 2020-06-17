@@ -294,9 +294,9 @@ module.exports = function(webpackEnv) {
         "#image": path.resolve(paths.appSrc, "img"),
         "#root": path.resolve(paths.appSrc),
         "#api": path.resolve(paths.appSrc, "components/api"),
-        "#helper": path.resolve(paths.appSrc, "components/helpers"),
+        "#helpers": path.resolve(paths.appSrc, "components/helpers"),
         "#share": path.resolve(paths.appSrc, "components/share"),
-        "#interfaces": path.resolve(paths.appSrc, "components/Interfaces"),
+        "#types": path.resolve(paths.appSrc, "components/types"),
         'react-native': 'react-native-web',
         // Allows for better profiling with ReactDevTools
         ...(isEnvProductionProfile && {
@@ -338,7 +338,7 @@ module.exports = function(webpackEnv) {
           use: [
             {
               options: {
-                cache: true,
+                cache: false,
                 formatter: require.resolve('react-dev-utils/eslintFormatter'),
                 eslintPath: require.resolve('eslint'),
                 resolvePluginsRelativeTo: __dirname,

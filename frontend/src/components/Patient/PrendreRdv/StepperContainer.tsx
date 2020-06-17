@@ -6,7 +6,7 @@ import {
 import moment from 'moment';
 import * as api from '#api';
 import StepSwitch from './StepSwitch';
-import { RdvPatient } from '#components/Interfaces';
+import { RdvPatient } from '#types';
 
 const styles = (theme: Theme) => ({
     center: {

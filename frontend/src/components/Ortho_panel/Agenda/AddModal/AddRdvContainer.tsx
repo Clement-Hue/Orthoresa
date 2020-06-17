@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 import * as api from '#api';
@@ -6,8 +7,9 @@ import * as actionsAlerte from '#actions/alerte';
 import RendezVousForm from '../share/RendezVousForm';
 import {
     RdvData, ValidatedRdvData, Type, Mode, ErrorRdv, PatientActive,
-} from '#interfaces';
-import { validateRdv, useFormValidation } from '#helper';
+} from '#types';
+import { validateRdv, useFormValidation } from '#helpers';
+import { AppActions } from '#components/store/types/actions';
 
 
 const AddRdvContainer: React.FC<Props> = ({
@@ -51,14 +53,14 @@ const AddRdvContainer: React.FC<Props> = ({
     );
 };
 
-const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, any>) => ({
-    newRdvPlusOne: () => dispatch(actionsAlerte.newRdvPlusOne()),
+const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
+    newRdvPlusOne: bindActionCreators(actionsAlerte.newRdvPlusOne, dispatch),
 });
 
 interface Props {
     closeModal: () => void,
     newEvent: (data: ValidatedRdvData, type: Type) => void,
-    newRdvPlusOne: Function,
+    newRdvPlusOne: () => void,
     date: string,
     heureDebut: string,
     heureFin: string,

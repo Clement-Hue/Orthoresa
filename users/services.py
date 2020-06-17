@@ -48,9 +48,10 @@ def create_patient(*,
     # notification à l'ortho qu'un patient s'est inscrit par lui-même
     if (self_inscription == True):
         channel_layer = get_channel_layer()
-        pat = model_to_dict(patient)
-        pat["rdvDuration"] = str(patient.Patient.rdv_duration),
-        pat['pseudo'] = patient.Patient.pseudo
+        pat = {
+            "id": patient.id, "rdvDuration":  str(patient.Patient.rdv_duration),
+            "pseudo": patient.Patient.pseudo, "isActive":  patient.is_active,
+        }
         async_to_sync(channel_layer.group_send)(
             ortho.group_name, {
                 "type": "ortho_notification",
@@ -105,11 +106,11 @@ def change_password(*,
                     ) -> User:
     if not user.check_password(old_password):
         raise ValidationError(
-            {"old_password": "Le mot de passe actuel est incorrect"})
+            {"oldPassword": "Le mot de passe actuel est incorrect"})
     try:
         validate_password(new_password, user)
     except ValidationError as e:
-        raise ValidationError({"new_password": list(e.messages)})
+        raise ValidationError({"password": list(e.messages)})
 
     user.set_password(new_password)
     user.save()
@@ -143,7 +144,7 @@ def reset_password(*,
     try:
         validate_password(password, user)
     except ValidationError as e:
-        raise ValidationError({"new_password": list(e.messages)})
+        raise ValidationError({"password": list(e.messages)})
 
     user.set_password(password)
     user.save()

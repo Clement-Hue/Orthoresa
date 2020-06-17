@@ -4,8 +4,8 @@ import * as api from '#api';
 import ListRdv from './ListRdv';
 import { ConfirmDialog, RaisonDialog, ButtonNormal } from '#share';
 import PrendreRdvContainer from './PrendreRdvContainer';
-import { RdvPatient, ChangeEvent } from '#interfaces';
-import { formatServError } from '#helper';
+import { RdvPatient, ChangeEvent } from '#types';
+import { formatServError } from '#helpers';
 
 class ListeRdvPage extends Component<null, State> {
     constructor(props: null) {
