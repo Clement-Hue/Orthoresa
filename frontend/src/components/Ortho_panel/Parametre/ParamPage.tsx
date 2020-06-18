@@ -7,8 +7,8 @@ import {
     Jour, ErrorParams, ChangeEvent, Horaire,
 } from '#types';
 
-class ParamPage extends Component<null, State> {
-    constructor(props: null) {
+class ParamPage extends Component<{}, State> {
+    constructor(props: {}) {
         super(props);
         this.state = {
             jours: [],

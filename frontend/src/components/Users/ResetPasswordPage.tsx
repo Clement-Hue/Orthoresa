@@ -10,7 +10,6 @@ import {
 } from '#types';
 import { validateUser, formatServError } from '#helpers';
 
-
 class ResetPasswordPage extends Component<Props, State> {
     constructor(props: Props) {
         super(props);
@@ -37,7 +36,8 @@ class ResetPasswordPage extends Component<Props, State> {
      * coincide, si tous les champs ont été remplis et prépare les data a envoyé
      * au serveur
      */
-    handleNewPassword() {
+    handleNewPassword(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
         const { password, confirmPassword } = this.state;
         const { match } = this.props;
         const { err, data } = validateUser({
@@ -72,7 +72,7 @@ class ResetPasswordPage extends Component<Props, State> {
                     Votre mot de passe a bien été changé, vous pouvez à présent vous connecter
                 </Container>
             ) : (
-                <Container>
+                <Container maxWidth="xs">
                     <Typography variant="h6"> Changement de mot de passe  </Typography>
                     <form noValidate onSubmit={this.handleNewPassword}>
                         <PasswordForm
@@ -97,6 +97,6 @@ interface State {
     confirmPassword: string,
 }
 
-interface Props extends RouteComponentProps<{uid: string, token: string}>{}
+interface Props extends RouteComponentProps<{uid: string, token: string}>{ }
 
 export default ResetPasswordPage;

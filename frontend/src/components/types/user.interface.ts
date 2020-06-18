@@ -23,6 +23,9 @@ export interface ResetPasswordData {
 
 export interface ErrorUser {
     [key:string]: string | undefined,
+    confirmPassword?: string,
+    oldPassword?: string,
+    password?: string,
     email?: string,
     nom?: string,
     prenom?: string

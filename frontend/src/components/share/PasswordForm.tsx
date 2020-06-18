@@ -3,7 +3,7 @@ import {
     InputAdornment, TextField,
 } from '@material-ui/core';
 import { Lock } from '@material-ui/icons';
-import { ChangeEvent, PasswordField } from '#types';
+import { ChangeEvent, PasswordField, ErrorUser } from '#types';
 
 
 const PasswordForm: React.FC<Props> = ({
@@ -63,10 +63,10 @@ const PasswordForm: React.FC<Props> = ({
                 id="confirm-password-input"
                 label="Confirmez votre nouveau mot de passe"
                 name={PasswordField.CONFIRM_PASSWORD}
-                error={!!errors?.password}
+                error={!!errors?.confirmPassword}
                 placeholder="Confirmez votre nouveau mot de passe"
                 onChange={handleInputChange}
-                helperText={errors?.password}
+                helperText={errors?.confirmPassword}
                 InputProps={{
                     startAdornment: (
                         <InputAdornment position="start">
@@ -82,7 +82,7 @@ const PasswordForm: React.FC<Props> = ({
 
 interface Props {
     handleInputChange: (e: ChangeEvent) => void,
-    errors?: { [key:string]: string | undefined},
+    errors?: ErrorUser,
     fields: Array<PasswordField>,
     classes?: string,
 }

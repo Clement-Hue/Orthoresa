@@ -7,8 +7,8 @@ import PrendreRdvContainer from './PrendreRdvContainer';
 import { RdvPatient, ChangeEvent } from '#types';
 import { formatServError } from '#helpers';
 
-class ListeRdvPage extends Component<null, State> {
-    constructor(props: null) {
+class ListeRdvPage extends Component<{}, State> {
+    constructor(props: {}) {
         super(props);
         this.state = {
             loading: false,

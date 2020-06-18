@@ -241,7 +241,7 @@ interface Props {
     deleteEvent: ({ id }: { id: number; }, type: Type) => void,
     updateRdv: (data: ValidatedRdvData, id: number) => Promise<void>,
     updateAbs: (data: ValidatedAbsData, id: number) => Promise<void>,
-    calendarRef: React.RefObject<FullCalendar>,
+    calendarRef: React.MutableRefObject<FullCalendar | null>,
     businessHours:BusinessHoursInput,
     nbOpenWeek: number,
 }

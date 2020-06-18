@@ -11,8 +11,8 @@ export enum ConnexionModal {
     RESET_PASSWORD = 'resetPassword'
 }
 
-class ConnexionContainer extends Component<null, State> {
-    constructor(props: null) {
+class ConnexionContainer extends Component<{}, State> {
+    constructor(props: {}) {
         super(props);
         this.state = {
             show: false,

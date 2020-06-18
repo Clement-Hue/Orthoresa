@@ -7,6 +7,8 @@ import moment from 'moment';
 import * as api from '#api';
 import StepSwitch from './StepSwitch';
 import { RdvPatient } from '#types';
+import { formatServError } from '#helpers';
+import { Feedback } from '#share';
 
 const styles = (theme: Theme) => ({
     center: {
@@ -31,6 +33,7 @@ class StepperContainer extends Component<Props, State> {
     constructor(props: Props) {
         super(props);
         this.state = {
+            errors: undefined,
             date: undefined,
             listHoraire: [],
             listDate: [],
@@ -46,6 +49,7 @@ class StepperContainer extends Component<Props, State> {
         this.createRdv = this.createRdv.bind(this);
         this.handleSuivant = this.handleSuivant.bind(this);
         this.handleRetour = this.handleRetour.bind(this);
+        this.handleCloseAlert = this.handleCloseAlert.bind(this);
     }
 
     /**
@@ -54,7 +58,6 @@ class StepperContainer extends Component<Props, State> {
     componentDidMount() {
         this.getOpenDays();
     }
-
 
     static getDerivedStateFromProps(nextProps: Props, prevState: State) {
         if (prevState.loading === true) return { loading: false };
@@ -84,17 +87,22 @@ class StepperContainer extends Component<Props, State> {
      */
     getEtape = () => ['Sélectionnez une date', 'Sélectionnez une heure', 'Validation'];
 
+
     /**
      * Charge la liste des horaires disponbile pour un jour donnée et met à jour
      * le state date (date choisit) et passe à l'étape 2 du stepper
      * @param {Date} date: jour sur lequel l'utilisateur à cliqué
      */
     async getListHoraire(date: Date) {
-        const listHoraire = await api.getListHoraire(
-            date.getFullYear(), date.getMonth() + 1, date.getDate(),
-        );
-        this.setState({ listHoraire, date });
-        this.handleSuivant();
+        try {
+            const listHoraire = await api.getListHoraire(
+                date.getFullYear(), date.getMonth() + 1, date.getDate(),
+            );
+            this.setState({ listHoraire, date });
+            this.handleSuivant();
+        } catch (err) {
+            this.setState({ errors: formatServError(err) });
+        }
     }
 
     /**
@@ -112,6 +120,10 @@ class StepperContainer extends Component<Props, State> {
         this.setState({ listDate });
     }
 
+    handleCloseAlert(event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') {
+        if (reason === 'clickaway') return;
+        this.setState({ errors: undefined });
+    }
 
     /**
      * Permet de passé à l'étape suivante
@@ -152,7 +164,7 @@ class StepperContainer extends Component<Props, State> {
             this.handleSuivant();
             newRdv(newRdvData);
         } catch (err) {
-            this.setState({ loading: false });
+            this.setState({ loading: false, errors: formatServError(err) });
         }
     }
 
@@ -173,12 +185,16 @@ class StepperContainer extends Component<Props, State> {
     render() {
         const { classes, handleClose } = this.props;
         const {
-            etapeActive, loading, listDate, listHoraire, dataRdv,
+            etapeActive, loading, listDate, listHoraire, dataRdv, errors,
         } = this.state;
         const etapes = this.getEtape();
         const date = moment(dataRdv?.debut).format('dddd DD MMMM à HH:mm');
         return (
             <Container maxWidth="md">
+                <Feedback
+                    errors={errors}
+                    handleClose={this.handleCloseAlert}
+                />
                 <Stepper className={classes.stepper} activeStep={etapeActive} alternativeLabel>
                     {etapes.map((label) => (
                         <Step key={label}>
@@ -225,6 +241,7 @@ interface State {
     minDate: Date,
     maxDate?: Date,
     etapeActive: number,
+    errors?: { [key:string]: string | undefined},
 }
 
 interface Props {

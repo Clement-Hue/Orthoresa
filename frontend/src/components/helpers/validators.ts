@@ -29,12 +29,8 @@ export function validateRdv({ mode } : { mode: Mode}) {
         const err: ErrorRdv = {};
         const startDateTime = moment(`${date} ${heureDebut}`).toDate();
         const endDateTime = moment(`${date} ${heureFin}`).toDate();
-        if (!patientId && mode === Mode.add) {
-            err.patient = 'Veuillez choisir un patient';
-        }
-        if (startDateTime >= endDateTime) {
-            err.date = 'Veuillez saisir des heures correctes';
-        }
+        if (!patientId && mode === Mode.add) err.patient = 'Veuillez choisir un patient';
+        if (startDateTime >= endDateTime) err.date = 'Veuillez saisir des heures correctes';
         if (Object.keys(err).length > 0) return { err, data: null };
         const data: ValidatedRdvData = {
             debut: startDateTime,
@@ -57,7 +53,11 @@ export function validateUser({
     if (prenom === '') err.prenom = 'Ce champ est obligatoire';
     if (password === '') err.password = 'Ce champ est obligatoire';
     if (oldPassword === '') err.oldPassword = 'Ce champ est obligatoire';
-    if (password && confirmPassword && password !== confirmPassword) err.password = 'Les mots de passe ne correspondent pas';
+    if (confirmPassword === '') err.confirmPassword = 'Ce champ est obligatoire';
+    if (password && confirmPassword && password !== confirmPassword) {
+        err.password = 'Les mots de passe ne correspondent pas';
+        err.confirmPassword = 'Les mots de passe ne correspondent pas';
+    }
     if (Object.keys(err).length > 0) return { err, data: null };
     const data: UserData = {
         email, nom, numeroTel, prenom, orthoId, password, oldPassword,

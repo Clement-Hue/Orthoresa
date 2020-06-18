@@ -135,11 +135,11 @@ def reset_password(*,
         uid = decode_uid(uid)
         user = User.objects.get(pk=uid)
     except (User.DoesNotExist, ValueError, TypeError, OverflowError):
-        raise ValidationError({"uid": "Utilisateur inconnu"})
+        raise ValidationError({"password": "Utilisateur inconnu"})
 
     is_token_valid = default_token_generator.check_token(user, token)
     if not is_token_valid:
-        raise ValidationError({"token": "Page expiré"})
+        raise ValidationError({"password": "Page expiré"})
 
     try:
         validate_password(password, user)

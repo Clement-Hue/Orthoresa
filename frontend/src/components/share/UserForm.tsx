@@ -146,9 +146,9 @@ const UserForm: React.FC<Props> = ({
                 label="Confirmez votre mot de passe"
                 name={UserField.CONFIRM_PASSWORD}
                 placeholder="Confirmez votre mot de passe"
-                error={!!errors?.password}
+                error={!!errors?.confirmPassword}
                 onChange={handleInputChange}
-                helperText={errors?.password}
+                helperText={errors?.confirmPassword}
                 InputProps={{
                     startAdornment: (
                         <InputAdornment position="start">
