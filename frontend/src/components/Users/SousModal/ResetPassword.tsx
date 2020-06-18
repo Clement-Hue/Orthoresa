@@ -55,7 +55,8 @@ class ResetPassword extends Component<Props, State> {
      * Vérifie le formulaire de reset password.
      * Emet une erreur si le champ est envoyé vide
      */
-    handleResetPassword() {
+    handleResetPassword(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
         const { email } = this.state;
         const { err, data } = validateUser({ email });
         if (err) this.setState({ errors: err });
