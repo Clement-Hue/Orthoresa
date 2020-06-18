@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "10": "0.0.1",
     "@babel/core": "7.8.4",
     "@fullcalendar/core": "^4.4.2",
     "@fullcalendar/daygrid": "^4.4.2",
@@ -17,6 +16,12 @@
     "@svgr/webpack": "4.3.3",
     "@testing-library/jest-dom": "^4.2.4",
     "@testing-library/user-event": "^7.2.1",
+    "@types/fullcalendar": "^3.8.0",
+    "@types/moment-duration-format": "^2.2.2",
+    "@types/node": "^14.0.11",
+    "@types/react": "^16.9.35",
+    "@types/react-dom": "^16.9.8",
+    "@types/react-router-dom": "^5.1.5",
     "@typescript-eslint/eslint-plugin": "^2.34.0",
     "@typescript-eslint/parser": "^2.34.0",
     "@welldone-software/why-did-you-render": "^4.2.5",
@@ -78,12 +83,12 @@
     "react-transition-group": "^4.4.1",
     "reconnecting-websocket": "^4.4.0",
     "redux": "^4.0.5",
+    "redux-devtools-extension": "^2.13.8",
     "redux-thunk": "^2.3.0",
     "resolve": "1.15.0",
     "resolve-url-loader": "3.1.1",
     "sass-loader": "8.0.2",
     "save": "^2.4.0",
-    "secure-ls": "^1.2.6",
     "semver": "6.3.0",
     "style-loader": "0.23.1",
     "terser-webpack-plugin": "2.3.4",
@@ -118,13 +123,6 @@
         "error",
         4
       ],
-      "react/no-unescaped-entities": "off",
-      "import/no-unresolved": "off",
-      "semi": [
-        "error",
-        "always"
-      ],
-      "no-var": "error",
       "react/jsx-indent": [
         "error",
         4
@@ -133,7 +131,21 @@
         "error",
         4
       ],
-      "import/extensions": "off"
+      "react/no-unescaped-entities": "off",
+      "import/no-unresolved": "off",
+      "no-var": "error",
+      "import/extensions": "off",
+      "react/jsx-filename-extension": [
+        1,
+        {
+          "extensions": [
+            ".jsx",
+            ".tsx",
+            ".ts"
+          ]
+        }
+      ],
+      "react/prop-types": "off"
     }
   },
   "browserslist": {
@@ -211,8 +223,8 @@
   "devDependencies": {
     "@testing-library/react": "^10.2.1",
     "@types/jest": "^25.2.3",
+    "@types/react-redux": "^7.1.9",
     "axios-mock-adapter": "^1.18.1",
-    "i": "^0.3.6",
     "npm": "^6.14.5",
     "react-test-renderer": "^16.13.1",
     "redux-mock-store": "^1.5.4"
