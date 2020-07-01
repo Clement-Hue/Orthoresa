@@ -137,7 +137,7 @@ class AgendaContainer extends Component<Props, State> {
     openWeek(dayInfo: {view: View; date: Date; allDay?: boolean | undefined; el: HTMLElement}) {
         const { nbOpenWeek } = this.props;
         const limitDay = new Date();
-        limitDay.setDate(limitDay.getDate() + nbOpenWeek * 7);
+        limitDay.setDate(limitDay.getDate() + nbOpenWeek * 7 - 1);
         if (dayInfo.date < new Date() || dayInfo.date >= limitDay) dayInfo.el.classList.add('fc-nonbusiness');
     }
 

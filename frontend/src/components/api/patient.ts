@@ -23,6 +23,8 @@ export async function getPatients(): Promise<PatientData[]> {
                 pseudo: patient.pseudo,
                 isActive: patient.is_active,
                 rdvDuration: patient.rdv_duration,
+                email: patient.email,
+                numeroTel: patient.numeroTel,
             }
         ))
     ));

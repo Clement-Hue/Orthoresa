@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-    Input,
-    TableCell,
+    Input, TableCell,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import {
     Cancel, CheckCircle, Edit,
 } from '@material-ui/icons';
+import { Tooltip } from '#share';
 
 const styles = (theme: any) => ({
     button: {
@@ -32,7 +32,7 @@ const InputCell = withStyles(() => ({
 }))(TableCell);
 
 const EditField: React.FC<Props> = ({
-    classes, fieldName, handleSubmit, name, defaultValue,
+    classes, fieldName, handleSubmit, name, defaultValue, tooltip = '',
 }) => {
     const [edit, setEdit] = useState<boolean>(false);
     const [value, setValue] = useState(defaultValue);
@@ -81,7 +81,11 @@ const EditField: React.FC<Props> = ({
                             />
                         </>
                     )
-                    : defaultValue}
+                    : (
+                        <Tooltip title={tooltip}>
+                            {defaultValue}
+                        </Tooltip>
+                    )}
             </InputCell>
             <TableCell>
                 <Edit
@@ -98,6 +102,7 @@ interface Props {
     defaultValue?: string,
     fieldName?: string,
     name?: string,
+    tooltip?: string | React.ReactElement<any, any>,
     handleSubmit: (value: string, fieldName: string) => void,
 }
 

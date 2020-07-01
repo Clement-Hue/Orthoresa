@@ -6,3 +6,4 @@ export { default as RaisonDialog } from './RaisonDialog';
 export { default as PasswordForm } from './PasswordForm';
 export { default as EditField } from './EditField';
 export { default as ShowErrors } from './ShowErrors';
+export { default as Tooltip } from './Tooltip';

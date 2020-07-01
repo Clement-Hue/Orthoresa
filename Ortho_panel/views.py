@@ -311,7 +311,7 @@ class PatientListeView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
         def to_representation(self, value):
             return {
                 "id": value.id, "is_active": value.is_active, "rdv_duration": str(value.Patient.rdv_duration),
-                "pseudo": value.Patient.pseudo
+                "pseudo": value.Patient.pseudo, "email": value.email, "numeroTel": value.numero_tel
             }
 
     serializer_class = OutputSerializer

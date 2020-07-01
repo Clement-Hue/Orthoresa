@@ -55,6 +55,13 @@ const ListPatientActive: React.FC<Props> = ({
                         patient.isActive && (
                             <TableRow className={classes.tableRow} key={patient.id}>
                                 <EditField
+                                    tooltip={(
+                                        <div>
+                                            {patient.email}
+                                            <br />
+                                            {patient.numeroTel}
+                                        </div>
+                                    )}
                                     fieldName={`${patient.id}`}
                                     defaultValue={patient.pseudo}
                                     handleSubmit={changePatientPseudo}

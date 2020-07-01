@@ -13,4 +13,6 @@ export interface PatientData {
     pseudo: string,
     rdvDuration: string,
     isActive: boolean,
+    email: string,
+    numeroTel: number,
 }

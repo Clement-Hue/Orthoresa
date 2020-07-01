@@ -1,9 +1,8 @@
-from rest_framework import serializers, exceptions,status
+from rest_framework import serializers, exceptions, status
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
 from django.utils.translation import gettext as _
-from django.http import JsonResponse 
-
+from django.http import JsonResponse
 
 
 def create_serializer_class(name, fields):
@@ -16,7 +15,6 @@ def inline_serializer(*, fields, data=None, **kwargs):
         return serializer_class(data=data, **kwargs)
 
     return serializer_class(**kwargs)
-
 
 
 class ErrorsFormatter:
@@ -54,7 +52,8 @@ class ErrorsFormatter:
                 serializer_errors=self.exception.get_full_details()
             )
         else:
-            formatted_errors = self._get_response_json_from_error_message(message=str(self.exception))
+            formatted_errors = self._get_response_json_from_error_message(
+                message=str(self.exception))
 
         return formatted_errors
 
@@ -67,7 +66,8 @@ class ErrorsFormatter:
                 api_settings.NON_FIELD_ERRORS_KEY: serializer_errors
             }
 
-        list_of_errors = self._get_list_of_errors(errors_dict=serializer_errors)
+        list_of_errors = self._get_list_of_errors(
+            errors_dict=serializer_errors)
 
         response_data = {
             self.ERRORS: list_of_errors
@@ -120,7 +120,8 @@ class ErrorsFormatter:
 
         errors_list = []
         for key, value in errors_dict.items():
-            new_field_path = '{0}.{1}'.format(field_path, key) if field_path else key
+            new_field_path = '{0}.{1}'.format(
+                field_path, key) if field_path else key
             key_is_non_field_errors = key == api_settings.NON_FIELD_ERRORS_KEY
 
             if type(value) is list:
@@ -138,7 +139,8 @@ class ErrorsFormatter:
             else:
                 path = field_path if key_is_non_field_errors else new_field_path
 
-                current_level_error_list = self._get_list_of_errors(field_path=path, errors_dict=value)
+                current_level_error_list = self._get_list_of_errors(
+                    field_path=path, errors_dict=value)
 
             errors_list += current_level_error_list
 
@@ -158,16 +160,16 @@ def exception_errors_format_handler(exc, context):
     return response
 
 
-
-def generate_lockout_response(request , credentials ):
+def generate_lockout_response(request, credentials):
     """
     Formate l'erreur de compte bloqué
     """
-    response = {"errors":[
+    response = {"errors": [
         {
-            "message":"Votre compte a été bloqué suite à un trop grand nombre de tentatives. \
+            "message": "Votre compte a été bloqué suite à un trop grand nombre de tentatives. \
             Veuillez réessayer dans 15 minutes.",
-            "code":"Compte bloqué",
+            "code": "Compte bloqué",
+            "field": "email",
         }
     ]}
-    return JsonResponse(response,status=status.HTTP_403_FORBIDDEN)
+    return JsonResponse(response, status=status.HTTP_403_FORBIDDEN)

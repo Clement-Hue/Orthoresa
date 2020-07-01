@@ -1,15 +1,10 @@
 import React from 'react';
 import { withStyles } from '@material-ui/core/styles';
 import {
-    Tooltip, CircularProgress, Button,
+    CircularProgress, Button,
 } from '@material-ui/core';
+import Tooltip from './Tooltip';
 
-const TooltipButton = withStyles({
-    tooltip: {
-        fontSize: 14,
-        backgroundColor: '#cc7000',
-    },
-})(Tooltip);
 
 const MyButton: React.FC<Props> = ({
     classes, onClick, tooltip = '', loading = false, disabled = false, children,
@@ -21,7 +16,7 @@ const MyButton: React.FC<Props> = ({
                 Chargement...
             </Button>
         ) : (
-            <TooltipButton
+            <Tooltip
                 arrow
                 title={tooltip}
                 placement="top"
@@ -29,7 +24,7 @@ const MyButton: React.FC<Props> = ({
                 <Button type={onClick ? 'button' : 'submit'} classes={classes} disabled={disabled} variant="contained" onClick={onClick}>
                     {children}
                 </Button>
-            </TooltipButton>
+            </Tooltip>
         )}
     </>
 );
@@ -39,7 +34,7 @@ interface Props {
     classes: { [key:string]: string }
     disabled?: boolean,
     loading?: boolean,
-    tooltip?: string
+    tooltip?: string | React.ReactElement
 }
 
 const ButtonNormal = withStyles({
