@@ -75,7 +75,6 @@ class ResetPassword extends Component<Props, State> {
             await api.initResetPassword({ email });
             this.setState({ item: Item.SUCCESS_MESSAGE });
         } catch (err) {
-            console.log('err.response', err.response);
             this.setState({ errors: formatServError(err), item: Item.FORM });
         }
     }
