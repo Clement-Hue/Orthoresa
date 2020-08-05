@@ -57,7 +57,7 @@ const alerteReducer = (state = initialState, action: AlerteActionType): AlerteSt
     case AlerteAction.DECREMENT_NEW_PATIENT:
         return { ...state, newPatient: state.newPatient - 1 };
     case AlerteAction.INCREMENT_NEW_RDV:
-        return { ...state, newRdv: state.newRdv + 1 };
+        return { ...state, newRdv: state.newRdv + action.nbRdv };
     case AlerteAction.DECREMENT_NEW_RDV:
         return { ...state, newRdv: state.newRdv - 1 };
     default:

@@ -32,11 +32,12 @@ const EditRdvContainer: React.FC<Props> = ({
     const [errors, setErrors] = useState({});
 
     async function renewRdv(nbRenew: number) {
-        console.log('nbRenew', nbRenew);
         try {
-            const newRdv = await api.renewRdv(rdvId);
-            newEvent(newRdv, Type.rdv);
-            newRdvPlusOne();
+            const listRdv = await api.renewRdv(rdvId, nbRenew);
+            listRdv.forEach((newRdv) => {
+                newEvent(newRdv, Type.rdv);
+            });
+            newRdvPlusOne(listRdv.length);
             closeModal();
         } catch (err) { setErrors(formatServError(err)); }
     }
@@ -95,7 +96,7 @@ interface Props {
     deleteEvent: ({ id }: { id: number }, type: Type) => void,
     newEvent: (data: ValidatedRdvData, type: Type) => void,
     newRdvMinusOne: () => void,
-    newRdvPlusOne: () => void,
+    newRdvPlusOne: (nbRdv:number) => void,
     rdvData: EventApi,
 }
 

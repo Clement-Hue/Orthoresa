@@ -9,8 +9,8 @@ export async function updateAbs(id: number, data: ValidatedAbsData): Promise<Val
     return axiosAuth.put(`/ortho/absence/${id}/update/`, data).then((res) => res.data);
 }
 
-export async function renewAbs(id: number): Promise<ValidatedAbsData> {
-    return axiosAuth.post(`/ortho/absence/${id}/renew/`).then((res) => res.data);
+export async function renewAbs(id: number, nbRenew:number): Promise<ValidatedAbsData[]> {
+    return axiosAuth.post(`/ortho/absence/${id}/renew/`, { nbRenew }).then((res) => res.data);
 }
 
 export async function deleteAbs(id: number) {

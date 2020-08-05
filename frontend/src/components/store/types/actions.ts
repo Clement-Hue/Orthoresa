@@ -68,6 +68,7 @@ export interface newRdvMinusOne{
 
 export interface newRdvPlusOne{
     type: typeof AlerteAction.INCREMENT_NEW_RDV,
+    nbRdv: number,
 }
 
 export interface SocketMessageAction {

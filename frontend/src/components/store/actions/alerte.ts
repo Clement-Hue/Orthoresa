@@ -63,6 +63,7 @@ export const newRdvMinusOne = (): AppActions => ({
  * Augmente de 1 le nombre de rendez-vous non confirmé
  * Celà évite de refaire un fetch au serveur
  */
-export const newRdvPlusOne = (): AppActions => ({
+export const newRdvPlusOne = (nbRdv = 1): AppActions => ({
     type: AlerteAction.INCREMENT_NEW_RDV,
+    nbRdv,
 });

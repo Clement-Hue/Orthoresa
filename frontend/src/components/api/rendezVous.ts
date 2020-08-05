@@ -19,8 +19,8 @@ export async function getRdvsPatient(): Promise<RdvPatient[]> {
     return axiosAuth.get('/calendrier/rendez_vous/').then((res) => res.data);
 }
 
-export async function renewRdv(id: number): Promise<ValidatedRdvData> {
-    return axiosAuth.post(`/ortho/rendez_vous/${id}/renew/`).then((res) => res.data);
+export async function renewRdv(id: number, nbRenew: number): Promise<ValidatedRdvData[]> {
+    return axiosAuth.post(`/ortho/rendez_vous/${id}/renew/`, { nbRenew }).then((res) => res.data);
 }
 
 /* l'orhto supprime un rendez-vous */

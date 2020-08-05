@@ -107,10 +107,15 @@ class AbsenceSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
 
 class AbsenceRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
+    class InputSerializer(serializers.Serializer):
+        nbRenew = serializers.IntegerField()
 
     def post(self, request, abs_id):
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
         absence = get_object_or_404(Absence, pk=abs_id)
-        absence = renew_absence(absence=absence, ortho=request.user)
+        absence = renew_absence(
+            absence=absence, ortho=request.user, **serializer.validated_data)
         data = {
             "id": absence.id,
             "debut": absence.debut,
@@ -238,21 +243,27 @@ class Rendez_vousSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
 
 class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
+    class InputSerializer(serializers.Serializer):
+        nbRenew = serializers.IntegerField()
 
     def post(self, request, rdv_id):
+        serializer = self.InputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
         rendez_vous = get_object_or_404(Rendez_vous, pk=rdv_id)
-        rendez_vous = renew_rendezVous(
-            ortho=request.user, rendez_vous=rendez_vous)
-        data = {
-            "id": rendez_vous.id,
-            "debut": rendez_vous.debut,
-            "fin": rendez_vous.fin,
-            "confirme": rendez_vous.confirme,
-            "commentaire": rendez_vous.commentaire,
-            "pseudo": rendez_vous.patient.Patient.pseudo,
-            "prisPar": rendez_vous.pris_par,
-            "patientId": rendez_vous.patient_id
-        }
+        listRdv = renew_rendezVous(
+            ortho=request.user, rendez_vous=rendez_vous, **serializer.validated_data)
+        data = []
+        for rdv in listRdv:
+            data.append({
+                "id": rdv.id,
+                "debut": rdv.debut,
+                "fin": rdv.fin,
+                "confirme": rdv.confirme,
+                "commentaire": rdv.commentaire,
+                "pseudo": rdv.patient.Patient.pseudo,
+                "prisPar": rdv.pris_par,
+                "patientId": rdv.patient_id
+            })
         return Response(data=data, status=status.HTTP_200_OK)
 
 
