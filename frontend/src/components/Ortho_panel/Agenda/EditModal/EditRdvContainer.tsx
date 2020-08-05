@@ -31,7 +31,8 @@ const EditRdvContainer: React.FC<Props> = ({
     const [modal, setModal] = useState<Mode>(Mode.detail);
     const [errors, setErrors] = useState({});
 
-    async function renewRdv() {
+    async function renewRdv(nbRenew: number) {
+        console.log('nbRenew', nbRenew);
         try {
             const newRdv = await api.renewRdv(rdvId);
             newEvent(newRdv, Type.rdv);

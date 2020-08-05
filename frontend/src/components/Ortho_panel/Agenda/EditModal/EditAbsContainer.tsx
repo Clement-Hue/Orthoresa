@@ -47,7 +47,8 @@ const EditAbsContainer: React.FC<Props> = ({
     /**
      * Duplique l'absence la semaine porchaine
      */
-    async function renewAbs() {
+    async function renewAbs(nbRenew: number) {
+        console.log('nbRenew', nbRenew);
         try {
             const newAbs = await api.renewAbs(absId);
             newEvent(newAbs, Type.abs);

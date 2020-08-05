@@ -121,7 +121,7 @@ const RdvDetail: React.FC<Props> = ({
 interface Props {
     handleDelete: (raison?: string) => void,
     handleModif: () => void,
-    handleExtraButton: () => void,
+    handleExtraButton: (nbRenew: number) => void,
     errors: ErrorRdv,
     values: RdvData,
 }

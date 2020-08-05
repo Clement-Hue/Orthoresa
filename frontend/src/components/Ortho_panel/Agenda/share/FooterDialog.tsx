@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Grid } from '@material-ui/core';
 import { ButtonNormal, ButtonDelete, ButtonLight } from '#share';
 
@@ -7,6 +7,7 @@ const FooterDialog: React.FC<Props> = ({
     handleMainButton, handleDelete, tooltips = [], loading, buttonText,
     handleExtraButton,
 }) => {
+    const [nbRenew, setNbRenew] = useState(1);
     if (buttonText.length === 1) {
         return (
             <ButtonNormal
@@ -49,12 +50,19 @@ const FooterDialog: React.FC<Props> = ({
                     {buttonText[0]}
                 </ButtonDelete>
 
-                <ButtonLight
-                    onClick={handleExtraButton}
-                    tooltip={tooltips[1]}
-                >
-                    {buttonText[1]}
-                </ButtonLight>
+                {handleExtraButton
+                   && (
+                       <>
+                           <ButtonLight
+                               onClick={() => handleExtraButton(nbRenew)}
+                               tooltip={tooltips[1]}
+                           >
+                               {buttonText[1]}
+                           </ButtonLight>
+                           <input type="number" min="1" max="12" value={nbRenew} onChange={(e) => setNbRenew(Number(e.target.value))} />
+                       </>
+                   )}
+
 
                 <ButtonNormal
                     loading={loading}
@@ -70,12 +78,12 @@ const FooterDialog: React.FC<Props> = ({
 };
 
 interface Props {
-    handleExtraButton?: () => void,
+    handleExtraButton?: (nbRenew: number) => void,
     handleDelete?: () => void,
     handleMainButton?: ((e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void) | undefined
     loading?: boolean,
     tooltips?: Array<string>,
-    buttonText: Array<string>,
+    buttonText: Array<string | React.ReactNode>,
 }
 
 export default FooterDialog;

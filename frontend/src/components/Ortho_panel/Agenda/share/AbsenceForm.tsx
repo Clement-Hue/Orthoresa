@@ -95,7 +95,7 @@ const AbsenceForm: React.FC<Props> = (props: Props) => {
 };
 
 interface Props {
-    handleExtraButton?: () => void,
+    handleExtraButton?: (nbRenew: number) => void,
     handleDelete?: () => void,
     handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void,
     handleSubmit: (e: React.FormEvent<HTMLFormElement>) => void,
