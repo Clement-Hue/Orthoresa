@@ -20,7 +20,7 @@ const SelectHours: React.FC<Props> = ({
 }) => (
     <div className={classes.centerChip}>
         <Typography>
-            Horaire disponible
+            {listHoraire.length ? 'Horaire disponible' : 'Plus de crénaux disponible, veuillez selectionner un autre jour'}
         </Typography>
         {listHoraire.map((horaire) => (
             <ChipHeure
