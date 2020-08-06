@@ -115,14 +115,18 @@ def supprime_absence(*,
     return
 
 
+@transaction.atomic
 def renew_absence(*,
                   ortho: User,
                   absence: Absence,
                   nbRenew: int
                   ) -> Absence:
-    print(nbRenew)
-    return create_absence(debut=absence.debut + timedelta(weeks=1), fin=absence.fin + timedelta(weeks=1),
-                          raison=absence.raison, ortho=ortho)
+
+    listAbs = []
+    for i in range(nbRenew):
+        listAbs.append(create_absence(debut=absence.debut + timedelta(weeks=i+1), fin=absence.fin + timedelta(weeks=i+1),
+                                      raison=absence.raison, ortho=ortho))
+    return listAbs
 
 
 def create_rendezVous(*,

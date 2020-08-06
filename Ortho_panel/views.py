@@ -108,20 +108,22 @@ class AbsenceSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
 class AbsenceRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
-        nbRenew = serializers.IntegerField()
+        nbRenew = serializers.IntegerField(min_value=1, max_value=12)
 
     def post(self, request, abs_id):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         absence = get_object_or_404(Absence, pk=abs_id)
-        absence = renew_absence(
+        listAbs = renew_absence(
             absence=absence, ortho=request.user, **serializer.validated_data)
-        data = {
-            "id": absence.id,
-            "debut": absence.debut,
-            "fin": absence.fin,
-            "raison": absence.raison
-        }
+        data = []
+        for abs in listAbs:
+            data.append({
+                "id": abs.id,
+                "debut": abs.debut,
+                "fin": abs.fin,
+                "raison": abs.raison
+            })
         return Response(data=data, status=status.HTTP_200_OK)
 
 
@@ -244,7 +246,7 @@ class Rendez_vousSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
 class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
-        nbRenew = serializers.IntegerField()
+        nbRenew = serializers.IntegerField(min_value=1, max_value=12)
 
     def post(self, request, rdv_id):
         serializer = self.InputSerializer(data=request.data)

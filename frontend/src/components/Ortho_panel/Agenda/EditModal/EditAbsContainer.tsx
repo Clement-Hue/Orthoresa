@@ -54,9 +54,7 @@ const EditAbsContainer: React.FC<Props> = ({
                 newEvent(newAbs, Type.abs);
             });
             closeModal();
-        } catch (err) {
-            setErrors(formatServError(err));
-        }
+        } catch (err) { setErrors(formatServError(err)); }
     }
 
     return (
