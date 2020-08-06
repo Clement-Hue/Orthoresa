@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Grid } from '@material-ui/core';
+import { Grid, TextField } from '@material-ui/core';
 import { ButtonNormal, ButtonDelete, ButtonLight } from '#share';
 
 
@@ -59,7 +59,13 @@ const FooterDialog: React.FC<Props> = ({
                            >
                                {buttonText[1]}
                            </ButtonLight>
-                           <input type="number" min="1" max="12" value={nbRenew} onChange={(e) => setNbRenew(Number(e.target.value))} />
+                           <TextField
+                               type="number"
+                               InputProps={{ inputProps: { min: 1, max: 12 } }}
+                               value={nbRenew}
+                               style={{ width: 50 }}
+                               onChange={(e) => setNbRenew(Number(e.target.value))}
+                           />
                        </>
                    )}
 

@@ -23,20 +23,21 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = "k25+9=oi@5i^@_#y@_0(%1e1r_q&_ja8pgvw%01lex6^kab^%&"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("ORTHORESA_MODE") == "development" 
-DOMAIN = "orthoresa.fr" 
+DEBUG = os.environ.get("ORTHORESA_MODE") == "development"
+DOMAIN = "orthoresa.fr"
 SITE_NAME = "Orthoresa"
 
 
+# supposé envoyé un mail en cas d'erreur
+ADMINS = [('clement', 'clementhuee@gmail.com')]
 
-ADMINS = [('clement', 'clementhuee@gmail.com')] # supposé envoyé un mail en cas d'erreur
-
-ALLOWED_HOSTS = ["localhost","orthoresa.fr","ec2-15-236-66-83.eu-west-3.compute.amazonaws.com","www.orthoresa.fr"]
+ALLOWED_HOSTS = ["localhost", "orthoresa.fr",
+                 "ec2-15-236-66-83.eu-west-3.compute.amazonaws.com", "www.orthoresa.fr"]
 CSRF_COOKIE_SECURE = os.environ.get("ORTHORESA_MODE") == "production"
-SESSION_COOKIE_SECURE =  os.environ.get("ORTHORESA_MODE") == "production"
-SECURE_SSL_REDIRECT =  os.environ.get("ORTHORESA_MODE") == "production"
+SESSION_COOKIE_SECURE = os.environ.get("ORTHORESA_MODE") == "production"
+SECURE_SSL_REDIRECT = os.environ.get("ORTHORESA_MODE") == "production"
 
-#DEBUG_PROPAGATE_EXCEPTIONS = True # important pour voir les erreurs en production
+# DEBUG_PROPAGATE_EXCEPTIONS = True # important pour voir les erreurs en production
 
 # Application definition
 
@@ -61,8 +62,6 @@ INSTALLED_APPS = [
 ]
 
 
-
-
 MIDDLEWARE = [
     'silk.middleware.SilkyMiddleware',
     'django.middleware.security.SecurityMiddleware',
@@ -79,7 +78,7 @@ MIDDLEWARE = [
 ]
 
 if DEBUG is True:
-    INSTALLED_APPS+= ["silk"]
+    INSTALLED_APPS += ["silk"]
 
 if DEBUG is False:
     del MIDDLEWARE[0]
@@ -89,7 +88,7 @@ ROOT_URLCONF = 'Website.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR,'frontend/build')],
+        'DIRS': [os.path.join(BASE_DIR, 'frontend/build')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -118,7 +117,7 @@ DATABASES = {
         'USER': "clement",
         'PASSWORD': "hy1ekySipucy",
         'HOST': "localhost",
-        'PORT':'',
+        'PORT': '',
     }
 }
 
@@ -132,7 +131,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-        'OPTIONS': {'min_length':5}
+        'OPTIONS': {'min_length': 5}
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
@@ -164,21 +163,19 @@ INTERNAL_IPS = [
 AUTH_USER_MODEL = 'users.User'
 
 
-
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 
 STATIC_URL = '/static/'
 
 STATICFILES_DIRS = (
-    os.path.join(BASE_DIR,'frontend/build/static'),
+    os.path.join(BASE_DIR, 'frontend/build/static'),
 )
 STATIC_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'staticfiles')
 
 
-
 # cors utilisé sur le serveur rect de developement
-CORS_ORIGIN_ALLOW_ALL = False 
+CORS_ORIGIN_ALLOW_ALL = False
 CORS_ALLOW_CREDENTIALS = True
 CORS_ORIGIN_WHITELIST = (
     'http://localhost:3000',
@@ -196,8 +193,8 @@ SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=10),
     'REFRESH_TOKEN_LIFETIME': timedelta(weeks=1),
 }
-AXES_FAILURE_LIMIT = 7 
-AXES_COOLOFF_TIME = timedelta(minutes=15) 
+AXES_FAILURE_LIMIT = 7
+AXES_COOLOFF_TIME = timedelta(minutes=15)
 AXE_REST_FRAMEWORK_ACTIVE = True
 AXES_LOCKOUT_CALLABLE = "Website.utils.generate_lockout_response"
 
@@ -232,4 +229,3 @@ CHANNEL_LAYERS = {
         },
     },
 }
-
