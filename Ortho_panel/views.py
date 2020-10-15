@@ -330,7 +330,7 @@ class PatientListeView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
     serializer_class = OutputSerializer
 
     def get_queryset(self):
-        return User.objects.select_related("Patient").filter(Patient__ortho=self.request.user)
+        return User.objects.select_related("Patient").filter(Patient__ortho=self.request.user).order_by('Patient__pseudo')
 
 
 class PatientActiveListeView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
