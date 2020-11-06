@@ -1,7 +1,5 @@
-from rest_framework import permissions
-from rest_framework.permissions import BasePermission,SAFE_METHODS, IsAuthenticated
-from users.models import User,Patient
-from Ortho_panel.models import Absence, Rendez_vous
+from rest_framework.permissions import BasePermission, IsAuthenticated
+
 
 class IsOrtho(BasePermission):
     def has_permission(self, request, view):

@@ -20,6 +20,7 @@ db.sqlite3-journal
 *.so
 
 # Distribution / packaging
+venv/
 .Python
 develop-eggs/
 dist/
