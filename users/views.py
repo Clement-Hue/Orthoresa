@@ -81,7 +81,7 @@ class UserDetailView(ApiErrorsMixin, ListAPIView):
 
     serializer_class = OutputSerializer
 
-    def get(self, request):
+    def get(self, request, *args, **kwargs):
         serializer = self.OutputSerializer(request.user)
         return Response(serializer.data)
 
@@ -187,7 +187,7 @@ class InitiateResetPasswordView(ApiErrorsMixin, APIView):
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data.pop('email')
         user = get_user_from_email(email=email)
-        initiate_reset_password(user=user, **serializer.validated_data)
+        initiate_reset_password(user=user)
         return Response(status=status.HTTP_202_ACCEPTED)
 
 

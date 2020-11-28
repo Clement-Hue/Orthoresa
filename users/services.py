@@ -46,7 +46,7 @@ def create_patient(*,
                           prenom=prenom, numero_tel=numero_tel, is_active=is_active)
     Patient.objects.create(patient=patient, ortho=ortho)
     # notification à l'ortho qu'un patient s'est inscrit par lui-même
-    if (self_inscription == True):
+    if self_inscription:
         channel_layer = get_channel_layer()
         pat = {
             "id": patient.id, "rdvDuration":  str(patient.Patient.rdv_duration),
