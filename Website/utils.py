@@ -1,7 +1,6 @@
 from rest_framework import serializers, exceptions, status
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
-from django.utils.translation import gettext as _
 from django.http import JsonResponse
 
 

@@ -8,7 +8,6 @@ from .utils import decode_uid
 from .tasks import send_resetPassword_email
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
-from django.forms.models import model_to_dict
 from Ortho_panel.consumers import NEW_PATIENT
 
 

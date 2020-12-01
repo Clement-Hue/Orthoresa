@@ -1,17 +1,18 @@
+from datetime import timedelta, datetime
 from typing import List
 
-from Ortho_panel.models import Rendez_vous
-from django.core.exceptions import ValidationError
-from users.models import User
-from Ortho_panel.services import create_rendezVous
-from .utils import time_to_string, time_to_datetime
-from datetime import timedelta, datetime
-from .querysets import liste_events
-from pytz import timezone
-from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
+from django.core.exceptions import ValidationError
+from pytz import timezone
+
 from Ortho_panel.consumers import RDV_CANCELED, RDV_CREATED
+from Ortho_panel.models import Rendez_vous
+from Ortho_panel.services import create_rendezVous
+from users.models import User
+from .querysets import liste_events
 from .tasks import send_rdvCanceled_email
+from .utils import time_to_string, time_to_datetime
 
 
 def check_overlap_event(*,
@@ -27,13 +28,16 @@ def check_overlap_event(*,
     """
     for event in liste_event:
         # met les heures des absences au timezone de France et enlève l'offset de 1h
-        event['debut'] = event['debut'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
-        event['fin'] = event['fin'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
+        event['debut'] = event['debut'].astimezone(timezone("Europe/Paris")).replace(
+            tzinfo=timezone('Europe/Paris'))
+        event['fin'] = event['fin'].astimezone(timezone("Europe/Paris")).replace(
+            tzinfo=timezone('Europe/Paris'))
         if debut_pause_midi - rdv_duration < heure < fin_pause_midi:
             heure = fin_pause_midi
         if event['debut'] - rdv_duration < heure < event['fin']:
             heure = event['fin']
-    if debut_pause_midi - rdv_duration < heure < fin_pause_midi:  # évite les horaires durant la pause du midi si on ne rentre pas dans la boucle
+    if debut_pause_midi - rdv_duration < heure < fin_pause_midi:  # évite les horaires durant la
+        # pause du midi si on ne rentre pas dans la boucle
         heure = fin_pause_midi
     return heure
 
@@ -67,7 +71,7 @@ def liste_horaire(*,
     if param['horaire'].jourOnOff is False:
         return liste_heure
 
-    liste_RdvAbs = liste_events(ortho=ortho, annee=annee, mois=mois, jour=jour)
+    liste_rdv_abs = liste_events(ortho=ortho, annee=annee, mois=mois, jour=jour)
 
     heure = debut_jour
     while heure + rdv_duration <= fin_jour:
@@ -75,8 +79,9 @@ def liste_horaire(*,
         if heure < today + timedelta(days=1):
             heure = heure + Rendez_vous.DUREE_RDV_DEFAULT
             continue
-        heure = check_overlap_event(liste_event=liste_RdvAbs, annee=annee, mois=mois, jour=jour,
-                                    heure=heure, debut_pause_midi=debut_pause_midi, fin_pause_midi=fin_pause_midi,
+        heure = check_overlap_event(liste_event=liste_rdv_abs, heure=heure,
+                                    debut_pause_midi=debut_pause_midi,
+                                    fin_pause_midi=fin_pause_midi,
                                     rdv_duration=rdv_duration)
         if heure + rdv_duration <= fin_jour:
             liste_heure.append(time_to_string(heure))
@@ -99,7 +104,8 @@ def prise_de_rendez_vous(*,
     """
     fin = debut + rdv_duration
     rendez_vous = create_rendezVous(ortho=ortho, patient=patient, debut=debut,
-                                    fin=fin, confirme=False, commentaire="", pris_par=Rendez_vous.Role.PATIENT)
+                                    fin=fin, confirme=False, commentaire="",
+                                    pris_par=Rendez_vous.Role.PATIENT)
 
     # notification à l'ortho que le patient a pris un rendez-vous
     channel_layer = get_channel_layer()
@@ -120,14 +126,18 @@ def prise_de_rendez_vous(*,
     return rendez_vous
 
 
-def annulation_rendezVous(*,
-                          rendez_vous: Rendez_vous,
-                          raison=''
-                          ):
+def cancel_rdv(*,
+               rendez_vous: Rendez_vous,
+               raison=''
+               ):
+    """
+    Annule un rendez-vous pris par un patient
+    """
     if rendez_vous.confirme is True and (
             datetime.now(tz=timezone("Europe/Paris")) + timedelta(days=2)) > rendez_vous.debut:
-        raise ValidationError({"annulation": "Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\
-            Veuillez contacter directement votre orthophoniste."})
+        raise ValidationError({"annulation": "Vous ne pouvez annuler un rendez-vous confirmé par "
+                                             "votre orthophoniste moins de 48h avant. Veuillez "
+                                             "contacter directement votre orthophoniste."})
 
     # notification à l'ortho que le patient a annulé un rendez-vous
     channel_layer = get_channel_layer()
@@ -144,4 +154,3 @@ def annulation_rendezVous(*,
         }
     )
     send_rdvCanceled_email.delay(rdv_id=rendez_vous.id, raison=raison)
-    return

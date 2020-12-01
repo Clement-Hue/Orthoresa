@@ -1,12 +1,11 @@
-from celery import  task
+from celery import shared_task
 from .models import Rendez_vous
-from users.models import User
 from .emails import (RendezVousRappelEmail, RendezVousEmail, RendezVousSupprime, RendezVousChangeEmail)
 from datetime import datetime, timedelta
 from pytz import timezone, utc
 from smtplib import SMTPException
 
-@task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
+@shared_task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdv_email(rdv_id):
     rdv = Rendez_vous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id)
     context = {
@@ -17,7 +16,7 @@ def send_rdv_email(rdv_id):
     RendezVousEmail(context=context).send(to=[rdv.patient.email]) 
 
 
-@task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
+@shared_task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdvChange_email(rdv_id, was_confirmed, date_ancien_rdv, raison):
     rdv = Rendez_vous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id)
     date_ancien_rdv = datetime.strptime(date_ancien_rdv,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=utc) #on formate pour pouvoir comparer les 2 dates et date_ancien_rdv est un str
@@ -34,7 +33,7 @@ def send_rdvChange_email(rdv_id, was_confirmed, date_ancien_rdv, raison):
         RendezVousChangeEmail(context=context).send(to=[rdv.patient.email])
 
 
-@task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
+@shared_task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdvSupprime_email(rdv_id, ortho_id, raison):
     rdv = Rendez_vous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id,patient__Patient__ortho=ortho_id)
     context = {
@@ -52,7 +51,7 @@ def send_rdvSupprime_email(rdv_id, ortho_id, raison):
 
 #-------------Periodic tasks----------------#
 
-@task
+@shared_task
 def rappel_email():
     today = datetime.now(tz=timezone('Europe/Paris')).replace(hour=0,minute=0)
     tomorrow = today + timedelta(days=1) 
@@ -61,7 +60,7 @@ def rappel_email():
         send_rdvRappel_email.delay(rdv.id)
 
 
-@task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
+@shared_task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdvRappel_email(rdv_id):
     rdv = Rendez_vous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id)
     context = {

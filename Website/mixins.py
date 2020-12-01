@@ -1,6 +1,7 @@
 from rest_framework import exceptions as rest_exceptions
 from django.core.exceptions import ValidationError
 
+
 def get_first_matching_attr(obj, *attrs, default=None):
     for attr in attrs:
         if hasattr(obj, attr):

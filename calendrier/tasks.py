@@ -1,9 +1,9 @@
-from celery import  task
+from celery import shared_task
 from Ortho_panel.models import Rendez_vous
 from .emails import RendezVousCanceled
 from smtplib import SMTPException
 
-@task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
+@shared_task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdvCanceled_email(rdv_id, raison):
     rdv = Rendez_vous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id)
     context = {
@@ -11,6 +11,6 @@ def send_rdvCanceled_email(rdv_id, raison):
     "date_rdv": rdv.debut,
     "raison": raison
     }
-    if rdv.confirme is True: 
+    if rdv.confirme is True:
         RendezVousCanceled(context=context).send(to=[rdv.patient.Patient.ortho.email])
     rdv.delete()
