@@ -1,37 +1,8 @@
-from django.db.models import Q
-from .models import Absence,Rendez_vous
 import random
 
 
-
-def overlapping(Model,debut,fin,ortho,instance=None):
-    """
-    Check si il n'y a pas chevauchement avec une absence ou rdv avec l'agenda de l'ortho
-    :param Model: models de la base de donnée (Absence ou Rendez_vous)
-    :param debut: date de début de l'événement
-    :param fin: date de fin de l'événement
-    :param ortho: orthophoniste lié à l'absence / rendez-vous en question
-    :param instance: instance à mettre à jour lors d'update
-    :retunrs: True si il y'a overlap, False sinon
-    """
-    if Model is Absence:
-        ortho = Q(ortho=ortho)
-    elif Model is Rendez_vous:
-        ortho = Q(patient__Patient__ortho=ortho)
-    else:
-        raise ValueError("Le model doit être soit Absence, soit Rendez_vous")
-    overlapping = Model.objects.filter(
-        ortho,
-        Q(debut__gt=debut, debut__lt=fin) |
-        Q(fin__gt=debut, fin__lt=fin) |
-        Q(debut__lte=debut,fin__gte=fin))
-    if instance is not None:
-        overlapping = overlapping.exclude(id=instance.id)
-    return overlapping.exists()
-
-
 def generate_password():
-    s = "abcdefghijklmnopqrstuvwxyz01234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()?"
+    list_caractere = "abcdefghijklmnopqrstuvwxyz01234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()?"
     passlen = 6
-    password =  "".join(random.sample(s,passlen ))
+    password = "".join(random.sample(list_caractere, passlen))
     return password

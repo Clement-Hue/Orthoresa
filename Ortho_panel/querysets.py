@@ -1,20 +1,25 @@
-from .models import Absence,Rendez_vous
-from users.models import User 
-from django.db.models import Q
 from datetime import datetime
+from typing import Union, Dict
+
+from django.db.models import Q
 from pytz import timezone
 
+from users.model.user import User
+from .models import Absence, Rendez_vous
 
-def get_absence(*, ortho: User,dateDebut:str,dateFin:str) -> Absence:
+
+def get_absence(*, ortho: User, dateDebut: str, dateFin: str) -> Absence:
     return Absence.objects.filter(ortho=ortho, fin__gte=dateDebut, debut__lte=dateFin)
 
-def get_rendez_vous(*,ortho: User,dateDebut:str,dateFin:str) -> Rendez_vous:
-     return Rendez_vous.objects.select_related('patient__Patient').filter(
-                patient__Patient__ortho=ortho, fin__gte=dateDebut, debut__lte=dateFin
-            )
+
+def get_rdv(*, ortho: User, dateDebut: str, dateFin: str) -> Rendez_vous:
+    return Rendez_vous.objects.select_related('patient__Patient').filter(
+        patient__Patient__ortho=ortho, fin__gte=dateDebut, debut__lte=dateFin
+    )
 
 
-def overlapping(Model,debut,fin,ortho,instance=None):
+def overlapping(Model: Union[Absence, Rendez_vous], debut: str, fin: str, ortho: User,
+                instance=None) -> bool:
     """
     Check si il n'y a pas chevauchement avec une absence ou rdv avec l'agenda de l'ortho
     :param Model: models de la base de donnée (Absence ou Rendez_vous)
@@ -24,32 +29,33 @@ def overlapping(Model,debut,fin,ortho,instance=None):
     :param instance: instance à mettre à jour lors d'update
     :retunrs: True si il y'a overlap, False sinon
     """
+    if Model is not Absence or Model is not Rendez_vous:
+        raise TypeError("variable model invalide, doit être Absence ou Rendez_vous")
     if Model is Absence:
         ortho = Q(ortho=ortho)
     elif Model is Rendez_vous:
         ortho = Q(patient__Patient__ortho=ortho)
-    else:
-        raise ValueError("Le model doit être soit Absence, soit Rendez_vous")
-    overlapping = Model.objects.filter(
+    overlap = Model.objects.filter(
         ortho,
         Q(debut__gt=debut, debut__lt=fin) |
         Q(fin__gt=debut, fin__lt=fin) |
-        Q(debut__lte=debut,fin__gte=fin))
+        Q(debut__lte=debut, fin__gte=fin))
     if instance is not None:
-        overlapping = overlapping.exclude(id=instance.id)
-    return overlapping.exists()
+        overlap = overlap.exclude(id=instance.id)
+    return overlap.exists()
 
 
-def get_notifications(ortho):
+def get_notifications(ortho: User) -> Dict[str, int]:
     """
     Renvoie le nombre de rendez-vous non confirmé dans le futur et le nombre de patients
     non activé
     """
     today = datetime.now(tz=timezone('Europe/Paris'))
-    nb_newRdv = Rendez_vous.objects.filter(patient__Patient__ortho=ortho,confirme=False,debut__gte=today).count()
-    nb_newPatient = User.objects.filter(is_active=False,Patient__ortho=ortho).count()
+    nb_new_rdv = Rendez_vous.objects.filter(patient__Patient__ortho=ortho, confirme=False,
+                                            debut__gte=today).count()
+    nb_new_patient = User.objects.filter(is_active=False, Patient__ortho=ortho).count()
     list_notifications = {
-        "nb_newRdv": nb_newRdv,
-        "nb_newPatient": nb_newPatient
-    } 
+        "nb_newRdv": nb_new_rdv,
+        "nb_newPatient": nb_new_patient
+    }
     return list_notifications

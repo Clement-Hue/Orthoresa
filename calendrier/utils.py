@@ -1,5 +1,7 @@
 from datetime import datetime
+
 from pytz import timezone
+
 
 def time_to_seconds(time_object):
     """
@@ -7,8 +9,7 @@ def time_to_seconds(time_object):
     :param time_object: datetime.time object
     :return: time object en seconde 
     """
-    return int(time_object.hour) * 3600 + int(time_object.minute) * 60 + int(time_object.second) 
-
+    return int(time_object.hour) * 3600 + int(time_object.minute) * 60 + int(time_object.second)
 
 
 def seconds_to_time(total_secondes):
@@ -28,10 +29,12 @@ def seconds_to_string(total_secondes):
     """
     return datetime.fromtimestamp(total_secondes).strftime("%H:%M:%S")
 
+
 def time_to_string(time_object):
     return time_object.strftime("%H:%M:%S")
 
-def date_with_timezone(annee,mois,jour):
+
+def date_with_timezone(annee, mois, jour):
     """
     Créer à partir d'une année,mois et jour un objet datetime avec le timezone de France
     :param annee: annee du datetime
@@ -39,11 +42,10 @@ def date_with_timezone(annee,mois,jour):
     :param jour: jour du datetime
     :return: datetime objet dans le timezone de France
     """
-    return  datetime(year=annee,month=mois,day=jour,tzinfo=timezone('Europe/Paris'))
+    return datetime(year=annee, month=mois, day=jour, tzinfo=timezone('Europe/Paris'))
 
 
-
-def time_to_datetime(time_object,annee,mois,jour):
+def time_to_datetime(time_object, annee, mois, jour):
     """
     Convertie un total de seconde en datetime en spécifiant une date
     :param total_secondes: total de seconde à convertir
@@ -53,17 +55,17 @@ def time_to_datetime(time_object,annee,mois,jour):
     :return: objet datetime avec heure déduit des secondes et date déduit de l'année, mois et jour
     passé en paramètre
     """
-    return  datetime(
-                    year=annee,
-                    month=mois,
-                    day=jour,
-                    hour=time_object.hour,
-                    minute=time_object.minute,
-                    second=time_object.second,
-                    tzinfo=timezone('Europe/Paris'))
+    return datetime(
+        year=annee,
+        month=mois,
+        day=jour,
+        hour=time_object.hour,
+        minute=time_object.minute,
+        second=time_object.second,
+        tzinfo=timezone('Europe/Paris'))
 
 
-def seconds_to_datetime(total_secondes,annee,mois,jour):
+def seconds_to_datetime(total_secondes, annee, mois, jour):
     """
     Convertie un total de seconde en datetime en spécifiant une date
     :param total_secondes: total de seconde à convertir
@@ -74,14 +76,14 @@ def seconds_to_datetime(total_secondes,annee,mois,jour):
     passé en paramètre
     """
     time_object = seconds_to_time(total_secondes)
-    return  datetime(
-                    year=annee,
-                    month=mois,
-                    day=jour,
-                    hour=time_object.hour,
-                    minute=time_object.minute,
-                    second=time_object.second,
-                    tzinfo=timezone('Europe/Paris'))
+    return datetime(
+        year=annee,
+        month=mois,
+        day=jour,
+        hour=time_object.hour,
+        minute=time_object.minute,
+        second=time_object.second,
+        tzinfo=timezone('Europe/Paris'))
 
 
 def timedelta_to_minutes(timedelta):
@@ -90,4 +92,4 @@ def timedelta_to_minutes(timedelta):
     :param timedleta
     :return: nombre de minutes
     """
-    return timedelta.seconds // 60 
+    return timedelta.seconds // 60

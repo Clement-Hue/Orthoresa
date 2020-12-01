@@ -1,6 +1,7 @@
-from templated_mail.mail import BaseEmailMessage
-import  locale
+import locale
+
 from pytz import timezone
+from templated_mail.mail import BaseEmailMessage
 
 
 class RendezVousEmail(BaseEmailMessage):
@@ -8,13 +9,12 @@ class RendezVousEmail(BaseEmailMessage):
 
     def get_context_data(self):
         context = super().get_context_data()
-        
+
         locale.setlocale(locale.LC_ALL, "fr_FR.UTF-8")  # Pour traduire les jours (vendredi...)
         # formatage de la date de rendez-vous
-        context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime('%A %d %B %Y à %H:%M') 
+        context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime(
+            '%A %d %B %Y à %H:%M')
         return context
-
-
 
 
 class RendezVousChangeEmail(BaseEmailMessage):
@@ -22,11 +22,13 @@ class RendezVousChangeEmail(BaseEmailMessage):
 
     def get_context_data(self):
         context = super().get_context_data()
-        
+
         locale.setlocale(locale.LC_ALL, "fr_FR.UTF-8")  # Pour traduire les jours (vendredi...)
         # formatage de la date de rendez-vous
-        context['date_ancien_rdv'] = context.get("date_ancien_rdv").astimezone(timezone('Europe/Paris')).strftime('%A %d %B %Y à %H:%M') 
-        context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime('%A %d %B %Y à %H:%M') 
+        context['date_ancien_rdv'] = context.get("date_ancien_rdv").astimezone(
+            timezone('Europe/Paris')).strftime('%A %d %B %Y à %H:%M')
+        context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime(
+            '%A %d %B %Y à %H:%M')
         return context
 
 
@@ -35,10 +37,11 @@ class RendezVousSupprime(BaseEmailMessage):
 
     def get_context_data(self):
         context = super().get_context_data()
-        
+
         locale.setlocale(locale.LC_ALL, "fr_FR.UTF-8")  # Pour traduire les jours (vendredi...)
         # formatage de la date de rendez-vous
-        context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime('%A %d %B %Y à %H:%M') 
+        context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime(
+            '%A %d %B %Y à %H:%M')
         return context
 
 
@@ -47,8 +50,9 @@ class RendezVousRappelEmail(BaseEmailMessage):
 
     def get_context_data(self):
         context = super().get_context_data()
-        
+
         locale.setlocale(locale.LC_ALL, "fr_FR.UTF-8")  # Pour traduire les jours (vendredi...)
         # formatage de la date de rendez-vous
-        context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime('%A %d %B %Y à %H:%M') 
+        context['date_rdv'] = context.get("date_rdv").astimezone(timezone('Europe/Paris')).strftime(
+            '%A %d %B %Y à %H:%M')
         return context

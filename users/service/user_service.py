@@ -1,33 +1,17 @@
-from django.db import transaction
-from django.contrib.auth.tokens import default_token_generator
-from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError
-from .models import User, Patient
-from Ortho_panel.models import ParametreOrtho, HoraireJour, Rendez_vous
-from .utils import decode_uid
-from .tasks import send_resetPassword_email
-from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoException
+from django.db import transaction
+from rest_framework.exceptions import ValidationError
+
 from Ortho_panel.consumers import NEW_PATIENT
-
-
-def create_user(*,
-                email: str,
-                password: str = None,
-                nom: str,
-                prenom: str,
-                numero_tel: str,
-                is_ortho: bool = False,
-                is_active: bool = False
-                ) -> User:
-    try:
-        validate_password(password)
-    except ValidationError as e:
-        raise ValidationError({"password": list(e.messages)})
-
-    user = User.objects.create(email=email, password=password, numero_tel=numero_tel,
-                               nom=nom, prenom=prenom, is_ortho=is_ortho, is_active=is_active)
-    return user
+from Ortho_panel.models import ParametreOrtho, HoraireJour
+from users.model.patient import Patient
+from users.model.user import User
+from users.service.tasks import send_resetPassword_email
+from users.utils import decode_uid
 
 
 @transaction.atomic
@@ -48,8 +32,8 @@ def create_patient(*,
     if self_inscription:
         channel_layer = get_channel_layer()
         pat = {
-            "id": patient.id, "rdvDuration":  str(patient.Patient.rdv_duration),
-            "pseudo": patient.Patient.pseudo, "isActive":  patient.is_active,
+            "id": patient.id, "rdvDuration": str(patient.Patient.rdv_duration),
+            "pseudo": patient.Patient.pseudo, "isActive": patient.is_active,
         }
         async_to_sync(channel_layer.group_send)(
             ortho.group_name, {
@@ -108,7 +92,7 @@ def change_password(*,
             {"oldPassword": "Le mot de passe actuel est incorrect"})
     try:
         validate_password(new_password, user)
-    except ValidationError as e:
+    except DjangoException as e:
         raise ValidationError({"password": list(e.messages)})
 
     user.set_password(new_password)
@@ -142,7 +126,7 @@ def reset_password(*,
 
     try:
         validate_password(password, user)
-    except ValidationError as e:
+    except DjangoException as e:
         raise ValidationError({"password": list(e.messages)})
 
     user.set_password(password)
@@ -154,3 +138,22 @@ def supprime_user(*,
                   user: User
                   ):
     user.delete()
+
+
+def create_user(*,
+                email: str,
+                password: str = None,
+                nom: str,
+                prenom: str,
+                numero_tel: str,
+                is_ortho: bool = False,
+                is_active: bool = False
+                ) -> User:
+    try:
+        validate_password(password)
+    except DjangoException as e:
+        raise ValidationError({"password": list(e.messages)})
+
+    user = User.objects.create(email=email, password=password, numero_tel=numero_tel,
+                               nom=nom, prenom=prenom, is_ortho=is_ortho, is_active=is_active)
+    return user

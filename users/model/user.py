@@ -1,12 +1,11 @@
+from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
-from django.core.exceptions import ValidationError
-from datetime import timedelta
-# Create your models here.
+from rest_framework.exceptions import ValidationError
 
 
 class UserManager(BaseUserManager):
-    def create_user(self, nom, prenom, email, numero_tel=None, password=None, is_active=False, is_admin=False, is_ortho=False, is_staff=False):
+    def create_user(self, nom, prenom, email, numero_tel=None, password=None, is_active=False,
+                    is_admin=False, is_ortho=False, is_staff=False):
         user_obj = self.model()
         user_obj.email = self.normalize_email(email)
         user_obj.nom = nom.title()
@@ -90,20 +89,3 @@ class User(AbstractBaseUser):
     def get_short_name(self):
         "Returns the short name for the user."
         return self.prenom
-
-
-class Patient(models.Model):
-    patient = models.OneToOneField(
-        User, on_delete=models.CASCADE, primary_key=True, related_name='Patient')
-    ortho = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name='Ortho')
-    rdv_duration = models.DurationField(default=timedelta(minutes=30))
-    pseudo = models.CharField(default='', max_length=255)
-
-    def __str__(self):
-        return self.patient.nom
-
-    def save(self, *args, **kwargs):
-        if self.pseudo is '':
-            self.pseudo = f"{self.patient.prenom} {self.patient.nom}"
-        super().save(*args, **kwargs)

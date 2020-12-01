@@ -1,5 +1,6 @@
-from users.models import User
 from django.core.exceptions import ValidationError
+
+from users.model.user import User
 
 
 def get_user_from_email(*, email: str):

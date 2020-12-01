@@ -1,12 +1,13 @@
+from datetime import datetime, timedelta
 from typing import Dict, Any
 
-from Ortho_panel.models import Absence, Rendez_vous, HoraireJour, ParametreOrtho
-from django.db.models import Q
-from users.models import User
-from .utils import date_with_timezone
-from datetime import datetime, timedelta
-from pytz import timezone
 from channels.db import database_sync_to_async
+from django.db.models import Q
+from pytz import timezone
+
+from Ortho_panel.models import Absence, Rendez_vous, ParametreOrtho
+from users.model.user import User
+from .utils import date_with_timezone
 
 
 def liste_daily_absences(*, ortho: User, annee: int, mois: int, jour: int) -> Absence:
@@ -28,7 +29,7 @@ def liste_daily_absences(*, ortho: User, annee: int, mois: int, jour: int) -> Ab
     return liste_absence
 
 
-def liste_daily_rendezVous(*, ortho: User, annee: int, mois: int, jour: int) -> Rendez_vous:
+def liste_daily_rdv(*, ortho: User, annee: int, mois: int, jour: int) -> Rendez_vous:
     """
     Liste des rendez-vous d'une ortho d'après un jour donnée
     :param ortho: ortho 
@@ -59,7 +60,7 @@ def liste_events(*, ortho: User, annee: int, mois: int, jour: int):
     :return: liste des absences et rendez-vous trié par date de début croissant
     """
     liste_absence = liste_daily_absences(ortho=ortho, annee=annee, mois=mois, jour=jour)
-    liste_rendezVous = liste_daily_rendezVous(ortho=ortho, annee=annee, mois=mois, jour=jour)
+    liste_rendezVous = liste_daily_rdv(ortho=ortho, annee=annee, mois=mois, jour=jour)
     liste_event = liste_absence.union(liste_rendezVous).order_by("debut")
     return liste_event
 
@@ -73,17 +74,18 @@ def get_patient_rdv(*,
     :return: liste des futurs rendez-vous du patient
     """
     liste_rendezVous = Rendez_vous.objects.filter(patient=patient,
-                                                  debut__gte=datetime.now(tz=timezone('Europe/Paris'))).order_by(
+                                                  debut__gte=datetime.now(
+                                                      tz=timezone('Europe/Paris'))).order_by(
         "debut")
     return liste_rendezVous
 
 
-def get_paramOrtho(*,
-                   ortho: User,
-                   jour: int,
-                   mois: int,
-                   annee: int
-                   ) -> Dict[str, Any]:
+def get_param_ortho(*,
+                    ortho: User,
+                    jour: int,
+                    mois: int,
+                    annee: int
+                    ) -> Dict[str, Any]:
     """
     Renvoie le nombre de semaine ouverte et les horaires du jour passé en paramètre
     :param ortho: orthophoniste 
@@ -116,15 +118,16 @@ def get_paramOrtho(*,
     return result
 
 
-def get_jourOuvert(*,
-                   ortho: User,
-                   ) -> dict:
+def get_jour_ouvert(*,
+                    ortho: User,
+                    ) -> dict:
     """
     Renvoie le nombre de semaine ouvert et un tableau de jour indiquant lesquels
     sont ouvert par un boolean 
     """
     result = dict()
-    query = ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi").get(
+    query = ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi", "jeudi", "vendredi",
+                                                  "samedi").get(
         ortho=ortho)
     result['jourOuvert'] = [query.lundi.jourOnOff, query.mardi.jourOnOff, query.mercredi.jourOnOff,
                             query.jeudi.jourOnOff, query.vendredi.jourOnOff, query.samedi.jourOnOff]

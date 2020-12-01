@@ -8,14 +8,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from Ortho_panel.models import Rendez_vous, ParametreOrtho, HoraireJour
-from Website.mixins import ApiErrorsMixin
-from users.models import User
-from .querysets import get_patient_rdv, get_paramOrtho
+from users.model.user import User
+from .querysets import get_patient_rdv, get_param_ortho
 from .services import (
-    liste_horaire, prise_de_rendez_vous, cancel_rdv)
+    liste_horaire, prise_de_rdv, cancel_rdv)
 
 
-class HoraireDisponibleView(ApiErrorsMixin, APIView):
+class HoraireDisponibleView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, annee, mois, jour):
@@ -23,7 +22,7 @@ class HoraireDisponibleView(ApiErrorsMixin, APIView):
             ortho = self.request.user.Patient.ortho
         except ObjectDoesNotExist as object_not_exist:
             raise NotFound from object_not_exist
-        param = get_paramOrtho(ortho=ortho, jour=jour, mois=mois, annee=annee)
+        param = get_param_ortho(ortho=ortho, jour=jour, mois=mois, annee=annee)
         if param is None:  # à revoir en cas d'erreur
             raise NotFound
         patient_rdv_duration = request.user.Patient.rdv_duration
@@ -32,7 +31,7 @@ class HoraireDisponibleView(ApiErrorsMixin, APIView):
         return Response(data=liste_heure)
 
 
-class CalendrierJourOuvertView(ApiErrorsMixin, ListAPIView):
+class CalendrierJourOuvertView(ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     class OutputSerializer(serializers.ModelSerializer):
@@ -66,7 +65,7 @@ class CalendrierJourOuvertView(ApiErrorsMixin, ListAPIView):
         return Response(serializer.data)
 
 
-class PriseDeRendezVousView(ApiErrorsMixin, APIView):
+class PriseDeRendezVousView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     class InputSerializer(serializers.Serializer):
@@ -80,15 +79,15 @@ class PriseDeRendezVousView(ApiErrorsMixin, APIView):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         patient_rdv_duration = request.user.Patient.rdv_duration
-        rendez_vous = prise_de_rendez_vous(ortho=ortho, patient=self.request.user,
-                                           rdv_duration=patient_rdv_duration,
-                                           debut=serializer.validated_data['debut'])
+        rendez_vous = prise_de_rdv(ortho=ortho, patient=self.request.user,
+                                   rdv_duration=patient_rdv_duration,
+                                   debut=serializer.validated_data['debut'])
         data = {"id": rendez_vous.id, "debut": rendez_vous.debut,
                 "confirme": rendez_vous.confirme}
         return Response(data=data, status=status.HTTP_201_CREATED)
 
 
-class RendezVousPatientListView(ApiErrorsMixin, ListAPIView):
+class RendezVousPatientListView(ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     class OutputSerializer(serializers.ModelSerializer):
@@ -102,7 +101,7 @@ class RendezVousPatientListView(ApiErrorsMixin, ListAPIView):
         return get_patient_rdv(patient=self.request.user)
 
 
-class RendezVousAnnulationView(ApiErrorsMixin, ListAPIView):
+class RendezVousAnnulationView(ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     class InputSerializer(serializers.Serializer):

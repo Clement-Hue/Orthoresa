@@ -3,15 +3,15 @@ from typing import List
 
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
-from django.core.exceptions import ValidationError
 from pytz import timezone
+from rest_framework.exceptions import ValidationError
 
 from Ortho_panel.consumers import RDV_CANCELED, RDV_CREATED
 from Ortho_panel.models import Rendez_vous
-from Ortho_panel.services import create_rendezVous
-from users.models import User
+from Ortho_panel.services import create_rdv
+from users.model.user import User
 from .querysets import liste_events
-from .tasks import send_rdvCanceled_email
+from .tasks import send_rdv_canceled_email
 from .utils import time_to_string, time_to_datetime
 
 
@@ -89,12 +89,12 @@ def liste_horaire(*,
     return liste_heure
 
 
-def prise_de_rendez_vous(*,
-                         ortho: User,
-                         patient: User,
-                         rdv_duration: timedelta,
-                         debut: datetime
-                         ) -> Rendez_vous:
+def prise_de_rdv(*,
+                 ortho: User,
+                 patient: User,
+                 rdv_duration: timedelta,
+                 debut: datetime
+                 ) -> Rendez_vous:
     """
     Créer un rendez-vous non confirmé, lorsque le patient choisit une heure dans le calendrier,
     et la date de fin est calculé à partir
@@ -103,9 +103,9 @@ def prise_de_rendez_vous(*,
     :return: rendez-vous créé mais non confirmé
     """
     fin = debut + rdv_duration
-    rendez_vous = create_rendezVous(ortho=ortho, patient=patient, debut=debut,
-                                    fin=fin, confirme=False, commentaire="",
-                                    pris_par=Rendez_vous.Role.PATIENT)
+    rendez_vous = create_rdv(ortho=ortho, patient=patient, debut=debut,
+                             fin=fin, confirme=False, commentaire="",
+                             pris_par=Rendez_vous.Role.PATIENT)
 
     # notification à l'ortho que le patient a pris un rendez-vous
     channel_layer = get_channel_layer()
@@ -153,4 +153,4 @@ def cancel_rdv(*,
             "raison": raison
         }
     )
-    send_rdvCanceled_email.delay(rdv_id=rendez_vous.id, raison=raison)
+    send_rdv_canceled_email.delay(rdv_id=rendez_vous.id, raison=raison)

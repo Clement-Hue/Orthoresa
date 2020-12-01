@@ -1,15 +1,18 @@
-from django.db import close_old_connections
-from channels.db import database_sync_to_async
-from channels.sessions import CookieMiddleware, SessionMiddleware
-from django.utils.functional import LazyObject
-from django.contrib.auth.models import AnonymousUser
-from rest_framework_simplejwt.tokens import UntypedToken
-from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
-from jwt import decode as jwt_decode
-from channels.middleware import BaseMiddleware
-from django.conf import settings
-from users.models import User
 from urllib.parse import parse_qs
+
+from channels.db import database_sync_to_async
+from channels.middleware import BaseMiddleware
+from channels.sessions import CookieMiddleware, SessionMiddleware
+from django.conf import settings
+from django.contrib.auth.models import AnonymousUser
+from django.db import close_old_connections
+from django.utils.functional import LazyObject
+from jwt import decode as jwt_decode
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.tokens import UntypedToken
+
+from users.model.user import User
+
 
 @database_sync_to_async
 def get_user(scope):
@@ -23,9 +26,9 @@ def get_user(scope):
     try:
         # This will automatically validate the token and raise an error if token is invalid
         UntypedToken(token)
-    except (InvalidToken, TokenError) as e:
+    except (InvalidToken, TokenError) as exc:
         # Token is invalid
-        print(e)
+        print(exc)
     else:
         #  Then token is valid, decode it
         decoded_data = jwt_decode(token, settings.SECRET_KEY, algorithms=["HS256"])
@@ -35,6 +38,7 @@ def get_user(scope):
 
     # Return the inner application directly and let it run everything else
     return user or AnonymousUser()
+
 
 class UserLazyObject(LazyObject):
     """
@@ -49,6 +53,7 @@ class TokenAuthMiddleware(BaseMiddleware):
     """
     Custom token auth middleware
     """
+
     def populate_scope(self, scope):
         if "session" not in scope:
             raise ValueError(
@@ -61,5 +66,7 @@ class TokenAuthMiddleware(BaseMiddleware):
     async def resolve_scope(self, scope):
         scope["user"]._wrapped = await get_user(scope)
 
-TokenJwtMiddleware = lambda inner: CookieMiddleware(
-    SessionMiddleware(TokenAuthMiddleware(inner)))
+
+def token_jwt_middleware(inner):
+    return CookieMiddleware(
+        SessionMiddleware(TokenAuthMiddleware(inner)))

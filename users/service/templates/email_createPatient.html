@@ -1,0 +1,22 @@
+{% block subject %} Vous avez été enregistré sur {{site_name}} {% endblock %}
+
+{% block html_body %}
+
+Bonjour {{patient.prenom}} {{patient.nom}}
+
+<p> Votre orthophoniste {{ortho.prenom}} {{ortho.nom}} a créé votre compte sur {{site_name}}, vous
+    pouvez
+    dès à présent prendre rendez-vous en ligne sur :
+    <a href="{{ protocol }}://{{ domain }}">{{ protocol }}://{{ domain }}</a></p>
+<p>
+    Vos identifiants: <br>
+    Adresse email: {{patient.email}} <br>
+    Mot de passe: {{password}} <br>
+    Vous pourrez changer votre mot de passe dans l'onglet "compte"
+</p>
+
+<p>À Bientôt </p>
+
+<p>{{site_name}} </p>
+
+{% endblock %}

@@ -1,11 +1,22 @@
 from rest_framework import serializers, exceptions, status
+from rest_framework.exceptions import APIException
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
+from django.core.exceptions import ValidationError as DjangoValidationError
+from rest_framework.exceptions import ValidationError as DRFValidationError
 from django.http import JsonResponse
 
 
+class ValidationException(APIException):
+    status_code = status.HTTP_400_BAD_REQUEST
+    default_code = 'invalid'
+
+    def __init__(self, detail=None, code=None):
+        super().__init__(detail, code=code)
+
+
 def create_serializer_class(name, fields):
-    return type(name, (serializers.Serializer, ), fields)
+    return type(name, (serializers.Serializer,), fields)
 
 
 def inline_serializer(*, fields, data=None, **kwargs):
@@ -111,8 +122,8 @@ class ErrorsFormatter:
         message_value = errors_dict.get(self.MESSAGE, None)
 
         # Note: If 'message' is name of a field we don't want to stop the recursion here!
-        if message_value is not None and\
-           (type(message_value) in {str, exceptions.ErrorDetail}):
+        if message_value is not None and \
+                (type(message_value) in {str, exceptions.ErrorDetail}):
             if field_path:
                 errors_dict[self.FIELD] = field_path
             return [errors_dict]
@@ -147,6 +158,8 @@ class ErrorsFormatter:
 
 
 def exception_errors_format_handler(exc, context):
+    if isinstance(exc, DjangoValidationError):
+        exc = DRFValidationError(detail=exc.message_dict)
     response = exception_handler(exc, context)
 
     # If unexpected error occurs (server error, etc.)

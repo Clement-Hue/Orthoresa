@@ -1,14 +1,17 @@
+from datetime import timedelta, datetime
+
 from django.db import transaction
-from django.core.exceptions import ValidationError
-from users.models import User, Patient
+from rest_framework.exceptions import ValidationError
+
+from users.model.patient import Patient
+from users.model.user import User
+from users.service.user_service import create_patient
+from users.service.tasks import (send_activation_email, send_createPatient_email)
 from .models import Absence, Rendez_vous, ParametreOrtho, HoraireJour
 from .querysets import overlapping
-from datetime import timedelta, datetime, time
-from users.services import create_patient
+from .tasks import (send_rdv_email, send_rdv_deleted_email,
+                    send_rdv_change_email)
 from .utils import generate_password
-from .tasks import (send_rdv_email, send_rdvSupprime_email,
-                    send_rdvChange_email)
-from users.tasks import (send_activation_email, send_createPatient_email)
 
 
 def active_patient(*,
@@ -31,13 +34,13 @@ def supprime_patient(*,
 
 
 @transaction.atomic
-def ajout_patient(*,
-                  email: str,
-                  nom: str,
-                  prenom: str,
-                  numero_tel: str,
-                  ortho: User,
-                  ) -> User:
+def add_patient(*,
+                email: str,
+                nom: str,
+                prenom: str,
+                numero_tel: str,
+                ortho: User,
+                ) -> User:
     password = generate_password()
     patient = create_patient(self_inscription=False, email=email, nom=nom, prenom=prenom,
                              numero_tel=numero_tel, ortho=ortho, password=password, is_active=True)
@@ -121,23 +124,23 @@ def renew_absence(*,
                   absence: Absence,
                   nbRenew: int
                   ) -> Absence:
-
     listAbs = []
     for i in range(nbRenew):
-        listAbs.append(create_absence(debut=absence.debut + timedelta(weeks=i+1), fin=absence.fin + timedelta(weeks=i+1),
+        listAbs.append(create_absence(debut=absence.debut + timedelta(weeks=i + 1),
+                                      fin=absence.fin + timedelta(weeks=i + 1),
                                       raison=absence.raison, ortho=ortho))
     return listAbs
 
 
-def create_rendezVous(*,
-                      debut,
-                      fin,
-                      confirme: bool,
-                      commentaire: str,
-                      patient: User,
-                      ortho: User,
-                      pris_par: str
-                      ) -> Rendez_vous:
+def create_rdv(*,
+               debut,
+               fin,
+               confirme: bool,
+               commentaire: str,
+               patient: User,
+               ortho: User,
+               pris_par: str
+               ) -> Rendez_vous:
     """
     Vérifie si le rendez-vous créer ne chevauche pas d'événement et envoie un mail
     si ce rendez-vous et confirmé
@@ -149,21 +152,22 @@ def create_rendezVous(*,
         raise ValidationError(
             {'date': 'Une absence est déjà présente à cette heure'})
     rendez_vous = Rendez_vous.objects.create(debut=debut, fin=fin, confirme=confirme,
-                                             commentaire=commentaire, patient=patient, pris_par=pris_par)
+                                             commentaire=commentaire, patient=patient,
+                                             pris_par=pris_par)
     if confirme is True:
         send_rdv_email.delay(rendez_vous.id)
     return rendez_vous
 
 
-def update_rendezVous(*,
-                      debut,
-                      fin,
-                      confirme: bool,
-                      commentaire: str,
-                      ortho: User,
-                      raison='',
-                      rendez_vous: Rendez_vous
-                      ) -> Rendez_vous:
+def update_rdv(*,
+               debut,
+               fin,
+               confirme: bool,
+               commentaire: str,
+               ortho: User,
+               raison='',
+               rendez_vous: Rendez_vous
+               ) -> Rendez_vous:
     """
     Vérfiie si les modifications sont valides et envoie un mail si le rendez-vous n'était pas confirmé
     et le devient ou si il était confirmé et sa date de début à changé
@@ -186,37 +190,39 @@ def update_rendezVous(*,
     rendez_vous.confirme = confirme
     rendez_vous.save()
     # on envoie le mail une fois la mise à jour en bdd faite
-    send_rdvChange_email.delay(rdv_id=rendez_vous.id, was_confirmed=was_confirmed,
-                               date_ancien_rdv=date_ancien_rdv, raison=raison)
+    send_rdv_change_email.delay(rdv_id=rendez_vous.id, was_confirmed=was_confirmed,
+                                date_ancien_rdv=date_ancien_rdv, raison=raison)
     return rendez_vous
 
 
-def supprime_rendezVous(*,
-                        rdv_id: int,
-                        ortho: User,
-                        raison=''
-                        ):
+def supprime_rdv(*,
+                 rdv_id: int,
+                 ortho: User,
+                 raison=''
+                 ):
     """
     L'envoie de mail et la suppression ce font de manière asyncrhone via celery.
     Si une erreur s'est produite durant l'envoie de mail, le rendez-vous ne sera pas
     supprimé, tout du moins aux premiers essaie.
     """
-    send_rdvSupprime_email.delay(
+    send_rdv_deleted_email.delay(
         rdv_id=rdv_id, ortho_id=ortho.id, raison=raison)
     return
 
 
 @transaction.atomic
-def renew_rendezVous(*,
-                     ortho: User,
-                     rendez_vous: Rendez_vous,
-                     nbRenew: int
-                     ) -> Rendez_vous:
+def renew_rdv(*,
+              ortho: User,
+              rendez_vous: Rendez_vous,
+              nbRenew: int
+              ) -> Rendez_vous:
     listRdv = []
     for i in range(nbRenew):
-        listRdv.append(create_rendezVous(debut=rendez_vous.debut + timedelta(weeks=i+1), fin=rendez_vous.fin+timedelta(weeks=i+1),
-                                         commentaire='', confirme=False, patient=rendez_vous.patient, ortho=ortho,
-                                         pris_par=Rendez_vous.Role.ORTHO))
+        listRdv.append(create_rdv(debut=rendez_vous.debut + timedelta(weeks=i + 1),
+                                  fin=rendez_vous.fin + timedelta(weeks=i + 1),
+                                  commentaire='', confirme=False, patient=rendez_vous.patient,
+                                  ortho=ortho,
+                                  pris_par=Rendez_vous.Role.ORTHO))
     return listRdv
 
 

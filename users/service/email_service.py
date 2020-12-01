@@ -1,6 +1,7 @@
 from django.contrib.auth.tokens import default_token_generator
 from templated_mail.mail import BaseEmailMessage
-from .utils import encode_uid
+
+from users.utils import encode_uid
 
 
 class PasswordResetEmail(BaseEmailMessage):
