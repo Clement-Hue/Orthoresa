@@ -103,7 +103,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'Website.wsgi.application'
 
-ASGI_APPLICATION = "Website.routing.application"
+ASGI_APPLICATION = "Website.asgi.application"
 
 
 # Database

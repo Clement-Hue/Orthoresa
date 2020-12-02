@@ -49,12 +49,15 @@ class UserLazyObject(LazyObject):
         raise ValueError("Accessing scope user before it is ready.")
 
 
-class TokenAuthMiddleware(BaseMiddleware):
+class TokenAuthMiddleware:
     """
     Custom token auth middleware
     """
+    def __init__(self, app):
+        # Store the ASGI application we were passed
+        self.app = app
 
-    def populate_scope(self, scope):
+    async def __call__(self, scope, receive, send):
         if "session" not in scope:
             raise ValueError(
                 "AuthMiddleware cannot find session in scope. SessionMiddleware must be above it."
@@ -62,11 +65,5 @@ class TokenAuthMiddleware(BaseMiddleware):
         # Add it to the scope if it's not there already
         if "user" not in scope:
             scope["user"] = UserLazyObject()
-
-    async def resolve_scope(self, scope):
-        scope["user"]._wrapped = await get_user(scope)
-
-
-def token_jwt_middleware(inner):
-    return CookieMiddleware(
-        SessionMiddleware(TokenAuthMiddleware(inner)))
+        scope["user"] = await get_user(scope)
+        return await self.app(scope, receive, send)
