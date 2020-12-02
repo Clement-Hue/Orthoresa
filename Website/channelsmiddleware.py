@@ -11,7 +11,7 @@ from jwt import decode as jwt_decode
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import UntypedToken
 
-from users.model.user import User
+from users.models.user import User
 
 
 @database_sync_to_async

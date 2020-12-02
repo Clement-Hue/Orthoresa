@@ -7,11 +7,14 @@ from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from Ortho_panel.models import Rendez_vous, ParametreOrtho, HoraireJour
-from users.model.user import User
-from .querysets import get_patient_rdv, get_param_ortho
-from .services import (
-    liste_horaire, prise_de_rdv, cancel_rdv)
+from Ortho_panel.models.horaire_jour import HoraireJour
+from Ortho_panel.models.parametre_ortho import ParametreOrtho
+from Ortho_panel.models.rendez_vous import Rendez_vous
+from calendrier.models.querysets import get_patient_rdv, get_param_ortho
+from calendrier.services.listhoraire_service import liste_horaire
+from calendrier.services.rdv_service import (
+    prise_de_rdv, cancel_rdv)
+from users.models.user import User
 
 
 class HoraireDisponibleView(APIView):

@@ -7,10 +7,11 @@ from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from Ortho_panel.consumers import NEW_PATIENT
-from Ortho_panel.models import ParametreOrtho, HoraireJour
-from users.model.patient import Patient
-from users.model.user import User
-from users.service.tasks import send_resetPassword_email
+from Ortho_panel.models.parametre_ortho import ParametreOrtho
+from Ortho_panel.models.horaire_jour import HoraireJour
+from users.models.patient import Patient
+from users.models.user import User
+from users.services.tasks import send_resetPassword_email
 from users.utils import decode_uid
 
 

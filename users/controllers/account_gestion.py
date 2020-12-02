@@ -3,9 +3,9 @@ from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from users.model.querysets import get_user_from_email
-from users.model.user import User
-from users.service.user_service import update_user, change_password, initiate_reset_password, \
+from users.models.querysets import get_user_from_email
+from users.models.user import User
+from users.services.user_service import update_user, change_password, initiate_reset_password, \
     reset_password, supprime_user
 
 

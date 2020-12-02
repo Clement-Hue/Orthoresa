@@ -3,9 +3,9 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-from users.controller.authentification import (PatientRegistrationView, ListeOrthoView,
-                                               OrthoRegistrationView, MyTokenObtainPairView, MyTokenVerifyView)
-from users.controller.account_gestion import UserDetailView, UserUpdateView, UserChangePasswordView, \
+from users.controllers.authentification import (PatientRegistrationView, ListeOrthoView,
+                                                OrthoRegistrationView, MyTokenObtainPairView, MyTokenVerifyView)
+from users.controllers.account_gestion import UserDetailView, UserUpdateView, UserChangePasswordView, \
     InitiateResetPasswordView, ResetPasswordView, UserSupprimeView
 
 urlpatterns = [

@@ -4,8 +4,9 @@ from typing import Union, Dict
 from django.db.models import Q
 from pytz import timezone
 
-from users.model.user import User
-from .models import Absence, Rendez_vous
+from Ortho_panel.models.absence import Absence
+from Ortho_panel.models.rendez_vous import Rendez_vous
+from users.models.user import User
 
 
 def get_absence(*, ortho: User, dateDebut: str, dateFin: str) -> Absence:

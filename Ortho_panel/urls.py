@@ -1,14 +1,13 @@
 from django.urls import path
 
-from .views import (ParametreListView, ParametreUpdateView, PatientListeView,
-                    PatientActiveListeView,
-                    PatientUpdateView, PatientCreateView, PatientActivationView,
-                    PatientSupprimeView,
-                    AbsenceDetailView, AbsenceListeView, AbsenceCreateView, AbsenceUpdateView,
-                    AbsenceSupprimeView,
-                    AbsenceRenewView, RendezVousListeView, RendezVousDetailView,
-                    RendezVousCreateView, RendezVousUpdateView,
-                    RendezVousSupprimeView, RendezVousRenewView)
+from Ortho_panel.controllers.absence import AbsenceListeView, AbsenceDetailView, AbsenceCreateView, \
+    AbsenceUpdateView, AbsenceSupprimeView, AbsenceRenewView
+from Ortho_panel.controllers.parametre_ortho import ParametreListView, ParametreUpdateView
+from Ortho_panel.controllers.patient import PatientListeView, PatientActiveListeView, \
+    PatientActivationView, PatientCreateView, PatientSupprimeView, PatientUpdateView
+from Ortho_panel.controllers.rendez_vous import (RendezVousListeView, RendezVousDetailView,
+                                                 RendezVousCreateView, RendezVousUpdateView,
+                                                 RendezVousSupprimeView, RendezVousRenewView)
 
 urlpatterns = [
     path("patient/", PatientListeView.as_view(), name="liste_patient"),

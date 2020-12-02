@@ -5,9 +5,11 @@ from channels.db import database_sync_to_async
 from django.db.models import Q
 from pytz import timezone
 
-from Ortho_panel.models import Absence, Rendez_vous, ParametreOrtho
-from users.model.user import User
-from .utils import date_with_timezone
+from Ortho_panel.models.absence import Absence
+from Ortho_panel.models.parametre_ortho import ParametreOrtho
+from Ortho_panel.models.rendez_vous import Rendez_vous
+from calendrier.utils import date_with_timezone
+from users.models.user import User
 
 
 def liste_daily_absences(*, ortho: User, annee: int, mois: int, jour: int) -> Absence:

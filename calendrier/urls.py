@@ -1,7 +1,8 @@
 from django.urls import path
 
-from .views import (HoraireDisponibleView, PriseDeRendezVousView, RendezVousPatientListView,
-                    RendezVousAnnulationView, CalendrierJourOuvertView)
+from calendrier.controllers.prise_rdv import (HoraireDisponibleView, PriseDeRendezVousView,
+                                              RendezVousPatientListView,
+                                              RendezVousAnnulationView, CalendrierJourOuvertView)
 
 urlpatterns = [
     path("heureDisponible/<int:annee>/<int:mois>/<int:jour>/", HoraireDisponibleView.as_view(),

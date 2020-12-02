@@ -2,8 +2,8 @@ from smtplib import SMTPException
 
 from celery import shared_task
 
-from users.service.email_service import (ActivationEmail, CreatePatientEmail, PasswordResetEmail)
-from users.model.user import User
+from users.services.emails import (ActivationEmail, CreatePatientEmail, PasswordResetEmail)
+from users.models.user import User
 
 
 @shared_task(autoretry_for=(SMTPException, User.DoesNotExist,))

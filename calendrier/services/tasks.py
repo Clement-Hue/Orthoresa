@@ -2,8 +2,8 @@ from smtplib import SMTPException
 
 from celery import shared_task
 
-from Ortho_panel.models import Rendez_vous
-from .emails import RendezVousCanceled
+from Ortho_panel.models.rendez_vous import Rendez_vous
+from calendrier.services.emails import RendezVousCanceled
 
 
 @shared_task(autoretry_for=(SMTPException, Rendez_vous.DoesNotExist,))

@@ -11,10 +11,10 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import UntypedToken, RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenVerifyView
 
-from Ortho_panel.querysets import get_notifications
+from Ortho_panel.models.querysets import get_notifications
 from Website import settings
-from users.model.user import User
-from users.service.user_service import (create_patient, create_ortho)
+from users.models.user import User
+from users.services.user_service import (create_patient, create_ortho)
 
 
 @method_decorator(axes_dispatch, name='dispatch')

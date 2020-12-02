@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.db import models
 
 # Create your models here.
-from users.model.user import User
+from users.models.user import User
 
 
 class Patient(models.Model):

@@ -8,7 +8,7 @@ application = ProtocolTypeRouter({
     "websocket": AllowedHostsOriginValidator(
         token_jwt_middleware(
             URLRouter([
-                path("", OrthoConsumer)
+                path("", OrthoConsumer.as_asgi())
             ])
         )
     )

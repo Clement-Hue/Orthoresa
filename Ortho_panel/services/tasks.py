@@ -4,9 +4,9 @@ from smtplib import SMTPException
 from celery import shared_task
 from pytz import timezone, utc
 
-from .emails import (RendezVousRappelEmail, RendezVousEmail, RendezVousSupprime,
-                     RendezVousChangeEmail)
-from .models import Rendez_vous
+from Ortho_panel.models.rendez_vous import Rendez_vous
+from Ortho_panel.services.emails import (RendezVousRappelEmail, RendezVousEmail, RendezVousSupprime,
+                                         RendezVousChangeEmail)
 
 
 @shared_task(autoretry_for=(SMTPException, Rendez_vous.DoesNotExist,))
