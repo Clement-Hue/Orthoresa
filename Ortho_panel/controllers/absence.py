@@ -4,8 +4,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from Ortho_panel.models import Absence
-from Ortho_panel.models.querysets import get_absence
-from Ortho_panel.services.absence_service import create_absence, update_absence, supprime_absence, \
+from Ortho_panel.services.absence_service import create_absence, update_absence, \
+    supprime_absence, \
     renew_absence
 from Website.permissions import IsOrthoPermission
 
@@ -18,9 +18,10 @@ class AbsenceListeView(IsOrthoPermission, APIView):
 
     serializer_class = OutputSerializer
 
-    def get(self, request, dateDebut, dateFin):
-        queryset = get_absence(ortho=self.request.user,
-                               dateDebut=dateDebut, dateFin=dateFin)
+    def get(self, request, date_debut, date_fin):
+        queryset = Absence.objects.get_ortho_absence(ortho=self.request.user,
+                                                     date_debut=date_debut,
+                                                     date_fin=date_fin)
         serializer = self.OutputSerializer(queryset, many=True)
         return Response(serializer.data)
 
@@ -78,7 +79,8 @@ class AbsenceUpdateView(IsOrthoPermission, APIView):
         absence = get_object_or_404(
             Absence, pk=abs_id, ortho=self.request.user)
         absence = update_absence(
-            ortho=self.request.user, absence=absence, **serializer.validated_data)
+            ortho=self.request.user, absence=absence,
+            **serializer.validated_data)
         data = {
             "id": absence.id,
             "debut": absence.debut,

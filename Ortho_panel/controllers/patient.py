@@ -4,7 +4,8 @@ from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from Ortho_panel.services.patient_service import active_patient, add_patient, supprime_patient, \
+from Ortho_panel.services.patient_service import active_patient, add_patient, \
+    supprime_patient, \
     update_patient
 from Website.permissions import IsOrthoPermission
 from users.models import User, Patient
@@ -20,7 +21,8 @@ class PatientListeView(IsOrthoPermission, ListAPIView):
             return {
                 "id": value.id, "is_active": value.is_active,
                 "rdv_duration": str(value.Patient.rdv_duration),
-                "pseudo": value.Patient.pseudo, "email": value.email, "numeroTel": value.numero_tel
+                "pseudo": value.Patient.pseudo, "email": value.email,
+                "numeroTel": value.numero_tel
             }
 
     serializer_class = OutputSerializer
@@ -45,7 +47,8 @@ class PatientActiveListeView(IsOrthoPermission, ListAPIView):
     serializer_class = OutputSerializer
 
     def get_queryset(self):
-        return Patient.objects.filter(patient__is_active=True, ortho=self.request.user)
+        return Patient.objects.filter(patient__is_active=True,
+                                      ortho=self.request.user)
 
 
 class PatientActivationView(IsOrthoPermission, APIView):
@@ -71,7 +74,8 @@ class PatientCreateView(IsOrthoPermission, APIView):
         serializer.validated_data)
         data = {
             "id": patient.id, "is_active": patient.is_active,
-            "rdv_duration": str(patient.Patient.rdv_duration), "pseudo": patient.Patient.pseudo
+            "rdv_duration": str(patient.Patient.rdv_duration),
+            "pseudo": patient.Patient.pseudo
         }
         return Response(data=data, status=status.HTTP_201_CREATED)
 

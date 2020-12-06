@@ -1,0 +1,5 @@
+django/contrib/auth/tokens /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+templated_mail/mail /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+django/utils/encoding /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+django/utils/http /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+users/utils /home/clement/Documents/Ortho_website/.pytype/pyi/users/utils.pyi

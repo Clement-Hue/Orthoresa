@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 from Ortho_panel.models.horaire_jour import HoraireJour
 from Ortho_panel.models.parametre_ortho import ParametreOrtho
 from Ortho_panel.models.rendez_vous import Rendez_vous
-from calendrier.models.querysets import get_patient_rdv, get_param_ortho
+from calendrier.models.querysets import  get_param_ortho
 from calendrier.services.listhoraire_service import liste_horaire
 from calendrier.services.rdv_service import (
     prise_de_rdv, cancel_rdv)
@@ -29,7 +29,8 @@ class HoraireDisponibleView(APIView):
         if param is None:  # à revoir en cas d'erreur
             raise NotFound
         patient_rdv_duration = request.user.Patient.rdv_duration
-        liste_heure = liste_horaire(ortho=ortho, param=param, rdv_duration=patient_rdv_duration,
+        liste_heure = liste_horaire(ortho=ortho, param=param,
+                                    rdv_duration=patient_rdv_duration,
                                     annee=annee, mois=mois, jour=jour)
         return Response(data=liste_heure)
 
@@ -53,7 +54,8 @@ class CalendrierJourOuvertView(ListAPIView):
         class Meta:
             model = ParametreOrtho
             fields = ["nb_semaineOuverte_rdv",
-                      "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
+                      "lundi", "mardi", "mercredi", "jeudi", "vendredi",
+                      "samedi"]
 
     serializer_class = OutputSerializer
 
@@ -61,7 +63,8 @@ class CalendrierJourOuvertView(ListAPIView):
         try:
             ortho = User.objects.get(Ortho__patient=self.request.user)
             queryset = ParametreOrtho.objects.select_related(
-                "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi").get(ortho=ortho)
+                "lundi", "mardi", "mercredi", "jeudi", "vendredi",
+                "samedi").get(ortho=ortho)
         except ObjectDoesNotExist as object_not_exist:
             raise NotFound from object_not_exist
         serializer = self.get_serializer(queryset, many=False)
@@ -101,7 +104,7 @@ class RendezVousPatientListView(ListAPIView):
     serializer_class = OutputSerializer
 
     def get_queryset(self):
-        return get_patient_rdv(patient=self.request.user)
+        return Rendez_vous.objects.get_patient_rdv(patient=self.request.user)
 
 
 class RendezVousAnnulationView(ListAPIView):

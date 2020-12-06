@@ -1,8 +1,6 @@
 from urllib.parse import parse_qs
 
 from channels.db import database_sync_to_async
-from channels.middleware import BaseMiddleware
-from channels.sessions import CookieMiddleware, SessionMiddleware
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.db import close_old_connections
@@ -31,7 +29,8 @@ def get_user(scope):
         print(exc)
     else:
         #  Then token is valid, decode it
-        decoded_data = jwt_decode(token, settings.SECRET_KEY, algorithms=["HS256"])
+        decoded_data = jwt_decode(token, settings.SECRET_KEY,
+                                  algorithms=["HS256"])
         print(decoded_data)
         # Get the user using ID
         user = User.objects.get(id=decoded_data["user_id"])
@@ -53,6 +52,7 @@ class TokenAuthMiddleware:
     """
     Custom token auth middleware
     """
+
     def __init__(self, app):
         # Store the ASGI application we were passed
         self.app = app

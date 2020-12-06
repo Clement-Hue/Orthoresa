@@ -1,10 +1,10 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.http import JsonResponse
 from rest_framework import serializers, exceptions, status
 from rest_framework.exceptions import APIException
-from rest_framework.views import exception_handler
-from rest_framework.settings import api_settings
-from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework.exceptions import ValidationError as DRFValidationError
-from django.http import JsonResponse
+from rest_framework.settings import api_settings
+from rest_framework.views import exception_handler
 
 
 class ValidationException(APIException):
@@ -85,7 +85,8 @@ class ErrorsFormatter:
 
         return response_data
 
-    def _get_response_json_from_error_message(self, *, message='', field=None, code='error'):
+    def _get_response_json_from_error_message(self, *, message='', field=None,
+                                              code='error'):
         response_data = {
             self.ERRORS: [
                 {

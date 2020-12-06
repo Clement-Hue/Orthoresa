@@ -1,0 +1,5 @@
+django/db/models/__init__ /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+django/contrib/auth/base_user /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+rest_framework/exceptions /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+users/models/user /home/clement/Documents/Ortho_website/.pytype/pyi/users/models/user.pyi
+users/models/patient /home/clement/Documents/Ortho_website/.pytype/pyi/users/models/patient.pyi

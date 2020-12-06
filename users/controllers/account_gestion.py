@@ -5,7 +5,8 @@ from rest_framework.views import APIView
 
 from users.models.querysets import get_user_from_email
 from users.models.user import User
-from users.services.user_service import update_user, change_password, initiate_reset_password, \
+from users.services.user_service import update_user, change_password, \
+    initiate_reset_password, \
     reset_password, supprime_user
 
 

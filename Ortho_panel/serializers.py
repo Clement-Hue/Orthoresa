@@ -4,7 +4,7 @@ from Website.utils import inline_serializer
 
 
 class InputParametreSerializer(serializers.Serializer):
-    nb_semaineOuverte_rdv = serializers.IntegerField(min_value=0, max_value=8)
+    nb_semaine_ouverte = serializers.IntegerField(min_value=0, max_value=8)
     lundi = inline_serializer(many=False, fields={
         "debut_jour": serializers.TimeField(),
         "fin_jour": serializers.TimeField(),

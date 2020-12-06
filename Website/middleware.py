@@ -22,7 +22,8 @@ def Fix_XMLHttpRequest(get_response):
         # to obtain JSON data.
 
         if 'text/html' in request.META.get('HTTP_ACCEPT', ''):
-            if request.META.get('HTTP_X_REQUESTED_WITH', '') == 'XMLHttpRequest':
+            if request.META.get('HTTP_X_REQUESTED_WITH',
+                                '') == 'XMLHttpRequest':
                 del request.META['HTTP_X_REQUESTED_WITH']
 
         response = get_response(request)

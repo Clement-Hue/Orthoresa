@@ -1,0 +1,39 @@
+rule infer
+  command = /home/clement/Documents/Ortho_website/venv/bin/python -m pytype.single --imports_info $imports --module-name $module -V 3.8 -o $out --no-report-errors --nofail --quick $in
+  description = infer $module
+rule check
+  command = /home/clement/Documents/Ortho_website/venv/bin/python -m pytype.single --imports_info $imports --module-name $module -V 3.8 -o $out --analyze-annotated --nofail --quick $in
+  description = check $module
+build /home/clement/Documents/Ortho_website/.pytype/pyi/users/models/user.pyi: infer /home/clement/Documents/Ortho_website/users/models/user.py
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/users.models.user.imports
+  module = users.models.user
+build /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/absence.pyi: infer /home/clement/Documents/Ortho_website/Ortho_panel/models/absence.py | /home/clement/Documents/Ortho_website/.pytype/pyi/users/models/user.pyi
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/Ortho_panel.models.absence.imports
+  module = Ortho_panel.models.absence
+build /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/horaire_jour.pyi: infer /home/clement/Documents/Ortho_website/Ortho_panel/models/horaire_jour.py
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/Ortho_panel.models.horaire_jour.imports
+  module = Ortho_panel.models.horaire_jour
+build /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/parametre_ortho.pyi: infer /home/clement/Documents/Ortho_website/Ortho_panel/models/parametre_ortho.py | /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/horaire_jour.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/users/models/user.pyi
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/Ortho_panel.models.parametre_ortho.imports
+  module = Ortho_panel.models.parametre_ortho
+build /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/rendez_vous.pyi: infer /home/clement/Documents/Ortho_website/Ortho_panel/models/rendez_vous.py | /home/clement/Documents/Ortho_website/.pytype/pyi/users/models/user.pyi
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/Ortho_panel.models.rendez_vous.imports
+  module = Ortho_panel.models.rendez_vous
+build /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/__init__.pyi: infer /home/clement/Documents/Ortho_website/Ortho_panel/models/__init__.py | /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/absence.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/horaire_jour.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/parametre_ortho.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/rendez_vous.pyi
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/Ortho_panel.models.__init__.imports
+  module = Ortho_panel.models.__init__
+build /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/querysets.pyi: infer /home/clement/Documents/Ortho_website/Ortho_panel/models/querysets.py | /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/absence.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/rendez_vous.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/users/models/user.pyi
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/Ortho_panel.models.querysets.imports
+  module = Ortho_panel.models.querysets
+build /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/utils.pyi: infer /home/clement/Documents/Ortho_website/Ortho_panel/utils.py | /home/clement/Documents/Ortho_website/.pytype/pyi/users/models/user.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/__init__.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/querysets.pyi
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/Ortho_panel.utils.imports
+  module = Ortho_panel.utils
+build /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/services/absence_service.pyi: infer /home/clement/Documents/Ortho_website/Ortho_panel/services/absence_service.py | /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/absence.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/utils.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/users/models/user.pyi
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/Ortho_panel.services.absence_service.imports
+  module = Ortho_panel.services.absence_service
+build /home/clement/Documents/Ortho_website/.pytype/pyi/Website/permissions.pyi: infer /home/clement/Documents/Ortho_website/Website/permissions.py
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/Website.permissions.imports
+  module = Website.permissions
+build /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/controllers/absence.pyi: check /home/clement/Documents/Ortho_website/Ortho_panel/controllers/absence.py | /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/__init__.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/models/querysets.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/Ortho_panel/services/absence_service.pyi /home/clement/Documents/Ortho_website/.pytype/pyi/Website/permissions.pyi
+  imports = /home/clement/Documents/Ortho_website/.pytype/imports/Ortho_panel.controllers.absence.imports
+  module = Ortho_panel.controllers.absence

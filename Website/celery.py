@@ -20,12 +20,13 @@ app.conf.timezone = "Europe/Paris"
 # Load task modules from all registered Django app configs.
 app.autodiscover_tasks()
 
-app.conf.beat_schedule  = {
- 'rappel_email_task': {
-       'task': 'Ortho_panel.tasks.rappel_email',
-        'schedule': crontab(hour=7,minute=0),
+app.conf.beat_schedule = {
+    'rappel_email_task': {
+        'task': 'Ortho_panel.tasks.rappel_email',
+        'schedule': crontab(hour=7, minute=0),
     },
 }
+
 
 @app.task(bind=True)
 def debug_task(self):

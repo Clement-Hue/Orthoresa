@@ -1,0 +1,11 @@
+celery/__init__ /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+django/contrib/auth/base_user /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+django/db/models/__init__ /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+rest_framework/exceptions /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+users/models/user /home/clement/Documents/Ortho_website/.pytype/pyi/users/models/user.pyi
+django/contrib/auth/tokens /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+templated_mail/mail /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+django/utils/encoding /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+django/utils/http /home/clement/Documents/Ortho_website/.pytype/imports/default.pyi
+users/utils /home/clement/Documents/Ortho_website/.pytype/pyi/users/utils.pyi
+users/services/emails /home/clement/Documents/Ortho_website/.pytype/pyi/users/services/emails.pyi

@@ -1,11 +1,14 @@
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoException
 from django.db import models
 from rest_framework.exceptions import ValidationError
 
 
 class UserManager(BaseUserManager):
-    def create_user(self, nom, prenom, email, numero_tel=None, password=None, is_active=False,
-                    is_admin=False, is_ortho=False, is_staff=False):
+    def create_user(self, nom, prenom, email, numero_tel=None, password=None,
+                    is_active=False, is_admin=False, is_ortho=False,
+                    is_staff=False):
         user_obj = self.model()
         user_obj.email = self.normalize_email(email)
         user_obj.nom = nom.title()
@@ -19,14 +22,11 @@ class UserManager(BaseUserManager):
         user_obj.save()
         return user_obj
 
-    def create_ortho(self, nom, prenom, email, password):
-        ortho_user = self.create_user(
-            nom=nom, prenom=prenom, email=email, password=password, is_ortho=True)
-        return ortho_user
 
     def create_superuser(self, nom, prenom, email, numero_tel, password):
         super_user = self.create_user(nom, prenom, email, numero_tel, password,
-                                      is_active=True, is_admin=True, is_ortho=False, is_staff=True)
+                                      is_active=True, is_admin=True,
+                                      is_ortho=False, is_staff=True)
         super_user.is_superuser = True
         return super_user
 
@@ -52,7 +52,6 @@ class User(AbstractBaseUser):
     REQUIRED_FIELDS = ['nom', 'prenom', "numero_tel"]
 
     objects = UserManager()
-
 
     def __str__(self):
         return self.nom
@@ -90,3 +89,15 @@ class User(AbstractBaseUser):
     def get_short_name(self):
         "Returns the short name for the user."
         return self.prenom
+
+    def set_is_active(self, value):
+        if self.is_active is True:
+            raise ValidationError("Le patient est déjà active")
+        self.is_active = value
+
+    def set_password(self, raw_password):
+        try:
+            validate_password(raw_password, self)
+        except DjangoException as e:
+            raise ValidationError({"password": list(e.messages)})
+        super().set_password(raw_password)

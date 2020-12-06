@@ -11,10 +11,9 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import UntypedToken, RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenVerifyView
 
-from Ortho_panel.models.querysets import get_notifications
 from Website import settings
-from users.models.user import User
-from users.services.user_service import (create_patient, create_ortho)
+from users.models import User, Ortho
+from users.services.user_service import (patient_subscribe, ortho_subscribe)
 
 
 @method_decorator(axes_dispatch, name='dispatch')
@@ -26,7 +25,8 @@ class MyTokenObtainPairView(TokenObtainPairView):
     class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
         errorMessage = "Adresse email ou mot de passe incorrect"
         default_error_messages = {
-            'no_active_account': {"email": errorMessage, "password": errorMessage}
+            'no_active_account': {"email": errorMessage,
+                                  "password": errorMessage}
         }
 
     serializer_class = MyTokenObtainPairSerializer
@@ -38,7 +38,7 @@ class MyTokenObtainPairView(TokenObtainPairView):
         data = serializer.validated_data
         data["isOrtho"] = user.is_ortho
         if user.is_ortho:
-            data['notifications'] = get_notifications(ortho=user)
+            data['notifications'] = Ortho.objects.nb_notif(ortho=user)
         return Response(data=data, status=status.HTTP_200_OK)
 
 
@@ -66,7 +66,7 @@ class MyTokenVerifyView(TokenVerifyView):
             raise InvalidToken(e.args[0])
         user_id = serializer.validated_data.get("user_id")
         data = {
-            'notifications': get_notifications(ortho=user_id),
+            'notifications': Ortho.objects.nb_notif(ortho=user_id),
             "refresh": serializer.validated_data.get('refresh'),
             "isOrtho": User.objects.get(pk=user_id).is_ortho
         }
@@ -85,14 +85,15 @@ class PatientRegistrationView(APIView):
         numero_tel = serializers.CharField(required=False, allow_blank=True)
         email = serializers.EmailField()
         password = serializers.CharField()
-        ortho = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_ortho=True),
-                                                   error_messages={
-                                                       "null": "Veuillez selectionner une orthophoniste"})
+        ortho = serializers.PrimaryKeyRelatedField(
+            queryset=User.objects.filter(is_ortho=True),
+            error_messages={
+                "null": "Veuillez selectionner une orthophoniste"})
 
     def post(self, request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        create_patient(**serializer.validated_data)
+        patient_subscribe(**serializer.validated_data)
         return Response(status=status.HTTP_201_CREATED)
 
 
@@ -112,7 +113,7 @@ class OrthoRegistrationView(APIView):
     def post(self, request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        create_ortho(**serializer.validated_data)
+        ortho_subscribe(**serializer.validated_data)
         return Response(status=status.HTTP_201_CREATED)
 
 
@@ -129,4 +130,4 @@ class ListeOrthoView(ListAPIView):
 
     serializer_class = OutputSerializer
     permission_classes = [permissions.AllowAny]
-    queryset = User.objects.filter(is_ortho=True, is_active=True)
+    queryset = Ortho.objects.filter(is_active=True)

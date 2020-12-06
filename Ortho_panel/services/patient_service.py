@@ -4,19 +4,16 @@ from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from Ortho_panel.models import Rendez_vous
-from Ortho_panel.utils import generate_password
 from users.models import User, Patient
-from users.services.tasks import send_activation_email, send_createPatient_email
-from users.services.user_service import create_patient
+from users.services.user_service import _create_patient
+from users.tasks import send_activation_email, send_create_patient_email
 
 
 def active_patient(*,
                    ortho: User,
                    patient: User,
                    ) -> User:
-    if patient.is_active is True:
-        raise ValidationError("Le patient est déjà active")
-    patient.is_active = True
+    patient.set_is_active(True)
     patient.save()
     send_activation_email.delay(patient_id=patient.id, ortho_id=ortho.id)
     return patient
@@ -24,9 +21,8 @@ def active_patient(*,
 
 def supprime_patient(*,
                      patient: User
-                     ) -> User:
+                     ) -> None:
     patient.delete()
-    return
 
 
 @transaction.atomic
@@ -37,10 +33,11 @@ def add_patient(*,
                 numero_tel: str,
                 ortho: User,
                 ) -> User:
-    password = generate_password()
-    patient = create_patient(self_inscription=False, email=email, nom=nom, prenom=prenom,
-                             numero_tel=numero_tel, ortho=ortho, password=password, is_active=True)
-    send_createPatient_email.delay(
+    password = User.objects.make_random_password()
+    patient = _create_patient(email=email, password=password, nom=nom,
+                              prenom=prenom, numero_tel=numero_tel, ortho=ortho,
+                              is_active=True)
+    send_create_patient_email.delay(
         patient_id=patient.id, ortho_id=ortho.id, password=password)
     return patient
 
@@ -51,14 +48,10 @@ def update_patient(*,
                    pseudo=None
                    ) -> Patient:
     durations = [
-        timedelta(minutes=15),
-        Rendez_vous.DUREE_RDV_DEFAULT,
-        timedelta(minutes=45),
-        timedelta(minutes=60),
-        timedelta(hours=1, minutes=15),
-        timedelta(hours=1, minutes=30),
-        timedelta(hours=1, minutes=45),
-        timedelta(hours=2)
+        timedelta(minutes=15), Rendez_vous.DUREE_RDV_DEFAULT,
+        timedelta(minutes=45), timedelta(minutes=60),
+        timedelta(hours=1, minutes=15), timedelta(hours=1, minutes=30),
+        timedelta(hours=1, minutes=45), timedelta(hours=2)
     ]
     if pseudo is not None:
         patient.pseudo = pseudo

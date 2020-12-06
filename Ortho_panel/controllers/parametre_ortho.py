@@ -30,15 +30,19 @@ class ParametreListView(IsOrthoPermission, ListAPIView):
         class Meta:
             model = ParametreOrtho
             fields = ["nb_semaineOuverte_rdv",
-                      "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
+                      "lundi", "mardi", "mercredi", "jeudi", "vendredi",
+                      "samedi"]
 
     serializer_class = OutputSerializer
 
     def list(self, request, *args, **kwargs):
         try:
-            queryset = ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi", "jeudi",
+            queryset = ParametreOrtho.objects.select_related("lundi", "mardi",
+                                                             "mercredi",
+                                                             "jeudi",
                                                              "vendredi",
-                                                             "samedi").get(ortho=self.request.user)
+                                                             "samedi").get(
+                ortho=self.request.user)
         except ObjectDoesNotExist:
             raise NotFound
 
@@ -53,8 +57,10 @@ class ParametreUpdateView(IsOrthoPermission, APIView):
         serializer.is_valid(raise_exception=True)
 
         parametre = get_object_or_404(
-            ParametreOrtho.objects.select_related("lundi").select_related("mardi").
-                select_related("mercredi").select_related("jeudi").select_related("vendredi").
+            ParametreOrtho.objects.select_related("lundi").select_related(
+                "mardi").
+                select_related("mercredi").select_related(
+                "jeudi").select_related("vendredi").
                 select_related("samedi"), ortho=self.request.user)
         update_parametre(parametre=parametre, **serializer.validated_data)
         return Response(status=status.HTTP_200_OK)

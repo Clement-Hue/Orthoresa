@@ -27,12 +27,12 @@ DEBUG = os.environ.get("ORTHORESA_MODE") == "development"
 DOMAIN = "orthoresa.fr"
 SITE_NAME = "Orthoresa"
 
-
 # supposé envoyé un mail en cas d'erreur
 ADMINS = [('clement', 'clementhuee@gmail.com')]
 
 ALLOWED_HOSTS = ["localhost", "orthoresa.fr",
-                 "ec2-15-236-66-83.eu-west-3.compute.amazonaws.com", "www.orthoresa.fr"]
+                 "ec2-15-236-66-83.eu-west-3.compute.amazonaws.com",
+                 "www.orthoresa.fr"]
 CSRF_COOKIE_SECURE = os.environ.get("ORTHORESA_MODE") == "production"
 SESSION_COOKIE_SECURE = os.environ.get("ORTHORESA_MODE") == "production"
 SECURE_SSL_REDIRECT = os.environ.get("ORTHORESA_MODE") == "production"
@@ -60,7 +60,6 @@ INSTALLED_APPS = [
     'users',
     'Ortho_panel',
 ]
-
 
 MIDDLEWARE = [
     'silk.middleware.SilkyMiddleware',
@@ -105,7 +104,6 @@ WSGI_APPLICATION = 'Website.wsgi.application'
 
 ASGI_APPLICATION = "Website.asgi.application"
 
-
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
 # automatiquement changé par django_heroku
@@ -120,7 +118,6 @@ DATABASES = {
         'PORT': '',
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
@@ -141,12 +138,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
 # https://docs.djangoproject.com/en/3.0/topics/i18n/
 
 LANGUAGE_CODE = 'fr'
-
 
 TIME_ZONE = 'UTC'
 
@@ -162,7 +157,6 @@ INTERNAL_IPS = [
 
 AUTH_USER_MODEL = 'users.User'
 
-
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 
@@ -172,7 +166,6 @@ STATICFILES_DIRS = (
     os.path.join(BASE_DIR, 'frontend/build/static'),
 )
 STATIC_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'staticfiles')
-
 
 # cors utilisé sur le serveur rect de developement
 CORS_ORIGIN_ALLOW_ALL = False
@@ -197,7 +190,6 @@ AXES_FAILURE_LIMIT = 7
 AXES_COOLOFF_TIME = timedelta(minutes=15)
 AXE_REST_FRAMEWORK_ACTIVE = True
 AXES_LOCKOUT_CALLABLE = "Website.utils.generate_lockout_response"
-
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [

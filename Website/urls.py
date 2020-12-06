@@ -13,23 +13,21 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.conf import settings
+from django.contrib import admin
+from django.urls import path, re_path, include
 from django.views.generic import TemplateView
-from django.urls import path,re_path, include
-
-
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path(r'ortho/',include("Ortho_panel.urls")),
-    path(r'calendrier/',include("calendrier.urls")),
+    path(r'ortho/', include("Ortho_panel.urls")),
+    path(r'calendrier/', include("calendrier.urls")),
     path(r'auth/', include('users.urls')),
-    re_path(r'^(?:.*)/?',TemplateView.as_view(template_name='index.html'), name='home'),
+    re_path(r'^(?:.*)/?', TemplateView.as_view(template_name='index.html'),
+            name='home'),
 ]
-
 
 if settings.DEBUG:
     urlpatterns = [
-        path(r'silk/', include('silk.urls', namespace='silk'))
-    ] + urlpatterns
+                      path(r'silk/', include('silk.urls', namespace='silk'))
+                  ] + urlpatterns

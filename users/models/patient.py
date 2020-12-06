@@ -2,13 +2,13 @@ from datetime import timedelta
 
 from django.db import models
 
-# Create your models here.
 from users.models.user import User
 
 
 class Patient(models.Model):
     patient = models.OneToOneField(
-        User, on_delete=models.CASCADE, primary_key=True, related_name='Patient')
+        User, on_delete=models.CASCADE, primary_key=True,
+        related_name='Patient')
     ortho = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='Ortho')
     rdv_duration = models.DurationField(default=timedelta(minutes=30))

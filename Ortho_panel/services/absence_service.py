@@ -1,11 +1,10 @@
 from datetime import timedelta, datetime
+from typing import List
 
 from django.db import transaction
-from rest_framework.exceptions import ValidationError
 
+from Ortho_panel.models import Rendez_vous
 from Ortho_panel.models.absence import Absence
-from Ortho_panel.models.querysets import overlapping
-from Ortho_panel.models.rendez_vous import Rendez_vous
 from users.models.user import User
 
 
@@ -15,12 +14,9 @@ def create_absence(*,
                    raison: str,
                    ortho: User
                    ) -> Absence:
-    if overlapping(Rendez_vous, debut, fin, ortho):
-        raise ValidationError(
-            {'date': 'Un rendez-vous est déjà présent à cette date'})
-    if overlapping(Absence, debut, fin, ortho):
-        raise ValidationError(
-            {'date': 'Une absence est déjà présente à cette date'})
+    Rendez_vous.objects.overlapping_validation(debut=debut, fin=fin,
+                                               ortho=ortho)
+    Absence.objects.overlapping_validation(debut=debut, fin=fin, ortho=ortho)
     absence = Absence.objects.create(
         debut=debut, fin=fin, ortho=ortho, raison=raison)
     return absence
@@ -33,12 +29,10 @@ def update_absence(*,
                    ortho: User,
                    absence: Absence
                    ) -> Absence:
-    if overlapping(Rendez_vous, debut, fin, ortho):
-        raise ValidationError(
-            {'date': 'Un rendez-vous est déjà présent à cette date'})
-    if overlapping(Absence, debut, fin, ortho, absence):
-        raise ValidationError(
-            {'date': 'Une absence est déjà présente à cette date'})
+    Rendez_vous.objects.overlapping_validation(event=absence, debut=debut
+                                               , fin=fin, ortho=ortho)
+    Absence.objects.overlapping_validation(event=absence, debut=debut, fin=fin,
+                                           ortho=ortho)
     absence.debut = debut
     absence.fin = fin
     absence.raison = raison
@@ -57,11 +51,12 @@ def supprime_absence(*,
 def renew_absence(*,
                   ortho: User,
                   absence: Absence,
-                  nbRenew: int
-                  ) -> Absence:
-    listAbs = []
-    for i in range(nbRenew):
-        listAbs.append(create_absence(debut=absence.debut + timedelta(weeks=i + 1),
-                                      fin=absence.fin + timedelta(weeks=i + 1),
-                                      raison=absence.raison, ortho=ortho))
-    return listAbs
+                  nb_renew: int
+                  ) -> List[Absence]:
+    list_abs = []
+    for i in range(nb_renew):
+        list_abs.append(
+            create_absence(debut=absence.debut + timedelta(weeks=i + 1),
+                           fin=absence.fin + timedelta(weeks=i + 1),
+                           raison=absence.raison, ortho=ortho))
+    return list_abs
