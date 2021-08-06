@@ -26,7 +26,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("ORTHORESA_MODE") == "development"
+DEBUG = not os.environ.get("PROD") == "True"
 DOMAIN = "orthoresa.fr"
 SITE_NAME = "Orthoresa"
 
@@ -35,10 +35,9 @@ SITE_NAME = "Orthoresa"
 ADMINS = [('clement', 'clementhuee@gmail.com')]
 
 ALLOWED_HOSTS = ["localhost", "orthoresa.fr",
-                 "ec2-15-236-66-83.eu-west-3.compute.amazonaws.com", "www.orthoresa.fr"]
-CSRF_COOKIE_SECURE = os.environ.get("ORTHORESA_MODE") == "production"
-SESSION_COOKIE_SECURE = os.environ.get("ORTHORESA_MODE") == "production"
-SECURE_SSL_REDIRECT = os.environ.get("ORTHORESA_MODE") == "production"
+                  "www.orthoresa.fr"]
+CSRF_COOKIE_SECURE = os.environ.get("PROD") == "True"
+SESSION_COOKIE_SECURE = os.environ.get("PROD") == "True"
 
 # DEBUG_PROPAGATE_EXCEPTIONS = True # important pour voir les erreurs en production
 
@@ -66,25 +65,16 @@ INSTALLED_APPS = [
 
 
 MIDDLEWARE = [
-    'silk.middleware.SilkyMiddleware',
-    'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     "django.middleware.locale.LocaleMiddleware",
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'corsheaders.middleware.CorsMiddleware',
-    'Website.middleware.Fix_XMLHttpRequest',
     "axes.middleware.AxesMiddleware"
 ]
 
-if DEBUG is True:
-    INSTALLED_APPS += ["silk"]
-
-if DEBUG is False:
-    del MIDDLEWARE[0]
 
 ROOT_URLCONF = 'Website.urls'
 
@@ -183,7 +173,6 @@ CORS_ALLOW_CREDENTIALS = True
 CORS_ORIGIN_WHITELIST = (
     'http://localhost:3000',
     'http://localhost:8000',
-    "https://www.orthoresa.fr"
 )
 
 AUTHENTICATION_BACKENDS = [
@@ -213,12 +202,12 @@ REST_FRAMEWORK = {
     'EXCEPTION_HANDLER': 'Website.utils.exception_errors_format_handler',
 }
 
-EMAIL_HOST = "smtp.zoho.eu"
-EMAIL_PORT = 587
-EMAIL_HOST_USER = "clementhue@hotmail.fr"
+EMAIL_HOST = os.getenv("EMAIL_HOST")
+EMAIL_PORT = os.getenv("EMAIL_PORT")
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
 DEFAULT_FROM_EMAIL = "orthoresa-alerte@orthoresa.fr"
-EMAIL_HOST_PASSWORD = "sisole13"
-EMAIL_USE_TLS = True
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS") == "True"
 
 CELERY_BROKER_URL = "redis://:XyybKmDuZH6ahnOVcT3NcSrxCI@localhost:6379/0"
 CELERY_ACCEPT_CONTENT = ['json']
