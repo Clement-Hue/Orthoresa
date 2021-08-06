@@ -1,0 +1,30 @@
+# virtual environments
+venv
+
+.git
+.idea
+*.swp
+*.pem
+.vscode
+
+# Python files
+*.pyc
+__pycache__
+
+# Python Notebook dot files
+.ipynb*
+
+# Node and Webpack files
+node_modules
+npm-debug.log
+webpack-stats*
+
+# Static assests
+staticfiles
+frontend/build
+
+
+.vscode
+.gitignore
+.dockerignore
+README.md
