@@ -1,11 +1,13 @@
 # virtual environments
-venv
+venv/
 
-.git
-.idea
+.git/
+.idea:
 *.swp
 *.pem
-.vscode
+.vscode/
+volumes/
+.env*
 
 # Python files
 *.pyc
@@ -15,7 +17,7 @@ __pycache__
 .ipynb*
 
 # Node and Webpack files
-node_modules
+*/node_modules/
 npm-debug.log
 webpack-stats*
 

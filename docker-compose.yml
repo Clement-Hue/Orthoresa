@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+        mysql:
+                image: "mysql:5.7"
+                container_name: mysql
+                volumes:
+                        - ./volumes/mysql:/var/lib/mysql
+                env_file:
+                        - .env.prod
+
+        application:
+                image: app
+                build: .
+                container_name: application
+                env_file: 
+                        - .env.prod
+                volumes:
+                        - ./volumes/static:/code/static
+                ports:
+                        - "8000:8000"
+                entrypoint: ["./init.sh"]
+                depends_on:
+                        - mysql
+
+        redis:
+                image: "redis"
+                container_name: redis
+                env_file: 
+                      - .env.prod
+                command: [ "redis-server", "/usr/local/etc/redis/redis.conf" ]
+                volumes:
+                      - ./volumes/redis/redis.conf:/usr/local/etc/redis/redis.conf
+
+        celery:
+                image: app
+                container_name: celery
+                env_file:
+                      - .env.prod
+                command: "celery -A Website worker -l INFO"
+                depends_on:
+                      - redis
+
+        celery-beat:
+                image: app
+                container_name: celery-beat
+                command: "celery -A Website beat -l INFO"
+                env_file:
+                      - .env.prod
+                depends_on:
+                       - redis

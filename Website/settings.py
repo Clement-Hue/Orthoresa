@@ -110,7 +110,7 @@ DATABASES = {
         'USER': os.getenv("MYSQL_USER"),
         'PASSWORD': os.getenv("MYSQL_PASSWORD"),
         'HOST': os.getenv("MYSQL_HOST"),
-        'PORT': '',
+        'PORT': os.getenv("MYSQL_PORT"),
     }
 }
 
@@ -209,7 +209,7 @@ DEFAULT_FROM_EMAIL = "orthoresa-alerte@orthoresa.fr"
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS") == "True"
 
-CELERY_BROKER_URL = "redis://:XyybKmDuZH6ahnOVcT3NcSrxCI@localhost:6379/0"
+CELERY_BROKER_URL = os.getenv("REDIS_SERVER")
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = "json"
 
@@ -217,7 +217,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": ["redis://:XyybKmDuZH6ahnOVcT3NcSrxCI@localhost:6379/0"],
+            "hosts": [os.getenv("REDIS_SERVER")],
         },
     },
 }
