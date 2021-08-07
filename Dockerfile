@@ -9,6 +9,15 @@ FROM python:3
 ENV PYTHONUNBUFFERED=1
 
 WORKDIR /code
+
+# set the local for celery
+RUN apt-get update && apt-get install -y locales
+RUN sed -i '/fr_FR.UTF-8/s/^# //g' /etc/locale.gen && \
+    locale-gen
+ENV LANG fr_FR.UTF-8  
+ENV LANGUAGE fr_FR
+ENV LC_ALL fr_FR.UTF-8  
+
 COPY . .
 RUN pip install -r requirements.txt
 COPY --from=react /code/build ./frontend/build

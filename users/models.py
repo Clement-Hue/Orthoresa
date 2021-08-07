@@ -104,6 +104,6 @@ class Patient(models.Model):
         return self.patient.nom
 
     def save(self, *args, **kwargs):
-        if self.pseudo is '':
+        if self.pseudo == '':
             self.pseudo = f"{self.patient.prenom} {self.patient.nom}"
         super().save(*args, **kwargs)

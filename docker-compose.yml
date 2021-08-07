@@ -37,14 +37,14 @@ services:
                 container_name: celery
                 env_file:
                       - .env.prod
-                command: "celery -A Website worker -l INFO"
+                entrypoint: "/bin/sh -c 'while ! wget -q mysql:3306; do sleep 1; done; celery -A Website worker -l INFO'"
                 depends_on:
                       - redis
 
         celery-beat:
                 image: app
                 container_name: celery-beat
-                command: "celery -A Website beat -l INFO"
+                entrypoint: "/bin/sh -c 'while ! wget -q mysql:3306; do sleep 1; done; celery -A Website beat -l INFO'"
                 env_file:
                       - .env.prod
                 depends_on:
