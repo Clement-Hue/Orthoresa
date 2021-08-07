@@ -17,8 +17,6 @@ services:
                         - .env.prod
                 volumes:
                         - ./volumes/staticfiles:/code/staticfiles
-                ports:
-                        - "8000:8000"
                 entrypoint: ["./init.sh"]
                 depends_on:
                         - mysql
@@ -59,3 +57,9 @@ services:
                 ports:
                       - "80:80"
                       - "443:443"
+        daphne:
+                image: app
+                container_name: daphne
+                entrypoint: ["daphne", "Website.asgi:application", "-b", "0.0.0.0"]
+                env_file:
+                      - .env.prod

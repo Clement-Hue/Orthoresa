@@ -55,7 +55,6 @@ INSTALLED_APPS = [
     "axes",
     "channels",
 
-    "frontend",
     "Website",
     'calendrier',
     'users',
