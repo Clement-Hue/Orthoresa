@@ -12,4 +12,11 @@ printf "Migration de la base de données... "
 python manage.py migrate;
 printf "OK\n"
 
-python manage.py runserver 0.0.0.0:8000 
+printf "Collecte des fichiers statiques... "
+python manage.py collectstatic --no-input
+printf "OK"
+
+printf "Démarrage du serveur Unicorn... "
+gunicorn Website.wsgi --bind 0.0.0.0:8000
+printf "OK\n"
+

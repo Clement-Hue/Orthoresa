@@ -34,8 +34,7 @@ SITE_NAME = "Orthoresa"
 # supposé envoyé un mail en cas d'erreur
 ADMINS = [('clement', 'clementhuee@gmail.com')]
 
-ALLOWED_HOSTS = ["localhost", "orthoresa.fr",
-                  "www.orthoresa.fr"]
+ALLOWED_HOSTS = ["localhost", "application"]
 CSRF_COOKIE_SECURE = os.environ.get("PROD") == "True"
 SESSION_COOKIE_SECURE = os.environ.get("PROD") == "True"
 
@@ -161,10 +160,9 @@ AUTH_USER_MODEL = 'users.User'
 
 STATIC_URL = '/static/'
 
-STATICFILES_DIRS = (
-    os.path.join(BASE_DIR, 'frontend/build/static'),
-)
-STATIC_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'staticfiles')
+STATICFILES_DIRS = ['frontend/build']
+
+STATIC_ROOT = "./staticfiles"
 
 
 # cors utilisé sur le serveur rect de developement
