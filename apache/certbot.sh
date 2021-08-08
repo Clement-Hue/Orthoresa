@@ -43,7 +43,7 @@ if [ "$decision" != "Y" ] && [ "$decision" != "y" ]; then
 fi
 
 
-echo "### Démarrage de nginx ..."
+echo "### Démarrage de apache ..."
 docker-compose up --force-recreate  -d apache
 echo
 
