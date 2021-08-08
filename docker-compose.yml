@@ -52,6 +52,7 @@ services:
                 container_name: apache
                 volumes:
                       - ./volumes/staticfiles:/code/staticfiles
+                      - ./volumes/certs:/usr/local/apache2/certs
                 env_file:
                       - .env.prod
                 ports:
@@ -63,3 +64,15 @@ services:
                 entrypoint: ["daphne", "Website.asgi:application", "-b", "0.0.0.0"]
                 env_file:
                       - .env.prod
+
+        certbot:
+                image: certbot/certbot
+                container_name: Certbot
+                volumes:
+                    - ./volumes/certs/conf:/etc/letsencrypt
+                    - ./volumes/certs/www:/var/www/certbot
+                entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+                depends_on:
+                      -  apache
+
+
