@@ -11,10 +11,9 @@ import store, { AppState } from '../store';
 // on set le endpoint
 const loc = window.location;
 let wsStart = 'ws://';
-let { port } = loc;
+const { port } = loc;
 if (loc.protocol === 'https:') {
     wsStart = 'wss://';
-    port = String(8443);
 }
 let endpoint = `${wsStart + loc.hostname}:${port}/`;
 if (process.env.NODE_ENV === 'development') { // connect le websocket au port 8000 en dev
