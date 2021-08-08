@@ -44,7 +44,7 @@ fi
 
 
 echo "### Démarrage de nginx ..."
-docker-compose up --force-recreate  -d nginx
+docker-compose up --force-recreate  -d apache
 echo
 
 echo "### Suppresison des faux certificats pour  $domains ..."
@@ -82,6 +82,6 @@ docker-compose run --rm --entrypoint "\
     --force-renewal" certbot
 echo
 
-echo "### Arret  de nginx ..."
+echo "### Arret de apache."
 docker-compose stop
 
