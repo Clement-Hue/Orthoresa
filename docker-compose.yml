@@ -61,7 +61,9 @@ services:
         daphne:
                 image: app
                 container_name: daphne
-                entrypoint: ["daphne", "Website.asgi:application", "-b", "0.0.0.0"]
+                entrypoint: ["daphne", "-b", "0.0.0.0", "-e", "ssl:8443:privateKey=/certs/live/orthoresa.fr/privkey.pem:certKey=/certs/live/orthoresa.fr/fullchain.pem", "Website.asgi:application" ]
+                volumes:
+                    - ./volumes/certs/conf:/certs
                 env_file:
                       - .env.prod
 
