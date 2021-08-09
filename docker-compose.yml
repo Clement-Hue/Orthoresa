@@ -70,7 +70,7 @@ services:
 
         certbot:
                 image: certbot/certbot
-                container_name: Certbot
+                container_name: certbot
                 volumes:
                     - ./volumes/certs/conf:/etc/letsencrypt
                     - ./volumes/certs/www:/var/www/certbot
