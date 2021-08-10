@@ -9,7 +9,7 @@ domains="orthoresa.fr"
 rsa_key_size=2048
 data_path="../volumes/certs"
 email="" 
-staging=1 # Set to 1 if you're testing your setup to avoid hitting request limits
+staging=0 # Set to 1 if you're testing your setup to avoid hitting request limits
 
 if [ -d "$data_path" ]; then
   read -p "Des certificats sont déjà présent pour le domain $domains. Continuer et remplacer les certificats ? (y/N) " decision
