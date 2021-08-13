@@ -1,12 +1,11 @@
 name: Deploy
 
+inputs:
+  command_timeout: "30m"
 on: 
   push:
       branches: 
           - master
-
-inputs:
-  command_timeout: "30m"
 
 jobs:
   build:
