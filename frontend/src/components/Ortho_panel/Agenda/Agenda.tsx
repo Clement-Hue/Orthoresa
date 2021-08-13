@@ -19,7 +19,6 @@ import {
     EventDropInfo, EventClick, EventResizeInfo,
 } from '#types';
 
-
 class AgendaContainer extends Component<Props, State> {
     constructor(props: Props) {
         super(props);
@@ -60,7 +59,6 @@ class AgendaContainer extends Component<Props, State> {
             selectedCell: { ...info },
         });
     };
-
 
     closeModal = () => { this.setState({ showModal: false }); };
 
@@ -132,7 +130,6 @@ class AgendaContainer extends Component<Props, State> {
             updateRdv(data, id);
         }
     }
-
 
     openWeek(dayInfo: {view: View; date: Date; allDay?: boolean | undefined; el: HTMLElement}) {
         const { nbOpenWeek } = this.props;
@@ -231,7 +228,6 @@ class AgendaContainer extends Component<Props, State> {
         );
     }
 }
-
 
 interface Props {
     getRdvs: (info: any, successCallback: (list: EventInput[]) => void) => void,

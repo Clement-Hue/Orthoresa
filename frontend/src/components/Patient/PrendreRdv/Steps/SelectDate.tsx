@@ -6,7 +6,6 @@ import {
 import { ArrowBackIos, ArrowForwardIos } from '@material-ui/icons';
 import moment from 'moment';
 
-
 const ChipDate = withStyles((theme) => ({
     root: {
         margin: theme.spacing(0.5),
@@ -18,7 +17,6 @@ const ChipDate = withStyles((theme) => ({
         },
     },
 }))(Chip);
-
 
 const SelectDate: React.FC<Props> = ({
     classes, listDate = [], nextStep,

@@ -16,7 +16,6 @@ function useFormValidation<I, V, E>(
         setValues({ ...values, [e.target.name]: e.target.checked });
     }
 
-
     function handleEvent(data: V) {
         setLoading(true);
         apiCall(data).then(() => {

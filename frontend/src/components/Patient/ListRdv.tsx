@@ -21,7 +21,6 @@ const styles = () => ({
     },
 });
 
-
 const ListRdv: React.FC<Props> = ({
     classes, listRdv, handleDeleteRdv,
 }) => (

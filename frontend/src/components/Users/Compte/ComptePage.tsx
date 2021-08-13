@@ -53,7 +53,6 @@ class ComptePage extends Component<Props, State> {
         });
     };
 
-
     /**
      * Ferme le snackBar
      */
@@ -70,7 +69,6 @@ class ComptePage extends Component<Props, State> {
         this.setState<any>({ [e.target.name]: e.target.value });
     };
 
-
     /**
      * Vérfie que l'ancien mot de passe est bon, si oui, change le mot
      * de passe de l'utilisateur
@@ -84,7 +82,6 @@ class ComptePage extends Component<Props, State> {
             this.changePassword(data.oldPassword, data.password);
         }
     };
-
 
     async handleDeleteCompte() {
         await api.deleteCompte();

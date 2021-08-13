@@ -19,13 +19,14 @@ __pycache__
 .ipynb*
 
 # Node and Webpack files
-*/node_modules/
+**/node_modules/
+**/package-lock.json
 npm-debug.log
 webpack-stats*
 
 # Static assests
-staticfiles
-frontend/build
+staticfiles/
+**/build
 
 
 .vscode

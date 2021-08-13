@@ -6,7 +6,6 @@ import { ButtonDelete, ButtonNormal } from './Buttons';
 import ShowErrors from './ShowErrors';
 import { ChangeEvent } from '#types';
 
-
 const RaisonDialog: React.FC<Props> = ({
     show, handleClose, handleConfirm, title, buttonText,
     disabled = false, raison, handleInputChange, errors, tooltip,
@@ -78,6 +77,5 @@ interface Props {
     handleClose: () => void,
     handleInputChange: (e: ChangeEvent) => void,
 }
-
 
 export default RaisonDialog;

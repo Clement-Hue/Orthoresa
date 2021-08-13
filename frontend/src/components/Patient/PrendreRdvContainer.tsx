@@ -21,7 +21,6 @@ const OrthoresaTitle = withStyles({
     },
 })(Typography);
 
-
 const TopBar = withStyles((theme) => ({
     root: {
         position: 'relative',

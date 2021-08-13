@@ -41,7 +41,6 @@ class ResetPassword extends Component<Props, State> {
         hiddenTab();
     }
 
-
     /**
      * @param  {} e
      * Met à jour les states du formulaire en cas d'événemnt onChange
@@ -128,7 +127,6 @@ class ResetPassword extends Component<Props, State> {
         );
     }
 
-
     /**
      * Affiche le formulaire par défault
      * Spinner de loading lors de la requéte au serveur
@@ -156,7 +154,6 @@ class ResetPassword extends Component<Props, State> {
         );
     }
 }
-
 
 interface State {
     email: string,

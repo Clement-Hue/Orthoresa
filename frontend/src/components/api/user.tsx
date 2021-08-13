@@ -7,7 +7,6 @@ export async function updateUser(data: UserData): Promise<Pick<UserData, 'nom'|'
         .then((res) => ({ ...res.data, numeroTel: res.data.numero_tel }));
 }
 
-
 export async function changePassword({ oldPassword, password }:
      {oldPassword: string, password: string}) {
     return axiosAuth.put('/auth/user/change_password/',

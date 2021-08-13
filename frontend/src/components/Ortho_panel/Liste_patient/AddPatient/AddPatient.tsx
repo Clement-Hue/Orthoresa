@@ -75,5 +75,4 @@ interface Props {
     handleSubmit:(e: React.FormEvent<HTMLFormElement>) => void,
 }
 
-
 export default withStyles(styles)(AddPatient);

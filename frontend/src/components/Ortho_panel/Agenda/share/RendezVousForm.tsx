@@ -127,5 +127,4 @@ interface Props {
     loading?: boolean
 }
 
-
 export default withStyles(styles)(RendezVousForm);

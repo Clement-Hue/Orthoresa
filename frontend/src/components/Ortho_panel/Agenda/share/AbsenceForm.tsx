@@ -14,7 +14,6 @@ const styles = () => ({
     },
 });
 
-
 const AbsenceForm: React.FC<Props> = (props: Props) => {
     const {
         errors, classes, handleInputChange,
@@ -104,6 +103,5 @@ interface Props {
     errors: ErrorAbs,
     mode: Mode
 }
-
 
 export default withStyles(styles)(AbsenceForm);

@@ -38,5 +38,4 @@ interface Props {
     listHoraire: string[],
 }
 
-
 export default SelectHours;

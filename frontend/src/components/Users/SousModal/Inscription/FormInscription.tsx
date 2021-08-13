@@ -18,7 +18,6 @@ const styles = () => ({
     },
 });
 
-
 const FormInscription: React.FC<Props> = ({
     orthoId, listeOrtho, classes, errors, handleInputChange, handleInscription,
     orthoInscription, showOrthoInscription,

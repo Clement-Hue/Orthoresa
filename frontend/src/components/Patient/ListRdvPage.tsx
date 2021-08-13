@@ -52,7 +52,6 @@ class ListeRdvPage extends Component<{}, State> {
      */
     handleCloseModal = () => { this.setState({ openModal: false }); };
 
-
     /**
      * Ferme le dialog de confirmation de suppression
      */
@@ -111,7 +110,6 @@ class ListeRdvPage extends Component<{}, State> {
         e.preventDefault();
         this.setState<any>({ [e.target.name]: e.target.value });
     }
-
 
     render() {
         const {

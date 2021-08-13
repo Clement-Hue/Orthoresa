@@ -10,7 +10,6 @@ const initialState: AlerteState = {
     socketMessage: undefined,
 };
 
-
 const socketMessage = (state: AlerteState, action: SocketMessageAction) => ({
     ...state,
     socketMessage: action.message,
@@ -36,7 +35,6 @@ const nbNewRdv = (state: AlerteState, action: NbNewRdvAction) => ({
     ...state,
     newRdv: action.newRdv,
 });
-
 
 /**
  * Met à jour le nombre de nouveau rendez-vous et de nouveau patient
@@ -64,6 +62,5 @@ const alerteReducer = (state = initialState, action: AlerteActionType): AlerteSt
         return state;
     }
 };
-
 
 export default alerteReducer;

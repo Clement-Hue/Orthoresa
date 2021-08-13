@@ -5,7 +5,6 @@ import {
 } from '@material-ui/core';
 import Tooltip from './Tooltip';
 
-
 const MyButton: React.FC<Props> = ({
     classes, onClick, tooltip = '', loading = false, disabled = false, children,
 }) => (
@@ -63,7 +62,6 @@ const ButtonDelete = withStyles({
     },
 })(MyButton);
 
-
 const ButtonLight = withStyles({
     root: {
         backgroundColor: '#ffb366',
@@ -76,7 +74,6 @@ const ButtonLight = withStyles({
         },
     },
 })(MyButton);
-
 
 export {
     ButtonNormal,

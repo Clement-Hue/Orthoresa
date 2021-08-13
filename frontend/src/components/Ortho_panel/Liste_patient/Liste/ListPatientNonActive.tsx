@@ -32,7 +32,6 @@ const TitleCell = withStyles(() => ({
     },
 }))(TableCell);
 
-
 const ListPatientNonActive: React.FC<Props> = ({
     classes, listPatient, activatedPatientId, loading, handleDeletePatient,
     activePatient,

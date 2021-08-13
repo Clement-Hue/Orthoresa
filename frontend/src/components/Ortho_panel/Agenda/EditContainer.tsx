@@ -38,5 +38,4 @@ interface Props {
     eventData: EventApi,
 }
 
-
 export default EditContainer;

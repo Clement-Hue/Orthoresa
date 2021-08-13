@@ -17,7 +17,6 @@ import { formatServError } from '#helpers';
 import { AppState } from '#components/store/store';
 import { AppActions } from '#components/store/types/actions';
 
-
 class ListPatientPage extends Component<Props, State> {
     constructor(props: Props) {
         super(props);
@@ -57,7 +56,6 @@ class ListPatientPage extends Component<Props, State> {
         }
     }
 
-
     getEventHandler(event: SocketEvent) {
         if (event === 'NEW_PATIENT') return this.addPatient;
         return null;
@@ -70,7 +68,6 @@ class ListPatientPage extends Component<Props, State> {
         const listPatient = await api.getPatients();
         this.setState({ listPatient });
     }
-
 
     handleCloseAlert = (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => {
         if (reason === 'clickaway') return;
@@ -163,7 +160,6 @@ class ListPatientPage extends Component<Props, State> {
         if (refused === true) newPatientMinusOne();
     }
 
-
     /**
      * Active le patient lorsqu'on a cliqué sur le bouton activé et met à jour la liste des
      * patient affiché, émet l'action newPatientMinusOne pour * mettre à jour l'icone "Nouveau
@@ -241,7 +237,6 @@ class ListPatientPage extends Component<Props, State> {
         );
     }
 }
-
 
 const mapStateToProps = (state: AppState) => ({
     socketMessage: state.alerteReducer.socketMessage,

@@ -45,5 +45,4 @@ interface Props {
     handleClose?: (event: React.SyntheticEvent<any, Event>, reason?: SnackbarCloseReason) => void,
 }
 
-
 export default Feedback;

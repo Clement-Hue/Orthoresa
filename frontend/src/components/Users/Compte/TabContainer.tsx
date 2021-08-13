@@ -9,7 +9,6 @@ import { withStyles } from '@material-ui/core/styles';
 import { InfoPerso, ChangePassword } from './Tabs';
 import { ChangeEvent, ErrorUser, UserData } from '#components/types';
 
-
 const Mytab = withStyles({
     root: {
         maxWidth: 100,
@@ -34,7 +33,6 @@ const TabPanel: React.FC<{value:number, index:number}> = ({
         {value === index && <Box pl={4}>{children}</Box>}
     </Typography>
 );
-
 
 const TabContainer: React.FC<Props> = ({
     handleCloseAlert, errors, successMessage = false,

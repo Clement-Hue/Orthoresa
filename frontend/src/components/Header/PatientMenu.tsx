@@ -6,7 +6,6 @@ import {
 import DateRangeIcon from '@material-ui/icons/DateRange';
 import routes from '#components/Routes';
 
-
 const OrthoMenu: React.FC<Props> = ({
     classes, pathname, handleDrawerClose,
 }) => (

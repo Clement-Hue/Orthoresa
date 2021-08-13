@@ -9,7 +9,6 @@ const styles = () => ({
     },
 });
 
-
 const ChangePassword: React.FC<Props> = ({
     handleChangePassword, errors, handleInputChange, classes, successMessage = false,
     handleCloseAlert,

@@ -1,8 +1,9 @@
 FROM node:14 as react 
 
 WORKDIR /code
-COPY ./frontend .
+COPY ./frontend/package.json .
 RUN npm install --force
+COPY ./frontend .
 RUN npm run build
 
 FROM python:3
@@ -18,6 +19,7 @@ ENV LANG fr_FR.UTF-8
 ENV LANGUAGE fr_FR
 ENV LC_ALL fr_FR.UTF-8  
 
-COPY . .
+COPY requirements.txt .
 RUN pip install -r requirements.txt
+COPY . .
 COPY --from=react /code/build ./frontend/build

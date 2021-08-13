@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Grid, TextField } from '@material-ui/core';
 import { ButtonNormal, ButtonDelete, ButtonLight } from '#share';
 
-
 const FooterDialog: React.FC<Props> = ({
     handleMainButton, handleDelete, tooltips = [], loading, buttonText,
     handleExtraButton,
@@ -68,7 +67,6 @@ const FooterDialog: React.FC<Props> = ({
                            />
                        </>
                    )}
-
 
                 <ButtonNormal
                     loading={loading}

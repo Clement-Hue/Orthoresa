@@ -22,7 +22,6 @@ const styles = () => ({
     },
 });
 
-
 const InfoPerso: React.FC<Props> = ({
     classes, handleSubmit, handleDeleteCompte, user, errors, successMessage,
     handleCloseAlert,

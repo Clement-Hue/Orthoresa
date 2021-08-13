@@ -30,7 +30,6 @@ const styles = () => ({
     },
 });
 
-
 const Footer: React.FC<Props> = ({ classes }) => (
     <AppBar position="fixed" color="primary" className={classes.appBar}>
         <Toolbar className={classes.toolbar} variant="dense">

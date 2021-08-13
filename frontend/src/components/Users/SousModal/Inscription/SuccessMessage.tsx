@@ -25,5 +25,4 @@ interface Props {
     orthoInscription: boolean,
 }
 
-
 export default SuccessMessage;

@@ -7,7 +7,6 @@ import authReducer from './reducers/auth';
 import alerteReducer from './reducers/alerte';
 import { AppActions } from './types/actions';
 
-
 const rootReducer = combineReducers({
     authReducer,
     alerteReducer,

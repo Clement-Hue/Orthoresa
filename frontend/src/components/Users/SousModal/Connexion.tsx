@@ -26,7 +26,6 @@ const styles = () => ({
     },
 });
 
-
 class Connexion extends Component<Props, State> {
     constructor(props: Props) {
         super(props);
@@ -116,7 +115,6 @@ class Connexion extends Component<Props, State> {
     }
 }
 
-
 const mapStateToProps = (state: AppState) => ({
     isAuthenticated: state.authReducer.isAuthenticated,
     loading: state.authReducer.loading,
@@ -141,7 +139,6 @@ interface Props extends RouteComponentProps {
     classes: { [key:string]: string },
     loading: boolean,
 }
-
 
 export default withRouter(
     connect(mapStateToProps, mapDispatchToProps)(withStyles(styles)(Connexion)),

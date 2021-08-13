@@ -5,7 +5,6 @@ import {
 import { Lock } from '@material-ui/icons';
 import { ChangeEvent, PasswordField, ErrorUser } from '#types';
 
-
 const PasswordForm: React.FC<Props> = ({
     handleInputChange, fields, errors, classes,
 }) => (
@@ -79,13 +78,11 @@ const PasswordForm: React.FC<Props> = ({
     </>
 );
 
-
 interface Props {
     handleInputChange: (e: ChangeEvent) => void,
     errors?: ErrorUser,
     fields: Array<PasswordField>,
     classes?: string,
 }
-
 
 export default PasswordForm;

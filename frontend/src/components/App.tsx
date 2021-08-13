@@ -21,7 +21,6 @@ import {
     SocketRdvData, SocketPatientData, SocketEvent, PatientData, ValidatedRdvData,
 } from '#types';
 
-
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'));
 const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/ListPatientPage'));
@@ -56,7 +55,6 @@ class App extends Component<Props, {}> {
             this.socketListener(socketMessage);
         }
     }
-
 
     getNotifier(event: SocketEvent) {
         if (event === SocketEvent.RDV_CANCELED) return this.RdvCancelNotif;

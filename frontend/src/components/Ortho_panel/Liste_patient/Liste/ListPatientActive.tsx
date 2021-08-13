@@ -31,7 +31,6 @@ const TitleCell = withStyles(() => ({
     },
 }))(TableCell);
 
-
 const valuetext = (value: number) => `${value}m`;
 
 const ListPatientActive: React.FC<Props> = ({

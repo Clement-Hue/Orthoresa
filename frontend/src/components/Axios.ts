@@ -5,7 +5,6 @@ import store from './store/store';
 import TokenStorage from './store/tokenStorage';
 import * as actions from '#actions/auth';
 
-
 const axiosAuth = axios.create({
     withCredentials: true,
 });
@@ -28,7 +27,6 @@ axiosAuth.interceptors.request.use(
     },
 );
 
-
 /**
  * Essaye d'obtenir le nouveau token gràce au refresh token
  * Si le refresh token est invalide, l'utilisateur est déconnecté
@@ -49,6 +47,5 @@ const refreshAuthLogic = (failedRequest: AxiosError) => axios.post('/auth/jwt/re
 createAuthRefreshInterceptor(axiosAuth, refreshAuthLogic, {
     skipWhileRefreshing: false, // default: true
 });
-
 
 export default axiosAuth;

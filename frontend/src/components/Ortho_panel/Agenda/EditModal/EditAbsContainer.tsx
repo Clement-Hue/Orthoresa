@@ -10,7 +10,6 @@ import
     AbsData, ValidatedAbsData, Mode, Type,
 } from '#types';
 
-
 const EditAbsContainer: React.FC<Props> = ({
     absData, newEvent, closeModal, deleteEvent, updateEvent,
 }) => {

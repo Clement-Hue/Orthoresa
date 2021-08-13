@@ -28,7 +28,6 @@ const MyTab = withStyles({
     },
 })(Tab);
 
-
 const AddContainer: React.FC<Props> = ({
     selectedCell, newEvent, closeModal, classes,
 }) => {

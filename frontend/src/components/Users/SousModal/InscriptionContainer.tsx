@@ -69,7 +69,6 @@ class InscriptionContainer extends Component<Props, State> {
         else if (data) this.inscription(data);
     };
 
-
     /**
      * Inscrit l'utilistaeur dans la Base de donnée ou émet un erreur en cas
      * d'adresse mail déjà utilisé, ou mot de passe trop faible
@@ -90,7 +89,6 @@ class InscriptionContainer extends Component<Props, State> {
             this.setState({ errors: formatServError(err) });
         }
     }
-
 
     render() {
         const {

@@ -18,7 +18,6 @@ export enum AlerteAction {
     DECREMENT_NEW_PATIENT= 'DECREMENT_NEW_PATIENT',
 }
 
-
 /* auth */
 export interface AuthStartAction {
     type: typeof AuthAction.AUTH_START,
@@ -50,21 +49,17 @@ export interface NbNewRdvAction {
     newRdv: number,
 }
 
-
 export interface newPatientMinusOne {
     type: typeof AlerteAction.DECREMENT_NEW_PATIENT,
 }
-
 
 export interface newPatientPlusOne{
     type: typeof AlerteAction.INCREMENT_NEW_PATIENT,
 }
 
-
 export interface newRdvMinusOne{
     type: typeof AlerteAction.DECREMENT_NEW_RDV,
 }
-
 
 export interface newRdvPlusOne{
     type: typeof AlerteAction.INCREMENT_NEW_RDV,

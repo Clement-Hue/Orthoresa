@@ -33,7 +33,6 @@ class AddPatientContainer extends Component<Props, State> {
         };
     }
 
-
     /**
      * Traite le formulaire avant l'envoie au serveur, vérifie si tous les champs obligatoires
      * sont remplis et créer les data a envoyé

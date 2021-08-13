@@ -43,7 +43,6 @@ class ConnexionContainer extends Component<{}, State> {
      */
     showModal(modal: ConnexionModal) { this.setState({ modal }); }
 
-
     handleShow() {
         this.setState({
             hiddenTab: false, tab: 0, modal: ConnexionModal.CONNEXION, show: true,

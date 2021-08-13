@@ -14,7 +14,6 @@ import {
 } from '#types';
 import { AppActions } from '#components/store/types/actions';
 
-
 const EditRdv: React.FC<Props> = ({
     initValues: {
         date, heureDebut, heureFin, commentaire, confirme,

@@ -63,7 +63,6 @@ class ResetPasswordPage extends Component<Props, State> {
         }
     }
 
-
     render() {
         const { errors, resetPasswordSucceeded } = this.state;
         return (

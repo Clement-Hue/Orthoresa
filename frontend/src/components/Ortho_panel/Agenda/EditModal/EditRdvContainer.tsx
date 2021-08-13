@@ -13,7 +13,6 @@ import {
 } from '#types';
 import { AppActions } from '#components/store/types/actions';
 
-
 const EditRdvContainer: React.FC<Props> = ({
     closeModal, deleteEvent, newRdvMinusOne, newRdvPlusOne, newEvent, updateEvent,
     rdvData,
@@ -88,7 +87,6 @@ const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
     newRdvMinusOne: bindActionCreators(actionsAlerte.newRdvMinusOne, dispatch),
     newRdvPlusOne: bindActionCreators(actionsAlerte.newRdvPlusOne, dispatch),
 });
-
 
 interface Props {
     updateEvent: (data: ValidatedRdvData, type: Type) => void,

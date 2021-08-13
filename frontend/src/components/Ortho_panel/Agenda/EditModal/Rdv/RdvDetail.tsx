@@ -26,7 +26,6 @@ const WarningIcon = withStyles({
     },
 })(Warning);
 
-
 const RdvDetail: React.FC<Props> = ({
     handleExtraButton, values,
     handleDelete, handleModif, errors,
@@ -125,6 +124,5 @@ interface Props {
     errors: ErrorRdv,
     values: RdvData,
 }
-
 
 export default RdvDetail;

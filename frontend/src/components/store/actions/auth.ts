@@ -47,7 +47,6 @@ const connectWebsocket = () => (dispatch: Dispatch<AppActions>) => {
     socket.onerror = (error: ErrorEvent) => { console.error('le socket a rencontré une erreur', error); };
 };
 
-
 export const authStart = (isRefreshing = false): AppActions => ({
     type: AuthAction.AUTH_START,
     isRefreshing,
@@ -76,7 +75,6 @@ export const logout = () => (dispatch: Dispatch<AppActions>, getState: () => App
     localStorage.clear();
     dispatch(authLogout());
 };
-
 
 /**
  * Connecte l'utilisateur au serveur et lui affecte un token.
@@ -112,7 +110,6 @@ export const authLogin = (email: string, password: string) => (
             dispatch(authFail(error));
         });
 });
-
 
 /**
  * Auto connecte l'utilisateur au rafraichissement de page si son refresh token est

@@ -28,7 +28,6 @@ const styles = (theme: Theme) => ({
     },
 });
 
-
 class StepperContainer extends Component<Props, State> {
     constructor(props: Props) {
         super(props);
@@ -86,7 +85,6 @@ class StepperContainer extends Component<Props, State> {
      * Liste des étapes
      */
     getEtape = () => ['Sélectionnez une date', 'Sélectionnez une heure', 'Validation'];
-
 
     /**
      * Charge la liste des horaires disponbile pour un jour donnée et met à jour
@@ -180,7 +178,6 @@ class StepperContainer extends Component<Props, State> {
         this.setState({ dataRdv });
         this.handleSuivant();
     }
-
 
     render() {
         const { classes, handleClose } = this.props;

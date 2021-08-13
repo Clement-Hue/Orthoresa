@@ -13,7 +13,6 @@ export interface ValidatedAbsData {
     id?: number,
 }
 
-
 export interface ErrorAbs {
     [key:string]: string | undefined,
     date?: string,

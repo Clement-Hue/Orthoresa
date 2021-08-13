@@ -8,7 +8,6 @@ import PeopleIcon from '@material-ui/icons/People';
 import SettingsIcon from '@material-ui/icons/Settings';
 import routes from '#components/Routes';
 
-
 const OrthoMenu: React.FC<Props> = ({
     classes, newRdv, newPatient, pathname, handleDrawerClose,
 }) => (

@@ -45,7 +45,6 @@ const authLogout = (state: AuthState): AuthState => ({
     isOrtho: false,
 });
 
-
 /**
  * Met à jour le store en fonction de l'action dispatch
  * @param {*} state: Etat du store (token, error, loading)

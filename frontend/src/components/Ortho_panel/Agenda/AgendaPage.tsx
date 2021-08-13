@@ -16,7 +16,6 @@ const COLOR_RDV_CONFIRME = '#7fdae6';
 const COLOR_RDV_NON_CONFIRME = '#2737d6';
 const COLOR_ABSENCE = '#9df0c7';
 
-
 /**
  *  Créer un event object pour fullcalendar à partir des donnée fetch
  * @param {object} data : data d'une absence fetch au serveur
@@ -77,7 +76,6 @@ function getRdvs(info: any, successCallback: (list: EventInput[]) => void) {
         successCallback(listRdv);
     });
 }
-
 
 const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
     const [businessHours, setBusinessHours] = useState<BusinessHoursInput>(false);
@@ -147,7 +145,6 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
         updateEvent(updatedAbs, Type.abs);
     }
 
-
     /**
      * Renvoie la fonction qui gére l'évnément du websocket
      * @param {*} event: événement du websocket
@@ -159,7 +156,6 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
             return null;
         }, [],
     );
-
 
     useEffect(() => {
         if (!socketMessage) return;

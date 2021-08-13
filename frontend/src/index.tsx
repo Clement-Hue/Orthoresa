@@ -11,7 +11,6 @@ import store from '#components/store';
 import App from '#components/App';
 import 'moment/locale/fr';
 
-
 // Permet de se connecter à l'api en development
 /* eslint-disable global-require */
 if (process.env.NODE_ENV === 'development') {
@@ -27,7 +26,6 @@ const notistackRef: any = React.createRef();
 const closeNotifications = (key: any) => () => {
     notistackRef.current.closeSnackbar(key);
 };
-
 
 ReactDOM.render(
     <Provider store={store}>

@@ -11,7 +11,6 @@ import {
 import { validateRdv, useFormValidation } from '#helpers';
 import { AppActions } from '#components/store/types/actions';
 
-
 const AddRdvContainer: React.FC<Props> = ({
     date, heureDebut, heureFin, newEvent, closeModal, newRdvPlusOne,
 }: Props) => {
@@ -65,6 +64,5 @@ interface Props {
     heureDebut: string,
     heureFin: string,
 }
-
 
 export default connect(null, mapDispatchToProps)(AddRdvContainer);
