@@ -75,7 +75,7 @@ def liste_horaire(*,
         if heure < today + timedelta(days=1):
             heure = heure + Rendez_vous.DUREE_RDV_DEFAULT
             continue
-        heure = check_overlap_event(liste_event=liste_RdvAbs, annee=annee, mois=mois, jour=jour,
+        heure = check_overlap_event(liste_event=liste_RdvAbs,
                                     heure=heure, debut_pause_midi=debut_pause_midi, fin_pause_midi=fin_pause_midi,
                                     rdv_duration=rdv_duration)
         if heure + rdv_duration <= fin_jour:

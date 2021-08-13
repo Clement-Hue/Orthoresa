@@ -111,5 +111,5 @@ class Rendez_vousAnnulationView(ApiErrorsMixin, ListAPIView):
         rendez_vous = get_object_or_404(Rendez_vous.objects.select_related(
             "patient__Patient__ortho"), pk=rdv_id, patient=self.request.user)
         annulation_rendezVous(rendez_vous=rendez_vous,
-                              patient=request.user, **serializer.validated_data)
+                              **serializer.validated_data)
         return Response(status=status.HTTP_200_OK)

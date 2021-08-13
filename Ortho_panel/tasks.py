@@ -1,6 +1,5 @@
 from celery import  task
 from .models import Rendez_vous
-from users.models import User
 from .emails import (RendezVousRappelEmail, RendezVousEmail, RendezVousSupprime, RendezVousChangeEmail)
 from datetime import datetime, timedelta
 from pytz import timezone, utc

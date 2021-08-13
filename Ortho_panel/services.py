@@ -1,3 +1,5 @@
+from typing import List
+
 from django.db import transaction
 from django.core.exceptions import ValidationError
 from users.models import User, Patient
@@ -25,7 +27,7 @@ def active_patient(*,
 
 def supprime_patient(*,
                      patient: User
-                     ) -> User:
+                     ) -> None:
     patient.delete()
     return
 
@@ -120,7 +122,7 @@ def renew_absence(*,
                   ortho: User,
                   absence: Absence,
                   nbRenew: int
-                  ) -> Absence:
+                  ) -> List[Absence]:
 
     listAbs = []
     for i in range(nbRenew):
@@ -211,7 +213,7 @@ def renew_rendezVous(*,
                      ortho: User,
                      rendez_vous: Rendez_vous,
                      nbRenew: int
-                     ) -> Rendez_vous:
+                     ) -> List[Rendez_vous]:
     listRdv = []
     for i in range(nbRenew):
         listRdv.append(create_rendezVous(debut=rendez_vous.debut + timedelta(weeks=i+1), fin=rendez_vous.fin+timedelta(weeks=i+1),
