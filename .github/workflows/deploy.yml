@@ -1,7 +1,6 @@
 name: Deploy
+command_timeout: "30m"
 
-inputs:
-  command_timeout: "30m"
 on: 
   push:
       branches: 
