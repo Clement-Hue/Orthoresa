@@ -35,4 +35,3 @@ jobs:
         script: |
                 cd /home/clement/Ortho_website
                 docker-compose up --force-recreate --build -d
-                docker image prune -f
