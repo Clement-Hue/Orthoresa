@@ -5,7 +5,7 @@ if ! [ -x "$(command -v docker-compose)" ]; then
   exit 1
 fi
 
-domains="orthoresa.fr"
+domains=("orthoresa.fr" "www.orthoresa.fr")
 rsa_key_size=2048
 data_path="../volumes/certs"
 email="" 
