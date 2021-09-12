@@ -3,7 +3,7 @@
 printf "=== Initialisation du serveur Web ===\n"
 
 printf "En attente de la base de données... "
-while ! wget -q mysql:3306; do
+while ! wget -q --spider mysql:3306; do
         sleep 1
 done
 printf "OK\n"

@@ -39,7 +39,7 @@ services:
                 restart: unless-stopped
                 env_file:
                       - .env.prod
-                entrypoint: "/bin/sh -c 'while ! wget -q mysql:3306; do sleep 1; done; celery -A Website worker --pidfile= --concurrency=1  -l INFO'"
+                entrypoint: "/bin/sh -c 'while ! wget -q --spider  mysql:3306; do sleep 1; done; celery -A Website worker --pidfile= --concurrency=1  -l INFO'"
                 depends_on:
                       - redis
 
@@ -47,7 +47,7 @@ services:
                 image: orthoresa
                 container_name: celery-beat
                 restart: unless-stopped
-                entrypoint: "/bin/sh -c 'while ! wget -q mysql:3306; do sleep 1; done; celery -A Website beat --pidfile= -l INFO'"
+                entrypoint: "/bin/sh -c 'while ! wget -q --spider mysql:3306; do sleep 1; done; celery -A Website beat --pidfile= -l INFO'"
                 env_file:
                       - .env.prod
                 depends_on:
