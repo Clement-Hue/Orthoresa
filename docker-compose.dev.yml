@@ -1,0 +1,62 @@
+version: "3.9"
+
+services:
+        mysql:
+                image: "mysql:5.7"
+                volumes:
+                        - ./volumes/mysql:/var/lib/mysql
+                env_file:
+                        - .env
+
+        application:
+                image: orthoresa
+                build: 
+                  context: .
+                  dockerfile: Dockerfile.dev
+                env_file: 
+                        - .env
+                volumes:
+                        - .:/code
+                ports: 
+                        - "8000:8000"
+                entrypoint: 
+                        - "/bin/sh"
+                        - "-ecx"
+                        - |
+                          while ! wget -q mysql:3306; do sleep 1; done;
+                          python manage.py migrate; 
+                          python manage.py runserver 0.0.0.0:8000;
+                depends_on:
+                        - mysql
+
+        redis:
+                image: "redis"
+                env_file: 
+                      - .env
+
+        celery:
+                image: orthoresa
+                env_file:
+                      - .env
+                entrypoint: 
+                      - "/bin/sh" 
+                      - '-ecx'
+                      - | 
+                        while ! wget -q mysql:3306; do sleep 1; done;
+                        celery -A Website worker --pidfile= --concurrency=1  -l INFO
+                depends_on:
+                      - redis
+
+        celery-beat:
+                image: orthoresa
+                entrypoint: 
+                      - "/bin/sh" 
+                      - "-ecx" 
+                      - | 
+                        while ! wget -q mysql:3306; do sleep 1; done; 
+                        celery -A Website beat --pidfile= -l INFO
+                env_file:
+                      - .env
+                depends_on:
+                       - redis
+
