@@ -274,8 +274,8 @@ class ParametreListView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
         class HoraireJourSerializer(serializers.ModelSerializer):
             class Meta:
                 model = HoraireJour
-                fields = ["id", 'jourOnOff', 'debut_jour',
-                          'fin_jour', "debutPause_midi", "finPause_midi"]
+                fields = ["id", 'jour_on_off', 'debut_jour',
+                          'fin_jour', "debut_pause_midi", "fin_pause_midi"]
 
         lundi = HoraireJourSerializer()
         mardi = HoraireJourSerializer()
@@ -286,7 +286,7 @@ class ParametreListView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
 
         class Meta:
             model = ParametreOrtho
-            fields = ["nb_semaineOuverte_rdv",
+            fields = ["nb_semaine_ouverte_rdv",
                       "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
 
     serializer_class = OutputSerializer

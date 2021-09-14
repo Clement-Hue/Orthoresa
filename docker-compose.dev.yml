@@ -9,7 +9,7 @@ services:
                         - .env
 
         application:
-                image: orthoresa
+                image: dev 
                 build: 
                   context: .
                   dockerfile: Dockerfile.dev
@@ -35,7 +35,7 @@ services:
                       - .env
 
         celery:
-                image: orthoresa
+                image: dev 
                 env_file:
                       - .env
                 entrypoint: 
@@ -44,17 +44,21 @@ services:
                       - | 
                         while ! wget -q --spider  mysql:3306; do sleep 1; done;
                         celery -A Website worker --pidfile= --concurrency=1  -l INFO
+                volumes:
+                        - .:/code
                 depends_on:
                       - redis
 
         celery-beat:
-                image: orthoresa
+                image: dev 
                 entrypoint: 
                       - "/bin/sh" 
                       - "-ecx" 
                       - | 
                         while ! wget -q --spider mysql:3306; do sleep 1; done; 
                         celery -A Website beat --pidfile= -l INFO
+                volumes:
+                        - .:/code
                 env_file:
                       - .env
                 depends_on:

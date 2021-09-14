@@ -225,7 +225,7 @@ def renew_rendezVous(*,
 @transaction.atomic
 def update_parametre(*,
                      parametre: ParametreOrtho,
-                     nb_semaineOuverte_rdv: int,
+                     nb_semaine_ouverte_rdv: int,
                      lundi: HoraireJour,
                      mardi: HoraireJour,
                      mercredi: HoraireJour,
@@ -233,7 +233,7 @@ def update_parametre(*,
                      vendredi: HoraireJour,
                      samedi: HoraireJour,
                      ) -> ParametreOrtho:
-    parametre.nb_semaineOuverte_rdv = nb_semaineOuverte_rdv
+    parametre.nb_semaine_ouverte_rdv = nb_semaine_ouverte_rdv
     for key, value in lundi.items():
         setattr(parametre.lundi, key, value)
     for key, value in mardi.items():

@@ -6,32 +6,26 @@ export async function getParamOrtho(): Promise<ParamOrthoData> {
         const { data } = response;
         const jours: Jour[] = [];
         Object.entries(data).forEach(([key, value] : [string, any]) => {
-            if (key === 'nb_semaineOuverte_rdv') return;
+            if (key === 'nbSemaineOuverteRdv') return;
             jours.push({
-                id: value.id,
-                name: key,
-                jourOnOff: value.jourOnOff,
-                debutJour: value.debut_jour,
-                finJour: value.fin_jour,
-                debutPauseMidi: value.debutPause_midi,
-                finPauseMidi: value.finPause_midi,
+                name: key, ...value,
             });
         });
-        return { nbOpenWeek: data.nb_semaineOuverte_rdv, jours };
+        return { nbOpenWeek: data.nbSemaineOuverteRdv, jours };
     });
 }
 
 export async function updateParamOrtho(data: ParamOrthoData) {
     const res: any = {};
     const { nbOpenWeek, jours } = data;
-    res.nb_semaineOuverte_rdv = nbOpenWeek;
+    res.nbSemaineOuverteRdv = nbOpenWeek;
     jours.forEach((jour) => {
         res[jour.name] = {
             jourOnOff: jour.jourOnOff,
-            debut_jour: jour.debutJour,
-            fin_jour: jour.finJour,
-            debutPause_midi: jour.debutPauseMidi,
-            finPause_midi: jour.finPauseMidi,
+            debutJour: jour.debutJour,
+            finJour: jour.finJour,
+            debutPauseMidi: jour.debutPauseMidi,
+            finPauseMidi: jour.finPauseMidi,
         };
     });
     return axiosAuth.put('/ortho/parametre/update/', res);
