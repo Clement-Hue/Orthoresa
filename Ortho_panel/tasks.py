@@ -1,9 +1,13 @@
-from celery import  task
-from .models import Rendez_vous
-from .emails import (RendezVousRappelEmail, RendezVousEmail, RendezVousSupprime, RendezVousChangeEmail)
 from datetime import datetime, timedelta
-from pytz import timezone, utc
 from smtplib import SMTPException
+
+from celery import task
+from pytz import timezone, utc
+
+from .emails import (RendezVousRappelEmail, RendezVousEmail, RendezVousSupprime,
+                     RendezVousChangeEmail)
+from .models import Rendez_vous
+
 
 @task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdv_email(rdv_id):

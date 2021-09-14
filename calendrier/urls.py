@@ -1,7 +1,8 @@
 from django.urls import path
-from .views import (HoraireDisponibleView, PriseDeRendezVousView,Rendez_vousPatientListView ,
-    Rendez_vousAnnulationView, CalendrierJourOuvertView)
 
+from .views import (HoraireDisponibleView, PriseDeRendezVousView,
+                    Rendez_vousPatientListView,
+                    Rendez_vousAnnulationView, CalendrierJourOuvertView)
 
 urlpatterns = [
     path("heureDisponible/<int:annee>/<int:mois>/<int:jour>/",HoraireDisponibleView.as_view(),name="heure_disponible"),

@@ -1,15 +1,15 @@
-from django.db import transaction
-from django.contrib.auth.tokens import default_token_generator
-from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError
-from .models import User, Patient
-from Ortho_panel.models import ParametreOrtho, HoraireJour, Rendez_vous
-from .utils import decode_uid
-from .tasks import send_resetPassword_email
-from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
-from django.forms.models import model_to_dict
+from channels.layers import get_channel_layer
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError
+from django.db import transaction
+
 from Ortho_panel.consumers import NEW_PATIENT
+from Ortho_panel.models import ParametreOrtho, HoraireJour
+from .models import User, Patient
+from .tasks import send_resetPassword_email
+from .utils import decode_uid
 
 
 def create_user(*,

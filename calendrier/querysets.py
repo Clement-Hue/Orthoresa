@@ -1,12 +1,13 @@
+from datetime import datetime, timedelta
 from typing import Dict, Any
 
-from Ortho_panel.models import Absence, Rendez_vous, HoraireJour, ParametreOrtho
+from channels.db import database_sync_to_async
 from django.db.models import Q
+from pytz import timezone
+
+from Ortho_panel.models import Absence, Rendez_vous, ParametreOrtho
 from users.models import User
 from .utils import date_with_timezone
-from datetime import datetime, timedelta
-from pytz import timezone
-from channels.db import database_sync_to_async
 
 
 def liste_daily_absences(*, ortho: User, annee: int, mois: int, jour: int) -> Absence:

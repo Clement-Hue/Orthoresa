@@ -1,16 +1,17 @@
+from datetime import timedelta, datetime
 from typing import List
 
-from django.db import transaction
 from django.core.exceptions import ValidationError
+from django.db import transaction
+
 from users.models import User, Patient
+from users.services import create_patient
+from users.tasks import (send_activation_email, send_createPatient_email)
 from .models import Absence, Rendez_vous, ParametreOrtho, HoraireJour
 from .querysets import overlapping
-from datetime import timedelta, datetime, time
-from users.services import create_patient
-from .utils import generate_password
 from .tasks import (send_rdv_email, send_rdvSupprime_email,
                     send_rdvChange_email)
-from users.tasks import (send_activation_email, send_createPatient_email)
+from .utils import generate_password
 
 
 def active_patient(*,
@@ -121,14 +122,14 @@ def supprime_absence(*,
 def renew_absence(*,
                   ortho: User,
                   absence: Absence,
-                  nbRenew: int
+                  nb_renew: int
                   ) -> List[Absence]:
 
-    listAbs = []
-    for i in range(nbRenew):
-        listAbs.append(create_absence(debut=absence.debut + timedelta(weeks=i+1), fin=absence.fin + timedelta(weeks=i+1),
+    list_abs = []
+    for i in range(nb_renew):
+        list_abs.append(create_absence(debut=absence.debut + timedelta(weeks=i+1), fin=absence.fin + timedelta(weeks=i+1),
                                       raison=absence.raison, ortho=ortho))
-    return listAbs
+    return list_abs
 
 
 def create_rendezVous(*,
@@ -212,14 +213,14 @@ def supprime_rendezVous(*,
 def renew_rendezVous(*,
                      ortho: User,
                      rendez_vous: Rendez_vous,
-                     nbRenew: int
+                     nb_renew: int
                      ) -> List[Rendez_vous]:
-    listRdv = []
-    for i in range(nbRenew):
-        listRdv.append(create_rendezVous(debut=rendez_vous.debut + timedelta(weeks=i+1), fin=rendez_vous.fin+timedelta(weeks=i+1),
+    list_rdv = []
+    for i in range(nb_renew):
+        list_rdv.append(create_rendezVous(debut=rendez_vous.debut + timedelta(weeks=i+1), fin=rendez_vous.fin+timedelta(weeks=i+1),
                                          commentaire='', confirme=False, patient=rendez_vous.patient, ortho=ortho,
                                          pris_par=Rendez_vous.Role.ORTHO))
-    return listRdv
+    return list_rdv
 
 
 @transaction.atomic

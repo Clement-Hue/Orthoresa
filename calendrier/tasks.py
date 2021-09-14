@@ -1,7 +1,10 @@
-from celery import  task
+from smtplib import SMTPException
+
+from celery import task
+
 from Ortho_panel.models import Rendez_vous
 from .emails import RendezVousCanceled
-from smtplib import SMTPException
+
 
 @task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))
 def send_rdvCanceled_email(rdv_id, raison):

@@ -1,10 +1,13 @@
 from django.urls import path
-from .views import (PatientRegistrationView, ListeOrthoView, InitiateResetPasswordView, ResetPasswordView,
-                    OrthoRegistrationView, MyTokenObtainPairView, MyTokenVerifyView, UserDetailView, UserUpdateView,
-                    UserChangePasswordView, UserSupprimeView)
 from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
+
+from .views import (PatientRegistrationView, ListeOrthoView,
+                    InitiateResetPasswordView, ResetPasswordView,
+                    OrthoRegistrationView, MyTokenObtainPairView,
+                    MyTokenVerifyView, UserDetailView, UserUpdateView,
+                    UserChangePasswordView, UserSupprimeView)
 
 urlpatterns = [
     path('jwt/create/', MyTokenObtainPairView.as_view(), name='token_obtain_pair'),

@@ -1,5 +1,7 @@
 from datetime import datetime
+
 from pytz import timezone
+
 
 def time_to_seconds(time_object):
     """

@@ -1,17 +1,18 @@
+from datetime import timedelta, datetime
 from typing import List
 
-from Ortho_panel.models import Rendez_vous
-from django.core.exceptions import ValidationError
-from users.models import User
-from Ortho_panel.services import create_rendezVous
-from .utils import time_to_string, time_to_datetime
-from datetime import timedelta, datetime
-from .querysets import liste_events
-from pytz import timezone
-from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
+from django.core.exceptions import ValidationError
+from pytz import timezone
+
 from Ortho_panel.consumers import RDV_CANCELED, RDV_CREATED
+from Ortho_panel.models import Rendez_vous
+from Ortho_panel.services import create_rendezVous
+from users.models import User
+from .querysets import liste_events
 from .tasks import send_rdvCanceled_email
+from .utils import time_to_string, time_to_datetime
 
 
 def check_overlap_event(*,

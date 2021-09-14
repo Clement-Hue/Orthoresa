@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from Ortho_panel.models import HoraireJour
 
+
 class HoraireSerializer(serializers.ModelSerializer):
     class Meta:
         model = HoraireJour

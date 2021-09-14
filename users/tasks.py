@@ -1,7 +1,9 @@
-from celery import task
-from .models import User
-from .emails import (ActivationEmail, CreatePatientEmail, PasswordResetEmail)
 from smtplib import SMTPException
+
+from celery import task
+
+from .emails import (ActivationEmail, CreatePatientEmail, PasswordResetEmail)
+from .models import User
 
 
 @task(autoretry_for=(SMTPException, User.DoesNotExist,))

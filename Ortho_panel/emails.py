@@ -1,6 +1,7 @@
-from templated_mail.mail import BaseEmailMessage
-import  locale
+import locale
+
 from pytz import timezone
+from templated_mail.mail import BaseEmailMessage
 
 
 class RendezVousEmail(BaseEmailMessage):

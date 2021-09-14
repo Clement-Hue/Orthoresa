@@ -1,7 +1,8 @@
-from django.db.models import Q
-from .models import Absence,Rendez_vous
 import random
 
+from django.db.models import Q
+
+from .models import Absence, Rendez_vous
 
 
 def overlapping(Model,debut,fin,ortho,instance=None):

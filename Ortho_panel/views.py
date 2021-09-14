@@ -14,9 +14,12 @@ from users.models import User, Patient
 from .models import Rendez_vous, Absence, ParametreOrtho, HoraireJour
 from .querysets import (get_absence, get_rendez_vous)
 from .serializers import InputParametreSerializer
-from .services import (active_patient, update_patient, ajout_patient, supprime_patient,
-                       create_absence, update_absence, supprime_absence, create_rendezVous, update_rendezVous,
-                       supprime_rendezVous, update_parametre, renew_rendezVous, renew_absence)
+from .services import (active_patient, update_patient, ajout_patient,
+                       supprime_patient,
+                       create_absence, update_absence, supprime_absence,
+                       create_rendezVous, update_rendezVous,
+                       supprime_rendezVous, update_parametre, renew_rendezVous,
+                       renew_absence)
 
 
 class AbsenceListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
@@ -27,9 +30,9 @@ class AbsenceListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
     serializer_class = OutputSerializer
 
-    def get(self, request, dateDebut, dateFin):
+    def get(self, request, date_debut, date_fin):
         queryset = get_absence(ortho=self.request.user,
-                               dateDebut=dateDebut, dateFin=dateFin)
+                               date_debut=date_debut, date_fin=date_fin)
         serializer = self.OutputSerializer(queryset, many=True)
         return Response(serializer.data)
 
@@ -108,7 +111,7 @@ class AbsenceSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
 class AbsenceRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
-        nbRenew = serializers.IntegerField(min_value=1, max_value=12)
+        nb_renew = serializers.IntegerField(min_value=1, max_value=12)
 
     def post(self, request, abs_id):
         serializer = self.InputSerializer(data=request.data)
@@ -138,9 +141,9 @@ class Rendez_vousListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
     serializer_class = OutputSerializer
 
-    def get(self, request, dateDebut, dateFin):
+    def get(self, request, date_debut, date_fin):
         queryset = get_rendez_vous(
-            ortho=self.request.user, dateDebut=dateDebut, dateFin=dateFin)
+            ortho=self.request.user, date_debut=date_debut, date_fin=date_fin)
         serializer = self.OutputSerializer(queryset, many=True)
         return Response(serializer.data)
 
@@ -188,17 +191,17 @@ class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
     def post(self, request):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        rendez_vous = create_rendezVous(ortho=self.request.user, pris_par=Rendez_vous.Role.ORTHO,
+        rdv = create_rendezVous(ortho=self.request.user, pris_par=Rendez_vous.Role.ORTHO,
                                         **serializer.validated_data)
         data = {
-            "id": rendez_vous.id,
-            "debut": rendez_vous.debut,
-            "fin": rendez_vous.fin,
-            "confirme": rendez_vous.confirme,
-            "commentaire": rendez_vous.commentaire,
-            "pseudo": rendez_vous.patient.Patient.pseudo,
-            "prisPar": rendez_vous.pris_par,
-            "patientId": rendez_vous.patient_id
+            "id": rdv.id,
+            "debut": rdv.debut,
+            "fin": rdv.fin,
+            "confirme": rdv.confirme,
+            "commentaire": rdv.commentaire,
+            "pseudo": rdv.patient.Patient.pseudo,
+            "prisPar": rdv.pris_par,
+            "patientId": rdv.patient_id
         }
         return Response(data=data, status=status.HTTP_201_CREATED)
 
@@ -215,19 +218,19 @@ class Rendez_vousUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
     def put(self, request, rdv_id):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        rendez_vous = get_object_or_404(Rendez_vous.objects.select_related("patient"), pk=rdv_id,
+        rdv = get_object_or_404(Rendez_vous.objects.select_related("patient"), pk=rdv_id,
                                         patient__Patient__ortho=self.request.user)
-        rendez_vous = update_rendezVous(
-            ortho=self.request.user, rendez_vous=rendez_vous, **serializer.validated_data)
+        rdv = update_rendezVous(
+            ortho=self.request.user, rendez_vous=rdv, **serializer.validated_data)
         data = {
-            "id": rendez_vous.id,
-            "debut": rendez_vous.debut,
-            "fin": rendez_vous.fin,
-            "confirme": rendez_vous.confirme,
-            "commentaire": rendez_vous.commentaire,
-            "pseudo": rendez_vous.patient.Patient.pseudo,
-            "prisPar": rendez_vous.pris_par,
-            "patientId": rendez_vous.patient_id
+            "id": rdv.id,
+            "debut": rdv.debut,
+            "fin": rdv.fin,
+            "confirme": rdv.confirme,
+            "commentaire": rdv.commentaire,
+            "pseudo": rdv.patient.Patient.pseudo,
+            "prisPar": rdv.pris_par,
+            "patientId": rdv.patient_id
         }
         return Response(data=data, status=status.HTTP_200_OK)
 
@@ -246,16 +249,16 @@ class Rendez_vousSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
 class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
-        nbRenew = serializers.IntegerField(min_value=1, max_value=12)
+        nb_renew = serializers.IntegerField(min_value=1, max_value=12)
 
     def post(self, request, rdv_id):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         rendez_vous = get_object_or_404(Rendez_vous, pk=rdv_id)
-        listRdv = renew_rendezVous(
+        list_rdv = renew_rendezVous(
             ortho=request.user, rendez_vous=rendez_vous, **serializer.validated_data)
         data = []
-        for rdv in listRdv:
+        for rdv in list_rdv:
             data.append({
                 "id": rdv.id,
                 "debut": rdv.debut,

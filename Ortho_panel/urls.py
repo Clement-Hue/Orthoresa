@@ -1,10 +1,15 @@
-from django.urls import path,re_path, include
-from .views import (ParametreListView,ParametreUpdateView ,PatientListeView, PatientActiveListeView,
-    PatientUpdateView,PatientCreateView, PatientActivationView, PatientSupprimeView, 
-    AbsenceDetailView, AbsenceListeView, AbsenceCreateView, AbsenceUpdateView, AbsenceSupprimeView ,
-    AbsenceRenewView ,Rendez_vousListeView,Rendez_vousDetailView,Rendez_vousCreateView, Rendez_vousUpdateView,
-    Rendez_vousSupprimeView, Rendez_vousRenewView)
+from django.urls import path
 
+from .views import (ParametreListView, ParametreUpdateView, PatientListeView,
+                    PatientActiveListeView,
+                    PatientUpdateView, PatientCreateView, PatientActivationView,
+                    PatientSupprimeView,
+                    AbsenceDetailView, AbsenceListeView, AbsenceCreateView,
+                    AbsenceUpdateView, AbsenceSupprimeView,
+                    AbsenceRenewView, Rendez_vousListeView,
+                    Rendez_vousDetailView, Rendez_vousCreateView,
+                    Rendez_vousUpdateView,
+                    Rendez_vousSupprimeView, Rendez_vousRenewView)
 
 urlpatterns = [
     path("patient/",PatientListeView.as_view(),name="liste_patient"),
@@ -19,14 +24,14 @@ urlpatterns = [
     path("absence/<int:abs_id>/renew/",AbsenceRenewView.as_view(),name="renouvel_absence"),
     path("absence/<int:abs_id>/update/",AbsenceUpdateView.as_view(),name="update_absence"),
     path("absence/<int:abs_id>/supprime/",AbsenceSupprimeView.as_view(),name="supprime_absence"),
-    path("absence/<str:dateDebut>/<str:dateFin>/",AbsenceListeView.as_view(),name="liste_absence"),
+    path("absence/<str:date_debut>/<str:date_fin>/",AbsenceListeView.as_view(),name="liste_absence"),
 
     path("rendez_vous/create/",Rendez_vousCreateView.as_view(),name="create_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/",Rendez_vousDetailView.as_view(),name="detail_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/renew/",Rendez_vousRenewView.as_view(),name="renouvel_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/update/",Rendez_vousUpdateView.as_view(),name="update_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/supprime/",Rendez_vousSupprimeView.as_view(),name="supprime_rendez_vous"),
-    path("rendez_vous/<str:dateDebut>/<str:dateFin>/",Rendez_vousListeView.as_view(),name="liste_rendez_vous"),
+    path("rendez_vous/<str:date_debut>/<str:date_fin>/",Rendez_vousListeView.as_view(),name="liste_rendez_vous"),
 
     path("parametre/",ParametreListView.as_view(),name="liste_parametre"),
     path("parametre/update/",ParametreUpdateView.as_view(),name="update_parametre")

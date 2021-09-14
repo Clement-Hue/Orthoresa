@@ -1,8 +1,11 @@
-from django.db import models
-from users.models import User,Patient
-from django.core.exceptions import ValidationError 
-from django.core.validators import MaxValueValidator, MinValueValidator
 from datetime import timedelta
+
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator
+from django.db import models
+
+from users.models import User
+
 
 class Absence(models.Model):
     debut = models.DateTimeField(db_index=True)  

@@ -1,16 +1,18 @@
-from .models import Absence,Rendez_vous
-from users.models import User 
-from django.db.models import Q
 from datetime import datetime
+
+from django.db.models import Q
 from pytz import timezone
 
+from users.models import User
+from .models import Absence, Rendez_vous
 
-def get_absence(*, ortho: User,dateDebut:str,dateFin:str) -> Absence:
-    return Absence.objects.filter(ortho=ortho, fin__gte=dateDebut, debut__lte=dateFin)
 
-def get_rendez_vous(*,ortho: User,dateDebut:str,dateFin:str) -> Rendez_vous:
+def get_absence(*, ortho: User, date_debut:str, date_fin:str) -> Absence:
+    return Absence.objects.filter(ortho=ortho, fin__gte=date_debut, debut__lte=date_fin)
+
+def get_rendez_vous(*, ortho: User, date_debut:str, date_fin:str) -> Rendez_vous:
      return Rendez_vous.objects.select_related('patient__Patient').filter(
-                patient__Patient__ortho=ortho, fin__gte=dateDebut, debut__lte=dateFin
+                patient__Patient__ortho=ortho, fin__gte=date_debut, debut__lte=date_fin
             )
 
 

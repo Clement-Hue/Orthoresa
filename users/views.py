@@ -1,22 +1,24 @@
-from rest_framework.views import APIView
-from rest_framework.generics import ListAPIView
-from rest_framework import serializers
-from rest_framework import permissions, status
-from rest_framework.response import Response
-from .models import User
-from .services import (create_patient, create_ortho, initiate_reset_password, reset_password,
-                       update_user, change_password, supprime_user)
-from .querysets import get_user_from_email
-from Ortho_panel.querysets import get_notifications
-from Website.mixins import ApiErrorsMixin
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenVerifyView
-from rest_framework_simplejwt.tokens import UntypedToken, RefreshToken
-from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
-from jwt import decode
 from axes.decorators import axes_dispatch
-from Website import settings
 from django.utils.decorators import method_decorator
+from jwt import decode
+from rest_framework import permissions, status
+from rest_framework import serializers
+from rest_framework.generics import ListAPIView
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.tokens import UntypedToken, RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenVerifyView
+
+from Ortho_panel.querysets import get_notifications
+from Website import settings
+from Website.mixins import ApiErrorsMixin
+from .models import User
+from .querysets import get_user_from_email
+from .services import (create_patient, create_ortho, initiate_reset_password,
+                       reset_password,
+                       update_user, change_password, supprime_user)
 
 
 @method_decorator(axes_dispatch, name='dispatch')
