@@ -1,5 +1,5 @@
-from django.shortcuts import get_object_or_404, render
-from rest_framework import generics, permissions, status
+from django.shortcuts import get_object_or_404
+from rest_framework import  permissions, status
 from rest_framework.views import APIView
 from rest_framework.generics import ListAPIView
 from rest_framework.exceptions import NotFound
@@ -38,7 +38,7 @@ class CalendrierJourOuvertView(ApiErrorsMixin, ListAPIView):
         class HoraireJourSerializer(serializers.ModelSerializer):
             class Meta:
                 model = HoraireJour
-                fields = ['jourOnOff']
+                fields = ['jour_on_off']
         lundi = HoraireJourSerializer()
         mardi = HoraireJourSerializer()
         mercredi = HoraireJourSerializer()
@@ -48,7 +48,7 @@ class CalendrierJourOuvertView(ApiErrorsMixin, ListAPIView):
 
         class Meta:
             model = ParametreOrtho
-            fields = ["nb_semaineOuverte_rdv",
+            fields = ["nb_semaine_ouverte_rdv",
                       "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
 
     serializer_class = OutputSerializer

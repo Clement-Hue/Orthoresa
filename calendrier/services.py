@@ -61,10 +61,10 @@ def liste_horaire(*,
     fin_pause_midi = time_to_datetime(param['horaire'].finPause_midi, annee, mois, jour)
     today = datetime.now(tz=timezone('Europe/Paris'))
     # On vérfiie que le jour choisit est bien dans les plage horaires
-    if not today < debut_jour < today + timedelta(weeks=param['nb_semaineOuverte_rdv']):
+    if not today < debut_jour < today + timedelta(weeks=param['nb_semaine_ouverte_rdv']):
         return liste_heure
     # On vérifie que le jour choisit n'est pas un jour off
-    if param['horaire'].jourOnOff is False:
+    if param['horaire'].jour_on_off is False:
         return liste_heure
 
     liste_RdvAbs = liste_events(ortho=ortho, annee=annee, mois=mois, jour=jour)

@@ -112,7 +112,7 @@ def get_paramOrtho(*,
     elif date.weekday() == 5:
         query = ParametreOrtho.objects.select_related("samedi").get(ortho=ortho)
         result['horaire'] = query.samedi
-    result['nb_semaineOuverte_rdv'] = query.nb_semaineOuverte_rdv
+    result['nb_semaine_ouverte_rdv'] = query.nb_semaine_ouverte_rdv
     return result
 
 
@@ -126,9 +126,9 @@ def get_jourOuvert(*,
     result = dict()
     query = ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi").get(
         ortho=ortho)
-    result['jourOuvert'] = [query.lundi.jourOnOff, query.mardi.jourOnOff, query.mercredi.jourOnOff,
-                            query.jeudi.jourOnOff, query.vendredi.jourOnOff, query.samedi.jourOnOff]
-    result['nb_semaineOuverte_rdv'] = query.nb_semaineOuverte_rdv
+    result['jour_ouvert'] = [query.lundi.jour_on_off, query.mardi.jour_on_off, query.mercredi.jour_on_off,
+                            query.jeudi.jour_on_off, query.vendredi.jour_on_off, query.samedi.jour_on_off]
+    result['nb_semaine_ouverte_rdv'] = query.nb_semaine_ouverte_rdv
     return result
 
 

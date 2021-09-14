@@ -1,4 +1,4 @@
-from django.urls import path,re_path, include
+from django.urls import path
 from .views import (HoraireDisponibleView, PriseDeRendezVousView,Rendez_vousPatientListView ,
     Rendez_vousAnnulationView, CalendrierJourOuvertView)
 
