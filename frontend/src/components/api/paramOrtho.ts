@@ -35,7 +35,7 @@ export async function getOpenDays(): Promise<{ [key:string]:any, nbOpenWeek: num
     lundi: Jour, mardi: Jour, mercredi: Jour, jeudi: Jour, vendredi: Jour, samedi: Jour,
 }> {
     return axiosAuth.get('/calendrier/jour_ouvert/').then((res) => ({
-        ...res.data, nbOpenWeek: res.data.nb_semaineOuverte_rdv,
+        ...res.data, nbOpenWeek: res.data.nbSemaineOuverteRdv,
     }));
 }
 

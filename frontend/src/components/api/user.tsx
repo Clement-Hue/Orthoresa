@@ -3,18 +3,16 @@ import axiosAuth from '#components/Axios';
 import { UserData, ResetPasswordData, OrthoData } from '#types';
 
 export async function updateUser(data: UserData): Promise<Pick<UserData, 'nom'|'prenom'|'email'| 'numeroTel'>> {
-    return axiosAuth.put('/auth/user/update/', { ...data, numero_tel: data.numeroTel })
-        .then((res) => ({ ...res.data, numeroTel: res.data.numero_tel }));
+    return axiosAuth.put('/auth/user/update/', data).then((res) => res.data);
 }
 
 export async function changePassword({ oldPassword, password }:
      {oldPassword: string, password: string}) {
-    return axiosAuth.put('/auth/user/change_password/',
-        { old_password: oldPassword, new_password: password });
+    return axiosAuth.put('/auth/user/change_password/', { oldPassword, newPassword: password });
 }
 
 export async function getUserData(): Promise<Pick<UserData, 'nom'|'prenom'|'email'| 'numeroTel'>> {
-    return axiosAuth.get('/auth/user/').then((res) => ({ ...res.data, numeroTel: res.data.numero_tel }));
+    return axiosAuth.get('/auth/user/').then((res) => res.data);
 }
 
 export async function deleteCompte() {
@@ -34,7 +32,7 @@ export async function inscription(data: UserData, ortho = false) {
     if (ortho) {
         url = '/auth/registration/ortho/';
     }
-    return axios.post(url, { ...data, numero_tel: data.numeroTel, ortho: data.orthoId });
+    return axios.post(url, { ...data, ortho: data.orthoId });
 }
 
 export async function getListOrtho(): Promise<OrthoData[]> {

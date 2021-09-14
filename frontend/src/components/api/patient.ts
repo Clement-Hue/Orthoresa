@@ -4,7 +4,7 @@ import {
 } from '#types';
 
 export async function updatePatient(id: number, data: ValidatedPatientData) {
-    return axiosAuth.put(`/ortho/patient/${id}/update/`, { ...data, rdv_duration: data.rdvDuration });
+    return axiosAuth.put(`/ortho/patient/${id}/update/`, data);
 }
 
 export async function deletePatient(id: number) {
@@ -16,24 +16,11 @@ export async function activePatient(id: number) {
 }
 
 export async function getPatients(): Promise<PatientData[]> {
-    return axiosAuth.get('/ortho/patient/').then((res) => (
-        res.data.map((patient: any) => (
-            {
-                id: patient.id,
-                pseudo: patient.pseudo,
-                isActive: patient.is_active,
-                rdvDuration: patient.rdv_duration,
-                email: patient.email,
-                numeroTel: patient.numeroTel,
-            }
-        ))
-    ));
+    return axiosAuth.get('/ortho/patient/').then((res) => res.data);
 }
 
 export async function createPatient(data: UserData): Promise<PatientData> {
-    return axiosAuth.post('/ortho/patient/create/', { ...data, numero_tel: data.numeroTel })
-        .then((res) => (
-            { ...res.data, isActive: res.data.is_active, rdvDuration: res.data.rdv_duration }));
+    return axiosAuth.post('/ortho/patient/create/', data).then((res) => res.data);
 }
 
 export async function getPatientsActive(): Promise<PatientActive[]> {
