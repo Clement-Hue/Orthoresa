@@ -5,11 +5,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 
 
-# Create your models here.
-
-
 class UserManager(BaseUserManager):
-    def create_user(self, nom, prenom, email, numero_tel=None, password=None, is_active=False, is_admin=False, is_ortho=False, is_staff=False):
+    def create_user(self, nom, prenom, email, numero_tel="", password=None, is_active=False, is_admin=False, is_ortho=False, is_staff=False):
         user_obj = self.model()
         user_obj.email = self.normalize_email(email)
         user_obj.nom = nom.title()
@@ -71,7 +68,7 @@ class User(AbstractBaseUser):
         return True
 
     def clean(self):
-        if self.numero_tel != "" and not self.numero_tel.isdigit():
+        if self.numero_tel and not self.numero_tel.isdigit():
             raise ValidationError(
                 {"numeroTel": 'le numéro de téléphone est incorrect'})
         self.email = BaseUserManager.normalize_email(self.email)

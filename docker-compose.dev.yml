@@ -6,7 +6,7 @@ services:
                 volumes:
                         - ./volumes/mysql:/var/lib/mysql
                 env_file:
-                        - .env
+                        - .env.dev
 
         application:
                 image: dev 
@@ -14,7 +14,7 @@ services:
                   context: .
                   dockerfile: Dockerfile.dev
                 env_file: 
-                        - .env
+                        - .env.dev
                 volumes:
                         - .:/code
                 ports: 
@@ -32,12 +32,12 @@ services:
         redis:
                 image: "redis"
                 env_file: 
-                      - .env
+                      - .env.dev
 
         celery:
                 image: dev 
                 env_file:
-                      - .env
+                      - .env.dev
                 entrypoint: 
                       - "/bin/sh" 
                       - '-ecx'
@@ -60,7 +60,7 @@ services:
                 volumes:
                         - .:/code
                 env_file:
-                      - .env
+                      - .env.dev
                 depends_on:
                        - redis
 
