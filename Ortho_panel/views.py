@@ -305,7 +305,7 @@ class ParametreListView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
         return Response(serializer.data)
 
 
-class ParametreUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
+class ParametreUpdateView(IsOrthoPermission, APIView):
 
     def put(self, request):
         serializer = InputParametreSerializer(data=request.data)

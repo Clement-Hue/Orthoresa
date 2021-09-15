@@ -57,12 +57,8 @@ class HoraireJour(models.Model):
     debut_pause_midi = models.TimeField(default='12:00')
     fin_pause_midi = models.TimeField(default='14:00')
 
-    def clean(self):
-        if not self.debut_jour <= self.debut_pause_midi <= self.fin_pause_midi <= self.fin_jour:
-            raise ValidationError({self.id:'Heures incorrectes'})
 
     def save(self, *args, **kwargs):
-        self.full_clean()
         super().save(*args, **kwargs)
 
     def __str__(self):

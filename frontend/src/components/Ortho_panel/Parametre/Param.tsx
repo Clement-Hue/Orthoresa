@@ -96,7 +96,8 @@ const Param: React.FC<Props> = ({
                         {jours.map((jour) => (
                             <TableCell key={jour.id}>
                                 <TextField
-                                    error={!!(errors?.[jour.id] || errors?.debutJour)}
+                                    error={!!(errors?.[jour.name]
+                                        || errors?.[`${jour.name}.debutJour`])}
                                     disabled={!jour.jourOnOff}
                                     id="time"
                                     label="Début de la journée"
@@ -117,7 +118,8 @@ const Param: React.FC<Props> = ({
                         {jours.map((jour) => (
                             <TableCell key={jour.id}>
                                 <TextField
-                                    error={!!(errors?.[jour.id] || errors?.debutPauseMidi)}
+                                    error={!!(errors?.[jour.name]
+                                        || errors?.[`${jour.name}.debutPauseMidi`])}
                                     disabled={!jour.jourOnOff}
                                     id="time"
                                     label="Début de la pause du midi"
@@ -140,7 +142,8 @@ const Param: React.FC<Props> = ({
                         {jours.map((jour) => (
                             <TableCell key={jour.id}>
                                 <TextField
-                                    error={!!(errors?.[jour.id] || errors?.finPauseMidi)}
+                                    error={!!(errors?.[jour.name]
+                                        || errors?.[`${jour.name}.finPauseMidi`])}
                                     disabled={!jour.jourOnOff}
                                     id="time"
                                     label="Fin de la pause du midi"
@@ -163,7 +166,7 @@ const Param: React.FC<Props> = ({
                         {jours.map((jour) => (
                             <TableCell key={jour.id}>
                                 <TextField
-                                    error={!!(errors?.[jour.id] || errors?.finJour)}
+                                    error={!!(errors?.[jour.name] || errors?.[`${jour.name}.finJour`])}
                                     disabled={!jour.jourOnOff}
                                     id="time"
                                     label="Fin de la journée"

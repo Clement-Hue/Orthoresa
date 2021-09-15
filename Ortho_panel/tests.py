@@ -1,3 +1,6 @@
+import pytest
+from rest_framework.settings import api_settings
+
 from Website.test.fixtures import *
 from Website.test.utils import hasFieldError
 
@@ -44,4 +47,24 @@ def test_heure_debut_avant_fin(ortho_client: APIClient,  param):
                                                           **param
                                                           })
     assert res.status_code == 400
-    assert res.data == ''
+    assert hasFieldError(res, "mardi")
+
+@pytest.mark.django_db
+def test_heure_pause_debut_avant_fin(ortho_client: APIClient,  param):
+    param['jeudi']['debut_pause_midi'] = '10:00:00'
+    param['jeudi']['fin_pause_midi'] = '08:00:00'
+    res = ortho_client.put(reverse("update_parametre"), { "nb_semaine_ouverte_rdv": 5,
+                                                          **param
+                                                          })
+    assert res.status_code == 400
+    assert hasFieldError(res, "jeudi")
+
+@pytest.mark.django_db
+def test_debut_pause_avant_debut(ortho_client: APIClient,  param):
+    param['lundi']['debut_pause_midi'] = '10:00:00'
+    param['lundi']['debut_jour'] = '11:00:00'
+    res = ortho_client.put(reverse("update_parametre"), { "nb_semaine_ouverte_rdv": 5,
+                                                          **param
+                                                          })
+    assert res.status_code == 400
+    assert hasFieldError(res, "lundi")

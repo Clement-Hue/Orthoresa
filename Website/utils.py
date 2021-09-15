@@ -1,3 +1,6 @@
+import re
+
+from djangorestframework_camel_case.util import underscore_to_camel, camelize_re
 from rest_framework import serializers, exceptions, status
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
@@ -120,9 +123,14 @@ class ErrorsFormatter:
 
         errors_list = []
         for key, value in errors_dict.items():
-            new_field_path = '{0}.{1}'.format(
-                field_path, key) if field_path else key
             key_is_non_field_errors = key == api_settings.NON_FIELD_ERRORS_KEY
+            if isinstance(key, str) and "_" in key: # camelize
+                key = re.sub(camelize_re, underscore_to_camel, key)
+            if not key_is_non_field_errors:
+                new_field_path = '{0}.{1}'.format(
+                field_path, key) if field_path else key
+            else:
+                new_field_path = field_path
 
             if type(value) is list:
                 current_level_error_list = []
@@ -132,7 +140,7 @@ class ErrorsFormatter:
                     # if the type of field_error is list we need to unpack it
                     field_error = self._unpack(error)
 
-                    if not key_is_non_field_errors:
+                    if new_field_path:
                         field_error[self.FIELD] = new_field_path
 
                     current_level_error_list.append(field_error)
