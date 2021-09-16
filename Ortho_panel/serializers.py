@@ -1,9 +1,11 @@
 from rest_framework import serializers
 
+from django.db import transaction
 from Ortho_panel.models import HoraireJour, ParametreOrtho
+from Website.utils import DynamicFieldsModelSerializer
 
 
-class HoraireSerializer(serializers.ModelSerializer):
+class HoraireSerializer(DynamicFieldsModelSerializer):
     class Meta:
         model = HoraireJour
         fields = "__all__"
@@ -14,7 +16,7 @@ class HoraireSerializer(serializers.ModelSerializer):
         return data
 
 
-class InputParametreSerializer(serializers.ModelSerializer):
+class ParametreSerializer(DynamicFieldsModelSerializer):
     lundi = HoraireSerializer()
     mardi = HoraireSerializer()
     mercredi = HoraireSerializer()
@@ -24,5 +26,18 @@ class InputParametreSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ParametreOrtho
-        fields = ["nb_semaine_ouverte_rdv", "lundi", "mardi", "mercredi","jeudi",
-                  "vendredi", "samedi"]
+        fields = "__all__"
+
+    @transaction.atomic()
+    def update(self, instance, validated_data):
+        instance.nb_semaine_ouverte_rdv = validated_data.get("nb_semaine_ouverte_rdv",
+                                                             instance.nb_semaine_ouverte_rdv)
+        jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
+        for jour in jours:
+            jour_instance = getattr(instance, jour)
+            data = validated_data.get(jour, jour_instance)
+            for key, value in data.items():
+                setattr(jour_instance, key, value)
+            jour_instance.save()
+        instance.save()
+        return instance

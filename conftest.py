@@ -1,0 +1,87 @@
+import pytest
+from django.urls import reverse
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from users.admin import User
+from rest_framework.test import APIClient
+
+@pytest.fixture
+def api_client():
+    return APIClient()
+
+@pytest.fixture
+def patient_factory(db, api_client):
+    def create_patient( prenom: str, nom: str,ortho: int,  email: str =  "test@hotmail.fr",
+                      password: str = "password123!", numero_tel: str = "",
+                      ):
+        api_client.post(reverse("patient_registration"), {
+            "prenom": prenom, "nom": nom, "email": email,
+            "password": password, "numero_tel": numero_tel,
+            "ortho": ortho
+        })
+        patient = User.objects.get(prenom=prenom, nom=nom)
+        patient.is_active = True
+        patient.save()
+        return patient
+    return create_patient
+
+@pytest.fixture
+def ortho_factory(db, api_client):
+    def create_ortho( prenom: str, nom: str, email: str =  "test@hotmail.fr",
+            password: str = "password123!", numero_tel: str = ""
+    ):
+        api_client.post(reverse("ortho_registration"), {
+            "prenom": prenom, "nom": nom, "email": email,
+            "password": password, "numero_tel": numero_tel
+        })
+        ortho = User.objects.get(prenom=prenom, nom=nom)
+        ortho.is_active = True
+        ortho.save()
+        return ortho
+    return create_ortho
+
+@pytest.fixture
+def client_factory(db, api_client):
+    def auth_api(user: User):
+        token = RefreshToken.for_user(user=user)
+        api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {token.access_token}")
+        return api_client
+    return auth_api
+
+
+@pytest.fixture
+def ortho_1(db, ortho_factory):
+    return ortho_factory(prenom="Pierre", nom="Rala", email="pierre@hotmail.fr")
+
+@pytest.fixture
+def ortho_2(db, ortho_factory):
+    return ortho_factory(prenom="Christelle", nom="Falo")
+
+@pytest.fixture
+def patient1_ortho1(db, ortho_1, patient_factory):
+    return patient_factory(prenom="Marie", nom="Dupret", ortho=ortho_1.id)
+
+@pytest.fixture
+def patient1_ortho1_client(db, patient1_ortho1, client_factory):
+    return client_factory(patient1_ortho1)
+
+@pytest.fixture
+def ortho1_client(client_factory, ortho_1):
+    return client_factory(ortho_1)
+
+@pytest.fixture
+def ortho2_client(client_factory, ortho_2):
+    return client_factory(ortho_2)
+
+@pytest.fixture
+def param():
+    data = {}
+    for jour in ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', "samedi"]:
+        data[jour] = {
+            "jour_on_off": True,
+            "debut_jour": "09:00:00",
+            "fin_jour": "18:00:00",
+            "debut_pause_midi": "12:00:00",
+            "fin_pause_midi": "14:00:00",
+        }
+    return data

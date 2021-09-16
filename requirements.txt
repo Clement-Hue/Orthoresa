@@ -62,3 +62,4 @@ zope.interface==5.0.1
 djangorestframework-camel-case
 pytest-django
 pytest-watch
+pytest-asyncio

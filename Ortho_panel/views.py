@@ -1,11 +1,12 @@
 from django.core.exceptions import ObjectDoesNotExist
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
-from rest_framework import status
+from rest_framework import status, mixins
 from rest_framework.exceptions import NotFound
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.viewsets import GenericViewSet, ModelViewSet
 
 from Website.mixins import ApiErrorsMixin
 from Website.permissions import IsOrthoPermission
@@ -13,7 +14,7 @@ from Website.utils import inline_serializer
 from users.models import User, Patient
 from .models import Rendez_vous, Absence, ParametreOrtho, HoraireJour
 from .querysets import (get_absence, get_rendez_vous)
-from .serializers import InputParametreSerializer
+from .serializers import ParametreSerializer
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
@@ -271,51 +272,24 @@ class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
             })
         return Response(data=data, status=status.HTTP_200_OK)
 
+class ParametreViewSet(IsOrthoPermission, GenericViewSet,
+                       mixins.RetrieveModelMixin,
+                       mixins.UpdateModelMixin):
 
-class ParametreListView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
-    class OutputSerializer(serializers.ModelSerializer):
-        class HoraireJourSerializer(serializers.ModelSerializer):
-            class Meta:
-                model = HoraireJour
-                fields = ["id", 'jour_on_off', 'debut_jour',
-                          'fin_jour', "debut_pause_midi", "fin_pause_midi"]
+    def get_object(self):
+        obj = get_object_or_404(
+            ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi",
+                                                  "jeudi", "vendredi", "samedi"),
+                                                    ortho=self.request.user)
+        # May raise a permission denied
+        self.check_object_permissions(self.request, obj)
+        return obj
 
-        lundi = HoraireJourSerializer()
-        mardi = HoraireJourSerializer()
-        mercredi = HoraireJourSerializer()
-        jeudi = HoraireJourSerializer()
-        vendredi = HoraireJourSerializer()
-        samedi = HoraireJourSerializer()
-
-        class Meta:
-            model = ParametreOrtho
-            fields = ["nb_semaine_ouverte_rdv",
-                      "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
-
-    serializer_class = OutputSerializer
-
-    def list(self, request, *args, **kwargs):
-        try:
-            queryset = ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi", "jeudi", "vendredi",
-                                                             "samedi").get(ortho=self.request.user)
-        except ObjectDoesNotExist:
-            raise NotFound
-
-        serializer = self.get_serializer(queryset, many=False)
-        return Response(serializer.data)
-
-
-class ParametreUpdateView(IsOrthoPermission, APIView):
-
-    def put(self, request):
-        serializer = InputParametreSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        parametre = get_object_or_404(ParametreOrtho.objects.select_related("lundi").select_related("mardi").
-                                      select_related("mercredi").select_related("jeudi").select_related("vendredi").
-                                      select_related("samedi"), ortho=self.request.user)
-        update_parametre(parametre=parametre, **serializer.validated_data)
-        return Response(status=status.HTTP_200_OK)
+    def get_serializer(self, *args, **kwargs):
+        return ParametreSerializer(*args, **kwargs, fields=[
+            'nb_semaine_ouverte_rdv', "lundi", "mardi","mercredi","jeudi",
+            'vendredi', 'samedi'
+        ])
 
 
 class PatientListeView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):

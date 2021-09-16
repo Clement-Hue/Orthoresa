@@ -1,13 +1,13 @@
 import pytest
-from rest_framework.settings import api_settings
+from django.urls import reverse
+from rest_framework.test import APIClient
 
-from Website.test.fixtures import *
 from Website.test.utils import hasFieldError
 
 
 @pytest.mark.django_db
-def test_get_ortho_param(ortho_client: APIClient ):
-    res = ortho_client.get(reverse("liste_parametre"))
+def test_get_ortho_param(ortho1_client: APIClient):
+    res = ortho1_client.get(reverse("parametre-detail"))
     assert res.data['nb_semaine_ouverte_rdv'] == 3
     for jour in ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', "samedi"]:
         assert res.data[jour]['jour_on_off'] == True
@@ -17,54 +17,64 @@ def test_get_ortho_param(ortho_client: APIClient ):
         assert res.data[jour]['fin_pause_midi'] == "14:00:00"
 
 @pytest.mark.django_db
-def test_change_ortho_param(ortho_client: APIClient, ortho, param):
+def test_change_ortho_param(ortho1_client: APIClient, ortho_1, ortho_2, param, django_assert_num_queries):
     param['lundi']['debut_jour'] = "10:00:00"
     param['mardi']['debut_pause_midi'] = "11:00:00"
     param['samedi']['jour_on_off'] = False
-    res = ortho_client.put(reverse("update_parametre"), { "nb_semaine_ouverte_rdv": 5,
-                                                          **param
-    })
+    with django_assert_num_queries(11):
+        res = ortho1_client.put(reverse("parametre-detail"), {"nb_semaine_ouverte_rdv": 5,
+                                                              **param
+                                                              })
     assert res.status_code == 200
-    assert str(ortho.param.lundi.debut_jour) == "10:00:00"
-    assert str(ortho.param.mardi.debut_pause_midi) == "11:00:00"
-    assert ortho.param.samedi.jour_on_off == False
-    assert ortho.param.nb_semaine_ouverte_rdv == 5
+    assert str(ortho_2.param.lundi.debut_jour) == "09:00:00"
+    assert str(ortho_1.param.lundi.debut_jour) == "10:00:00"
+    assert str(ortho_1.param.mardi.debut_pause_midi) == "11:00:00"
+    assert ortho_1.param.samedi.jour_on_off == False
+    assert ortho_1.param.nb_semaine_ouverte_rdv == 5
 
 @pytest.mark.django_db
-def test_heure_invalide(ortho_client: APIClient, param):
+def test_heure_invalide(ortho1_client: APIClient, param):
     param['lundi']['debut_jour'] = '545'
-    res = ortho_client.put(reverse("update_parametre"), { "nb_semaine_ouverte_rdv": 5,
+    res = ortho1_client.put(reverse("parametre-detail"), {"nb_semaine_ouverte_rdv": 5,
                                                           **param
                                                           })
     assert res.status_code == 400
-    assert hasFieldError(res,'lundi.debut_jour')
+    assert hasFieldError(res,'lundi.debutJour')
 
 @pytest.mark.django_db
-def test_heure_debut_avant_fin(ortho_client: APIClient,  param):
+def test_heure_debut_avant_fin(ortho1_client: APIClient, param):
     param['mardi']['debut_jour'] = '15:00:00'
     param['mardi']['fin_jour'] = '05:00:00'
-    res = ortho_client.put(reverse("update_parametre"), { "nb_semaine_ouverte_rdv": 5,
+    res = ortho1_client.put(reverse("parametre-detail"), {"nb_semaine_ouverte_rdv": 5,
                                                           **param
                                                           })
     assert res.status_code == 400
     assert hasFieldError(res, "mardi")
 
 @pytest.mark.django_db
-def test_heure_pause_debut_avant_fin(ortho_client: APIClient,  param):
+def test_heure_pause_debut_avant_fin(ortho1_client: APIClient, param):
     param['jeudi']['debut_pause_midi'] = '10:00:00'
     param['jeudi']['fin_pause_midi'] = '08:00:00'
-    res = ortho_client.put(reverse("update_parametre"), { "nb_semaine_ouverte_rdv": 5,
+    res = ortho1_client.put(reverse("parametre-detail"), {"nb_semaine_ouverte_rdv": 5,
                                                           **param
                                                           })
     assert res.status_code == 400
     assert hasFieldError(res, "jeudi")
 
 @pytest.mark.django_db
-def test_debut_pause_avant_debut(ortho_client: APIClient,  param):
+def test_debut_pause_avant_debut(ortho1_client: APIClient, param):
     param['lundi']['debut_pause_midi'] = '10:00:00'
     param['lundi']['debut_jour'] = '11:00:00'
-    res = ortho_client.put(reverse("update_parametre"), { "nb_semaine_ouverte_rdv": 5,
+    res = ortho1_client.put(reverse("parametre-detail"), {"nb_semaine_ouverte_rdv": 5,
                                                           **param
                                                           })
     assert res.status_code == 400
     assert hasFieldError(res, "lundi")
+
+
+@pytest.mark.django_db
+def test_patient_non_autorise(patient1_ortho1_client: APIClient, param):
+    res = patient1_ortho1_client.put(reverse("parametre-detail"), {"nb_semaine_ouverte_rdv": 5,
+                                                          **param
+                                                          })
+    assert res.status_code == 403

@@ -1,6 +1,8 @@
 from django.urls import path
 
-from .views import (ParametreListView, ParametreUpdateView, PatientListeView,
+
+from Website.utils import AuthenticatedRouter
+from .views import ( PatientListeView,
                     PatientActiveListeView,
                     PatientUpdateView, PatientCreateView, PatientActivationView,
                     PatientSupprimeView,
@@ -9,8 +11,11 @@ from .views import (ParametreListView, ParametreUpdateView, PatientListeView,
                     AbsenceRenewView, Rendez_vousListeView,
                     Rendez_vousDetailView, Rendez_vousCreateView,
                     Rendez_vousUpdateView,
-                    Rendez_vousSupprimeView, Rendez_vousRenewView)
+                    Rendez_vousSupprimeView, Rendez_vousRenewView,
+                    ParametreViewSet)
 
+router = AuthenticatedRouter()
+router.register(r'parametre', ParametreViewSet, basename="parametre")
 urlpatterns = [
     path("patient/",PatientListeView.as_view(),name="liste_patient"),
     path("patient/active/",PatientActiveListeView.as_view(),name="liste_patient_active"),
@@ -33,6 +38,6 @@ urlpatterns = [
     path("rendez_vous/<int:rdv_id>/supprime/",Rendez_vousSupprimeView.as_view(),name="supprime_rendez_vous"),
     path("rendez_vous/<str:date_debut>/<str:date_fin>/",Rendez_vousListeView.as_view(),name="liste_rendez_vous"),
 
-    path("parametre/",ParametreListView.as_view(),name="liste_parametre"),
-    path("parametre/update/",ParametreUpdateView.as_view(),name="update_parametre")
 ]
+
+urlpatterns += router.urls

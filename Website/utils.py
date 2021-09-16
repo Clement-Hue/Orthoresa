@@ -2,9 +2,9 @@ import re
 
 from djangorestframework_camel_case.util import underscore_to_camel, camelize_re
 from rest_framework import serializers, exceptions, status
+from rest_framework.routers import DefaultRouter, DynamicRoute, Route
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
-from django.utils.translation import gettext as _
 from django.http import JsonResponse
 
 
@@ -181,3 +181,67 @@ def generate_lockout_response(request, credentials):
         }
     ]}
     return JsonResponse(response, status=status.HTTP_403_FORBIDDEN)
+
+class DynamicFieldsModelSerializer(serializers.ModelSerializer):
+    """
+    A ModelSerializer that takes an additional `fields` argument that
+    controls which fields should be displayed.
+    """
+
+    def __init__(self, *args, **kwargs):
+        # Don't pass the 'fields' arg up to the superclass
+        fields = kwargs.pop('fields', None)
+
+        # Instantiate the superclass normally
+        super(DynamicFieldsModelSerializer, self).__init__(*args, **kwargs)
+
+        if fields is not None:
+            # Drop any fields that are not specified in the `fields` argument.
+            allowed = set(fields)
+            existing = set(self.fields)
+            for field_name in existing - allowed:
+                self.fields.pop(field_name)
+
+class AuthenticatedRouter(DefaultRouter):
+    routes = [
+        # List route.
+        Route(
+            url=r'^{prefix}/list{trailing_slash}$',
+            mapping={
+                'get': 'list',
+                'post': 'create',
+            },
+            name='{basename}-list',
+            detail=False,
+            initkwargs={'suffix': 'List'}
+        ),
+        # Dynamically generated list routes. Generated using
+        # @action(detail=False) decorator on methods of the viewset.
+        DynamicRoute(
+            url=r'^{prefix}/{url_path}{trailing_slash}$',
+            name='{basename}-{url_name}',
+            detail=False,
+            initkwargs={}
+        ),
+        # Detail route.
+        Route(
+            url=r'^{prefix}{trailing_slash}$',
+            mapping={
+                'get': 'retrieve',
+                'put': 'update',
+                'patch': 'partial_update',
+                'delete': 'destroy'
+            },
+            name='{basename}-detail',
+            detail=True,
+            initkwargs={'suffix': 'Instance'}
+        ),
+        # Dynamically generated detail routes. Generated using
+        # @action(detail=True) decorator on methods of the viewset.
+        DynamicRoute(
+            url=r'^{prefix}/{url_path}{trailing_slash}$',
+            name='{basename}-{url_name}',
+            detail=True,
+            initkwargs={}
+        ),
+    ]
