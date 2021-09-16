@@ -3,7 +3,7 @@ from rest_framework.permissions import BasePermission, IsAuthenticated
 
 class IsOrtho(BasePermission):
     def has_permission(self, request, view):
-        return request.user.is_ortho
+        return getattr(request.user, "is_ortho", False)
     
 
 class IsOrthoPermission(IsAuthenticated):

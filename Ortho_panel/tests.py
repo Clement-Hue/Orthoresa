@@ -78,3 +78,9 @@ def test_patient_non_autorise(patient1_ortho1_client: APIClient, param):
                                                           **param
                                                           })
     assert res.status_code == 403
+
+def test_non_auth_non_autorise(api_client: APIClient, param):
+    res = api_client.put(reverse("parametre-detail"), {"nb_semaine_ouverte_rdv": 5,
+                                                                   **param
+                                                                   })
+    assert res.status_code == 401

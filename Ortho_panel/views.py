@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 
 from Website.mixins import ApiErrorsMixin
-from Website.permissions import IsOrthoPermission
+from Website.permissions import IsOrthoPermission, IsOrtho
 from Website.utils import inline_serializer
 from users.models import User, Patient
 from .models import Rendez_vous, Absence, ParametreOrtho, HoraireJour
@@ -272,9 +272,10 @@ class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
             })
         return Response(data=data, status=status.HTTP_200_OK)
 
-class ParametreViewSet(IsOrthoPermission, GenericViewSet,
+class ParametreViewSet(GenericViewSet,
                        mixins.RetrieveModelMixin,
                        mixins.UpdateModelMixin):
+    permission_classes = [IsOrtho]
 
     def get_object(self):
         obj = get_object_or_404(

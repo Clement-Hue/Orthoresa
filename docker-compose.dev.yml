@@ -25,8 +25,7 @@ services:
                         - |
                           while ! wget -q --spider mysql:3306; do sleep 1; done;
                           python manage.py migrate; 
-                          #python manage.py runserver 0.0.0.0:8000;
-                          ptw
+                          python manage.py runserver 0.0.0.0:8000;
                 depends_on:
                         - mysql
 

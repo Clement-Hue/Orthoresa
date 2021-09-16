@@ -5,6 +5,15 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from users.admin import User
 from rest_framework.test import APIClient
 
+@pytest.fixture(autouse=True)
+def set_test_settings(settings):
+    settings.CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels.layers.InMemoryChannelLayer"
+        },
+    }
+    pass
+
 @pytest.fixture
 def api_client():
     return APIClient()
