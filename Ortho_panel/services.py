@@ -7,7 +7,7 @@ from django.db import transaction
 from users.models import User, Patient
 from users.services import create_patient
 from users.tasks import (send_activation_email, send_createPatient_email)
-from .models import Absence, Rendez_vous, ParametreOrtho, HoraireJour
+from .models import Absence, Rendez_vous
 from .querysets import overlapping
 from .tasks import (send_rdv_email, send_rdvSupprime_email,
                     send_rdvChange_email)
@@ -222,36 +222,3 @@ def renew_rendezVous(*,
                                          pris_par=Rendez_vous.Role.ORTHO))
     return list_rdv
 
-
-@transaction.atomic
-def update_parametre(*,
-                     parametre: ParametreOrtho,
-                     nb_semaine_ouverte_rdv: int,
-                     lundi: HoraireJour,
-                     mardi: HoraireJour,
-                     mercredi: HoraireJour,
-                     jeudi: HoraireJour,
-                     vendredi: HoraireJour,
-                     samedi: HoraireJour,
-                     ) -> ParametreOrtho:
-    parametre.nb_semaine_ouverte_rdv = nb_semaine_ouverte_rdv
-    for key, value in lundi.items():
-        setattr(parametre.lundi, key, value)
-    for key, value in mardi.items():
-        setattr(parametre.mardi, key, value)
-    for key, value in mercredi.items():
-        setattr(parametre.mercredi, key, value)
-    for key, value in jeudi.items():
-        setattr(parametre.jeudi, key, value)
-    for key, value in vendredi.items():
-        setattr(parametre.vendredi, key, value)
-    for key, value in samedi.items():
-        setattr(parametre.samedi, key, value)
-    parametre.lundi.save()
-    parametre.mardi.save()
-    parametre.mercredi.save()
-    parametre.jeudi.save()
-    parametre.vendredi.save()
-    parametre.samedi.save()
-    parametre.save()
-    return parametre

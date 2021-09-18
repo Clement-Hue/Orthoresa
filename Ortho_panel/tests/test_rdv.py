@@ -1,0 +1,117 @@
+from datetime import datetime
+
+import pytest
+import pytz
+from django.urls import reverse
+from pytest_mock import MockerFixture
+
+from Ortho_panel.emails import RendezVousEmail
+from Ortho_panel.models import Rendez_vous, Absence
+
+
+@pytest.mark.django_db
+def test_create_rdv(ortho1_client, patient1_ortho1):
+    ortho1_client.post(reverse("rdv-list"), {
+        "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
+        "commentaire": "un commentaire", "patient": patient1_ortho1.id,
+        "confirme": False
+    })
+    rdv = Rendez_vous.objects.last()
+    assert str(rdv.debut) == "2021-01-01 10:00:00+00:00"
+    assert str(rdv.fin) == "2021-01-01 10:20:00+00:00"
+    assert rdv.commentaire == "un commentaire"
+    assert rdv.patient == patient1_ortho1
+    assert rdv.confirme == False
+
+@pytest.mark.django_db
+def test_reponse(ortho1_client, patient1_ortho1):
+    res = ortho1_client.post(reverse("rdv-list"), {
+        "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
+        "commentaire": "un commentaire", "patient": patient1_ortho1.id,
+        "confirme": False
+    })
+    rdv = Rendez_vous.objects.last()
+    assert res.status_code == 201
+    assert res.data == {
+        "id": rdv.id,
+        "debut": rdv.debut,
+        "fin": rdv.fin,
+        "confirme": rdv.confirme,
+        "commentaire": rdv.commentaire,
+        "pseudo": rdv.patient.Patient.pseudo,
+        "prisPar": rdv.pris_par,
+        "patientId": rdv.patient.id
+    }
+
+@pytest.mark.django_db
+def test_debut_avant_fin(ortho1_client, patient1_ortho1):
+    res = ortho1_client.post(reverse("rdv-list"), {
+        "debut": "2021-01-01T10:20", "fin": "2021-01-01T10:00",
+        "commentaire": "un commentaire", "patient": patient1_ortho1.id,
+        "confirme": False
+    })
+    assert res.status_code == 400
+
+
+@pytest.mark.django_db
+def test_patient_non_select(ortho1_client ):
+    res = ortho1_client.post(reverse("rdv-list"), {
+        "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
+        "commentaire": "un commentaire",
+        "confirme": False
+    })
+    assert res.status_code == 400
+
+@pytest.mark.django_db
+def test_envoie_mail(ortho1_client, patient1_ortho1, mocker: MockerFixture):
+    email = mocker.patch.object(RendezVousEmail, "send")
+    ortho1_client.post(reverse("rdv-list"), {
+        "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
+        "commentaire": "un commentaire", "patient": patient1_ortho1.id,
+        "confirme": True
+    })
+    email.assert_called_with(to=[patient1_ortho1.email])
+
+
+@pytest.mark.django_db
+def test_non_envoie_mail(ortho1_client, patient1_ortho1, mocker: MockerFixture):
+    email = mocker.patch.object(RendezVousEmail, "send")
+    ortho1_client.post(reverse("rdv-list"), {
+        "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
+        "commentaire": "", "patient": patient1_ortho1.id,
+        "confirme": False
+    })
+    email.assert_not_called()
+
+@pytest.mark.django_db
+def test_overlap_rdv(ortho1_client, patient1_ortho1):
+    Rendez_vous(
+        debut=datetime(year=2021, month=1,
+                       day=1, hour=10, minute=0, tzinfo=pytz.UTC),
+        fin=datetime(year=2021, month=1,
+                       day=1, hour=10, minute=20, tzinfo=pytz.UTC),
+        commentaire= "un commentaire", patient= patient1_ortho1,
+        confirme= False
+    ).save()
+    res = ortho1_client.post(reverse("rdv-list"), {
+        "debut": "2021-01-01T09:30", "fin": "2021-01-01T10:10",
+        "commentaire": "", "patient": patient1_ortho1.id,
+        "confirme": False
+    })
+    assert res.status_code == 400
+
+@pytest.mark.django_db
+def test_overlap_abs(ortho1_client, patient1_ortho1, ortho_1):
+    Absence(
+        debut=datetime(year=2021, month=1,
+                       day=1, hour=10, minute=0, tzinfo=pytz.UTC),
+        fin=datetime(year=2021, month=1,
+                     day=1, hour=10, minute=20, tzinfo=pytz.UTC),
+        raison= "", ortho= ortho_1
+    ).save()
+    res = ortho1_client.post(reverse("rdv-list"), {
+        "debut": "2021-01-01T09:30", "fin": "2021-01-01T10:10",
+        "commentaire": "", "patient": patient1_ortho1.id,
+        "confirme": False
+    })
+    assert res.status_code == 400

@@ -2,7 +2,7 @@ import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from Website.test.utils import hasFieldError
+from Website.test.utils import has_field_error
 
 
 @pytest.mark.django_db
@@ -39,7 +39,7 @@ def test_heure_invalide(ortho1_client: APIClient, param):
                                                           **param
                                                           })
     assert res.status_code == 400
-    assert hasFieldError(res,'lundi.debutJour')
+    assert has_field_error(res, 'lundi.debutJour')
 
 @pytest.mark.django_db
 def test_heure_debut_avant_fin(ortho1_client: APIClient, param):
@@ -49,7 +49,7 @@ def test_heure_debut_avant_fin(ortho1_client: APIClient, param):
                                                           **param
                                                           })
     assert res.status_code == 400
-    assert hasFieldError(res, "mardi")
+    assert has_field_error(res, "mardi")
 
 @pytest.mark.django_db
 def test_heure_pause_debut_avant_fin(ortho1_client: APIClient, param):
@@ -59,7 +59,7 @@ def test_heure_pause_debut_avant_fin(ortho1_client: APIClient, param):
                                                           **param
                                                           })
     assert res.status_code == 400
-    assert hasFieldError(res, "jeudi")
+    assert has_field_error(res, "jeudi")
 
 @pytest.mark.django_db
 def test_debut_pause_avant_debut(ortho1_client: APIClient, param):
@@ -69,7 +69,7 @@ def test_debut_pause_avant_debut(ortho1_client: APIClient, param):
                                                           **param
                                                           })
     assert res.status_code == 400
-    assert hasFieldError(res, "lundi")
+    assert has_field_error(res, "lundi")
 
 
 @pytest.mark.django_db

@@ -17,7 +17,7 @@ def send_rdv_email(rdv_id):
     "ortho": rdv.patient.Patient.ortho,
     "date_rdv": rdv.debut
     }
-    RendezVousEmail(context=context).send(to=[rdv.patient.email]) 
+    RendezVousEmail(context=context).send(to=[rdv.patient.email])
 
 
 @task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))

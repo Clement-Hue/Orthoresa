@@ -1,25 +1,23 @@
-from django.core.exceptions import ObjectDoesNotExist
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework import status, mixins
-from rest_framework.exceptions import NotFound
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.viewsets import GenericViewSet, ModelViewSet
+from rest_framework.viewsets import GenericViewSet
 
 from Website.mixins import ApiErrorsMixin
 from Website.permissions import IsOrthoPermission, IsOrtho
 from Website.utils import inline_serializer
 from users.models import User, Patient
-from .models import Rendez_vous, Absence, ParametreOrtho, HoraireJour
+from .models import Rendez_vous, Absence, ParametreOrtho
 from .querysets import (get_absence, get_rendez_vous)
 from .serializers import ParametreSerializer
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
                        create_rendezVous, update_rendezVous,
-                       supprime_rendezVous, update_parametre, renew_rendezVous,
+                       supprime_rendezVous, renew_rendezVous,
                        renew_absence)
 
 
@@ -282,8 +280,6 @@ class ParametreViewSet(GenericViewSet,
             ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi",
                                                   "jeudi", "vendredi", "samedi"),
                                                     ortho=self.request.user)
-        # May raise a permission denied
-        self.check_object_permissions(self.request, obj)
         return obj
 
     def get_serializer(self, *args, **kwargs):

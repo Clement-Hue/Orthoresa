@@ -31,7 +31,7 @@ urlpatterns = [
     path("absence/<int:abs_id>/supprime/",AbsenceSupprimeView.as_view(),name="supprime_absence"),
     path("absence/<str:date_debut>/<str:date_fin>/",AbsenceListeView.as_view(),name="liste_absence"),
 
-    path("rendez_vous/create/",Rendez_vousCreateView.as_view(),name="create_rendez_vous"),
+    path("rendez_vous/create/",Rendez_vousCreateView.as_view(),name="rdv-list"),
     path("rendez_vous/<int:rdv_id>/",Rendez_vousDetailView.as_view(),name="detail_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/renew/",Rendez_vousRenewView.as_view(),name="renouvel_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/update/",Rendez_vousUpdateView.as_view(),name="update_rendez_vous"),

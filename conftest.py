@@ -12,7 +12,9 @@ def set_test_settings(settings):
             "BACKEND": "channels.layers.InMemoryChannelLayer"
         },
     }
-    pass
+    settings.BROKER_BACKEND = 'memory'
+    settings.CELERY_TASK_ALWAYS_EAGER = True
+    settings.CELERY_TASK_EAGER_PROPAGATES = True
 
 @pytest.fixture
 def api_client():
@@ -94,3 +96,4 @@ def param():
             "fin_pause_midi": "14:00:00",
         }
     return data
+
