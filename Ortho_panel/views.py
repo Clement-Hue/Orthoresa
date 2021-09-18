@@ -12,7 +12,7 @@ from Website.utils import inline_serializer
 from users.models import User, Patient
 from .models import Rendez_vous, Absence, ParametreOrtho
 from .querysets import (get_absence, get_rendez_vous)
-from .serializers import ParametreSerializer
+from .serializers import ParametreSerializer, CreateRdvSerializer
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
@@ -175,6 +175,15 @@ class Rendez_vousDetailView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
         serializer = self.OutputSerializer(rendez_vous)
         return Response(serializer.data)
 
+class RdvViewset(GenericViewSet):
+
+    def create(self, request):
+        serializer = CreateRdvSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        rdv = serializer.save()
+        return Response({
+            "pseudo": rdv.patient.Patient.pseudo,
+            **serializer.data}, status=status.HTTP_201_CREATED)
 
 class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
@@ -274,6 +283,7 @@ class ParametreViewSet(GenericViewSet,
                        mixins.RetrieveModelMixin,
                        mixins.UpdateModelMixin):
     permission_classes = [IsOrtho]
+    serializer_class = ParametreSerializer
 
     def get_object(self):
         obj = get_object_or_404(
@@ -281,12 +291,6 @@ class ParametreViewSet(GenericViewSet,
                                                   "jeudi", "vendredi", "samedi"),
                                                     ortho=self.request.user)
         return obj
-
-    def get_serializer(self, *args, **kwargs):
-        return ParametreSerializer(*args, **kwargs, fields=[
-            'nb_semaine_ouverte_rdv', "lundi", "mardi","mercredi","jeudi",
-            'vendredi', 'samedi'
-        ])
 
 
 class PatientListeView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):

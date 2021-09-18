@@ -29,7 +29,8 @@ export async function deleteRdv(id: number, raison: string) {
 }
 
 export async function createRdv(data: ValidatedRdvData):Promise<ValidatedRdvData> {
-    return axiosAuth.post('/ortho/rendez_vous/create/', { ...data, patient: data.patientId }).then((res) => res.data);
+    return axiosAuth.post('/ortho/rendez-vous/', { ...data, patient: data.patientId })
+        .then((res) => ({ ...res.data, patientId: res.data.patient }));
 }
 
 export async function prendreRdv(data: { debut: Date }): Promise<RdvPatient> {

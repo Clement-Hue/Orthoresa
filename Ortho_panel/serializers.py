@@ -1,7 +1,10 @@
-from rest_framework import serializers
-
+from .tasks import (send_rdv_email, send_rdvSupprime_email,
+                    send_rdvChange_email)
 from django.db import transaction
-from Ortho_panel.models import HoraireJour, ParametreOrtho
+from rest_framework.exceptions import ValidationError
+
+from Ortho_panel.models import HoraireJour, ParametreOrtho, Rendez_vous, Absence
+from Ortho_panel.querysets import overlapping
 from Website.utils import DynamicFieldsModelSerializer
 
 
@@ -12,7 +15,7 @@ class HoraireSerializer(DynamicFieldsModelSerializer):
 
     def validate(self, data):
         if not data['debut_jour'] <= data['debut_pause_midi'] <= data['fin_pause_midi'] <= data['fin_jour']:
-            raise serializers.ValidationError('Heures incorrectes')
+            raise ValidationError('Heures incorrectes')
         return data
 
 
@@ -26,7 +29,8 @@ class ParametreSerializer(DynamicFieldsModelSerializer):
 
     class Meta:
         model = ParametreOrtho
-        fields = "__all__"
+        fields = [ 'nb_semaine_ouverte_rdv', "lundi", "mardi", "mercredi", "jeudi",
+        'vendredi', 'samedi']
 
     @transaction.atomic()
     def update(self, instance, validated_data):
@@ -41,3 +45,30 @@ class ParametreSerializer(DynamicFieldsModelSerializer):
             jour_instance.save()
         instance.save()
         return instance
+
+
+class RdvSerializer(DynamicFieldsModelSerializer):
+    class Meta:
+        model = Rendez_vous
+        fields = "__all__"
+
+    def validate(self, data):
+        if data["debut"] >= data["fin"]:
+            raise ValidationError("La date de fin ne peut être avant la date de début")
+        return data
+
+class CreateRdvSerializer(RdvSerializer):
+    def create(self, validated_data):
+        ortho = self.context.get("request").user
+        debut = validated_data.get("debut")
+        fin = validated_data.get("fin")
+        if overlapping(Rendez_vous, debut, fin, ortho):
+            raise ValidationError(
+                'Un rendez-vous est déjà présent à cette heure')
+        if overlapping(Absence, debut,fin, ortho):
+            raise ValidationError(
+                'Une absence est déjà présente à cette heure')
+        rendez_vous = Rendez_vous.objects.create(**validated_data)
+        if validated_data.get("confirme") is True:
+            send_rdv_email.delay(rendez_vous.id)
+        return rendez_vous

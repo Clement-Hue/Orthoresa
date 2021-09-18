@@ -209,7 +209,6 @@ class AuthenticatedRouter(DefaultRouter):
             url=r'^{prefix}/list{trailing_slash}$',
             mapping={
                 'get': 'list',
-                'post': 'create',
             },
             name='{basename}-list',
             detail=False,
@@ -228,6 +227,7 @@ class AuthenticatedRouter(DefaultRouter):
             url=r'^{prefix}{trailing_slash}$',
             mapping={
                 'get': 'retrieve',
+                'post': 'create',
                 'put': 'update',
                 'patch': 'partial_update',
                 'delete': 'destroy'

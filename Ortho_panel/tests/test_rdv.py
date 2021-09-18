@@ -11,7 +11,7 @@ from Ortho_panel.models import Rendez_vous, Absence
 
 @pytest.mark.django_db
 def test_create_rdv(ortho1_client, patient1_ortho1):
-    ortho1_client.post(reverse("rdv-list"), {
+    ortho1_client.post(reverse("rdv-detail"), {
         "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
         "commentaire": "un commentaire", "patient": patient1_ortho1.id,
         "confirme": False
@@ -25,7 +25,7 @@ def test_create_rdv(ortho1_client, patient1_ortho1):
 
 @pytest.mark.django_db
 def test_reponse(ortho1_client, patient1_ortho1):
-    res = ortho1_client.post(reverse("rdv-list"), {
+    res = ortho1_client.post(reverse("rdv-detail"), {
         "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
         "commentaire": "un commentaire", "patient": patient1_ortho1.id,
         "confirme": False
@@ -34,18 +34,18 @@ def test_reponse(ortho1_client, patient1_ortho1):
     assert res.status_code == 201
     assert res.data == {
         "id": rdv.id,
-        "debut": rdv.debut,
-        "fin": rdv.fin,
+        "debut": "2021-01-01T10:00:00Z",
+        "fin": "2021-01-01T10:20:00Z",
         "confirme": rdv.confirme,
         "commentaire": rdv.commentaire,
         "pseudo": rdv.patient.Patient.pseudo,
-        "prisPar": rdv.pris_par,
-        "patientId": rdv.patient.id
+        "pris_par": rdv.pris_par,
+        "patient": rdv.patient.id
     }
 
 @pytest.mark.django_db
 def test_debut_avant_fin(ortho1_client, patient1_ortho1):
-    res = ortho1_client.post(reverse("rdv-list"), {
+    res = ortho1_client.post(reverse("rdv-detail"), {
         "debut": "2021-01-01T10:20", "fin": "2021-01-01T10:00",
         "commentaire": "un commentaire", "patient": patient1_ortho1.id,
         "confirme": False
@@ -55,7 +55,7 @@ def test_debut_avant_fin(ortho1_client, patient1_ortho1):
 
 @pytest.mark.django_db
 def test_patient_non_select(ortho1_client ):
-    res = ortho1_client.post(reverse("rdv-list"), {
+    res = ortho1_client.post(reverse("rdv-detail"), {
         "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
         "commentaire": "un commentaire",
         "confirme": False
@@ -65,7 +65,7 @@ def test_patient_non_select(ortho1_client ):
 @pytest.mark.django_db
 def test_envoie_mail(ortho1_client, patient1_ortho1, mocker: MockerFixture):
     email = mocker.patch.object(RendezVousEmail, "send")
-    ortho1_client.post(reverse("rdv-list"), {
+    ortho1_client.post(reverse("rdv-detail"), {
         "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
         "commentaire": "un commentaire", "patient": patient1_ortho1.id,
         "confirme": True
@@ -76,7 +76,7 @@ def test_envoie_mail(ortho1_client, patient1_ortho1, mocker: MockerFixture):
 @pytest.mark.django_db
 def test_non_envoie_mail(ortho1_client, patient1_ortho1, mocker: MockerFixture):
     email = mocker.patch.object(RendezVousEmail, "send")
-    ortho1_client.post(reverse("rdv-list"), {
+    ortho1_client.post(reverse("rdv-detail"), {
         "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
         "commentaire": "", "patient": patient1_ortho1.id,
         "confirme": False
@@ -93,7 +93,7 @@ def test_overlap_rdv(ortho1_client, patient1_ortho1):
         commentaire= "un commentaire", patient= patient1_ortho1,
         confirme= False
     ).save()
-    res = ortho1_client.post(reverse("rdv-list"), {
+    res = ortho1_client.post(reverse("rdv-detail"), {
         "debut": "2021-01-01T09:30", "fin": "2021-01-01T10:10",
         "commentaire": "", "patient": patient1_ortho1.id,
         "confirme": False
@@ -109,7 +109,7 @@ def test_overlap_abs(ortho1_client, patient1_ortho1, ortho_1):
                      day=1, hour=10, minute=20, tzinfo=pytz.UTC),
         raison= "", ortho= ortho_1
     ).save()
-    res = ortho1_client.post(reverse("rdv-list"), {
+    res = ortho1_client.post(reverse("rdv-detail"), {
         "debut": "2021-01-01T09:30", "fin": "2021-01-01T10:10",
         "commentaire": "", "patient": patient1_ortho1.id,
         "confirme": False
