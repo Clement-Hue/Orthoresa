@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework import status, mixins
+from rest_framework.decorators import action
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,7 +13,7 @@ from Website.utils import inline_serializer, BaseViewSet
 from users.models import User, Patient
 from .models import Rendez_vous, Absence, ParametreOrtho
 from .querysets import (get_absence, get_rendez_vous)
-from .serializers import ParametreSerializer, CreateRdvSerializer
+from .serializers import ParametreSerializer, CreateRdvSerializer, RdvSerializer
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
@@ -175,8 +176,16 @@ class Rendez_vousDetailView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
         serializer = self.OutputSerializer(rendez_vous)
         return Response(serializer.data)
 
-class RdvViewset(BaseViewSet, mixins.CreateModelMixin):
+class RdvViewset(BaseViewSet, mixins.CreateModelMixin ):
     serializer_class = CreateRdvSerializer
+
+    @action(detail=False, methods=['get'], url_path=r"(?P<date_debut>[^/]+)/(?P<date_fin>[^/]+)")
+    def period(self, request, date_debut, date_fin):
+        queryset = get_rendez_vous(
+            ortho=self.request.user, date_debut=date_debut, date_fin=date_fin)
+        serializer = RdvSerializer(queryset, many=True)
+        return Response(serializer.data)
+
 
 
 class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):

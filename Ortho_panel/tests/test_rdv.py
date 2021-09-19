@@ -10,17 +10,19 @@ from Ortho_panel.models import Rendez_vous, Absence
 
 @pytest.mark.django_db
 def test_get_rdvs(ortho1_client, rdv):
-    res = ortho1_client.get(reverse("rdv-list", args=[datetime(
+    res = ortho1_client.get(reverse("rdv-period", args=[ datetime(
         2021,1,1, tzinfo=pytz.UTC), datetime(2021,1,10, tzinfo=pytz.UTC)]))
     assert res.status_code == 200
     assert len(res.data) == 3
-    assert res.data[0]['debut'] == rdv[0].debut
-    assert res.data[0]['fin'] == rdv[0].fin
-    assert res.data[0]['commentaire'] == rdv[0].commentaire
-    assert res.data[0]['confirme'] == rdv[0].confirme
-    assert res.data[0]['prisPar'] == rdv[0].pris_par
-    assert res.data[0]['patientId'] == rdv[0].patient.id
-    assert res.data[0]['pseudo'] == rdv[0].patient.Patient.pseudo
+    for i in range(len(res.data)):
+        assert res.data[i]['id'] == rdv[i].id
+        assert res.data[i]['debut'] == rdv[i].debut.strftime("%Y-%m-%dT%H:%M:%SZ")
+        assert res.data[i]['fin'] == rdv[i].fin.strftime("%Y-%m-%dT%H:%M:%SZ")
+        assert res.data[i]['commentaire'] == rdv[i].commentaire
+        assert res.data[i]['confirme'] == rdv[i].confirme
+        assert res.data[i]['pris_par'] == rdv[i].pris_par
+        assert res.data[i]['patient'] == rdv[i].patient.id
+        assert res.data[i]['pseudo'] == rdv[i].patient.Patient.pseudo
 
 
 @pytest.mark.django_db

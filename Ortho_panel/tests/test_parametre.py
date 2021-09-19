@@ -7,7 +7,7 @@ from Website.test.utils import has_field_error
 
 @pytest.mark.django_db
 def test_get_ortho_param(ortho1_client: APIClient):
-    res = ortho1_client.get(reverse("parametre-detail", args=['me']))
+    res = ortho1_client.get(reverse("parametre-detail", args=['user']))
     assert res.data['nb_semaine_ouverte_rdv'] == 3
     for jour in ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', "samedi"]:
         assert res.data[jour]['jour_on_off'] == True
@@ -22,7 +22,7 @@ def test_change_ortho_param(ortho1_client: APIClient, ortho_1, ortho_2, param, d
     param['mardi']['debut_pause_midi'] = "11:00:00"
     param['samedi']['jour_on_off'] = False
     with django_assert_num_queries(12):
-        res = ortho1_client.put(reverse("parametre-detail", args=['me']), {"nb_semaine_ouverte_rdv": 5,
+        res = ortho1_client.put(reverse("parametre-detail", args=['user']), {"nb_semaine_ouverte_rdv": 5,
                                                               **param
                                                               })
     assert res.status_code == 200
@@ -35,7 +35,7 @@ def test_change_ortho_param(ortho1_client: APIClient, ortho_1, ortho_2, param, d
 @pytest.mark.django_db
 def test_heure_invalide(ortho1_client: APIClient, param):
     param['lundi']['debut_jour'] = '545'
-    res = ortho1_client.put(reverse("parametre-detail", args=['me']), {"nb_semaine_ouverte_rdv": 5,
+    res = ortho1_client.put(reverse("parametre-detail", args=['user']), {"nb_semaine_ouverte_rdv": 5,
                                                           **param
                                                           })
     assert res.status_code == 400
@@ -45,7 +45,7 @@ def test_heure_invalide(ortho1_client: APIClient, param):
 def test_heure_debut_avant_fin(ortho1_client: APIClient, param):
     param['mardi']['debut_jour'] = '15:00:00'
     param['mardi']['fin_jour'] = '05:00:00'
-    res = ortho1_client.put(reverse("parametre-detail", args=['me']), {"nb_semaine_ouverte_rdv": 5,
+    res = ortho1_client.put(reverse("parametre-detail", args=['user']), {"nb_semaine_ouverte_rdv": 5,
                                                           **param
                                                           })
     assert res.status_code == 400
@@ -55,7 +55,7 @@ def test_heure_debut_avant_fin(ortho1_client: APIClient, param):
 def test_heure_pause_debut_avant_fin(ortho1_client: APIClient, param):
     param['jeudi']['debut_pause_midi'] = '10:00:00'
     param['jeudi']['fin_pause_midi'] = '08:00:00'
-    res = ortho1_client.put(reverse("parametre-detail", args=['me']), {"nb_semaine_ouverte_rdv": 5,
+    res = ortho1_client.put(reverse("parametre-detail", args=['user']), {"nb_semaine_ouverte_rdv": 5,
                                                           **param
                                                           })
     assert res.status_code == 400
@@ -65,7 +65,7 @@ def test_heure_pause_debut_avant_fin(ortho1_client: APIClient, param):
 def test_debut_pause_avant_debut(ortho1_client: APIClient, param):
     param['lundi']['debut_pause_midi'] = '10:00:00'
     param['lundi']['debut_jour'] = '11:00:00'
-    res = ortho1_client.put(reverse("parametre-detail", args=['me']), {"nb_semaine_ouverte_rdv": 5,
+    res = ortho1_client.put(reverse("parametre-detail", args=['user']), {"nb_semaine_ouverte_rdv": 5,
                                                           **param
                                                           })
     assert res.status_code == 400
@@ -74,14 +74,14 @@ def test_debut_pause_avant_debut(ortho1_client: APIClient, param):
 
 @pytest.mark.django_db
 def test_patient_non_autorise(patient1_ortho1_client: APIClient, param):
-    res = patient1_ortho1_client.put(reverse("parametre-detail", args=['me']), {"nb_semaine_ouverte_rdv": 5,
+    res = patient1_ortho1_client.put(reverse("parametre-detail", args=['user']), {"nb_semaine_ouverte_rdv": 5,
                                                           **param
                                                           })
     assert res.status_code == 403
 
 @pytest.mark.django_db
 def test_non_auth_non_autorise(api_client: APIClient, param):
-    res = api_client.put(reverse("parametre-detail", args=['me']), {"nb_semaine_ouverte_rdv": 5,
+    res = api_client.put(reverse("parametre-detail", args=['user']), {"nb_semaine_ouverte_rdv": 5,
                                                                    **param
                                                                    })
     assert res.status_code == 401

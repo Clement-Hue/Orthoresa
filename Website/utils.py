@@ -208,6 +208,6 @@ class DynamicFieldsModelSerializer(serializers.ModelSerializer):
 
 class BaseViewSet(GenericViewSet):
     def get_object(self):
-        if self.kwargs.get('pk', None) == 'me':
+        if self.kwargs.get('pk', None) == 'user':
             self.kwargs['pk'] = self.request.user.pk
         return super().get_object()

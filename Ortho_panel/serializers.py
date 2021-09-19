@@ -56,7 +56,6 @@ class RdvSerializer(DynamicFieldsModelSerializer):
         model = Rendez_vous
         fields = "__all__"
 
-
     def get_pseudo(self, rdv):
         return rdv.patient.Patient.pseudo
 
