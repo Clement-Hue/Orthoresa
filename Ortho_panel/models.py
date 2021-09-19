@@ -77,10 +77,8 @@ class ParametreOrtho(models.Model):
     samedi = models.OneToOneField(HoraireJour,on_delete=models.CASCADE,related_name="samedi")
     ortho = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name="param")
 
-
-    def save(self, *args, **kwargs):
-        self.full_clean(exclude=["ortho","lundi","mardi","mercredi","jeudi","vendredi","samedi"])
-        super().save(*args, **kwargs)
+    def owner(self, user: User):
+        return self.ortho.id == user.id
 
     def __str__(self):
         return  self.ortho.nom

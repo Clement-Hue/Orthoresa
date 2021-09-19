@@ -6,10 +6,11 @@ from rest_framework.routers import DefaultRouter, DynamicRoute, Route
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
 from django.http import JsonResponse
+from rest_framework.viewsets import GenericViewSet
 
 
 def create_serializer_class(name, fields):
-    return type(name, (serializers.Serializer, ), fields)
+    return type(name, (serializers.Serializer,), fields)
 
 
 def inline_serializer(*, fields, data=None, **kwargs):
@@ -78,7 +79,8 @@ class ErrorsFormatter:
 
         return response_data
 
-    def _get_response_json_from_error_message(self, *, message='', field=None, code='error'):
+    def _get_response_json_from_error_message(self, *, message='', field=None,
+                                              code='error'):
         response_data = {
             self.ERRORS: [
                 {
@@ -115,8 +117,8 @@ class ErrorsFormatter:
         message_value = errors_dict.get(self.MESSAGE, None)
 
         # Note: If 'message' is name of a field we don't want to stop the recursion here!
-        if message_value is not None and\
-           (type(message_value) in {str, exceptions.ErrorDetail}):
+        if message_value is not None and \
+                (type(message_value) in {str, exceptions.ErrorDetail}):
             if field_path:
                 errors_dict[self.FIELD] = field_path
             return [errors_dict]
@@ -124,11 +126,11 @@ class ErrorsFormatter:
         errors_list = []
         for key, value in errors_dict.items():
             key_is_non_field_errors = key == api_settings.NON_FIELD_ERRORS_KEY
-            if isinstance(key, str) and "_" in key: # camelize
+            if isinstance(key, str) and "_" in key:  # camelize
                 key = re.sub(camelize_re, underscore_to_camel, key)
             if not key_is_non_field_errors:
                 new_field_path = '{0}.{1}'.format(
-                field_path, key) if field_path else key
+                    field_path, key) if field_path else key
             else:
                 new_field_path = field_path
 
@@ -182,6 +184,7 @@ def generate_lockout_response(request, credentials):
     ]}
     return JsonResponse(response, status=status.HTTP_403_FORBIDDEN)
 
+
 class DynamicFieldsModelSerializer(serializers.ModelSerializer):
     """
     A ModelSerializer that takes an additional `fields` argument that
@@ -202,46 +205,9 @@ class DynamicFieldsModelSerializer(serializers.ModelSerializer):
             for field_name in existing - allowed:
                 self.fields.pop(field_name)
 
-class AuthenticatedRouter(DefaultRouter):
-    routes = [
-        # List route.
-        Route(
-            url=r'^{prefix}/list{trailing_slash}$',
-            mapping={
-                'get': 'list',
-            },
-            name='{basename}-list',
-            detail=False,
-            initkwargs={'suffix': 'List'}
-        ),
-        # Dynamically generated list routes. Generated using
-        # @action(detail=False) decorator on methods of the viewset.
-        DynamicRoute(
-            url=r'^{prefix}/{url_path}{trailing_slash}$',
-            name='{basename}-{url_name}',
-            detail=False,
-            initkwargs={}
-        ),
-        # Detail route.
-        Route(
-            url=r'^{prefix}{trailing_slash}$',
-            mapping={
-                'get': 'retrieve',
-                'post': 'create',
-                'put': 'update',
-                'patch': 'partial_update',
-                'delete': 'destroy'
-            },
-            name='{basename}-detail',
-            detail=True,
-            initkwargs={'suffix': 'Instance'}
-        ),
-        # Dynamically generated detail routes. Generated using
-        # @action(detail=True) decorator on methods of the viewset.
-        DynamicRoute(
-            url=r'^{prefix}/{url_path}{trailing_slash}$',
-            name='{basename}-{url_name}',
-            detail=True,
-            initkwargs={}
-        ),
-    ]
+
+class BaseViewSet(GenericViewSet):
+    def get_object(self):
+        if self.kwargs.get('pk', None) == 'me':
+            self.kwargs['pk'] = self.request.user.pk
+        return super().get_object()

@@ -7,8 +7,8 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 
 from Website.mixins import ApiErrorsMixin
-from Website.permissions import IsOrthoPermission, IsOrtho
-from Website.utils import inline_serializer
+from Website.permissions import IsOrthoPermission, IsOrtho, IsOwner
+from Website.utils import inline_serializer, BaseViewSet
 from users.models import User, Patient
 from .models import Rendez_vous, Absence, ParametreOrtho
 from .querysets import (get_absence, get_rendez_vous)
@@ -175,15 +175,9 @@ class Rendez_vousDetailView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
         serializer = self.OutputSerializer(rendez_vous)
         return Response(serializer.data)
 
-class RdvViewset(GenericViewSet):
+class RdvViewset(BaseViewSet, mixins.CreateModelMixin):
+    serializer_class = CreateRdvSerializer
 
-    def create(self, request):
-        serializer = CreateRdvSerializer(data=request.data, context={"request": request})
-        serializer.is_valid(raise_exception=True)
-        rdv = serializer.save()
-        return Response({
-            "pseudo": rdv.patient.Patient.pseudo,
-            **serializer.data}, status=status.HTTP_201_CREATED)
 
 class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
     class InputSerializer(serializers.Serializer):
@@ -279,18 +273,14 @@ class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
             })
         return Response(data=data, status=status.HTTP_200_OK)
 
-class ParametreViewSet(GenericViewSet,
+class ParametreViewSet(BaseViewSet,
                        mixins.RetrieveModelMixin,
                        mixins.UpdateModelMixin):
-    permission_classes = [IsOrtho]
+    permission_classes = [IsOrtho, IsOwner]
     serializer_class = ParametreSerializer
+    queryset = ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi",
+                                          "jeudi", "vendredi", "samedi")
 
-    def get_object(self):
-        obj = get_object_or_404(
-            ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi",
-                                                  "jeudi", "vendredi", "samedi"),
-                                                    ortho=self.request.user)
-        return obj
 
 
 class PatientListeView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):

@@ -1,7 +1,6 @@
 from django.urls import path
+from rest_framework.routers import DefaultRouter
 
-
-from Website.utils import AuthenticatedRouter
 from .views import (PatientListeView,
                     PatientActiveListeView,
                     PatientUpdateView, PatientCreateView, PatientActivationView,
@@ -14,9 +13,9 @@ from .views import (PatientListeView,
                     Rendez_vousSupprimeView, Rendez_vousRenewView,
                     ParametreViewSet, RdvViewset)
 
-router = AuthenticatedRouter()
-router.register(r'parametre', ParametreViewSet, basename="parametre")
-router.register(r'rendez-vous', RdvViewset, basename="rdv")
+defaultRouter = DefaultRouter()
+defaultRouter.register(r'rendez-vous', RdvViewset, basename="rdv")
+defaultRouter.register(r'parametres', ParametreViewSet, basename="parametre")
 urlpatterns = [
     path("patient/",PatientListeView.as_view(),name="liste_patient"),
     path("patient/active/",PatientActiveListeView.as_view(),name="liste_patient_active"),
@@ -36,8 +35,8 @@ urlpatterns = [
     path("rendez_vous/<int:rdv_id>/renew/",Rendez_vousRenewView.as_view(),name="renouvel_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/update/",Rendez_vousUpdateView.as_view(),name="update_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/supprime/",Rendez_vousSupprimeView.as_view(),name="supprime_rendez_vous"),
-    path("rendez_vous/<str:date_debut>/<str:date_fin>/",Rendez_vousListeView.as_view(),name="liste_rendez_vous"),
+    path("rendez_vous/<str:date_debut>/<str:date_fin>/",Rendez_vousListeView.as_view(),name="rdv-list"),
 
 ]
 
-urlpatterns += router.urls
+urlpatterns += defaultRouter.urls

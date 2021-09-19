@@ -1,3 +1,6 @@
+from rest_framework import serializers
+
+from users.models import User
 from .tasks import (send_rdv_email, send_rdvSupprime_email,
                     send_rdvChange_email)
 from django.db import transaction
@@ -48,9 +51,14 @@ class ParametreSerializer(DynamicFieldsModelSerializer):
 
 
 class RdvSerializer(DynamicFieldsModelSerializer):
+    pseudo = serializers.SerializerMethodField()
     class Meta:
         model = Rendez_vous
         fields = "__all__"
+
+
+    def get_pseudo(self, rdv):
+        return rdv.patient.Patient.pseudo
 
     def validate(self, data):
         if data["debut"] >= data["fin"]:
