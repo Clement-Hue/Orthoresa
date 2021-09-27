@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from rest_framework import serializers
 
 from users.models import User
@@ -95,3 +97,25 @@ class UpdateRdvSerializer(RdvSerializer):
         send_rdv_change_email.delay(rdv_id=instance.id, was_confirmed=was_confirmed,
                                     date_ancien_rdv=date_ancien_rdv, raison=raison)
         return instance
+
+class DeleteRdvSerializer(serializers.Serializer):
+    raison = serializers.CharField(required=False, allow_blank=True)
+
+class RenewRdvSerializer(serializers.Serializer):
+    nb_renew = serializers.IntegerField(min_value=1, max_value=12)
+
+    def update(self, rdv, validated_data):
+        list_rdv = []
+        ortho = self.context.get("request").user
+        nb_renew = validated_data.get("nb_renew")
+        for i in range(nb_renew):
+            serializer = RdvSerializer(data={
+                "debut": rdv.debut + timedelta(weeks=i + 1),
+                "fin": rdv.fin + timedelta(weeks=i + 1),
+                "commentaire": '', "confirme": False, "patient": rdv.patient.id,
+                "ortho": ortho.id, "pris_par": Rendez_vous.Role.ORTHO
+            }, context=self.context)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            list_rdv.append(serializer.data)
+        return list_rdv

@@ -111,7 +111,7 @@ def rdv(patient1_ortho1, patient1_ortho2):
                        day=1, hour=10, minute=0, tzinfo=pytz.UTC),
                         fin=datetime(year=2021, month=1,
                      day=1, hour=10, minute=20, tzinfo=pytz.UTC),
-        commentaire= "", patient= patient1_ortho1,
+        commentaire= "", patient= patient1_ortho1, pris_par= Rendez_vous.Role.PATIENT,
         confirme= False
     ),
     Rendez_vous.objects.create( debut=datetime(year=2021, month=1,

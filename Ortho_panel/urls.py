@@ -8,7 +8,6 @@ from .views import (PatientListeView,
                     AbsenceDetailView, AbsenceListeView, AbsenceCreateView,
                     AbsenceUpdateView, AbsenceSupprimeView,
                     AbsenceRenewView,
-                    Rendez_vousSupprimeView, Rendez_vousRenewView,
                     ParametreViewSet, RdvViewset)
 
 defaultRouter = DefaultRouter()
@@ -28,10 +27,6 @@ urlpatterns = [
     path("absence/<int:abs_id>/update/",AbsenceUpdateView.as_view(),name="update_absence"),
     path("absence/<int:abs_id>/supprime/",AbsenceSupprimeView.as_view(),name="supprime_absence"),
     path("absence/<str:date_debut>/<str:date_fin>/",AbsenceListeView.as_view(),name="liste_absence"),
-
-    path("rendez_vous/<int:rdv_id>/renew/",Rendez_vousRenewView.as_view(),name="renouvel_rendez_vous"),
-    path("rendez_vous/<int:rdv_id>/supprime/",Rendez_vousSupprimeView.as_view(),name="supprime_rendez_vous"),
-
 ]
 
 urlpatterns += defaultRouter.urls

@@ -12,8 +12,8 @@ from Website.permissions import IsOrthoPermission, IsOrtho, IsOwner
 from users.models import User, Patient
 from .models import Rendez_vous, Absence, ParametreOrtho
 from .querysets import (get_absence, get_rendez_vous)
-from .serializers import ParametreSerializer,  \
-    RdvSerializer, UpdateRdvSerializer
+from .serializers import ParametreSerializer, \
+    RdvSerializer, UpdateRdvSerializer, DeleteRdvSerializer, RenewRdvSerializer
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
@@ -130,31 +130,43 @@ class AbsenceRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
 class RdvViewset(GenericViewSet,  mixins.CreateModelMixin, mixins.UpdateModelMixin):
     serializer_class = RdvSerializer
-    queryset = Rendez_vous.objects.select_related("patient")
+    queryset = Rendez_vous.objects.select_related("patient__Patient")
     permission_classes = [IsOrtho, IsOwner]
 
     def get_serializer_class(self):
         if self.action == 'update':
             return UpdateRdvSerializer
+        if self.action == 'destroy':
+            return DeleteRdvSerializer
+        if self.action == "renew":
+            return RenewRdvSerializer
         return super().get_serializer_class()
 
-    @action(detail=False, methods=['get'], url_path=r"(?P<date_debut>[^/]+)/(?P<date_fin>[^/]+)")
-    def period(self, request, date_debut, date_fin):
-        queryset = get_rendez_vous(
-            ortho=self.request.user, date_debut=date_debut, date_fin=date_fin)
+    @action(detail=True, methods=['post'])
+    def renew(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.save()
+        return Response(status=status.HTTP_201_CREATED, data=data)
+
+    def list(self, request):
+        debut = self.request.query_params.get("debut")
+        fin = self.request.query_params.get("fin")
+        queryset = self.get_queryset().filter(
+                patient__Patient__ortho=self.request.user,
+                fin__gte=debut, debut__lte=fin
+            )
         serializer = RdvSerializer(queryset, many=True)
         return Response(serializer.data)
 
-class Rendez_vousSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
-    class InputSerializer(serializers.Serializer):
-        raison = serializers.CharField(required=False, allow_blank=True)
 
-    def delete(self, request, rdv_id):
-        serializer = self.InputSerializer(data=request.data)
+    def destroy(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        supprime_rendezVous(rdv_id=rdv_id, ortho=request.user,
+        supprime_rendezVous(rdv_id=kwargs.get('pk'), ortho=request.user,
                             **serializer.validated_data)
-        return Response(status=status.HTTP_200_OK)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
