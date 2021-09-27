@@ -8,21 +8,24 @@ from pytest_mock import MockerFixture
 from Ortho_panel.emails import RendezVousEmail
 from Ortho_panel.models import Rendez_vous, Absence
 
+
 @pytest.mark.django_db
 def test_get_rdvs(ortho1_client, rdv):
-    res = ortho1_client.get(reverse("rdv-period", args=[ datetime(
-        2021,1,1, tzinfo=pytz.UTC), datetime(2021,1,10, tzinfo=pytz.UTC)]))
+    debut = datetime( 2021,1,1, tzinfo=pytz.UTC)
+    fin = datetime( 2021,1,10, tzinfo=pytz.UTC)
+    res = ortho1_client.get(reverse("rdv-period", args=[debut, fin]))
     assert res.status_code == 200
-    assert len(res.data) == 3
+    assert len(res.data) == 2
     for i in range(len(res.data)):
-        assert res.data[i]['id'] == rdv[i].id
-        assert res.data[i]['debut'] == rdv[i].debut.strftime("%Y-%m-%dT%H:%M:%SZ")
-        assert res.data[i]['fin'] == rdv[i].fin.strftime("%Y-%m-%dT%H:%M:%SZ")
-        assert res.data[i]['commentaire'] == rdv[i].commentaire
-        assert res.data[i]['confirme'] == rdv[i].confirme
-        assert res.data[i]['pris_par'] == rdv[i].pris_par
-        assert res.data[i]['patient'] == rdv[i].patient.id
-        assert res.data[i]['pseudo'] == rdv[i].patient.Patient.pseudo
+        if debut < datetime.strptime(res.data[i]['debut'], "%Y-%m-%dT%H:%M:%S%z") < fin:
+            assert res.data[i]['id'] == rdv[i].id
+            assert res.data[i]['debut'] == rdv[i].debut.strftime("%Y-%m-%dT%H:%M:%SZ")
+            assert res.data[i]['fin'] == rdv[i].fin.strftime("%Y-%m-%dT%H:%M:%SZ")
+            assert res.data[i]['commentaire'] == rdv[i].commentaire
+            assert res.data[i]['confirme'] == rdv[i].confirme
+            assert res.data[i]['pris_par'] == rdv[i].pris_par
+            assert res.data[i]['patient'] == rdv[i].patient.id
+            assert res.data[i]['pseudo'] == rdv[i].patient.Patient.pseudo
 
 
 @pytest.mark.django_db
@@ -50,8 +53,8 @@ def test_reponse(ortho1_client, patient1_ortho1):
     assert res.status_code == 201
     assert res.data == {
         "id": rdv.id,
-        "debut": "2021-01-01T10:00:00Z",
-        "fin": "2021-01-01T10:20:00Z",
+        "debut": rdv.debut.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fin": rdv.fin.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "confirme": rdv.confirme,
         "commentaire": rdv.commentaire,
         "pseudo": rdv.patient.Patient.pseudo,
@@ -79,14 +82,20 @@ def test_patient_non_select(ortho1_client ):
     assert res.status_code == 400
 
 @pytest.mark.django_db
-def test_envoie_mail(ortho1_client, patient1_ortho1, mocker: MockerFixture):
-    email = mocker.patch.object(RendezVousEmail, "send")
+def test_envoie_mail(ortho1_client, ortho_1, patient1_ortho1, mocker: MockerFixture):
+    email = mocker.patch.object(RendezVousEmail, "__init__")
+    email.return_value = None
+    send = mocker.patch.object(RendezVousEmail, "send")
+    debut = datetime(2021, 1, 1, 10, 0, tzinfo=pytz.UTC)
+    fin = datetime(2021, 1, 1, 10, 20, tzinfo=pytz.UTC)
     ortho1_client.post(reverse("rdv-list"), {
-        "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
+        "debut": debut, "fin": fin,
         "commentaire": "un commentaire", "patient": patient1_ortho1.id,
         "confirme": True
     })
-    email.assert_called_with(to=[patient1_ortho1.email])
+    email.assert_called_with(context={"patient": patient1_ortho1, "ortho":
+                                      ortho_1, "date_rdv": debut})
+    send.assert_called_with(to=[patient1_ortho1.email])
 
 
 @pytest.mark.django_db

@@ -7,13 +7,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 
-from Website.mixins import ApiErrorsMixin
+from Website.mixins import ApiErrorsMixin, UserLookupUpMixin
 from Website.permissions import IsOrthoPermission, IsOrtho, IsOwner
-from Website.utils import inline_serializer, BaseViewSet
+from Website.utils import inline_serializer
 from users.models import User, Patient
 from .models import Rendez_vous, Absence, ParametreOrtho
 from .querysets import (get_absence, get_rendez_vous)
-from .serializers import ParametreSerializer, CreateRdvSerializer, RdvSerializer
+from .serializers import ParametreSerializer, CreateRdvSerializer, \
+    RdvSerializer, UpdateRdvSerializer
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
@@ -176,8 +177,15 @@ class Rendez_vousDetailView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
         serializer = self.OutputSerializer(rendez_vous)
         return Response(serializer.data)
 
-class RdvViewset(BaseViewSet, mixins.CreateModelMixin ):
+class RdvViewset(GenericViewSet,  mixins.CreateModelMixin, mixins.UpdateModelMixin):
     serializer_class = CreateRdvSerializer
+    queryset = Rendez_vous.objects.select_related("patient")
+
+    def get_serializer_class(self):
+        if self.action == 'update':
+            return UpdateRdvSerializer
+        return super().get_serializer_class()
+
 
     @action(detail=False, methods=['get'], url_path=r"(?P<date_debut>[^/]+)/(?P<date_fin>[^/]+)")
     def period(self, request, date_debut, date_fin):
@@ -186,35 +194,6 @@ class RdvViewset(BaseViewSet, mixins.CreateModelMixin ):
         serializer = RdvSerializer(queryset, many=True)
         return Response(serializer.data)
 
-
-
-class Rendez_vousCreateView(ApiErrorsMixin, IsOrthoPermission, APIView):
-    class InputSerializer(serializers.Serializer):
-        debut = serializers.DateTimeField()
-        fin = serializers.DateTimeField()
-        patient = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(),
-                                                     error_messages={
-                                                         "required": "Veuillez choisir un patient"
-        })
-        commentaire = serializers.CharField(allow_blank=True)
-        confirme = serializers.BooleanField()
-
-    def post(self, request):
-        serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        rdv = create_rendezVous(ortho=self.request.user, pris_par=Rendez_vous.Role.ORTHO,
-                                        **serializer.validated_data)
-        data = {
-            "id": rdv.id,
-            "debut": rdv.debut,
-            "fin": rdv.fin,
-            "confirme": rdv.confirme,
-            "commentaire": rdv.commentaire,
-            "pseudo": rdv.patient.Patient.pseudo,
-            "prisPar": rdv.pris_par,
-            "patientId": rdv.patient_id
-        }
-        return Response(data=data, status=status.HTTP_201_CREATED)
 
 
 class Rendez_vousUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
@@ -282,7 +261,8 @@ class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
             })
         return Response(data=data, status=status.HTTP_200_OK)
 
-class ParametreViewSet(BaseViewSet,
+class ParametreViewSet(UserLookupUpMixin,
+                       GenericViewSet,
                        mixins.RetrieveModelMixin,
                        mixins.UpdateModelMixin):
     permission_classes = [IsOrtho, IsOwner]

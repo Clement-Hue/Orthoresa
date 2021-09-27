@@ -42,3 +42,10 @@ class ApiErrorsMixin:
             return super().handle_exception(drf_exception)
 
         return super().handle_exception(exc)
+
+
+class UserLookupUpMixin:
+    def get_object(self):
+        if self.kwargs.get('pk', None) == 'me':
+            self.kwargs['pk'] = self.request.user.pk
+        return super().get_object()

@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from users.models import User
 from .tasks import (send_rdv_email, send_rdvSupprime_email,
-                    send_rdvChange_email)
+                    send_rdv_change_email)
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
@@ -63,6 +63,32 @@ class RdvSerializer(DynamicFieldsModelSerializer):
         if data["debut"] >= data["fin"]:
             raise ValidationError("La date de fin ne peut être avant la date de début")
         return data
+
+class UpdateRdvSerializer(RdvSerializer):
+    raison = serializers.CharField(allow_blank=True, write_only=True)
+    class Meta(RdvSerializer.Meta):
+        read_only_fields = ['patient']
+
+    def update(self, instance, validated_data):
+        confirme = validated_data.get("confirme")
+        ortho = self.context.get("request").user
+        debut = validated_data.get("debut")
+        fin = validated_data.get("fin")
+        raison = validated_data.get("raison")
+        date_ancien_rdv = instance.debut
+        was_confirmed = instance.confirme
+        if instance.confirme is True and confirme is False:
+            raise ValidationError('On ne peut déconfirmer un rendez-vous')
+        if overlapping(Absence, debut, fin, ortho):
+            raise ValidationError(
+                {'date': 'Une absence est déjà présente à cette heure'})
+        if overlapping(Rendez_vous, debut, fin, ortho, instance):
+            raise ValidationError(
+                {'date': 'Un rendez-vous est déjà présent à cette heure'})
+        super().update(instance, validated_data)
+        send_rdv_change_email.delay(rdv_id=instance.id, was_confirmed=was_confirmed,
+                                    date_ancien_rdv=date_ancien_rdv, raison=raison)
+        return instance
 
 class CreateRdvSerializer(RdvSerializer):
     def create(self, validated_data):

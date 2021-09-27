@@ -7,7 +7,7 @@ from .views import (PatientListeView,
                     PatientSupprimeView,
                     AbsenceDetailView, AbsenceListeView, AbsenceCreateView,
                     AbsenceUpdateView, AbsenceSupprimeView,
-                    AbsenceRenewView, Rendez_vousListeView,
+                    AbsenceRenewView,
                     Rendez_vousDetailView,
                     Rendez_vousUpdateView,
                     Rendez_vousSupprimeView, Rendez_vousRenewView,
@@ -33,7 +33,6 @@ urlpatterns = [
 
     path("rendez_vous/<int:rdv_id>/",Rendez_vousDetailView.as_view(),name="detail_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/renew/",Rendez_vousRenewView.as_view(),name="renouvel_rendez_vous"),
-    path("rendez_vous/<int:rdv_id>/update/",Rendez_vousUpdateView.as_view(),name="update_rendez_vous"),
     path("rendez_vous/<int:rdv_id>/supprime/",Rendez_vousSupprimeView.as_view(),name="supprime_rendez_vous"),
 
 ]

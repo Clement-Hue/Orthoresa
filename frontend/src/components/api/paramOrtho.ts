@@ -2,7 +2,7 @@ import axiosAuth from '#components/Axios';
 import { ParamOrthoData, Jour } from '#types';
 
 export async function getParamOrtho(): Promise<ParamOrthoData> {
-    return axiosAuth.get('/ortho/parametres/user/').then((response) => {
+    return axiosAuth.get('/ortho/parametres/me/').then((response) => {
         const { data } = response;
         const jours: Jour[] = [];
         Object.entries(data).forEach(([key, value] : [string, any]) => {

@@ -2,11 +2,9 @@ import re
 
 from djangorestframework_camel_case.util import underscore_to_camel, camelize_re
 from rest_framework import serializers, exceptions, status
-from rest_framework.routers import DefaultRouter, DynamicRoute, Route
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
 from django.http import JsonResponse
-from rest_framework.viewsets import GenericViewSet
 
 
 def create_serializer_class(name, fields):
@@ -206,8 +204,3 @@ class DynamicFieldsModelSerializer(serializers.ModelSerializer):
                 self.fields.pop(field_name)
 
 
-class BaseViewSet(GenericViewSet):
-    def get_object(self):
-        if self.kwargs.get('pk', None) == 'user':
-            self.kwargs['pk'] = self.request.user.pk
-        return super().get_object()

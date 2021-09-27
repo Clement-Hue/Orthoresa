@@ -10,7 +10,7 @@ from users.tasks import (send_activation_email, send_createPatient_email)
 from .models import Absence, Rendez_vous
 from .querysets import overlapping
 from .tasks import (send_rdv_email, send_rdvSupprime_email,
-                    send_rdvChange_email)
+                    send_rdv_change_email)
 from .utils import generate_password
 
 
@@ -189,8 +189,8 @@ def update_rendezVous(*,
     rendez_vous.confirme = confirme
     rendez_vous.save()
     # on envoie le mail une fois la mise à jour en bdd faite
-    send_rdvChange_email.delay(rdv_id=rendez_vous.id, was_confirmed=was_confirmed,
-                               date_ancien_rdv=date_ancien_rdv, raison=raison)
+    send_rdv_change_email.delay(rdv_id=rendez_vous.id, was_confirmed=was_confirmed,
+                                date_ancien_rdv=date_ancien_rdv, raison=raison)
     return rendez_vous
 
 
