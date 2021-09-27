@@ -17,7 +17,7 @@ from .serializers import ParametreSerializer, \
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
-                       supprime_rendezVous, renew_rendezVous,
+                       supprime_rdv, renew_rendezVous,
                        renew_absence)
 
 
@@ -128,7 +128,7 @@ class AbsenceRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
             })
         return Response(data=data, status=status.HTTP_200_OK)
 
-class RdvViewset(GenericViewSet,  mixins.CreateModelMixin, mixins.UpdateModelMixin):
+class RdvViewset(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixin):
     serializer_class = RdvSerializer
     queryset = Rendez_vous.objects.select_related("patient__Patient")
     permission_classes = [IsOrtho, IsOwner]
@@ -160,38 +160,12 @@ class RdvViewset(GenericViewSet,  mixins.CreateModelMixin, mixins.UpdateModelMix
         serializer = RdvSerializer(queryset, many=True)
         return Response(serializer.data)
 
-
     def destroy(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        supprime_rendezVous(rdv_id=kwargs.get('pk'), ortho=request.user,
-                            **serializer.validated_data)
+        supprime_rdv(rdv_id=kwargs.get('pk'), ortho=request.user,
+                     **serializer.validated_data)
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class Rendez_vousRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
-    class InputSerializer(serializers.Serializer):
-        nb_renew = serializers.IntegerField(min_value=1, max_value=12)
-
-    def post(self, request, rdv_id):
-        serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        rendez_vous = get_object_or_404(Rendez_vous, pk=rdv_id)
-        list_rdv = renew_rendezVous(
-            ortho=request.user, rendez_vous=rendez_vous, **serializer.validated_data)
-        data = []
-        for rdv in list_rdv:
-            data.append({
-                "id": rdv.id,
-                "debut": rdv.debut,
-                "fin": rdv.fin,
-                "confirme": rdv.confirme,
-                "commentaire": rdv.commentaire,
-                "pseudo": rdv.patient.Patient.pseudo,
-                "prisPar": rdv.pris_par,
-                "patientId": rdv.patient_id
-            })
-        return Response(data=data, status=status.HTTP_200_OK)
 
 class ParametreViewSet(UserLookupUpMixin,
                        GenericViewSet,
