@@ -59,6 +59,12 @@ class RdvSerializer(DynamicFieldsModelSerializer):
     def get_pseudo(self, rdv):
         return rdv.patient.Patient.pseudo
 
+    def create(self, validated_data):
+        rdv = super().create(validated_data)
+        if validated_data.get("confirme") is True:
+            send_rdv_email.delay(rdv.id)
+        return rdv
+
     def validate(self, data):
         ortho = self.context.get("request").user
         confirme = data.get("confirme")
@@ -89,10 +95,3 @@ class UpdateRdvSerializer(RdvSerializer):
         send_rdv_change_email.delay(rdv_id=instance.id, was_confirmed=was_confirmed,
                                     date_ancien_rdv=date_ancien_rdv, raison=raison)
         return instance
-
-class CreateRdvSerializer(RdvSerializer):
-    def create(self, validated_data):
-        rendez_vous = Rendez_vous.objects.create(**validated_data)
-        if validated_data.get("confirme") is True:
-            send_rdv_email.delay(rendez_vous.id)
-        return rendez_vous

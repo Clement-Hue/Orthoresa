@@ -27,6 +27,18 @@ def test_update_rdv(ortho1_client,  rdv, django_assert_num_queries):
     assert rdv.confirme == True
 
 
+@pytest.mark.django_db
+def test_update_rdv_sans_raison(ortho1_client,  rdv ):
+    debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
+    fin = datetime(year=2021, month=1, day=1, hour=10, minute=10,tzinfo=pytz.UTC)
+    res = ortho1_client.put(reverse("rdv-detail", args=[rdv[0].id]), {
+        "debut": debut, "fin": fin,
+        "commentaire": "un commentaire", "raison": "",
+        "confirme": True
+    })
+    assert res.status_code == 200
+
+
 def test_reponse(ortho1_client, rdv):
     res = ortho1_client.put(reverse("rdv-detail", args=[rdv[0].id]), {
         "debut": "2021-01-01T11:00", "fin": "2021-01-01T11:20",
