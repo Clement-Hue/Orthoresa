@@ -9,7 +9,6 @@ from .views import (PatientListeView,
                     AbsenceUpdateView, AbsenceSupprimeView,
                     AbsenceRenewView,
                     Rendez_vousDetailView,
-                    Rendez_vousUpdateView,
                     Rendez_vousSupprimeView, Rendez_vousRenewView,
                     ParametreViewSet, RdvViewset)
 

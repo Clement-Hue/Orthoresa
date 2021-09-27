@@ -60,6 +60,18 @@ class RdvSerializer(DynamicFieldsModelSerializer):
         return rdv.patient.Patient.pseudo
 
     def validate(self, data):
+        ortho = self.context.get("request").user
+        confirme = data.get("confirme")
+        debut = data.get("debut")
+        fin = data.get("fin")
+        if getattr(self.instance, "confirme", False) is True and confirme is False:
+            raise ValidationError('On ne peut déconfirmer un rendez-vous')
+        if overlapping(Absence, debut, fin, ortho):
+            raise ValidationError(
+                {'date': 'Une absence est déjà présente à cette heure'})
+        if overlapping(Rendez_vous, debut, fin, ortho, self.instance):
+            raise ValidationError(
+                {'date': 'Un rendez-vous est déjà présent à cette heure'})
         if data["debut"] >= data["fin"]:
             raise ValidationError("La date de fin ne peut être avant la date de début")
         return data
@@ -70,21 +82,9 @@ class UpdateRdvSerializer(RdvSerializer):
         read_only_fields = ['patient']
 
     def update(self, instance, validated_data):
-        confirme = validated_data.get("confirme")
-        ortho = self.context.get("request").user
-        debut = validated_data.get("debut")
-        fin = validated_data.get("fin")
         raison = validated_data.get("raison")
         date_ancien_rdv = instance.debut
         was_confirmed = instance.confirme
-        if instance.confirme is True and confirme is False:
-            raise ValidationError('On ne peut déconfirmer un rendez-vous')
-        if overlapping(Absence, debut, fin, ortho):
-            raise ValidationError(
-                {'date': 'Une absence est déjà présente à cette heure'})
-        if overlapping(Rendez_vous, debut, fin, ortho, instance):
-            raise ValidationError(
-                {'date': 'Un rendez-vous est déjà présent à cette heure'})
         super().update(instance, validated_data)
         send_rdv_change_email.delay(rdv_id=instance.id, was_confirmed=was_confirmed,
                                     date_ancien_rdv=date_ancien_rdv, raison=raison)
@@ -92,15 +92,6 @@ class UpdateRdvSerializer(RdvSerializer):
 
 class CreateRdvSerializer(RdvSerializer):
     def create(self, validated_data):
-        ortho = self.context.get("request").user
-        debut = validated_data.get("debut")
-        fin = validated_data.get("fin")
-        if overlapping(Rendez_vous, debut, fin, ortho):
-            raise ValidationError(
-                'Un rendez-vous est déjà présent à cette heure')
-        if overlapping(Absence, debut,fin, ortho):
-            raise ValidationError(
-                'Une absence est déjà présente à cette heure')
         rendez_vous = Rendez_vous.objects.create(**validated_data)
         if validated_data.get("confirme") is True:
             send_rdv_email.delay(rendez_vous.id)

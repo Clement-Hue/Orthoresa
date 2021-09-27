@@ -6,7 +6,7 @@ export async function getRdvs(start: string, end: string): Promise<ValidatedRdvD
 }
 
 export async function updateRdv(id: number, data: ValidatedRdvData): Promise<ValidatedRdvData> {
-    return axiosAuth.put(`/ortho/rendez_vous/${id}/update/`, data).then((res) => res.data);
+    return axiosAuth.put(`/ortho/rendez_vous/${id}/`, data).then((res) => res.data);
 }
 
 /* le patient annule un rendez-vous */

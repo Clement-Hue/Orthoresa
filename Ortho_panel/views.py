@@ -178,12 +178,15 @@ class Rendez_vousDetailView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
         return Response(serializer.data)
 
 class RdvViewset(GenericViewSet,  mixins.CreateModelMixin, mixins.UpdateModelMixin):
-    serializer_class = CreateRdvSerializer
+    serializer_class = RdvSerializer
     queryset = Rendez_vous.objects.select_related("patient")
+    permission_classes = [IsOrtho, IsOwner]
 
     def get_serializer_class(self):
         if self.action == 'update':
             return UpdateRdvSerializer
+        if self.action == 'create':
+            return CreateRdvSerializer
         return super().get_serializer_class()
 
 
@@ -193,36 +196,6 @@ class RdvViewset(GenericViewSet,  mixins.CreateModelMixin, mixins.UpdateModelMix
             ortho=self.request.user, date_debut=date_debut, date_fin=date_fin)
         serializer = RdvSerializer(queryset, many=True)
         return Response(serializer.data)
-
-
-
-class Rendez_vousUpdateView(ApiErrorsMixin, IsOrthoPermission, APIView):
-    class InputSerializer(serializers.Serializer):
-        debut = serializers.DateTimeField()
-        fin = serializers.DateTimeField()
-        commentaire = serializers.CharField(allow_blank=True)
-        # raison d'un changement d'horaire
-        raison = serializers.CharField(allow_blank=True)
-        confirme = serializers.BooleanField()
-
-    def put(self, request, rdv_id):
-        serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        rdv = get_object_or_404(Rendez_vous.objects.select_related("patient"), pk=rdv_id,
-                                        patient__Patient__ortho=self.request.user)
-        rdv = update_rendezVous(
-            ortho=self.request.user, rendez_vous=rdv, **serializer.validated_data)
-        data = {
-            "id": rdv.id,
-            "debut": rdv.debut,
-            "fin": rdv.fin,
-            "confirme": rdv.confirme,
-            "commentaire": rdv.commentaire,
-            "pseudo": rdv.patient.Patient.pseudo,
-            "prisPar": rdv.pris_par,
-            "patientId": rdv.patient_id
-        }
-        return Response(data=data, status=status.HTTP_200_OK)
 
 
 class Rendez_vousSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):

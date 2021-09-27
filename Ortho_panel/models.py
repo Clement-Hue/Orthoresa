@@ -37,7 +37,10 @@ class Rendez_vous(models.Model):
     confirme = models.BooleanField(default=False)
     pris_par= models.CharField(max_length=10, choices=Role.choices, default=Role.ORTHO)
 
-    DUREE_RDV_DEFAULT = timedelta(minutes=30) 
+    DUREE_RDV_DEFAULT = timedelta(minutes=30)
+
+    def owner(self, user: User):
+        return self.patient.id == user.id or self.patient.Patient.ortho.id == user.id
 
     def clean(self):
         if self.debut >= self.fin:

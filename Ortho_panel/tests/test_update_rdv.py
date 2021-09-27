@@ -10,16 +10,19 @@ from Ortho_panel.models import Rendez_vous, Absence
 
 
 @pytest.mark.django_db
-def test_update_rdv(ortho1_client,  rdv):
-    res = ortho1_client.put(reverse("rdv-detail", args=[rdv[0].id]), {
-        "debut": "2021-01-01T11:00", "fin": "2021-01-01T11:20",
-        "commentaire": "un commentaire", "raison": "vacance",
-        "confirme": True
-    })
+def test_update_rdv(ortho1_client,  rdv, django_assert_num_queries):
+    debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
+    fin = datetime(year=2021, month=1, day=1, hour=10, minute=10,tzinfo=pytz.UTC)
+    with django_assert_num_queries(8):
+        res = ortho1_client.put(reverse("rdv-detail", args=[rdv[0].id]), {
+            "debut": debut, "fin": fin,
+            "commentaire": "un commentaire", "raison": "vacance",
+            "confirme": True
+        })
     rdv = Rendez_vous.objects.get(pk=rdv[0].id)
     assert res.status_code == 200
-    assert str(rdv.debut) == "2021-01-01 11:00:00+00:00"
-    assert str(rdv.fin) == "2021-01-01 11:20:00+00:00"
+    assert rdv.debut == debut
+    assert rdv.fin == fin
     assert rdv.commentaire == "un commentaire"
     assert rdv.confirme == True
 
@@ -119,3 +122,14 @@ def test_mail_change_rdv(ortho1_client,rdv ,mocker: MockerFixture, patient1_orth
         "patient": patient1_ortho1, "ortho": ortho_1, "raison": "vacance",
         "date_rdv": debut, "date_ancien_rdv": rdv[1].debut
     })
+
+@pytest.mark.django_db
+def test_non_autorise(ortho2_client, rdv):
+    debut = datetime(year=2021, month=1, day=1, hour=9, minute=50, tzinfo=pytz.UTC)
+    fin = datetime(year=2021, month=1, day=1, hour=10, minute=10, tzinfo=pytz.UTC)
+    res = ortho2_client.put(reverse("rdv-detail", args=[rdv[0].id]), {
+        "debut": debut, "fin": fin,
+        "commentaire": "un commentaire", "raison": "vacance",
+        "confirme": True
+    })
+    assert res.status_code == 403
