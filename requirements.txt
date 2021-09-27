@@ -63,3 +63,4 @@ djangorestframework-camel-case
 pytest-django
 pytest-watch
 pytest-mock
+django-filter

@@ -14,7 +14,7 @@ from Ortho_panel.models import Rendez_vous, Absence
 def test_update_rdv(ortho1_client,  rdv, django_assert_num_queries):
     debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
     fin = datetime(year=2021, month=1, day=1, hour=10, minute=10,tzinfo=pytz.UTC)
-    with django_assert_num_queries(7):
+    with django_assert_num_queries(6):
         res = ortho1_client.put(reverse("rdv-detail", args=[rdv[0].id]), {
             "debut": debut, "fin": fin,
             "commentaire": "un commentaire", "raison": "vacance",
@@ -143,7 +143,7 @@ def test_non_autorise(ortho2_client, rdv):
         "commentaire": "un commentaire", "raison": "vacance",
         "confirme": True
     })
-    assert res.status_code == 403
+    assert res.status_code == 404
 
 @pytest.mark.django_db
 def test_supprime_rdv(ortho1_client, rdv, mocker: MockerFixture, patient1_ortho1, ortho_1):

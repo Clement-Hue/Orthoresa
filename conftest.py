@@ -129,10 +129,10 @@ def rdv(patient1_ortho1, patient1_ortho2):
                                 confirme= False
                                 ),
     Rendez_vous.objects.create(debut=datetime(year=2021, month=1,
-                                              day=20, hour=14, minute=0,
+                                              day=2, hour=14, minute=0,
                                               tzinfo=pytz.UTC),
                                fin=datetime(year=2021, month=1,
-                                            day=20, hour=14, minute=20,
+                                            day=2, hour=14, minute=20,
                                             tzinfo=pytz.UTC),
                                commentaire="", patient=patient1_ortho2,
                                confirme=False

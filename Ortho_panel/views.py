@@ -10,15 +10,15 @@ from rest_framework.viewsets import GenericViewSet
 from Website.mixins import ApiErrorsMixin, UserLookupUpMixin
 from Website.permissions import IsOrthoPermission, IsOrtho, IsOwner
 from users.models import User, Patient
+from .filters import RdvFilter
 from .models import Rendez_vous, Absence, ParametreOrtho
-from .querysets import (get_absence, get_rendez_vous)
+from .querysets import get_absence
 from .serializers import ParametreSerializer, \
     RdvSerializer, UpdateRdvSerializer, DeleteRdvSerializer, RenewRdvSerializer
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
-                       supprime_rdv, renew_rendezVous,
-                       renew_absence)
+                       supprime_rdv, renew_absence)
 
 
 class AbsenceListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
@@ -128,10 +128,12 @@ class AbsenceRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
             })
         return Response(data=data, status=status.HTTP_200_OK)
 
-class RdvViewset(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixin):
+class RdvViewset(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixin,
+                 mixins.ListModelMixin):
     serializer_class = RdvSerializer
     queryset = Rendez_vous.objects.select_related("patient__Patient")
-    permission_classes = [IsOrtho, IsOwner]
+    permission_classes = [IsOrtho]
+    filterset_class = RdvFilter
 
     def get_serializer_class(self):
         if self.action == 'update':
@@ -149,16 +151,6 @@ class RdvViewset(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixi
         serializer.is_valid(raise_exception=True)
         data = serializer.save()
         return Response(status=status.HTTP_201_CREATED, data=data)
-
-    def list(self, request):
-        debut = self.request.query_params.get("debut")
-        fin = self.request.query_params.get("fin")
-        queryset = self.get_queryset().filter(
-                patient__Patient__ortho=self.request.user,
-                fin__gte=debut, debut__lte=fin
-            )
-        serializer = RdvSerializer(queryset, many=True)
-        return Response(serializer.data)
 
     def destroy(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

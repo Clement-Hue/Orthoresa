@@ -13,7 +13,7 @@ from Ortho_panel.models import Rendez_vous, Absence
 def test_get_rdvs(ortho1_client, rdv):
     debut = datetime( 2021,1,1, tzinfo=pytz.UTC)
     fin = datetime( 2021,1,10, tzinfo=pytz.UTC)
-    res = ortho1_client.get(f"{reverse('rdv-list')}?debut={debut.strftime('%Y-%m-%dT%H:%MZ')}&fin={fin.strftime('%Y-%m-%dT%H:%MZ')}")
+    res = ortho1_client.get(f"{reverse('rdv-list')}?debut={debut.strftime('%Y-%m-%d %H:%M')}&fin={fin.strftime('%Y-%m-%d %H:%M')}")
     assert res.status_code == 200
     assert len(res.data) == 2
     for i in range(len(res.data)):
