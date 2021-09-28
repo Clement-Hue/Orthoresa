@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from pytz import timezone
 
 from Ortho_panel.consumers import RDV_CANCELED, RDV_CREATED
-from Ortho_panel.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from Ortho_panel.services import create_rendezVous
 from users.models import User
 from .querysets import liste_events

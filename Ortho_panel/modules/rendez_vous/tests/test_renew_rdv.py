@@ -4,7 +4,7 @@ import pytest
 import pytz
 from django.urls import reverse
 
-from Ortho_panel.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 
 
 @pytest.mark.django_db

@@ -2,7 +2,8 @@ import random
 
 from django.db.models import Q
 
-from .models import Absence, Rendez_vous
+from .models import Absence
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 
 
 def overlapping(Model,debut,fin,ortho,instance=None):

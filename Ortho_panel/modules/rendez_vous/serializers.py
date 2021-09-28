@@ -1,55 +1,14 @@
 from datetime import timedelta
 
-from rest_framework import serializers
-
-from users.models import User
-from .tasks import (send_rdv_email, send_rdvSupprime_email,
-                    send_rdv_change_email)
 from django.db import transaction
+from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
-from Ortho_panel.models import HoraireJour, ParametreOrtho, Rendez_vous, Absence
+from Ortho_panel.models import Absence
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from Ortho_panel.querysets import overlapping
+from .tasks import send_rdv_email, send_rdv_change_email
 from Website.utils import DynamicFieldsModelSerializer
-
-
-class HoraireSerializer(DynamicFieldsModelSerializer):
-    class Meta:
-        model = HoraireJour
-        fields = "__all__"
-
-    def validate(self, data):
-        if not data['debut_jour'] <= data['debut_pause_midi'] <= data['fin_pause_midi'] <= data['fin_jour']:
-            raise ValidationError('Heures incorrectes')
-        return data
-
-
-class ParametreSerializer(DynamicFieldsModelSerializer):
-    lundi = HoraireSerializer()
-    mardi = HoraireSerializer()
-    mercredi = HoraireSerializer()
-    jeudi = HoraireSerializer()
-    vendredi = HoraireSerializer()
-    samedi = HoraireSerializer()
-
-    class Meta:
-        model = ParametreOrtho
-        fields = [ 'nb_semaine_ouverte_rdv', "lundi", "mardi", "mercredi", "jeudi",
-        'vendredi', 'samedi']
-
-    @transaction.atomic()
-    def update(self, instance, validated_data):
-        instance.nb_semaine_ouverte_rdv = validated_data.get("nb_semaine_ouverte_rdv",
-                                                             instance.nb_semaine_ouverte_rdv)
-        jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
-        for jour in jours:
-            jour_instance = getattr(instance, jour)
-            data = validated_data.get(jour, jour_instance)
-            for key, value in data.items():
-                setattr(jour_instance, key, value)
-            jour_instance.save()
-        instance.save()
-        return instance
 
 
 class RdvSerializer(DynamicFieldsModelSerializer):
@@ -84,6 +43,7 @@ class RdvSerializer(DynamicFieldsModelSerializer):
             raise ValidationError("La date de fin ne peut être avant la date de début")
         return data
 
+
 class UpdateRdvSerializer(RdvSerializer):
     raison = serializers.CharField(allow_blank=True, write_only=True)
     class Meta(RdvSerializer.Meta):
@@ -98,8 +58,10 @@ class UpdateRdvSerializer(RdvSerializer):
                                     date_ancien_rdv=date_ancien_rdv, raison=raison)
         return instance
 
+
 class DeleteRdvSerializer(serializers.Serializer):
     raison = serializers.CharField(required=False, allow_blank=True)
+
 
 class RenewRdvSerializer(serializers.Serializer):
     nb_renew = serializers.IntegerField(min_value=1, max_value=12)

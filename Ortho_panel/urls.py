@@ -1,14 +1,15 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
+from .modules.rendez_vous.views import RdvViewset
 from .views import (PatientListeView,
                     PatientActiveListeView,
                     PatientUpdateView, PatientCreateView, PatientActivationView,
                     PatientSupprimeView,
                     AbsenceDetailView, AbsenceListeView, AbsenceCreateView,
                     AbsenceUpdateView, AbsenceSupprimeView,
-                    AbsenceRenewView,
-                    ParametreViewSet, RdvViewset)
+                    AbsenceRenewView)
+from .modules.parametre.views import ParametreViewSet
 
 defaultRouter = DefaultRouter()
 defaultRouter.register(r'rendez-vous', RdvViewset, basename="rdv")

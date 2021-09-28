@@ -7,11 +7,10 @@ from django.db import transaction
 from users.models import User, Patient
 from users.services import create_patient
 from users.tasks import (send_activation_email, send_createPatient_email)
-from .models import Absence, Rendez_vous
+from .models import Absence
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from .querysets import overlapping
-from .serializers import RdvSerializer
-from .tasks import (send_rdv_email, send_rdvSupprime_email,
-                    send_rdv_change_email)
+from .modules.rendez_vous.tasks import (send_rdv_email, send_rdv_change_email)
 from .utils import generate_password
 
 
@@ -195,16 +194,3 @@ def update_rendezVous(*,
     return rendez_vous
 
 
-def supprime_rdv(*,
-                 rdv_id: int,
-                 ortho: User,
-                 raison=''
-                 ):
-    """
-    L'envoie de mail et la suppression ce font de manière asyncrhone via celery.
-    Si une erreur s'est produite durant l'envoie de mail, le rendez-vous ne sera pas
-    supprimé, tout du moins aux premiers essaie.
-    """
-    send_rdvSupprime_email.delay(
-        rdv_id=rdv_id, ortho_id=ortho.id, raison=raison)
-    return

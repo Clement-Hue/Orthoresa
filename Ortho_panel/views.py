@@ -1,24 +1,19 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
-from rest_framework import status, mixins
-from rest_framework.decorators import action
+from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.viewsets import GenericViewSet
 
-from Website.mixins import ApiErrorsMixin, UserLookupUpMixin
-from Website.permissions import IsOrthoPermission, IsOrtho, IsOwner
+from Website.mixins import ApiErrorsMixin
+from Website.permissions import IsOrthoPermission
 from users.models import User, Patient
-from .filters import RdvFilter
-from .models import Rendez_vous, Absence, ParametreOrtho
+from .models import Absence
 from .querysets import get_absence
-from .serializers import ParametreSerializer, \
-    RdvSerializer, UpdateRdvSerializer, DeleteRdvSerializer, RenewRdvSerializer
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
-                       supprime_rdv, renew_absence)
+                       renew_absence)
 
 
 class AbsenceListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
@@ -127,51 +122,6 @@ class AbsenceRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
                 "raison": abs.raison
             })
         return Response(data=data, status=status.HTTP_200_OK)
-
-class RdvViewset(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixin,
-                 mixins.ListModelMixin):
-    serializer_class = RdvSerializer
-    permission_classes = [IsOrtho]
-    filterset_class = RdvFilter
-
-    def get_queryset(self):
-        ortho = getattr(self.request, 'user', None)
-        return Rendez_vous.objects.select_related("patient__Patient")\
-            .filter(patient__Patient__ortho=ortho)
-
-    def get_serializer_class(self):
-        if self.action == 'update':
-            return UpdateRdvSerializer
-        if self.action == 'destroy':
-            return DeleteRdvSerializer
-        if self.action == "renew":
-            return RenewRdvSerializer
-        return super().get_serializer_class()
-
-    @action(detail=True, methods=['post'])
-    def renew(self, request, *args, **kwargs):
-        instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data)
-        serializer.is_valid(raise_exception=True)
-        data = serializer.save()
-        return Response(status=status.HTTP_201_CREATED, data=data)
-
-    def destroy(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        supprime_rdv(rdv_id=kwargs.get('pk'), ortho=request.user,
-                     **serializer.validated_data)
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-class ParametreViewSet(UserLookupUpMixin,
-                       GenericViewSet,
-                       mixins.RetrieveModelMixin,
-                       mixins.UpdateModelMixin):
-    permission_classes = [IsOrtho, IsOwner]
-    serializer_class = ParametreSerializer
-    queryset = ParametreOrtho.objects.select_related("lundi", "mardi", "mercredi",
-                                          "jeudi", "vendredi", "samedi")
-
 
 
 class PatientListeView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):

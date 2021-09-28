@@ -5,7 +5,7 @@ import pytz
 from django.urls import reverse
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from Ortho_panel.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from users.admin import User
 from rest_framework.test import APIClient
 

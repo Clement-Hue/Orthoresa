@@ -1,0 +1,40 @@
+from django.core.validators import MaxValueValidator
+from django.db import models
+
+from users.models import User
+
+
+class HoraireJour(models.Model):
+    jour_on_off =  models.BooleanField(default=True)
+    debut_jour = models.TimeField(default='09:00')
+    fin_jour = models.TimeField(default='18:00')
+    debut_pause_midi = models.TimeField(default='12:00')
+    fin_pause_midi = models.TimeField(default='14:00')
+
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return  str(self.id)
+
+
+class ParametreOrtho(models.Model):
+    """
+    Définie les horaires par défault de l'orthophoniste: début,fin de jouréne / pause du
+    midi / jour de travail
+    """
+    nb_semaine_ouverte_rdv = models.PositiveSmallIntegerField(MaxValueValidator(8),default=3)
+    lundi =  models.OneToOneField(HoraireJour,on_delete=models.CASCADE, related_name="lundi")
+    mardi =  models.OneToOneField(HoraireJour,on_delete=models.CASCADE, related_name="mardi")
+    mercredi = models.OneToOneField(HoraireJour,on_delete=models.CASCADE, related_name="mercredi")
+    jeudi =  models.OneToOneField(HoraireJour,on_delete=models.CASCADE, related_name="jeudi")
+    vendredi =  models.OneToOneField(HoraireJour,on_delete=models.CASCADE,related_name="vendredi")
+    samedi = models.OneToOneField(HoraireJour,on_delete=models.CASCADE,related_name="samedi")
+    ortho = models.OneToOneField(User,on_delete=models.CASCADE,primary_key=True, related_name="param")
+
+    def owner(self, user: User):
+        return self.ortho.id == user.id
+
+    def __str__(self):
+        return  self.ortho.nom

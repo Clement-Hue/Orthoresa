@@ -5,8 +5,8 @@ from celery import task
 from pytz import timezone, utc
 
 from .emails import (RendezVousRappelEmail, RendezVousEmail, RendezVousSupprime,
-                     RendezVousChangeEmail)
-from .models import Rendez_vous
+                                            RendezVousChangeEmail)
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 
 
 @task(autoretry_for=(SMTPException,Rendez_vous.DoesNotExist,))

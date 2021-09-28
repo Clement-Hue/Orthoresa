@@ -2,7 +2,7 @@ from smtplib import SMTPException
 
 from celery import task
 
-from Ortho_panel.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from .emails import RendezVousCanceled
 
 

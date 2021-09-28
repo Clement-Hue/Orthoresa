@@ -4,7 +4,8 @@ from django.db.models import Q
 from pytz import timezone
 
 from users.models import User
-from .models import Absence, Rendez_vous
+from .models import Absence
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 
 
 def get_absence(*, ortho: User, date_debut:str, date_fin:str) -> Absence:

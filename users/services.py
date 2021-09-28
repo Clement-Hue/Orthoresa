@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from Ortho_panel.consumers import NEW_PATIENT
-from Ortho_panel.models import ParametreOrtho, HoraireJour
+from Ortho_panel.modules.parametre.models import HoraireJour, ParametreOrtho
 from .models import User, Patient
 from .tasks import send_resetPassword_email
 from .utils import decode_uid

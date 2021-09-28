@@ -5,9 +5,10 @@ import pytz
 from django.urls import reverse
 from pytest_mock import MockerFixture
 
-from Ortho_panel.emails import RendezVousEmail, RendezVousChangeEmail, \
+from Ortho_panel.modules.rendez_vous.emails import RendezVousEmail, RendezVousChangeEmail, \
     RendezVousSupprime
-from Ortho_panel.models import Rendez_vous, Absence
+from Ortho_panel.models import Absence
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 
 
 @pytest.mark.django_db

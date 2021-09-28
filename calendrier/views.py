@@ -7,7 +7,8 @@ from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from Ortho_panel.models import Rendez_vous, ParametreOrtho, HoraireJour
+from Ortho_panel.modules.parametre.models import HoraireJour, ParametreOrtho
+from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from Website.mixins import ApiErrorsMixin
 from users.models import User
 from .querysets import get_patient_rdv, get_paramOrtho
