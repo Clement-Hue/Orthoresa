@@ -5,7 +5,7 @@ from channels.db import database_sync_to_async
 from django.db.models import Q
 from pytz import timezone
 
-from Ortho_panel.models import Absence
+from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.parametre.models import ParametreOrtho
 from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from users.models import User

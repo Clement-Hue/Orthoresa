@@ -6,7 +6,7 @@ from django.urls import reverse
 from pytest_mock import MockerFixture
 
 from Ortho_panel.modules.rendez_vous.emails import RendezVousEmail
-from Ortho_panel.models import Absence
+from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 
 

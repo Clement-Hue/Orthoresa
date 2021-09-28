@@ -11,7 +11,7 @@ from .services import supprime_rdv
 from Website.permissions import IsOrtho
 
 
-class RdvViewset(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixin,
+class RdvViewSet(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixin,
                  mixins.ListModelMixin):
     serializer_class = RdvSerializer
     permission_classes = [IsOrtho]

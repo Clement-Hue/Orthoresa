@@ -2,7 +2,7 @@ import random
 
 from django.db.models import Q
 
-from .models import Absence
+from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 
 

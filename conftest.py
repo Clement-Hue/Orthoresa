@@ -5,6 +5,7 @@ import pytz
 from django.urls import reverse
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from users.admin import User
 from rest_framework.test import APIClient
@@ -137,4 +138,37 @@ def rdv(patient1_ortho1, patient1_ortho2):
                                commentaire="", patient=patient1_ortho2,
                                confirme=False
                                )
+    ]
+
+@pytest.fixture()
+def abs(ortho_1, ortho_2):
+    return [Absence.objects.create(
+        debut=datetime(year=2021, month=1,
+                       day=1, hour=10, minute=0, tzinfo=pytz.UTC),
+        fin=datetime(year=2021, month=1,
+                     day=1, hour=10, minute=20, tzinfo=pytz.UTC),
+        raison='', ortho=ortho_1
+    ),Absence.objects.create(
+        debut=datetime(year=2021, month=1,
+                       day=1, hour=10, minute=20, tzinfo=pytz.UTC),
+        fin=datetime(year=2021, month=1,
+                     day=1, hour=10, minute=50, tzinfo=pytz.UTC),
+        raison='empéchement', ortho=ortho_1
+    ),
+        Absence.objects.create(
+            debut=datetime(year=2021, month=1,
+                           day=20, hour=14, minute=0, tzinfo=pytz.UTC),
+            fin=datetime(year=2021, month=1,
+                         day=20, hour=14, minute=20, tzinfo=pytz.UTC),
+            raison="", ortho=ortho_1
+        ),
+        Absence.objects.create(
+            debut=datetime(year=2021, month=1,
+                           day=2, hour=14, minute=0,
+                           tzinfo=pytz.UTC),
+            fin=datetime(year=2021, month=1,
+                         day=2, hour=14, minute=20,
+                         tzinfo=pytz.UTC),
+            raison="", ortho=ortho_2
+        )
     ]

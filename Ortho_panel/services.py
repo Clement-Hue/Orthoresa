@@ -7,7 +7,7 @@ from django.db import transaction
 from users.models import User, Patient
 from users.services import create_patient
 from users.tasks import (send_activation_email, send_createPatient_email)
-from .models import Absence
+from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from .querysets import overlapping
 from .modules.rendez_vous.tasks import (send_rdv_email, send_rdv_change_email)

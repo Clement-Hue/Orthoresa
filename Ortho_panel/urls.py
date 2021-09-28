@@ -1,18 +1,20 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from .modules.rendez_vous.views import RdvViewset
+from .modules.absence.views import AbsenceViewSet
+from .modules.rendez_vous.views import RdvViewSet
 from .views import (PatientListeView,
                     PatientActiveListeView,
                     PatientUpdateView, PatientCreateView, PatientActivationView,
                     PatientSupprimeView,
-                    AbsenceDetailView, AbsenceListeView, AbsenceCreateView,
+                    AbsenceDetailView,  AbsenceCreateView,
                     AbsenceUpdateView, AbsenceSupprimeView,
                     AbsenceRenewView)
 from .modules.parametre.views import ParametreViewSet
 
 defaultRouter = DefaultRouter()
-defaultRouter.register(r'rendez-vous', RdvViewset, basename="rdv")
+defaultRouter.register(r'rendez-vous', RdvViewSet, basename="rdv")
+defaultRouter.register(r'absences', AbsenceViewSet, basename="abs")
 defaultRouter.register(r'parametres', ParametreViewSet, basename="parametre")
 urlpatterns = [
     path("patient/",PatientListeView.as_view(),name="liste_patient"),
@@ -27,7 +29,6 @@ urlpatterns = [
     path("absence/<int:abs_id>/renew/",AbsenceRenewView.as_view(),name="renouvel_absence"),
     path("absence/<int:abs_id>/update/",AbsenceUpdateView.as_view(),name="update_absence"),
     path("absence/<int:abs_id>/supprime/",AbsenceSupprimeView.as_view(),name="supprime_absence"),
-    path("absence/<str:date_debut>/<str:date_fin>/",AbsenceListeView.as_view(),name="liste_absence"),
 ]
 
 urlpatterns += defaultRouter.urls

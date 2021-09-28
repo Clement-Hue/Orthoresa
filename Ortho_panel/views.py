@@ -4,16 +4,18 @@ from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.viewsets import GenericViewSet
 
 from Website.mixins import ApiErrorsMixin
 from Website.permissions import IsOrthoPermission
 from users.models import User, Patient
-from .models import Absence
+from Ortho_panel.modules.absence.models import Absence
 from .querysets import get_absence
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
                        renew_absence)
+
 
 
 class AbsenceListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
@@ -24,9 +26,11 @@ class AbsenceListeView(ApiErrorsMixin, IsOrthoPermission, APIView):
 
     serializer_class = OutputSerializer
 
-    def get(self, request, date_debut, date_fin):
+    def get(self, request ):
+        debut = self.request.query_params.get("debut")
+        fin = self.request.query_params.get("fin")
         queryset = get_absence(ortho=self.request.user,
-                               date_debut=date_debut, date_fin=date_fin)
+                               date_debut=debut, date_fin=fin)
         serializer = self.OutputSerializer(queryset, many=True)
         return Response(serializer.data)
 

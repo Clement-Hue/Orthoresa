@@ -4,7 +4,7 @@ from django.db import transaction
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
-from Ortho_panel.models import Absence
+from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from Ortho_panel.querysets import overlapping
 from .tasks import send_rdv_email, send_rdv_change_email
@@ -15,7 +15,8 @@ class RdvSerializer(DynamicFieldsModelSerializer):
     pseudo = serializers.SerializerMethodField()
     class Meta:
         model = Rendez_vous
-        fields = "__all__"
+        fields = ["debut", "fin", "id", "commentaire", "patient","pris_par",
+                  "confirme", "pseudo"]
 
     def get_pseudo(self, rdv):
         return rdv.patient.Patient.pseudo
@@ -47,6 +48,7 @@ class RdvSerializer(DynamicFieldsModelSerializer):
 class UpdateRdvSerializer(RdvSerializer):
     raison = serializers.CharField(allow_blank=True, write_only=True)
     class Meta(RdvSerializer.Meta):
+        fields = RdvSerializer.Meta.fields + ["raison"]
         read_only_fields = ['patient']
 
     def update(self, instance, validated_data):

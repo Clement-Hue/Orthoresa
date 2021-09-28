@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Absence
+from Ortho_panel.modules.absence.models import Absence
 from .modules.parametre.models import HoraireJour, ParametreOrtho
 from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 
