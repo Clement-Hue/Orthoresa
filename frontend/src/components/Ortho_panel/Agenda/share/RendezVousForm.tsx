@@ -28,9 +28,9 @@ const RendezVousForm: React.FC<Props> = ({
                             fullWidth
                             id="select-patient"
                             select
-                            name="patientId"
+                            name="patient"
                             label="Choix du patient"
-                            value={values.patientId}
+                            value={values.patient}
                             onChange={handleInputChange}
                             error={!!errors.patient}
                         >
@@ -45,7 +45,7 @@ const RendezVousForm: React.FC<Props> = ({
                 <FormControl error={!!errors.date} fullWidth>
                     <InputLabel htmlFor="jour-input">Jour</InputLabel>
                     <Input
-                        name="dateDebut"
+                        name="date"
                         type="date"
                         id="jour-input"
                         value={values.date}

@@ -9,6 +9,7 @@ from users.services import create_patient
 from users.tasks import (send_activation_email, send_createPatient_email)
 from .models import Absence, Rendez_vous
 from .querysets import overlapping
+from .serializers import RdvSerializer
 from .tasks import (send_rdv_email, send_rdvSupprime_email,
                     send_rdv_change_email)
 from .utils import generate_password
@@ -207,18 +208,3 @@ def supprime_rdv(*,
     send_rdvSupprime_email.delay(
         rdv_id=rdv_id, ortho_id=ortho.id, raison=raison)
     return
-
-
-@transaction.atomic
-def renew_rendezVous(*,
-                     ortho: User,
-                     rendez_vous: Rendez_vous,
-                     nb_renew: int
-                     ) -> List[Rendez_vous]:
-    list_rdv = []
-    for i in range(nb_renew):
-        list_rdv.append(create_rendezVous(debut=rendez_vous.debut + timedelta(weeks=i+1), fin=rendez_vous.fin+timedelta(weeks=i+1),
-                                         commentaire='', confirme=False, patient=rendez_vous.patient, ortho=ortho,
-                                         pris_par=Rendez_vous.Role.ORTHO))
-    return list_rdv
-

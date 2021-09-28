@@ -11,8 +11,3 @@ class RdvFilter(filters.FilterSet):
         model = Rendez_vous
         fields = ["debut", "fin"]
 
-    @property
-    def qs(self):
-        queryset = super().qs
-        ortho = getattr(self.request, 'user', None)
-        return queryset.filter(patient__Patient__ortho=ortho)

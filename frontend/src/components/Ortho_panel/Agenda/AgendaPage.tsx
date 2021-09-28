@@ -71,7 +71,7 @@ function getAbsences(info: any, successCallback: (list: EventInput[]) => void) {
  * @param successCallback: récupére une liste d'event
  */
 function getRdvs(info: any, successCallback: (list: EventInput[]) => void) {
-    api.getRdvs(info.startStr, info.endStr).then((rdvData) => {
+    api.getRdvs(info.start, info.end).then((rdvData) => {
         const listRdv = rdvData.map((rdv) => createRdvObject(rdv));
         successCallback(listRdv);
     });

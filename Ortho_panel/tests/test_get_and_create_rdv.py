@@ -11,16 +11,21 @@ from Ortho_panel.models import Rendez_vous, Absence
 
 @pytest.mark.django_db
 def test_get_rdvs(ortho1_client, rdv):
-    debut = datetime( 2021,1,1, tzinfo=pytz.UTC)
-    fin = datetime( 2021,1,10, tzinfo=pytz.UTC)
-    res = ortho1_client.get(f"{reverse('rdv-list')}?debut={debut.strftime('%Y-%m-%d %H:%M')}&fin={fin.strftime('%Y-%m-%d %H:%M')}")
+    debut = datetime(2021, 1, 1, tzinfo=pytz.UTC)
+    fin = datetime(2021, 1, 10, tzinfo=pytz.UTC)
+    res = ortho1_client.get(reverse('rdv-list'),
+                            {"debut": debut.strftime('%Y-%m-%d %H:%M'),
+                             "fin": fin.strftime('%Y-%m-%d %H:%M')})
     assert res.status_code == 200
     assert len(res.data) == 2
     for i in range(len(res.data)):
-        if debut < datetime.strptime(res.data[i]['debut'], "%Y-%m-%dT%H:%M:%S%z") < fin:
+        if debut < datetime.strptime(res.data[i]['debut'],
+                                     "%Y-%m-%dT%H:%M:%S%z") < fin:
             assert res.data[i]['id'] == rdv[i].id
-            assert res.data[i]['debut'] == rdv[i].debut.strftime("%Y-%m-%dT%H:%M:%SZ")
-            assert res.data[i]['fin'] == rdv[i].fin.strftime("%Y-%m-%dT%H:%M:%SZ")
+            assert res.data[i]['debut'] == rdv[i].debut.strftime(
+                "%Y-%m-%dT%H:%M:%SZ")
+            assert res.data[i]['fin'] == rdv[i].fin.strftime(
+                "%Y-%m-%dT%H:%M:%SZ")
             assert res.data[i]['commentaire'] == rdv[i].commentaire
             assert res.data[i]['confirme'] == rdv[i].confirme
             assert res.data[i]['pris_par'] == rdv[i].pris_par
@@ -42,6 +47,7 @@ def test_create_rdv(ortho1_client, patient1_ortho1):
     assert rdv.patient == patient1_ortho1
     assert rdv.confirme == False
 
+
 @pytest.mark.django_db
 def test_reponse(ortho1_client, patient1_ortho1):
     res = ortho1_client.post(reverse("rdv-list"), {
@@ -62,6 +68,7 @@ def test_reponse(ortho1_client, patient1_ortho1):
         "patient": rdv.patient.id
     }
 
+
 @pytest.mark.django_db
 def test_debut_avant_fin(ortho1_client, patient1_ortho1):
     res = ortho1_client.post(reverse("rdv-list"), {
@@ -73,7 +80,7 @@ def test_debut_avant_fin(ortho1_client, patient1_ortho1):
 
 
 @pytest.mark.django_db
-def test_patient_non_select(ortho1_client ):
+def test_patient_non_select(ortho1_client):
     res = ortho1_client.post(reverse("rdv-list"), {
         "debut": "2021-01-01T10:00", "fin": "2021-01-01T10:20",
         "commentaire": "un commentaire",
@@ -81,8 +88,10 @@ def test_patient_non_select(ortho1_client ):
     })
     assert res.status_code == 400
 
+
 @pytest.mark.django_db
-def test_envoie_mail(ortho1_client, ortho_1, patient1_ortho1, mocker: MockerFixture):
+def test_envoie_mail(ortho1_client, ortho_1, patient1_ortho1,
+                     mocker: MockerFixture):
     email = mocker.patch.object(RendezVousEmail, "__init__")
     email.return_value = None
     send = mocker.patch.object(RendezVousEmail, "send")
@@ -94,7 +103,7 @@ def test_envoie_mail(ortho1_client, ortho_1, patient1_ortho1, mocker: MockerFixt
         "confirme": True
     })
     email.assert_called_with(context={"patient": patient1_ortho1, "ortho":
-                                      ortho_1, "date_rdv": debut})
+        ortho_1, "date_rdv": debut})
     send.assert_called_with(to=[patient1_ortho1.email])
 
 
@@ -108,15 +117,16 @@ def test_non_envoie_mail(ortho1_client, patient1_ortho1, mocker: MockerFixture):
     })
     email.assert_not_called()
 
+
 @pytest.mark.django_db
 def test_overlap_rdv(ortho1_client, patient1_ortho1):
     Rendez_vous(
         debut=datetime(year=2021, month=1,
                        day=1, hour=10, minute=0, tzinfo=pytz.UTC),
         fin=datetime(year=2021, month=1,
-                       day=1, hour=10, minute=20, tzinfo=pytz.UTC),
-        commentaire= "un commentaire", patient= patient1_ortho1,
-        confirme= False
+                     day=1, hour=10, minute=20, tzinfo=pytz.UTC),
+        commentaire="un commentaire", patient=patient1_ortho1,
+        confirme=False
     ).save()
     res = ortho1_client.post(reverse("rdv-list"), {
         "debut": "2021-01-01T09:30", "fin": "2021-01-01T10:10",
@@ -125,6 +135,7 @@ def test_overlap_rdv(ortho1_client, patient1_ortho1):
     })
     assert res.status_code == 400
 
+
 @pytest.mark.django_db
 def test_overlap_abs(ortho1_client, patient1_ortho1, ortho_1):
     Absence(
@@ -132,7 +143,7 @@ def test_overlap_abs(ortho1_client, patient1_ortho1, ortho_1):
                        day=1, hour=10, minute=0, tzinfo=pytz.UTC),
         fin=datetime(year=2021, month=1,
                      day=1, hour=10, minute=20, tzinfo=pytz.UTC),
-        raison= "", ortho= ortho_1
+        raison="", ortho=ortho_1
     ).save()
     res = ortho1_client.post(reverse("rdv-list"), {
         "debut": "2021-01-01T09:30", "fin": "2021-01-01T10:10",

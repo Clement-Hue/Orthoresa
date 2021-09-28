@@ -28,7 +28,7 @@ export async function updateParamOrtho(data: ParamOrthoData) {
             finPauseMidi: jour.finPauseMidi,
         };
     });
-    return axiosAuth.put('/ortho/parametres/user/', res);
+    return axiosAuth.put('/ortho/parametres/me/', res);
 }
 
 export async function getOpenDays(): Promise<{ [key:string]:any, nbOpenWeek: number,

@@ -2,7 +2,7 @@ interface BaseRdv {
     raison?: string // raison d'un changement d'horaire
     commentaire: string,
     confirme: boolean,
-    patientId?: number,
+    patient?: number,
     pseudo?: string,
     prisPar?: 'Ortho' | 'Patient',
 }

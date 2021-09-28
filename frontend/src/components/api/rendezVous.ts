@@ -1,8 +1,11 @@
+import moment from 'moment';
 import { ValidatedRdvData, RdvPatient } from '#types';
 import axiosAuth from '#components/Axios';
 
-export async function getRdvs(start: string, end: string): Promise<ValidatedRdvData[]> {
-    return axiosAuth.get('/ortho/rendez-vous/', { params: { debut: start, fin: end } }).then((res) => res.data);
+export async function getRdvs(start: Date, end: Date): Promise<ValidatedRdvData[]> {
+    return axiosAuth.get('/ortho/rendez-vous/',
+        { params: { debut: moment(start).format('YYYY-MM-DD'), fin: moment(end).format('YYYY-MM-DD') } })
+        .then((res) => res.data);
 }
 
 export async function updateRdv(id: number, data: ValidatedRdvData): Promise<ValidatedRdvData> {

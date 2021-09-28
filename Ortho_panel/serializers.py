@@ -104,6 +104,7 @@ class DeleteRdvSerializer(serializers.Serializer):
 class RenewRdvSerializer(serializers.Serializer):
     nb_renew = serializers.IntegerField(min_value=1, max_value=12)
 
+    @transaction.atomic
     def update(self, rdv, validated_data):
         list_rdv = []
         ortho = self.context.get("request").user

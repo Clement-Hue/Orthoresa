@@ -8,7 +8,7 @@ from Ortho_panel.models import Rendez_vous
 
 
 @pytest.mark.django_db
-def test_renew_rdv(ortho1_client, patient1_ortho1 ):
+def test_renew_rdv(ortho1_client, patient1_ortho1, django_assert_num_queries ):
     rdv = Rendez_vous.objects.create(debut=datetime(year=2021, month=10,
                                               day=1, hour=10, minute=0,
                                               tzinfo=pytz.UTC),
@@ -19,9 +19,10 @@ def test_renew_rdv(ortho1_client, patient1_ortho1 ):
                                pris_par=Rendez_vous.Role.PATIENT,
                                confirme=True
                                )
-    res = ortho1_client.post(reverse("rdv-renew", args=[rdv.id]), {
-        "nb_renew": 3
-    })
+    with django_assert_num_queries(19):
+        res = ortho1_client.post(reverse("rdv-renew", args=[rdv.id]), {
+            "nb_renew": 3
+        })
     assert res.status_code == 201
     for i in range(len(res.data)):
         try:

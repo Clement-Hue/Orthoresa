@@ -131,9 +131,13 @@ class AbsenceRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):
 class RdvViewset(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixin,
                  mixins.ListModelMixin):
     serializer_class = RdvSerializer
-    queryset = Rendez_vous.objects.select_related("patient__Patient")
     permission_classes = [IsOrtho]
     filterset_class = RdvFilter
+
+    def get_queryset(self):
+        ortho = getattr(self.request, 'user', None)
+        return Rendez_vous.objects.select_related("patient__Patient")\
+            .filter(patient__Patient__ortho=ortho)
 
     def get_serializer_class(self):
         if self.action == 'update':

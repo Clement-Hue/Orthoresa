@@ -17,7 +17,7 @@ const AddRdvContainer: React.FC<Props> = ({
     const [errors, setErrors] = useState<ErrorRdv>({});
     const [listPatient, setListPatient] = useState<PatientActive[]>([]);
     const initValues: RdvData = {
-        date, heureDebut, heureFin, patientId: 0, commentaire: '', confirme: true,
+        date, heureDebut, heureFin, patient: 0, commentaire: '', confirme: true,
     };
     const {
         handleSubmit, handleInputChange, handleSwitch, values, loading,
@@ -26,7 +26,7 @@ const AddRdvContainer: React.FC<Props> = ({
         const newRdv = await api.createRdv(data);
         newEvent(newRdv, Type.rdv);
         const today = new Date();
-        if (data.debut >= today && data.confirme === false) newRdvPlusOne();
+        if (data.debut >= today && !data.confirme) newRdvPlusOne();
         closeModal();
     });
 
