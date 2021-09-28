@@ -14,4 +14,3 @@ def supprime_rdv(*,
     """
     send_rdvSupprime_email.delay(
         rdv_id=rdv_id, ortho_id=ortho.id, raison=raison)
-    return

@@ -12,11 +12,8 @@ class HoraireJour(models.Model):
     fin_pause_midi = models.TimeField(default='14:00')
 
 
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-
     def __str__(self):
-        return  str(self.id)
+        return str(self.id)
 
 
 class ParametreOrtho(models.Model):
