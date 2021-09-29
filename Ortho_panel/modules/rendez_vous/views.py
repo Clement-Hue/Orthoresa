@@ -7,7 +7,7 @@ from .filters import RdvFilter
 from Ortho_panel.modules.rendez_vous.models import Rendez_vous
 from .serializers import RdvSerializer, \
     UpdateRdvSerializer, DeleteRdvSerializer, RenewRdvSerializer
-from .services import supprime_rdv
+from .services import supprime_rdv, renew_rdv
 from Website.permissions import IsOrtho
 
 
@@ -33,10 +33,10 @@ class RdvViewSet(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixi
 
     @action(detail=True, methods=['post'])
     def renew(self, request, *args, **kwargs):
-        instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data)
+        rdv = self.get_object()
+        serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        data = serializer.save()
+        data = renew_rdv(rdv=rdv, **serializer.validated_data)
         return Response(status=status.HTTP_201_CREATED, data=data)
 
     def destroy(self, request, *args, **kwargs):

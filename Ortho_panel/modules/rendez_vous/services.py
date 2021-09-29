@@ -1,3 +1,9 @@
+from datetime import timedelta
+
+from django.db import transaction
+
+from .models import Rendez_vous
+from .serializers import RdvSerializer
 from .tasks import send_rdvSupprime_email
 from users.models import User
 
@@ -14,3 +20,19 @@ def supprime_rdv(*,
     """
     send_rdvSupprime_email.delay(
         rdv_id=rdv_id, ortho_id=ortho.id, raison=raison)
+
+
+@transaction.atomic
+def renew_rdv(rdv: Rendez_vous, nb_renew: int):
+    list_rdv = []
+    for i in range(nb_renew):
+        serializer = RdvSerializer(data={
+            "debut": rdv.debut + timedelta(weeks=i + 1),
+            "fin": rdv.fin + timedelta(weeks=i + 1),
+            "commentaire": '', "confirme": False, "patient": rdv.patient.id,
+            "pris_par": Rendez_vous.Role.ORTHO
+        })
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        list_rdv.append(serializer.data)
+    return list_rdv

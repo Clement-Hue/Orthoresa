@@ -1,6 +1,3 @@
-from datetime import timedelta
-
-from django.db import transaction
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
@@ -13,10 +10,11 @@ from Website.utils import DynamicFieldsModelSerializer
 
 class RdvSerializer(DynamicFieldsModelSerializer):
     pseudo = serializers.SerializerMethodField()
+
     class Meta:
         model = Rendez_vous
         fields = ["debut", "fin", "id", "commentaire", "patient","pris_par",
-                  "confirme", "pseudo"]
+                  "confirme", "pseudo" ]
 
     def get_pseudo(self, rdv):
         return rdv.patient.Patient.pseudo
@@ -28,7 +26,8 @@ class RdvSerializer(DynamicFieldsModelSerializer):
         return rdv
 
     def validate(self, data):
-        ortho = self.context.get("request").user
+        patient = data.get("patient") or getattr(self.instance, "patient")
+        ortho = patient.Patient.ortho
         confirme = data.get("confirme")
         debut = data.get("debut")
         fin = data.get("fin")
@@ -67,20 +66,3 @@ class DeleteRdvSerializer(serializers.Serializer):
 
 class RenewRdvSerializer(serializers.Serializer):
     nb_renew = serializers.IntegerField(min_value=1, max_value=12)
-
-    @transaction.atomic
-    def update(self, rdv, validated_data):
-        list_rdv = []
-        ortho = self.context.get("request").user
-        nb_renew = validated_data.get("nb_renew")
-        for i in range(nb_renew):
-            serializer = RdvSerializer(data={
-                "debut": rdv.debut + timedelta(weeks=i + 1),
-                "fin": rdv.fin + timedelta(weeks=i + 1),
-                "commentaire": '', "confirme": False, "patient": rdv.patient.id,
-                "ortho": ortho.id, "pris_par": Rendez_vous.Role.ORTHO
-            }, context=self.context)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            list_rdv.append(serializer.data)
-        return list_rdv
