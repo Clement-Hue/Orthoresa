@@ -59,7 +59,7 @@ function createRdvObject(data: ValidatedRdvData): EventInput {
  * @param successCallback: récupére une liste d'event
  */
 function getAbsences(info: any, successCallback: (list: EventInput[]) => void) {
-    api.getAbsences(info.startStr, info.endStr).then((absDatas) => {
+    api.getAbsences(info.start, info.end).then((absDatas) => {
         const listAbs = absDatas.map((abs) => createAbsObject(abs));
         successCallback(listAbs);
     });
