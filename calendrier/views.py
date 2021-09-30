@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from Ortho_panel.modules.parametre.models import HoraireJour, ParametreOrtho
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 from Website.mixins import ApiErrorsMixin
 from users.models import User
 from .querysets import get_patient_rdv, get_paramOrtho
@@ -92,7 +92,7 @@ class Rendez_vousPatientListView(ApiErrorsMixin, ListAPIView):
 
     class OutputSerializer(serializers.ModelSerializer):
         class Meta:
-            model = Rendez_vous
+            model = RendezVous
             fields = ['id', "debut", "confirme"]
 
     serializer_class = OutputSerializer
@@ -110,7 +110,7 @@ class Rendez_vousAnnulationView(ApiErrorsMixin, ListAPIView):
     def delete(self, request, rdv_id):
         serializer = self.InputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        rendez_vous = get_object_or_404(Rendez_vous.objects.select_related(
+        rendez_vous = get_object_or_404(RendezVous.objects.select_related(
             "patient__Patient__ortho"), pk=rdv_id, patient=self.request.user)
         annulation_rendezVous(rendez_vous=rendez_vous,
                               **serializer.validated_data)

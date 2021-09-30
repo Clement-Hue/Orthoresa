@@ -3,7 +3,7 @@ import random
 from django.db.models import Q
 
 from Ortho_panel.modules.absence.models import Absence
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
 def overlapping(Model,debut,fin,ortho,instance=None):
@@ -18,7 +18,7 @@ def overlapping(Model,debut,fin,ortho,instance=None):
     """
     if Model is Absence:
         ortho = Q(ortho=ortho)
-    elif Model is Rendez_vous:
+    elif Model is RendezVous:
         ortho = Q(patient__Patient__ortho=ortho)
     else:
         raise ValueError("Le model doit être soit Absence, soit Rendez_vous")

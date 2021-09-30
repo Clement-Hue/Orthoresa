@@ -65,3 +65,4 @@ pytest-watch
 pytest-mock
 django-filter
 factory_boy
+faker

@@ -7,7 +7,7 @@ from pytz import timezone
 
 from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.parametre.models import ParametreOrtho
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 from users.models import User
 from .utils import date_with_timezone
 
@@ -31,7 +31,7 @@ def liste_daily_absences(*, ortho: User, annee: int, mois: int, jour: int) -> Ab
     return liste_absence
 
 
-def liste_daily_rendezVous(*, ortho: User, annee: int, mois: int, jour: int) -> Rendez_vous:
+def liste_daily_rendezVous(*, ortho: User, annee: int, mois: int, jour: int) -> RendezVous:
     """
     Liste des rendez-vous d'une ortho d'après un jour donnée
     :param ortho: ortho 
@@ -42,7 +42,7 @@ def liste_daily_rendezVous(*, ortho: User, annee: int, mois: int, jour: int) -> 
     """
     date_borne_inf = date_with_timezone(annee=annee, mois=mois, jour=jour)
     date_borne_sup = date_with_timezone(annee=annee, mois=mois, jour=jour) + timedelta(days=1)
-    liste_rendez_vous = Rendez_vous.objects.filter(
+    liste_rendez_vous = RendezVous.objects.filter(
         Q(patient__Patient__ortho=ortho),
         Q(debut__gt=date_borne_inf, debut__lt=date_borne_sup)
         | Q(fin__gt=date_borne_inf, fin__lt=date_borne_sup)
@@ -69,14 +69,14 @@ def liste_events(*, ortho: User, annee: int, mois: int, jour: int):
 
 def get_patient_rdv(*,
                     patient: User,
-                    ) -> Rendez_vous:
+                    ) -> RendezVous:
     """
     Liste des rendez-vous que le patient aura prochainement
     :param patient: patient
     :return: liste des futurs rendez-vous du patient
     """
-    liste_rendezVous = Rendez_vous.objects.filter(patient=patient,
-                                                  debut__gte=datetime.now(tz=timezone('Europe/Paris'))).order_by(
+    liste_rendezVous = RendezVous.objects.filter(patient=patient,
+                                                 debut__gte=datetime.now(tz=timezone('Europe/Paris'))).order_by(
         "debut")
     return liste_rendezVous
 

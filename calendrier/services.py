@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from pytz import timezone
 
 from Ortho_panel.consumers import RDV_CANCELED, RDV_CREATED
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 from Ortho_panel.services import create_rendezVous
 from users.models import User
 from .querysets import liste_events
@@ -74,14 +74,14 @@ def liste_horaire(*,
     while heure + rdv_duration <= fin_jour:
         # Affichage des rendez-vous 24h avant
         if heure < today + timedelta(days=1):
-            heure = heure + Rendez_vous.DUREE_RDV_DEFAULT
+            heure = heure + RendezVous.DUREE_RDV_DEFAULT
             continue
         heure = check_overlap_event(liste_event=liste_RdvAbs,
                                     heure=heure, debut_pause_midi=debut_pause_midi, fin_pause_midi=fin_pause_midi,
                                     rdv_duration=rdv_duration)
         if heure + rdv_duration <= fin_jour:
             liste_heure.append(time_to_string(heure))
-        heure = heure + Rendez_vous.DUREE_RDV_DEFAULT
+        heure = heure + RendezVous.DUREE_RDV_DEFAULT
     return liste_heure
 
 
@@ -90,7 +90,7 @@ def prise_de_rendez_vous(*,
                          patient: User,
                          rdv_duration: timedelta,
                          debut: datetime
-                         ) -> Rendez_vous:
+                         ) -> RendezVous:
     """
     Créer un rendez-vous non confirmé, lorsque le patient choisit une heure dans le calendrier,
     et la date de fin est calculé à partir
@@ -100,7 +100,7 @@ def prise_de_rendez_vous(*,
     """
     fin = debut + rdv_duration
     rendez_vous = create_rendezVous(ortho=ortho, patient=patient, debut=debut,
-                                    fin=fin, confirme=False, commentaire="", pris_par=Rendez_vous.Role.PATIENT)
+                                    fin=fin, confirme=False, commentaire="", pris_par=RendezVous.Role.PATIENT)
 
     # notification à l'ortho que le patient a pris un rendez-vous
     channel_layer = get_channel_layer()
@@ -122,7 +122,7 @@ def prise_de_rendez_vous(*,
 
 
 def annulation_rendezVous(*,
-                          rendez_vous: Rendez_vous,
+                          rendez_vous: RendezVous,
                           raison=''
                           ):
     if rendez_vous.confirme is True and (

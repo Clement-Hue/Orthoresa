@@ -5,14 +5,14 @@ from pytz import timezone
 
 from users.models import User
 from Ortho_panel.modules.absence.models import Absence
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
 def get_absence(*, ortho: User, date_debut:str, date_fin:str) -> Absence:
     return Absence.objects.filter(ortho=ortho, fin__gte=date_debut, debut__lte=date_fin)
 
-def get_rendez_vous(*, ortho: User, date_debut:str, date_fin:str) -> Rendez_vous:
-     return Rendez_vous.objects.select_related('patient__Patient').filter(
+def get_rendez_vous(*, ortho: User, date_debut:str, date_fin:str) -> RendezVous:
+     return RendezVous.objects.select_related('patient__Patient').filter(
                 patient__Patient__ortho=ortho, fin__gte=date_debut, debut__lte=date_fin
             )
 
@@ -29,7 +29,7 @@ def overlapping(Model,debut,fin,ortho,instance=None):
     """
     if Model is Absence:
         ortho = Q(ortho=ortho)
-    elif Model is Rendez_vous:
+    elif Model is RendezVous:
         ortho = Q(patient__Patient__ortho=ortho)
     else:
         raise ValueError("Le model doit être soit Absence, soit Rendez_vous")
@@ -49,7 +49,7 @@ def get_notifications(ortho):
     non activé
     """
     today = datetime.now(tz=timezone('Europe/Paris'))
-    nb_newRdv = Rendez_vous.objects.filter(patient__Patient__ortho=ortho,confirme=False,debut__gte=today).count()
+    nb_newRdv = RendezVous.objects.filter(patient__Patient__ortho=ortho, confirme=False, debut__gte=today).count()
     nb_newPatient = User.objects.filter(is_active=False,Patient__ortho=ortho).count()
     list_notifications = {
         "nb_newRdv": nb_newRdv,

@@ -2,13 +2,11 @@ from datetime import datetime
 
 import pytest
 import pytz
-from django.urls import reverse
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from Ortho_panel.modules.absence.factories import AbsenceFactory
-from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.factories import RdvFactory
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 from users.admin import User
 from rest_framework.test import APIClient
 
@@ -31,6 +29,7 @@ def set_test_settings(settings):
 def api_client():
     return APIClient()
 
+
 @pytest.fixture
 def client_factory(db, api_client):
     def auth_api(user: User):
@@ -43,23 +42,24 @@ def client_factory(db, api_client):
 
 
 @pytest.fixture
-def ortho_1(db ):
+def ortho_1(db):
     return OrthoFactory(prenom="Pierre", nom="Rala")
 
 
 @pytest.fixture
-def ortho_2(db ):
+def ortho_2(db):
     return OrthoFactory(prenom="Christelle", nom="Falo")
 
 
 @pytest.fixture
-def patient1_ortho1(db, ortho_1 ):
-    return PatientFactory(prenom="Marie", nom="Dupret", detail__ortho=ortho_1)
+def patient1_ortho1(db, ortho_1):
+    return PatientFactory(prenom="Marie", nom="Dupret", details__ortho=ortho_1)
 
 
 @pytest.fixture
-def patient1_ortho2(db, ortho_2 ):
-    return PatientFactory(prenom="Philippe", nom="Raoul", detail__ortho=ortho_2)
+def patient1_ortho2(db, ortho_2):
+    return PatientFactory(prenom="Philippe", nom="Raoul",
+                          details__ortho=ortho_2)
 
 
 @pytest.fixture
@@ -99,7 +99,7 @@ def rdv(patient1_ortho1, patient1_ortho2):
                        fin=datetime(year=2021, month=1,
                                     day=1, hour=10, minute=20, tzinfo=pytz.UTC),
                        patient=patient1_ortho1,
-                       pris_par=Rendez_vous.Role.PATIENT,
+                       pris_par=RendezVous.Role.PATIENT,
                        ),
             RdvFactory(debut=datetime(year=2021, month=1,
                                       day=1, hour=10, minute=20,

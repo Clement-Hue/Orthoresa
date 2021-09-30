@@ -8,7 +8,7 @@ from pytest_mock import MockerFixture
 from Ortho_panel.modules.rendez_vous.emails import RendezVousEmail, RendezVousChangeEmail, \
     RendezVousSupprime
 from Ortho_panel.modules.absence.models import Absence
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
 @pytest.mark.django_db
@@ -21,7 +21,7 @@ def test_update_rdv(ortho1_client,  rdv, django_assert_num_queries):
             "commentaire": "un commentaire", "raison": "vacance",
             "confirme": True
         })
-    rdv = Rendez_vous.objects.get(pk=rdv[0].id)
+    rdv = RendezVous.objects.get(pk=rdv[0].id)
     assert res.status_code == 200
     assert rdv.debut == debut
     assert rdv.fin == fin
@@ -47,7 +47,7 @@ def test_reponse(ortho1_client, rdv):
         "commentaire": "un commentaire", "raison": "vacance",
         "confirme": True
     })
-    rdv = Rendez_vous.objects.get(id=rdv[0].id)
+    rdv = RendezVous.objects.get(id=rdv[0].id)
     assert res.data == {
         "id": rdv.id,
         "debut": rdv.debut.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -69,7 +69,7 @@ def test_deconfirme_rdv_(ortho1_client, rdv):
 
 @pytest.mark.django_db
 def test_overlap_rdv(ortho1_client, patient1_ortho1, rdv):
-    Rendez_vous(
+    RendezVous(
         debut=datetime(year=2021, month=2,
                        day=1, hour=10, minute=0, tzinfo=pytz.UTC),
         fin=datetime(year=2021, month=2,
@@ -153,8 +153,8 @@ def test_supprime_rdv(ortho1_client, rdv, mocker: MockerFixture, patient1_ortho1
     res = ortho1_client.delete(reverse("rdv-detail", args=[rdv[0].id]), {
         "raison": "empéchement"
     })
-    with pytest.raises(Rendez_vous.DoesNotExist):
-        Rendez_vous.objects.get(id=rdv[0].id)
+    with pytest.raises(RendezVous.DoesNotExist):
+        RendezVous.objects.get(id=rdv[0].id)
     assert res.status_code == 204
     send.assert_called_with(to=[patient1_ortho1.email])
     email.assert_called_with(context={

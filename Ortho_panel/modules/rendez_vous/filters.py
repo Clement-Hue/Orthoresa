@@ -1,6 +1,6 @@
 from django_filters import rest_framework as filters
 
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
 class RdvFilter(filters.FilterSet):
@@ -8,5 +8,5 @@ class RdvFilter(filters.FilterSet):
     fin = filters.DateTimeFilter(field_name="debut", lookup_expr='lte')
 
     class Meta:
-        model = Rendez_vous
+        model = RendezVous
         fields = ["debut", "fin"]

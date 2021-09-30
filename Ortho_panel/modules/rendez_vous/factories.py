@@ -1,12 +1,12 @@
 from factory.django import DjangoModelFactory
 
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
 class RdvFactory(DjangoModelFactory):
     class Meta:
-        model = Rendez_vous
+        model = RendezVous
 
     commentaire = ""
-    pris_par = Rendez_vous.Role.ORTHO
+    pris_par = RendezVous.Role.ORTHO
     confirme = False

@@ -6,7 +6,9 @@ from django.db import models
 from users.models import User
 
 
-class Rendez_vous(models.Model):
+class RendezVous(models.Model):
+    class Meta:
+        db_table = "rendez_vous"
     class Role(models.TextChoices):
         ORTHO = "Ortho"
         PATIENT = "Patient"

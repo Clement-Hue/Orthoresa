@@ -4,7 +4,7 @@ from rest_framework.viewsets import GenericViewSet
 from rest_framework.response import Response
 
 from .filters import RdvFilter
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 from .serializers import RdvSerializer, \
     UpdateRdvSerializer, DeleteRdvSerializer, RenewRdvSerializer
 from .services import supprime_rdv, renew_rdv
@@ -19,7 +19,7 @@ class RdvViewSet(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixi
 
     def get_queryset(self):
         ortho = getattr(self.request, 'user', None)
-        return Rendez_vous.objects.select_related("patient__Patient") \
+        return RendezVous.objects.select_related("patient__Patient") \
             .filter(patient__Patient__ortho=ortho)
 
     def get_serializer_class(self):

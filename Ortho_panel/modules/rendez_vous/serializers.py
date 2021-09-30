@@ -2,7 +2,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from Ortho_panel.modules.absence.models import Absence
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 from Ortho_panel.querysets import overlapping
 from .tasks import send_rdv_email, send_rdv_change_email
 from Website.utils import DynamicFieldsModelSerializer
@@ -12,7 +12,7 @@ class RdvSerializer(DynamicFieldsModelSerializer):
     pseudo = serializers.SerializerMethodField()
 
     class Meta:
-        model = Rendez_vous
+        model = RendezVous
         fields = ["debut", "fin", "id", "commentaire", "patient","pris_par",
                   "confirme", "pseudo" ]
 
@@ -36,7 +36,7 @@ class RdvSerializer(DynamicFieldsModelSerializer):
         if overlapping(Absence, debut, fin, ortho):
             raise ValidationError(
                 {'date': 'Une absence est déjà présente à cette heure'})
-        if overlapping(Rendez_vous, debut, fin, ortho, self.instance):
+        if overlapping(RendezVous, debut, fin, ortho, self.instance):
             raise ValidationError(
                 {'date': 'Un rendez-vous est déjà présent à cette heure'})
         if data["debut"] >= data["fin"]:

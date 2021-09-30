@@ -8,7 +8,7 @@ from users.models import User, Patient
 from users.services import create_patient
 from users.tasks import (send_activation_email, send_createPatient_email)
 from Ortho_panel.modules.absence.models import Absence
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 from .querysets import overlapping
 from .modules.rendez_vous.tasks import (send_rdv_email, send_rdv_change_email)
 from .utils import generate_password
@@ -56,7 +56,7 @@ def update_patient(*,
                    ) -> Patient:
     durations = [
         timedelta(minutes=15),
-        Rendez_vous.DUREE_RDV_DEFAULT,
+        RendezVous.DUREE_RDV_DEFAULT,
         timedelta(minutes=45),
         timedelta(minutes=60),
         timedelta(hours=1, minutes=15),
@@ -80,7 +80,7 @@ def create_absence(*,
                    raison: str,
                    ortho: User
                    ) -> Absence:
-    if overlapping(Rendez_vous, debut, fin, ortho):
+    if overlapping(RendezVous, debut, fin, ortho):
         raise ValidationError(
             {'date': 'Un rendez-vous est déjà présent à cette date'})
     if overlapping(Absence, debut, fin, ortho):
@@ -98,7 +98,7 @@ def update_absence(*,
                    ortho: User,
                    absence: Absence
                    ) -> Absence:
-    if overlapping(Rendez_vous, debut, fin, ortho):
+    if overlapping(RendezVous, debut, fin, ortho):
         raise ValidationError(
             {'date': 'Un rendez-vous est déjà présent à cette date'})
     if overlapping(Absence, debut, fin, ortho, absence):
@@ -140,19 +140,19 @@ def create_rendezVous(*,
                       patient: User,
                       ortho: User,
                       pris_par: str
-                      ) -> Rendez_vous:
+                      ) -> RendezVous:
     """
     Vérifie si le rendez-vous créer ne chevauche pas d'événement et envoie un mail
     si ce rendez-vous et confirmé
     """
-    if overlapping(Rendez_vous, debut, fin, ortho):
+    if overlapping(RendezVous, debut, fin, ortho):
         raise ValidationError(
             'Un rendez-vous est déjà présent à cette heure')
     if overlapping(Absence, debut, fin, ortho):
         raise ValidationError(
             'Une absence est déjà présente à cette heure')
-    rendez_vous = Rendez_vous.objects.create(debut=debut, fin=fin, confirme=confirme,
-                                             commentaire=commentaire, patient=patient, pris_par=pris_par)
+    rendez_vous = RendezVous.objects.create(debut=debut, fin=fin, confirme=confirme,
+                                            commentaire=commentaire, patient=patient, pris_par=pris_par)
     if confirme is True:
         send_rdv_email.delay(rendez_vous.id)
     return rendez_vous
@@ -165,8 +165,8 @@ def update_rendezVous(*,
                       commentaire: str,
                       ortho: User,
                       raison='',
-                      rendez_vous: Rendez_vous
-                      ) -> Rendez_vous:
+                      rendez_vous: RendezVous
+                      ) -> RendezVous:
     """
     Vérfiie si les modifications sont valides et envoie un mail si le rendez-vous n'était pas confirmé
     et le devient ou si il était confirmé et sa date de début à changé
@@ -176,7 +176,7 @@ def update_rendezVous(*,
     if overlapping(Absence, debut, fin, ortho):
         raise ValidationError(
             {'date': 'Une absence est déjà présente à cette heure'})
-    if overlapping(Rendez_vous, debut, fin, ortho, rendez_vous):
+    if overlapping(RendezVous, debut, fin, ortho, rendez_vous):
         raise ValidationError(
             {'date': 'Un rendez-vous est déjà présent à cette heure'})
     # on récupére l'ancienne date avant de mettre à jour

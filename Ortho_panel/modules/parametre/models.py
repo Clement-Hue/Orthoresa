@@ -5,6 +5,8 @@ from users.models import User
 
 
 class HoraireJour(models.Model):
+    class Meta:
+        db_table = "horaire"
     jour_on_off = models.BooleanField(default=True)
     debut_jour = models.TimeField(default='09:00:00')
     fin_jour = models.TimeField(default='18:00:00')
@@ -16,6 +18,8 @@ class HoraireJour(models.Model):
 
 
 class ParametreOrtho(models.Model):
+    class Meta:
+        db_table = "parametre"
     """
     Définie les horaires par défault de l'orthophoniste: début,fin de jouréne / pause du
     midi / jour de travail

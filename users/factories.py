@@ -10,6 +10,8 @@ class UserFactory(DjangoModelFactory):
     class Meta:
         model = User
 
+    nom = factory.Faker("last_name")
+    prenom = factory.Faker("first_name")
     numero_tel = ""
     password = factory.PostGenerationMethodCall('set_password', 'password123!')
     email = factory.LazyAttribute(lambda obj: f"{obj.nom}@hotmail.fr" )
@@ -24,12 +26,12 @@ class OrthoFactory(UserFactory):
     )
 
 class PatientFactory(UserFactory):
-    detail = factory.RelatedFactory(
-        "users.factories.InfoPatientFactory",
+    details = factory.RelatedFactory(
+        "users.factories.DetailsPatientFactory",
         factory_related_name="patient"
     )
 
-class InfoPatientFactory(DjangoModelFactory):
+class DetailsPatientFactory(DjangoModelFactory):
     class Meta:
         model = Patient
 

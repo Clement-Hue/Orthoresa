@@ -7,7 +7,7 @@ from pytest_mock import MockerFixture
 
 from Ortho_panel.modules.rendez_vous.emails import RendezVousEmail
 from Ortho_panel.modules.absence.models import Absence
-from Ortho_panel.modules.rendez_vous.models import Rendez_vous
+from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
 @pytest.mark.django_db
@@ -41,7 +41,7 @@ def test_create_rdv(ortho1_client, patient1_ortho1):
         "commentaire": "un commentaire", "patient": patient1_ortho1.id,
         "confirme": False
     })
-    rdv = Rendez_vous.objects.last()
+    rdv = RendezVous.objects.last()
     assert str(rdv.debut) == "2021-01-01 10:00:00+00:00"
     assert str(rdv.fin) == "2021-01-01 10:20:00+00:00"
     assert rdv.commentaire == "un commentaire"
@@ -56,7 +56,7 @@ def test_reponse(ortho1_client, patient1_ortho1):
         "commentaire": "un commentaire", "patient": patient1_ortho1.id,
         "confirme": False
     })
-    rdv = Rendez_vous.objects.last()
+    rdv = RendezVous.objects.last()
     assert res.status_code == 201
     assert res.data == {
         "id": rdv.id,
@@ -121,7 +121,7 @@ def test_non_envoie_mail(ortho1_client, patient1_ortho1, mocker: MockerFixture):
 
 @pytest.mark.django_db
 def test_overlap_rdv(ortho1_client, patient1_ortho1):
-    Rendez_vous(
+    RendezVous(
         debut=datetime(year=2021, month=1,
                        day=1, hour=10, minute=0, tzinfo=pytz.UTC),
         fin=datetime(year=2021, month=1,
