@@ -25,6 +25,7 @@ def test_change_ortho_param(ortho1_client: APIClient, ortho_1, ortho_2, param, d
         res = ortho1_client.put(reverse("parametre-detail", args=['me']), {"nb_semaine_ouverte_rdv": 5,
                                                               **param
                                                               })
+    ortho_1.refresh_from_db()
     assert res.status_code == 200
     assert str(ortho_2.param.lundi.debut_jour) == "09:00:00"
     assert str(ortho_1.param.lundi.debut_jour) == "10:00:00"
