@@ -1,17 +1,18 @@
 from datetime import datetime, timedelta
 from smtplib import SMTPException
 
-from celery import task
+from celery import shared_task
 from pytz import timezone, utc
 
 from .emails import (RendezVousRappelEmail, RendezVousEmail, RendezVousSupprime,
-                                            RendezVousChangeEmail)
+                     RendezVousChangeEmail)
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
-@task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
+@shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
 def send_rdv_email(rdv_id):
-    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id)
+    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(
+        pk=rdv_id)
     context = {
         "patient": rdv.patient,
         "ortho": rdv.patient.Patient.ortho,
@@ -20,10 +21,13 @@ def send_rdv_email(rdv_id):
     RendezVousEmail(context=context).send(to=[rdv.patient.email])
 
 
-@task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
+@shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
 def send_rdv_change_email(rdv_id, was_confirmed, date_ancien_rdv, raison):
-    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id)
-    date_ancien_rdv = datetime.strptime(date_ancien_rdv,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=utc) #on formate pour pouvoir comparer les 2 dates et date_ancien_rdv est un str
+    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(
+        pk=rdv_id)
+    date_ancien_rdv = datetime.strptime(date_ancien_rdv,
+                                        '%Y-%m-%dT%H:%M:%SZ').replace(
+        tzinfo=utc)  # on formate pour pouvoir comparer les 2 dates et date_ancien_rdv est un str
     context = {
         "patient": rdv.patient,
         "ortho": rdv.patient.Patient.ortho,
@@ -31,45 +35,47 @@ def send_rdv_change_email(rdv_id, was_confirmed, date_ancien_rdv, raison):
         "date_ancien_rdv": date_ancien_rdv,
         "raison": raison
     }
-    if was_confirmed is False and rdv.confirme is True: # vérifie si le rdv n'était pas confirmé
+    if was_confirmed is False and rdv.confirme is True:  # vérifie si le rdv n'était pas confirmé
         RendezVousEmail(context=context).send(to=[rdv.patient.email])
     elif was_confirmed is True and date_ancien_rdv != rdv.debut:  # vérifie si la date de début à changé
         RendezVousChangeEmail(context=context).send(to=[rdv.patient.email])
 
 
-@task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
-def send_rdvSupprime_email(rdv_id, ortho_id, raison):
-    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id, patient__Patient__ortho=ortho_id)
+@shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
+def send_rdv_supprime_email(rdv_id, ortho_id, raison):
+    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(
+        pk=rdv_id, patient__Patient__ortho=ortho_id)
     context = {
         "patient": rdv.patient,
         "ortho": rdv.patient.Patient.ortho,
         "date_rdv": rdv.debut,
         "raison": raison
     }
-    if rdv.confirme is True or rdv.pris_par == RendezVous.Role.PATIENT: # Si le rdv était confirmé, on envoie un mail pour prévenir le patient, ou si le patient a pris le rdv.
+    if rdv.confirme is True or rdv.pris_par == RendezVous.Role.PATIENT:  # Si le rdv était confirmé, on envoie un mail pour prévenir le patient, ou si le patient a pris le rdv.
         RendezVousSupprime(context=context).send(to=[rdv.patient.email])
     rdv.delete()
 
 
+# -------------Periodic tasks----------------#
 
-#-------------Periodic tasks----------------#
-
-@task
+@shared_task()
 def rappel_email():
-    today = datetime.now(tz=timezone('Europe/Paris')).replace(hour=0,minute=0)
-    tomorrow = today + timedelta(days=1) 
-    queryset = RendezVous.objects.filter(debut__gte=tomorrow, debut__lte=tomorrow + timedelta(days=1), confirme=True)
+    today = datetime.now(tz=timezone('Europe/Paris')).replace(hour=0, minute=0)
+    tomorrow = today + timedelta(days=1)
+    queryset = RendezVous.objects.filter(debut__gte=tomorrow,
+                                         debut__lte=tomorrow + timedelta(
+                                             days=1), confirme=True)
     for rdv in queryset:
         send_rdvRappel_email.delay(rdv.id)
 
 
-@task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
+@shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
 def send_rdvRappel_email(rdv_id):
-    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id)
+    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(
+        pk=rdv_id)
     context = {
         "patient": rdv.patient,
         "ortho": rdv.patient.Patient.ortho,
         "date_rdv": rdv.debut
     }
     RendezVousRappelEmail(context=context).send(to=[rdv.patient.email])
-

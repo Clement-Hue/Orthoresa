@@ -7,7 +7,8 @@ from users.models import User
 class Absence(models.Model):
     class Meta:
         db_table = "absence"
-    debut = models.DateTimeField(db_index=True)  
+
+    debut = models.DateTimeField(db_index=True)
     fin = models.DateTimeField(db_index=True)  
     raison = models.CharField(max_length=50,blank= True,error_messages={
         "max_length":"La raison est trop longue"

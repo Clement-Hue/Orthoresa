@@ -4,7 +4,7 @@ from django.db import transaction
 
 from .models import RendezVous
 from .serializers import RdvSerializer
-from .tasks import send_rdvSupprime_email
+from .tasks import send_rdv_supprime_email
 from users.models import User
 
 
@@ -18,7 +18,7 @@ def supprime_rdv(*,
     Si une erreur s'est produite durant l'envoie de mail, le rendez-vous ne sera pas
     supprimé, tout du moins aux premiers essaie.
     """
-    send_rdvSupprime_email.delay(
+    send_rdv_supprime_email.delay(
         rdv_id=rdv_id, ortho_id=ortho.id, raison=raison)
 
 

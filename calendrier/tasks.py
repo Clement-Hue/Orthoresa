@@ -1,12 +1,12 @@
 from smtplib import SMTPException
 
-from celery import task
+from celery import shared_task
 
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 from .emails import RendezVousCanceled
 
 
-@task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
+@shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
 def send_rdvCanceled_email(rdv_id, raison):
     rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(pk=rdv_id)
     context = {
