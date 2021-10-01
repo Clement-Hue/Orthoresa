@@ -4,21 +4,16 @@ import pytest
 import pytz
 from django.urls import reverse
 
+from Ortho_panel.modules.rendez_vous.factories import RdvFactory
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
 @pytest.mark.django_db
-def test_renew_rdv(ortho1_client, patient1_ortho1, django_assert_num_queries):
-    rdv = RendezVous.objects.create(debut=datetime(year=2021, month=10,
-                                                   day=1, hour=10, minute=0,
-                                                   tzinfo=pytz.UTC),
-                                    fin=datetime(year=2021, month=10,
-                                                  day=1, hour=10, minute=20,
-                                                  tzinfo=pytz.UTC),
-                                    commentaire="", patient=patient1_ortho1,
-                                    pris_par=RendezVous.Role.PATIENT,
-                                    confirme=True
-                                    )
+def test_renew_rdv(ortho1_client, ortho_1, django_assert_num_queries):
+    rdv = RdvFactory( patient__details__ortho=ortho_1,
+                        pris_par=RendezVous.Role.PATIENT,
+                        confirme=True
+                    )
     with django_assert_num_queries(22):
         res = ortho1_client.post(reverse("rdv-renew", args=[rdv.id]), {
             "nb_renew": 3

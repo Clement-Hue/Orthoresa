@@ -3,6 +3,7 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 
 from Website.test.utils import has_field_error
+from users.factories import PatientFactory
 
 
 @pytest.mark.django_db
@@ -74,8 +75,9 @@ def test_debut_pause_avant_debut(ortho1_client: APIClient, param):
 
 
 @pytest.mark.django_db
-def test_patient_non_autorise(patient1_ortho1_client: APIClient, param):
-    res = patient1_ortho1_client.put(reverse("parametre-detail", args=['me']), {"nb_semaine_ouverte_rdv": 5,
+def test_patient_non_autorise(client_factory, param):
+    patient_client: APIClient = client_factory(PatientFactory())
+    res = patient_client.put(reverse("parametre-detail", args=['me']), {"nb_semaine_ouverte_rdv": 5,
                                                           **param
                                                           })
     assert res.status_code == 403

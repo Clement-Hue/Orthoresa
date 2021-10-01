@@ -5,9 +5,11 @@ import pytz
 from django.urls import reverse
 from pytest_mock import MockerFixture
 
+from Ortho_panel.modules.absence.factories import AbsenceFactory
 from Ortho_panel.modules.rendez_vous.emails import RendezVousEmail
-from Ortho_panel.modules.absence.models import Absence
+from Ortho_panel.modules.rendez_vous.factories import RdvFactory
 from Ortho_panel.modules.rendez_vous.models import RendezVous
+from users.factories import PatientFactory
 
 
 @pytest.mark.django_db
@@ -93,8 +95,7 @@ def test_patient_non_select(ortho1_client):
 @pytest.mark.django_db
 def test_envoie_mail(ortho1_client, ortho_1, patient1_ortho1,
                      mocker: MockerFixture):
-    email = mocker.patch.object(RendezVousEmail, "__init__")
-    email.return_value = None
+    email = mocker.patch.object(RendezVousEmail, "__init__", return_value=None)
     send = mocker.patch.object(RendezVousEmail, "send")
     debut = datetime(2021, 1, 1, 10, 0, tzinfo=pytz.UTC)
     fin = datetime(2021, 1, 1, 10, 20, tzinfo=pytz.UTC)
@@ -120,35 +121,34 @@ def test_non_envoie_mail(ortho1_client, patient1_ortho1, mocker: MockerFixture):
 
 
 @pytest.mark.django_db
-def test_overlap_rdv(ortho1_client, patient1_ortho1):
-    RendezVous(
+def test_overlap_rdv(ortho1_client, ortho_1):
+    RdvFactory(
         debut=datetime(year=2021, month=1,
                        day=1, hour=10, minute=0, tzinfo=pytz.UTC),
         fin=datetime(year=2021, month=1,
                      day=1, hour=10, minute=20, tzinfo=pytz.UTC),
-        commentaire="un commentaire", patient=patient1_ortho1,
-        confirme=False
-    ).save()
+        patient__details__ortho=ortho_1
+    )
     res = ortho1_client.post(reverse("rdv-list"), {
         "debut": "2021-01-01T09:30", "fin": "2021-01-01T10:10",
-        "commentaire": "", "patient": patient1_ortho1.id,
+        "commentaire": "", "patient": PatientFactory(details__ortho=ortho_1).id,
         "confirme": False
     })
     assert res.status_code == 400
 
 
 @pytest.mark.django_db
-def test_overlap_abs(ortho1_client, patient1_ortho1, ortho_1):
-    Absence(
+def test_overlap_abs(ortho1_client, ortho_1):
+    AbsenceFactory(
         debut=datetime(year=2021, month=1,
                        day=1, hour=10, minute=0, tzinfo=pytz.UTC),
         fin=datetime(year=2021, month=1,
                      day=1, hour=10, minute=20, tzinfo=pytz.UTC),
-        raison="", ortho=ortho_1
-    ).save()
+        ortho=ortho_1
+    )
     res = ortho1_client.post(reverse("rdv-list"), {
         "debut": "2021-01-01T09:30", "fin": "2021-01-01T10:10",
-        "commentaire": "", "patient": patient1_ortho1.id,
+        "commentaire": "", "patient": PatientFactory(details__ortho=ortho_1).id,
         "confirme": False
     })
     assert res.status_code == 400

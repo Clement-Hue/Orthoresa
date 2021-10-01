@@ -56,11 +56,6 @@ def patient1_ortho1(db, ortho_1):
     return PatientFactory(prenom="Marie", nom="Dupret", details__ortho=ortho_1)
 
 
-@pytest.fixture
-def patient1_ortho2(db, ortho_2):
-    return PatientFactory(prenom="Philippe", nom="Raoul",
-                          details__ortho=ortho_2)
-
 
 @pytest.fixture
 def patient1_ortho1_client(db, patient1_ortho1, client_factory):
@@ -92,7 +87,7 @@ def param():
 
 
 @pytest.fixture()
-def rdv(patient1_ortho1, patient1_ortho2):
+def rdv(patient1_ortho1, ortho_2):
     return [RdvFactory(debut=datetime(year=2021, month=1,
                                       day=1, hour=10, minute=0,
                                       tzinfo=pytz.UTC),
@@ -122,7 +117,7 @@ def rdv(patient1_ortho1, patient1_ortho2):
                        fin=datetime(year=2021, month=1,
                                     day=2, hour=14, minute=20,
                                     tzinfo=pytz.UTC),
-                       patient=patient1_ortho2,
+                       patient=PatientFactory(details__ortho=ortho_2)
                        )
             ]
 
