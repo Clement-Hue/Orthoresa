@@ -23,13 +23,14 @@ def supprime_rdv(*,
 
 
 @transaction.atomic
-def renew_rdv(rdv: RendezVous, nb_renew: int):
+def renew_rdv(rdv: RendezVous, ortho: User, nb_renew: int):
     list_rdv = []
     for i in range(nb_renew):
         serializer = RdvSerializer(data={
             "debut": rdv.debut + timedelta(weeks=i + 1),
             "fin": rdv.fin + timedelta(weeks=i + 1),
             "commentaire": '', "confirme": False, "patient": rdv.patient.id,
+            "ortho": ortho.id,
             "pris_par": RendezVous.Role.ORTHO
         })
         serializer.is_valid(raise_exception=True)

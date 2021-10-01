@@ -19,10 +19,7 @@ class Absence(models.Model):
         if self.debut >= self.fin:
             raise ValidationError({'date': "La date de fin ne peut être avant la date de début"})
 
-    def save(self, *args, **kwargs):
-        self.full_clean(exclude=['ortho'])
-        super().save(*args, **kwargs)
-    
+
     def __str__(self):
         return self.debut.strftime('%H:%M') + '-' + self.fin.strftime('%H:%M')
 

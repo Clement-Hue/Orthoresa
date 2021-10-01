@@ -21,16 +21,18 @@ def test_renew_rdv(ortho1_client, ortho_1, django_assert_num_queries):
     assert res.status_code == 201
     for i in range(len(res.data)):
         try:
-            RendezVous.objects.get(
+            renew_rdv = RendezVous.objects.get(
                 debut=rdv.debut + timedelta(days=7 * (i + 1)))
+            assert datetime.strptime(res.data[i]['debut'],
+                                     "%Y-%m-%dT%H:%M:%S%z") \
+                   == rdv.debut + timedelta(days=7 * (i + 1))
+            assert datetime.strptime(res.data[i]['fin'], "%Y-%m-%dT%H:%M:%S%z") \
+                   == rdv.fin + timedelta(days=7 * (i + 1))
+            assert res.data[i]['commentaire'] == rdv.commentaire
+            assert res.data[i]['confirme'] == False
+            assert res.data[i]['pris_par'] == RendezVous.Role.ORTHO
+            assert res.data[i]['patient'] == rdv.patient.id
+            assert res.data[i]['pseudo'] == rdv.patient.Patient.pseudo
+            assert res.data[i]['id'] == renew_rdv.id
         except RendezVous.DoesNotExist:
             assert False, "Le renouvellement du rendez-vous n'a pas eu lieux"
-        assert datetime.strptime(res.data[i]['debut'], "%Y-%m-%dT%H:%M:%S%z") \
-               == rdv.debut + timedelta(days=7 * (i + 1))
-        assert datetime.strptime(res.data[i]['fin'], "%Y-%m-%dT%H:%M:%S%z") \
-               == rdv.fin + timedelta(days=7 * (i + 1))
-        assert res.data[i]['commentaire'] == rdv.commentaire
-        assert res.data[i]['confirme'] == False
-        assert res.data[i]['pris_par'] == RendezVous.Role.ORTHO
-        assert res.data[i]['patient'] == rdv.patient.id
-        assert res.data[i]['pseudo'] == rdv.patient.Patient.pseudo

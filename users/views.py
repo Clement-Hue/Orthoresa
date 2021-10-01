@@ -11,7 +11,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import UntypedToken, RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenVerifyView
 
-from Ortho_panel.querysets import get_notifications
+from Ortho_panel.shared.querysets import get_notifications
 from Website import settings
 from Website.mixins import ApiErrorsMixin
 from .models import User

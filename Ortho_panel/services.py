@@ -9,7 +9,7 @@ from users.services import create_patient
 from users.tasks import (send_activation_email, send_createPatient_email)
 from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.models import RendezVous
-from .querysets import overlapping
+from Ortho_panel.shared.querysets import overlapping
 from .modules.rendez_vous.tasks import (send_rdv_email, send_rdv_change_email)
 from .utils import generate_password
 

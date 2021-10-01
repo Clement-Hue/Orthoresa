@@ -38,7 +38,7 @@ def overlapping(Model,debut,fin,ortho,instance=None):
         Q(debut__gt=debut, debut__lt=fin) |
         Q(fin__gt=debut, fin__lt=fin) |
         Q(debut__lte=debut,fin__gte=fin))
-    if instance is not None:
+    if instance is not None and isinstance(instance, Model):
         overlapping = overlapping.exclude(id=instance.id)
     return overlapping.exists()
 

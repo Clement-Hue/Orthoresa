@@ -24,11 +24,7 @@ urlpatterns = [
     path("patient/<int:patient_id>/activation/",PatientActivationView.as_view(),name="activation_patient"),
     path("patient/<int:patient_id>/supprime/",PatientSupprimeView.as_view(),name="supprime_patient"),
 
-    path("absence/create/",AbsenceCreateView.as_view(),name="create_absence"),
     path("absence/<int:abs_id>/",AbsenceDetailView.as_view(),name="detail_absence"),
-    path("absence/<int:abs_id>/renew/",AbsenceRenewView.as_view(),name="renouvel_absence"),
-    path("absence/<int:abs_id>/update/",AbsenceUpdateView.as_view(),name="update_absence"),
-    path("absence/<int:abs_id>/supprime/",AbsenceSupprimeView.as_view(),name="supprime_absence"),
 ]
 
 urlpatterns += defaultRouter.urls

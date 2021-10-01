@@ -3,18 +3,34 @@ from rest_framework.exceptions import ValidationError
 
 from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.models import RendezVous
-from Ortho_panel.querysets import overlapping
+from Ortho_panel.shared.querysets import overlapping
+from users.models import User
 from .tasks import send_rdv_email, send_rdv_change_email
 from Website.utils import DynamicFieldsModelSerializer
+from ...shared.validators import OverlappingValidator, StartEndDateValidator
+
+
+class CurrentOrtho:
+    requires_context = True
+    def __call__(self, serializer_field):
+        print(serializer_field.attrs)
+        return None
+
+
 
 
 class RdvSerializer(DynamicFieldsModelSerializer):
     pseudo = serializers.SerializerMethodField()
+    ortho = serializers.PrimaryKeyRelatedField(
+        write_only=True,
+        queryset=User.objects.all(),
+        default=serializers.CurrentUserDefault())
 
     class Meta:
         model = RendezVous
         fields = ["debut", "fin", "id", "commentaire", "patient","pris_par",
-                  "confirme", "pseudo" ]
+                  "confirme", "pseudo", "ortho" ]
+        validators = [OverlappingValidator(), StartEndDateValidator()]
 
     def get_pseudo(self, rdv):
         return rdv.patient.Patient.pseudo
@@ -25,23 +41,12 @@ class RdvSerializer(DynamicFieldsModelSerializer):
             send_rdv_email.delay(rdv.id)
         return rdv
 
-    def validate(self, data):
-        patient = data.get("patient") or getattr(self.instance, "patient")
-        ortho = patient.Patient.ortho
-        confirme = data.get("confirme")
-        debut = data.get("debut")
-        fin = data.get("fin")
+    def validate(self, attrs):
+        attrs.pop('ortho')
+        confirme = attrs.get("confirme")
         if getattr(self.instance, "confirme", False) is True and confirme is False:
             raise ValidationError('On ne peut déconfirmer un rendez-vous')
-        if overlapping(Absence, debut, fin, ortho):
-            raise ValidationError(
-                {'date': 'Une absence est déjà présente à cette heure'})
-        if overlapping(RendezVous, debut, fin, ortho, self.instance):
-            raise ValidationError(
-                {'date': 'Un rendez-vous est déjà présent à cette heure'})
-        if data["debut"] >= data["fin"]:
-            raise ValidationError("La date de fin ne peut être avant la date de début")
-        return data
+        return attrs
 
 
 class UpdateRdvSerializer(RdvSerializer):

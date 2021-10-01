@@ -4,13 +4,12 @@ from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.viewsets import GenericViewSet
 
 from Website.mixins import ApiErrorsMixin
 from Website.permissions import IsOrthoPermission
 from users.models import User, Patient
 from Ortho_panel.modules.absence.models import Absence
-from .querysets import get_absence
+from Ortho_panel.shared.querysets import get_absence
 from .services import (active_patient, update_patient, ajout_patient,
                        supprime_patient,
                        create_absence, update_absence, supprime_absence,
@@ -104,7 +103,7 @@ class AbsenceSupprimeView(ApiErrorsMixin, IsOrthoPermission, APIView):
         absence = get_object_or_404(
             Absence, pk=abs_id, ortho=self.request.user)
         supprime_absence(absence=absence)
-        return Response(status=status.HTTP_200_OK)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class AbsenceRenewView(ApiErrorsMixin, IsOrthoPermission, APIView):

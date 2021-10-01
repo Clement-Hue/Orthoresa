@@ -14,10 +14,12 @@ from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 @pytest.mark.django_db
 def test_update_rdv(ortho1_client, ortho_1, django_assert_num_queries):
-    rdv = RdvFactory(patient__details__ortho=ortho_1)
+    rdv = RdvFactory(patient__details__ortho=ortho_1,
+                     debut=datetime(year=2021, month=1, day=1, hour=10, minute=0,tzinfo=pytz.UTC),
+                     fin=datetime(year=2021, month=1, day=1, hour=10, minute=20,tzinfo=pytz.UTC))
     debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
     fin = datetime(year=2021, month=1, day=1, hour=10, minute=10,tzinfo=pytz.UTC)
-    with django_assert_num_queries(7):
+    with django_assert_num_queries(6):
         res = ortho1_client.put(reverse("rdv-detail", args=[rdv.id]), {
             "debut": debut, "fin": fin,
             "commentaire": "un commentaire", "raison": "vacance",
@@ -47,7 +49,8 @@ def test_update_rdv_sans_raison(ortho1_client, ortho_1 ):
 def test_reponse_update_rdv(ortho1_client, ortho_1):
     rdv = RdvFactory(patient__details__ortho=ortho_1)
     res = ortho1_client.put(reverse("rdv-detail", args=[rdv.id]), {
-        "debut": "2021-01-01T11:00", "fin": "2021-01-01T11:20",
+        "debut": datetime(2021,1,1, hour=11, tzinfo=pytz.UTC),
+        "fin": datetime(2021,1,1, hour=11, minute=20, tzinfo=pytz.UTC),
         "commentaire": "un commentaire", "raison": "vacance",
         "confirme": True
     })
@@ -64,9 +67,10 @@ def test_reponse_update_rdv(ortho1_client, ortho_1):
     }
 
 def test_deconfirme_rdv_(ortho1_client, ortho_1):
-    rdv = RdvFactory(patient__details__ortho=ortho_1, confirme= True)
+    rdv = RdvFactory(patient__details__ortho=ortho_1, confirme=True)
     res = ortho1_client.put(reverse("rdv-detail", args=[rdv.id]), {
-        "debut": "2021-01-01T11:00", "fin": "2021-01-01T11:20",
+        "debut": datetime(2021,1,1, hour=11, tzinfo=pytz.UTC),
+        "fin": datetime(2021,1,1, hour=11, minute=20, tzinfo=pytz.UTC),
         "commentaire": "un commentaire", "raison": "vacance",
         "confirme": False
     })
@@ -83,7 +87,8 @@ def test_overlap_rdv(ortho1_client, ortho_1 ):
         patient__details__ortho=ortho_1
     )
     res = ortho1_client.put(reverse("rdv-detail", args=[rdv.id]), {
-        "debut": "2021-02-01T09:30", "fin": "2021-02-01T10:10",
+        "debut": datetime(2021,2,1, hour=9, minute=30, tzinfo=pytz.UTC),
+        "fin": datetime(2021,2,1, hour=10, minute=10, tzinfo=pytz.UTC),
         "commentaire": "", "raison": "",
         "confirme": False
     })
@@ -91,17 +96,30 @@ def test_overlap_rdv(ortho1_client, ortho_1 ):
 
 @pytest.mark.django_db
 def test_overlap_abs(ortho1_client, ortho_1 ):
-    rdv = RdvFactory(patient__details__ortho=ortho_1)
+    rdv = RdvFactory(patient__details__ortho=ortho_1, id=1)
     AbsenceFactory(
+        id=1,
         debut=datetime(year=2021, month=2,
                        day=1, hour=10, minute=0, tzinfo=pytz.UTC),
         fin=datetime(year=2021, month=2,
                      day=1, hour=10, minute=20, tzinfo=pytz.UTC),
         ortho=ortho_1
-    ).save()
+    )
     res = ortho1_client.put(reverse("rdv-detail", args=[rdv.id]), {
-        "debut": "2021-02-01T09:30", "fin": "2021-02-01T10:10",
+        "debut": datetime(2021,2,1, hour=9, minute=30, tzinfo=pytz.UTC),
+        "fin": datetime(2021,2,1, hour=10, minute=10, tzinfo=pytz.UTC),
         "commentaire": "", "raison": "",
+        "confirme": False
+    })
+    assert res.status_code == 400
+
+@pytest.mark.django_db
+def test_debut_avant_fin(ortho1_client, ortho_1):
+    rdv = RdvFactory(patient__details__ortho=ortho_1)
+    res = ortho1_client.put(reverse("rdv-detail", args=[rdv.id]), {
+        "debut": datetime(2021,1,1, hour=11, minute=20, tzinfo=pytz.UTC),
+        "fin": datetime(2021,1,1, hour=11, tzinfo=pytz.UTC),
+        "commentaire": "un commentaire", "raison": "vacance",
         "confirme": False
     })
     assert res.status_code == 400
@@ -174,7 +192,7 @@ def test_supprime_rdv(ortho1_client, mocker: MockerFixture, patient1_ortho1, ort
     })
 
 def test_supprime_rdv_non_confirme(ortho1_client, mocker: MockerFixture, ortho_1):
-    rdv = RdvFactory(patient__details__ortho=ortho_1)
+    rdv = RdvFactory(patient__details__ortho=ortho_1, confirme=False)
     send = mocker.patch.object(RendezVousSupprime, "send")
     ortho1_client.delete(reverse("rdv-detail", args=[
         rdv.id]), {
