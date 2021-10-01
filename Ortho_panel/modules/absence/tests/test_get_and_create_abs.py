@@ -50,6 +50,12 @@ def test_create_abs(ortho1_client, ortho_1 ):
     assert str(abs.debut) == "2021-01-01 10:00:00+00:00"
     assert str(abs.fin) == "2021-01-01 10:20:00+00:00"
     assert abs.raison == "vacance"
+    assert res.data == {
+        "id": abs.id,
+        "debut": abs.debut.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fin": abs.fin.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "raison": abs.raison
+    }
 
 @pytest.mark.django_db
 def test_overlap_rdv(ortho1_client, ortho_1):

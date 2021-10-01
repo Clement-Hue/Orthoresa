@@ -10,15 +10,6 @@ from Website.utils import DynamicFieldsModelSerializer
 from ...shared.validators import OverlappingValidator, StartEndDateValidator
 
 
-class CurrentOrtho:
-    requires_context = True
-    def __call__(self, serializer_field):
-        print(serializer_field.attrs)
-        return None
-
-
-
-
 class RdvSerializer(DynamicFieldsModelSerializer):
     pseudo = serializers.SerializerMethodField()
     ortho = serializers.PrimaryKeyRelatedField(

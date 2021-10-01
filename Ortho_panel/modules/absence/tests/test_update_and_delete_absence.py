@@ -23,6 +23,12 @@ def test_update_abs(ortho1_client, ortho_1 ):
     assert abs.debut == debut
     assert abs.fin == fin
     assert abs.raison == "vacance"
+    assert res.data == {
+        "id": abs.id,
+        "debut": abs.debut.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fin": abs.fin.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "raison": abs.raison
+    }
 
 @pytest.mark.django_db
 def test_overlap_rdv(ortho1_client, ortho_1 ):
