@@ -15,11 +15,6 @@ class Absence(models.Model):
     })
     ortho = models.ForeignKey(User,on_delete=models.CASCADE, default=1)
 
-    def clean(self):
-        if self.debut >= self.fin:
-            raise ValidationError({'date': "La date de fin ne peut être avant la date de début"})
-
-
     def __str__(self):
         return self.debut.strftime('%H:%M') + '-' + self.fin.strftime('%H:%M')
 

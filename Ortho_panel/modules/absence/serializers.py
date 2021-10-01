@@ -18,5 +18,6 @@ class AbsSerializer(DynamicFieldsModelSerializer):
         fields = ["debut", "fin", "raison", "id", "ortho"]
         validators = [OverlappingValidator(), StartEndDateValidator()]
 
+
 class RenewAbsSerializer(serializers.Serializer):
     nb_renew = serializers.IntegerField(min_value=1, max_value=12)

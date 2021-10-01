@@ -1,6 +1,4 @@
 from datetime import timedelta
-from typing import List
-
 from django.db import transaction
 
 from Ortho_panel.modules.absence.models import Absence

@@ -8,15 +8,6 @@ from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
-def get_absence(*, ortho: User, date_debut:str, date_fin:str) -> Absence:
-    return Absence.objects.filter(ortho=ortho, fin__gte=date_debut, debut__lte=date_fin)
-
-def get_rendez_vous(*, ortho: User, date_debut:str, date_fin:str) -> RendezVous:
-     return RendezVous.objects.select_related('patient__Patient').filter(
-                patient__Patient__ortho=ortho, fin__gte=date_debut, debut__lte=date_fin
-            )
-
-
 def overlapping(Model,debut,fin,ortho,instance=None):
     """
     Check si il n'y a pas chevauchement avec une absence ou rdv avec l'agenda de l'ortho
