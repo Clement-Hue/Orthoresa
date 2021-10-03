@@ -12,11 +12,11 @@ export async function deletePatient(id: number) {
 }
 
 export async function activePatient(id: number) {
-    return axiosAuth.put(`/ortho/patient/${id}/activation/`);
+    return axiosAuth.post(`/ortho/patients/${id}/activation/`);
 }
 
 export async function getPatients(): Promise<PatientData[]> {
-    return axiosAuth.get('/ortho/patient/').then((res) => res.data);
+    return axiosAuth.get('/ortho/patients/').then((res) => res.data);
 }
 
 export async function createPatient(data: UserData): Promise<PatientData> {
@@ -24,5 +24,5 @@ export async function createPatient(data: UserData): Promise<PatientData> {
 }
 
 export async function getPatientsActive(): Promise<PatientActive[]> {
-    return axiosAuth.get('/ortho/patient/active/').then((res) => res.data);
+    return axiosAuth.get('/ortho/patients/active/').then((res) => res.data);
 }

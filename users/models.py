@@ -6,7 +6,8 @@ from django.db import models
 
 
 class UserManager(BaseUserManager):
-    def create_user(self, nom, prenom, email, numero_tel="", password=None, is_active=False, is_admin=False, is_ortho=False, is_staff=False):
+    def create_user(self, nom, prenom, email, numero_tel="", password=None
+                    , is_active=False, is_admin=False, is_ortho=False, is_staff=False):
         user_obj = self.model()
         user_obj.email = self.normalize_email(email)
         user_obj.nom = nom.title()

@@ -13,7 +13,7 @@ from .services import (active_patient, update_patient, ajout_patient,
 
 class PatientListeView(ApiErrorsMixin, IsOrthoPermission, ListAPIView):
     """
-    Affichage des patient et de leur duré de rendez-vous par défault dans le panel ortho
+    Affichage des patient et de leur durée de rendez-vous par défault dans le panel ortho
     """
 
     class OutputSerializer(serializers.ModelSerializer):
