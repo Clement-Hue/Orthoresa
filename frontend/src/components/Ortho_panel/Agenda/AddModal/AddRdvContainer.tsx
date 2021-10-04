@@ -6,7 +6,7 @@ import * as api from '#api';
 import * as actionsAlerte from '#actions/alerte';
 import RendezVousForm from '../share/RendezVousForm';
 import {
-    RdvData, ValidatedRdvData, Type, Mode, ErrorRdv, PatientActive,
+    RdvData, ValidatedRdvData, Type, Mode, ErrorRdv, PatientData,
 } from '#types';
 import { validateRdv, useFormValidation } from '#helpers';
 import { AppActions } from '#components/store/types/actions';
@@ -15,7 +15,7 @@ const AddRdvContainer: React.FC<Props> = ({
     date, heureDebut, heureFin, newEvent, closeModal, newRdvPlusOne,
 }: Props) => {
     const [errors, setErrors] = useState<ErrorRdv>({});
-    const [listPatient, setListPatient] = useState<PatientActive[]>([]);
+    const [listPatient, setListPatient] = useState<PatientData[]>([]);
     const initValues: RdvData = {
         date, heureDebut, heureFin, patient: 0, commentaire: '', confirme: true,
     };

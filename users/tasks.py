@@ -18,7 +18,7 @@ def send_activation_email(patient_id, ortho_id):
 
 
 @shared_task(autoretry_for=(SMTPException, User.DoesNotExist,))
-def send_createPatient_email(patient_id, ortho_id, password):
+def send_create_patient_email(patient_id, ortho_id, password):
     patient = User.objects.get(id=patient_id)
     ortho = User.objects.get(id=ortho_id)
     context = {

@@ -6,7 +6,7 @@ from django.db import transaction
 
 from users.models import User, Patient
 from users.services import create_patient
-from users.tasks import (send_activation_email, send_createPatient_email)
+from users.tasks import (send_activation_email, send_create_patient_email)
 from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 from Ortho_panel.shared.querysets import overlapping
@@ -44,7 +44,7 @@ def ajout_patient(*,
     password = generate_password()
     patient = create_patient(self_inscription=False, email=email, nom=nom, prenom=prenom,
                              numero_tel=numero_tel, ortho=ortho, password=password, is_active=True)
-    send_createPatient_email.delay(
+    send_create_patient_email.delay(
         patient_id=patient.id, ortho_id=ortho.id, password=password)
     return patient
 

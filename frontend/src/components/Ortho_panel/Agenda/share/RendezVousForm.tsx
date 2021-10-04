@@ -6,7 +6,7 @@ import {
 import { withStyles } from '@material-ui/core/styles';
 import { EMAIL_ALERTE } from '#helpers';
 import { ShowErrors, ButtonNormal } from '#share';
-import { ErrorRdv, RdvData, PatientActive } from '#types';
+import { ErrorRdv, RdvData, PatientData } from '#types';
 
 const styles = () => ({
     input: {
@@ -121,7 +121,7 @@ interface Props {
     alertMail: boolean,
     buttonText: string,
     errors: ErrorRdv,
-    listPatient?: Array<PatientActive>,
+    listPatient?: Array<PatientData>,
     values: RdvData,
     showSwitch?: boolean,
     loading?: boolean

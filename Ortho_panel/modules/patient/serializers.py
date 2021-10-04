@@ -1,22 +1,74 @@
+from datetime import timedelta
+
+from rest_framework import serializers
+from rest_framework.exceptions import ValidationError
+
+from Ortho_panel.utils import generate_password
 from Website.utils import DynamicFieldsModelSerializer
 from users.models import Patient, User
+from users.tasks import send_create_patient_email
 
 
-class UserSerializer(DynamicFieldsModelSerializer):
-    class Meta:
-        model = User
-        fields = ["nom", "prenom", "is_active", "is_ortho", "email", "numero_tel"]
-
-class PatientSerializer(DynamicFieldsModelSerializer):
-    patient = UserSerializer(fields=["id", "is_active", "email", "numero_tel"])
-
+class DetailsPatientSerializer(DynamicFieldsModelSerializer):
     class Meta:
         model = Patient
-        fields= ["rdv_duration", "pseudo", "patient"]
+        fields = ["rdv_duration", "pseudo"]
 
-    def to_representation(self, instance):
-        return {
-            "id": instance.patient.id, "is_active": instance.patient.is_active, "rdv_duration": str(instance.rdv_duration),
-            "pseudo": instance.pseudo, "email": instance.patient.email, "numeroTel": instance.patient.numero_tel
-        }
 
+class PatientSerializer(DynamicFieldsModelSerializer):
+    details = DetailsPatientSerializer(source="Patient", required=False)
+    ortho = serializers.PrimaryKeyRelatedField(
+        write_only=True,
+        queryset=User.objects.all(),
+        default=serializers.CurrentUserDefault())
+
+    class Meta:
+        model = User
+        fields = ["id", "is_active", "email", "numero_tel", "details",
+                  "nom", "prenom", "ortho"]
+        read_only_fields = ["is_active"]
+        flat_fields = ["details"]
+
+    def validate(self, attrs):
+        durations = [
+            timedelta(minutes=15),
+            timedelta(minutes=30),
+            timedelta(minutes=45),
+            timedelta(minutes=60),
+            timedelta(hours=1, minutes=15),
+            timedelta(hours=1, minutes=30),
+            timedelta(hours=1, minutes=45),
+            timedelta(hours=2)
+        ]
+        details = attrs.get("Patient")
+        if details:
+            if details['rdv_duration'] and details['rdv_duration'] not in durations:
+                raise ValidationError("Durée invalide")
+        return attrs
+
+
+
+    def create(self, validated_data):
+        password = generate_password()
+        ortho = validated_data.pop("ortho")
+        pat = User.objects.create_patient(email=validated_data.get("email"),
+                                  password=password, numero_tel=validated_data.get("numero_tel"),
+                                  nom=validated_data.get("nom"),
+                                  ortho=ortho,
+                                  prenom=validated_data.get("prenom"),
+                                  is_ortho=False, is_active=True)
+        send_create_patient_email.delay(
+            patient_id=pat.id, ortho_id=ortho.id, password=password)
+        return pat
+
+    def update(self, instance, validated_data):
+        instance.prenom = validated_data.get("prenom", instance.prenom)
+        instance.nom = validated_data.get("nom", instance.nom)
+        instance.email = validated_data.get("email", instance.email)
+        instance.numero_tel = validated_data.get("numero_tel", instance.numero_tel)
+        instance.save()
+        details = validated_data.get("Patient", instance.Patient)
+        instance.Patient.rdv_duration = details.get("rdv_duration", instance.Patient.rdv_duration)
+        instance.Patient.pseudo = details.get("pseudo", instance.Patient.pseudo)
+        instance.Patient.save()
+        return instance

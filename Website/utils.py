@@ -188,6 +188,28 @@ class DynamicFieldsModelSerializer(serializers.ModelSerializer):
     A ModelSerializer that takes an additional `fields` argument that
     controls which fields should be displayed.
     """
+    '''
+    def to_internal_value(self, data):
+        internal = {}
+        for field in getattr(self.Meta, "flat_fields", []):
+            nested = {}
+            for key in self.fields[field].Meta.fields:
+                if key in data:
+                    nested[key] = data.pop(key)
+            internal[field] = nested
+
+        internal = dict(super().to_internal_value(data), **internal)
+        return internal
+    '''
+
+
+    def to_representation(self, instance):
+        rep = super().to_representation(instance)
+        for field in getattr(self.Meta, "flat_fields", []):
+            flat = rep.pop(field)
+            for key in flat:
+                rep[key] = flat[key]
+        return rep
 
     def __init__(self, *args, **kwargs):
         # Don't pass the 'fields' arg up to the superclass

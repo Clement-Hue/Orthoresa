@@ -1,8 +1,3 @@
-export interface PatientActive {
-    id: number,
-    pseudo: string
-}
-
 export interface ValidatedPatientData {
     rdvDuration?: string,
     pseudo?: string,

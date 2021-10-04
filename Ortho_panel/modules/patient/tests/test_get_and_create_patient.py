@@ -4,7 +4,6 @@ from numbers import Number
 
 from pytest_mock import MockerFixture
 
-from Ortho_panel import utils
 from users.emails import ActivationEmail, CreatePatientEmail
 from users.factories import PatientFactory
 from users.models import User
@@ -16,10 +15,11 @@ def test_get_list_patient(ortho1_client, list_patient):
     assert res.status_code == 200
     assert len(res.data) == 2
     assert isinstance(res.data[0]['id'], Number)
-    assert res.data[0]['rdv_duration'] == "0:30:00"
+    assert res.data[0]['rdv_duration'] == "00:30:00"
     assert res.data[0]['pseudo'] == "Anais Roger"
     assert res.data[0]['is_active'] == True
-    assert res.data[0]['numeroTel'] == "0362125487"
+    assert res.data[0]['numero_tel'] == "0362125487"
+
 
 @pytest.mark.django_db
 def test_get_list_patient_active(ortho1_client, list_patient):
@@ -27,10 +27,11 @@ def test_get_list_patient_active(ortho1_client, list_patient):
     assert res.status_code == 200
     assert len(res.data) == 1
     assert isinstance(res.data[0]['id'], Number)
-    assert res.data[0]['rdv_duration'] == "0:30:00"
+    assert res.data[0]['rdv_duration'] == "00:30:00"
     assert res.data[0]['pseudo'] == "Anais Roger"
     assert res.data[0]['is_active'] == True
-    assert res.data[0]['numeroTel'] == "0362125487"
+    assert res.data[0]['numero_tel'] == "0362125487"
+
 
 @pytest.mark.django_db
 def test_activating_patient(ortho1_client, ortho_1, mocker: MockerFixture):
@@ -57,12 +58,13 @@ def test_patient_deja_active(ortho1_client, ortho_1, mocker: MockerFixture):
     send.assert_not_called()
 
 
+@pytest.mark.django_db
 def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture):
     password = "password123!"
     send = mocker.patch.object(CreatePatientEmail, "send")
     email = mocker.patch.object(CreatePatientEmail, "__init__", return_value=None)
-    mocker.patch("Ortho_panel.services.generate_password", return_value=password)
-    res = ortho1_client.post(reverse("create_patient"), {
+    mocker.patch("Ortho_panel.modules.patient.serializers.generate_password", return_value=password)
+    res = ortho1_client.post(reverse("patient-list"), {
         "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
         "email": "pierre@hotmail.fr"
     })
@@ -79,3 +81,16 @@ def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture):
         "patient": pat,
         "password": password
     })
+
+@pytest.mark.django_db
+def test_create_patient_reponse(ortho1_client):
+    res = ortho1_client.post(reverse("patient-list"), {
+        "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
+        "email": "pierre@hotmail.fr"
+    })
+    assert res.data['nom'] == "Pierre"
+    assert res.data['prenom'] == "Emmanuel"
+    assert res.data['numero_tel'] == ""
+    assert res.data['email'] == "pierre@hotmail.fr"
+    assert res.data['rdv_duration'] == "00:30:00"
+    assert res.data['pseudo'] == "Emmanuel Pierre"

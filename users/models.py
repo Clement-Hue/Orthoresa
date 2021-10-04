@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, User
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -31,6 +31,11 @@ class UserManager(BaseUserManager):
                                       is_active=True, is_admin=True, is_ortho=False, is_staff=True)
         super_user.is_superuser = True
         return super_user
+
+    def create_patient(self, ortho: User, **kwargs):
+        patient = self.create_user(**kwargs)
+        Patient.objects.create(patient=patient, ortho=ortho)
+        return patient
 
     def create(self, **kwargs):
         return self.create_user(**kwargs)
@@ -98,7 +103,7 @@ class Patient(models.Model):
         User, on_delete=models.CASCADE, primary_key=True, related_name='Patient')
     ortho = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='Ortho')
-    rdv_duration = models.DurationField(default=timedelta(minutes=30))
+    rdv_duration = models.DurationField(default=timedelta(minutes=30) )
     pseudo = models.CharField(default='', max_length=255)
 
     def __str__(self):
