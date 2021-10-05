@@ -11,7 +11,7 @@ import { Feedback, ConfirmDialog } from '#components/share';
 import { ListPatientActive, ListPatientNonActive } from './Liste';
 import * as actionsAlerte from '#actions/alerte';
 import {
-    SocketPatientData, SocketEvent, ValidatedPatientData, PatientData, SocketRdvData,
+    SocketPatientData, SocketEvent, ValidatedDetailsPatientData, PatientData, SocketRdvData,
 } from '#types';
 import { formatServError } from '#helpers';
 import { AppState } from '#components/store/store';
@@ -97,7 +97,7 @@ class ListPatientPage extends Component<Props, State> {
      * @param data: data a envoyé
      * @param patientId: id du patient
      */
-    async updatePatient({ pseudo, rdvDuration }: ValidatedPatientData, patientId: number) {
+    async updatePatient({ pseudo, rdvDuration }: ValidatedDetailsPatientData, patientId: number) {
         try {
             await api.updatePatient(patientId, { pseudo, rdvDuration });
             this.setState((state) => {

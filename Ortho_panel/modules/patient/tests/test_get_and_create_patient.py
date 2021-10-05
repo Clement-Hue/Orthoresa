@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 from django.urls import reverse
 from numbers import Number
@@ -59,15 +61,16 @@ def test_patient_deja_active(ortho1_client, ortho_1, mocker: MockerFixture):
 
 
 @pytest.mark.django_db
-def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture):
+def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture, django_assert_num_queries):
     password = "password123!"
     send = mocker.patch.object(CreatePatientEmail, "send")
     email = mocker.patch.object(CreatePatientEmail, "__init__", return_value=None)
     mocker.patch("Ortho_panel.modules.patient.serializers.generate_password", return_value=password)
-    res = ortho1_client.post(reverse("patient-list"), {
-        "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
-        "email": "pierre@hotmail.fr"
-    })
+    with django_assert_num_queries(9):
+        res = ortho1_client.post(reverse("patient-list"), {
+            "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
+            "email": "pierre@hotmail.fr"
+        })
     pat = User.objects.last()
     assert res.status_code == 201
     assert pat.check_password(password) is True
@@ -75,12 +78,26 @@ def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture):
     assert pat.prenom == "Emmanuel"
     assert pat.numero_tel == ""
     assert pat.email == "pierre@hotmail.fr"
+    assert pat.Patient.pseudo == "Emmanuel Pierre"
+    assert pat.Patient.rdv_duration == timedelta(minutes=30)
     send.assert_called_with(to=[pat.email])
     email.assert_called_with(context={
         "ortho": ortho_1,
         "patient": pat,
         "password": password
     })
+
+@pytest.mark.django_db
+def test_create_patient_avec_rdv_duration(ortho1_client):
+    res = ortho1_client.post(reverse("patient-list"), {
+        "nom": "Richard", "prenom": "Pierre", "numero_tel": "",
+        "email": "pierre@hotmail.fr", "details": {"rdv_duration": "00:45:00"}
+
+    })
+    pat = User.objects.last()
+    assert pat.Patient.rdv_duration == timedelta(minutes=45)
+    assert pat.Patient.pseudo == "Pierre Richard"
+
 
 @pytest.mark.django_db
 def test_create_patient_reponse(ortho1_client):
@@ -94,3 +111,10 @@ def test_create_patient_reponse(ortho1_client):
     assert res.data['email'] == "pierre@hotmail.fr"
     assert res.data['rdv_duration'] == "00:30:00"
     assert res.data['pseudo'] == "Emmanuel Pierre"
+
+def test_invalid_numero_tel(ortho1_client):
+    res = ortho1_client.post(reverse("patient-list"), {
+        "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "fff",
+        "email": "pierre@hotmail.fr"
+    })
+    assert res.status_code == 400

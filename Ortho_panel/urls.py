@@ -1,10 +1,8 @@
-from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from .modules.absence.views import AbsenceViewSet
 from .modules.patient.views import PatientViewSet
 from .modules.rendez_vous.views import RdvViewSet
-from .views import PatientUpdateView
 
 from .modules.parametre.views import ParametreViewSet
 

@@ -1,11 +1,12 @@
 import axiosAuth from '#components/Axios';
 import {
-    ValidatedPatientData, PatientData, UserData,
+    ValidatedDetailsPatientData, PatientData, UserData,
 } from '#types';
 
-export async function updatePatient(id: number, data: ValidatedPatientData, partial = false) {
+export async function updatePatient(id: number, data: ValidatedDetailsPatientData
+    , partial = false) {
     const method = partial ? 'patch' : 'put';
-    return axiosAuth[method](`/ortho/patient/${id}/update/`, data);
+    return axiosAuth[method](`/ortho/patients/${id}/`, { details: data });
 }
 
 export async function deletePatient(id: number) {

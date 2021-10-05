@@ -17,11 +17,12 @@ def test_delete_patient(ortho1_client, ortho_1):
 
 
 @pytest.mark.django_db
-def test_update_patient(ortho1_client, ortho_1):
+def test_update_patient(ortho1_client, ortho_1, django_assert_num_queries):
     pat = PatientFactory(details__ortho=ortho_1)
-    res = ortho1_client.patch(reverse("patient-detail", args=[pat.id]), {
-        "details": {"rdvDuration": "00:15:00", "pseudo": "titi"}
-    })
+    with django_assert_num_queries(7):
+        res = ortho1_client.patch(reverse("patient-detail", args=[pat.id]), {
+            "details": {"rdvDuration": "00:15:00", "pseudo": "titi"}
+        })
     pat.refresh_from_db()
     assert res.status_code == 200
     assert pat.Patient.rdv_duration == timedelta(minutes=15)

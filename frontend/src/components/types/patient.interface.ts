@@ -1,4 +1,4 @@
-export interface ValidatedPatientData {
+export interface ValidatedDetailsPatientData {
     rdvDuration?: string,
     pseudo?: string,
 }
