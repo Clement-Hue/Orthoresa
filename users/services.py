@@ -49,7 +49,7 @@ def create_patient(*,
     if self_inscription:
         channel_layer = get_channel_layer()
         pat = {
-            "id": patient.id, "rdvDuration":  str(patient.Patient.rdv_duration),
+            "id": patient.id, "rdv_duration":  str(patient.Patient.rdv_duration),
             "pseudo": patient.Patient.pseudo, "isActive":  patient.is_active,
         }
         async_to_sync(channel_layer.group_send)(
