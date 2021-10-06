@@ -99,7 +99,7 @@ class ListPatientPage extends Component<Props, State> {
      */
     async updatePatient({ pseudo, rdvDuration }: ValidatedDetailsPatientData, patientId: number) {
         try {
-            await api.updatePatient(patientId, { pseudo, rdvDuration });
+            await api.updatePatient(patientId, { pseudo, rdvDuration }, { partial: true });
             this.setState((state) => {
                 const listPatient = [...state.listPatient];
                 const index = listPatient.findIndex((pat) => pat.id === patientId);

@@ -11,7 +11,7 @@ from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 from Ortho_panel.shared.querysets import overlapping
 from .modules.rendez_vous.tasks import (send_rdv_email, send_rdv_change_email)
-from Ortho_panel.utils import generate_password
+from Ortho_panel.shared.utils import generate_password
 
 
 def active_patient(*,
@@ -115,7 +115,6 @@ def supprime_absence(*,
                      absence: Absence
                      ):
     absence.delete()
-    return
 
 
 @transaction.atomic

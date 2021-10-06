@@ -14,7 +14,7 @@ class UserFactory(DjangoModelFactory):
     prenom = factory.Faker("first_name")
     numero_tel = ""
     password = factory.PostGenerationMethodCall('set_password', 'password123!')
-    email = factory.LazyAttribute(lambda obj: f"{obj.nom}@hotmail.fr" )
+    email = factory.Faker("email")
     is_active = True
 
 

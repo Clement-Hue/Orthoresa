@@ -17,7 +17,7 @@ def test_delete_patient(ortho1_client, ortho_1):
 
 
 @pytest.mark.django_db
-def test_update_patient(ortho1_client, ortho_1, django_assert_num_queries):
+def test_partial_update_patient(ortho1_client, ortho_1, django_assert_num_queries):
     pat = PatientFactory(details__ortho=ortho_1)
     with django_assert_num_queries(7):
         res = ortho1_client.patch(reverse("patient-detail", args=[pat.id]), {

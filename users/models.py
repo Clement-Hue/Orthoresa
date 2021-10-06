@@ -34,7 +34,7 @@ class UserManager(BaseUserManager):
 
     @transaction.atomic
     def create_patient(self, ortho: User,details = {}, **kwargs):
-        patient = self.create_user(**kwargs)
+        patient = self.create_user(is_ortho=False,**kwargs)
         Patient.objects.create(patient=patient, ortho=ortho, **details)
         return patient
 
@@ -100,6 +100,8 @@ class User(AbstractBaseUser):
 
 
 class Patient(models.Model):
+    class Meta:
+        db_table = "patient_details"
     patient = models.OneToOneField(
         User, on_delete=models.CASCADE, primary_key=True, related_name='Patient')
     ortho = models.ForeignKey(

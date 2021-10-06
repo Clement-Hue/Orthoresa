@@ -3,9 +3,9 @@ import {
     ValidatedDetailsPatientData, PatientData, UserData,
 } from '#types';
 
-export async function updatePatient(id: number, data: ValidatedDetailsPatientData
-    , partial = false) {
-    const method = partial ? 'patch' : 'put';
+export async function updatePatient(id: number, data: ValidatedDetailsPatientData,
+    options = { partial: false }) {
+    const method = options.partial ? 'patch' : 'put';
     return axiosAuth[method](`/ortho/patients/${id}/`, { details: data });
 }
 

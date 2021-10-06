@@ -28,7 +28,8 @@ class OrthoConsumer(AsyncJsonWebsocketConsumer):
         await self.send_json(message)
 
     async def disconnect(self, code):
-        await self.channel_layer.group_discard(
-            self.scope['user'].group_name,
-            self.channel_name
-        )
+        if not self.scope["user"].is_anonymous:
+            await self.channel_layer.group_discard(
+                self.scope['user'].group_name,
+                self.channel_name
+            )

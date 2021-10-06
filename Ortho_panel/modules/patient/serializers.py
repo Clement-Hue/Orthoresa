@@ -4,7 +4,7 @@ from django.db import transaction
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
-from Ortho_panel.utils import generate_password
+from Ortho_panel.shared.utils import generate_password
 from Website.utils import DynamicFieldsModelSerializer
 from users.models import Patient, User
 from users.serializers import UserSerializer
@@ -46,18 +46,15 @@ class PatientSerializer(UserSerializer):
         read_only_fields = ["is_active"]
         flat_fields = ["details"]
 
-
     def create(self, validated_data):
         password = generate_password()
         ortho = validated_data.pop("ortho")
         details = validated_data.get("Patient", {})
         pat = User.objects.create_patient(email=validated_data.get("email"),
                                           password=password, numero_tel=validated_data.get("numero_tel"),
-                                          nom=validated_data.get("nom"),
-                                          ortho=ortho,
+                                          nom=validated_data.get("nom"), ortho=ortho,
                                           prenom=validated_data.get("prenom"),
-                                          is_ortho=False, is_active=True,
-                                          details=details)
+                                          is_active=True, details=details)
         send_create_patient_email.delay(
             patient_id=pat.id, ortho_id=ortho.id, password=password)
         return pat
