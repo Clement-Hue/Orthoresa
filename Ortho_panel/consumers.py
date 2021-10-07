@@ -1,13 +1,13 @@
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
-from Website.mixins import ConsumerCamelCaseMixin
+from Website.mixins import JsonWebsocket
 
 RDV_CANCELED = "RDV_CANCELED"
 RDV_CREATED = "RDV_CREATED"
 NEW_PATIENT = "NEW_PATIENT"
 
 
-class OrthoConsumer(ConsumerCamelCaseMixin, AsyncJsonWebsocketConsumer):
+class OrthoConsumer(JsonWebsocket):
 
     async def connect(self):
         user = self.scope['user']

@@ -7,6 +7,7 @@ from django.db import transaction
 
 from Ortho_panel.consumers import NEW_PATIENT
 from Ortho_panel.modules.parametre.models import HoraireJour, ParametreOrtho
+from Ortho_panel.modules.patient.serializers import PatientSerializer
 from .models import User, Patient
 from .tasks import send_resetPassword_email
 from .utils import decode_uid
@@ -48,15 +49,12 @@ def create_patient(*,
     # notification à l'ortho qu'un patient s'est inscrit par lui-même
     if self_inscription:
         channel_layer = get_channel_layer()
-        pat = {
-            "id": patient.id, "rdv_duration":  str(patient.Patient.rdv_duration),
-            "pseudo": patient.Patient.pseudo, "isActive":  patient.is_active,
-        }
+        serializer = PatientSerializer(patient)
         async_to_sync(channel_layer.group_send)(
             ortho.group_name, {
                 "type": "ortho_notification",
                 "event": NEW_PATIENT,
-                "patient": pat
+                "patient": serializer.data
             }
         )
     return patient

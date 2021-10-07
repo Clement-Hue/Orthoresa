@@ -1,3 +1,4 @@
+from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from djangorestframework_camel_case.util import camelize
 from rest_framework import exceptions as rest_exceptions
 from django.core.exceptions import ValidationError
@@ -51,7 +52,7 @@ class UserLookupUpMixin:
             self.kwargs['pk'] = self.request.user.pk
         return super().get_object()
 
-class ConsumerCamelCaseMixin:
+class JsonWebsocket(AsyncJsonWebsocketConsumer):
     async def send_json(self, content, close=False):
         """
         Encode the given content as JSON and send it to the client.
