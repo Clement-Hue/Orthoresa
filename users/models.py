@@ -1,7 +1,8 @@
 from datetime import timedelta
 
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, User
-from django.core.exceptions import ValidationError
+from django.contrib.auth.password_validation import validate_password
+from rest_framework.exceptions import ValidationError
 from django.db import models, transaction
 
 
@@ -33,7 +34,9 @@ class UserManager(BaseUserManager):
         return super_user
 
     @transaction.atomic
-    def create_patient(self, ortho: User,details = {}, **kwargs):
+    def create_patient(self, ortho: User, details=None, **kwargs):
+        if details is None:
+            details = {}
         patient = self.create_user(is_ortho=False,**kwargs)
         Patient.objects.create(patient=patient, ortho=ortho, **details)
         return patient

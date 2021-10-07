@@ -1,9 +1,12 @@
 from datetime import timedelta
 
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from django.db import transaction
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
+from Ortho_panel.consumers import NEW_PATIENT
 from Ortho_panel.shared.utils import generate_password
 from Website.utils import DynamicFieldsModelSerializer
 from users.models import Patient, User
@@ -71,3 +74,35 @@ class PatientSerializer(UserSerializer):
         instance.Patient.pseudo = details.get("pseudo", instance.Patient.pseudo)
         instance.Patient.save()
         return instance
+
+
+class RegistrationPatientSerializer(UserSerializer):
+    ortho = serializers.PrimaryKeyRelatedField(write_only=True ,queryset=User.objects.all() )
+
+    class Meta:
+        model = User
+        fields = ["nom", "prenom", "numero_tel", "password", "email", "ortho"]
+        extra_kwargs = {
+            'password': {'write_only': True},
+        }
+
+    def create(self, validated_data):
+        ortho = validated_data.get("ortho")
+        pat = User.objects.create_patient(email=validated_data.get("email"),
+                                          password=validated_data.get("password"),
+                                          numero_tel=validated_data.get("numero_tel"),
+                                          nom=validated_data.get("nom"),
+                                          ortho=ortho,
+                                          prenom=validated_data.get("prenom"),
+                                          is_active=False)
+
+        channel_layer = get_channel_layer()
+        serializer = PatientSerializer(pat)
+        async_to_sync(channel_layer.group_send)(
+            ortho.group_name, {
+                "type": "ortho_notification",
+                "event": NEW_PATIENT,
+                "patient": serializer.data
+            }
+        )
+        return pat
