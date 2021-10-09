@@ -15,7 +15,7 @@ class RenewSerializer(serializers.Serializer):
 
     @property
     def data(self):
-        return self._data
+        return getattr(self, "_data", [])
 
     @abstractmethod
     def get_serializer(self, instance, week=0):

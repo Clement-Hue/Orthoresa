@@ -1,20 +1,16 @@
 from rest_framework import mixins, status
-from rest_framework.viewsets import GenericViewSet
 from rest_framework.response import Response
 
-from .filters import RdvFilter
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 from .serializers import RdvSerializer, \
     UpdateRdvSerializer, DeleteRdvSerializer, RenewRdvSerializer
 from Website.permissions import IsOrtho
-from ...shared.mixins import RenewModelMixin
+from ...shared.viewsets import EventModelViewSet
 
 
-class RdvViewSet(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixin,
-                 mixins.ListModelMixin, RenewModelMixin):
+class RdvViewSet(EventModelViewSet):
     serializer_class = RdvSerializer
     permission_classes = [IsOrtho]
-    filterset_class = RdvFilter
 
     def get_queryset(self):
         ortho = getattr(self.request, 'user', None)

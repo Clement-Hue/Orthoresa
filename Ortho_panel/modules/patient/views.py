@@ -5,12 +5,13 @@ from rest_framework.viewsets import GenericViewSet
 
 from Ortho_panel.modules.patient.serializers import PatientSerializer, RegistrationPatientSerializer
 from Ortho_panel.modules.patient.services import active_patient
+from Ortho_panel.shared.mixins import RegistrationMixin
 from Website.permissions import IsOrtho
 from users.models import User
 
 
 class PatientViewSet(GenericViewSet, mixins.ListModelMixin, mixins.UpdateModelMixin,
-                     mixins.CreateModelMixin, mixins.DestroyModelMixin):
+                     mixins.CreateModelMixin, mixins.DestroyModelMixin, RegistrationMixin):
     permission_classes = [IsOrtho]
 
     def get_serializer_class(self):
@@ -34,10 +35,3 @@ class PatientViewSet(GenericViewSet, mixins.ListModelMixin, mixins.UpdateModelMi
         patient = self.get_object()
         active_patient(ortho=self.request.user, patient=patient)
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-    @action(detail=False, methods=["post"], permission_classes=[permissions.AllowAny])
-    def registration(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(data=serializer.data, status=status.HTTP_201_CREATED)

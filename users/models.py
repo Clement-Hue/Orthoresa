@@ -1,10 +1,10 @@
 from datetime import timedelta
 
+from django.apps import apps
+
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, User
-from django.contrib.auth.password_validation import validate_password
 from rest_framework.exceptions import ValidationError
 from django.db import models, transaction
-
 
 class UserManager(BaseUserManager):
     def create_user(self, nom, prenom, email, numero_tel="", password=None
@@ -22,9 +22,19 @@ class UserManager(BaseUserManager):
         user_obj.save()
         return user_obj
 
-    def create_ortho(self, nom, prenom, email, password):
-        ortho_user = self.create_user(
-            nom=nom, prenom=prenom, email=email, password=password, is_ortho=True)
+    def create_ortho(self, **kwargs):
+        ortho_user = self.create_user(is_ortho=True, **kwargs)
+        HoraireJour = apps.get_model("Ortho_panel", "HoraireJour")
+        ParametreOrtho = apps.get_model("Ortho_panel", "ParametreOrtho")
+        lundi = HoraireJour.objects.create()
+        mardi = HoraireJour.objects.create()
+        mercredi = HoraireJour.objects.create()
+        jeudi = HoraireJour.objects.create()
+        vendredi = HoraireJour.objects.create()
+        samedi = HoraireJour.objects.create()
+        ParametreOrtho.objects.create(
+            lundi=lundi, mardi=mardi, mercredi=mercredi, jeudi=jeudi, vendredi=vendredi,
+            samedi=samedi, ortho=ortho_user)
         return ortho_user
 
     def create_superuser(self, nom, prenom, email, numero_tel, password):
@@ -43,7 +53,6 @@ class UserManager(BaseUserManager):
 
     def create(self, **kwargs):
         return self.create_user(**kwargs)
-
 
 class User(AbstractBaseUser):
     nom = models.CharField(max_length=20)
@@ -119,3 +128,4 @@ class Patient(models.Model):
         if self.pseudo == '':
             self.pseudo = f"{self.patient.prenom} {self.patient.nom}"
         super().save(*args, **kwargs)
+

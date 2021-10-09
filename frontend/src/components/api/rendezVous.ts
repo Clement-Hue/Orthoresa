@@ -3,13 +3,13 @@ import { ValidatedRdvData, RdvPatient } from '#types';
 import axiosAuth from '#components/Axios';
 
 export async function getRdvs(start: Date, end: Date): Promise<ValidatedRdvData[]> {
-    return axiosAuth.get('/ortho/rendez-vous/',
+    return axiosAuth.get('/rendez-vous/',
         { params: { debut: moment(start).format('YYYY-MM-DD'), fin: moment(end).format('YYYY-MM-DD') } })
         .then((res) => res.data);
 }
 
 export async function updateRdv(id: number, data: ValidatedRdvData): Promise<ValidatedRdvData> {
-    return axiosAuth.put(`/ortho/rendez-vous/${id}/`, data).then((res) => res.data);
+    return axiosAuth.put(`/rendez-vous/${id}/`, data).then((res) => res.data);
 }
 
 /* le patient annule un rendez-vous */
@@ -23,16 +23,16 @@ export async function getRdvsPatient(): Promise<RdvPatient[]> {
 }
 
 export async function renewRdv(id: number, nbRenew: number): Promise<ValidatedRdvData[]> {
-    return axiosAuth.post(`/ortho/rendez-vous/${id}/renew/`, { nbRenew }).then((res) => res.data);
+    return axiosAuth.post(`/rendez-vous/${id}/renew/`, { nbRenew }).then((res) => res.data);
 }
 
 /* l'orhto supprime un rendez-vous */
 export async function deleteRdv(id: number, raison: string) {
-    return axiosAuth.delete(`/ortho/rendez-vous/${id}/`, { data: { raison } });
+    return axiosAuth.delete(`/rendez-vous/${id}/`, { data: { raison } });
 }
 
 export async function createRdv(data: ValidatedRdvData):Promise<ValidatedRdvData> {
-    return axiosAuth.post('/ortho/rendez-vous/', data).then((res) => res.data);
+    return axiosAuth.post('/rendez-vous/', data).then((res) => res.data);
 }
 
 export async function prendreRdv(data: { debut: Date }): Promise<RdvPatient> {

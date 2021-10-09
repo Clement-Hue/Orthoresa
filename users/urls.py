@@ -3,9 +3,8 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-from .views import (PatientRegistrationView, ListeOrthoView,
-                    InitiateResetPasswordView, ResetPasswordView,
-                    OrthoRegistrationView, MyTokenObtainPairView,
+from .views import (InitiateResetPasswordView, ResetPasswordView,
+                    MyTokenObtainPairView,
                     MyTokenVerifyView, UserDetailView, UserUpdateView,
                     UserChangePasswordView, UserSupprimeView)
 
@@ -18,10 +17,7 @@ urlpatterns = [
     path("user/supprime", UserSupprimeView.as_view(), name="user_supprime"),
     path("user/update/", UserUpdateView.as_view(), name="user_update"),
     path("user/change_password/", UserChangePasswordView.as_view(), name="user_changePassword"),
-    path("registration/", PatientRegistrationView.as_view(), name="patient_registration"),
-    path("registration/ortho/", OrthoRegistrationView.as_view(), name="ortho_registration"),
 
-    path("liste_ortho/", ListeOrthoView.as_view(), name="liste_ortho"),
     path("initiate_reset_password/", InitiateResetPasswordView.as_view(), name="initiate_reset_password"),
     path("reset_password/", ResetPasswordView.as_view(), name="reset_password")
 ]

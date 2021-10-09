@@ -117,63 +117,6 @@ class UserChangePasswordView(ApiErrorsMixin, APIView):
         return Response(status=status.HTTP_200_OK)
 
 
-class PatientRegistrationView(ApiErrorsMixin, APIView):
-    """
-    Endpoint pour l'inscription des patients 
-    """
-    permission_classes = [permissions.AllowAny]
-
-    class InputSerializer(serializers.Serializer):
-        nom = serializers.CharField()
-        prenom = serializers.CharField()
-        numero_tel = serializers.CharField(required=False, allow_blank=True)
-        email = serializers.EmailField()
-        password = serializers.CharField()
-        ortho = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_ortho=True),
-                                                   error_messages={"null": "Veuillez selectionner une orthophoniste"})
-
-    def post(self, request):
-        serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        create_patient(**serializer.validated_data)
-        return Response(status=status.HTTP_201_CREATED)
-
-
-class OrthoRegistrationView(ApiErrorsMixin, APIView):
-    """
-    Endpoint pour l'inscription des orthos
-    """
-    permission_classes = [permissions.AllowAny]
-
-    class InputSerializer(serializers.Serializer):
-        nom = serializers.CharField()
-        prenom = serializers.CharField()
-        numero_tel = serializers.CharField(required=False, allow_blank=True)
-        email = serializers.EmailField()
-        password = serializers.CharField()
-
-    def post(self, request):
-        serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        create_ortho(**serializer.validated_data)
-        return Response(status=status.HTTP_201_CREATED)
-
-
-class ListeOrthoView(ApiErrorsMixin, ListAPIView):
-    """
-    Liste des orthophoniste disponible que le patient doit selectionner lors
-    de l'inscription
-    """
-    class OutputSerializer(serializers.ModelSerializer):
-        class Meta:
-            model = User
-            fields = ['id', 'nom', 'prenom']
-
-    serializer_class = OutputSerializer
-    permission_classes = [permissions.AllowAny]
-    queryset = User.objects.filter(is_ortho=True, is_active=True)
-
-
 class InitiateResetPasswordView(ApiErrorsMixin, APIView):
     """
     Check si l'email envoyé est correct si oui envoie un mail de rénitialisation 

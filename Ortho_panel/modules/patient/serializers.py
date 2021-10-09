@@ -85,7 +85,7 @@ class RegistrationPatientSerializer(UserSerializer):
     def save(self):
         assert self.instance is None, "This serializer doesn't update an existing instance"
         ortho = self.validated_data.get("ortho")
-        pat = User.objects.create_patient(email=self.validated_data.get("email"),
+        self.instance = User.objects.create_patient(email=self.validated_data.get("email"),
                                           password=self.validated_data.get("password"),
                                           numero_tel=self.validated_data.get("numero_tel"),
                                           nom=self.validated_data.get("nom"),
@@ -94,7 +94,7 @@ class RegistrationPatientSerializer(UserSerializer):
                                           is_active=False)
 
         channel_layer = get_channel_layer()
-        serializer = PatientSerializer(pat)
+        serializer = PatientSerializer(self.instance)
         async_to_sync(channel_layer.group_send)(
             ortho.group_name, {
                 "type": "ortho_notification",
@@ -102,4 +102,4 @@ class RegistrationPatientSerializer(UserSerializer):
                 "patient": serializer.data
             }
         )
-        return pat
+        return self.instance

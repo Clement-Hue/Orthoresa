@@ -28,7 +28,7 @@ export async function resetPassword(data: ResetPasswordData) {
 }
 
 export async function inscription(data: UserData, ortho = false) {
-    let url = '/auth/registration/';
+    let url = '/patients/registration/';
     if (ortho) {
         url = '/auth/registration/ortho/';
     }

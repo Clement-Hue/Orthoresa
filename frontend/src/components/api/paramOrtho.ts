@@ -2,7 +2,7 @@ import axiosAuth from '#components/Axios';
 import { ParamOrthoData, Jour } from '#types';
 
 export async function getParamOrtho(): Promise<ParamOrthoData> {
-    return axiosAuth.get('/ortho/parametres/me/').then((response) => {
+    return axiosAuth.get('/parametres/me/').then((response) => {
         const { data } = response;
         const jours: Jour[] = [];
         Object.entries(data).forEach(([key, value] : [string, any]) => {
@@ -28,7 +28,7 @@ export async function updateParamOrtho(data: ParamOrthoData) {
             finPauseMidi: jour.finPauseMidi,
         };
     });
-    return axiosAuth.put('/ortho/parametres/me/', res);
+    return axiosAuth.put('/parametres/me/', res);
 }
 
 export async function getOpenDays(): Promise<{ [key:string]:any, nbOpenWeek: number,

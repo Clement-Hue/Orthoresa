@@ -20,7 +20,7 @@ def test_get_rdvs(ortho1_client, list_rdv):
                             {"debut": debut.strftime('%Y-%m-%d %H:%M'),
                              "fin": fin.strftime('%Y-%m-%d %H:%M')})
     assert res.status_code == 200
-    assert len(res.data) == 2
+    assert len(res.data) == 4
     for i in range(len(res.data)):
         if debut < datetime.strptime(res.data[i]['debut'],
                                      "%Y-%m-%dT%H:%M:%S%z") < fin:
