@@ -31,13 +31,13 @@ def test_erreur_non_select_ortho(api_client):
         "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
         "email": "pierre@hotmail.fr", "password": "password123!",
     })
-    assert has_field_error(res, "ortho")
     assert res.status_code == 400
+    assert has_field_error(res, "ortho")
 
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
-async def test_create_register_patient_notification(api_client ):
+async def test_register_patient_notification(api_client ):
     ortho = await sync_to_async(OrthoFactory)()
     tokens = RefreshToken.for_user(user=ortho)
     communicator = WebsocketCommunicator(application, f"/?token={tokens.access_token}")
@@ -58,7 +58,7 @@ async def test_create_register_patient_notification(api_client ):
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
-async def test_non_receive_notification(api_client,ortho_1):
+async def test_autre_ortho_non_receive_notification(api_client,ortho_1):
     ortho = await sync_to_async(OrthoFactory)()
     tokens = RefreshToken.for_user(user=ortho)
     communicator = WebsocketCommunicator(application, f"/?token={tokens.access_token}")

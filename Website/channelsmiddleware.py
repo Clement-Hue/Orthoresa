@@ -13,6 +13,7 @@ from urllib.parse import parse_qs
 def decode_query_string(qs, param):
     return parse_qs(qs.decode("utf8"))[param]
 
+
 @database_sync_to_async
 def get_user(scope):
     """
@@ -29,11 +30,11 @@ def get_user(scope):
         return AnonymousUser()
 
 
-
 class TokenAuthMiddleware(BaseMiddleware):
     """
     Custom token auth middleware
     """
+
     async def __call__(self, scope, receive, send):
         # Copy scope to stop changes going upstream
         scope["user"] = await get_user(scope)

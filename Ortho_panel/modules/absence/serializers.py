@@ -1,6 +1,9 @@
+from datetime import timedelta
+
 from rest_framework import serializers
 
 from Ortho_panel.modules.absence.models import Absence
+from Ortho_panel.shared.serializers import RenewSerializer
 from Ortho_panel.shared.validators import OverlappingValidator, \
     StartEndDateValidator
 from Website.utils import DynamicFieldsModelSerializer
@@ -19,5 +22,13 @@ class AbsSerializer(DynamicFieldsModelSerializer):
         validators = [OverlappingValidator(), StartEndDateValidator()]
 
 
-class RenewAbsSerializer(serializers.Serializer):
+class RenewAbsSerializer(RenewSerializer):
     nb_renew = serializers.IntegerField(min_value=1, max_value=12)
+
+    def get_serializer(self, instance, week=0):
+        return AbsSerializer(data={
+            "debut": instance.debut + timedelta(weeks=week + 1),
+            "fin": instance.fin + timedelta(weeks=week + 1),
+            "raison": instance.raison, "ortho": self.validated_data.get("ortho").id,
+        })
+

@@ -34,6 +34,12 @@ def test_get_list_patient_active(ortho1_client, list_patient):
     assert res.data[0]['is_active'] == True
     assert res.data[0]['numero_tel'] == "0362125487"
 
+@pytest.mark.django_db
+def test_patient_non_autorise(client_factory):
+    pat = PatientFactory()
+    res = client_factory(pat).get(reverse("patient-active"))
+    assert res.status_code == 403
+
 
 @pytest.mark.django_db
 def test_activating_patient(ortho1_client, ortho_1, mocker: MockerFixture):

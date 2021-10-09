@@ -21,14 +21,10 @@ class DetailsPatientSerializer(DynamicFieldsModelSerializer):
 
     def validate_rdv_duration(self, value):
         durations = [
-            timedelta(minutes=15),
-            timedelta(minutes=30),
-            timedelta(minutes=45),
-            timedelta(minutes=60),
-            timedelta(hours=1, minutes=15),
-            timedelta(hours=1, minutes=30),
-            timedelta(hours=1, minutes=45),
-            timedelta(hours=2)
+            timedelta(minutes=15), timedelta(minutes=30),
+            timedelta(minutes=45), timedelta(minutes=60),
+            timedelta(hours=1, minutes=15), timedelta(hours=1, minutes=30),
+            timedelta(hours=1, minutes=45), timedelta(hours=2)
         ]
         if value not in durations:
             raise ValidationError("Durée invalide")
@@ -77,7 +73,7 @@ class PatientSerializer(UserSerializer):
 
 
 class RegistrationPatientSerializer(UserSerializer):
-    ortho = serializers.PrimaryKeyRelatedField(write_only=True ,queryset=User.objects.all() )
+    ortho = serializers.PrimaryKeyRelatedField(write_only=True, queryset=User.objects.all())
 
     class Meta:
         model = User
@@ -86,14 +82,15 @@ class RegistrationPatientSerializer(UserSerializer):
             'password': {'write_only': True},
         }
 
-    def create(self, validated_data):
-        ortho = validated_data.get("ortho")
-        pat = User.objects.create_patient(email=validated_data.get("email"),
-                                          password=validated_data.get("password"),
-                                          numero_tel=validated_data.get("numero_tel"),
-                                          nom=validated_data.get("nom"),
+    def save(self):
+        assert self.instance is None, "This serializer doesn't update an existing instance"
+        ortho = self.validated_data.get("ortho")
+        pat = User.objects.create_patient(email=self.validated_data.get("email"),
+                                          password=self.validated_data.get("password"),
+                                          numero_tel=self.validated_data.get("numero_tel"),
+                                          nom=self.validated_data.get("nom"),
                                           ortho=ortho,
-                                          prenom=validated_data.get("prenom"),
+                                          prenom=self.validated_data.get("prenom"),
                                           is_active=False)
 
         channel_layer = get_channel_layer()
