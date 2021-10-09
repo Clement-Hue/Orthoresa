@@ -8,7 +8,7 @@ from users.models import User
 from .tasks import send_rdv_email, send_rdv_change_email, send_rdv_supprime_email
 from Website.utils import DynamicFieldsModelSerializer
 from ...shared.serializers import RenewSerializer
-from ...shared.validators import OverlappingValidator, StartEndDateValidator
+from Ortho_panel.shared.validators.date_validators import OverlappingValidator, StartEndDateValidator
 
 
 class RdvSerializer(DynamicFieldsModelSerializer):

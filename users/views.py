@@ -76,18 +76,6 @@ class MyTokenVerifyView(TokenVerifyView):
         return Response(data=data, status=status.HTTP_200_OK)
 
 
-class UserChangePasswordView(ApiErrorsMixin, APIView):
-    class InputSerializer(serializers.Serializer):
-        old_password = serializers.CharField()
-        new_password = serializers.CharField()
-
-    def put(self, request, *args, **kwargs):
-        serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        change_password(user=request.user, **serializer.validated_data)
-        return Response(status=status.HTTP_200_OK)
-
-
 class InitiateResetPasswordView(ApiErrorsMixin, APIView):
     """
     Check si l'email envoyé est correct si oui envoie un mail de rénitialisation 

@@ -3,8 +3,12 @@ from datetime import timedelta
 from django.apps import apps
 
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, User
-from rest_framework.exceptions import ValidationError
+from django.contrib.auth.password_validation import validate_password
+
 from django.db import models, transaction
+
+from Ortho_panel.shared.validators.others import numero_tel_validator
+
 
 class UserManager(BaseUserManager):
     def create_user(self, nom, prenom, email, numero_tel="", password=None
@@ -55,9 +59,10 @@ class UserManager(BaseUserManager):
         return self.create_user(**kwargs)
 
 class User(AbstractBaseUser):
+    password = models.CharField(max_length=128, validators=[validate_password])
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
-    numero_tel = models.CharField(max_length=10, blank=True)
+    numero_tel = models.CharField(max_length=10, blank=True, validators=[numero_tel_validator])
     email = models.EmailField(unique=True, max_length=255, error_messages={
         "unique": "Cette adresse email existe déjà"
     })
@@ -79,9 +84,6 @@ class User(AbstractBaseUser):
     def __str__(self):
         return self.nom
 
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
 
     def has_perm(self, perm, obj=None):
         return True
@@ -89,11 +91,6 @@ class User(AbstractBaseUser):
     def has_module_perms(self, app_label):
         return True
 
-    def clean(self):
-        if self.numero_tel and not self.numero_tel.isdigit():
-            raise ValidationError(
-                {"numeroTel": 'le numéro de téléphone est incorrect'})
-        self.email = BaseUserManager.normalize_email(self.email)
 
     @property
     def group_name(self):

@@ -1,4 +1,5 @@
 from django.contrib.auth.password_validation import validate_password
+from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from Website.utils import DynamicFieldsModelSerializer
@@ -10,11 +11,18 @@ class UserSerializer(DynamicFieldsModelSerializer):
         model = User
         fields = ['nom', 'prenom', 'email', 'numero_tel', 'is_ortho']
 
-    def validate_password(self, value):
-        validate_password(value)
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField()
+    password = serializers.CharField(validators=[validate_password])
+
+    def validate_old_password(self, value):
+        if not self.instance.check_password(value):
+            raise ValidationError("Le mot de passe actuel est incorrect")
         return value
 
-    def validate_numero_tel(self, value):
-        if value and not value.isdigit():
-            raise ValidationError('le numéro de téléphone est incorrect')
-        return value
+    def save(self, **kwargs):
+        assert self.instance is not None, "An instance has to be provided"
+        self.instance.set_password(self.validated_data.get("password"))
+        self.instance.save()
+        return self.instance

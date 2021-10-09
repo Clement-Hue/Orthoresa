@@ -6,6 +6,7 @@ from numbers import Number
 
 from pytest_mock import MockerFixture
 
+from Website.test.utils import has_field_error
 from users.emails import ActivationEmail, CreatePatientEmail
 from users.factories import PatientFactory
 from users.models import User
@@ -72,7 +73,7 @@ def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture, django_as
     send = mocker.patch.object(CreatePatientEmail, "send")
     email = mocker.patch.object(CreatePatientEmail, "__init__", return_value=None)
     mocker.patch("Ortho_panel.modules.patient.serializers.generate_password", return_value=password)
-    with django_assert_num_queries(9):
+    with django_assert_num_queries(8):
         res = ortho1_client.post(reverse("patient-list"), {
             "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
             "email": "pierre@hotmail.fr"
@@ -124,3 +125,4 @@ def test_invalid_numero_tel(ortho1_client):
         "email": "pierre@hotmail.fr"
     })
     assert res.status_code == 400
+    assert has_field_error(res, "numeroTel")
