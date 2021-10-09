@@ -10,3 +10,10 @@ class RegistrationMixin:
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(data=serializer.data, status=status.HTTP_201_CREATED)
+
+
+class UserLookupUpMixin:
+    def get_object(self):
+        if self.kwargs.get('pk', None) == 'me':
+            self.kwargs['pk'] = self.request.user.pk
+        return super().get_object()

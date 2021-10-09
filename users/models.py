@@ -73,6 +73,9 @@ class User(AbstractBaseUser):
 
     objects = UserManager()
 
+    def owner(self, user: User):
+        return self.id == user.id
+
     def __str__(self):
         return self.nom
 

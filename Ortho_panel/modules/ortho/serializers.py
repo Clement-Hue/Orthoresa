@@ -1,5 +1,5 @@
 from users.models import User
-from users.serializers import UserSerializer
+from Ortho_panel.modules.user.serializers import UserSerializer
 
 
 class OrthoSerializer(UserSerializer):

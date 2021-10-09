@@ -10,7 +10,7 @@ from Ortho_panel.consumers import NEW_PATIENT
 from Ortho_panel.shared.utils import generate_password
 from Website.utils import DynamicFieldsModelSerializer
 from users.models import Patient, User
-from users.serializers import UserSerializer
+from Ortho_panel.modules.user.serializers import UserSerializer
 from users.tasks import send_create_patient_email
 
 

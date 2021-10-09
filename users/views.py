@@ -3,7 +3,6 @@ from django.utils.decorators import method_decorator
 from jwt import decode
 from rest_framework import permissions, status
 from rest_framework import serializers
-from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
@@ -16,9 +15,9 @@ from Website import settings
 from Website.mixins import ApiErrorsMixin
 from .models import User
 from .querysets import get_user_from_email
-from .services import (create_patient, create_ortho, initiate_reset_password,
+from .services import (initiate_reset_password,
                        reset_password,
-                       update_user, change_password, supprime_user)
+                       change_password)
 
 
 @method_decorator(axes_dispatch, name='dispatch')
@@ -26,11 +25,13 @@ class MyTokenObtainPairView(TokenObtainPairView):
     """
     Permet l'authentification et renvoie le token, le refresh token et le role de l'utilisateur
     """
-    class MyTokenObtainPairSerializer (TokenObtainPairSerializer):
+
+    class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
         errorMessage = "Adresse email ou mot de passe incorrect"
         default_error_messages = {
             'no_active_account': {"email": errorMessage, "password": errorMessage}
         }
+
     serializer_class = MyTokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
@@ -71,36 +72,6 @@ class MyTokenVerifyView(TokenVerifyView):
             'notifications': get_notifications(ortho=user_id),
             "refresh": serializer.validated_data.get('refresh'),
             "isOrtho": User.objects.get(pk=user_id).is_ortho
-        }
-        return Response(data=data, status=status.HTTP_200_OK)
-
-
-class UserDetailView(ApiErrorsMixin, ListAPIView):
-    class OutputSerializer(serializers.ModelSerializer):
-        class Meta:
-            model = User
-            fields = ['nom', 'prenom', 'email', "numero_tel"]
-
-    serializer_class = OutputSerializer
-
-    def get(self, request, *args, **kwargs):
-        serializer = self.OutputSerializer(request.user)
-        return Response(serializer.data)
-
-
-class UserUpdateView(ApiErrorsMixin, APIView):
-    class InputSerializer(serializers.Serializer):
-        nom = serializers.CharField()
-        prenom = serializers.CharField()
-        email = serializers.EmailField()
-        numero_tel = serializers.CharField(required=False, allow_blank=True)
-
-    def put(self, request):
-        serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = update_user(user=request.user, **serializer.validated_data)
-        data = {
-            "nom": user.nom, "prenom": user.prenom, "email": user.email, "numero_tel": user.numero_tel
         }
         return Response(data=data, status=status.HTTP_200_OK)
 
@@ -153,11 +124,3 @@ class ResetPasswordView(ApiErrorsMixin, APIView):
         serializer.is_valid(raise_exception=True)
         reset_password(**serializer.validated_data)
         return Response(status=status.HTTP_202_ACCEPTED)
-
-
-class UserSupprimeView(ApiErrorsMixin, APIView):
-    permission_classes = [permissions.IsAuthenticated]
-
-    def delete(self, request):
-        supprime_user(user=request.user)
-        return Response(status=status.HTTP_200_OK)

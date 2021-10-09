@@ -3,7 +3,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from Ortho_panel.modules.parametre.models import ParametreOrtho
 from Ortho_panel.modules.parametre.serializers import ParametreSerializer
-from Website.mixins import UserLookupUpMixin
+from Ortho_panel.shared.mixins import UserLookupUpMixin
 from Website.permissions import IsOrtho, IsOwner
 
 

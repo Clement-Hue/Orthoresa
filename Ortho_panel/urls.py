@@ -6,6 +6,7 @@ from .modules.patient.views import PatientViewSet
 from .modules.rendez_vous.views import RdvViewSet
 
 from .modules.parametre.views import ParametreViewSet
+from .modules.user.views import UserViewSet
 
 defaultRouter = DefaultRouter()
 defaultRouter.register(r'rendez-vous', RdvViewSet, basename="rdv")
@@ -13,5 +14,6 @@ defaultRouter.register(r'absences', AbsenceViewSet, basename="abs")
 defaultRouter.register(r'parametres', ParametreViewSet, basename="parametre")
 defaultRouter.register(r'patients', PatientViewSet, basename="patient")
 defaultRouter.register(r'orthos', OrthoViewSet, basename="ortho")
+defaultRouter.register(r'users', UserViewSet, basename="user")
 
 urlpatterns = defaultRouter.urls
