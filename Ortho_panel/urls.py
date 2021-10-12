@@ -1,6 +1,7 @@
 from rest_framework.routers import DefaultRouter
 
 from .modules.absence.views import AbsenceViewSet
+from .modules.auth.views import AuthViewSet
 from .modules.ortho.views import OrthoViewSet
 from .modules.patient.views import PatientViewSet
 from .modules.rendez_vous.views import RdvViewSet
@@ -15,5 +16,6 @@ defaultRouter.register(r'parametres', ParametreViewSet, basename="parametre")
 defaultRouter.register(r'patients', PatientViewSet, basename="patient")
 defaultRouter.register(r'orthos', OrthoViewSet, basename="ortho")
 defaultRouter.register(r'users', UserViewSet, basename="user")
+defaultRouter.register(r'auth', AuthViewSet, basename="auth")
 
 urlpatterns = defaultRouter.urls

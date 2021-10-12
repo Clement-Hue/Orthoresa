@@ -19,7 +19,9 @@ export async function cancelRdv(id: number, raison: string) {
 
 /* liste des rendez-vous du patient */
 export async function getRdvsPatient(): Promise<RdvPatient[]> {
-    return axiosAuth.get('/calendrier/rendez_vous/').then((res) => res.data);
+    return axiosAuth.get('/api/rendez-vous/',{
+        params: { debut: moment().format('YYY-MM-DD') },
+    }).then((res) => res.data);
 }
 
 export async function renewRdv(id: number, nbRenew: number): Promise<ValidatedRdvData[]> {

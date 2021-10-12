@@ -1,5 +1,5 @@
 from rest_framework.exceptions import ValidationError
-from users.tasks import send_activation_email
+from .tasks import send_activation_email
 from users.models import User
 
 

@@ -2,8 +2,8 @@ from smtplib import SMTPException
 
 from celery import shared_task
 
-from .emails import (ActivationEmail, CreatePatientEmail, PasswordResetEmail)
-from .models import User
+from users.emails import ActivationEmail, CreatePatientEmail
+from users.models import User
 
 
 @shared_task(autoretry_for=(SMTPException, User.DoesNotExist,))
@@ -27,10 +27,3 @@ def send_create_patient_email(patient_id, ortho_id, password):
         "password": password
     }
     CreatePatientEmail(context=context).send(to=[patient.email])
-
-
-@shared_task(autoretry_for=(SMTPException, User.DoesNotExist,))
-def send_resetPassword_email(user_id):
-    user = User.objects.get(id=user_id)
-    context = {"user": user}
-    PasswordResetEmail(context=context).send(to=[user.email])

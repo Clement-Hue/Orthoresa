@@ -1,9 +1,9 @@
-from django.core.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError
 
 from users.models import User
 
 
-def get_user_from_email(*, email: str):
+def get_user_from_email(email: str):
     try:
         user = User.objects.get(email=email)
     except User.DoesNotExist:

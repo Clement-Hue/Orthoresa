@@ -1,10 +1,9 @@
 from axes.decorators import axes_dispatch
 from django.utils.decorators import method_decorator
 from jwt import decode
-from rest_framework import permissions, status
+from rest_framework import  status
 from rest_framework import serializers
 from rest_framework.response import Response
-from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import UntypedToken, RefreshToken
@@ -12,12 +11,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenVerifyView
 
 from Ortho_panel.shared.querysets import get_notifications
 from Website import settings
-from Website.mixins import ApiErrorsMixin
 from .models import User
-from .querysets import get_user_from_email
-from .services import (initiate_reset_password,
-                       reset_password,
-                       change_password)
 
 
 @method_decorator(axes_dispatch, name='dispatch')
@@ -75,40 +69,3 @@ class MyTokenVerifyView(TokenVerifyView):
         }
         return Response(data=data, status=status.HTTP_200_OK)
 
-
-class InitiateResetPasswordView(ApiErrorsMixin, APIView):
-    """
-    Check si l'email envoyé est correct si oui envoie un mail de rénitialisation 
-    de mot de passe
-    """
-    permission_classes = [permissions.AllowAny]
-
-    class InputSerializer(serializers.Serializer):
-        email = serializers.EmailField()
-
-    def post(self, request, *args, **kwargs):
-        serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        email = serializer.validated_data.pop('email')
-        user = get_user_from_email(email=email)
-        initiate_reset_password(user=user)
-        return Response(status=status.HTTP_202_ACCEPTED)
-
-
-class ResetPasswordView(ApiErrorsMixin, APIView):
-    """
-    Permet à l'utilisateur de rentrer son nouveau mot de passe.
-    Check si l'uid et le token envoyé sont correct.
-    """
-    permission_classes = [permissions.AllowAny]
-
-    class InputSerializer(serializers.Serializer):
-        password = serializers.CharField()
-        uid = serializers.CharField()
-        token = serializers.CharField()
-
-    def post(self, request, *args, **kwargs):
-        serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        reset_password(**serializer.validated_data)
-        return Response(status=status.HTTP_202_ACCEPTED)

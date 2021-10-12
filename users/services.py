@@ -9,7 +9,7 @@ from Ortho_panel.consumers import NEW_PATIENT
 from Ortho_panel.modules.parametre.models import HoraireJour, ParametreOrtho
 from Ortho_panel.modules.patient.serializers import PatientSerializer
 from .models import User, Patient
-from .tasks import send_resetPassword_email
+from Ortho_panel.modules.auth.tasks import send_forget_password_email
 from .utils import decode_uid
 
 
@@ -120,7 +120,7 @@ def initiate_reset_password(*,
                             ) -> User:
     if not user.has_usable_password():
         raise ValidationError('password invalide')
-    send_resetPassword_email.delay(user_id=user.id)
+    send_forget_password_email.delay(user_id=user.id)
     return user
 
 

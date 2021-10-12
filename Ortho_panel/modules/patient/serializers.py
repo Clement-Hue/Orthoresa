@@ -11,7 +11,7 @@ from Ortho_panel.shared.utils import generate_password
 from Website.utils import DynamicFieldsModelSerializer
 from users.models import Patient, User
 from Ortho_panel.modules.user.serializers import UserSerializer
-from users.tasks import send_create_patient_email
+from ..patient.tasks import send_create_patient_email
 
 
 class DetailsPatientSerializer(DynamicFieldsModelSerializer):
