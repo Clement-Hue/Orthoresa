@@ -1,4 +1,4 @@
-from rest_framework import mixins, status
+from rest_framework import status
 from rest_framework.response import Response
 
 from Ortho_panel.modules.rendez_vous.models import RendezVous
