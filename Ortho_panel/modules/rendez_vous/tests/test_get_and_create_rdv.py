@@ -50,6 +50,7 @@ def test_create_rdv(ortho1_client, patient1_ortho1):
     assert rdv.commentaire == "un commentaire"
     assert rdv.patient == patient1_ortho1
     assert rdv.confirme == False
+    assert rdv.pris_par == RendezVous.Role.ORTHO
 
 
 @pytest.mark.django_db

@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from factory.django import DjangoModelFactory
 import factory
 

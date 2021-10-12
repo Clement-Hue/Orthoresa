@@ -37,24 +37,20 @@ def test_erreur_non_select_ortho(api_client):
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
-async def test_register_patient_notification(api_client ):
-    ortho = await sync_to_async(OrthoFactory)()
-    tokens = RefreshToken.for_user(user=ortho)
-    communicator = WebsocketCommunicator(application, f"/?token={tokens.access_token}")
-    await communicator.connect()
+async def test_register_patient_notification(api_client, ortho_1_socket, ortho_1 ):
     await sync_to_async( api_client.post)(reverse("patient-registration"), {
             "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
             "email": "pierre@hotmail.fr", "password": "password123!",
-            "ortho": ortho.id
+            "ortho": ortho_1.id
         })
     pat = await sync_to_async(User.objects.last)()
-    event = await communicator.receive_output()
+    event = await ortho_1_socket.receive_output()
     data = json.loads(event['text'])
     assert data['patient']['id'] == pat.id
     assert data['patient']['pseudo'] == "Emmanuel Pierre"
     assert data['patient']['isActive'] == False
     assert data['patient']['rdvDuration'] == "00:30:00"
-    await communicator.disconnect()
+    await ortho_1_socket.disconnect()
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
