@@ -1,11 +1,10 @@
 from django.db import models
 
-from Ortho_panel.shared.models import BaseModel
 from Ortho_panel.shared.validators.event_validator import event_validator
 from users.models import User
 
 
-class Absence(BaseModel):
+class Absence(models.Model):
     class Meta:
         db_table = "absence"
 

@@ -1,12 +1,11 @@
 from datetime import timedelta
 from django.db import models
 
-from Ortho_panel.shared.models import BaseModel
 from Ortho_panel.shared.validators.event_validator import event_validator
 from users.models import User
 
 
-class RendezVous(BaseModel):
+class RendezVous(models.Model):
     class Meta:
         db_table = "rendez_vous"
 
@@ -27,7 +26,6 @@ class RendezVous(BaseModel):
     def clean(self):
         ortho = self.patient.Patient.ortho
         event_validator(self.debut, self.fin, ortho, self)
-
 
     def owner(self, user: User):
         return self.patient.id == user.id or self.patient.Patient.ortho.id == user.id

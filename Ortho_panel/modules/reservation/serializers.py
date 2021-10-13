@@ -23,9 +23,11 @@ class ReservationSerializer(DynamicFieldsModelSerializer):
 
     def create(self, validated_data):
         patient = validated_data.get("patient")
-        rdv = RendezVous.objects.create(pris_par=RendezVous.Role.PATIENT, confirme=False,
+        rdv = RendezVous(pris_par=RendezVous.Role.PATIENT, confirme=False,
                                         fin=validated_data.get("debut") + patient.Patient.rdv_duration,
                                         **validated_data)
+        rdv.clean()
+        rdv.save()
         ortho = patient.Patient.ortho
         # notification à l'ortho que le patient a pris un rendez-vous
         channel_layer = get_channel_layer()

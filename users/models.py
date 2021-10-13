@@ -7,7 +7,6 @@ from django.contrib.auth.password_validation import validate_password
 
 from django.db import models, transaction
 
-from Ortho_panel.shared.models import BaseModel
 from Ortho_panel.shared.validators.others import numero_tel_validator, rdv_duration_validator
 
 
@@ -47,16 +46,18 @@ class UserManager(BaseUserManager):
     def create_patient(self, ortho: User, details=None, **kwargs):
         if details is None:
             details = {}
-        patient = self.create_user(is_ortho=False,**kwargs)
+        patient = self.create_user(is_ortho=False, **kwargs)
         Patient.objects.create(patient=patient, ortho=ortho, **details)
         return patient
 
     def create(self, **kwargs):
         return self.create_user(**kwargs)
 
-class User(AbstractBaseUser, BaseModel):
+
+class User(AbstractBaseUser):
     class Meta:
         db_table = "user"
+
     password = models.CharField(max_length=128, validators=[validate_password])
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
@@ -82,13 +83,11 @@ class User(AbstractBaseUser, BaseModel):
     def __str__(self):
         return self.nom
 
-
     def has_perm(self, perm, obj=None):
         return True
 
     def has_module_perms(self, app_label):
         return True
-
 
     @property
     def group_name(self):
@@ -108,6 +107,7 @@ class User(AbstractBaseUser, BaseModel):
         "Returns the short name for the user."
         return self.prenom
 
+
 class PatientManager(models.Manager):
     def create(self, **kwargs):
         details = self.model(**kwargs)
@@ -119,6 +119,7 @@ class PatientManager(models.Manager):
 class Patient(models.Model):
     class Meta:
         db_table = "patient_details"
+
     patient = models.OneToOneField(
         User, on_delete=models.CASCADE, primary_key=True, related_name='Patient')
     ortho = models.ForeignKey(
@@ -130,5 +131,3 @@ class Patient(models.Model):
 
     def __str__(self):
         return self.patient.nom
-
-

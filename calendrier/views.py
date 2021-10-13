@@ -66,41 +66,6 @@ class CalendrierJourOuvertView(ApiErrorsMixin, ListAPIView):
         return Response(serializer.data)
 
 
-class PriseDeRendezVousView(ApiErrorsMixin, APIView):
-    permission_classes = [permissions.IsAuthenticated]
-
-    class InputSerializer(serializers.Serializer):
-        debut = serializers.DateTimeField()
-
-    def post(self, request):
-        try:
-            ortho = request.user.Patient.ortho
-        except ObjectDoesNotExist:
-            raise NotFound
-        serializer = self.InputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        patient_rdv_duration = request.user.Patient.rdv_duration
-        rendez_vous = prise_de_rendez_vous(ortho=ortho, patient=self.request.user,
-                                           rdv_duration=patient_rdv_duration, debut=serializer.validated_data['debut'])
-        data = {"id": rendez_vous.id, "debut": rendez_vous.debut,
-                "confirme": rendez_vous.confirme}
-        return Response(data=data, status=status.HTTP_201_CREATED)
-
-
-class Rendez_vousPatientListView(ApiErrorsMixin, ListAPIView):
-    permission_classes = [permissions.IsAuthenticated]
-
-    class OutputSerializer(serializers.ModelSerializer):
-        class Meta:
-            model = RendezVous
-            fields = ['id', "debut", "confirme"]
-
-    serializer_class = OutputSerializer
-
-    def get_queryset(self):
-        return get_patient_rdv(patient=self.request.user)
-
-
 class Rendez_vousAnnulationView(ApiErrorsMixin, ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
 

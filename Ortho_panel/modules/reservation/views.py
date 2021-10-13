@@ -8,7 +8,7 @@ from Ortho_panel.shared.filters import EventFilter
 from Website.permissions import IsPatient
 
 
-class ReservationViewSet(GenericViewSet, mixins.ListModelMixin, mixins.CreateModelMixin ):
+class ReservationViewSet(GenericViewSet, mixins.ListModelMixin, mixins.CreateModelMixin):
     permission_classes = [IsPatient]
     serializer_class = ReservationSerializer
     filterset_class = EventFilter
@@ -17,4 +17,3 @@ class ReservationViewSet(GenericViewSet, mixins.ListModelMixin, mixins.CreateMod
         patient = getattr(self.request, 'user', None)
         return RendezVous.objects.filter(patient=patient).order_by(
             "debut")
-

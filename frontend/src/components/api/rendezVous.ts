@@ -19,8 +19,8 @@ export async function cancelRdv(id: number, raison: string) {
 
 /* liste des rendez-vous du patient */
 export async function getRdvsPatient(): Promise<RdvPatient[]> {
-    return axiosAuth.get('/api/rendez-vous/',{
-        params: { debut: moment().format('YYY-MM-DD') },
+    return axiosAuth.get('/reservations/',{
+        params: { debut: moment().format('YYYY-MM-DD') },
     }).then((res) => res.data);
 }
 
@@ -38,5 +38,5 @@ export async function createRdv(data: ValidatedRdvData):Promise<ValidatedRdvData
 }
 
 export async function prendreRdv(data: { debut: Date }): Promise<RdvPatient> {
-    return axiosAuth.post('/calendrier/rendez_vous/create/', data).then((res) => res.data);
+    return axiosAuth.post('/reservations/', data).then((res) => res.data);
 }
