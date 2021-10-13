@@ -2,6 +2,7 @@ import pytest
 from django.urls import reverse
 
 from Ortho_panel.modules.parametre.models import ParametreOrtho
+from Website.test.utils import has_field_error
 from users.models import User
 
 
@@ -27,3 +28,4 @@ def test_invalid_password(api_client):
         "email": "finge@hotmail.fr", "password": "pass",
     })
     assert res.status_code == 400
+    assert has_field_error(res, "password")

@@ -7,6 +7,7 @@ from django.urls import reverse
 from Ortho_panel.modules.absence.factories import AbsenceFactory
 from Ortho_panel.modules.absence.models import Absence
 from Ortho_panel.modules.rendez_vous.factories import RdvFactory
+from Website.test.utils import has_code_error
 
 
 @pytest.mark.django_db
@@ -45,6 +46,7 @@ def test_overlap_rdv(ortho1_client, ortho_1 ):
         "raison": ""
     })
     assert res.status_code == 400
+    assert has_code_error(res, "overlap")
 
 @pytest.mark.django_db
 def test_overlap_abs(ortho1_client, ortho_1 ):
@@ -61,6 +63,7 @@ def test_overlap_abs(ortho1_client, ortho_1 ):
         "raison": ""
     })
     assert res.status_code == 400
+    assert has_code_error(res, "overlap")
 
 @pytest.mark.django_db
 def test_supprime_abs(ortho1_client, ortho_1):
@@ -80,3 +83,4 @@ def test_debut_avant_fin(ortho1_client, ortho_1):
         "raison": "vacance",
     })
     assert res.status_code == 400
+    assert has_code_error(res, "end-before-start")

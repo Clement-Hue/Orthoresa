@@ -145,11 +145,9 @@ def create_rendezVous(*,
     si ce rendez-vous et confirmé
     """
     if overlapping(RendezVous, debut, fin, ortho):
-        raise ValidationError(
-            'Un rendez-vous est déjà présent à cette heure')
+        raise ValidationError(message= 'Un rendez-vous est déjà présent à cette heure', code='overlap')
     if overlapping(Absence, debut, fin, ortho):
-        raise ValidationError(
-            'Une absence est déjà présente à cette heure')
+        raise ValidationError(message= 'Une absence est déjà présente à cette heure', code='overlap')
     rendez_vous = RendezVous.objects.create(debut=debut, fin=fin, confirme=confirme,
                                             commentaire=commentaire, patient=patient, pris_par=pris_par)
     if confirme is True:

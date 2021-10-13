@@ -7,6 +7,7 @@ from django.contrib.auth.password_validation import validate_password
 
 from django.db import models, transaction
 
+from Ortho_panel.shared.models import BaseModel
 from Ortho_panel.shared.validators.others import numero_tel_validator
 
 
@@ -58,7 +59,7 @@ class UserManager(BaseUserManager):
     def create(self, **kwargs):
         return self.create_user(**kwargs)
 
-class User(AbstractBaseUser):
+class User(AbstractBaseUser, BaseModel):
     class Meta:
         db_table = "user"
     password = models.CharField(max_length=128, validators=[validate_password])
@@ -113,7 +114,7 @@ class User(AbstractBaseUser):
         return self.prenom
 
 
-class Patient(models.Model):
+class Patient(BaseModel):
     class Meta:
         db_table = "patient_details"
     patient = models.OneToOneField(

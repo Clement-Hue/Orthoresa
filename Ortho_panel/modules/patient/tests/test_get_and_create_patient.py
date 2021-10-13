@@ -6,7 +6,7 @@ from numbers import Number
 
 from pytest_mock import MockerFixture
 
-from Website.test.utils import has_field_error
+from Website.test.utils import has_field_error, has_code_error
 from users.emails import ActivationEmail, CreatePatientEmail
 from users.factories import PatientFactory
 from users.models import User
@@ -64,6 +64,7 @@ def test_patient_deja_active(ortho1_client, ortho_1, mocker: MockerFixture):
     pat = PatientFactory(is_active=True, details__ortho=ortho_1)
     res = ortho1_client.post(reverse("patient-activation", args=[pat.id]))
     assert res.status_code == 400
+    assert has_code_error(res, "already-activated")
     send.assert_not_called()
 
 

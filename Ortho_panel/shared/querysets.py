@@ -4,8 +4,8 @@ from django.db.models import Q
 from pytz import timezone
 
 from users.models import User
-from Ortho_panel.modules.absence.models import Absence
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from django.apps import apps
+
 
 
 def overlapping(Model,debut,fin,ortho,instance=None):
@@ -18,6 +18,8 @@ def overlapping(Model,debut,fin,ortho,instance=None):
     :param instance: instance à mettre à jour lors d'update
     :retunrs: True si il y'a overlap, False sinon
     """
+    Absence = apps.get_model("Ortho_panel", "Absence")
+    RendezVous = apps.get_model("Ortho_panel", "RendezVous")
     if Model is Absence:
         ortho = Q(ortho=ortho)
     elif Model is RendezVous:
@@ -39,6 +41,7 @@ def get_notifications(ortho):
     Renvoie le nombre de rendez-vous non confirmé dans le futur et le nombre de patients
     non activé
     """
+    RendezVous = apps.get_model("Ortho_panel", "RendezVous")
     today = datetime.now(tz=timezone('Europe/Paris'))
     nb_newRdv = RendezVous.objects.filter(patient__Patient__ortho=ortho, confirme=False, debut__gte=today).count()
     nb_newPatient = User.objects.filter(is_active=False,Patient__ortho=ortho).count()

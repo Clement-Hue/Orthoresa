@@ -1,10 +1,11 @@
 from django.core.validators import MaxValueValidator
 from django.db import models
 
+from Ortho_panel.shared.models import BaseModel
 from users.models import User
 
 
-class HoraireJour(models.Model):
+class HoraireJour(BaseModel):
     class Meta:
         db_table = "horaire"
     jour_on_off = models.BooleanField(default=True)
@@ -17,7 +18,7 @@ class HoraireJour(models.Model):
         return str(self.id)
 
 
-class ParametreOrtho(models.Model):
+class ParametreOrtho(BaseModel):
     class Meta:
         db_table = "parametre"
     """

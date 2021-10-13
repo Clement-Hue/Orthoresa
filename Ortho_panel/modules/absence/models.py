@@ -1,10 +1,11 @@
-from django.core.exceptions import ValidationError
 from django.db import models
 
+from Ortho_panel.shared.models import BaseModel
+from Ortho_panel.shared.validators.event_validator import event_validator
 from users.models import User
 
 
-class Absence(models.Model):
+class Absence(BaseModel):
     class Meta:
         db_table = "absence"
 
@@ -14,6 +15,9 @@ class Absence(models.Model):
         "max_length":"La raison est trop longue"
     })
     ortho = models.ForeignKey(User,on_delete=models.CASCADE, default=1)
+
+    def clean(self):
+        event_validator(self.debut, self.fin, self.ortho, self)
 
     def __str__(self):
         return self.debut.strftime('%H:%M') + '-' + self.fin.strftime('%H:%M')

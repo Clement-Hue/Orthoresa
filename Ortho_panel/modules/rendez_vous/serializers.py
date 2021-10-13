@@ -8,21 +8,15 @@ from users.models import User
 from .tasks import send_rdv_email, send_rdv_change_email, send_rdv_supprime_email
 from Website.utils import DynamicFieldsModelSerializer
 from ...shared.serializers import RenewSerializer
-from Ortho_panel.shared.validators.date_validators import OverlappingValidator, StartEndDateValidator
 
 
 class RdvSerializer(DynamicFieldsModelSerializer):
     pseudo = serializers.SerializerMethodField()
-    ortho = serializers.PrimaryKeyRelatedField(
-        write_only=True,
-        queryset=User.objects.all(),
-        default=serializers.CurrentUserDefault())
 
     class Meta:
         model = RendezVous
         fields = ["debut", "fin", "id", "commentaire", "patient","pris_par",
-                  "confirme", "pseudo", "ortho" ]
-        validators = [OverlappingValidator(), StartEndDateValidator()]
+                  "confirme", "pseudo" ]
 
     def get_pseudo(self, rdv):
         return rdv.patient.Patient.pseudo
@@ -35,10 +29,9 @@ class RdvSerializer(DynamicFieldsModelSerializer):
         return self.instance
 
     def validate(self, attrs):
-        attrs.pop('ortho')
         confirme = attrs.get("confirme")
         if getattr(self.instance, "confirme", False) is True and confirme is False:
-            raise ValidationError('On ne peut déconfirmer un rendez-vous')
+            raise ValidationError('On ne peut déconfirmer un rendez-vous', code="unconfirmed")
         return attrs
 
 

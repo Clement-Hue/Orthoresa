@@ -10,6 +10,7 @@ from Ortho_panel.modules.rendez_vous.emails import RendezVousEmail, RendezVousCh
     RendezVousSupprime
 from Ortho_panel.modules.rendez_vous.factories import RdvFactory
 from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Website.test.utils import has_code_error
 
 
 @pytest.mark.django_db
@@ -19,7 +20,7 @@ def test_update_rdv(ortho1_client, ortho_1, django_assert_num_queries):
                      fin=datetime(year=2021, month=1, day=1, hour=10, minute=20,tzinfo=pytz.UTC))
     debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
     fin = datetime(year=2021, month=1, day=1, hour=10, minute=10,tzinfo=pytz.UTC)
-    with django_assert_num_queries(6):
+    with django_assert_num_queries(7):
         res = ortho1_client.put(reverse("rdv-detail", args=[rdv.id]), {
             "debut": debut, "fin": fin,
             "commentaire": "un commentaire", "raison": "vacance",
@@ -75,6 +76,7 @@ def test_deconfirme_rdv_(ortho1_client, ortho_1):
         "confirme": False
     })
     assert res.status_code == 400
+    assert has_code_error(res, "unconfirmed")
 
 @pytest.mark.django_db
 def test_overlap_rdv(ortho1_client, ortho_1 ):
@@ -93,6 +95,7 @@ def test_overlap_rdv(ortho1_client, ortho_1 ):
         "confirme": False
     })
     assert res.status_code == 400
+    assert has_code_error(res, "overlap")
 
 @pytest.mark.django_db
 def test_overlap_abs(ortho1_client, ortho_1 ):
@@ -112,6 +115,7 @@ def test_overlap_abs(ortho1_client, ortho_1 ):
         "confirme": False
     })
     assert res.status_code == 400
+    assert has_code_error(res, "overlap")
 
 @pytest.mark.django_db
 def test_debut_avant_fin(ortho1_client, ortho_1):
@@ -123,6 +127,7 @@ def test_debut_avant_fin(ortho1_client, ortho_1):
         "confirme": False
     })
     assert res.status_code == 400
+    assert has_code_error(res, "end-before-start")
 
 @pytest.mark.django_db
 def test_mail_rdv_confirme(ortho1_client,mocker: MockerFixture, patient1_ortho1, ortho_1):
@@ -163,7 +168,7 @@ def test_mail_change_rdv(ortho1_client, mocker: MockerFixture, patient1_ortho1,
     })
 
 @pytest.mark.django_db
-def test_non_autorise(ortho2_client, ortho_1 ):
+def test_non_owner(ortho2_client, ortho_1 ):
     rdv = RdvFactory(patient__details__ortho=ortho_1)
     debut = datetime(year=2021, month=1, day=1, hour=9, minute=50, tzinfo=pytz.UTC)
     fin = datetime(year=2021, month=1, day=1, hour=10, minute=10, tzinfo=pytz.UTC)

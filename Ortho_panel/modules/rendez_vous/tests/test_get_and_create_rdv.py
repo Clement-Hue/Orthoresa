@@ -9,6 +9,7 @@ from Ortho_panel.modules.absence.factories import AbsenceFactory
 from Ortho_panel.modules.rendez_vous.emails import RendezVousEmail
 from Ortho_panel.modules.rendez_vous.factories import RdvFactory
 from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Website.test.utils import has_code_error
 from users.factories import PatientFactory
 
 
@@ -142,6 +143,7 @@ def test_overlap_rdv(ortho1_client, ortho_1):
         "confirme": False
     })
     assert res.status_code == 400
+    assert has_code_error(res, "overlap")
 
 
 @pytest.mark.django_db
@@ -160,3 +162,4 @@ def test_overlap_abs(ortho1_client, ortho_1):
         "confirme": False
     })
     assert res.status_code == 400
+    assert has_code_error(res, "overlap")

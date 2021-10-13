@@ -1,4 +1,5 @@
-from rest_framework import mixins
+from rest_framework import mixins, status
+from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from Ortho_panel.modules.rendez_vous.models import RendezVous
@@ -7,7 +8,7 @@ from Ortho_panel.shared.filters import EventFilter
 from Website.permissions import IsPatient
 
 
-class ReservationViewSet(GenericViewSet, mixins.ListModelMixin):
+class ReservationViewSet(GenericViewSet, mixins.ListModelMixin, mixins.CreateModelMixin ):
     permission_classes = [IsPatient]
     serializer_class = ReservationSerializer
     filterset_class = EventFilter
@@ -16,3 +17,4 @@ class ReservationViewSet(GenericViewSet, mixins.ListModelMixin):
         patient = getattr(self.request, 'user', None)
         return RendezVous.objects.filter(patient=patient).order_by(
             "debut")
+
