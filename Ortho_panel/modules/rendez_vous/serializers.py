@@ -15,8 +15,8 @@ class RdvSerializer(DynamicFieldsModelSerializer):
 
     class Meta:
         model = RendezVous
-        fields = ["debut", "fin", "id", "commentaire", "patient","pris_par",
-                  "confirme", "pseudo" ]
+        fields = ["debut", "fin", "id", "commentaire", "patient", "pris_par",
+                  "confirme", "pseudo"]
 
     def get_pseudo(self, rdv):
         return rdv.patient.Patient.pseudo
@@ -37,6 +37,7 @@ class RdvSerializer(DynamicFieldsModelSerializer):
 
 class UpdateRdvSerializer(RdvSerializer):
     raison = serializers.CharField(allow_blank=True, write_only=True)
+
     class Meta(RdvSerializer.Meta):
         fields = RdvSerializer.Meta.fields + ["raison"]
         read_only_fields = ['patient']

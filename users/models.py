@@ -8,22 +8,17 @@ from django.contrib.auth.password_validation import validate_password
 from django.db import models, transaction
 
 from Ortho_panel.shared.models import BaseModel
-from Ortho_panel.shared.validators.others import numero_tel_validator
+from Ortho_panel.shared.validators.others import numero_tel_validator, rdv_duration_validator
 
 
 class UserManager(BaseUserManager):
     def create_user(self, nom, prenom, email, numero_tel="", password=None
                     , is_active=False, is_admin=False, is_ortho=False, is_staff=False):
-        user_obj = self.model()
+        user_obj = self.model(prenom=prenom.title(), nom=nom.title(), is_active=is_active,
+                              is_admin=is_admin, is_staff=is_staff, is_ortho=is_ortho,
+                              numero_tel=numero_tel)
         user_obj.email = self.normalize_email(email)
-        user_obj.nom = nom.title()
-        user_obj.prenom = prenom.title()
         user_obj.set_password(password)
-        user_obj.is_active = is_active
-        user_obj.is_admin = is_admin
-        user_obj.is_staff = is_staff
-        user_obj.is_ortho = is_ortho
-        user_obj.numero_tel = numero_tel
         user_obj.save()
         return user_obj
 
@@ -113,22 +108,27 @@ class User(AbstractBaseUser, BaseModel):
         "Returns the short name for the user."
         return self.prenom
 
+class PatientManager(models.Manager):
+    def create(self, **kwargs):
+        details = self.model(**kwargs)
+        details.pseudo = f"{details.patient.prenom} {details.patient.nom}"
+        details.save()
+        return details
 
-class Patient(BaseModel):
+
+class Patient(models.Model):
     class Meta:
         db_table = "patient_details"
     patient = models.OneToOneField(
         User, on_delete=models.CASCADE, primary_key=True, related_name='Patient')
     ortho = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='Ortho')
-    rdv_duration = models.DurationField(default=timedelta(minutes=30))
+    rdv_duration = models.DurationField(default=timedelta(minutes=30), validators=[rdv_duration_validator])
     pseudo = models.CharField(default='', max_length=255)
+
+    objects = PatientManager()
 
     def __str__(self):
         return self.patient.nom
 
-    def save(self, *args, **kwargs):
-        if self.pseudo == '':
-            self.pseudo = f"{self.patient.prenom} {self.patient.nom}"
-        super().save(*args, **kwargs)
 

@@ -9,6 +9,7 @@ from users.models import User
 
 RDV_CREATED = "RDV_CREATED"
 
+
 class ReservationSerializer(DynamicFieldsModelSerializer):
     patient = serializers.PrimaryKeyRelatedField(
         write_only=True,
@@ -17,7 +18,7 @@ class ReservationSerializer(DynamicFieldsModelSerializer):
 
     class Meta:
         model = RendezVous
-        fields = ['id', "debut", "fin", "confirme", "pris_par", "patient" ]
+        fields = ['id', "debut", "fin", "confirme", "pris_par", "patient"]
         read_only_fields = ['confirme', 'pris_par', "fin"]
 
     def create(self, validated_data):

@@ -19,17 +19,6 @@ class DetailsPatientSerializer(DynamicFieldsModelSerializer):
         model = Patient
         fields = ["rdv_duration", "pseudo"]
 
-    def validate_rdv_duration(self, value):
-        durations = [
-            timedelta(minutes=15), timedelta(minutes=30),
-            timedelta(minutes=45), timedelta(minutes=60),
-            timedelta(hours=1, minutes=15), timedelta(hours=1, minutes=30),
-            timedelta(hours=1, minutes=45), timedelta(hours=2)
-        ]
-        if value not in durations:
-            raise ValidationError("Durée invalide")
-        return value
-
 
 class PatientSerializer(UserSerializer):
     details = DetailsPatientSerializer(source="Patient", required=False)
