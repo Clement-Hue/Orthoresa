@@ -86,8 +86,8 @@ def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture, django_as
     assert pat.prenom == "Emmanuel"
     assert pat.numero_tel == ""
     assert pat.email == "pierre@hotmail.fr"
-    assert pat.Patient.pseudo == "Emmanuel Pierre"
-    assert pat.Patient.rdv_duration == timedelta(minutes=30)
+    assert pat.details.pseudo == "Emmanuel Pierre"
+    assert pat.details.rdv_duration == timedelta(minutes=30)
     send.assert_called_with(to=[pat.email])
     email.assert_called_with(context={
         "ortho": ortho_1,
@@ -103,8 +103,8 @@ def test_create_patient_avec_rdv_duration(ortho1_client):
 
     })
     pat = User.objects.last()
-    assert pat.Patient.rdv_duration == timedelta(minutes=45)
-    assert pat.Patient.pseudo == "Pierre Richard"
+    assert pat.details.rdv_duration == timedelta(minutes=45)
+    assert pat.details.pseudo == "Pierre Richard"
 
 
 @pytest.mark.django_db

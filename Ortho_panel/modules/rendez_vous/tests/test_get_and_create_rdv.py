@@ -34,7 +34,7 @@ def test_get_rdvs(ortho1_client, list_rdv):
             assert res.data[i]['confirme'] == list_rdv[i].confirme
             assert res.data[i]['pris_par'] == list_rdv[i].pris_par
             assert res.data[i]['patient'] == list_rdv[i].patient.id
-            assert res.data[i]['pseudo'] == list_rdv[i].patient.Patient.pseudo
+            assert res.data[i]['pseudo'] == list_rdv[i].patient.details.pseudo
 
 
 @pytest.mark.django_db
@@ -70,7 +70,7 @@ def test_reponse(ortho1_client, patient1_ortho1):
         "fin": rdv.fin.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "confirme": rdv.confirme,
         "commentaire": rdv.commentaire,
-        "pseudo": rdv.patient.Patient.pseudo,
+        "pseudo": rdv.patient.details.pseudo,
         "pris_par": rdv.pris_par,
         "patient": rdv.patient.id
     }

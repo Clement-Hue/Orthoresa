@@ -33,7 +33,7 @@ def test_renew_rdv(ortho1_client, ortho_1, django_assert_num_queries):
             assert res.data[i]['confirme'] == False
             assert res.data[i]['pris_par'] == RendezVous.Role.ORTHO
             assert res.data[i]['patient'] == rdv.patient.id
-            assert res.data[i]['pseudo'] == rdv.patient.Patient.pseudo
+            assert res.data[i]['pseudo'] == rdv.patient.details.pseudo
             assert res.data[i]['id'] == renew_rdv.id
         except RendezVous.DoesNotExist:
             assert False, "Le renouvellement du rendez-vous n'a pas eu lieux"

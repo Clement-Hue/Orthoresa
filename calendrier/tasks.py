@@ -15,5 +15,5 @@ def send_rdvCanceled_email(rdv_id, raison):
     "raison": raison
     }
     if rdv.confirme is True: 
-        RendezVousCanceled(context=context).send(to=[rdv.patient.Patient.ortho.email])
+        RendezVousCanceled(context=context).send(to=[rdv.patient.PatientDetails.ortho.email])
     rdv.delete()

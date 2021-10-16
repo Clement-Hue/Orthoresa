@@ -24,11 +24,11 @@ class RendezVous(models.Model):
     DUREE_RDV_DEFAULT = timedelta(minutes=30)
 
     def clean(self):
-        ortho = self.patient.Patient.ortho
+        ortho = self.patient.details.ortho
         event_validator(self.debut, self.fin, ortho, self)
 
     def owner(self, user: User):
-        return self.patient.id == user.id or self.patient.Patient.ortho.id == user.id
+        return self.patient.id == user.id or self.patient.details.ortho.id == user.id
 
     def __str__(self):
         return self.patient.nom

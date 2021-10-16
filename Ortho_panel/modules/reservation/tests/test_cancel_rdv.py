@@ -78,6 +78,6 @@ async def test_cancel_rdv_socket(patient1_ortho1_client, patient1_ortho1, ortho_
     assert data['id'] == rdv.id
     assert data["debut"] == rdv.debut.strftime("%Y-%m-%dT%H:%M:%SZ")
     assert data['confirme'] == rdv.confirme
-    assert data['pseudo'] == patient1_ortho1.Patient.pseudo
+    assert data['pseudo'] == patient1_ortho1.details.pseudo
     assert data['raison'] == raison
     await ortho_1_socket.disconnect()

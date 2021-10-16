@@ -4,7 +4,7 @@ from typing import List
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from users.models import User, Patient
+from users.models import User, PatientDetails
 from users.services import create_patient
 from Ortho_panel.modules.patient.tasks import send_create_patient_email, send_activation_email
 from Ortho_panel.modules.absence.models import Absence
@@ -50,10 +50,10 @@ def ajout_patient(*,
 
 
 def update_patient(*,
-                   patient: Patient,
+                   patient: PatientDetails,
                    rdv_duration=None,
                    pseudo=None
-                   ) -> Patient:
+                   ) -> PatientDetails:
     durations = [
         timedelta(minutes=15),
         RendezVous.DUREE_RDV_DEFAULT,

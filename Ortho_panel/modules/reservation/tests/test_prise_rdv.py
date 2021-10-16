@@ -51,13 +51,13 @@ async def test_prise_rdv_notification(ortho_1_socket, patient1_ortho1_client):
     await sync_to_async(patient1_ortho1_client.post)(reverse("reservation-list"), {
         "debut": debut
     })
-    rdv = await sync_to_async(RendezVous.objects.select_related("patient__Patient").last)()
+    rdv = await sync_to_async(RendezVous.objects.select_related("patient__details").last)()
     event = await ortho_1_socket.receive_output()
     data = json.loads(event['text'])
     assert data['id'] == rdv.id
     assert data['debut'] == rdv.debut.strftime("%Y-%m-%dT%H:%M:%SZ")
     assert data['fin'] == rdv.fin.strftime("%Y-%m-%dT%H:%M:%SZ")
-    assert data["pseudo"] == rdv.patient.Patient.pseudo
+    assert data["pseudo"] == rdv.patient.details.pseudo
     assert data["commentaire"] == rdv.commentaire
     assert data["confirme"] == rdv.confirme
     assert data["prisPar"] == rdv.pris_par

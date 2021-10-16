@@ -10,7 +10,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from Website.routing import application
 from Website.test.utils import has_field_error
 from users.factories import OrthoFactory
-from users.models import User, Patient
+from users.models import User, PatientDetails
 
 
 @pytest.mark.django_db
@@ -20,7 +20,7 @@ def test_register_patient(api_client, ortho_1):
         "email": "pierre@hotmail.fr", "password": "password123!",
         "ortho": ortho_1.id
     })
-    details = Patient.objects.last()
+    details = PatientDetails.objects.last()
     assert res.status_code == 201
     assert details.rdv_duration == timedelta(minutes=30)
     assert details.pseudo == "Emmanuel Pierre"

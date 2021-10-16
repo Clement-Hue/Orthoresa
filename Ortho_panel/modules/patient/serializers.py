@@ -1,27 +1,25 @@
-from datetime import timedelta
 
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.db import transaction
 from rest_framework import serializers
-from rest_framework.exceptions import ValidationError
 
 from Ortho_panel.consumers import NEW_PATIENT
 from Ortho_panel.shared.utils import generate_password
 from Website.utils import DynamicFieldsModelSerializer
-from users.models import Patient, User
+from users.models import PatientDetails, User
 from Ortho_panel.modules.user.serializers import UserSerializer
 from ..patient.tasks import send_create_patient_email
 
 
 class DetailsPatientSerializer(DynamicFieldsModelSerializer):
     class Meta:
-        model = Patient
+        model = PatientDetails
         fields = ["rdv_duration", "pseudo"]
 
 
 class PatientSerializer(UserSerializer):
-    details = DetailsPatientSerializer(source="Patient", required=False)
+    details = DetailsPatientSerializer(required=False)
     ortho = serializers.PrimaryKeyRelatedField(
         write_only=True,
         queryset=User.objects.all(),
@@ -37,7 +35,7 @@ class PatientSerializer(UserSerializer):
     def create(self, validated_data):
         password = generate_password()
         ortho = validated_data.pop("ortho")
-        details = validated_data.get("Patient", {})
+        details = validated_data.get("details", {})
         pat = User.objects.create_patient(email=validated_data.get("email"),
                                           password=password, numero_tel=validated_data.get("numero_tel"),
                                           nom=validated_data.get("nom"), ortho=ortho,
@@ -54,10 +52,10 @@ class PatientSerializer(UserSerializer):
         instance.email = validated_data.get("email", instance.email)
         instance.numero_tel = validated_data.get("numero_tel", instance.numero_tel)
         instance.save()
-        details = validated_data.get("Patient", instance.Patient)
-        instance.Patient.rdv_duration = details.get("rdv_duration", instance.Patient.rdv_duration)
-        instance.Patient.pseudo = details.get("pseudo", instance.Patient.pseudo)
-        instance.Patient.save()
+        details = validated_data.get("details", instance.details)
+        instance.details.rdv_duration = details.get("rdv_duration", instance.details.rdv_duration)
+        instance.details.pseudo = details.get("pseudo", instance.details.pseudo)
+        instance.details.save()
         return instance
 
 

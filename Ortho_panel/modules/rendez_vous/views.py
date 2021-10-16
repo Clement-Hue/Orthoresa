@@ -14,8 +14,8 @@ class RdvViewSet(EventModelViewSet):
 
     def get_queryset(self):
         ortho = getattr(self.request, 'user', None)
-        return RendezVous.objects.select_related("patient__Patient") \
-            .filter(patient__Patient__ortho=ortho)
+        return RendezVous.objects.select_related("patient__details") \
+            .filter(patient__details__ortho=ortho)
 
     def get_serializer_class(self):
         if self.action == 'update':

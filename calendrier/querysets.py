@@ -43,7 +43,7 @@ def liste_daily_rendezVous(*, ortho: User, annee: int, mois: int, jour: int) -> 
     date_borne_inf = date_with_timezone(annee=annee, mois=mois, jour=jour)
     date_borne_sup = date_with_timezone(annee=annee, mois=mois, jour=jour) + timedelta(days=1)
     liste_rendez_vous = RendezVous.objects.filter(
-        Q(patient__Patient__ortho=ortho),
+        Q(patient__details__ortho=ortho),
         Q(debut__gt=date_borne_inf, debut__lt=date_borne_sup)
         | Q(fin__gt=date_borne_inf, fin__lt=date_borne_sup)
         | Q(debut__lt=date_borne_inf, fin__gt=date_borne_sup)).values("debut", "fin")

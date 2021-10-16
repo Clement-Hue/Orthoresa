@@ -25,8 +25,8 @@ def test_partial_update_patient(ortho1_client, ortho_1, django_assert_num_querie
         })
     pat.refresh_from_db()
     assert res.status_code == 200
-    assert pat.Patient.rdv_duration == timedelta(minutes=15)
-    assert pat.Patient.pseudo == "titi"
+    assert pat.details.rdv_duration == timedelta(minutes=15)
+    assert pat.details.pseudo == "titi"
 
 
 @pytest.mark.django_db

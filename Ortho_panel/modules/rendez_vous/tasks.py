@@ -11,11 +11,11 @@ from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 @shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
 def send_rdv_email(rdv_id):
-    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(
+    rdv = RendezVous.objects.select_related("patient__details__ortho").get(
         pk=rdv_id)
     context = {
         "patient": rdv.patient,
-        "ortho": rdv.patient.Patient.ortho,
+        "ortho": rdv.patient.details.ortho,
         "date_rdv": rdv.debut
     }
     RendezVousEmail(context=context).send(to=[rdv.patient.email])
@@ -23,14 +23,14 @@ def send_rdv_email(rdv_id):
 
 @shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
 def send_rdv_change_email(rdv_id, was_confirmed, date_ancien_rdv, raison):
-    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(
+    rdv = RendezVous.objects.select_related("patient__details__ortho").get(
         pk=rdv_id)
     date_ancien_rdv = datetime.strptime(date_ancien_rdv,
                                         '%Y-%m-%dT%H:%M:%SZ').replace(
         tzinfo=utc)  # on formate pour pouvoir comparer les 2 dates et date_ancien_rdv est un str
     context = {
         "patient": rdv.patient,
-        "ortho": rdv.patient.Patient.ortho,
+        "ortho": rdv.patient.details.ortho,
         "date_rdv": rdv.debut,
         "date_ancien_rdv": date_ancien_rdv,
         "raison": raison
@@ -43,11 +43,11 @@ def send_rdv_change_email(rdv_id, was_confirmed, date_ancien_rdv, raison):
 
 @shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
 def send_rdv_supprime_email(rdv_id, ortho_id, raison):
-    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(
-        pk=rdv_id, patient__Patient__ortho=ortho_id)
+    rdv = RendezVous.objects.select_related("patient__details__ortho").get(
+        pk=rdv_id, patient__details__ortho=ortho_id)
     context = {
         "patient": rdv.patient,
-        "ortho": rdv.patient.Patient.ortho,
+        "ortho": rdv.patient.details.ortho,
         "date_rdv": rdv.debut,
         "raison": raison
     }
@@ -71,11 +71,11 @@ def rappel_email():
 
 @shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
 def send_rdvRappel_email(rdv_id):
-    rdv = RendezVous.objects.select_related("patient__Patient__ortho").get(
+    rdv = RendezVous.objects.select_related("patient__details__ortho").get(
         pk=rdv_id)
     context = {
         "patient": rdv.patient,
-        "ortho": rdv.patient.Patient.ortho,
+        "ortho": rdv.patient.details.ortho,
         "date_rdv": rdv.debut
     }
     RendezVousRappelEmail(context=context).send(to=[rdv.patient.email])

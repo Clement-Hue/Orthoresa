@@ -20,9 +20,9 @@ class PatientViewSet(GenericViewSet, mixins.ListModelMixin, mixins.UpdateModelMi
         return PatientSerializer
 
     def get_queryset(self):
-        return User.objects.select_related("Patient")\
-            .filter(Patient__ortho=self.request.user).order_by(
-            'Patient__pseudo')
+        return User.objects.select_related("details")\
+            .filter(details__ortho=self.request.user).order_by(
+            'details__pseudo')
 
     @action(detail=False, methods=["get"])
     def active(self, request, *args, **kwargs):

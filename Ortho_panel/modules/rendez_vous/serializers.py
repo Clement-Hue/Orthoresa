@@ -17,7 +17,7 @@ class RdvSerializer(serializers.Serializer):
     pseudo = serializers.SerializerMethodField()
 
     def get_pseudo(self, rdv):
-        return rdv.patient.Patient.pseudo
+        return rdv.patient.details.pseudo
 
     def save(self):
         assert self.instance is None, "This serializer doesn't update an existing instance"

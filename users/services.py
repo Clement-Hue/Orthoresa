@@ -8,7 +8,7 @@ from django.db import transaction
 from Ortho_panel.consumers import NEW_PATIENT
 from Ortho_panel.modules.parametre.models import HoraireJour, ParametreOrtho
 from Ortho_panel.modules.patient.serializers import PatientSerializer
-from .models import User, Patient
+from .models import User, PatientDetails
 from Ortho_panel.modules.auth.tasks import send_forget_password_email
 from .utils import decode_uid
 
@@ -45,7 +45,7 @@ def create_patient(*,
                    ) -> User:
     patient = create_user(email=email, password=password, nom=nom,
                           prenom=prenom, numero_tel=numero_tel, is_active=is_active)
-    Patient.objects.create(patient=patient, ortho=ortho)
+    PatientDetails.objects.create(patient=patient, ortho=ortho)
     # notification à l'ortho qu'un patient s'est inscrit par lui-même
     if self_inscription:
         channel_layer = get_channel_layer()

@@ -62,7 +62,7 @@ def test_reponse_update_rdv(ortho1_client, ortho_1):
         "fin": rdv.fin.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "confirme": rdv.confirme,
         "commentaire": rdv.commentaire,
-        "pseudo": rdv.patient.Patient.pseudo,
+        "pseudo": rdv.patient.details.pseudo,
         "pris_par": rdv.pris_par,
         "patient": rdv.patient.id
     }

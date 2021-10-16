@@ -4,7 +4,7 @@ from factory.django import DjangoModelFactory
 import factory
 
 from Ortho_panel.modules.parametre.factories import ParametreFactory
-from users.models import User, Patient
+from users.models import User, PatientDetails
 
 
 
@@ -35,7 +35,7 @@ class PatientFactory(UserFactory):
 
 class DetailsPatientFactory(DjangoModelFactory):
     class Meta:
-        model = Patient
+        model = PatientDetails
 
     ortho = factory.SubFactory(OrthoFactory)
     patient = factory.SubFactory(PatientFactory)

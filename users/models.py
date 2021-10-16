@@ -47,7 +47,7 @@ class UserManager(BaseUserManager):
         if details is None:
             details = {}
         patient = self.create_user(is_ortho=False, **kwargs)
-        Patient.objects.create(patient=patient, ortho=ortho, **details)
+        PatientDetails.objects.create(patient=patient, ortho=ortho, **details)
         return patient
 
     def create(self, **kwargs):
@@ -116,12 +116,12 @@ class PatientManager(models.Manager):
         return details
 
 
-class Patient(models.Model):
+class PatientDetails(models.Model):
     class Meta:
         db_table = "patient_details"
 
     patient = models.OneToOneField(
-        User, on_delete=models.CASCADE, primary_key=True, related_name='Patient')
+        User, on_delete=models.CASCADE, primary_key=True, related_name='details')
     ortho = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='Ortho')
     rdv_duration = models.DurationField(default=timedelta(minutes=30), validators=[rdv_duration_validator])

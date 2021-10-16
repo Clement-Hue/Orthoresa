@@ -17,10 +17,10 @@ RDV_CANCELED = "RDV_CANCELED"
 def prise_de_rdv(patient: User, debut: datetime):
     rdv = add_rdv(pris_par=RendezVous.Role.PATIENT, confirme=False,
                   debut=debut, commentaire='', patient=patient,
-                     fin=debut + patient.Patient.rdv_duration)
+                     fin=debut + patient.details.rdv_duration)
     rdv.full_clean()
     rdv.save()
-    ortho = patient.Patient.ortho
+    ortho = patient.details.ortho
     # notification à l'ortho que le patient a pris un rendez-vous
     channel_layer = get_channel_layer()
     async_to_sync(channel_layer.group_send)(
@@ -42,7 +42,7 @@ def annulation_rdv( rdv: RendezVous, raison='' ):
     # notification à l'ortho que le patient a annulé un rendez-vous
     channel_layer = get_channel_layer()
     async_to_sync(channel_layer.group_send)(
-        rdv.patient.Patient.ortho.group_name,
+        rdv.patient.details.ortho.group_name,
         {
             "type": "ortho_notification",
             "event": RDV_CANCELED,

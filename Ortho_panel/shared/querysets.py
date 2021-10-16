@@ -22,7 +22,7 @@ def overlapping(Model, debut, fin, ortho, instance=None):
     if Model is Absence:
         ortho = Q(ortho=ortho)
     elif Model is RendezVous:
-        ortho = Q(patient__Patient__ortho=ortho)
+        ortho = Q(patient__details__ortho=ortho)
     else:
         raise AssertionError("Le model doit être soit Absence, soit Rendez_vous")
     overlapping = Model.objects.filter(
