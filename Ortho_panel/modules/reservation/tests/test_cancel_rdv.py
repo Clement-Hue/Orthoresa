@@ -1,0 +1,83 @@
+import json
+
+import pytest
+import pytz
+from asgiref.sync import sync_to_async
+from channels.testing import WebsocketCommunicator
+from pytest_mock import MockerFixture
+from datetime import datetime, timedelta
+
+from Ortho_panel.modules.rendez_vous.factories import RdvFactory
+from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Website.test.utils import has_code_error
+from calendrier.emails import RendezVousCanceled
+from users.factories import PatientFactory
+from django.urls import reverse
+
+
+
+@pytest.mark.django_db
+def test_cancel_rdv(client_factory):
+    patient = PatientFactory()
+    rdv = RdvFactory(patient=patient)
+    res = client_factory(patient).delete(reverse("reservation-detail", args=[rdv.id]), {
+        "raison": "empéchement"
+    })
+    with pytest.raises(RendezVous.DoesNotExist):
+        rdv.refresh_from_db()
+    assert res.status_code == 204
+
+
+@pytest.mark.django_db
+def test_cancel_email(patient1_ortho1_client, patient1_ortho1,ortho_1 ,mocker: MockerFixture):
+    rdv = RdvFactory(patient=patient1_ortho1, confirme=True, debut=datetime.now(tz=pytz.UTC) + timedelta(weeks=1))
+    send = mocker.patch.object(RendezVousCanceled, "send")
+    email = mocker.patch.object(RendezVousCanceled, "__init__", return_value=None)
+    raison = "empéchement"
+    res = patient1_ortho1_client.delete(reverse("reservation-detail", args=[rdv.id]), {
+        "raison": raison
+    })
+    assert res.status_code == 204
+    send.assert_called_with(to=[ortho_1.email])
+    email.assert_called_with(context={
+        "patient": rdv.patient,
+        "date_rdv": rdv.debut,
+        "raison": raison
+    })
+
+@pytest.mark.django_db
+def test_cancel_email_non_send(patient1_ortho1_client, patient1_ortho1 ,mocker: MockerFixture):
+    rdv = RdvFactory(patient=patient1_ortho1, confirme=False, debut=datetime.now(tz=pytz.UTC) + timedelta(weeks=1))
+    send = mocker.patch.object(RendezVousCanceled, "send")
+    res = patient1_ortho1_client.delete(reverse("reservation-detail", args=[rdv.id]), {
+        "raison": ""
+    })
+    assert res.status_code == 204
+    send.assert_not_called()
+
+@pytest.mark.django_db
+def test_late_cancel(patient1_ortho1_client, patient1_ortho1):
+    rdv = RdvFactory(patient=patient1_ortho1, confirme=True, debut=datetime.now(tz=pytz.UTC) + timedelta(days=1))
+    res = patient1_ortho1_client.delete(reverse("reservation-detail", args=[rdv.id]), {
+        "raison": ""
+    })
+    assert res.status_code == 400
+    assert has_code_error(res, "late-cancel")
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.asyncio
+async def test_cancel_rdv_socket(patient1_ortho1_client, patient1_ortho1, ortho_1_socket: WebsocketCommunicator, ortho_1 ):
+    rdv = await sync_to_async(RdvFactory)(patient=patient1_ortho1)
+    raison = "empéchement"
+    await sync_to_async( patient1_ortho1_client.delete)(reverse("reservation-detail", args=[rdv.id]), {
+        "raison" : raison
+    })
+    event = await ortho_1_socket.receive_output()
+    data = json.loads(event['text'])
+    assert data['id'] == rdv.id
+    assert data["debut"] == rdv.debut.strftime("%Y-%m-%dT%H:%M:%SZ")
+    assert data['confirme'] == rdv.confirme
+    assert data['pseudo'] == patient1_ortho1.Patient.pseudo
+    assert data['raison'] == raison
+    await ortho_1_socket.disconnect()

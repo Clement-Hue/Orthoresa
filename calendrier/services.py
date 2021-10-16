@@ -127,8 +127,8 @@ def annulation_rendezVous(*,
                           ):
     if rendez_vous.confirme is True and (
             datetime.now(tz=timezone("Europe/Paris")) + timedelta(days=2)) > rendez_vous.debut:
-        raise ValidationError({"annulation": "Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\
-            Veuillez contacter directement votre orthophoniste."})
+        raise ValidationError("Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\
+            Veuillez contacter directement votre orthophoniste.", code="late-cancel")
 
     # notification à l'ortho que le patient a annulé un rendez-vous
     channel_layer = get_channel_layer()
@@ -145,4 +145,3 @@ def annulation_rendezVous(*,
         }
     )
     send_rdvCanceled_email.delay(rdv_id=rendez_vous.id, raison=raison)
-    return

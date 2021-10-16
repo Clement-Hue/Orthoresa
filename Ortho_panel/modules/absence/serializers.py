@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from rest_framework import serializers
 
 from Ortho_panel.modules.absence.services import add_abs, update_abs, renew_abs
@@ -24,11 +22,11 @@ class AbsSerializer(serializers.Serializer):
     def update(self, instance, validated_data):
         update_abs(instance, debut=validated_data.get("debut", instance.debut),
                    fin=validated_data.get("fin", instance.fin),
-                   raison= validated_data.get("raison", instance.raison))
+                   raison=validated_data.get("raison", instance.raison))
         return instance
+
 
 class RenewAbsSerializer(RenewEventSerializer):
     def renew(self):
         abs_list = renew_abs(event=self.instance, times=self.validated_data.get("nb_renew"))
         return AbsSerializer(abs_list, many=True).data
-
