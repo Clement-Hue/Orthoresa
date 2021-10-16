@@ -58,8 +58,8 @@ def liste_horaire(*,
     # On convertie tout en datetime car c'est plus simple
     debut_jour = time_to_datetime(param['horaire'].debut_jour, annee, mois, jour)
     fin_jour = time_to_datetime(param['horaire'].fin_jour, annee, mois, jour)
-    debut_pause_midi = time_to_datetime(param['horaire'].debutPause_midi, annee, mois, jour)
-    fin_pause_midi = time_to_datetime(param['horaire'].finPause_midi, annee, mois, jour)
+    debut_pause_midi = time_to_datetime(param['horaire'].debut_pause_midi, annee, mois, jour)
+    fin_pause_midi = time_to_datetime(param['horaire'].fin_pause_midi, annee, mois, jour)
     today = datetime.now(tz=timezone('Europe/Paris'))
     # On vérfiie que le jour choisit est bien dans les plage horaires
     if not today < debut_jour < today + timedelta(weeks=param['nb_semaine_ouverte_rdv']):

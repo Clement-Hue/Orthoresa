@@ -22,8 +22,6 @@ class ReservationViewSet(GenericViewSet, mixins.ListModelMixin, mixins.CreateMod
 
     def get_queryset(self):
         patient = getattr(self.request, 'user', None)
-        if self.action == 'open_days':
-            return
         return RendezVous.objects.filter(patient=patient).order_by(
             "debut")
 
