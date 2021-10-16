@@ -2,8 +2,12 @@ import re
 
 from djangorestframework_camel_case.util import underscore_to_camel, camelize_re
 from rest_framework import serializers, exceptions, status
+from rest_framework.fields import get_error_detail
+from rest_framework.serializers import as_serializer_error
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
+from rest_framework.exceptions import ValidationError
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import JsonResponse
 
 
@@ -156,12 +160,13 @@ class ErrorsFormatter:
 
 
 def exception_errors_format_handler(exc, context):
+    if isinstance(exc, DjangoValidationError):
+        exc = ValidationError(detail=as_serializer_error(exc))
     response = exception_handler(exc, context)
 
     # If unexpected error occurs (server error, etc.)
     if response is None:
         return response
-
     formatter = ErrorsFormatter(exc)
 
     response.data = formatter()

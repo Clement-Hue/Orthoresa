@@ -1,7 +1,9 @@
 from django.core.validators import MaxValueValidator
 from django.db import models
+from rest_framework.exceptions import ValidationError
 
 from users.models import User
+
 
 
 class HoraireJour(models.Model):
@@ -16,6 +18,9 @@ class HoraireJour(models.Model):
     def __str__(self):
         return str(self.id)
 
+    def clean(self):
+        if not self.debut_jour <= self.debut_pause_midi <= self.fin_pause_midi <= self.fin_jour:
+            raise ValidationError('Heures incorrectes')
 
 class ParametreOrtho(models.Model):
     class Meta:

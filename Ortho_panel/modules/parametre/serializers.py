@@ -10,11 +10,6 @@ class HoraireSerializer(DynamicFieldsModelSerializer):
         model = HoraireJour
         fields = "__all__"
 
-    def validate(self, data):
-        if not data['debut_jour'] <= data['debut_pause_midi'] <= data['fin_pause_midi'] <= data['fin_jour']:
-            raise ValidationError('Heures incorrectes')
-        return data
-
 
 class ParametreSerializer(DynamicFieldsModelSerializer):
     lundi = HoraireSerializer()
@@ -26,8 +21,8 @@ class ParametreSerializer(DynamicFieldsModelSerializer):
 
     class Meta:
         model = ParametreOrtho
-        fields = [ 'nb_semaine_ouverte_rdv', "lundi", "mardi", "mercredi", "jeudi",
-        'vendredi', 'samedi']
+        fields = ['nb_semaine_ouverte_rdv', "lundi", "mardi", "mercredi", "jeudi",
+                  'vendredi', 'samedi']
 
     @transaction.atomic()
     def update(self, instance, validated_data):
@@ -39,6 +34,10 @@ class ParametreSerializer(DynamicFieldsModelSerializer):
             data = validated_data.get(jour, jour_instance)
             for key, value in data.items():
                 setattr(jour_instance, key, value)
-            jour_instance.save()
+            try:
+                jour_instance.clean()
+                jour_instance.save()
+            except ValidationError as e:
+                raise ValidationError({jour: e})
         instance.save()
         return instance
