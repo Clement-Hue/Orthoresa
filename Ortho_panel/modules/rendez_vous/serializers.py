@@ -1,55 +1,46 @@
-from datetime import timedelta
-
 from rest_framework import serializers
-from rest_framework.exceptions import ValidationError
 
-from Ortho_panel.modules.rendez_vous.models import RendezVous
 from users.models import User
-from .tasks import send_rdv_email, send_rdv_change_email, send_rdv_supprime_email
-from Website.utils import DynamicFieldsModelSerializer
-from ...shared.serializers import RenewSerializer
+from .models import RendezVous
+from .services import renew_rdv, add_rdv, update_rdv
+from .tasks import  send_rdv_supprime_email
+from ...shared.serializers import RenewEventSerializer
 
 
-class RdvSerializer(DynamicFieldsModelSerializer):
+class RdvSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    debut = serializers.DateTimeField()
+    fin = serializers.DateTimeField()
+    commentaire = serializers.CharField(allow_blank=True)
+    patient = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
+    confirme = serializers.BooleanField()
+    pris_par = serializers.CharField(default=RendezVous.Role.ORTHO)
     pseudo = serializers.SerializerMethodField()
 
-    class Meta:
-        model = RendezVous
-        fields = ["debut", "fin", "id", "commentaire", "patient", "pris_par",
-                  "confirme", "pseudo"]
 
     def get_pseudo(self, rdv):
         return rdv.patient.Patient.pseudo
 
     def save(self):
         assert self.instance is None, "This serializer doesn't update an existing instance"
-        self.instance = super().create(self.validated_data)
-        if self.validated_data.get("confirme") is True:
-            send_rdv_email.delay(self.instance.id)
+        self.instance = add_rdv(**self.validated_data)
         return self.instance
-
-    def validate(self, attrs):
-        confirme = attrs.get("confirme")
-        if getattr(self.instance, "confirme", False) is True and confirme is False:
-            raise ValidationError('On ne peut déconfirmer un rendez-vous', code="unconfirmed")
-        return attrs
 
 
 class UpdateRdvSerializer(RdvSerializer):
     raison = serializers.CharField(allow_blank=True, write_only=True)
+    patient = serializers.PrimaryKeyRelatedField(read_only=True)
 
-    class Meta(RdvSerializer.Meta):
-        fields = RdvSerializer.Meta.fields + ["raison"]
-        read_only_fields = ['patient']
 
     def save(self):
         assert self.instance is not None, "This serializer only update an existing instance"
-        raison = self.validated_data.pop("raison")
-        date_ancien_rdv = self.instance.debut
-        was_confirmed = self.instance.confirme
-        super().update(self.instance, self.validated_data)
-        send_rdv_change_email.delay(rdv_id=self.instance.id, was_confirmed=was_confirmed,
-                                    date_ancien_rdv=date_ancien_rdv, raison=raison)
+        update_rdv(
+                   rdv=self.instance,
+                   debut=self.validated_data.get("debut", self.instance.debut),
+                   fin=self.validated_data.get("fin", self.instance.fin),
+                   confirme=self.validated_data.get("confirme", self.instance.confirme),
+                   commentaire=self.validated_data.get("commentaire", self.instance.commentaire),
+                   raison=self.validated_data.get("raison"))
         return self.instance
 
 
@@ -73,12 +64,7 @@ class DeleteRdvSerializer(serializers.Serializer):
             raison=self.validated_data.get("raison"))
 
 
-class RenewRdvSerializer(RenewSerializer):
-    def get_serializer(self, instance, week=0):
-        return RdvSerializer(data={
-            "debut": instance.debut + timedelta(weeks=week + 1),
-            "fin": instance.fin + timedelta(weeks=week + 1),
-            "commentaire": '', "confirme": False, "patient": instance.patient.id,
-            "ortho": self.validated_data.get("ortho").id,
-            "pris_par": RendezVous.Role.ORTHO
-        })
+class RenewRdvSerializer(RenewEventSerializer):
+    def renew(self):
+        rdv_list = renew_rdv(event=self.instance, times=self.validated_data.get("nb_renew"))
+        return RdvSerializer(rdv_list, many=True).data

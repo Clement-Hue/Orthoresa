@@ -14,11 +14,12 @@ def test_renew_rdv(ortho1_client, ortho_1, django_assert_num_queries):
                         pris_par=RendezVous.Role.PATIENT,
                         confirme=True
                     )
-    with django_assert_num_queries(22):
+    with django_assert_num_queries(17):
         res = ortho1_client.post(reverse("rdv-renew", args=[rdv.id]), {
             "nb_renew": 3
         })
     assert res.status_code == 201
+    assert len(res.data) == 3
     for i in range(len(res.data)):
         try:
             renew_rdv = RendezVous.objects.get(

@@ -15,6 +15,7 @@ class Absence(models.Model):
     })
     ortho = models.ForeignKey(User,on_delete=models.CASCADE, default=1)
 
+
     def clean(self):
         event_validator(self.debut, self.fin, self.ortho, self)
 

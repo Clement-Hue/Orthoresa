@@ -15,6 +15,7 @@ def test_renew_rdv(ortho1_client, ortho_1 ):
         "nb_renew": 3
     })
     assert res.status_code == 201
+    assert len(res.data) == 3
     for i in range(len(res.data)):
         try:
             renew_abs = Absence.objects.get(

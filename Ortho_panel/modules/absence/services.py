@@ -1,6 +1,8 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+
 
 from Ortho_panel.modules.absence.models import Absence
+from Ortho_panel.shared.services import renew_event
 from users.models import User
 
 
@@ -18,3 +20,9 @@ def update_abs(abs: Absence, debut: datetime, fin: datetime, raison: str, **kwar
     abs.full_clean()
     abs.save()
 
+@renew_event
+def renew_abs(event: Absence, time):
+    return add_abs(
+            debut=event.debut + timedelta(weeks=time + 1),
+            fin=event.fin + timedelta(weeks=time + 1),
+            raison=event.raison, ortho=event.ortho)

@@ -20,7 +20,7 @@ def test_update_rdv(ortho1_client, ortho_1, django_assert_num_queries):
                      fin=datetime(year=2021, month=1, day=1, hour=10, minute=20,tzinfo=pytz.UTC))
     debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
     fin = datetime(year=2021, month=1, day=1, hour=10, minute=10,tzinfo=pytz.UTC)
-    with django_assert_num_queries(7):
+    with django_assert_num_queries(8):
         res = ortho1_client.put(reverse("rdv-detail", args=[rdv.id]), {
             "debut": debut, "fin": fin,
             "commentaire": "un commentaire", "raison": "vacance",

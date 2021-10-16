@@ -2,8 +2,8 @@ from datetime import timedelta
 
 from rest_framework import serializers
 
-from Ortho_panel.modules.absence.services import add_abs, update_abs
-from Ortho_panel.shared.serializers import RenewSerializer
+from Ortho_panel.modules.absence.services import add_abs, update_abs, renew_abs
+from Ortho_panel.shared.serializers import RenewEventSerializer
 from users.models import User
 
 
@@ -27,13 +27,8 @@ class AbsSerializer(serializers.Serializer):
                    raison= validated_data.get("raison", instance.raison))
         return instance
 
-class RenewAbsSerializer(RenewSerializer):
-    nb_renew = serializers.IntegerField(min_value=1, max_value=12)
-
-    def get_serializer(self, instance, week=0):
-        return AbsSerializer(data={
-            "debut": instance.debut + timedelta(weeks=week + 1),
-            "fin": instance.fin + timedelta(weeks=week + 1),
-            "raison": instance.raison, "ortho": self.validated_data.get("ortho").id,
-        })
+class RenewAbsSerializer(RenewEventSerializer):
+    def renew(self):
+        abs_list = renew_abs(event=self.instance, times=self.validated_data.get("nb_renew"))
+        return AbsSerializer(abs_list, many=True).data
 
