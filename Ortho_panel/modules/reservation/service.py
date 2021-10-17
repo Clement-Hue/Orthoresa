@@ -14,7 +14,7 @@ from users.models import User
 RDV_CREATED = "RDV_CREATED"
 RDV_CANCELED = "RDV_CANCELED"
 
-def prise_de_rdv(patient: User, debut: datetime):
+def prise_de_rdv(patient: User, debut: datetime) -> RendezVous:
     rdv = add_rdv(pris_par=RendezVous.Role.PATIENT, confirme=False,
                   debut=debut, commentaire='', patient=patient,
                      fin=debut + patient.details.rdv_duration)

@@ -14,9 +14,8 @@ NEW_PATIENT = "NEW_PATIENT"
 
 @transaction.atomic()
 def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password:str,
-                    ortho: User, is_active, details=None):
-    if details is None:
-        details = {}
+                    ortho: User, is_active, details=None) -> User:
+    details = details if details else {}
     patient = create_user(prenom=prenom, nom=nom, email=email, numero_tel=numero_tel,
                           is_active=is_active, is_ortho=False, password=password)
     pseudo = details.pop("pseudo", f"{patient.prenom} {patient.nom}")
@@ -26,10 +25,7 @@ def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password
     patient_details.save(force_insert=True)
     return patient
 
-def active_patient(*,
-                   ortho: User,
-                   patient: User,
-                   ) -> User:
+def active_patient( ortho: User, patient: User ) -> User:
     if patient.is_active is True:
         raise ValidationError("Le patient est déjà active", code="already-activated")
     patient.is_active = True
@@ -51,12 +47,11 @@ def register_patient(ortho:User, prenom: str, nom:str, email: str, numero_tel:st
     patient = _create_patient(email=email, password=password, numero_tel=numero_tel,
                                     nom=nom, ortho=ortho, prenom=prenom, is_active=False, )
     channel_layer = get_channel_layer()
-    serializer = PatientSerializer(patient)
     async_to_sync(channel_layer.group_send)(
         ortho.group_name, {
             "type": "ortho_notification",
             "event": NEW_PATIENT,
-            "patient": serializer.data
+            "patient": PatientSerializer(patient).data
         }
     )
 

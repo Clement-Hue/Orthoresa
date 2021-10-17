@@ -83,6 +83,7 @@ class User(AbstractBaseUser):
     def __str__(self):
         return self.nom
 
+
     @property
     def group_name(self):
         """
@@ -109,13 +110,10 @@ class PatientDetails(models.Model):
     patient = models.OneToOneField(
         User, on_delete=models.CASCADE, primary_key=True, related_name='details')
     ortho = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name='Ortho')
+        User, on_delete=models.CASCADE, related_name='patients')
     rdv_duration = models.DurationField(default=timedelta(minutes=30), validators=[rdv_duration_validator])
     pseudo = models.CharField(default='', max_length=255)
 
-    def clean(self):
-        if not self.pseudo:
-            self.pseudo = f"{self.patient.prenom} {self.patient.nom}"
 
     def __str__(self):
         return self.patient.nom

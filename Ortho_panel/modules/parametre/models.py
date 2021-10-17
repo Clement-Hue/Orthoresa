@@ -30,7 +30,7 @@ class ParametreOrtho(models.Model):
     midi / jour de travail
     """
     nb_semaine_ouverte_rdv = models.PositiveSmallIntegerField(
-        MaxValueValidator(8), default=3)
+        validators=[MaxValueValidator(8)], default=3)
     lundi = models.OneToOneField(HoraireJour, on_delete=models.CASCADE,
                                  related_name="lundi")
     mardi = models.OneToOneField(HoraireJour, on_delete=models.CASCADE,

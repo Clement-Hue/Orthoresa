@@ -18,13 +18,10 @@ class RdvSerializer(serializers.Serializer):
         return rdv.patient.details.pseudo
 
 
-
 class UpdateRdvSerializer(RdvSerializer):
     raison = serializers.CharField(allow_blank=True, write_only=True)
     patient = serializers.PrimaryKeyRelatedField(read_only=True)
 
 
-
 class DeleteRdvSerializer(serializers.Serializer):
     raison = serializers.CharField(required=False, allow_blank=True)
-

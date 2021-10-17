@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import timedelta, time
 
 from rest_framework.exceptions import ValidationError
 
@@ -19,7 +19,7 @@ def add_rdv(debut, fin, confirme: bool, commentaire: str, patient: User,
     return rdv
 
 
-def update_rdv(rdv: RendezVous, debut, fin, confirme, commentaire, raison=''):
+def update_rdv(rdv: RendezVous, debut: time, fin: time, confirme: bool, commentaire: str, raison=''):
     if rdv.confirme is True and confirme is False:
         raise ValidationError('On ne peut déconfirmer un rendez-vous', code='unconfirmed')
     date_ancien_rdv = rdv.debut
@@ -35,15 +35,12 @@ def update_rdv(rdv: RendezVous, debut, fin, confirme, commentaire, raison=''):
 
 
 @renew_event
-def renew_rdv(event: RendezVous, time: int):
+def renew_rdv(event: RendezVous, time: int) -> RendezVous:
     return add_rdv(debut=event.debut + timedelta(weeks=time + 1),
                    fin=event.fin + timedelta(weeks=time + 1),
                    confirme=False,
                    commentaire='', patient=event.patient, pris_par=RendezVous.Role.ORTHO)
 
 
-def delete_rdv(rdv: RendezVous, ortho: User, raison: ''):
-    send_rdv_supprime_email.delay(
-        rdv_id=rdv.id,
-        ortho_id=ortho.id,
-        raison=raison)
+def delete_rdv(rdv: RendezVous, ortho: User, raison=''):
+    send_rdv_supprime_email.delay( rdv_id=rdv.id, ortho_id=ortho.id, raison=raison)

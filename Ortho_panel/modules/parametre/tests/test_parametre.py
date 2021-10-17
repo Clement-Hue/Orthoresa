@@ -7,8 +7,9 @@ from users.factories import PatientFactory
 
 
 @pytest.mark.django_db
-def test_get_ortho_param(ortho1_client: APIClient):
-    res = ortho1_client.get(reverse("parametre-detail", args=['me']))
+def test_get_ortho_param(ortho1_client: APIClient, django_assert_num_queries):
+    with django_assert_num_queries(2):
+        res = ortho1_client.get(reverse("parametre-detail", args=['me']))
     assert res.data['nb_semaine_ouverte_rdv'] == 3
     for jour in ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', "samedi"]:
         assert res.data[jour]['jour_on_off'] == True
@@ -24,7 +25,7 @@ def test_change_ortho_param(ortho1_client: APIClient, ortho_1, ortho_2, param,
     param['lundi']['debut_jour'] = "10:00:00"
     param['mardi']['debut_pause_midi'] = "11:00:00"
     param['samedi']['jour_on_off'] = False
-    with django_assert_num_queries(12):
+    with django_assert_num_queries(18):
         res = ortho1_client.put(reverse("parametre-detail", args=['me']),
                                 {"nb_semaine_ouverte_rdv": 5,
                                  **param
@@ -111,3 +112,12 @@ def test_non_owner(ortho1_client: APIClient, ortho_2, param):
                              **param
                              })
     assert res.status_code == 403
+
+@pytest.mark.django_db
+def test_nb_semaine_ouverte_max(ortho1_client, param):
+    res = ortho1_client.put(reverse("parametre-detail", args=['me']),
+                            {"nb_semaine_ouverte_rdv": 10,
+                             **param
+                             })
+    assert res.status_code == 400
+    assert has_field_error(res, "nbSemaineOuverteRdv")

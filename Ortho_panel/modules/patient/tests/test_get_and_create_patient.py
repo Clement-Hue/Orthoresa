@@ -13,8 +13,9 @@ from users.models import User
 
 
 @pytest.mark.django_db
-def test_get_list_patient(ortho1_client, list_patient):
-    res = ortho1_client.get(reverse("patient-list"))
+def test_get_list_patient(ortho1_client, list_patient, django_assert_num_queries):
+    with django_assert_num_queries(2):
+        res = ortho1_client.get(reverse("patient-list"))
     assert res.status_code == 200
     assert len(res.data) == 2
     assert isinstance(res.data[0]['id'], Number)

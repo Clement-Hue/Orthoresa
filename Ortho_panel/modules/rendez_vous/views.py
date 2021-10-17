@@ -37,7 +37,7 @@ class RdvViewSet(EventModelViewSet):
                     fin=validated_data.get("fin", instance.fin),
                     confirme=validated_data.get("confirme", instance.confirme),
                     commentaire=validated_data.get("commentaire", instance.commentaire),
-                    raison=validated_data.get("raison"))
+                    raison=validated_data.get("raison", ""))
 
     def perform_renew(self, serializer):
         rdv_list = renew_rdv(event=serializer.instance, times=serializer.validated_data.get("nb_renew"))
