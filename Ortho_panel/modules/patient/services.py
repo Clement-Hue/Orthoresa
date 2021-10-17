@@ -18,9 +18,8 @@ def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password
     details = details if details else {}
     patient = create_user(prenom=prenom, nom=nom, email=email, numero_tel=numero_tel,
                           is_active=is_active, is_ortho=False, password=password)
-    pseudo = details.pop("pseudo", f"{patient.prenom} {patient.nom}")
     patient_details = PatientDetails(patient=patient, ortho=ortho,
-                                     pseudo=pseudo, **details)
+                                      **details)
     patient_details.full_clean()
     patient_details.save(force_insert=True)
     return patient
@@ -66,7 +65,6 @@ def update_patient(patient: User, prenom: str, nom: str, email: str,
     patient.full_clean()
     patient.save()
     patient.details.rdv_duration = details.get('rdv_duration', patient.details.rdv_duration)
-    pseudo = details.get("pseudo", patient.details.pseudo)
-    patient.details.pseudo = pseudo or f"{prenom} {nom}"
+    patient.details.pseudo = details.get("pseudo", patient.details.pseudo)
     patient.details.full_clean()
     patient.details.save()

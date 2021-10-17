@@ -7,6 +7,7 @@ from django.contrib.auth.password_validation import validate_password
 
 from django.db import models, transaction
 
+from Ortho_panel.shared.models import BaseModel
 from Ortho_panel.shared.validators.others import numero_tel_validator, rdv_duration_validator
 
 
@@ -103,7 +104,7 @@ class User(AbstractBaseUser):
         return self.prenom
 
 
-class PatientDetails(models.Model):
+class PatientDetails(BaseModel):
     class Meta:
         db_table = "patient_details"
 
@@ -117,3 +118,8 @@ class PatientDetails(models.Model):
 
     def __str__(self):
         return self.patient.nom
+
+    def set_pseudo(self, value):
+        if not value:
+            return f"{self.patient.prenom} {self.patient.nom}"
+        return value
