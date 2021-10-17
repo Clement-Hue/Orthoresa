@@ -1,10 +1,10 @@
-from rest_framework import mixins, status, permissions
+from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from Ortho_panel.modules.patient.serializers import PatientSerializer, RegistrationPatientSerializer
-from Ortho_panel.modules.patient.services import active_patient
+from Ortho_panel.modules.patient.services import active_patient, register_patient, add_patient, update_patient
 from Ortho_panel.shared.mixins import RegistrationMixin
 from Website.permissions import IsOrtho
 from users.models import User
@@ -35,3 +35,23 @@ class PatientViewSet(GenericViewSet, mixins.ListModelMixin, mixins.UpdateModelMi
         patient = self.get_object()
         active_patient(ortho=self.request.user, patient=patient)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def perform_registration(self, serializer):
+        patient = register_patient(**serializer.validated_data)
+        serializer.instance = patient
+
+    def perform_create(self, serializer):
+        validated_data = serializer.validated_data
+        patient = add_patient(ortho=self.request.user, prenom=validated_data.get("prenom"),
+                              nom=validated_data.get("nom"), email=validated_data.get("email"),
+                              numero_tel=validated_data.get("numero_tel"), details=validated_data.get("details"))
+        serializer.instance = patient
+
+    def perform_update(self, serializer):
+        validated_data = serializer.validated_data
+        instance = serializer.instance
+        update_patient(patient=instance, prenom=validated_data.get('prenom', instance.prenom),
+                       nom=validated_data.get("nom", instance.nom), email=validated_data.get("email", instance.email),
+                       numero_tel=validated_data.get("numero_tel", instance.numero_tel),
+                       details=validated_data.get("details", instance.details)
+                       )

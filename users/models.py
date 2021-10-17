@@ -83,12 +83,6 @@ class User(AbstractBaseUser):
     def __str__(self):
         return self.nom
 
-    def has_perm(self, perm, obj=None):
-        return True
-
-    def has_module_perms(self, app_label):
-        return True
-
     @property
     def group_name(self):
         """
@@ -108,14 +102,6 @@ class User(AbstractBaseUser):
         return self.prenom
 
 
-class PatientManager(models.Manager):
-    def create(self, **kwargs):
-        details = self.model(**kwargs)
-        details.pseudo = f"{details.patient.prenom} {details.patient.nom}"
-        details.save()
-        return details
-
-
 class PatientDetails(models.Model):
     class Meta:
         db_table = "patient_details"
@@ -127,7 +113,9 @@ class PatientDetails(models.Model):
     rdv_duration = models.DurationField(default=timedelta(minutes=30), validators=[rdv_duration_validator])
     pseudo = models.CharField(default='', max_length=255)
 
-    objects = PatientManager()
+    def clean(self):
+        if not self.pseudo:
+            self.pseudo = f"{self.patient.prenom} {self.patient.nom}"
 
     def __str__(self):
         return self.patient.nom

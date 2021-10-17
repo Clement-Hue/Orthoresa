@@ -1,92 +1,35 @@
-
-from asgiref.sync import async_to_sync
-from channels.layers import get_channel_layer
-from django.db import transaction
 from rest_framework import serializers
-
-from Ortho_panel.consumers import NEW_PATIENT
-from Ortho_panel.shared.utils import generate_password
-from Website.utils import DynamicFieldsModelSerializer
-from users.models import PatientDetails, User
-from Ortho_panel.modules.user.serializers import UserSerializer
-from ..patient.tasks import send_create_patient_email
+from users.models import  User
 
 
-class DetailsPatientSerializer(DynamicFieldsModelSerializer):
-    class Meta:
-        model = PatientDetails
-        fields = ["rdv_duration", "pseudo"]
+class DetailsPatientSerializer(serializers.Serializer):
+    rdv_duration = serializers.DurationField(required=False)
+    pseudo = serializers.CharField(required=False)
 
 
-class PatientSerializer(UserSerializer):
+class PatientSerializer(serializers.Serializer):
     details = DetailsPatientSerializer(required=False)
-    ortho = serializers.PrimaryKeyRelatedField(
-        write_only=True,
-        queryset=User.objects.all(),
-        default=serializers.CurrentUserDefault())
+    id = serializers.IntegerField(read_only=True)
+    is_active = serializers.BooleanField(read_only=True)
+    email = serializers.EmailField()
+    numero_tel = serializers.CharField(allow_blank=True)
+    nom = serializers.CharField()
+    prenom = serializers.CharField()
 
-    class Meta:
-        model = UserSerializer.Meta.model
-        fields = ["id", "is_active", "email", "numero_tel", "details",
-                  "nom", "prenom", "ortho"]
-        read_only_fields = ["is_active"]
-        flat_fields = ["details"]
-
-    def create(self, validated_data):
-        password = generate_password()
-        ortho = validated_data.pop("ortho")
-        details = validated_data.get("details", {})
-        pat = User.objects.create_patient(email=validated_data.get("email"),
-                                          password=password, numero_tel=validated_data.get("numero_tel"),
-                                          nom=validated_data.get("nom"), ortho=ortho,
-                                          prenom=validated_data.get("prenom"),
-                                          is_active=True, details=details)
-        send_create_patient_email.delay(
-            patient_id=pat.id, ortho_id=ortho.id, password=password)
-        return pat
-
-    @transaction.atomic()
-    def update(self, instance, validated_data):
-        instance.prenom = validated_data.get("prenom", instance.prenom)
-        instance.nom = validated_data.get("nom", instance.nom)
-        instance.email = validated_data.get("email", instance.email)
-        instance.numero_tel = validated_data.get("numero_tel", instance.numero_tel)
-        instance.save()
-        details = validated_data.get("details", instance.details)
-        instance.details.rdv_duration = details.get("rdv_duration", instance.details.rdv_duration)
-        instance.details.pseudo = details.get("pseudo", instance.details.pseudo)
-        instance.details.save()
-        return instance
+    def to_representation(self, instance):
+        rep = super().to_representation(instance)
+        flat = rep.pop("details")
+        for key in flat:
+            rep[key] = flat[key]
+        return rep
 
 
-class RegistrationPatientSerializer(UserSerializer):
+
+class RegistrationPatientSerializer(serializers.Serializer):
+    nom = serializers.CharField()
+    prenom = serializers.CharField()
+    numero_tel = serializers.CharField(allow_blank=True)
+    password = serializers.CharField(write_only=True)
+    email = serializers.CharField()
     ortho = serializers.PrimaryKeyRelatedField(write_only=True, queryset=User.objects.all())
 
-    class Meta:
-        model = User
-        fields = ["nom", "prenom", "numero_tel", "password", "email", "ortho"]
-        extra_kwargs = {
-            'password': {'write_only': True},
-        }
-
-    def save(self):
-        assert self.instance is None, "This serializer doesn't update an existing instance"
-        ortho = self.validated_data.get("ortho")
-        self.instance = User.objects.create_patient(email=self.validated_data.get("email"),
-                                          password=self.validated_data.get("password"),
-                                          numero_tel=self.validated_data.get("numero_tel"),
-                                          nom=self.validated_data.get("nom"),
-                                          ortho=ortho,
-                                          prenom=self.validated_data.get("prenom"),
-                                          is_active=False)
-
-        channel_layer = get_channel_layer()
-        serializer = PatientSerializer(self.instance)
-        async_to_sync(channel_layer.group_send)(
-            ortho.group_name, {
-                "type": "ortho_notification",
-                "event": NEW_PATIENT,
-                "patient": serializer.data
-            }
-        )
-        return self.instance

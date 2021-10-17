@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from rest_framework.exceptions import ValidationError
+from django.core.exceptions import ValidationError
 
 
 def numero_tel_validator(value):

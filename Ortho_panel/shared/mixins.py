@@ -4,11 +4,14 @@ from rest_framework.response import Response
 
 
 class RegistrationMixin:
+    def perform_registration(self, serializer):
+        serializer.save()
+
     @action(detail=False, methods=["post"], permission_classes=[permissions.AllowAny])
     def registration(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        self.perform_registration(serializer)
         return Response(data=serializer.data, status=status.HTTP_201_CREATED)
 
 
