@@ -65,7 +65,8 @@ def update_patient(patient: User, prenom: str, nom: str, email: str,
     patient.email = email
     patient.full_clean()
     patient.save()
-    patient.details.rdv_duration = details.get('rdv_duration')
-    patient.details.pseudo = details.get("pseudo")
+    patient.details.rdv_duration = details.get('rdv_duration', patient.details.rdv_duration)
+    pseudo = details.get("pseudo", patient.details.pseudo)
+    patient.details.pseudo = pseudo or f"{prenom} {nom}"
     patient.details.full_clean()
     patient.details.save()

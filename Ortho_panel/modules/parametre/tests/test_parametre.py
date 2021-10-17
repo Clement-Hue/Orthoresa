@@ -25,7 +25,7 @@ def test_change_ortho_param(ortho1_client: APIClient, ortho_1, ortho_2, param,
     param['lundi']['debut_jour'] = "10:00:00"
     param['mardi']['debut_pause_midi'] = "11:00:00"
     param['samedi']['jour_on_off'] = False
-    with django_assert_num_queries(18):
+    with django_assert_num_queries(12):
         res = ortho1_client.put(reverse("parametre-detail", args=['me']),
                                 {"nb_semaine_ouverte_rdv": 5,
                                  **param

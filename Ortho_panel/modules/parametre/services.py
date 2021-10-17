@@ -20,5 +20,5 @@ def update_parametre(param, nb_smaine_ouverte_rdv: int, jours: Dict[str, Horaire
             jour_instance.save()
         except ValidationError as e:
             raise ValidationError({jour: e})
-    param.full_clean(validate_unique=False)
+    param.full_clean(exclude=list_jour)
     param.save()

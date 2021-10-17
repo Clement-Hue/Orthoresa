@@ -4,7 +4,7 @@ from users.models import  User
 
 class DetailsPatientSerializer(serializers.Serializer):
     rdv_duration = serializers.DurationField(required=False)
-    pseudo = serializers.CharField(required=False)
+    pseudo = serializers.CharField(required=False, allow_blank=True)
 
 
 class PatientSerializer(serializers.Serializer):
