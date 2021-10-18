@@ -1,9 +1,10 @@
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.db import transaction
-from rest_framework.exceptions import ValidationError
 
+from .models import Patient
 from .serializers import PatientSerializer
+from ..ortho.models import Ortho
 from ..user.services import create_user
 from .tasks import send_activation_email, send_create_patient_email
 from users.models import User, PatientDetails
@@ -14,7 +15,7 @@ NEW_PATIENT = "NEW_PATIENT"
 
 @transaction.atomic()
 def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password:str,
-                    ortho: User, is_active, details=None) -> User:
+                    ortho: User, is_active, details=None) -> Patient:
     details = details if details else {}
     patient = create_user(prenom=prenom, nom=nom, email=email, numero_tel=numero_tel,
                           is_active=is_active, is_ortho=False, password=password)
@@ -23,14 +24,14 @@ def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password
     patient_details.clean_and_insert()
     return patient
 
-def active_patient( ortho: User, patient: User ) -> User:
+def activate_patient(ortho: Ortho, patient: Patient) -> Patient:
     patient.activate()
     patient.save()
     send_activation_email.delay(patient_id=patient.id, ortho_id=ortho.id)
     return patient
 
-def add_patient(ortho: User, prenom: str, nom:str , email: str,
-                numero_tel: str, details) -> User:
+def add_patient(ortho: Ortho, prenom: str, nom:str , email: str,
+                numero_tel: str, details) -> Patient:
     password = generate_password()
     patient = _create_patient(nom=nom, prenom=prenom, email=email, numero_tel=numero_tel,
                               password=password, ortho=ortho, is_active=True, details=details)
@@ -38,7 +39,7 @@ def add_patient(ortho: User, prenom: str, nom:str , email: str,
         patient_id=patient.id, ortho_id=ortho.id, password=password)
     return patient
 
-def register_patient(ortho:User, prenom: str, nom:str, email: str, numero_tel:str,
+def register_patient(ortho:Ortho, prenom: str, nom:str, email: str, numero_tel:str,
                      password: str):
     patient = _create_patient(email=email, password=password, numero_tel=numero_tel,
                                     nom=nom, ortho=ortho, prenom=prenom, is_active=False, )
@@ -54,7 +55,7 @@ def register_patient(ortho:User, prenom: str, nom:str, email: str, numero_tel:st
 
 @transaction.atomic
 def update_patient(patient: User, prenom: str, nom: str, email: str,
-                   numero_tel: str, details) -> User:
+                   numero_tel: str, details):
     patient.prenom = prenom
     patient.nom = nom
     patient.numero_tel = numero_tel

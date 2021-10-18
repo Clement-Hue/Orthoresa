@@ -4,8 +4,7 @@ from Ortho_panel.modules.ortho.serializers import OrthoSerializer
 from Ortho_panel.modules.ortho.services import register_ortho
 from Ortho_panel.shared.mixins import RegistrationMixin
 from rest_framework import permissions, mixins
-
-from users.models import User
+from .models import Ortho
 
 
 class OrthoViewSet(GenericViewSet, mixins.ListModelMixin,
@@ -16,7 +15,7 @@ class OrthoViewSet(GenericViewSet, mixins.ListModelMixin,
     """
     serializer_class = OrthoSerializer
     permission_classes = [permissions.AllowAny]
-    queryset = User.objects.filter(is_ortho=True, is_active=True)
+    queryset = Ortho.objects.filter(is_active=True)
 
     def perform_registration(self, serializer):
         validated_data = serializer.validated_data

@@ -4,10 +4,10 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from Ortho_panel.modules.patient.serializers import PatientSerializer, RegistrationPatientSerializer
-from Ortho_panel.modules.patient.services import active_patient, register_patient, add_patient, update_patient
+from Ortho_panel.modules.patient.services import activate_patient, register_patient, add_patient, update_patient
 from Ortho_panel.shared.mixins import RegistrationMixin
 from Website.permissions import IsOrtho
-from users.models import User
+from .models import Patient
 
 
 class PatientViewSet(GenericViewSet, mixins.ListModelMixin, mixins.UpdateModelMixin,
@@ -20,7 +20,7 @@ class PatientViewSet(GenericViewSet, mixins.ListModelMixin, mixins.UpdateModelMi
         return PatientSerializer
 
     def get_queryset(self):
-        return User.objects.select_related("details")\
+        return Patient.objects.select_related("details")\
             .filter(details__ortho=self.request.user).order_by(
             'details__pseudo')
 
@@ -33,7 +33,7 @@ class PatientViewSet(GenericViewSet, mixins.ListModelMixin, mixins.UpdateModelMi
     @action(detail=True, methods=["post"])
     def activation(self, request, *args, **kwargs):
         patient = self.get_object()
-        active_patient(ortho=self.request.user, patient=patient)
+        activate_patient(ortho=self.request.user, patient=patient)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def perform_registration(self, serializer):
