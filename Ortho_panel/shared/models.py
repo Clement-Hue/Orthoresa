@@ -5,7 +5,7 @@ class BaseModel(models.Model):
         abstract = True
 
     def __setattr__(self, attrname, val):
-        setter_func = 'set_' + attrname
+        setter_func = 'setter_' + attrname
         if callable(getattr(self, setter_func, None)):
             super().__setattr__(attrname, getattr(self, setter_func)(val))
         else:

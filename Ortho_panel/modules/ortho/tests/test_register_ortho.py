@@ -9,7 +9,7 @@ from users.models import User
 @pytest.mark.django_db
 def test_register_ortho(api_client):
     res = api_client.post(reverse("ortho-registration"), {
-        "nom": "Finge", "prenom": "Pierre", "numero_tel": "",
+        "nom": "finge", "prenom": "pierre", "numero_tel": "",
         "email": "finge@hotmail.fr", "password": "password123!",
     })
     assert res.status_code == 201

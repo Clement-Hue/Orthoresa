@@ -14,7 +14,7 @@ from Ortho_panel.shared.validators.others import numero_tel_validator, rdv_durat
 class UserManager(BaseUserManager):
     def create_user(self, nom, prenom, email, numero_tel="", password=None
                     , is_active=False, is_admin=False, is_ortho=False, is_staff=False):
-        user_obj = self.model(prenom=prenom.title(), nom=nom.title(), is_active=is_active,
+        user_obj = self.model(prenom=prenom, nom=nom, is_active=is_active,
                               is_admin=is_admin, is_staff=is_staff, is_ortho=is_ortho,
                               numero_tel=numero_tel)
         user_obj.email = self.normalize_email(email)
@@ -55,7 +55,7 @@ class UserManager(BaseUserManager):
         return self.create_user(**kwargs)
 
 
-class User(AbstractBaseUser):
+class User(AbstractBaseUser, BaseModel):
     class Meta:
         db_table = "user"
 
@@ -77,6 +77,12 @@ class User(AbstractBaseUser):
     REQUIRED_FIELDS = ['nom', 'prenom', "numero_tel"]
 
     objects = UserManager()
+
+    def setter_prenom(self,value):
+        return value.title()
+
+    def setter_nom(self, value):
+        return value.title()
 
     def owner(self, user: User):
         return self.id == user.id
@@ -119,7 +125,7 @@ class PatientDetails(BaseModel):
     def __str__(self):
         return self.patient.nom
 
-    def set_pseudo(self, value):
+    def setter_pseudo(self, value):
         if not value:
             return f"{self.patient.prenom} {self.patient.nom}"
         return value

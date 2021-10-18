@@ -8,7 +8,7 @@ from users.models import User
 @pytest.mark.django_db
 def test_update_user(ortho1_client, ortho_1):
     res = ortho1_client.put(reverse("user-detail", args=['me']), {
-        "prenom": "Gérard", "nom": "Falo", "email": "falo@hotmail.fr",
+        "prenom": "gérard", "nom": "falo", "email": "falo@hotmail.fr",
         "numero_tel": ""
     })
     ortho_1.refresh_from_db()
