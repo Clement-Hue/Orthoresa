@@ -1,6 +1,7 @@
 from datetime import timedelta
 from django.db import models
 
+from Ortho_panel.modules.patient.models import Patient
 from Ortho_panel.shared.models import BaseModel
 from Ortho_panel.shared.validators.event_validator import event_validator
 from users.models import User
@@ -17,7 +18,7 @@ class RendezVous(BaseModel):
     debut = models.DateTimeField(db_index=True)
     fin = models.DateTimeField(db_index=True)
     commentaire = models.TextField(blank=True)
-    patient = models.ForeignKey(User, on_delete=models.CASCADE)
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE)
     confirme = models.BooleanField(default=False)
     pris_par = models.CharField(max_length=10, choices=Role.choices,
                                 default=Role.ORTHO)
