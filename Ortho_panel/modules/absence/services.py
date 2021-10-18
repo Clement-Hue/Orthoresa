@@ -8,8 +8,7 @@ from users.models import User
 
 def add_abs(debut: datetime, fin: datetime, raison: str, ortho: User):
     abs = Absence(debut=debut, fin=fin, raison=raison, ortho=ortho)
-    abs.full_clean()
-    abs.save()
+    abs.clean_and_insert()
     return abs
 
 
@@ -17,8 +16,7 @@ def update_abs(abs: Absence, debut: datetime, fin: datetime, raison: str, **kwar
     abs.debut = debut
     abs.fin = fin
     abs.raison = raison
-    abs.full_clean()
-    abs.save()
+    abs.clean_and_save()
 
 @renew_event
 def renew_abs(event: Absence, time):

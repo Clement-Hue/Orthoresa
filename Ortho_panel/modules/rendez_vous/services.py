@@ -12,8 +12,7 @@ def add_rdv(debut, fin, confirme: bool, commentaire: str, patient: User,
             pris_par: str) -> RendezVous:
     rdv = RendezVous(debut=debut, fin=fin, confirme=confirme, commentaire=commentaire,
                      patient=patient, pris_par=pris_par)
-    rdv.full_clean()
-    rdv.save()
+    rdv.clean_and_insert()
     if confirme is True:
         send_rdv_email.delay(rdv.id)
     return rdv
@@ -28,8 +27,7 @@ def update_rdv(rdv: RendezVous, debut: time, fin: time, confirme: bool, commenta
     rdv.fin = fin
     rdv.confirme = confirme
     rdv.commentaire = commentaire
-    rdv.full_clean()
-    rdv.save()
+    rdv.clean_and_save()
     send_rdv_change_email.delay(rdv_id=rdv.id, was_confirmed=was_confirmed,
                                 date_ancien_rdv=date_ancien_rdv, raison=raison)
 

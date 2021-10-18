@@ -18,8 +18,6 @@ def prise_de_rdv(patient: User, debut: datetime) -> RendezVous:
     rdv = add_rdv(pris_par=RendezVous.Role.PATIENT, confirme=False,
                   debut=debut, commentaire='', patient=patient,
                      fin=debut + patient.details.rdv_duration)
-    rdv.full_clean()
-    rdv.save()
     ortho = patient.details.ortho
     # notification à l'ortho que le patient a pris un rendez-vous
     channel_layer = get_channel_layer()

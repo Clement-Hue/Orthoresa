@@ -4,6 +4,7 @@ from django.apps import apps
 
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, User
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 from django.db import models, transaction
 
@@ -77,6 +78,11 @@ class User(AbstractBaseUser, BaseModel):
     REQUIRED_FIELDS = ['nom', 'prenom', "numero_tel"]
 
     objects = UserManager()
+
+    def activate(self):
+        if self.is_active is True:
+            raise ValidationError("Le patient est déjà active", code="already-activated")
+        self.is_active = True
 
     def setter_prenom(self,value):
         return value.title()

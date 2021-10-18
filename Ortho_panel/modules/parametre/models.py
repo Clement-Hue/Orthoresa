@@ -2,11 +2,12 @@ from django.core.validators import MaxValueValidator
 from django.db import models
 from rest_framework.exceptions import ValidationError
 
+from Ortho_panel.shared.models import BaseModel
 from users.models import User
 
 
 
-class HoraireJour(models.Model):
+class HoraireJour(BaseModel):
     class Meta:
         db_table = "horaire"
     jour_on_off = models.BooleanField(default=True)
@@ -22,7 +23,7 @@ class HoraireJour(models.Model):
         if not self.debut_jour <= self.debut_pause_midi <= self.fin_pause_midi <= self.fin_jour:
             raise ValidationError('Heures incorrectes')
 
-class ParametreOrtho(models.Model):
+class ParametreOrtho(BaseModel):
     class Meta:
         db_table = "parametre"
     """

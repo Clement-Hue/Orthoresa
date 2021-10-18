@@ -10,3 +10,11 @@ class BaseModel(models.Model):
             super().__setattr__(attrname, getattr(self, setter_func)(val))
         else:
             super().__setattr__(attrname, val)
+
+    def clean_and_insert(self, **kwargs):
+        self.full_clean(**kwargs)
+        self.save(force_insert=True)
+
+    def clean_and_save(self, **kwargs):
+        self.full_clean(**kwargs)
+        self.save()

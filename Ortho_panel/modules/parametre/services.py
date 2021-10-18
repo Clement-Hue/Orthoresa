@@ -3,11 +3,11 @@ from typing import Dict
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from Ortho_panel.modules.parametre.models import HoraireJour
+from Ortho_panel.modules.parametre.models import HoraireJour, ParametreOrtho
 
 
 @transaction.atomic
-def update_parametre(param, nb_smaine_ouverte_rdv: int, jours: Dict[str, HoraireJour]):
+def update_parametre(param: ParametreOrtho, nb_smaine_ouverte_rdv: int, jours: Dict[str, HoraireJour]):
     param.nb_semaine_ouverte_rdv = nb_smaine_ouverte_rdv
     list_jour = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
     for jour in list_jour:
@@ -16,9 +16,7 @@ def update_parametre(param, nb_smaine_ouverte_rdv: int, jours: Dict[str, Horaire
         for key, value in data.items():
             setattr(jour_instance, key, value)
         try:
-            jour_instance.full_clean()
-            jour_instance.save()
+            jour_instance.clean_and_save()
         except ValidationError as e:
             raise ValidationError({jour: e})
-    param.full_clean(exclude=list_jour)
-    param.save()
+    param.clean_and_save(exclude=list_jour)

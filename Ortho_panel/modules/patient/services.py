@@ -20,14 +20,11 @@ def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password
                           is_active=is_active, is_ortho=False, password=password)
     patient_details = PatientDetails(patient=patient, ortho=ortho,
                                       **details)
-    patient_details.full_clean()
-    patient_details.save(force_insert=True)
+    patient_details.clean_and_insert()
     return patient
 
 def active_patient( ortho: User, patient: User ) -> User:
-    if patient.is_active is True:
-        raise ValidationError("Le patient est déjà active", code="already-activated")
-    patient.is_active = True
+    patient.activate()
     patient.save()
     send_activation_email.delay(patient_id=patient.id, ortho_id=ortho.id)
     return patient
@@ -62,9 +59,7 @@ def update_patient(patient: User, prenom: str, nom: str, email: str,
     patient.nom = nom
     patient.numero_tel = numero_tel
     patient.email = email
-    patient.full_clean()
-    patient.save()
+    patient.clean_and_save()
     patient.details.rdv_duration = details.get('rdv_duration', patient.details.rdv_duration)
     patient.details.pseudo = details.get("pseudo", patient.details.pseudo)
-    patient.details.full_clean()
-    patient.details.save()
+    patient.details.clean_and_save()
