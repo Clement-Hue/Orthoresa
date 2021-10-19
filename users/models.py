@@ -60,7 +60,7 @@ class User(AbstractBaseUser, BaseModel):
     class Meta:
         db_table = "user"
 
-    password = models.CharField(max_length=128, validators=[validate_password])
+    password = models.CharField(max_length=128)
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
     numero_tel = models.CharField(max_length=10, blank=True, validators=[numero_tel_validator])
@@ -77,6 +77,13 @@ class User(AbstractBaseUser, BaseModel):
     REQUIRED_FIELDS = ['nom', 'prenom', "numero_tel"]
 
     objects = UserManager()
+
+    def validate_and_hash_password(self, raw_password):
+        try:
+            validate_password(raw_password)
+        except ValidationError as e:
+            raise ValidationError({"password": e})
+        self.set_password(raw_password)
 
 
     def activate(self):
