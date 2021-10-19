@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
 from Ortho_panel.modules.auth.serializers import ForgetPasswordSerializer, ResetPasswordSerializer
+from Ortho_panel.modules.auth.services import forget_password, reset_password
 
 
 class AuthViewSet(GenericViewSet):
@@ -20,12 +21,12 @@ class AuthViewSet(GenericViewSet):
     def forget_password(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        forget_password(email=serializer.validated_data.get("email"))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=False, methods=['post'])
     def reset_password(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        reset_password(**serializer.validated_data)
         return Response(status=status.HTTP_204_NO_CONTENT)

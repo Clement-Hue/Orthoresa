@@ -66,7 +66,7 @@ def test_mauvais_token(api_client ):
     assert has_field_error(res, "password")
 
 @pytest.mark.django_db()
-def test_mauvais_password(api_client ):
+def test_weak_password(api_client ):
     user = UserFactory(email="phiphi@hotmail.fr")
     uid = encode_uid(user.id)
     token = default_token_generator.make_token(user)

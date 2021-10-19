@@ -27,15 +27,17 @@ class BaseModel(models.Model):
         self._set_old_values()
 
     def clean_fields(self, exclude=None):
+        if exclude is None:
+            exclude = []
         for f in self._meta.fields:
             if f.name in exclude:
                 continue
             clean_func = 'clean_' + f.name
             if callable(getattr(self, clean_func, None)):
                 raw_value = getattr(self, f.attname)
-                precedent_value = self._old_values[f.name]
+                old_value = self._old_values[f.name]
                 try:
-                    setattr(self, f.name, getattr(self, clean_func)(raw_value, precedent_value))
+                    setattr(self, f.name, getattr(self, clean_func)(raw_value, old_value))
                 except ValidationError as e:
                     raise ValidationError({f.name: e})
 

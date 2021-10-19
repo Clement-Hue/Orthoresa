@@ -2,7 +2,7 @@ import pytest
 from django.contrib.auth.hashers import check_password
 from django.urls import reverse
 
-from Website.test.utils import has_field_error
+from Website.test.utils import has_field_error, has_code_error
 from users.factories import UserFactory
 
 
@@ -27,6 +27,7 @@ def test_mauvais_old_password(client_factory):
     })
     assert res.status_code == 400
     assert has_field_error(res, "oldPassword")
+    assert has_code_error(res, "invalid-current-password")
 
 @pytest.mark.django_db
 def test_new_password_weak(client_factory):
