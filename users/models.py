@@ -78,6 +78,7 @@ class User(AbstractBaseUser, BaseModel):
 
     objects = UserManager()
 
+
     def activate(self):
         if self.is_active is True:
             raise ValidationError("Le patient est déjà active", code="already-activated")

@@ -1,6 +1,5 @@
 from datetime import timedelta, time
 
-from rest_framework.exceptions import ValidationError
 
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 from .tasks import send_rdv_email, send_rdv_change_email, send_rdv_supprime_email

@@ -10,7 +10,7 @@ from Ortho_panel.modules.rendez_vous.emails import RendezVousEmail, RendezVousCh
     RendezVousSupprime
 from Ortho_panel.modules.rendez_vous.factories import RdvFactory
 from Ortho_panel.modules.rendez_vous.models import RendezVous
-from Website.test.utils import has_code_error
+from Website.test.utils import has_code_error, has_field_error
 
 
 @pytest.mark.django_db
@@ -76,6 +76,7 @@ def test_deconfirme_rdv_(ortho1_client, ortho_1):
         "confirme": False
     })
     assert res.status_code == 400
+    assert has_field_error(res, "confirme")
     assert has_code_error(res, "unconfirmed")
 
 @pytest.mark.django_db

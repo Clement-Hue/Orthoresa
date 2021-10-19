@@ -2,6 +2,7 @@ import re
 from collections import defaultdict
 
 from django.db import models
+from django.core.exceptions import ValidationError
 
 
 class BaseModel(models.Model):
@@ -9,12 +10,21 @@ class BaseModel(models.Model):
         abstract = True
 
     def __init__(self, *args, **kwargs):
-        object.__setattr__(self, '_old_values', defaultdict(list)) # This prevents infinite recursion when setting attributes
         super().__init__(*args, **kwargs)
+        self._old_values = {}
+        self._set_old_values()
+
+    def _set_old_values(self):
+        for f in self._meta.fields:
+            raw_value = getattr(self, f.attname)
+            self._old_values[f.name] = raw_value
 
     def __setattr__(self, key, value):
-        self._old_values[key].append(value)
         super().__setattr__(key, value)
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        self._set_old_values()
 
     def clean_fields(self, exclude=None):
         for f in self._meta.fields:
@@ -23,8 +33,11 @@ class BaseModel(models.Model):
             clean_func = 'clean_' + f.name
             if callable(getattr(self, clean_func, None)):
                 raw_value = getattr(self, f.attname)
-                precedent_value = self._old_values[f.attname][-2] if len(self._old_values[f.attname]) > 1 else None
-                setattr(self, f.name, getattr(self, clean_func)(raw_value, precedent_value))
+                precedent_value = self._old_values[f.name]
+                try:
+                    setattr(self, f.name, getattr(self, clean_func)(raw_value, precedent_value))
+                except ValidationError as e:
+                    raise ValidationError({f.name: e})
 
         super().clean_fields(exclude)
 
