@@ -4,12 +4,19 @@ from rest_framework.exceptions import ValidationError
 
 from Website.utils import DynamicFieldsModelSerializer
 from users.models import User
+from .services import update_user
 
 
 class UserSerializer(DynamicFieldsModelSerializer):
     class Meta:
         model = User
         fields = ['nom', 'prenom', 'email', 'numero_tel', 'is_ortho']
+
+    def update(self, instance, validated_data):
+        update_user(user=instance, prenom=validated_data.get("prenom", instance.prenom),
+                    nom=validated_data.get("nom", instance.nom), email=validated_data.get("email", instance.email),
+                    numero_tel=validated_data.get("numero_tel", instance.numero_tel))
+        return instance
 
 
 class ChangePasswordSerializer(serializers.Serializer):

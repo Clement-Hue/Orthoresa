@@ -14,9 +14,9 @@ from Ortho_panel.shared.validators.others import numero_tel_validator, rdv_durat
 
 class UserManager(BaseUserManager):
     def create_user(self, nom, prenom, email, numero_tel="", password=None
-                    , is_active=False, is_admin=False, is_ortho=False, is_staff=False):
+                    , is_active=False, is_admin=False, is_ortho=False ):
         user_obj = self.model(prenom=prenom, nom=nom, is_active=is_active,
-                              is_admin=is_admin, is_staff=is_staff, is_ortho=is_ortho,
+                              is_admin=is_admin, is_ortho=is_ortho,
                               numero_tel=numero_tel)
         user_obj.email = self.normalize_email(email)
         user_obj.set_password(password)
@@ -40,7 +40,7 @@ class UserManager(BaseUserManager):
 
     def create_superuser(self, nom, prenom, email, numero_tel, password):
         super_user = self.create_user(nom, prenom, email, numero_tel, password,
-                                      is_active=True, is_admin=True, is_ortho=False, is_staff=True)
+                                      is_active=True, is_admin=True, is_ortho=False)
         super_user.is_superuser = True
         return super_user
 
@@ -70,7 +70,6 @@ class User(AbstractBaseUser, BaseModel):
     is_active = models.BooleanField(default=False)
     is_admin = models.BooleanField(default=False)
     is_ortho = models.BooleanField(default=False)
-    is_staff = models.BooleanField(default=False)
     date_inscription = models.DateTimeField(auto_now_add=True)
     reception_mail = models.BooleanField(default=True)
 
@@ -84,10 +83,10 @@ class User(AbstractBaseUser, BaseModel):
             raise ValidationError("Le patient est déjà active", code="already-activated")
         self.is_active = True
 
-    def setter_prenom(self,value):
+    def clean_prenom(self,value, old_value):
         return value.title()
 
-    def setter_nom(self, value):
+    def clean_nom(self, value, old_value):
         return value.title()
 
     def owner(self, user: User):
@@ -131,7 +130,8 @@ class PatientDetails(BaseModel):
     def __str__(self):
         return self.patient.nom
 
-    def setter_pseudo(self, value):
+
+    def clean_pseudo(self, value, old_value):
         if not value:
             return f"{self.patient.prenom} {self.patient.nom}"
         return value

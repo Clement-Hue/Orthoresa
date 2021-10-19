@@ -1,12 +1,17 @@
 import pytest
+from datetime import datetime
+
+import pytz
 from django.urls import reverse
 
 from Ortho_panel.modules.parametre.models import ParametreOrtho
 from Website.test.utils import has_field_error
 from users.models import User
+from freezegun import freeze_time
 
 
 @pytest.mark.django_db
+@freeze_time("2021-01-01")
 def test_register_ortho(api_client):
     res = api_client.post(reverse("ortho-registration"), {
         "nom": "finge", "prenom": "pierre", "numero_tel": "",
@@ -19,6 +24,7 @@ def test_register_ortho(api_client):
     assert user.prenom == "Pierre"
     assert user.nom == "Finge"
     assert user.email == "finge@hotmail.fr"
+    assert user.date_inscription == datetime(2021, 1, 1, tzinfo=pytz.UTC)
 
 
 @pytest.mark.django_db

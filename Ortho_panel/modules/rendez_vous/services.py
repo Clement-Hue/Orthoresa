@@ -20,8 +20,6 @@ def add_rdv(debut, fin, confirme: bool, commentaire: str, patient: Patient,
 
 
 def update_rdv(rdv: RendezVous, debut: time, fin: time, confirme: bool, commentaire: str, raison=''):
-    if rdv.confirme is True and confirme is False:
-        raise ValidationError('On ne peut déconfirmer un rendez-vous', code='unconfirmed')
     date_ancien_rdv = rdv.debut
     was_confirmed = rdv.confirme
     rdv.debut = debut
