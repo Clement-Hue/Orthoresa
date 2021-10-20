@@ -85,7 +85,6 @@ class User(AbstractBaseUser, BaseModel):
             raise ValidationError({"password": e})
         self.set_password(raw_password)
 
-
     def activate(self):
         if self.is_active is True:
             raise ValidationError("Le patient est déjà active", code="already-activated")

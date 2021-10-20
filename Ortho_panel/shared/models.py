@@ -1,4 +1,3 @@
-import re
 from collections import defaultdict
 
 from django.db import models
@@ -10,21 +9,18 @@ class BaseModel(models.Model):
         abstract = True
 
     def __init__(self, *args, **kwargs):
+        object.__setattr__(self, "_old_values", defaultdict(list))
         super().__init__(*args, **kwargs)
-        self._old_values = {}
-        self._set_old_values()
-
-    def _set_old_values(self):
-        for f in self._meta.fields:
-            raw_value = getattr(self, f.attname)
-            self._old_values[f.name] = raw_value
 
     def __setattr__(self, key, value):
+        for f in self._meta.fields:
+            if key == f.attname:
+                self._old_values[f.name].append(value)
         super().__setattr__(key, value)
+
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        self._set_old_values()
 
     def clean_fields(self, exclude=None):
         if exclude is None:
@@ -35,7 +31,8 @@ class BaseModel(models.Model):
             clean_func = 'clean_' + f.name
             if callable(getattr(self, clean_func, None)):
                 raw_value = getattr(self, f.attname)
-                old_value = self._old_values[f.name]
+                old_values = self._old_values[f.name]
+                old_value = old_values[-2] if len(old_values) > 1 else None
                 try:
                     setattr(self, f.name, getattr(self, clean_func)(raw_value, old_value))
                 except ValidationError as e:
