@@ -1,6 +1,7 @@
 from datetime import timedelta, datetime
 from typing import List
 
+import pytz
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.core.exceptions import ValidationError
@@ -60,7 +61,7 @@ def liste_horaire(*,
     fin_jour = time_to_datetime(param['horaire'].fin_jour, annee, mois, jour)
     debut_pause_midi = time_to_datetime(param['horaire'].debut_pause_midi, annee, mois, jour)
     fin_pause_midi = time_to_datetime(param['horaire'].fin_pause_midi, annee, mois, jour)
-    today = datetime.now(tz=timezone('Europe/Paris'))
+    today = datetime.now(tz=pytz.UTC)
     # On vérfiie que le jour choisit est bien dans les plage horaires
     if not today < debut_jour < today + timedelta(weeks=param['nb_semaine_ouverte_rdv']):
         return liste_heure
