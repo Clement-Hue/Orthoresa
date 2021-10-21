@@ -1,3 +1,4 @@
+import moment from 'moment';
 import axiosAuth from '#components/Axios';
 import { ParamOrthoData, Jour } from '#types';
 
@@ -8,7 +9,13 @@ export async function getParamOrtho(): Promise<ParamOrthoData> {
         Object.entries(data).forEach(([key, value] : [string, any]) => {
             if (key === 'nbSemaineOuverteRdv') return;
             jours.push({
-                name: key, ...value,
+                name: key,
+                debutJour: moment.utc(value.debutJour, 'HH:mm:ss').local().format('HH:mm:ss'),
+                finJour: moment.utc(value.finJour, 'HH:mm:ss').local().format('HH:mm:ss'),
+                debutPauseMidi: moment.utc(value.debutPauseMidi, 'HH:mm:ss').local().format('HH:mm:ss'),
+                finPauseMidi: moment.utc(value.finPauseMidi, 'HH:mm:ss').local().format('HH:mm:ss'),
+                jourOnOff: value.jourOnOff,
+                id: value.id,
             });
         });
         return { nbOpenWeek: data.nbSemaineOuverteRdv, jours };
@@ -22,10 +29,10 @@ export async function updateParamOrtho(data: ParamOrthoData) {
     jours.forEach((jour) => {
         res[jour.name] = {
             jourOnOff: jour.jourOnOff,
-            debutJour: jour.debutJour,
-            finJour: jour.finJour,
-            debutPauseMidi: jour.debutPauseMidi,
-            finPauseMidi: jour.finPauseMidi,
+            debutJour: moment(jour.debutJour, 'HH:mm:ss').utc().format('HH:mm:ss'),
+            finJour: moment(jour.finJour, 'HH:mm:ss').utc().format('HH:mm:ss'),
+            debutPauseMidi: moment(jour.debutPauseMidi, 'HH:mm:ss').utc().format('HH:mm:ss'),
+            finPauseMidi: moment(jour.finPauseMidi, 'HH:mm:ss').utc().format('HH:mm:ss'),
         };
     });
     return axiosAuth.put('/parametres/me/', res);
@@ -40,5 +47,6 @@ export async function getOpenDays(): Promise<{ [key:string]:any, nbOpenWeek: num
 }
 
 export async function getListHoraire(annee: number, mois: number, jour: number): Promise<string[]> {
-    return axiosAuth.get(`/calendrier/heureDisponible/${annee}/${mois}/${jour}/`).then((res) => res.data);
+    return axiosAuth.get(`/calendrier/heureDisponible/${annee}/${mois}/${jour}/`)
+        .then((res) => res.data.map((h: string) => moment.utc(h, 'HH:mm:ss').local().format('HH:mm:ss')));
 }

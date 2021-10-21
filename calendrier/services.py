@@ -28,8 +28,8 @@ def check_overlap_event(*,
     """
     for event in liste_event:
         # met les heures des absences au timezone de France et enlève l'offset de 1h
-        event['debut'] = event['debut'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
-        event['fin'] = event['fin'].astimezone(timezone("Europe/Paris")).replace(tzinfo=timezone('Europe/Paris'))
+        event['debut'] = event['debut']
+        event['fin'] = event['fin']
         if debut_pause_midi - rdv_duration < heure < fin_pause_midi:
             heure = fin_pause_midi
         if event['debut'] - rdv_duration < heure < event['fin']:

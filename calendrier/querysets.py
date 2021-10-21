@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from typing import Dict, Any
 
+import pytz
 from channels.db import database_sync_to_async
 from django.db.models import Q
 from pytz import timezone
@@ -21,8 +22,8 @@ def liste_daily_absences(*, ortho: User, annee: int, mois: int, jour: int) -> Ab
     :param jour: jour 
     :return: liste des absences
     """
-    date_borne_inf = date_with_timezone(annee=annee, mois=mois, jour=jour)
-    date_borne_sup = date_with_timezone(annee=annee, mois=mois, jour=jour) + timedelta(days=1)
+    date_borne_inf = datetime(year=annee, month=mois, day=jour, tzinfo=pytz.UTC)
+    date_borne_sup = datetime(year=annee, month=mois, day=jour, tzinfo=pytz.UTC) + timedelta(days=1)
     liste_absence = Absence.objects.filter(
         Q(ortho=ortho),
         Q(debut__gt=date_borne_inf, debut__lt=date_borne_sup)
@@ -40,8 +41,8 @@ def liste_daily_rendezVous(*, ortho: User, annee: int, mois: int, jour: int) -> 
     :param jour: jour 
     :return: liste des rendez-vous
     """
-    date_borne_inf = date_with_timezone(annee=annee, mois=mois, jour=jour)
-    date_borne_sup = date_with_timezone(annee=annee, mois=mois, jour=jour) + timedelta(days=1)
+    date_borne_inf = datetime(year=annee, month=mois, day=jour, tzinfo=pytz.UTC)
+    date_borne_sup = datetime(year=annee, month=mois, day=jour, tzinfo=pytz.UTC) + timedelta(days=1)
     liste_rendez_vous = RendezVous.objects.filter(
         Q(patient__details__ortho=ortho),
         Q(debut__gt=date_borne_inf, debut__lt=date_borne_sup)

@@ -6,7 +6,6 @@ from django.urls import reverse
 from freezegun import freeze_time
 
 from Ortho_panel.modules.rendez_vous.factories import RdvFactory
-from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
 @pytest.mark.django_db
@@ -29,7 +28,7 @@ def test_get_horaire_avec_autre_rdv(patient1_ortho1, patient1_ortho1_client, ort
         2021,1,11 #lundi
     ]))
     assert res.status_code == 200
-    #assert res.data == ['10:00:00', '10:30:00',
-                        #'11:00:00', '11:30:00', '14:00:00', '14:30:00',
-                        #'15:00:00', '15:30:00', '16:00:00', '16:30:00', '17:00:00', '17:30:00']
+    assert res.data == ['10:00:00', '10:30:00',
+                        '11:00:00', '11:30:00', '14:00:00', '14:30:00',
+                        '15:00:00', '15:30:00', '16:00:00', '16:30:00', '17:00:00', '17:30:00']
 

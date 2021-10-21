@@ -12,6 +12,7 @@ def test_get_ortho_param(ortho1_client: APIClient, django_assert_num_queries):
         res = ortho1_client.get(reverse("parametre-detail", args=['me']))
     assert res.data['nb_semaine_ouverte_rdv'] == 3
     for jour in ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', "samedi"]:
+        assert res.data[jour]['id']
         assert res.data[jour]['jour_on_off'] == True
         assert res.data[jour]['debut_jour'] == "09:00:00"
         assert res.data[jour]['fin_jour'] == "18:00:00"

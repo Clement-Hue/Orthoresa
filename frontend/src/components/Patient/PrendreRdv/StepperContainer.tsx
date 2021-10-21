@@ -59,7 +59,7 @@ class StepperContainer extends Component<Props, State> {
     }
 
     static getDerivedStateFromProps(nextProps: Props, prevState: State) {
-        if (prevState.loading === true) return { loading: false };
+        if (prevState.loading) return { loading: false };
         return {};
     }
 

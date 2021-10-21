@@ -1,5 +1,6 @@
 from datetime import datetime
 
+import pytz
 from pytz import timezone
 
 
@@ -62,7 +63,7 @@ def time_to_datetime(time_object,annee,mois,jour):
                     hour=time_object.hour,
                     minute=time_object.minute,
                     second=time_object.second,
-                    tzinfo=timezone('Europe/Paris'))
+                    tzinfo=pytz.UTC)
 
 
 def seconds_to_datetime(total_secondes,annee,mois,jour):

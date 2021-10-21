@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 class HoraireSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
     jour_on_off = serializers.BooleanField()
     debut_jour = serializers.TimeField()
     fin_jour = serializers.TimeField()
