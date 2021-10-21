@@ -8,10 +8,10 @@ from pytz import timezone
 
 from Ortho_panel.consumers import RDV_CANCELED, RDV_CREATED
 from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Ortho_panel.modules.reservation.tasks import send_rdv_cancel_email
 from Ortho_panel.services import create_rendezVous
 from users.models import User
 from .querysets import liste_events
-from .tasks import send_rdvCanceled_email
 from .utils import time_to_string, time_to_datetime
 
 
@@ -144,4 +144,4 @@ def annulation_rendezVous(*,
             "raison": raison
         }
     )
-    send_rdvCanceled_email.delay(rdv_id=rendez_vous.id, raison=raison)
+    send_rdv_cancel_email.delay(rdv_id=rendez_vous.id, raison=raison)

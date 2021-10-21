@@ -14,12 +14,12 @@ export async function updateRdv(id: number, data: ValidatedRdvData): Promise<Val
 
 /* le patient annule un rendez-vous */
 export async function cancelRdv(id: number, raison: string) {
-    return axiosAuth.delete(`/calendrier/rendez_vous/${id}/annulation/`, { data: { raison } });
+    return axiosAuth.delete(`/reservations/${id}/`, { data: { raison } });
 }
 
 /* liste des rendez-vous du patient */
 export async function getRdvsPatient(): Promise<RdvPatient[]> {
-    return axiosAuth.get('/reservations/',{
+    return axiosAuth.get('/reservations/', {
         params: { debut: moment().format('YYYY-MM-DD') },
     }).then((res) => res.data);
 }

@@ -1,11 +1,9 @@
 from django.db import close_old_connections
 from channels.db import database_sync_to_async
 from django.contrib.auth.models import AnonymousUser
-from rest_framework_simplejwt.tokens import UntypedToken, AccessToken
+from rest_framework_simplejwt.tokens import   UntypedToken
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
-from jwt import decode as jwt_decode
 from channels.middleware import BaseMiddleware
-from django.conf import settings
 from users.models import User
 from urllib.parse import parse_qs
 
@@ -24,7 +22,7 @@ def get_user(scope):
     token = decode_query_string(scope["query_string"], "token")[0]
     try:
         # This will automatically validate the token and raise an error if token is invalid
-        token = AccessToken(token)
+        token = UntypedToken(token)
         return User.objects.get(id=token["user_id"])
     except (InvalidToken, TokenError) as e:
         return AnonymousUser()

@@ -19,9 +19,6 @@ class BaseModel(models.Model):
         super().__setattr__(key, value)
 
 
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-
     def clean_fields(self, exclude=None):
         if exclude is None:
             exclude = []

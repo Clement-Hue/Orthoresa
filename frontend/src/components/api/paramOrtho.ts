@@ -34,7 +34,7 @@ export async function updateParamOrtho(data: ParamOrthoData) {
 export async function getOpenDays(): Promise<{ [key:string]:any, nbOpenWeek: number,
     lundi: Jour, mardi: Jour, mercredi: Jour, jeudi: Jour, vendredi: Jour, samedi: Jour,
 }> {
-    return axiosAuth.get('/calendrier/jour_ouvert/').then((res) => ({
+    return axiosAuth.get('/reservations/days_available/').then((res) => ({
         ...res.data, nbOpenWeek: res.data.nbSemaineOuverteRdv,
     }));
 }
