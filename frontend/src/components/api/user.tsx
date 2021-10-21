@@ -8,7 +8,7 @@ export async function updateUser(data: UserData): Promise<Pick<UserData, 'nom'|'
 
 export async function changePassword({ oldPassword, password }:
      {oldPassword: string, password: string}) {
-    return axiosAuth.post('/users/me/change_password/', { oldPassword, newPassword: password });
+    return axiosAuth.post('/users/me/change_password/', { oldPassword, password });
 }
 
 export async function getUserData(): Promise<Pick<UserData, 'nom'|'prenom'|'email'| 'numeroTel'>> {
