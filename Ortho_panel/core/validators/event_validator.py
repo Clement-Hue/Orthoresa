@@ -1,5 +1,5 @@
 from rest_framework.exceptions import ValidationError
-from Ortho_panel.shared.querysets import overlapping
+from Ortho_panel.core.querysets import overlapping
 from django.apps import apps
 
 

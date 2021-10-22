@@ -6,7 +6,7 @@ from rest_framework.viewsets import GenericViewSet
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 from Ortho_panel.modules.reservation.serializers import ReservationSerializer, DaysAvailalbeSerializer, \
     CancelRdvSerializer, HoraireSerializer
-from Ortho_panel.shared.filters import EventFilter
+from Ortho_panel.core.filters import EventFilter
 from Website.permissions import IsPatient
 from .querysets import get_param
 from .serializers import DaysAvailalbeSerializer

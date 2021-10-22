@@ -5,7 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from Ortho_panel.shared.filters import EventFilter
+from Ortho_panel.core.filters import EventFilter
 
 
 class EventModelViewSet(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixin,

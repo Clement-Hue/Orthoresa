@@ -1,7 +1,7 @@
 from django.contrib.auth.tokens import default_token_generator
 from templated_mail.mail import BaseEmailMessage
 
-from users.utils import encode_uid
+from Ortho_panel.core.utils import encode_uid
 
 
 class PasswordResetEmail(BaseEmailMessage):

@@ -2,6 +2,8 @@ import pytest
 from django.urls import reverse
 from users.factories import UserFactory
 
+def test_password(ortho_1):
+    assert ortho_1.check_password("password123!") is True
 
 @pytest.mark.django_db
 def test_retrieve_user(client_factory):

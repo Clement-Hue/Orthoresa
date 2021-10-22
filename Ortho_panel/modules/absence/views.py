@@ -2,7 +2,7 @@ from Website.permissions import IsOrtho
 from .models import Absence
 from .serializers import AbsSerializer
 from .services import renew_abs, update_abs, add_abs
-from ...shared.viewsets import EventModelViewSet
+from ...core.viewsets import EventModelViewSet
 
 
 class AbsenceViewSet(EventModelViewSet):

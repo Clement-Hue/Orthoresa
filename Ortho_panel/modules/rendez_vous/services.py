@@ -5,7 +5,7 @@ from Ortho_panel.modules.rendez_vous.models import RendezVous
 from .tasks import send_rdv_email, send_rdv_change_email, send_rdv_supprime_email
 from users.models import User
 from ..patient.models import Patient
-from ...shared.services import renew_event
+from ...core.services import renew_event
 
 
 def add_rdv(debut, fin, confirme: bool, commentaire: str, patient: Patient,

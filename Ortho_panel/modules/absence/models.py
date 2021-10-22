@@ -1,8 +1,8 @@
 from django.db import models
 
 from Ortho_panel.modules.ortho.models import Ortho
-from Ortho_panel.shared.models import BaseModel
-from Ortho_panel.shared.validators.event_validator import event_validator
+from Ortho_panel.core.models import BaseModel
+from Ortho_panel.core.validators.event_validator import event_validator
 
 
 class Absence(BaseModel):

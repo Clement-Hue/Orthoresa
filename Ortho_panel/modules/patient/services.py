@@ -8,7 +8,7 @@ from ..ortho.models import Ortho
 from ..user.services import create_user
 from .tasks import send_activation_email, send_create_patient_email
 from users.models import User, PatientDetails
-from ...shared.utils import generate_password
+from ...core.utils import generate_password
 
 
 NEW_PATIENT = "NEW_PATIENT"

@@ -2,7 +2,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from Ortho_panel.modules.ortho.serializers import OrthoSerializer
 from Ortho_panel.modules.ortho.services import register_ortho
-from Ortho_panel.shared.mixins import RegistrationMixin
+from Ortho_panel.core.mixins import RegistrationMixin
 from rest_framework import permissions, mixins
 from .models import Ortho
 

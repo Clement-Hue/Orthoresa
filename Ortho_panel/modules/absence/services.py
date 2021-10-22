@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 
 from Ortho_panel.modules.absence.models import Absence
-from Ortho_panel.shared.services import renew_event
+from Ortho_panel.core.services import renew_event
 from users.models import User
 
 

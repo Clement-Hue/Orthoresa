@@ -5,7 +5,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from Ortho_panel.modules.patient.serializers import PatientSerializer, RegistrationPatientSerializer
 from Ortho_panel.modules.patient.services import activate_patient, register_patient, add_patient, update_patient
-from Ortho_panel.shared.mixins import RegistrationMixin
+from Ortho_panel.core.mixins import RegistrationMixin
 from Website.permissions import IsOrtho
 from .models import Patient
 

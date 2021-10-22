@@ -8,8 +8,8 @@ from django.core.exceptions import ValidationError
 
 from django.db import models, transaction
 
-from Ortho_panel.shared.models import BaseModel
-from Ortho_panel.shared.validators.others import numero_tel_validator, rdv_duration_validator
+from Ortho_panel.core.models import BaseModel
+from Ortho_panel.core.validators.others import numero_tel_validator, rdv_duration_validator
 
 
 class UserManager(BaseUserManager):

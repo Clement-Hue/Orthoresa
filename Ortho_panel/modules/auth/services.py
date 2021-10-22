@@ -3,7 +3,7 @@ from django.utils.encoding import DjangoUnicodeDecodeError
 from rest_framework.exceptions import ValidationError
 
 from users.models import User
-from users.utils import decode_uid
+from ...core.utils import decode_uid
 from .querysets import get_user_from_email
 from .tasks import send_forget_password_email
 

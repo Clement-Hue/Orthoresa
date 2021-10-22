@@ -5,7 +5,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from Ortho_panel.modules.user.serializers import UserSerializer, ChangePasswordSerializer
 from Ortho_panel.modules.user.services import update_user, change_password
-from Ortho_panel.shared.mixins import UserLookupUpMixin
+from Ortho_panel.core.mixins import UserLookupUpMixin
 from Website.permissions import IsOwner
 from users.models import User
 

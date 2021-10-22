@@ -6,7 +6,7 @@ from pytest_mock import MockerFixture
 from Website.test.utils import has_field_error
 from Ortho_panel.modules.auth.emails import PasswordResetEmail
 from users.factories import UserFactory
-from users.utils import encode_uid
+from Ortho_panel.core.utils import encode_uid
 
 
 @pytest.mark.django_db()

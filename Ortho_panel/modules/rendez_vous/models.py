@@ -4,8 +4,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 
 from Ortho_panel.modules.patient.models import Patient
-from Ortho_panel.shared.models import BaseModel
-from Ortho_panel.shared.validators.event_validator import event_validator
+from Ortho_panel.core.models import BaseModel
+from Ortho_panel.core.validators.event_validator import event_validator
 from users.models import User
 
 

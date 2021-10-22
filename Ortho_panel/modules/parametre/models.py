@@ -2,7 +2,7 @@ from django.core.validators import MaxValueValidator
 from django.db import models
 from rest_framework.exceptions import ValidationError
 
-from Ortho_panel.shared.models import BaseModel
+from Ortho_panel.core.models import BaseModel
 from users.models import User
 
 
