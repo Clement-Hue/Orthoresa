@@ -6,7 +6,7 @@ Pour lancer en production
 ```bash
 docker-compose up --build
 ```
-liste des variable d'environement:
+liste des variables d'environement:
 ```bash
 PROD= # True
 SECRET_KEY= # A générer
