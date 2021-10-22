@@ -47,7 +47,7 @@ class ReservationViewSet(GenericViewSet, mixins.ListModelMixin, mixins.CreateMod
         serializer.instance = prise_de_rdv(patient=self.request.user, debut=validated_data.get("debut"))
 
 
-    @action(detail=False ,methods=['get'], url_path=r"/hours_available/(?P<annee>[0-9]{4})/(?P<mois>[0-9]{1,2})/(?P<jour>[0-9]{1,2})/")
+    @action(detail=False ,methods=['get'], url_path=r"hours_available/(?P<annee>[0-9]{4})/(?P<mois>[0-9]{1,2})/(?P<jour>[0-9]{1,2})")
     def hours_available(self, request, annee, mois, jour):
         ortho = self.request.user.details.ortho
         annee, mois, jour = int(annee), int(mois), int(jour)
