@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytz
 from pytz import timezone
@@ -56,14 +56,14 @@ def time_to_datetime(time_object,annee,mois,jour):
     :return: objet datetime avec heure déduit des secondes et date déduit de l'année, mois et jour
     passé en paramètre
     """
-    return  datetime(
+    return  pytz.timezone("Europe/Paris").localize(datetime(
                     year=annee,
                     month=mois,
                     day=jour,
                     hour=time_object.hour,
                     minute=time_object.minute,
                     second=time_object.second,
-                    tzinfo=pytz.UTC)
+                    )).astimezone(pytz.UTC)
 
 
 def seconds_to_datetime(total_secondes,annee,mois,jour):

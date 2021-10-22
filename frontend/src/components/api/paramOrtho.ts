@@ -23,10 +23,10 @@ export async function updateParamOrtho(data: ParamOrthoData) {
     jours.forEach((jour) => {
         res[jour.name] = {
             jourOnOff: jour.jourOnOff,
-            debutJour: moment(jour.debutJour, 'HH:mm:ss').format('HH:mm:ssZZ'),
-            finJour: moment(jour.finJour, 'HH:mm:ss').format('HH:mm:ssZZ'),
-            debutPauseMidi: moment(jour.debutPauseMidi, 'HH:mm:ss').format('HH:mm:ssZZ'),
-            finPauseMidi: moment(jour.finPauseMidi, 'HH:mm:ss').format('HH:mm:ssZZ'),
+            debutJour: jour.debutJour,
+            finJour: jour.finJour,
+            debutPauseMidi: jour.debutPauseMidi,
+            finPauseMidi: jour.finPauseMidi,
         };
     });
     return axiosAuth.put('/parametres/me/', res);
