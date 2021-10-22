@@ -19,7 +19,7 @@ from django.urls import reverse
 @pytest.mark.django_db
 def test_cancel_rdv(client_factory):
     patient = PatientFactory()
-    rdv = RdvFactory(patient=patient)
+    rdv = RdvFactory(confirme=True, patient=patient, debut=datetime.now(tz=pytz.UTC) + timedelta(days=2, minutes=1))
     res = client_factory(patient).delete(reverse("reservation-detail", args=[rdv.id]), {
         "raison": "empéchement"
     })
@@ -57,7 +57,7 @@ def test_cancel_email_non_send(patient1_ortho1_client, patient1_ortho1 ,mocker: 
 
 @pytest.mark.django_db
 def test_late_cancel(patient1_ortho1_client, patient1_ortho1):
-    rdv = RdvFactory(patient=patient1_ortho1, confirme=True, debut=datetime.now(tz=pytz.UTC) + timedelta(days=1))
+    rdv = RdvFactory(patient=patient1_ortho1, confirme=True, debut=datetime.now(tz=pytz.UTC) + timedelta(days=2))
     res = patient1_ortho1_client.delete(reverse("reservation-detail", args=[rdv.id]), {
         "raison": ""
     })

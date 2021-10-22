@@ -3,6 +3,8 @@ from rest_framework import serializers
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 
 
+class HoraireSerializer(serializers.Serializer):
+    hours = serializers.ListField(child=serializers.TimeField())
 
 class ReservationSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)

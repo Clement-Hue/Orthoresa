@@ -18,8 +18,7 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path("", include("Ortho_panel.urls")),
-    path(r'calendrier/',include("calendrier.urls")),
+    path("api/", include("Ortho_panel.urls")),
     path(r'auth/', include('users.urls')),
     path('api-auth/', include('rest_framework.urls', namespace='rest_framework'))
 ]

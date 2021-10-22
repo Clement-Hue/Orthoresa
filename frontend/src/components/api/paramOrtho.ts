@@ -3,7 +3,7 @@ import axiosAuth from '#components/Axios';
 import { ParamOrthoData, Jour } from '#types';
 
 export async function getParamOrtho(): Promise<ParamOrthoData> {
-    return axiosAuth.get('/parametres/me/').then((response) => {
+    return axiosAuth.get('/api/parametres/me/').then((response) => {
         const { data } = response;
         const jours: Jour[] = [];
         Object.entries(data).forEach(([key, value] : [string, any]) => {
@@ -29,18 +29,18 @@ export async function updateParamOrtho(data: ParamOrthoData) {
             finPauseMidi: jour.finPauseMidi,
         };
     });
-    return axiosAuth.put('/parametres/me/', res);
+    return axiosAuth.put('/api/parametres/me/', res);
 }
 
 export async function getOpenDays(): Promise<{ [key:string]:any, nbOpenWeek: number,
     lundi: Jour, mardi: Jour, mercredi: Jour, jeudi: Jour, vendredi: Jour, samedi: Jour,
 }> {
-    return axiosAuth.get('/reservations/days_available/').then((res) => ({
+    return axiosAuth.get('/api/reservations/days_available/').then((res) => ({
         ...res.data, nbOpenWeek: res.data.nbSemaineOuverteRdv,
     }));
 }
 
 export async function getListHoraire(annee: number, mois: number, jour: number): Promise<string[]> {
-    return axiosAuth.get(`/calendrier/heureDisponible/${annee}/${mois}/${jour}/`)
-        .then((res) => res.data.map((h: string) => moment.utc(h, 'HH:mm:ss').local().format('HH:mm:ss')));
+    return axiosAuth.get(`/api/reservations/hours_available/${annee}/${mois}/${jour}/`)
+        .then((res) => res.data.hours.map((h: string) => moment.utc(h, 'HH:mm:ss').local().format('HH:mm:ss')));
 }
