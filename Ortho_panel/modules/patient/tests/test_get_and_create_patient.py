@@ -7,7 +7,7 @@ from numbers import Number
 from pytest_mock import MockerFixture
 
 from Website.test.utils import has_field_error, has_code_error
-from users.emails import ActivationEmail, CreatePatientEmail
+from Ortho_panel.modules.patient.emails import ActivationEmail, CreatePatientEmail
 from users.factories import PatientFactory
 from users.models import User
 

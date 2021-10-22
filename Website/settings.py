@@ -57,7 +57,6 @@ INSTALLED_APPS = [
     "channels",
 
     "Website",
-    'calendrier',
     'users',
     'Ortho_panel',
 ]

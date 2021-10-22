@@ -2,7 +2,7 @@ from smtplib import SMTPException
 
 from celery import shared_task
 
-from users.emails import ActivationEmail, CreatePatientEmail
+from Ortho_panel.modules.patient.emails import ActivationEmail, CreatePatientEmail
 from users.models import User
 
 

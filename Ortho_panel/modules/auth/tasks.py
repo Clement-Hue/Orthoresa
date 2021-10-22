@@ -2,7 +2,7 @@ from smtplib import SMTPException
 
 from celery import shared_task
 
-from users.emails import PasswordResetEmail
+from Ortho_panel.modules.auth.emails import PasswordResetEmail
 from users.models import User
 
 

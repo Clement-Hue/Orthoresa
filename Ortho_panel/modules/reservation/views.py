@@ -8,7 +8,7 @@ from Ortho_panel.modules.reservation.serializers import ReservationSerializer, D
     CancelRdvSerializer, HoraireSerializer
 from Ortho_panel.shared.filters import EventFilter
 from Website.permissions import IsPatient
-from calendrier.querysets import get_paramOrtho
+from .querysets import get_param
 from .serializers import DaysAvailalbeSerializer
 from .service import prise_de_rdv, annulation_rdv, liste_horaire
 from ..parametre.models import ParametreOrtho
@@ -51,9 +51,8 @@ class ReservationViewSet(GenericViewSet, mixins.ListModelMixin, mixins.CreateMod
     def hours_available(self, request, annee, mois, jour):
         ortho = self.request.user.details.ortho
         annee, mois, jour = int(annee), int(mois), int(jour)
-        param = get_paramOrtho(ortho=ortho, jour=jour, mois=mois, annee=annee)
         patient_rdv_duration = request.user.details.rdv_duration
-        liste_heure = liste_horaire(ortho=ortho, param=param, rdv_duration=patient_rdv_duration,
+        liste_heure = liste_horaire(ortho=ortho,  rdv_duration=patient_rdv_duration,
                                     annee=annee, mois=mois, jour=jour)
         serializer = HoraireSerializer(data={"hours": liste_heure})
         serializer.is_valid(raise_exception=True)

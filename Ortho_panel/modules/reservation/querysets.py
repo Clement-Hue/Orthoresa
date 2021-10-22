@@ -1,8 +1,10 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
+from typing import Dict, Any
 
 import pytz
 from django.db.models import Q
 from Ortho_panel.modules.absence.models import Absence
+from Ortho_panel.modules.parametre.models import ParametreOrtho
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 from users.models import User
 
@@ -60,3 +62,31 @@ def liste_events(*, ortho: User, annee: int, mois: int, jour: int):
     liste_rendezVous = liste_daily_rendezVous(ortho=ortho, annee=annee, mois=mois, jour=jour)
     liste_event = liste_absence.union(liste_rendezVous).order_by("debut")
     return liste_event
+
+def get_param( ortho: User, jour: int, mois: int, annee: int
+                   ) -> Dict[str, Any]:
+    """
+    Renvoie le nombre de semaine ouverte et les horaires du jour passé en paramètre
+    :param ortho: orthophoniste
+    :param jour: jour de la data
+    :param mois: mois de la data
+    :param annee: annee de la data
+    return: dict
+    """
+    date = datetime(year=annee, month=mois, day=jour, tzinfo=pytz.UTC)
+    result = dict()
+    query = ParametreOrtho.objects.select_related().get(ortho=ortho)
+    if date.weekday() == 0:
+        result['horaire'] = query.lundi
+    elif date.weekday() == 1:
+        result['horaire'] = query.mardi
+    elif date.weekday() == 2:
+        result['horaire'] = query.mercredi
+    elif date.weekday() == 3:
+        result['horaire'] = query.jeudi
+    elif date.weekday() == 4:
+        result['horaire'] = query.vendredi
+    elif date.weekday() == 5:
+        result['horaire'] = query.samedi
+    result['nb_semaine_ouverte_rdv'] = query.nb_semaine_ouverte_rdv
+    return result

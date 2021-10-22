@@ -11,7 +11,7 @@ from Ortho_panel.modules.patient.models import Patient
 from Ortho_panel.modules.rendez_vous.models import RendezVous
 from Ortho_panel.modules.rendez_vous.serializers import RdvSerializer
 from Ortho_panel.modules.rendez_vous.services import add_rdv
-from Ortho_panel.modules.reservation.querysets import liste_events
+from Ortho_panel.modules.reservation.querysets import liste_events, get_param
 from Ortho_panel.modules.reservation.tasks import send_rdv_cancel_email
 from Ortho_panel.modules.reservation.utils import time_to_datetime
 from users.models import User
@@ -72,7 +72,7 @@ def check_overlap_event( liste_event: dict, debut_pause_midi: datetime, fin_paus
     return heure
 
 
-def liste_horaire( ortho: User, param: dict, rdv_duration: timedelta, annee: int,
+def liste_horaire( ortho: User,  rdv_duration: timedelta, annee: int,
                   mois: int, jour: int ) -> List:
     """
     Créer la liste des heures disponibles en fonctionn du début et fin de journée, de la durée
@@ -81,6 +81,7 @@ def liste_horaire( ortho: User, param: dict, rdv_duration: timedelta, annee: int
     :param rdv_duration: duré du rendez-vous d'un patient donné
     :return: liste d'horaire disponible pour un rendez-vous
     """
+    param = get_param(ortho=ortho, jour=jour, mois=mois, annee=annee)
     liste_heure = list()
     # On convertie tout en datetime car c'est plus simple
     debut_jour = time_to_datetime(param['horaire'].debut_jour, annee, mois, jour)

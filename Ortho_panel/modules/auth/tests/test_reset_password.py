@@ -4,7 +4,7 @@ from django.urls import reverse
 from pytest_mock import MockerFixture
 
 from Website.test.utils import has_field_error
-from users.emails import PasswordResetEmail
+from Ortho_panel.modules.auth.emails import PasswordResetEmail
 from users.factories import UserFactory
 from users.utils import encode_uid
 
