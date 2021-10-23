@@ -1,4 +1,6 @@
+from django.urls import path
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from Ortho_panel.modules.event.absence.views import AbsenceViewSet
 from .modules.auth.views import AuthViewSet
@@ -20,4 +22,6 @@ defaultRouter.register(r'users', UserViewSet, basename="user")
 defaultRouter.register(r'auth', AuthViewSet, basename="auth")
 defaultRouter.register(r'reservations', ReservationViewSet, basename="reservation")
 
-urlpatterns = defaultRouter.urls
+urlpatterns = defaultRouter.urls + [
+    path('jwt/refresh/', TokenRefreshView.as_view(), name='auth-refresh'),
+]

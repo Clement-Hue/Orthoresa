@@ -7,7 +7,6 @@ from Website.routing import application
 from users.admin import User
 from rest_framework.test import APIClient
 
-import os
 from users.factories import OrthoFactory, PatientFactory
 
 
