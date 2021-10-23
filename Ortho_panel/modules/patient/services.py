@@ -51,6 +51,9 @@ def register_patient(ortho:Ortho, prenom: str, nom:str, email: str, numero_tel:s
             "patient": PatientSerializer(patient).data
         }
     )
+    async_to_sync(channel_layer.group_send)(
+        ortho.group_name, { "type": "notification_counter", }
+    )
 
 
 @transaction.atomic

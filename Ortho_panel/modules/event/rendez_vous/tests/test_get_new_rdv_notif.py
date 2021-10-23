@@ -17,6 +17,6 @@ async def test_get_notif_when_save(ortho_1_socket, ortho_1):
     await sync_to_async( RdvFactory)(patient__details__ortho=ortho_1, confirme=False,
                debut=datetime(2021,10,10, tzinfo=pytz.UTC))
     data = await ortho_1_socket.receive_json_from()
-    assert data["counters"]["rdvCounter"] == 1
-    assert data["counters"]["patientCounter"] == 0
+    assert data["counters"]["rdv"] == 1
+    assert data["counters"]["patient"] == 0
     await ortho_1_socket.disconnect()

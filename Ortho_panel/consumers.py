@@ -30,8 +30,8 @@ class OrthoConsumer(JsonWebsocket):
     async def notification_counter(self, *args):
         await self.send_json({
             "counters": {
-                "rdv_counter": await sync_to_async(get_nb_new_rdv)(self.scope["user"]),
-                "patient_counter": await sync_to_async(get_nb_new_patient)(self.scope["user"])
+                "rdv": await sync_to_async(get_nb_new_rdv)(self.scope["user"]),
+                "patient": await sync_to_async(get_nb_new_patient)(self.scope["user"])
             }
         })
 
