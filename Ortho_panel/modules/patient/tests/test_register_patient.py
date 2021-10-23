@@ -75,17 +75,3 @@ def test_password_faible(api_client, ortho_1):
     assert res.status_code == 400
     assert has_field_error(res, "password")
 
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.asyncio
-async def test_register_socket_counter_notif(api_client, ortho_1, ortho_1_socket: WebsocketCommunicator):
-    await sync_to_async(api_client.post)(reverse("patient-registration"), {
-        "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
-        "email": "pierre@hotmail.fr", "password": "password123!",
-        "ortho": ortho_1.id
-    })
-    data = {}
-    while data.get("counters") is None:
-        data = await ortho_1_socket.receive_json_from()
-    assert data["counters"]["rdv"] == 0
-    assert data["counters"]["patient"] == 1
-    await ortho_1_socket.disconnect()

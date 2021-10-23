@@ -40,14 +40,3 @@ class RendezVous(EventModel):
 
     def __str__(self):
         return self.patient.nom
-
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        ortho = self.patient.details.ortho
-        channel_layer = get_channel_layer()
-        async_to_sync(channel_layer.group_send)(
-            ortho.group_name,
-            {
-                "type": "notification_counter",
-            }
-        )
