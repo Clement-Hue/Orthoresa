@@ -7,31 +7,23 @@ from users.models import User
 from django.apps import apps
 
 
-def overlapping(Model, debut, fin, ortho, instance=None):
+def overlapping(Model, debut, fin, ortho, event=None):
     """
     Check si il n'y a pas chevauchement avec une absence ou rdv avec l'agenda de l'ortho
-    :param Model: models de la base de donnée (Absence ou Rendez_vous)
+    :param Model: models de la base de donnée (EventModel)
     :param debut: date de début de l'événement
     :param fin: date de fin de l'événement
     :param ortho: orthophoniste lié à l'absence / rendez-vous en question
-    :param instance: instance à mettre à jour lors d'update
+    :param event: instance à mettre à jour lors d'update
     :retunrs: True si il y'a overlap, False sinon
     """
-    Absence = apps.get_model("Ortho_panel", "Absence")
-    RendezVous = apps.get_model("Ortho_panel", "RendezVous")
-    if Model is Absence:
-        ortho = Q(ortho=ortho)
-    elif Model is RendezVous:
-        ortho = Q(patient__details__ortho=ortho)
-    else:
-        raise AssertionError("Le model doit être soit Absence, soit Rendez_vous")
     overlapping = Model.objects.filter(
         ortho,
         Q(debut__gt=debut, debut__lt=fin) |
         Q(fin__gt=debut, fin__lt=fin) |
         Q(debut__lte=debut, fin__gte=fin))
-    if instance is not None and isinstance(instance, Model):
-        overlapping = overlapping.exclude(id=instance.id)
+    if event is not None and isinstance(event, Model):
+        overlapping = overlapping.exclude(id=event.id)
     return overlapping.exists()
 
 

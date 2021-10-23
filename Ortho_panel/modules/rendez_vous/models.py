@@ -4,12 +4,11 @@ from django.core.exceptions import ValidationError
 from django.db import models
 
 from Ortho_panel.modules.patient.models import Patient
-from Ortho_panel.core.models import BaseModel
-from Ortho_panel.core.validators.event_validator import event_validator
+from Ortho_panel.core.models import EventModel
 from users.models import User
 
 
-class RendezVous(BaseModel):
+class RendezVous(EventModel):
     class Meta:
         db_table = "rendez_vous"
 
@@ -17,8 +16,6 @@ class RendezVous(BaseModel):
         ORTHO = "Ortho"
         PATIENT = "Patient"
 
-    debut = models.DateTimeField(db_index=True)
-    fin = models.DateTimeField(db_index=True)
     commentaire = models.TextField(blank=True)
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE)
     confirme = models.BooleanField(default=False)
@@ -27,15 +24,13 @@ class RendezVous(BaseModel):
 
     DUREE_RDV_DEFAULT = timedelta(minutes=30)
 
-    def clean_confirme(self,value, old_value):
+    def clean_confirme(self, value, old_value):
         if old_value is True and value is False:
             raise ValidationError('On ne peut déconfirmer un rendez-vous', code='unconfirmed')
         return value
 
-
-    def clean(self):
-        ortho = self.patient.details.ortho
-        event_validator(self.debut, self.fin, ortho, self)
+    def get_owner(self):
+        return self.patient.details.ortho
 
     def owner(self, user: User):
         return self.patient.id == user.id or self.patient.details.ortho.id == user.id

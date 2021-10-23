@@ -1,7 +1,10 @@
+from abc import abstractmethod
 from collections import defaultdict
 
 from django.db import models
 from django.core.exceptions import ValidationError
+
+from Ortho_panel.core.validators.event_validator import event_validator
 
 
 class BaseModel(models.Model):
@@ -44,3 +47,17 @@ class BaseModel(models.Model):
     def clean_and_save(self, **kwargs):
         self.full_clean(**kwargs)
         self.save()
+
+
+class EventModel(BaseModel):
+    class Meta:
+        abstract = True
+    debut = models.DateTimeField(db_index=True)
+    fin = models.DateTimeField(db_index=True)
+
+    @abstractmethod
+    def get_owner(self):
+        pass
+
+    def clean(self):
+        event_validator(self.debut, self.fin, self.get_owner(), self)
