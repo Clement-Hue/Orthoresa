@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 
 
 class HoraireSerializer(serializers.Serializer):

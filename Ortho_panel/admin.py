@@ -1,8 +1,8 @@
 from django.contrib import admin
 
-from Ortho_panel.modules.absence.models import Absence
+from Ortho_panel.modules.event.absence.models import Absence
 from .modules.parametre.models import HoraireJour, ParametreOrtho
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 
 # Register your models here.
 admin.site.register(Absence)

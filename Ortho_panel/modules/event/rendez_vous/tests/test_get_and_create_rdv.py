@@ -5,10 +5,10 @@ import pytz
 from django.urls import reverse
 from pytest_mock import MockerFixture
 
-from Ortho_panel.modules.absence.factories import AbsenceFactory
-from Ortho_panel.modules.rendez_vous.emails import RendezVousEmail
-from Ortho_panel.modules.rendez_vous.factories import RdvFactory
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Ortho_panel.modules.event.absence.factories import AbsenceFactory
+from Ortho_panel.modules.event.rendez_vous.emails import RendezVousEmail
+from Ortho_panel.modules.event.rendez_vous.factories import RdvFactory
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 from Website.test.utils import has_code_error
 from users.factories import PatientFactory
 

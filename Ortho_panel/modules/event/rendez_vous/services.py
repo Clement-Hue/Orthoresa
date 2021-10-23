@@ -1,11 +1,11 @@
 from datetime import timedelta, time
 
 
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 from .tasks import send_rdv_email, send_rdv_change_email, send_rdv_supprime_email
 from users.models import User
-from ..patient.models import Patient
-from ...core.services import renew_event
+from Ortho_panel.modules.patient.models import Patient
+from Ortho_panel.modules.event.services import renew_event
 
 
 def add_rdv(debut, fin, confirme: bool, commentaire: str, patient: Patient,

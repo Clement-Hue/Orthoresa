@@ -1,14 +1,12 @@
-from rest_framework import mixins, status, serializers
+from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from Ortho_panel.modules.rendez_vous.models import RendezVous
-from Ortho_panel.modules.reservation.serializers import ReservationSerializer, DaysAvailalbeSerializer, \
-    CancelRdvSerializer, HoraireSerializer
-from Ortho_panel.core.filters import EventFilter
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
+from Ortho_panel.modules.reservation.serializers import ReservationSerializer, CancelRdvSerializer, HoraireSerializer
+from Ortho_panel.modules.event.filters import EventFilter
 from Website.permissions import IsPatient
-from .querysets import get_param
 from .serializers import DaysAvailalbeSerializer
 from .service import prise_de_rdv, annulation_rdv, liste_horaire
 from ..parametre.models import ParametreOrtho

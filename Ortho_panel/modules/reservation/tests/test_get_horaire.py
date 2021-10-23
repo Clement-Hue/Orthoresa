@@ -5,8 +5,8 @@ import pytz
 from django.urls import reverse
 from freezegun import freeze_time
 
-from Ortho_panel.modules.absence.factories import AbsenceFactory
-from Ortho_panel.modules.rendez_vous.factories import RdvFactory
+from Ortho_panel.modules.event.absence.factories import AbsenceFactory
+from Ortho_panel.modules.event.rendez_vous.factories import RdvFactory
 
 
 @pytest.mark.django_db

@@ -1,17 +1,17 @@
-import factory
 import datetime
-from datetime import timedelta
 
 import pytz
 from factory.django import DjangoModelFactory
+import factory
+from datetime import timedelta
 
-from Ortho_panel.modules.absence.models import Absence
-from users.factories import OrthoFactory
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
+from users.factories import PatientFactory
 
 
-class AbsenceFactory(DjangoModelFactory):
+class RdvFactory(DjangoModelFactory):
     class Meta:
-        model = Absence
+        model = RendezVous
 
     class Params:
         duration = 30
@@ -22,5 +22,7 @@ class AbsenceFactory(DjangoModelFactory):
         tzinfo=pytz.UTC
     )
     fin = factory.lazy_attribute(lambda obj: obj.debut + timedelta(minutes=obj.duration))
-    raison = ""
-    ortho = factory.SubFactory(OrthoFactory)
+    commentaire = ""
+    pris_par = RendezVous.Role.ORTHO
+    confirme = False
+    patient = factory.SubFactory(PatientFactory)

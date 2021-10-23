@@ -1,11 +1,11 @@
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta
 from typing import Dict, Any
 
 import pytz
 from django.db.models import Q
-from Ortho_panel.modules.absence.models import Absence
+from Ortho_panel.modules.event.absence.models import Absence
 from Ortho_panel.modules.parametre.models import ParametreOrtho
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 from users.models import User
 
 

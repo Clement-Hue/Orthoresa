@@ -6,7 +6,7 @@ from pytz import timezone, utc
 
 from .emails import (RendezVousRappelEmail, RendezVousEmail, RendezVousSupprime,
                      RendezVousChangeEmail)
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 
 
 @shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))

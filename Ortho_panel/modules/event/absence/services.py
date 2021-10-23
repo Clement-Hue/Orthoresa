@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 
 
-from Ortho_panel.modules.absence.models import Absence
-from Ortho_panel.core.services import renew_event
+from Ortho_panel.modules.event.absence.models import Absence
+from Ortho_panel.modules.event.services import renew_event
 from users.models import User
 
 

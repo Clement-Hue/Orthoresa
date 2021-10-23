@@ -7,10 +7,10 @@ from channels.testing import WebsocketCommunicator
 from pytest_mock import MockerFixture
 from datetime import datetime, timedelta
 
-from Ortho_panel.modules.rendez_vous.factories import RdvFactory
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Ortho_panel.modules.event.rendez_vous.factories import RdvFactory
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 from Website.test.utils import has_code_error
-from Ortho_panel.modules.rendez_vous.emails import RendezVousCanceled
+from Ortho_panel.modules.event.rendez_vous.emails import RendezVousCanceled
 from users.factories import PatientFactory
 from django.urls import reverse
 

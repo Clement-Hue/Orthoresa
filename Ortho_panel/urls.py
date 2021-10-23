@@ -1,10 +1,10 @@
 from rest_framework.routers import DefaultRouter
 
-from .modules.absence.views import AbsenceViewSet
+from Ortho_panel.modules.event.absence.views import AbsenceViewSet
 from .modules.auth.views import AuthViewSet
 from .modules.ortho.views import OrthoViewSet
 from .modules.patient.views import PatientViewSet
-from .modules.rendez_vous.views import RdvViewSet
+from Ortho_panel.modules.event.rendez_vous.views import RdvViewSet
 
 from .modules.parametre.views import ParametreViewSet
 from .modules.reservation.views import ReservationViewSet

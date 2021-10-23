@@ -8,9 +8,9 @@ from channels.layers import get_channel_layer
 from rest_framework.exceptions import ValidationError
 
 from Ortho_panel.modules.patient.models import Patient
-from Ortho_panel.modules.rendez_vous.models import RendezVous
-from Ortho_panel.modules.rendez_vous.serializers import RdvSerializer
-from Ortho_panel.modules.rendez_vous.services import add_rdv
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
+from Ortho_panel.modules.event.rendez_vous.serializers import RdvSerializer
+from Ortho_panel.modules.event.rendez_vous.services import add_rdv
 from Ortho_panel.modules.reservation.querysets import liste_events, get_param
 from Ortho_panel.modules.reservation.tasks import send_rdv_cancel_email
 from Ortho_panel.modules.reservation.utils import time_to_datetime

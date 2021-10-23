@@ -2,7 +2,7 @@ from Website.permissions import IsOrtho
 from .models import Absence
 from .serializers import AbsSerializer
 from .services import renew_abs, update_abs, add_abs
-from ...core.viewsets import EventModelViewSet
+from Ortho_panel.modules.event.viewsets import EventModelViewSet
 
 
 class AbsenceViewSet(EventModelViewSet):

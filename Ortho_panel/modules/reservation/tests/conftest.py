@@ -3,8 +3,8 @@ from datetime import datetime
 import pytest
 import pytz
 
-from Ortho_panel.modules.rendez_vous.factories import RdvFactory
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Ortho_panel.modules.event.rendez_vous.factories import RdvFactory
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 from users.factories import PatientFactory
 
 

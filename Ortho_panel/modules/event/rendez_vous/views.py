@@ -1,12 +1,12 @@
 from rest_framework import status
 from rest_framework.response import Response
 
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from .models import RendezVous
 from .serializers import RdvSerializer, \
     UpdateRdvSerializer, DeleteRdvSerializer
 from Website.permissions import IsOrtho
 from .services import add_rdv, update_rdv, delete_rdv, renew_rdv
-from ...core.viewsets import EventModelViewSet
+from Ortho_panel.modules.event.viewsets import EventModelViewSet
 
 
 class RdvViewSet(EventModelViewSet):

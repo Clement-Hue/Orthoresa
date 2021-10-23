@@ -4,9 +4,9 @@ import pytest
 import pytz
 from django.urls import reverse
 
-from Ortho_panel.modules.absence.factories import AbsenceFactory
-from Ortho_panel.modules.absence.models import Absence
-from Ortho_panel.modules.rendez_vous.factories import RdvFactory
+from Ortho_panel.modules.event.absence.factories import AbsenceFactory
+from Ortho_panel.modules.event.absence.models import Absence
+from Ortho_panel.modules.event.rendez_vous.factories import RdvFactory
 from Website.test.utils import has_code_error, has_field_error
 
 

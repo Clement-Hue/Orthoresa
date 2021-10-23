@@ -1,11 +1,10 @@
 from datetime import datetime, timedelta
 
 import pytest
-import pytz
 from django.urls import reverse
 
-from Ortho_panel.modules.rendez_vous.factories import RdvFactory
-from Ortho_panel.modules.rendez_vous.models import RendezVous
+from Ortho_panel.modules.event.rendez_vous.factories import RdvFactory
+from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 
 
 @pytest.mark.django_db
