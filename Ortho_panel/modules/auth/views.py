@@ -50,7 +50,7 @@ class AuthViewSet(GenericViewSet):
         data = {
             'notifications': get_notifications(ortho=user_id),
             "refresh": serializer.validated_data.get('refresh'),
-            "isOrtho": User.objects.get(pk=user_id).is_ortho
+            "is_ortho": User.objects.get(pk=user_id).is_ortho
         }
         return Response(data=data, status=status.HTTP_200_OK)
 

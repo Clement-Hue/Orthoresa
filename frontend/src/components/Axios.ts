@@ -32,7 +32,7 @@ axiosAuth.interceptors.request.use(
  * Si le refresh token est invalide, l'utilisateur est déconnecté
  * @param {*} failedRequest Requête échoué à retry
  */
-const refreshAuthLogic = (failedRequest: AxiosError) => axios.post('/auth/jwt/refresh/', {
+const refreshAuthLogic = (failedRequest: AxiosError) => axios.post('/api/auth/refresh/', {
     refresh: TokenStorage.getRefreshToken(),
 }).then((response) => {
     const { access } = response.data;

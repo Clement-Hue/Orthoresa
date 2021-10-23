@@ -87,7 +87,7 @@ export const authLogin = (email: string, password: string) => (
     dispatch: Dispatch<AppActions>,
 ) => new Promise((resolve, reject) => {
     dispatch(authStart());
-    axios.post('/auth/jwt/create/', {
+    axios.post('/api/auth/', {
         email,
         password,
     })
@@ -120,7 +120,7 @@ export const authLogin = (email: string, password: string) => (
 export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise(
     (resolve, reject) => {
         dispatch(authStart(true));
-        axios.post('/auth/jwt/verify/', {
+        axios.post('/api/auth/verify/', {
             token: TokenStorage.getRefreshToken(),
         })
             .then((response) => {
