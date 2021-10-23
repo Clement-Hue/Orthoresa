@@ -23,5 +23,5 @@ defaultRouter.register(r'auth', AuthViewSet, basename="auth")
 defaultRouter.register(r'reservations', ReservationViewSet, basename="reservation")
 
 urlpatterns = defaultRouter.urls + [
-    path('auth/refresh/', TokenRefreshView.as_view(), name='auth-refresh'),
+    path('jwt/refresh/', TokenRefreshView.as_view(), name='auth-refresh'),
 ]
