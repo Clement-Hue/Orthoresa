@@ -5,6 +5,7 @@ import pytz
 from asgiref.sync import sync_to_async
 from django.urls import reverse
 
+from Ortho_panel.consumers import RDV_CREATED
 from Ortho_panel.modules.event.absence.factories import AbsenceFactory
 from Ortho_panel.modules.event.rendez_vous.factories import RdvFactory
 from Ortho_panel.modules.event.rendez_vous.models import RendezVous
@@ -52,8 +53,9 @@ async def test_prise_rdv_notification(ortho_1_socket, patient1_ortho1_client):
         "debut": debut
     })
     rdv = await sync_to_async(RendezVous.objects.select_related("patient__details").last)()
-    event = await ortho_1_socket.receive_output()
-    data = json.loads(event['text'])
+    data = {}
+    while data.get("event") != RDV_CREATED:
+        data = await ortho_1_socket.receive_json_from()
     assert data['id'] == rdv.id
     assert data['debut'] == rdv.debut.strftime("%Y-%m-%dT%H:%M:%SZ")
     assert data['fin'] == rdv.fin.strftime("%Y-%m-%dT%H:%M:%SZ")

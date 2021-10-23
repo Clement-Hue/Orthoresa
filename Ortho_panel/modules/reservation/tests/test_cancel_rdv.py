@@ -7,6 +7,7 @@ from channels.testing import WebsocketCommunicator
 from pytest_mock import MockerFixture
 from datetime import datetime, timedelta
 
+from Ortho_panel.consumers import RDV_CANCELED
 from Ortho_panel.modules.event.rendez_vous.factories import RdvFactory
 from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 from Website.test.utils import has_code_error
@@ -73,8 +74,9 @@ async def test_cancel_rdv_socket(patient1_ortho1_client, patient1_ortho1, ortho_
     await sync_to_async( patient1_ortho1_client.delete)(reverse("reservation-detail", args=[rdv.id]), {
         "raison" : raison
     })
-    event = await ortho_1_socket.receive_output()
-    data = json.loads(event['text'])
+    data = {}
+    while data.get("event") != RDV_CANCELED:
+        data = await ortho_1_socket.receive_json_from()
     assert data['id'] == rdv.id
     assert data["debut"] == rdv.debut.strftime("%Y-%m-%dT%H:%M:%SZ")
     assert data['confirme'] == rdv.confirme

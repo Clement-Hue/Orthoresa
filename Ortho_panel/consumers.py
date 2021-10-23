@@ -1,5 +1,6 @@
-from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from asgiref.sync import sync_to_async
 
+from Ortho_panel.core.querysets import get_nb_new_rdv, get_nb_new_patient
 from Website.mixins import JsonWebsocket
 
 RDV_CANCELED = "RDV_CANCELED"
@@ -25,6 +26,14 @@ class OrthoConsumer(JsonWebsocket):
             group_name,
             self.channel_name
         )
+
+    async def notification_counter(self, *args):
+        await self.send_json({
+            "counters": {
+                "rdv_counter": await sync_to_async(get_nb_new_rdv)(self.scope["user"]),
+                "patient_counter": await sync_to_async(get_nb_new_patient)(self.scope["user"])
+            }
+        })
 
     async def ortho_notification(self, message):
         await self.send_json(message)

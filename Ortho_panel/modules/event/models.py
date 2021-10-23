@@ -19,3 +19,4 @@ class EventModel(BaseModel):
     def clean(self):
         period_validator(self.debut, self.fin)
         overlapping_validator(self.debut, self.fin, self.get_owner(), self)
+

@@ -4,7 +4,6 @@ import pytest
 from asgiref.sync import sync_to_async
 from django.urls import reverse
 from channels.testing import WebsocketCommunicator
-from rest_framework.utils import json
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from Website.routing import application
@@ -44,8 +43,7 @@ async def test_register_patient_notification(api_client, ortho_1_socket, ortho_1
             "ortho": ortho_1.id
         })
     pat = await sync_to_async(User.objects.last)()
-    event = await ortho_1_socket.receive_output()
-    data = json.loads(event['text'])
+    data = await ortho_1_socket.receive_json_from()
     assert data['patient']['id'] == pat.id
     assert data['patient']['pseudo'] == "Emmanuel Pierre"
     assert data['patient']['isActive'] == False

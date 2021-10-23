@@ -7,6 +7,7 @@ from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from rest_framework.exceptions import ValidationError
 
+from Ortho_panel.consumers import RDV_CANCELED, RDV_CREATED
 from Ortho_panel.modules.patient.models import Patient
 from Ortho_panel.modules.event.rendez_vous.models import RendezVous
 from Ortho_panel.modules.event.rendez_vous.serializers import RdvSerializer
@@ -16,8 +17,6 @@ from Ortho_panel.modules.reservation.tasks import send_rdv_cancel_email
 from Ortho_panel.modules.reservation.utils import time_to_datetime
 from users.models import User
 
-RDV_CREATED = "RDV_CREATED"
-RDV_CANCELED = "RDV_CANCELED"
 
 def prise_de_rdv(patient: Patient, debut: datetime) -> RendezVous:
     rdv = add_rdv(pris_par=RendezVous.Role.PATIENT, confirme=False,
