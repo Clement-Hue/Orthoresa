@@ -13,6 +13,7 @@ staticfiles/
 db.json
 dump.sql
 .idea
+.vscode
 *.pem
 
 
