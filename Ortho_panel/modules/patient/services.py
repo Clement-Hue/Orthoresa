@@ -8,10 +8,10 @@ from ..ortho.models import Ortho
 from ..user.services import create_user
 from .tasks import send_activation_email, send_create_patient_email
 from users.models import User, PatientDetails
+from ...consumers import NEW_PATIENT
 from ...core.utils import generate_password
 
 
-NEW_PATIENT = "NEW_PATIENT"
 
 @transaction.atomic()
 def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password:str,

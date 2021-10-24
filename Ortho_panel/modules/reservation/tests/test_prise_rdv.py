@@ -48,6 +48,7 @@ def test_prise_rdv_reponse(client_factory):
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
 async def test_prise_rdv_notification(ortho_1_socket, patient1_ortho1_client):
+    await ortho_1_socket.connect()
     debut = datetime(2021, 1, 1, hour=10, tzinfo=pytz.UTC)
     await sync_to_async(patient1_ortho1_client.post)(reverse("reservation-list"), {
         "debut": debut

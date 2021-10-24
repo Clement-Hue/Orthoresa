@@ -69,6 +69,7 @@ def test_late_cancel(patient1_ortho1_client, patient1_ortho1):
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
 async def test_cancel_rdv_socket(patient1_ortho1_client, patient1_ortho1, ortho_1_socket: WebsocketCommunicator, ortho_1 ):
+    await ortho_1_socket.connect()
     rdv = await sync_to_async(RdvFactory)(patient=patient1_ortho1)
     raison = "empéchement"
     await sync_to_async( patient1_ortho1_client.delete)(reverse("reservation-detail", args=[rdv.id]), {

@@ -6,3 +6,4 @@ class OrthoPanelConfig(AppConfig):
 
     def ready(self):
         from .modules.event.rendez_vous import signals
+        from .modules.patient import signals

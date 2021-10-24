@@ -17,6 +17,7 @@ class OrthoConsumer(JsonWebsocket):
         else:  # on connecte l'ortho au websocket pour qu'elle puisse recevoir les notifications
             await self.accept()
             await self.ortho_connected(group_name=user.group_name)
+            await self.counters({"counters": ["rdv", "patient"]})
 
     async def receive_json(self, content, **kwargs):
         pass
@@ -27,15 +28,24 @@ class OrthoConsumer(JsonWebsocket):
             self.channel_name
         )
 
-    async def rdv_counter(self, *args):
+    async def counters(self, args):
+        counters = args.get("counters")
         await self.send_json({
-            "counters": {"rdv": await sync_to_async(get_nb_new_rdv)(self.scope["user"]) }
+            "counters": {
+                "patient": await sync_to_async(self.get_patient_counter)("patient" in counters),
+                "rdv": await sync_to_async(self.get_rdv_counter)("rdv" in counters)
+            }
         })
 
-    async def patient_counter(self, *args):
-        await self.send_json({
-            "counters": { "patient": await sync_to_async(get_nb_new_patient)(self.scope["user"])}
-        })
+    def get_rdv_counter(self, update=True):
+        if update or not hasattr(self, "rdv_counter"):
+            self.rdv_counter = get_nb_new_rdv(self.scope["user"])
+        return self.rdv_counter
+
+    def get_patient_counter(self, update=True):
+        if update or not hasattr(self, "patient_counter"):
+            self.patient_counter = get_nb_new_patient(self.scope["user"])
+        return self.patient_counter
 
     async def ortho_notification(self, message):
         await self.send_json(message)

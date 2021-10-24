@@ -6,6 +6,7 @@ from django.urls import reverse
 from channels.testing import WebsocketCommunicator
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from Ortho_panel.consumers import NEW_PATIENT
 from Website.routing import application
 from Website.test.utils import has_field_error
 from users.factories import OrthoFactory
@@ -37,13 +38,16 @@ def test_erreur_non_select_ortho(api_client):
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
 async def test_register_patient_notification(api_client, ortho_1_socket, ortho_1 ):
+    await ortho_1_socket.connect()
     await sync_to_async( api_client.post)(reverse("patient-registration"), {
             "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
             "email": "pierre@hotmail.fr", "password": "password123!",
             "ortho": ortho_1.id
         })
     pat = await sync_to_async(User.objects.last)()
-    data = await ortho_1_socket.receive_json_from()
+    data = {}
+    while data.get("event") != NEW_PATIENT:
+        data = await ortho_1_socket.receive_json_from()
     assert data['patient']['id'] == pat.id
     assert data['patient']['pseudo'] == "Emmanuel Pierre"
     assert data['patient']['isActive'] == False
@@ -57,6 +61,7 @@ async def test_autre_ortho_non_receive_notification(api_client,ortho_1):
     tokens = RefreshToken.for_user(user=ortho)
     communicator = WebsocketCommunicator(application, f"/?token={tokens.access_token}")
     await communicator.connect()
+    await communicator.receive_json_from()
     await sync_to_async( api_client.post)(reverse("patient-registration"), {
         "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
         "email": "pierre@hotmail.fr", "password": "password123!",

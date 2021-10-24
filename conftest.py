@@ -48,10 +48,9 @@ def ortho_2(db):
     return OrthoFactory(prenom="Christelle", nom="Falo")
 
 @pytest.fixture
-async def ortho_1_socket(db, ortho_1):
+def ortho_1_socket(db, ortho_1):
     tokens = RefreshToken.for_user(user=ortho_1)
     communicator = WebsocketCommunicator(application, f"/?token={tokens.access_token}")
-    await communicator.connect()
     return communicator
 
 @pytest.fixture
