@@ -6,25 +6,53 @@ Pour lancer en production
 ```bash
 docker-compose up --build
 ```
+Pour lancer en dévelopement
+```bash
+docker-compose -f docker-compose.dev.yml up --build
+```
+La base de donnée est stocké dans un dossier volume à la racine
+
+Pour lancer le serveur de dévelopement du frontend:
+```bash
+npm i --force
+npm start
+```
+
+Le serveur web est accessible à __clement@orthoresa.fr__
+
+
+
 liste des variables d'environement:
 ```bash
 PROD= # True
 SECRET_KEY= # A générer
+
+# Email
 EMAIL_BACKEND= # Middleware de mail Default: "django.core.mail.backends.console.EmailBackend"
+EMAIL_HOST= # Smtp serveur
+EMAIL_PORT= # email port Default: 587
+EMAIL_HOST_USER= # email account
+DEFAULT_FROM_EMAIL= # email which send the emails
+EMAIL_HOST_PASSWORD= # email password
+EMAIL_USE_TLS= # Default: True
+
+# redis
+REDIS_PASSWORD= # Redis password if using one
 REDIS_SERVER= # Adresse du serveur redis Default:  "redis://redis:6379"
-MYSQL_DATABASE= # Nom de la base de donnée Default: "Ortho"
-MYSQL_USER= # Utilisateur de la base de donnée
-MYSQL_PASSWORD= # Mot de passe de l'utilisateur MYSQL_USER
-MYSQL_HOST= # Hôte de la base de donnée Default: "mysql"
-MYSQL_PORT= # Port de la base de donnée Default: 3306
-MYSQL_ROOT_PASSWORD= # Mot de passe de root de la base de donnée Default :"root"
+
+# Database
+MYSQL_DATABASE= # Name of the database Default: "Ortho"
+MYSQL_USER= # User of the database
+MYSQL_PASSWORD= # Password of MYSQL_USER
+MYSQL_HOST= # Host of the database Default: "mysql"
+MYSQL_PORT= # Port of the database Default: 3306
+MYSQL_ROOT_PASSWORD= # Root password of the database Default :"root"
 ```
 
 ## Test
 
-Le backend est entiérement testé
-commande pour lancer les tests:
+Commande pour lancer les tests:
 ```bash
 ptw
 ```
-Une base de donnée de test est créé et n'est pas détruite.
+
