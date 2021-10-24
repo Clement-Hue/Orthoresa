@@ -1,11 +1,7 @@
 from datetime import timedelta
-
-from asgiref.sync import async_to_sync
-from channels.layers import get_channel_layer
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from Ortho_panel.core.querysets import get_nb_new_rdv
 from Ortho_panel.modules.patient.models import Patient
 from Ortho_panel.modules.event.models import EventModel
 from users.models import User
@@ -40,3 +36,4 @@ class RendezVous(EventModel):
 
     def __str__(self):
         return self.patient.nom
+
