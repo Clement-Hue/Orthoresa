@@ -27,11 +27,11 @@ django-axes==5.26.0
 django-cors-headers==3.10.0
 django-debug-toolbar==2.2
 django-filter==21.1
-django-ipware==2.1.0
+django-ipware==4.0.0
 django-templated-mail==1.1.1
 djangorestframework==3.12.4
 djangorestframework-camel-case==1.2.0
-djangorestframework-simplejwt==4.5.0
+djangorestframework-simplejwt==5.0.0
 docopt==0.6.2
 factory-boy==3.2.0
 Faker==8.14.0
