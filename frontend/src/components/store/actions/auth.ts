@@ -99,8 +99,6 @@ export const authLogin = (email: string, password: string) => (
             TokenStorage.storeRefreshToken(data.refresh);
             if (isOrtho) {
                 store.dispatch(connectWebsocket()); // connection websocket si l'user est ortho
-                dispatch(actionsAlerte.nbNewPatient(data.notifications.nb_newPatient));
-                dispatch(actionsAlerte.nbNewRdv(data.notifications.nb_newRdv));
             }
             dispatch(authSuccess(isOrtho));
             resolve(isOrtho);
@@ -129,8 +127,6 @@ export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise(
                 TokenStorage.storeRefreshToken(data.refresh);
                 if (isOrtho) {
                     store.dispatch(connectWebsocket()); // connection websocket si l'user est ortho
-                    dispatch(actionsAlerte.nbNewPatient(data.notifications.nb_newPatient));
-                    dispatch(actionsAlerte.nbNewRdv(data.notifications.nb_newRdv));
                 }
                 dispatch(authSuccess(isOrtho));
                 resolve(response);

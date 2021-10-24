@@ -160,8 +160,10 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
     useEffect(() => {
         if (!socketMessage) return;
         const { event } = socketMessage;
-        const handler = getEventHandler(event);
-        if (handler) handler(socketMessage as SocketRdvData, Type.rdv);
+        if (event) {
+            const handler = getEventHandler(event);
+            if (handler) handler(socketMessage as SocketRdvData, Type.rdv);
+        }
     }, [getEventHandler, socketMessage]);
 
     /**

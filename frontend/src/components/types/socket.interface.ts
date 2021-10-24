@@ -1,7 +1,8 @@
 import { PatientData } from './patient.interface';
 
 export interface Socket {
-    event: SocketEvent,
+    event?: SocketEvent,
+    counters?: {rdv: number, patient: number}
 }
 export interface SocketRdvData extends Socket{
     id: number,

@@ -33,35 +33,3 @@ export const nbNewRdv = (nbNotConfirmRdv: number): AppActions => ({
     type: AlerteAction.NB_NEW_RDV,
     newRdv: nbNotConfirmRdv,
 });
-
-/**
- * Diminue de 1 le nombre de non active patient, car un patient a été activé ou refusé.
- * Celà évite de refaire un fetch au serveur
- */
-export const newPatientMinusOne = (): AppActions => ({
-    type: AlerteAction.DECREMENT_NEW_PATIENT,
-});
-
-/**
- * Augmente de 1 le nombre de non active patient, car un nouveau patient vient de s'inscrire
- */
-export const newPatientPlusOne = (): AppActions => ({
-    type: AlerteAction.INCREMENT_NEW_PATIENT,
-});
-
-/**
- * Diminue de 1 le nombre de rendez-vous non confirmé
- * Celà évite de refaire un fetch au serveur
- */
-export const newRdvMinusOne = (): AppActions => ({
-    type: AlerteAction.DECREMENT_NEW_RDV,
-});
-
-/**
- * Augmente de 1 le nombre de rendez-vous non confirmé
- * Celà évite de refaire un fetch au serveur
- */
-export const newRdvPlusOne = (nbRdv = 1): AppActions => ({
-    type: AlerteAction.INCREMENT_NEW_RDV,
-    nbRdv,
-});

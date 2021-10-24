@@ -50,14 +50,6 @@ const alerteReducer = (state = initialState, action: AlerteActionType): AlerteSt
         return nbNewRdv(state, action);
     case AlerteAction.SOCKET_MESSAGE: // stocks les messages du socket
         return socketMessage(state, action);
-    case AlerteAction.INCREMENT_NEW_PATIENT:
-        return { ...state, newPatient: state.newPatient + 1 };
-    case AlerteAction.DECREMENT_NEW_PATIENT:
-        return { ...state, newPatient: state.newPatient - 1 };
-    case AlerteAction.INCREMENT_NEW_RDV:
-        return { ...state, newRdv: state.newRdv + action.nbRdv };
-    case AlerteAction.DECREMENT_NEW_RDV:
-        return { ...state, newRdv: state.newRdv - 1 };
     default:
         return state;
     }

@@ -14,12 +14,13 @@ from users.models import User, PatientDetails
 
 
 @pytest.mark.django_db
-def test_register_patient(api_client, ortho_1):
-    res = api_client.post(reverse("patient-registration"), {
-        "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
-        "email": "pierre@hotmail.fr", "password": "password123!",
-        "ortho": ortho_1.id
-    })
+def test_register_patient(api_client, ortho_1, django_assert_num_queries):
+    with django_assert_num_queries(9):
+        res = api_client.post(reverse("patient-registration"), {
+            "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
+            "email": "pierre@hotmail.fr", "password": "password123!",
+            "ortho": ortho_1.id
+        })
     details = PatientDetails.objects.last()
     assert res.status_code == 201
     assert details.rdv_duration == timedelta(minutes=30)

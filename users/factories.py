@@ -3,7 +3,9 @@ from datetime import timedelta
 from factory.django import DjangoModelFactory
 import factory
 
+from Ortho_panel.modules.ortho.models import Ortho
 from Ortho_panel.modules.parametre.factories import ParametreFactory
+from Ortho_panel.modules.patient.models import Patient
 from users.models import User, PatientDetails
 
 
@@ -21,6 +23,9 @@ class UserFactory(DjangoModelFactory):
 
 
 class OrthoFactory(UserFactory):
+    class Meta:
+        model = Ortho
+
     is_ortho = True
     parametre = factory.RelatedFactory(
         ParametreFactory,
@@ -28,6 +33,8 @@ class OrthoFactory(UserFactory):
     )
 
 class PatientFactory(UserFactory):
+    class Meta:
+        model = Patient
     details = factory.RelatedFactory(
         "users.factories.DetailsPatientFactory",
         factory_related_name="patient"

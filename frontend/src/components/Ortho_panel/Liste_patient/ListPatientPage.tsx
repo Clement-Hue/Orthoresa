@@ -3,19 +3,15 @@ import { Container } from '@material-ui/core';
 import { connect } from 'react-redux';
 import moment from 'moment';
 import 'moment-duration-format';
-import { ThunkDispatch } from 'redux-thunk';
-import { bindActionCreators } from 'redux';
 import * as api from '#api';
 import AddPatientContainer from './AddPatient';
 import { Feedback, ConfirmDialog } from '#components/share';
 import { ListPatientActive, ListPatientNonActive } from './Liste';
-import * as actionsAlerte from '#actions/alerte';
 import {
     SocketPatientData, SocketEvent, ValidatedDetailsPatientData, PatientData, SocketRdvData,
 } from '#types';
 import { formatServError } from '#helpers';
 import { AppState } from '#components/store/store';
-import { AppActions } from '#components/store/types/actions';
 
 class ListPatientPage extends Component<Props, State> {
     constructor(props: Props) {
@@ -124,6 +120,7 @@ class ListPatientPage extends Component<Props, State> {
      * Change la durée de rendez-vous d'un patient donnée
      * @param patientId: id du patient à changer la durée de rendez-vous
      * @param e:
+     * @param value
      */
     changePatientRdvDuration(patientId: number, e: React.ChangeEvent<{}>, value: number) {
         const rdvDuration = moment.duration(value, 'minutes').format('HH:mm:ss');
@@ -191,9 +188,10 @@ class ListPatientPage extends Component<Props, State> {
      */
     socketListener(socketMessage: SocketPatientData) {
         const { event } = socketMessage;
-        const handler = this.getEventHandler(event);
-        if (!handler) return null;
-        return handler(socketMessage);
+        if (event) {
+            const handler = this.getEventHandler(event);
+            if (handler) handler(socketMessage);
+        }
     }
 
     render() {
@@ -242,10 +240,6 @@ const mapStateToProps = (state: AppState) => ({
     socketMessage: state.alerteReducer.socketMessage,
 });
 
-const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
-    newPatientMinusOne: bindActionCreators(actionsAlerte.newPatientMinusOne, dispatch),
-});
-
 interface Props {
     newPatientMinusOne: Function,
     socketMessage?: SocketRdvData | SocketPatientData,
@@ -262,4 +256,4 @@ interface State {
     errors?: {[key:string]: string | undefined},
 }
 
-export default connect(mapStateToProps, mapDispatchToProps)(ListPatientPage);
+export default connect(mapStateToProps, null)(ListPatientPage);

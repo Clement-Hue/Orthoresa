@@ -101,7 +101,7 @@ class App extends Component<Props, {}> {
             <Route
                 path={path}
                 render={() => (
-                    isAuthenticated === true
+                    isAuthenticated
                         ? <Componenent />
                         : <NotFoundPage />
                 )}
@@ -115,15 +115,19 @@ class App extends Component<Props, {}> {
      * @param {*} socketMessage: message envoyé par le socket
      */
     socketListener(socketMessage: SocketRdvData | SocketPatientData) {
-        const { event } = socketMessage;
-        const notifier: any = this.getNotifier(event);
-        if (!notifier) return null;
-        return notifier(socketMessage);
+        const { event, counters } = socketMessage;
+        const { newRdv, newPatient } = this.props;
+        if (event) {
+            const notifier: any = this.getNotifier(event);
+            if (notifier) notifier(socketMessage);
+        } else if (counters) {
+            newRdv(counters?.rdv);
+            newPatient(counters?.patient);
+        }
     }
 
     NewPatientNotif({ patient }: { patient: PatientData}) {
-        const { newPatientPlusOne, enqueueSnackbar } = this.props;
-        newPatientPlusOne();
+        const { enqueueSnackbar } = this.props;
         enqueueSnackbar(`Votre patient ${patient.pseudo} s'est inscrit`, {
             variant: 'info',
             persist: true,
@@ -131,9 +135,8 @@ class App extends Component<Props, {}> {
     }
 
     RdvCreateNotif({ debut, pseudo }: { debut: Date, pseudo: string}) {
-        const { newRdvPlusOne, enqueueSnackbar } = this.props;
+        const { enqueueSnackbar } = this.props;
         const date = moment(debut).format('dddd DD MMMM à HH:mm');
-        newRdvPlusOne();
         enqueueSnackbar(`Vous patient ${pseudo} a pris un rendez-vous
         le ${date}`, {
             variant: 'success',
@@ -144,9 +147,8 @@ class App extends Component<Props, {}> {
     RdvCancelNotif({
         debut, pseudo, confirme, raison,
     }: ValidatedRdvData) {
-        const { newRdvMinusOne, enqueueSnackbar } = this.props;
+        const { enqueueSnackbar } = this.props;
         const date = moment(debut).format('dddd DD MMMM à HH:mm');
-        newRdvMinusOne();
         enqueueSnackbar(`Vous patient ${pseudo} a annulé le rendez-vous
         ${confirme ? '' : 'non'} confirmé du ${date}. ${raison && `Raison: "${raison}"`}`, {
             variant: 'warning',
@@ -197,17 +199,15 @@ const mapStateToProps = (state: AppState) => ({
 });
 
 const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
+    newRdv: bindActionCreators(actionsAlerte.nbNewRdv, dispatch),
+    newPatient: bindActionCreators(actionsAlerte.nbNewPatient, dispatch),
     autoLogin: bindActionCreators(actionsAuth.autoLogin, dispatch),
-    newRdvMinusOne: bindActionCreators(actionsAlerte.newRdvMinusOne, dispatch),
-    newRdvPlusOne: bindActionCreators(actionsAlerte.newRdvPlusOne, dispatch),
-    newPatientPlusOne: bindActionCreators(actionsAlerte.newPatientPlusOne, dispatch),
 });
 
 interface Props extends ProviderContext {
+    newRdv: (nb: number) => void
+    newPatient: (nb: number) => void
     autoLogin: () => void,
-    newRdvMinusOne: () => void,
-    newRdvPlusOne: () => void,
-    newPatientPlusOne: () => void,
     socketMessage?: SocketRdvData | SocketPatientData,
     isAuthenticated: boolean,
     isOrtho: boolean,

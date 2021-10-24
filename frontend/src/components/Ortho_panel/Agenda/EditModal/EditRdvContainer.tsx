@@ -1,20 +1,15 @@
 import React, { useState } from 'react';
-import { connect } from 'react-redux';
-import { ThunkDispatch } from 'redux-thunk';
 import moment from 'moment';
 import { EventApi } from '@fullcalendar/core';
-import { bindActionCreators } from 'redux';
 import { EditRdv, RdvDetail } from './Rdv';
 import * as api from '#api';
-import * as actionsAlerte from '#actions/alerte';
 import { formatServError } from '#helpers';
 import {
     ValidatedRdvData, RdvData, Mode, Type,
 } from '#types';
-import { AppActions } from '#components/store/types/actions';
 
 const EditRdvContainer: React.FC<Props> = ({
-    closeModal, deleteEvent, newRdvMinusOne, newRdvPlusOne, newEvent, updateEvent,
+    closeModal, deleteEvent, newEvent, updateEvent,
     rdvData,
 }) => {
     const initValues: RdvData = {
@@ -36,7 +31,6 @@ const EditRdvContainer: React.FC<Props> = ({
             listRdv.forEach((newRdv) => {
                 newEvent(newRdv, Type.rdv);
             });
-            newRdvPlusOne(listRdv.length);
             closeModal();
         } catch (err) { setErrors(formatServError(err)); }
     }
@@ -48,11 +42,6 @@ const EditRdvContainer: React.FC<Props> = ({
         try {
             await api.deleteRdv(rdvId, raison);
             deleteEvent({ id: rdvId }, Type.rdv);
-            // Met à jour l'indicateur de nouveau rendez-vous, si un rendez-vous a été supprimé
-            const today = new Date();
-            if (new Date(initValues.date) >= today && initValues.confirme === false) {
-                newRdvMinusOne();
-            }
             closeModal();
         } catch (err) { setErrors(formatServError(err)); }
     }
@@ -83,19 +72,12 @@ const EditRdvContainer: React.FC<Props> = ({
     );
 };
 
-const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
-    newRdvMinusOne: bindActionCreators(actionsAlerte.newRdvMinusOne, dispatch),
-    newRdvPlusOne: bindActionCreators(actionsAlerte.newRdvPlusOne, dispatch),
-});
-
 interface Props {
     updateEvent: (data: ValidatedRdvData, type: Type) => void,
     closeModal: () => void,
     deleteEvent: ({ id }: { id: number }, type: Type) => void,
     newEvent: (data: ValidatedRdvData, type: Type) => void,
-    newRdvMinusOne: () => void,
-    newRdvPlusOne: (nbRdv:number) => void,
     rdvData: EventApi,
 }
 
-export default connect(null, mapDispatchToProps)(EditRdvContainer);
+export default EditRdvContainer;
