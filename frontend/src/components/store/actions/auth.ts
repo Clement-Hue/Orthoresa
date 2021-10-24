@@ -118,7 +118,7 @@ export const authLogin = (email: string, password: string) => (
  * Rafraichit le refresh token
  */
 export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise(
-    (resolve, reject) => {
+    (resolve) => {
         dispatch(authStart(true));
         axios.post('/api/auth/verify/', {
             token: TokenStorage.getRefreshToken(),
@@ -136,7 +136,6 @@ export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise(
                 resolve(response);
             })
             .catch((error) => {
-                reject(error);
                 dispatch(authFail(error));
                 store.dispatch(logout());
             });
