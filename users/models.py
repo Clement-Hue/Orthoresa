@@ -78,7 +78,7 @@ class User(AbstractBaseUser, BaseModel):
 
     objects = UserManager()
 
-    def validate_and_hash_password(self, raw_password):
+    def validate_and_set_password(self, raw_password):
         try:
             validate_password(raw_password)
         except ValidationError as e:
@@ -121,6 +121,10 @@ class User(AbstractBaseUser, BaseModel):
     def get_short_name(self):
         "Returns the short name for the user."
         return self.prenom
+
+    def clean_and_create(self, **kwargs):
+        self.validate_and_set_password(self.password)
+        super().clean_and_create(**kwargs)
 
 
 class PatientDetails(BaseModel):

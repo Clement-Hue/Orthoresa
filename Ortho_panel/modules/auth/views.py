@@ -34,8 +34,6 @@ class AuthViewSet(GenericViewSet):
         user = serializer.user
         data = serializer.validated_data
         data["is_ortho"] = user.is_ortho
-        if user.is_ortho:
-            data['notifications'] = get_notifications(ortho=user)
         return Response(data=data, status=status.HTTP_200_OK)
 
 
@@ -48,7 +46,6 @@ class AuthViewSet(GenericViewSet):
             raise InvalidToken(e.args[0])
         user_id = serializer.validated_data.get("user_id")
         data = {
-            'notifications': get_notifications(ortho=user_id),
             "refresh": serializer.validated_data.get('refresh'),
             "is_ortho": User.objects.get(pk=user_id).is_ortho
         }

@@ -22,5 +22,5 @@ def reset_password(password: str, uid: str, token: str):
     is_token_valid = default_token_generator.check_token(user, token)
     if not is_token_valid:
         raise ValidationError({"password": "Page expiré"})
-    user.validate_and_hash_password(password)
+    user.validate_and_set_password(password)
     user.save()

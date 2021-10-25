@@ -6,8 +6,7 @@ from django.dispatch import receiver
 from Ortho_panel.modules.patient.models import Patient
 
 
-@receiver(post_save, sender=Patient, dispatch_uid="patient_counter")
-@receiver(post_delete, sender=Patient, dispatch_uid="patient_counter")
+@receiver([post_delete, post_save], sender=Patient, dispatch_uid="patient_counter")
 def patient_counter(sender, instance, **kwargs):
     if not hasattr(instance, "details"): return
     channel_layer = get_channel_layer()

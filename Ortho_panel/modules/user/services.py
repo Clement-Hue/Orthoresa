@@ -14,5 +14,5 @@ def update_user(user:User, prenom: str, nom:str,  numero_tel: str,
 def change_password(user: User, password: str, old_password: str):
     if not user.check_password(old_password):
         raise ValidationError({"old_password": "Le mot de passe actuel est incorrect"}, code='invalid-current-password')
-    user.validate_and_hash_password(password)
+    user.validate_and_set_password(password)
     user.save()

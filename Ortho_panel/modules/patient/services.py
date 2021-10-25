@@ -12,7 +12,6 @@ from ...consumers import NEW_PATIENT
 from ...core.utils import generate_password
 
 
-
 @transaction.atomic()
 def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password:str,
                     ortho: User, is_active, details=None) -> Patient:
@@ -20,7 +19,6 @@ def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password
     patient = Patient(prenom=prenom, nom=nom, email=email, numero_tel=numero_tel,
                           is_active=is_active,  password=password)
     patient.details = PatientDetails( ortho=ortho, **details)
-    patient.validate_and_hash_password(password)
     patient.clean_and_create()
     patient.details.clean_and_create(exclude=["patient"])
     return patient

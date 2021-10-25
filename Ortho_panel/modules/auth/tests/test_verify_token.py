@@ -16,7 +16,6 @@ def test_verify_refresh_token_ortho(api_client):
     assert res.status_code == 200
     assert RefreshToken(res.data["refresh"])
     assert res.data["is_ortho"] == True
-    assert res.data["notifications"] == {'nb_newRdv': 0, 'nb_newPatient': 0}
 
 @pytest.mark.django_db
 def test_verify_refresh_token_patient(api_client):
