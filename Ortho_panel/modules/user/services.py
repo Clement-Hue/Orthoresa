@@ -15,7 +15,6 @@ def create_user(prenom: str, nom: str, is_active: bool, is_ortho: bool, numero_t
     user = User(prenom=prenom, nom=nom, is_active=is_active,
                           is_ortho=is_ortho, numero_tel=numero_tel, email=email)
     user.validate_and_hash_password(password)
-    user.clean_and_insert()
     return user
 
 

@@ -3,6 +3,7 @@ import re
 from djangorestframework_camel_case.util import underscore_to_camel, camelize_re
 from rest_framework import serializers, exceptions, status
 from rest_framework.fields import get_error_detail
+from rest_framework.response import Response
 from rest_framework.serializers import as_serializer_error
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
@@ -185,63 +186,4 @@ def generate_lockout_response(request, credentials):
             "field": "email",
         }
     ]}
-    return JsonResponse(response, status=status.HTTP_403_FORBIDDEN)
-
-
-class DynamicFieldsModelSerializer(serializers.ModelSerializer):
-    """
-    A ModelSerializer that takes an additional `fields` argument that
-    controls which fields should be displayed.
-    """
-    '''
-    def to_internal_value(self, data):
-        internal = {}
-        for field in getattr(self.Meta, "flat_fields", []):
-            nested = {}
-            for key in self.fields[field].Meta.fields:
-                if key in data:
-                    nested[key] = data.pop(key)
-            internal[field] = nested
-
-        internal = dict(super().to_internal_value(data), **internal)
-        return internal
-    '''
-
-
-    def to_representation(self, instance):
-        rep = super().to_representation(instance)
-        for field in getattr(self.Meta, "flat_fields", []):
-            flat = rep.pop(field)
-            for key in flat:
-                rep[key] = flat[key]
-        return rep
-
-    def __init__(self, *args, **kwargs):
-        # Don't pass the 'fields' arg up to the superclass
-        fields = kwargs.pop('fields', None)
-
-        # Instantiate the superclass normally
-        super(DynamicFieldsModelSerializer, self).__init__(*args, **kwargs)
-
-        if fields is not None:
-            # Drop any fields that are not specified in the `fields` argument.
-            allowed = set(fields)
-            existing = set(self.fields)
-            for field_name in existing - allowed:
-                self.fields.pop(field_name)
-
-
-    def create(self, validated_data):
-        ModelClass = self.Meta.model
-        instance = ModelClass(**validated_data)
-        instance.clean()
-        instance.save()
-        return instance
-
-
-    def update(self, instance, validated_data):
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-        instance.clean()
-        instance.save()
-        return instance
+    return Response(response, status=status.HTTP_403_FORBIDDEN)

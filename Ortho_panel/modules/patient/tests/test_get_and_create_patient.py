@@ -75,7 +75,7 @@ def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture, django_as
     send = mocker.patch.object(CreatePatientEmail, "send")
     email = mocker.patch.object(CreatePatientEmail, "__init__", return_value=None)
     mocker.patch("Ortho_panel.modules.patient.services.generate_password", return_value=password)
-    with django_assert_num_queries(11):
+    with django_assert_num_queries(9):
         res = ortho1_client.post(reverse("patient-list"), {
             "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
             "email": "pierre@hotmail.fr"
@@ -114,6 +114,7 @@ def test_create_patient_reponse(ortho1_client):
         "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
         "email": "pierre@hotmail.fr"
     })
+    assert res.status_code == 201
     assert res.data['nom'] == "Pierre"
     assert res.data['prenom'] == "Emmanuel"
     assert res.data['numero_tel'] == ""

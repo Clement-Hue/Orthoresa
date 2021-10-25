@@ -17,11 +17,12 @@ from ...core.utils import generate_password
 def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password:str,
                     ortho: User, is_active, details=None) -> Patient:
     details = details if details else {}
-    patient = create_user(prenom=prenom, nom=nom, email=email, numero_tel=numero_tel,
+    patient = Patient(prenom=prenom, nom=nom, email=email, numero_tel=numero_tel,
                           is_active=is_active, is_ortho=False, password=password)
-    patient_details = PatientDetails(patient=patient, ortho=ortho,
-                                      **details)
-    patient_details.clean_and_insert()
+    patient.details = PatientDetails( ortho=ortho, **details)
+    patient.validate_and_hash_password(password)
+    patient.clean_and_insert()
+    patient.details.clean_and_insert(exclude=["patient"])
     return patient
 
 def activate_patient(ortho: Ortho, patient: Patient) -> Patient:

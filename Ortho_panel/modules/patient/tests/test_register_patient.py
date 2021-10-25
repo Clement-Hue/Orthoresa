@@ -15,7 +15,7 @@ from users.models import User, PatientDetails
 
 @pytest.mark.django_db
 def test_register_patient(api_client, ortho_1, django_assert_num_queries):
-    with django_assert_num_queries(9):
+    with django_assert_num_queries(7):
         res = api_client.post(reverse("patient-registration"), {
             "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
             "email": "pierre@hotmail.fr", "password": "password123!",
