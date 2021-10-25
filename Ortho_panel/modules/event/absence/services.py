@@ -8,7 +8,7 @@ from users.models import User
 
 def add_abs(debut: datetime, fin: datetime, raison: str, ortho: User):
     abs = Absence(debut=debut, fin=fin, raison=raison, ortho=ortho)
-    abs.clean_and_insert()
+    abs.clean_and_create()
     return abs
 
 

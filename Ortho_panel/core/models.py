@@ -37,7 +37,7 @@ class BaseModel(models.Model):
 
         super().clean_fields(exclude)
 
-    def clean_and_insert(self, **kwargs):
+    def clean_and_create(self, **kwargs):
         self.full_clean(**kwargs)
         self.save(force_insert=True)
 

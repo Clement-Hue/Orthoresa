@@ -103,6 +103,7 @@ class User(AbstractBaseUser, BaseModel):
         return self.nom
 
 
+
     @property
     def group_name(self):
         """

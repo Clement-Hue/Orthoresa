@@ -13,3 +13,7 @@ class Ortho(User):
         proxy = True
 
     objects = OrthoManager()
+
+    def save(self, *args, **kwargs):
+        self.is_ortho = True
+        super().save(*args, **kwargs)

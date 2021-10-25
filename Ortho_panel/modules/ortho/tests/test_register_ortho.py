@@ -24,6 +24,7 @@ def test_register_ortho(api_client):
     assert user.prenom == "Pierre"
     assert user.nom == "Finge"
     assert user.email == "finge@hotmail.fr"
+    assert user.is_ortho is True
     assert user.date_inscription == datetime(2021, 1, 1, tzinfo=pytz.UTC)
 
 

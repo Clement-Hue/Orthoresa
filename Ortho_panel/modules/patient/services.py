@@ -5,9 +5,9 @@ from django.db import transaction
 from .models import Patient
 from .serializers import PatientSerializer
 from ..ortho.models import Ortho
-from ..user.services import create_user
 from .tasks import send_activation_email, send_create_patient_email
 from users.models import User, PatientDetails
+from ..user.services import update_user
 from ...consumers import NEW_PATIENT
 from ...core.utils import generate_password
 
@@ -18,11 +18,11 @@ def _create_patient(nom: str, prenom: str, email: str, numero_tel: str, password
                     ortho: User, is_active, details=None) -> Patient:
     details = details if details else {}
     patient = Patient(prenom=prenom, nom=nom, email=email, numero_tel=numero_tel,
-                          is_active=is_active, is_ortho=False, password=password)
+                          is_active=is_active,  password=password)
     patient.details = PatientDetails( ortho=ortho, **details)
     patient.validate_and_hash_password(password)
-    patient.clean_and_insert()
-    patient.details.clean_and_insert(exclude=["patient"])
+    patient.clean_and_create()
+    patient.details.clean_and_create(exclude=["patient"])
     return patient
 
 def activate_patient(ortho: Ortho, patient: Patient) -> Patient:
@@ -57,11 +57,7 @@ def register_patient(ortho:Ortho, prenom: str, nom:str, email: str, numero_tel:s
 @transaction.atomic
 def update_patient(patient: User, prenom: str, nom: str, email: str,
                    numero_tel: str, details):
-    patient.prenom = prenom
-    patient.nom = nom
-    patient.numero_tel = numero_tel
-    patient.email = email
-    patient.clean_and_save()
+    update_user(user=patient, prenom=prenom, nom=nom, numero_tel=numero_tel, email=email)
     patient.details.rdv_duration = details.get('rdv_duration', patient.details.rdv_duration)
     patient.details.pseudo = details.get("pseudo", patient.details.pseudo)
     patient.details.clean_and_save()

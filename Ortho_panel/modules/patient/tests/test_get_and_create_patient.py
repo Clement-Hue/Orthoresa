@@ -82,6 +82,7 @@ def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture, django_as
         })
     pat = User.objects.last()
     assert res.status_code == 201
+    assert pat.is_ortho is False
     assert pat.check_password(password) is True
     assert pat.nom == "Pierre"
     assert pat.prenom == "Emmanuel"
