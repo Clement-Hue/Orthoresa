@@ -6,7 +6,6 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 
-from Ortho_panel.core.querysets import get_notifications
 from Ortho_panel.modules.auth.serializers import ForgetPasswordSerializer, ResetPasswordSerializer, \
     MyTokenObtainPairSerializer, MyVerifyTokenSerializer
 from Ortho_panel.modules.auth.services import forget_password, reset_password
