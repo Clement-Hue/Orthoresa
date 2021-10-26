@@ -15,14 +15,14 @@ jobs:
 
     - name: Copy repository contents via scp
       uses: appleboy/scp-action@master
-      env:
+      with:
         HOST: ${{ secrets.HOST }}
         USERNAME: ${{ secrets.USERNAME }}
         PORT: ${{ secrets.PORT }}
         KEY: ${{ secrets.SSH_KEY }}
-      with:
         source: "."
         target: "/home/clement/Ortho_website"
+		script: git pull
 
     - name: Executing remote command
       uses: appleboy/ssh-action@master
