@@ -24,11 +24,9 @@ beforeEach(() => {
         [{ id: 10, pseudo: 'jean michel' }]);
 });
 
-
 describe('Ajout rendez-vous', () => {
     test('création d\'un rendez-vous réussie', async () => {
         const newEvent = jest.fn();
-        const newRdvPlusOne = jest.fn();
         const closeModal = jest.fn();
         mock.onPost('/ortho/rendez_vous/create/').reply(200);
         const {
@@ -42,7 +40,6 @@ describe('Ajout rendez-vous', () => {
                     heureFin="08:40"
                     closeModal={closeModal}
                     newEvent={newEvent}
-                    newRdvPlusOne={newRdvPlusOne}
                 />
             </Provider>,
         );
@@ -54,7 +51,6 @@ describe('Ajout rendez-vous', () => {
         fireEvent.click(getByText(/ajouter/i));
         await waitFor(() => expect(newEvent).toHaveBeenCalled());
         await waitFor(() => expect(closeModal).toHaveBeenCalled());
-        expect(newRdvPlusOne).not.toHaveBeenCalled();
         expect(mock.history.post[0].data).toBe(JSON.stringify(
             {
                 debut: '2020-06-06T06:20:00.000Z', fin: '2020-06-06T06:40:00.000Z', patient: 10, commentaire: 'ça va toi', confirme: true, raison: '',
@@ -62,10 +58,8 @@ describe('Ajout rendez-vous', () => {
         ));
     });
 
-
     test('incorrect date', async () => {
         const newEvent = jest.fn();
-        const newRdvPlusOne = jest.fn();
         const closeModal = jest.fn();
         const { getByLabelText, getByText } = render(
             <Provider store={store}>
@@ -76,7 +70,6 @@ describe('Ajout rendez-vous', () => {
                     heureFin="08:40"
                     closeModal={closeModal}
                     newEvent={newEvent}
-                    newRdvPlusOne={newRdvPlusOne}
                 />
             </Provider>,
         );
@@ -86,14 +79,11 @@ describe('Ajout rendez-vous', () => {
         fireEvent.click(getByText(/ajouter/i));
         expect(closeModal).not.toHaveBeenCalled();
         expect(newEvent).not.toHaveBeenCalled();
-        expect(newRdvPlusOne).not.toHaveBeenCalled();
         getByText(/veuillez saisir des heures correctes/i);
     });
 
-
     test('erreur serveur', async () => {
         const newEvent = jest.fn();
-        const newRdvPlusOne = jest.fn();
         const closeModal = jest.fn();
         mock.onPost('/ortho/rendez_vous/create/').reply(400, {
             errors: [{ message: 'Une erreur', field: 'date' }],
@@ -107,7 +97,6 @@ describe('Ajout rendez-vous', () => {
                     heureFin="08:40"
                     closeModal={closeModal}
                     newEvent={newEvent}
-                    newRdvPlusOne={newRdvPlusOne}
                 />
             </Provider>,
         );

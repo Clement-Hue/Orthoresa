@@ -142,8 +142,7 @@ class ListPatientPage extends Component<Props, State> {
      * Demande à l'orthophoniste confirmation avant suppresion
      */
     async deletePatient() {
-        const { patientId, refused, listPatient } = this.state;
-        const { newPatientMinusOne } = this.props;
+        const { patientId, listPatient } = this.state;
         this.handleCloseConfirme();
         await api.deletePatient(patientId);
         // Suppression du patient de la liste des patient
@@ -153,19 +152,15 @@ class ListPatientPage extends Component<Props, State> {
             list.splice(index, 1);
             return { listPatient: list };
         });
-        // Met à jour l'indicateur dans le menu
-        if (refused === true) newPatientMinusOne();
     }
 
     /**
      * Active le patient lorsqu'on a cliqué sur le bouton activé et met à jour la liste des
-     * patient affiché, émet l'action newPatientMinusOne pour * mettre à jour l'icone "Nouveau
-     * patient" dans le menu.
+     * patient affiché
      * @param patientId: id du patient à activer
      */
     async activePatient(patientId: number) {
         const { listPatient } = this.state;
-        const { newPatientMinusOne } = this.props;
         this.setState({ activatedPatientId: patientId, loading: true });
         try {
             await api.activePatient(patientId);
@@ -175,8 +170,6 @@ class ListPatientPage extends Component<Props, State> {
                 list[index].isActive = true;
                 return { listPatient: list };
             });
-            // Met à jour l'indicateur dans le menu
-            newPatientMinusOne();
         } catch (err) {
             this.setState({ loading: false, errors: formatServError(err) });
         }
@@ -241,7 +234,6 @@ const mapStateToProps = (state: AppState) => ({
 });
 
 interface Props {
-    newPatientMinusOne: Function,
     socketMessage?: SocketRdvData | SocketPatientData,
 }
 

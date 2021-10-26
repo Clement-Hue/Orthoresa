@@ -12,10 +12,6 @@ export enum AlerteAction {
     SOCKET_MESSAGE = 'SOCKET_MESSAGE',
     NB_NEW_PATIENT = 'NB_NEW_PATIENT',
     NB_NEW_RDV = 'NB_NEW_RDV',
-    INCREMENT_NEW_RDV = 'INCREMENT_NEW_RDV',
-    DECREMENT_NEW_RDV = 'DECREMENT_NEW_RDV',
-    INCREMENT_NEW_PATIENT= 'INCREMENT_NEW_PATIENT',
-    DECREMENT_NEW_PATIENT= 'DECREMENT_NEW_PATIENT',
 }
 
 /* auth */
@@ -49,23 +45,6 @@ export interface NbNewRdvAction {
     newRdv: number,
 }
 
-export interface newPatientMinusOne {
-    type: typeof AlerteAction.DECREMENT_NEW_PATIENT,
-}
-
-export interface newPatientPlusOne{
-    type: typeof AlerteAction.INCREMENT_NEW_PATIENT,
-}
-
-export interface newRdvMinusOne{
-    type: typeof AlerteAction.DECREMENT_NEW_RDV,
-}
-
-export interface newRdvPlusOne{
-    type: typeof AlerteAction.INCREMENT_NEW_RDV,
-    nbRdv: number,
-}
-
 export interface SocketMessageAction {
     type: typeof AlerteAction.SOCKET_MESSAGE,
     message?: SocketRdvData | SocketPatientData,
@@ -74,6 +53,5 @@ export interface SocketMessageAction {
 
 export type AuthActionType = AuthStartAction | AuthLogoutAction | AuthFailAction | AuthSuccessAction
 export type AlerteActionType = NbNewPatientAction | NbNewRdvAction | SocketMessageAction
-| newPatientMinusOne | newPatientPlusOne | newRdvMinusOne | newRdvPlusOne
 
 export type AppActions = AuthActionType | AlerteActionType
