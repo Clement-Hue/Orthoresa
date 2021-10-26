@@ -97,16 +97,17 @@ async def test_get_notif_rdv_deleted(ortho_1_socket: WebsocketCommunicator, orth
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
-async def test_add_patient_notification(ortho_1_socket: WebsocketCommunicator, ortho_1, ortho1_client):
+async def test_register_patient_notification(ortho_1_socket: WebsocketCommunicator, ortho_1, api_client):
     await ortho_1_socket.connect()
     data = await ortho_1_socket.receive_json_from()
     assert data["counters"]["patient"] == 0
-    await sync_to_async(ortho1_client.post)(reverse("patient-list"), {
+    await sync_to_async(api_client.post)(reverse("patient-registration"), {
         "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
-        "email": "pierre@hotmail.fr"
+        "email": "pierre@hotmail.fr", "password": "password123!",
+        "ortho": ortho_1.id
     })
     data = await ortho_1_socket.receive_json_from()
-    assert data["counters"]["patient"] == 0
+    assert data["counters"]["patient"] == 1
     await ortho_1_socket.disconnect()
 
 
