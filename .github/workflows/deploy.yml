@@ -13,19 +13,7 @@ jobs:
     steps:
     - uses: actions/checkout@v1
 
-    - name: Copy repository contents via scp
-      uses: appleboy/scp-action@master
-      with:
-        HOST: ${{ secrets.HOST }}
-        USERNAME: ${{ secrets.USERNAME }}
-        PORT: ${{ secrets.PORT }}
-        KEY: ${{ secrets.SSH_KEY }}
-        source: "."
-        target: "/home/clement/Ortho_website"
-	      script: |
-	            git pull
-
-    - name: Executing remote command
+    - name: Deployement
       uses: appleboy/ssh-action@master
       with:
         host: ${{ secrets.HOST }}
@@ -35,4 +23,5 @@ jobs:
         command_timeout: "30m"
         script: |
                 cd /home/clement/Ortho_website
+                git pull
                 docker-compose up --force-recreate --build -d
