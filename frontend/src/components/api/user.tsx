@@ -3,7 +3,7 @@ import axiosAuth from '#components/Axios';
 import { UserData, ResetPasswordData, OrthoData } from '#types';
 
 export async function updateUser(data: UserData): Promise<Pick<UserData, 'nom'|'prenom'|'email'| 'numeroTel'>> {
-    return axiosAuth.put('/api/users/', data).then((res) => res.data);
+    return axiosAuth.put('/api/users/me/', data).then((res) => res.data);
 }
 
 export async function changePassword({ oldPassword, password }:
@@ -16,7 +16,7 @@ export async function getUserData(): Promise<Pick<UserData, 'nom'|'prenom'|'emai
 }
 
 export async function deleteCompte() {
-    return axiosAuth.delete('/api/users/');
+    return axiosAuth.delete('/api/users/me/');
 }
 
 export async function initResetPassword({ email } : { email: string }) {

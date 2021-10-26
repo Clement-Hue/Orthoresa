@@ -51,7 +51,7 @@ def test_non_owner(ortho_1, client_factory):
 
 
 @pytest.mark.django_db
-def test_non_owner(client_factory):
+def test_supprime_compte(client_factory):
     user = UserFactory()
     res = client_factory(user).delete(
         reverse("user-detail", args=["me"])
