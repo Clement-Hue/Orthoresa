@@ -56,3 +56,10 @@ Commande pour lancer les tests:
 ptw
 ```
 
+## Dumpdata
+
+Commande pour récupérer les données de la base de donnée de production en json
+```bash
+docker exec -it application ./manage.py dumpdata --exclude auth.permission --exclude contenttypes > db.json
+```
+
