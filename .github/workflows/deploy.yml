@@ -6,23 +6,7 @@ on:
           - master
 
 jobs:
-  Test:
-    runs-on: ubuntu-latest
-	steps:
-     - uses: actions/checkout@v2
-     - name: Set up Python
-       uses: actions/setup-python@v2
-       with:
-         python-version: '3.9'
-     - name: Install dependencies
-       run: |
-	     python -m pip install -U pip
-		 pip install -r requirements.txt
-	 - name: Run Tests
-	   run: |
-	     pytest
-
-  Deployement:
+  build:
 
     runs-on: ubuntu-latest
 
