@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytz
 
-from api.models import User
+from api.modules.user.models import User
 from django.apps import apps
 
 def get_nb_new_rdv(ortho):

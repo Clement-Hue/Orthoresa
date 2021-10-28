@@ -4,7 +4,7 @@ from django.db import models
 
 from api.modules.patient.models import Patient
 from api.modules.event.models import EventModel
-from api.models import User
+from api.modules.user.models import User
 
 
 class RendezVous(EventModel):

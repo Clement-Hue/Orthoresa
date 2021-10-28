@@ -6,9 +6,9 @@ from .models import Patient, PatientDetails
 from .serializers import PatientSerializer
 from ..ortho.models import Ortho
 from .tasks import send_activation_email, send_create_patient_email
-from api.models import User
+from api.modules.user.models import User
 from ..user.services import update_user
-from ...consumers import NEW_PATIENT
+from api.modules.ortho.consumers import NEW_PATIENT
 from ...core.utils import generate_password
 
 

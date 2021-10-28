@@ -6,7 +6,7 @@ from django.db.models import Q
 from api.modules.event.absence.models import Absence
 from api.modules.parametre.models import ParametreOrtho
 from api.modules.event.rendez_vous.models import RendezVous
-from api.models import User
+from api.modules.user.models import User
 
 
 def liste_daily_absences(*, ortho: User, annee: int, mois: int, jour: int) -> Absence:

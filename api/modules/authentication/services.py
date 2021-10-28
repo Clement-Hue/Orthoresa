@@ -2,7 +2,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import DjangoUnicodeDecodeError
 from rest_framework.exceptions import ValidationError
 
-from api.models import User
+from api.modules.user.models import User
 from ...core.utils import decode_uid
 from .querysets import get_user_from_email
 from .tasks import send_forget_password_email

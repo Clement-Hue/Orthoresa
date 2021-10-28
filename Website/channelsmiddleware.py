@@ -4,7 +4,7 @@ from django.contrib.auth.models import AnonymousUser
 from rest_framework_simplejwt.tokens import   UntypedToken
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from channels.middleware import BaseMiddleware
-from api.models import User
+from api.modules.user.models import User
 from urllib.parse import parse_qs
 
 

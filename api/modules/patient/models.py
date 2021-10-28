@@ -4,7 +4,7 @@ from django.db import models
 
 from api.core.models import BaseModel
 from api.core.validators.others import rdv_duration_validator
-from api.models import User
+from api.modules.user.models import User
 
 
 class PatientManager(models.Manager):

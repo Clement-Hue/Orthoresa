@@ -9,7 +9,7 @@ from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from api.modules.authentication.serializers import ForgetPasswordSerializer, ResetPasswordSerializer, \
     MyTokenObtainPairSerializer, MyVerifyTokenSerializer
 from api.modules.authentication.services import forget_password, reset_password
-from api.models import User
+from api.modules.user.models import User
 
 
 @method_decorator(axes_dispatch, name='create')

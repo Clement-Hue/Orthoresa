@@ -1,6 +1,6 @@
 from rest_framework.exceptions import ValidationError
 
-from api.models import User
+from api.modules.user.models import User
 
 
 def get_user_from_email(email: str):

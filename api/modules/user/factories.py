@@ -1,7 +1,7 @@
 import factory
 from factory.django import DjangoModelFactory
 
-from api.models import User
+from api.modules.user.models import User
 
 
 class UserFactory(DjangoModelFactory):

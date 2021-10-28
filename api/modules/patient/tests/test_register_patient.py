@@ -6,12 +6,12 @@ from django.urls import reverse
 from channels.testing import WebsocketCommunicator
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from api.consumers import NEW_PATIENT
+from api.modules.ortho.consumers import NEW_PATIENT
 from Website.routing import application
 from Website.test.utils import has_field_error
 from api.modules.ortho.factories import OrthoFactory
 from api.modules.patient.models import PatientDetails
-from api.models import User
+from api.modules.user.models import User
 
 
 @pytest.mark.django_db

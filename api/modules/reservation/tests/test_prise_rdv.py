@@ -1,11 +1,10 @@
-import json
 from datetime import datetime, timedelta
 import pytest
 import pytz
 from asgiref.sync import sync_to_async
 from django.urls import reverse
 
-from api.consumers import RDV_CREATED
+from api.modules.ortho.consumers import RDV_CREATED
 from api.modules.event.absence.factories import AbsenceFactory
 from api.modules.event.rendez_vous.factories import RdvFactory
 from api.modules.event.rendez_vous.models import RendezVous

@@ -3,7 +3,7 @@ from smtplib import SMTPException
 from celery import shared_task
 
 from api.modules.patient.emails import ActivationEmail, CreatePatientEmail
-from api.models import User
+from api.modules.user.models import User
 
 
 @shared_task(autoretry_for=(SMTPException, User.DoesNotExist,))

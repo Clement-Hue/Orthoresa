@@ -3,7 +3,7 @@ from datetime import timedelta, time
 
 from api.modules.event.rendez_vous.models import RendezVous
 from .tasks import send_rdv_email, send_rdv_change_email, send_rdv_supprime_email
-from api.models import User
+from api.modules.user.models import User
 from api.modules.patient.models import Patient
 from api.modules.event.services import renew_event
 

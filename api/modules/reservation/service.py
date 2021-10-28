@@ -7,7 +7,7 @@ from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from rest_framework.exceptions import ValidationError
 
-from api.consumers import RDV_CANCELED, RDV_CREATED
+from api.modules.ortho.consumers import RDV_CANCELED, RDV_CREATED
 from api.modules.patient.models import Patient
 from api.modules.event.rendez_vous.models import RendezVous
 from api.modules.event.rendez_vous.serializers import RdvSerializer
@@ -15,7 +15,7 @@ from api.modules.event.rendez_vous.services import add_rdv
 from api.modules.reservation.querysets import liste_events, get_param
 from api.modules.reservation.tasks import send_rdv_cancel_email
 from api.modules.reservation.utils import time_to_datetime
-from api.models import User
+from api.modules.user.models import User
 
 
 def prise_de_rdv(patient: Patient, debut: datetime) -> RendezVous:

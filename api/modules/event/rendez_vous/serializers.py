@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from api.models import User
+from api.modules.user.models import User
 from .models import RendezVous
 
 

@@ -7,7 +7,7 @@ from api.modules.user.serializers import UserSerializer, ChangePasswordSerialize
 from api.modules.user.services import update_user, change_password
 from api.core.mixins import UserLookupUpMixin
 from Website.permissions import IsOwner
-from api.models import User
+from api.modules.user.models import User
 
 
 class UserViewSet(UserLookupUpMixin, GenericViewSet, mixins.UpdateModelMixin,

@@ -2,7 +2,7 @@ import pytest
 from channels.testing import WebsocketCommunicator
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from api.models import User
+from api.modules.user.models import User
 from Website.routing import application
 from rest_framework.test import APIClient
 

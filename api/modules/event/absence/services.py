@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 from api.modules.event.absence.models import Absence
 from api.modules.event.services import renew_event
-from api.models import User
+from api.modules.user.models import User
 
 
 def add_abs(debut: datetime, fin: datetime, raison: str, ortho: User):

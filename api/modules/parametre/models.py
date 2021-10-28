@@ -3,7 +3,7 @@ from django.db import models
 from rest_framework.exceptions import ValidationError
 
 from api.core.models import BaseModel
-from api.models import User
+from api.modules.user.models import User
 
 
 class HoraireJour(BaseModel):

@@ -1,5 +1,3 @@
-import json
-
 import pytest
 import pytz
 from asgiref.sync import sync_to_async
@@ -7,7 +5,7 @@ from channels.testing import WebsocketCommunicator
 from pytest_mock import MockerFixture
 from datetime import datetime, timedelta
 
-from api.consumers import RDV_CANCELED
+from api.modules.ortho.consumers import RDV_CANCELED
 from api.modules.event.rendez_vous.factories import RdvFactory
 from api.modules.event.rendez_vous.models import RendezVous
 from Website.test.utils import has_code_error

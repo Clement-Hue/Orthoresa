@@ -4,8 +4,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from .core.models import BaseModel
-from .core.validators.others import numero_tel_validator
+from api.core.models import BaseModel
+from api.core.validators.others import numero_tel_validator
 
 
 class UserManager(BaseUserManager):

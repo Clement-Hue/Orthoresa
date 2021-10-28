@@ -4,7 +4,7 @@ import pytest
 from django.urls import reverse
 
 from api.modules.patient.factories import PatientFactory
-from api.models import User
+from api.modules.user.models import User
 
 
 @pytest.mark.django_db
