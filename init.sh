@@ -9,7 +9,7 @@ done
 printf "OK\n"
 
 printf "Migration de la base de données... "
-python manage.py migrate;
+python manage.py migrate --fake;
 printf "OK\n"
 
 printf "Collecte des fichiers statiques... "

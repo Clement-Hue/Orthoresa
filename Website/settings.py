@@ -56,9 +56,7 @@ INSTALLED_APPS = [
     "axes",
     "channels",
 
-    "Website",
-    'users',
-    'Ortho_panel',
+    'api',
 ]
 
 
@@ -147,7 +145,7 @@ INTERNAL_IPS = [
     '127.0.0.1',
 ]
 
-AUTH_USER_MODEL = 'users.User'
+AUTH_USER_MODEL = 'api.User'
 
 
 # Static files (CSS, JavaScript, Images)

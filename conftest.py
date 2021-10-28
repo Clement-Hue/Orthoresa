@@ -1,13 +1,13 @@
 import pytest
-from asgiref.sync import sync_to_async
 from channels.testing import WebsocketCommunicator
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from api.models import User
 from Website.routing import application
-from users.admin import User
 from rest_framework.test import APIClient
 
-from users.factories import OrthoFactory, PatientFactory
+from api.modules.ortho.factories import OrthoFactory
+from api.modules.patient.factories import PatientFactory
 
 
 @pytest.fixture(autouse=True)
