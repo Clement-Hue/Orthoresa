@@ -1,22 +1,23 @@
 version: "3.9"
 
+x-config: &config
+        env_file:
+           - .env.prod
+        restart: unless-stopped
+
 services:
         mysql:
                 image: "mysql:5.7"
+                <<: *config
                 container_name: mysql
-                restart: unless-stopped
                 volumes:
                         - ./volumes/mysql:/var/lib/mysql
-                env_file:
-                        - .env.prod
 
         application:
                 image: orthoresa
+                <<: *config
                 build: .
                 container_name: application
-                restart: unless-stopped
-                env_file: 
-                        - .env.prod
                 volumes:
                         - ./volumes/staticfiles:/code/staticfiles
                 entrypoint: ["./init.sh"]
@@ -25,60 +26,49 @@ services:
 
         redis:
                 image: "redis"
+                <<: *config
                 container_name: redis
-                restart: unless-stopped
-                env_file: 
-                      - .env.prod
                 command: [ "redis-server", "/usr/local/etc/redis/redis.conf" ]
                 volumes:
                       - ./volumes/redis/redis.conf:/usr/local/etc/redis/redis.conf
 
         celery:
                 image: orthoresa
+                <<: *config
                 container_name: celery
-                restart: unless-stopped
-                env_file:
-                      - .env.prod
                 entrypoint: "/bin/sh -c 'while ! wget -q --spider  mysql:3306; do sleep 1; done; celery -A Website worker --pidfile= --concurrency=1  -l INFO'"
                 depends_on:
                       - redis
 
         celery-beat:
                 image: orthoresa
+                <<: *config
                 container_name: celery-beat
-                restart: unless-stopped
                 entrypoint: "/bin/sh -c 'while ! wget -q --spider mysql:3306; do sleep 1; done; celery -A Website beat --pidfile= -l INFO'"
-                env_file:
-                      - .env.prod
                 depends_on:
                        - redis
         apache:
                 build: ./apache
+                <<: *config
                 container_name: apache
-                restart: unless-stopped
                 command: "/bin/sh -c 'while :; do sleep 6h & wait $${!}; httpd -k graceful; done & httpd-foreground;'"
                 volumes:
                       - ./volumes/staticfiles:/code/staticfiles
                       - ./volumes/certs/conf:/etc/letsencrypt
                       - ./volumes/certs/www:/var/www/certbot
-
-                env_file:
-                      - .env.prod
                 ports:
                       - "80:80"
                       - "443:443"
         daphne:
                 image: orthoresa
+                <<: *config
                 container_name: daphne
-                restart: unless-stopped
                 entrypoint: ["daphne", "-b", "0.0.0.0", "Website.asgi:application" ]
-                env_file:
-                      - .env.prod
 
         certbot:
                 image: certbot/certbot
+                <<: *config
                 container_name: certbot
-                restart: unless-stopped
                 volumes:
                     - ./volumes/certs/conf:/etc/letsencrypt
                     - ./volumes/certs/www:/var/www/certbot

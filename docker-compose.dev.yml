@@ -1,22 +1,26 @@
 version: "3.9"
 
+x-backend_volume: &backend_volume ./backend:/code
+
+x-env_file: &env_file
+        env_file:
+              - .env.dev
+
 services:
         mysql:
                 image: "mysql:5.7"
+                <<: *env_file
                 volumes:
                         - dev-data:/var/lib/mysql
-                env_file:
-                        - .env.dev
 
         application:
                 image: dev 
+                <<: *env_file
                 build: 
                   context: .
                   dockerfile: Dockerfile.dev
-                env_file: 
-                        - .env.dev
                 volumes:
-                        - .:/code
+                        - *backend_volume
                 ports: 
                         - "8000:8000"
                 entrypoint: 
@@ -31,13 +35,11 @@ services:
 
         redis:
                 image: "redis"
-                env_file: 
-                      - .env.dev
+                <<: *env_file
 
         celery:
                 image: dev 
-                env_file:
-                      - .env.dev
+                <<: *env_file
                 entrypoint: 
                       - "/bin/sh" 
                       - '-ecx'
@@ -45,12 +47,13 @@ services:
                         while ! wget -q --spider  mysql:3306; do sleep 1; done;
                         celery -A Website worker --pidfile= --concurrency=1  -l INFO
                 volumes:
-                        - .:/code
+                        - *backend_volume
                 depends_on:
                       - redis
 
         celery-beat:
                 image: dev 
+                <<: *env_file
                 entrypoint: 
                       - "/bin/sh" 
                       - "-ecx" 
@@ -58,9 +61,7 @@ services:
                         while ! wget -q --spider mysql:3306; do sleep 1; done; 
                         celery -A Website beat --pidfile= -l INFO
                 volumes:
-                        - .:/code
-                env_file:
-                      - .env.dev
+                        - *backend_volume
                 depends_on:
                        - redis
 

@@ -19,7 +19,7 @@ ENV LANG fr_FR.UTF-8
 ENV LANGUAGE fr_FR
 ENV LC_ALL fr_FR.UTF-8  
 
-COPY requirements.txt .
+COPY ./backend/requirements.txt .
 RUN pip install -r requirements.txt
-COPY . .
+COPY ./backend .
 COPY --from=react /code/build ./frontend/build
