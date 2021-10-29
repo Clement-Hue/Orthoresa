@@ -2,20 +2,28 @@ version: "3.9"
 
 x-backend_volume: &backend_volume ./backend:/code
 
-x-env_file: &env_file
-        env_file:
-              - .env.dev
+x-env: &env
+           SECRET_KEY: secret_key
+           EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+           REDIS_SERVER: redis://redis:6379
+           MYSQL_DATABASE: Ortho
+           MYSQL_USER: user
+           MYSQL_PASSWORD: password
+           MYSQL_HOST: mysql
+           MYSQL_PORT: 3306
+           MYSQL_ROOT_PASSWORD: password
+
 
 services:
         mysql:
                 image: "mysql:5.7"
-                <<: *env_file
+                environment: *env
                 volumes:
                         - dev-data:/var/lib/mysql
 
         application:
                 image: dev 
-                <<: *env_file
+                environment: *env
                 build: 
                   context: .
                   dockerfile: Dockerfile.dev
@@ -35,11 +43,11 @@ services:
 
         redis:
                 image: "redis"
-                <<: *env_file
+                environment: *env
 
         celery:
                 image: dev 
-                <<: *env_file
+                environment: *env
                 entrypoint: 
                       - "/bin/sh" 
                       - '-ecx'
@@ -53,7 +61,7 @@ services:
 
         celery-beat:
                 image: dev 
-                <<: *env_file
+                environment: *env
                 entrypoint: 
                       - "/bin/sh" 
                       - "-ecx" 
