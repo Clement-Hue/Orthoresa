@@ -6,7 +6,7 @@ RUN npm install --force
 COPY ./frontend .
 RUN npm run build
 
-FROM python:3
+FROM python:3.9
 ENV PYTHONUNBUFFERED=1
 
 WORKDIR /code
