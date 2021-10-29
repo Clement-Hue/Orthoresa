@@ -50,7 +50,7 @@ services:
                 environment: *env
                 entrypoint: 
                       - "/bin/sh" 
-                      - '-ecx'
+                      - "-ecx"
                       - | 
                         while ! wget -q --spider  mysql:3306; do sleep 1; done;
                         celery -A Website worker --pidfile= --concurrency=1  -l INFO

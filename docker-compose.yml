@@ -36,7 +36,12 @@ services:
                 image: orthoresa
                 <<: *config
                 container_name: celery
-                entrypoint: "/bin/sh -c 'while ! wget -q --spider  mysql:3306; do sleep 1; done; celery -A Website worker --pidfile= --concurrency=1  -l INFO'"
+                entrypoint:
+                   - "/bin/sh"
+                   - "-ecx"
+                   - |
+                     while ! wget -q --spider  mysql:3306; do sleep 1; done;
+                     celery -A Website worker --pidfile= --concurrency=1  -l INFO
                 depends_on:
                       - redis
 
@@ -44,14 +49,24 @@ services:
                 image: orthoresa
                 <<: *config
                 container_name: celery-beat
-                entrypoint: "/bin/sh -c 'while ! wget -q --spider mysql:3306; do sleep 1; done; celery -A Website beat --pidfile= -l INFO'"
+                entrypoint:
+                   - "/bin/sh"
+                   - "-ecx"
+                   - |
+                     while ! wget -q --spider  mysql:3306; do sleep 1; done;
+                     celery -A Website beat --pidfile=  -l INFO
                 depends_on:
                        - redis
         apache:
                 build: ./apache
                 <<: *config
                 container_name: apache
-                command: "/bin/sh -c 'while :; do sleep 6h & wait $${!}; httpd -k graceful; done & httpd-foreground;'"
+                command:
+                   - "/bin/sh"
+                   - "-ecx"
+                   - |
+                     while :; do sleep 6h & wait $${!};
+                     httpd -k graceful; done & httpd-foreground;
                 volumes:
                       - ./volumes/staticfiles:/code/staticfiles
                       - ./volumes/certs/conf:/etc/letsencrypt
@@ -72,4 +87,9 @@ services:
                 volumes:
                     - ./volumes/certs/conf:/etc/letsencrypt
                     - ./volumes/certs/www:/var/www/certbot
-                entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+                entrypoint:
+                   - "/bin/sh"
+                   - "-ecx"
+                   - |
+                     trap exit TERM; while :; 
+                     do certbot renew; sleep 12h & wait $${!}; done;
