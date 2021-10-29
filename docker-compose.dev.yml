@@ -4,7 +4,7 @@ services:
         mysql:
                 image: "mysql:5.7"
                 volumes:
-                        - ./volumes/mysql:/var/lib/mysql
+                        - dev-data:/var/lib/mysql
                 env_file:
                         - .env.dev
 
@@ -64,3 +64,5 @@ services:
                 depends_on:
                        - redis
 
+volumes:
+   dev-data:
