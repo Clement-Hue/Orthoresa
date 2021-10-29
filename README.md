@@ -48,6 +48,8 @@ MYSQL_HOST= # Host of the database Default: "mysql"
 MYSQL_PORT= # Port of the database Default: 3306
 MYSQL_ROOT_PASSWORD= # Root password of the database Default :"root"
 ```
+Ces variables d'environemnt sont à spécifier dans un fichier __.env__ à la racine du projet.
+Pour une utilisation local de Django, créer un fichier __.env__ dans le dossier _backend_.
 
 ## Test
 
