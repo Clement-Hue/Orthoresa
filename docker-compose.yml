@@ -1,14 +1,27 @@
 version: "3.9"
 
 x-config: &config
-        env_file:
-           - .env.prod
         restart: unless-stopped
+
+x-env: &env
+        PROD:
+        SECRET_KEY:
+        EMAIL_BACKEND:
+        REDIS_SERVER:
+        MYSQL_DATABASE:
+        MYSQL_USER:
+        MYSQL_PASSWORD:
+        MYSQL_HOST:
+        MYSQL_PORT:
+        MYSQL_ROOT_PASSWORD:
+
+
 
 services:
         mysql:
                 image: "mysql:5.7"
                 <<: *config
+                environment: *env
                 container_name: mysql
                 volumes:
                         - ./volumes/mysql:/var/lib/mysql
@@ -16,6 +29,7 @@ services:
         application:
                 image: orthoresa
                 <<: *config
+                environment: *env
                 build: .
                 container_name: application
                 volumes:
@@ -27,6 +41,7 @@ services:
         redis:
                 image: "redis"
                 <<: *config
+                environment: *env
                 container_name: redis
                 command: [ "redis-server", "/usr/local/etc/redis/redis.conf" ]
                 volumes:
@@ -35,6 +50,7 @@ services:
         celery:
                 image: orthoresa
                 <<: *config
+                environment: *env
                 container_name: celery
                 entrypoint:
                    - bash
@@ -48,6 +64,7 @@ services:
         celery-beat:
                 image: orthoresa
                 <<: *config
+                environment: *env
                 container_name: celery-beat
                 entrypoint:
                    - bash
@@ -60,6 +77,7 @@ services:
         apache:
                 build: ./apache
                 <<: *config
+                environment: *env
                 container_name: apache
                 command:
                    - bash
@@ -77,12 +95,14 @@ services:
         daphne:
                 image: orthoresa
                 <<: *config
+                environment: *env
                 container_name: daphne
                 entrypoint: ["daphne", "-b", "0.0.0.0", "orthoresa.asgi:application" ]
 
         certbot:
                 image: certbot/certbot
                 <<: *config
+                environment: *env
                 container_name: certbot
                 volumes:
                     - ./volumes/certs/conf:/etc/letsencrypt
