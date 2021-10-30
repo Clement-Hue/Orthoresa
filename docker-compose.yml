@@ -7,6 +7,12 @@ x-env: &env
         PROD:
         SECRET_KEY:
         EMAIL_BACKEND:
+        EMAIL_HOST:
+        EMAIL_PORT:
+        EMAIL_HOST_USER:
+        DEFAULT_FROM_EMAIL:
+        EMAIL_HOST_PASSWORD:
+        EMAIL_USE_TLS:
         REDIS_SERVER:
         MYSQL_DATABASE:
         MYSQL_USER:
@@ -14,8 +20,6 @@ x-env: &env
         MYSQL_HOST:
         MYSQL_PORT:
         MYSQL_ROOT_PASSWORD:
-
-
 
 services:
         mysql:
