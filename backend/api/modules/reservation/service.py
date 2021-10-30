@@ -61,13 +61,10 @@ def check_overlap_event( liste_event: dict, debut_pause_midi: datetime, fin_paus
     une absence ou un rendez-vous, ou si elle chevauche la pause du midi
     """
     for event in liste_event:
-        # met les heures des absences au timezone de France et enlève l'offset de 1h
         if debut_pause_midi - rdv_duration < heure < fin_pause_midi:
             heure = fin_pause_midi
         if event['debut'] - rdv_duration < heure < event['fin']:
             heure = event['fin']
-    if debut_pause_midi - rdv_duration < heure < fin_pause_midi:  # évite les horaires durant la pause du midi si on ne rentre pas dans la boucle
-        heure = fin_pause_midi
     return heure
 
 
@@ -95,7 +92,7 @@ def liste_horaire( ortho: User,  rdv_duration: timedelta, annee: int,
     if param['horaire'].jour_on_off is False:
         return liste_heure
 
-    liste_RdvAbs = liste_events(ortho=ortho, annee=annee, mois=mois, jour=jour)
+    list_events = liste_events(ortho=ortho, annee=annee, mois=mois, jour=jour)
 
     heure = debut_jour
     while heure + rdv_duration <= fin_jour:
@@ -103,9 +100,11 @@ def liste_horaire( ortho: User,  rdv_duration: timedelta, annee: int,
         if heure < today + timedelta(days=1):
             heure = heure + RendezVous.DUREE_RDV_DEFAULT
             continue
-        heure = check_overlap_event(liste_event=liste_RdvAbs,
+        heure = check_overlap_event(liste_event=list_events,
                                     heure=heure, debut_pause_midi=debut_pause_midi, fin_pause_midi=fin_pause_midi,
                                     rdv_duration=rdv_duration)
+        if debut_pause_midi - rdv_duration < heure < fin_pause_midi:  # évite les horaires durant la pause du midi
+            heure = fin_pause_midi
         if heure + rdv_duration <= fin_jour:
             liste_heure.append(heure.strftime("%H:%M:%S"))
         heure = heure + RendezVous.DUREE_RDV_DEFAULT
