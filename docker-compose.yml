@@ -37,8 +37,8 @@ services:
                 <<: *config
                 container_name: celery
                 entrypoint:
-                   - "/bin/sh"
-                   - "-ecx"
+                   - bash
+                   - -ecx
                    - |
                      while ! wget -q --spider  mysql:3306; do sleep 1; done;
                      celery -A Website worker --pidfile= --concurrency=1  -l INFO
@@ -50,8 +50,8 @@ services:
                 <<: *config
                 container_name: celery-beat
                 entrypoint:
-                   - "/bin/sh"
-                   - "-ecx"
+                   - bash
+                   - -ecx
                    - |
                      while ! wget -q --spider  mysql:3306; do sleep 1; done;
                      celery -A Website beat --pidfile=  -l INFO
@@ -62,8 +62,8 @@ services:
                 <<: *config
                 container_name: apache
                 command:
-                   - "/bin/sh"
-                   - "-ecx"
+                   - bash
+                   - -ecx
                    - |
                      while :; do sleep 6h & wait $${!};
                      httpd -k graceful; done & httpd-foreground;
@@ -88,8 +88,8 @@ services:
                     - ./volumes/certs/conf:/etc/letsencrypt
                     - ./volumes/certs/www:/var/www/certbot
                 entrypoint:
-                   - "/bin/sh"
-                   - "-ecx"
+                   - /bin/sh
+                   - -ecx
                    - |
                      trap exit TERM; while :; 
                      do certbot renew; sleep 12h & wait $${!}; done;
