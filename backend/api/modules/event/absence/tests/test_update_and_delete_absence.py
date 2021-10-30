@@ -7,7 +7,7 @@ from django.urls import reverse
 from api.modules.event.absence.factories import AbsenceFactory
 from api.modules.event.absence.models import Absence
 from api.modules.event.rendez_vous.factories import RdvFactory
-from Website.test.utils import has_code_error, has_field_error
+from orthoresa.utils import has_field_error, has_code_error
 
 
 @pytest.mark.django_db

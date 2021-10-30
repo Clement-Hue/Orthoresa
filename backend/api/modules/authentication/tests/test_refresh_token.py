@@ -2,7 +2,7 @@ import pytest
 from django.urls import reverse
 from rest_framework_simplejwt.tokens import RefreshToken, AccessToken
 
-from Website.test.utils import has_code_error
+from orthoresa.utils import has_code_error
 from api.modules.ortho.factories import OrthoFactory
 
 

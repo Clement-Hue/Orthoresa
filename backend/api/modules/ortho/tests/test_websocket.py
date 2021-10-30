@@ -3,7 +3,7 @@ from asgiref.sync import sync_to_async
 from channels.testing import WebsocketCommunicator
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from Website.routing import application
+from orthoresa.routing import application
 from api.modules.ortho.factories import OrthoFactory
 
 

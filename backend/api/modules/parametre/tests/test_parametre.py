@@ -2,7 +2,7 @@ import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from Website.test.utils import has_field_error
+from orthoresa.utils import has_field_error
 from api.modules.patient.factories import PatientFactory
 
 

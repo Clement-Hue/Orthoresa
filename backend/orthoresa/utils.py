@@ -1,27 +1,14 @@
 import re
 
 from djangorestframework_camel_case.util import underscore_to_camel, camelize_re
-from rest_framework import serializers, exceptions, status
-from rest_framework.fields import get_error_detail
+from rest_framework import exceptions, status
 from rest_framework.response import Response
 from rest_framework.serializers import as_serializer_error
 from rest_framework.views import exception_handler
 from rest_framework.settings import api_settings
 from rest_framework.exceptions import ValidationError
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.http import JsonResponse
 
-
-def create_serializer_class(name, fields):
-    return type(name, (serializers.Serializer,), fields)
-
-
-def inline_serializer(*, fields, data=None, **kwargs):
-    serializer_class = create_serializer_class(name='', fields=fields)
-    if data is not None:
-        return serializer_class(data=data, **kwargs)
-
-    return serializer_class(**kwargs)
 
 
 class ErrorsFormatter:
@@ -187,3 +174,17 @@ def generate_lockout_response(request, credentials):
         }
     ]}
     return Response(response, status=status.HTTP_403_FORBIDDEN)
+
+
+def has_field_error(response, field):
+    for err in response.data['errors']:
+        if err['field'] == field:
+            return True
+    return False
+
+
+def has_code_error(response, code):
+    for err in response.data['errors']:
+        if err['code'] == code:
+            return True
+    return False

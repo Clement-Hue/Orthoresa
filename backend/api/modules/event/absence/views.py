@@ -1,4 +1,4 @@
-from Website.permissions import IsOrtho
+from orthoresa.permissions import IsOrtho
 from .models import Absence
 from .serializers import AbsSerializer
 from .services import renew_abs, update_abs, add_abs

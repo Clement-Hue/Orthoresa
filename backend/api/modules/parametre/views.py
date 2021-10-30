@@ -5,7 +5,7 @@ from api.modules.parametre.models import ParametreOrtho
 from api.modules.parametre.serializers import ParametreSerializer
 from api.modules.parametre.services import update_parametre
 from api.core.mixins import UserLookupUpMixin
-from Website.permissions import IsOrtho, IsOwner
+from orthoresa.permissions import IsOrtho, IsOwner
 
 
 class ParametreViewSet(UserLookupUpMixin,

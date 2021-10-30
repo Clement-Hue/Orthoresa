@@ -3,7 +3,7 @@ from channels.testing import WebsocketCommunicator
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from api.modules.user.models import User
-from Website.routing import application
+from orthoresa.routing import application
 from rest_framework.test import APIClient
 
 from api.modules.ortho.factories import OrthoFactory

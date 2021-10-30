@@ -1,7 +1,7 @@
 from asgiref.sync import sync_to_async
 
 from api.core.querysets import get_nb_new_rdv, get_nb_new_patient
-from Website.mixins import JsonWebsocket
+from orthoresa.mixins import JsonWebsocket
 
 RDV_CANCELED = "RDV_CANCELED"
 RDV_CREATED = "RDV_CREATED"

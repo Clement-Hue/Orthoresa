@@ -5,7 +5,7 @@ import pytz
 from django.urls import reverse
 
 from api.modules.parametre.models import ParametreOrtho
-from Website.test.utils import has_field_error
+from orthoresa.utils import has_field_error
 from api.modules.user.models import User
 from freezegun import freeze_time
 

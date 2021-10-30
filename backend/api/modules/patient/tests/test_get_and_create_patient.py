@@ -6,7 +6,7 @@ from numbers import Number
 
 from pytest_mock import MockerFixture
 
-from Website.test.utils import has_field_error, has_code_error
+from orthoresa.utils import has_field_error, has_code_error
 from api.modules.patient.emails import ActivationEmail, CreatePatientEmail
 from api.modules.patient.factories import PatientFactory
 from api.modules.user.models import User

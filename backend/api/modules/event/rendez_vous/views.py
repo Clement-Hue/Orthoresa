@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from .models import RendezVous
 from .serializers import RdvSerializer, \
     UpdateRdvSerializer, DeleteRdvSerializer
-from Website.permissions import IsOrtho
+from orthoresa.permissions import IsOrtho
 from .services import add_rdv, update_rdv, delete_rdv, renew_rdv
 from api.modules.event.viewsets import EventModelViewSet
 

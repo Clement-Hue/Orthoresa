@@ -7,7 +7,7 @@ from freezegun import freeze_time
 from rest_framework_simplejwt.tokens import RefreshToken, AccessToken
 
 from api.modules.event.rendez_vous.factories import RdvFactory
-from Website.test.utils import has_code_error
+from orthoresa.utils import has_code_error
 from api.modules.ortho.factories import OrthoFactory
 from api.modules.patient.factories import PatientFactory
 

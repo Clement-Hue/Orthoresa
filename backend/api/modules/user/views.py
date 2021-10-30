@@ -6,7 +6,7 @@ from rest_framework.viewsets import GenericViewSet
 from api.modules.user.serializers import UserSerializer, ChangePasswordSerializer
 from api.modules.user.services import update_user, change_password
 from api.core.mixins import UserLookupUpMixin
-from Website.permissions import IsOwner
+from orthoresa.permissions import IsOwner
 from api.modules.user.models import User
 
 

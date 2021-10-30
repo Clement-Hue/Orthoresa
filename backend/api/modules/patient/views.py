@@ -6,7 +6,7 @@ from rest_framework.viewsets import GenericViewSet
 from api.modules.patient.serializers import PatientSerializer, RegistrationPatientSerializer
 from api.modules.patient.services import activate_patient, register_patient, add_patient, update_patient
 from api.core.mixins import RegistrationMixin
-from Website.permissions import IsOrtho
+from orthoresa.permissions import IsOrtho
 from .models import Patient
 
 

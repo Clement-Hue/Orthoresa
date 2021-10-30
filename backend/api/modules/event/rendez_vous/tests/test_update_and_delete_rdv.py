@@ -10,7 +10,7 @@ from api.modules.event.rendez_vous.emails import RendezVousEmail, RendezVousChan
     RendezVousSupprime
 from api.modules.event.rendez_vous.factories import RdvFactory
 from api.modules.event.rendez_vous.models import RendezVous
-from Website.test.utils import has_code_error, has_field_error
+from orthoresa.utils import has_field_error, has_code_error
 
 
 @pytest.mark.django_db

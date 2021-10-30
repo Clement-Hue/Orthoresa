@@ -2,7 +2,7 @@ import pytest
 from django.contrib.auth.hashers import check_password
 from django.urls import reverse
 
-from Website.test.utils import has_field_error, has_code_error
+from orthoresa.utils import has_field_error, has_code_error
 from api.modules.user.factories import UserFactory
 
 

@@ -6,7 +6,7 @@ from rest_framework.viewsets import GenericViewSet
 from api.modules.event.rendez_vous.models import RendezVous
 from api.modules.reservation.serializers import ReservationSerializer, CancelRdvSerializer, HoraireSerializer
 from api.modules.event.filters import EventFilter
-from Website.permissions import IsPatient
+from orthoresa.permissions import IsPatient
 from .serializers import DaysAvailalbeSerializer
 from .service import prise_de_rdv, annulation_rdv, liste_horaire
 from ..parametre.models import ParametreOrtho

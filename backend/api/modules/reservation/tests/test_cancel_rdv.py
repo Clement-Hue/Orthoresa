@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from api.modules.ortho.consumers import RDV_CANCELED
 from api.modules.event.rendez_vous.factories import RdvFactory
 from api.modules.event.rendez_vous.models import RendezVous
-from Website.test.utils import has_code_error
+from orthoresa.utils import has_code_error
 from api.modules.event.rendez_vous.emails import RendezVousCanceled
 from api.modules.patient.factories import PatientFactory
 from django.urls import reverse

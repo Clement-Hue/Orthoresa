@@ -3,7 +3,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.urls import reverse
 from pytest_mock import MockerFixture
 
-from Website.test.utils import has_field_error
+from orthoresa.utils import has_field_error
 from api.modules.authentication.emails import PasswordResetEmail
 from api.modules.user.factories import UserFactory
 from api.core.utils import encode_uid

@@ -7,8 +7,8 @@ from channels.testing import WebsocketCommunicator
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from api.modules.ortho.consumers import NEW_PATIENT
-from Website.routing import application
-from Website.test.utils import has_field_error
+from orthoresa.routing import application
+from orthoresa.utils import has_field_error
 from api.modules.ortho.factories import OrthoFactory
 from api.modules.patient.models import PatientDetails
 from api.modules.user.models import User
