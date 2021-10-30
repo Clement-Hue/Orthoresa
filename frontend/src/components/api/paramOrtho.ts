@@ -42,5 +42,5 @@ export async function getOpenDays(): Promise<{ [key:string]:any, nbOpenWeek: num
 
 export async function getListHoraire(annee: number, mois: number, jour: number): Promise<string[]> {
     return axiosAuth.get(`/api/reservations/hours_available/${annee}/${mois}/${jour}/`)
-        .then((res) => res.data.hours.map((h: string) => moment.utc(`${annee}-${mois}-${jour} ${h}`, 'YYYY-MM-DD HH:mm:ss').local().format('HH:mm:ss')));
+        .then((res) => res.data.hours.map((h: string) => moment.utc(`${annee}-${mois}-${jour} ${h}`, 'YYYY-M-D HH:mm:ss').local().format('HH:mm:ss')));
 }
