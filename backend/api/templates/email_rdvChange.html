@@ -1,11 +1,13 @@
+{% load tz %}
 {% block subject %}Modification de votre rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}}{% endblock %}
 
 {% block html_body %}
 
 Bonjour {{patient.prenom}} {{patient.nom}}
 
-<p>Le rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}} prévu initialement le {{date_ancien_rdv}} a été
-reporté à la date suivante: {{date_rdv}}. <br>
+<p>Le rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}} prévu initialement
+    le {{date_ancien_rdv|timezone:"Europe/Paris"}} a été reporté à
+    la date suivante: {{date_rdv|timezone:"Europe/Paris"}}. <br>
 {% if raison %}
 Raison: "{{raison}}" <br>
 {% endif %}

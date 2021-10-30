@@ -35,7 +35,9 @@ services:
                 image: orthoresa
                 <<: *config
                 environment: *env
-                build: .
+                build:
+                    context: .
+                    target: prod
                 container_name: application
                 volumes:
                         - ./volumes/staticfiles:/code/staticfiles

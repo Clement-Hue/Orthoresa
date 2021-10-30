@@ -1,10 +1,12 @@
+{% load tz %}
 {% block subject %}(Rappel) Rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}}{% endblock %}
 
 {% block html_body %}
 
 Bonjour {{patient.prenom}} {{patient.nom}}
 
-<p>Nous vous rappelons que vous avez un rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}} le {{date_rdv}}. </p>
+<p>Nous vous rappelons que vous avez un rendez-vous avec votre orthophoniste {{ortho.prenom}} {{ortho.nom}}
+    le {{date_rdv|timezone:"Europe/Paris"}}. </p>
 
 <p>À Bientôt </p>
 

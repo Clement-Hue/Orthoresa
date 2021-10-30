@@ -1,10 +1,12 @@
+{% load tz %}
 {% block subject %} Votre patient {{patient.prenom}} {{patient.nom}} a annulé un rendez-vous {% endblock %}
 
 {% block html_body %}
 
 Bonjour
 
-<p>Votre patient {{patient.prenom}} {{patient.nom}} a annulé le rendez-vous du {{date_rdv}}. <br>
+<p>Votre patient {{patient.prenom}} {{patient.nom}} a annulé le rendez-vous
+    du {{date_rdv|timezone:"Europe/Paris"}}. <br>
 {% if raison %}
 Raison: "{{raison}}" <br>
 {% endif %}

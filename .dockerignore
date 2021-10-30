@@ -15,6 +15,10 @@ volumes/
 *.pyc
 __pycache__
 
+
+.pytest_cache/
+
+
 # Python Notebook dot files
 .ipynb*
 

@@ -27,7 +27,7 @@ services:
                 environment: *env
                 build: 
                     context: .
-                    dockerfile: Dockerfile.dev
+                    target: base
                 volumes:
                         - *backend_volume
                 ports: 
