@@ -41,7 +41,7 @@ services:
                    - -ecx
                    - |
                      while ! wget -q --spider  mysql:3306; do sleep 1; done;
-                     celery -A Website worker --pidfile= --concurrency=1  -l INFO
+                     celery -A orthoresa worker --pidfile= --concurrency=1  -l INFO
                 depends_on:
                       - redis
 
@@ -54,7 +54,7 @@ services:
                    - -ecx
                    - |
                      while ! wget -q --spider  mysql:3306; do sleep 1; done;
-                     celery -A Website beat --pidfile=  -l INFO
+                     celery -A orthoresa beat --pidfile=  -l INFO
                 depends_on:
                        - redis
         apache:
@@ -78,7 +78,7 @@ services:
                 image: orthoresa
                 <<: *config
                 container_name: daphne
-                entrypoint: ["daphne", "-b", "0.0.0.0", "Website.asgi:application" ]
+                entrypoint: ["daphne", "-b", "0.0.0.0", "orthoresa.asgi:application" ]
 
         certbot:
                 image: certbot/certbot

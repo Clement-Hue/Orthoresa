@@ -53,7 +53,7 @@ services:
                       - "-ecx"
                       - | 
                         while ! wget -q --spider  mysql:3306; do sleep 1; done;
-                        celery -A Website worker --pidfile= --concurrency=1  -l INFO
+                        celery -A orthoresa worker --pidfile= --concurrency=1  -l INFO
                 volumes:
                         - *backend_volume
                 depends_on:
@@ -67,7 +67,7 @@ services:
                       - "-ecx" 
                       - | 
                         while ! wget -q --spider mysql:3306; do sleep 1; done; 
-                        celery -A Website beat --pidfile= -l INFO
+                        celery -A orthoresa beat --pidfile= -l INFO
                 volumes:
                         - *backend_volume
                 depends_on:
