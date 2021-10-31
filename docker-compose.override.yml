@@ -2,6 +2,17 @@ version: "3.9"
 
 x-backend_volume: &backend_volume ./backend:/code
 
+x-env: &env
+           PROD: "False"
+           SECRET_KEY: secret_key
+           EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+           REDIS_SERVER: redis://redis:6379
+           MYSQL_DATABASE: Ortho
+           MYSQL_USER: user
+           MYSQL_PASSWORD: password
+           MYSQL_HOST: mysql
+           MYSQL_PORT: 3306
+           MYSQL_ROOT_PASSWORD: password
 
 services:
         mysql:

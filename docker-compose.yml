@@ -1,44 +1,21 @@
 version: "3.9"
 
-x-env: &env
-           PROD: "False"
-           SECRET_KEY: secret_key
-           EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
-           REDIS_SERVER: redis://redis:6379
-           MYSQL_DATABASE: Ortho
-           MYSQL_USER: user
-           MYSQL_PASSWORD: password
-           MYSQL_HOST: mysql
-           MYSQL_PORT: 3306
-           MYSQL_ROOT_PASSWORD: password
-           EMAIL_HOST:
-           EMAIL_PORT:
-           EMAIL_HOST_USER:
-           DEFAULT_FROM_EMAIL:
-           EMAIL_HOST_PASSWORD:
-           EMAIL_USE_TLS:
-           REDIS_PASSWORD:
-
 
 services:
         mysql:
                 image: "mysql:5.7"
-                environment: *env
 
         application:
                 image: app
                 build: .
-                environment: *env
                 depends_on:
                         - mysql
 
         redis:
                 image: "redis"
-                environment: *env
 
         celery:
                 image: app
-                environment: *env
                 entrypoint: 
                       - "/bin/sh" 
                       - "-ecx"
@@ -50,7 +27,6 @@ services:
 
         celery-beat:
                 image: app
-                environment: *env
                 entrypoint: 
                       - "/bin/sh" 
                       - "-ecx" 
