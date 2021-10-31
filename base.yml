@@ -27,6 +27,7 @@ services:
 
         application:
                 image: app
+                build: .
                 environment: *env
                 depends_on:
                         - mysql

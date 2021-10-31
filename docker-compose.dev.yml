@@ -9,7 +9,6 @@ services:
                         - dev-data:/var/lib/mysql
 
         application:
-                image: dev 
                 build: 
                     context: .
                     target: base
@@ -26,23 +25,12 @@ services:
                           python manage.py runserver 0.0.0.0:8000;
 
         celery:
-                image: dev 
                 volumes:
                         - *backend_volume
 
         celery-beat:
-                image: dev 
-                environment: *env
-                entrypoint: 
-                      - "/bin/sh" 
-                      - "-ecx" 
-                      - | 
-                        while ! wget -q --spider mysql:3306; do sleep 1; done; 
-                        celery -A orthoresa beat --pidfile= -l INFO
                 volumes:
                         - *backend_volume
-                depends_on:
-                       - redis
 
 volumes:
    dev-data:
