@@ -16,6 +16,7 @@ x-env: &env
 
 services:
         mysql:
+                environment: *env
                 volumes:
                         - dev-data:/var/lib/mysql
 
@@ -23,6 +24,7 @@ services:
                 build: 
                     context: .
                     target: base
+                environment: *env
                 volumes:
                         - *backend_volume
                 ports: 
@@ -36,10 +38,12 @@ services:
                           python manage.py runserver 0.0.0.0:8000;
 
         celery:
+                environment: *env
                 volumes:
                         - *backend_volume
 
         celery-beat:
+                environment: *env
                 volumes:
                         - *backend_volume
 

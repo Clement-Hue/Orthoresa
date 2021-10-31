@@ -17,22 +17,24 @@ services:
         celery:
                 image: app
                 entrypoint: 
-                      - "/bin/sh" 
-                      - "-ecx"
+                      - bash
+                      - -ecx
                       - | 
                         while ! wget -q --spider  mysql:3306; do sleep 1; done;
                         celery -A orthoresa worker --pidfile= --concurrency=1  -l INFO
                 depends_on:
                       - redis
+                      - application
 
         celery-beat:
                 image: app
                 entrypoint: 
-                      - "/bin/sh" 
-                      - "-ecx" 
+                      - bash
+                      - -ecx
                       - | 
                         while ! wget -q --spider mysql:3306; do sleep 1; done; 
                         celery -A orthoresa beat --pidfile= -l INFO
                 depends_on:
                        - redis
+                       - application
 
