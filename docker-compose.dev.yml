@@ -2,29 +2,14 @@ version: "3.9"
 
 x-backend_volume: &backend_volume ./backend:/code
 
-x-env: &env
-           PROD: "False"
-           SECRET_KEY: secret_key
-           EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
-           REDIS_SERVER: redis://redis:6379
-           MYSQL_DATABASE: Ortho
-           MYSQL_USER: user
-           MYSQL_PASSWORD: password
-           MYSQL_HOST: mysql
-           MYSQL_PORT: 3306
-           MYSQL_ROOT_PASSWORD: password
-
 
 services:
         mysql:
-                image: "mysql:5.7"
-                environment: *env
                 volumes:
                         - dev-data:/var/lib/mysql
 
         application:
                 image: dev 
-                environment: *env
                 build: 
                     context: .
                     target: base
@@ -39,26 +24,11 @@ services:
                           while ! wget -q --spider mysql:3306; do sleep 1; done;
                           python manage.py migrate; 
                           python manage.py runserver 0.0.0.0:8000;
-                depends_on:
-                        - mysql
-
-        redis:
-                image: "redis"
-                environment: *env
 
         celery:
                 image: dev 
-                environment: *env
-                entrypoint: 
-                      - "/bin/sh" 
-                      - "-ecx"
-                      - | 
-                        while ! wget -q --spider  mysql:3306; do sleep 1; done;
-                        celery -A orthoresa worker --pidfile= --concurrency=1  -l INFO
                 volumes:
                         - *backend_volume
-                depends_on:
-                      - redis
 
         celery-beat:
                 image: dev 
