@@ -1,0 +1,120 @@
+version: "3.9"
+
+x-config: &config
+        restart: unless-stopped
+
+x-env: &env
+        PROD:
+        SECRET_KEY:
+        EMAIL_BACKEND:
+        EMAIL_HOST:
+        EMAIL_PORT:
+        EMAIL_HOST_USER:
+        DEFAULT_FROM_EMAIL:
+        EMAIL_HOST_PASSWORD:
+        EMAIL_USE_TLS:
+        REDIS_SERVER:
+        REDIS_PASSWORD:
+        MYSQL_DATABASE:
+        MYSQL_USER:
+        MYSQL_PASSWORD:
+        MYSQL_HOST:
+        MYSQL_PORT:
+        MYSQL_ROOT_PASSWORD:
+
+services:
+        mysql:
+                image: "mysql:5.7"
+                <<: *config
+                environment: *env
+                container_name: mysql
+                volumes:
+                        - ./volumes/mysql:/var/lib/mysql
+
+        application:
+                image: orthoresa
+                <<: *config
+                environment: *env
+                build:
+                    context: .
+                    target: prod
+                container_name: application
+                volumes:
+                        - ./volumes/staticfiles:/code/staticfiles
+                entrypoint: ["./init.sh"]
+                depends_on:
+                        - mysql
+
+        redis:
+                image: "redis"
+                <<: *config
+                environment: *env
+                container_name: redis
+                command: [ "redis-server", "--requirepass", $REDIS_PASSWORD]
+
+        celery:
+                image: orthoresa
+                <<: *config
+                environment: *env
+                container_name: celery
+                entrypoint:
+                   - bash
+                   - -ecx
+                   - |
+                     while ! wget -q --spider  mysql:3306; do sleep 1; done;
+                     celery -A orthoresa worker --pidfile= --concurrency=1  -l INFO
+                depends_on:
+                      - redis
+
+        celery-beat:
+                image: orthoresa
+                <<: *config
+                environment: *env
+                container_name: celery-beat
+                entrypoint:
+                   - bash
+                   - -ecx
+                   - |
+                     while ! wget -q --spider  mysql:3306; do sleep 1; done;
+                     celery -A orthoresa beat --pidfile=  -l INFO
+                depends_on:
+                       - redis
+        apache:
+                build: ./apache
+                <<: *config
+                environment: *env
+                container_name: apache
+                command:
+                   - bash
+                   - -ecx
+                   - |
+                     while :; do sleep 6h & wait $${!};
+                     httpd -k graceful; done & httpd-foreground;
+                volumes:
+                      - ./volumes/staticfiles:/code/staticfiles
+                      - ./volumes/certs/conf:/etc/letsencrypt
+                      - ./volumes/certs/www:/var/www/certbot
+                ports:
+                      - "80:80"
+                      - "443:443"
+        daphne:
+                image: orthoresa
+                <<: *config
+                environment: *env
+                container_name: daphne
+                entrypoint: ["daphne", "-b", "0.0.0.0", "orthoresa.asgi:application" ]
+
+        certbot:
+                image: certbot/certbot
+                <<: *config
+                environment: *env
+                container_name: certbot
+                volumes:
+                    - ./volumes/certs/conf:/etc/letsencrypt
+                    - ./volumes/certs/www:/var/www/certbot
+                entrypoint:
+                   - /bin/sh
+                   - -ecx
+                   - |
+                     trap exit TERM; while :; 
+                     do certbot renew; sleep 12h & wait $${!}; done;
