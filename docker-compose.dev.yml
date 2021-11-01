@@ -2,6 +2,8 @@ version: "3.9"
 
 x-backend_volume: &backend_volume ./backend:/code
 
+
+
 x-env: &env
            PROD: "False"
            SECRET_KEY: secret_key
@@ -33,10 +35,10 @@ services:
                 ports: 
                         - "8000:8000"
                 entrypoint: 
-                        - "/bin/sh"
-                        - "-ecx"
+                        - bash
+                        - -c
                         - |
-                          while ! wget -q --spider mysql:3306; do sleep 1; done;
+                          ./wait-for-it.sh $${MYSQL_HOST}:$${MYSQL_PORT} -s --
                           python manage.py migrate; 
                           python manage.py runserver 0.0.0.0:8000;
                 depends_on:
@@ -50,10 +52,10 @@ services:
                 image: dev 
                 environment: *env
                 entrypoint: 
-                      - "/bin/sh" 
-                      - "-ecx"
+                      - bash
+                      - -c
                       - | 
-                        while ! wget -q --spider  mysql:3306; do sleep 1; done;
+                        ./wait-for-it.sh $${MYSQL_HOST}:$${MYSQL_PORT} -s --
                         celery -A orthoresa worker --pidfile= --concurrency=1  -l INFO
                 volumes:
                         - *backend_volume
@@ -64,10 +66,10 @@ services:
                 image: dev 
                 environment: *env
                 entrypoint: 
-                      - "/bin/sh" 
-                      - "-ecx" 
+                      - bash
+                      - -c
                       - | 
-                        while ! wget -q --spider mysql:3306; do sleep 1; done; 
+                        ./wait-for-it.sh $${MYSQL_HOST}:$${MYSQL_PORT} -s --
                         celery -A orthoresa beat --pidfile= -l INFO
                 volumes:
                         - *backend_volume

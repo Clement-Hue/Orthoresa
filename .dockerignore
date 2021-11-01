@@ -1,5 +1,5 @@
 # virtual environments
-venv/
+**/venv/
 
 Dockerfile
 
@@ -10,6 +10,8 @@ Dockerfile
 .vscode/
 volumes/
 .env*
+db.json
+apache/
 
 # Python files
 *.pyc

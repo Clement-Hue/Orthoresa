@@ -3,6 +3,7 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /code
 
+COPY backend/wait-for-it.sh .
 COPY backend/requirements.txt .
 RUN pip install -r requirements.txt
 
