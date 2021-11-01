@@ -36,7 +36,7 @@ services:
                         - "/bin/sh"
                         - "-ecx"
                         - |
-                          while ! wget -q --spider mysql:3306; do sleep 1; done;
+                          while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
                           python manage.py migrate; 
                           python manage.py runserver 0.0.0.0:8000;
                 depends_on:
@@ -53,7 +53,7 @@ services:
                       - "/bin/sh" 
                       - "-ecx"
                       - | 
-                        while ! wget -q --spider  mysql:3306; do sleep 1; done;
+                        while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
                         celery -A orthoresa worker --pidfile= --concurrency=1  -l INFO
                 volumes:
                         - *backend_volume
@@ -67,7 +67,7 @@ services:
                       - "/bin/sh" 
                       - "-ecx" 
                       - | 
-                        while ! wget -q --spider mysql:3306; do sleep 1; done; 
+                        while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
                         celery -A orthoresa beat --pidfile= -l INFO
                 volumes:
                         - *backend_volume
