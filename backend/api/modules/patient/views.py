@@ -26,7 +26,7 @@ class PatientViewSet(GenericViewSet, mixins.ListModelMixin, mixins.UpdateModelMi
 
     @action(detail=False, methods=["get"])
     def active(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset().filter(is_active=True))
+        queryset = self.filter_queryset(self.get_queryset().filter(is_active=True).order_by("nom"))
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 

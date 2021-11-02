@@ -17,7 +17,7 @@ def test_get_list_patient(ortho1_client, list_patient, django_assert_num_queries
     with django_assert_num_queries(2):
         res = ortho1_client.get(reverse("patient-list"))
     assert res.status_code == 200
-    assert len(res.data) == 2
+    assert len(res.data) == 3
     assert isinstance(res.data[0]['id'], Number)
     assert res.data[0]['rdv_duration'] == "00:30:00"
     assert res.data[0]['pseudo'] == "Anais Roger"
@@ -28,13 +28,14 @@ def test_get_list_patient(ortho1_client, list_patient, django_assert_num_queries
 @pytest.mark.django_db
 def test_get_list_patient_active(ortho1_client, list_patient):
     res = ortho1_client.get(reverse("patient-active"))
+    sorted_list = sorted(list_patient, key=lambda p: p.nom)
     assert res.status_code == 200
-    assert len(res.data) == 1
+    assert len(res.data) == 2
     assert isinstance(res.data[0]['id'], Number)
     assert res.data[0]['rdv_duration'] == "00:30:00"
-    assert res.data[0]['pseudo'] == "Anais Roger"
+    assert res.data[0]['pseudo'] == sorted_list[0].details.pseudo
     assert res.data[0]['is_active'] == True
-    assert res.data[0]['numero_tel'] == "0362125487"
+    assert res.data[0]['numero_tel'] == sorted_list[0].numero_tel
 
 @pytest.mark.django_db
 def test_patient_non_autorise(client_factory):
