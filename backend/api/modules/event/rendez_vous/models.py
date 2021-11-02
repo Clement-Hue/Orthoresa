@@ -1,9 +1,10 @@
 from datetime import timedelta
+
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from api.modules.patient.models import Patient
 from api.modules.event.models import EventModel
+from api.modules.patient.models import Patient
 from api.modules.user.models import User
 
 
@@ -25,7 +26,8 @@ class RendezVous(EventModel):
 
     def clean_confirme(self, value, old_value):
         if old_value is True and value is False:
-            raise ValidationError('On ne peut déconfirmer un rendez-vous', code='unconfirmed')
+            raise ValidationError('On ne peut déconfirmer un rendez-vous',
+                                  code='unconfirmed')
         return value
 
     def get_owner(self):
@@ -36,4 +38,3 @@ class RendezVous(EventModel):
 
     def __str__(self):
         return self.patient.nom
-

@@ -4,9 +4,9 @@ from smtplib import SMTPException
 from celery import shared_task
 from pytz import timezone, utc
 
+from api.modules.event.rendez_vous.models import RendezVous
 from .emails import (RendezVousRappelEmail, RendezVousEmail, RendezVousSupprime,
                      RendezVousChangeEmail)
-from api.modules.event.rendez_vous.models import RendezVous
 
 
 @shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
@@ -66,11 +66,11 @@ def rappel_email():
                                          debut__lte=tomorrow + timedelta(
                                              days=1), confirme=True)
     for rdv in queryset:
-        send_rdvRappel_email.delay(rdv.id)
+        send_rdv_rappel_email.delay(rdv.id)
 
 
 @shared_task(autoretry_for=(SMTPException, RendezVous.DoesNotExist,))
-def send_rdvRappel_email(rdv_id):
+def send_rdv_rappel_email(rdv_id):
     rdv = RendezVous.objects.select_related("patient__details__ortho").get(
         pk=rdv_id)
     context = {

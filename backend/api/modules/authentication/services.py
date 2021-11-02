@@ -3,9 +3,9 @@ from django.utils.encoding import DjangoUnicodeDecodeError
 from rest_framework.exceptions import ValidationError
 
 from api.modules.user.models import User
-from ...core.utils import decode_uid
 from .querysets import get_user_from_email
 from .tasks import send_forget_password_email
+from ...core.utils import decode_uid
 
 
 def forget_password(email: str):

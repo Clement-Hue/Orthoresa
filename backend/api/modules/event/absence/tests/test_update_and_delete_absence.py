@@ -11,10 +11,12 @@ from orthoresa.utils import has_field_error, has_code_error
 
 
 @pytest.mark.django_db
-def test_update_abs(ortho1_client, ortho_1 ):
+def test_update_abs(ortho1_client, ortho_1):
     abs = AbsenceFactory(ortho=ortho_1)
-    debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
-    fin = datetime(year=2021, month=1, day=1, hour=10, minute=10,tzinfo=pytz.UTC)
+    debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,
+                     tzinfo=pytz.UTC)
+    fin = datetime(year=2021, month=1, day=1, hour=10, minute=10,
+                   tzinfo=pytz.UTC)
     res = ortho1_client.put(reverse("abs-detail", args=[abs.id]), {
         "debut": debut, "fin": fin,
         "raison": "vacance",
@@ -31,10 +33,12 @@ def test_update_abs(ortho1_client, ortho_1 ):
         "raison": abs.raison
     }
 
+
 def test_partial_update(ortho1_client, ortho_1):
-    fin = datetime(2021,1,10, tzinfo=pytz.UTC)
+    fin = datetime(2021, 1, 10, tzinfo=pytz.UTC)
     abs = AbsenceFactory(ortho=ortho_1, fin=fin)
-    debut_changed = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
+    debut_changed = datetime(year=2021, month=1, day=1, hour=9, minute=50,
+                             tzinfo=pytz.UTC)
     res = ortho1_client.patch(reverse("abs-detail", args=[abs.id]), {
         "debut": debut_changed
     })
@@ -45,9 +49,10 @@ def test_partial_update(ortho1_client, ortho_1):
 
 
 @pytest.mark.django_db
-def test_invalid_date(ortho1_client, ortho_1 ):
+def test_invalid_date(ortho1_client, ortho_1):
     abs = AbsenceFactory(ortho=ortho_1)
-    debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
+    debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,
+                     tzinfo=pytz.UTC)
     res = ortho1_client.put(reverse("abs-detail", args=[abs.id]), {
         "debut": debut, "fin": "fff",
         "raison": "vacance",
@@ -57,10 +62,12 @@ def test_invalid_date(ortho1_client, ortho_1 ):
 
 
 @pytest.mark.django_db
-def test_raison_trop_longue(ortho1_client, ortho_1 ):
+def test_raison_trop_longue(ortho1_client, ortho_1):
     abs = AbsenceFactory(ortho=ortho_1)
-    debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
-    fin = datetime(year=2021, month=1, day=1, hour=10, minute=10,tzinfo=pytz.UTC)
+    debut = datetime(year=2021, month=1, day=1, hour=9, minute=50,
+                     tzinfo=pytz.UTC)
+    fin = datetime(year=2021, month=1, day=1, hour=10, minute=10,
+                   tzinfo=pytz.UTC)
     res = ortho1_client.put(reverse("abs-detail", args=[abs.id]), {
         "debut": debut, "fin": fin,
         "raison": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff" \
@@ -70,8 +77,9 @@ def test_raison_trop_longue(ortho1_client, ortho_1 ):
     assert has_code_error(res, 'max_length')
     assert has_field_error(res, "raison")
 
+
 @pytest.mark.django_db
-def test_overlap_rdv(ortho1_client, ortho_1 ):
+def test_overlap_rdv(ortho1_client, ortho_1):
     abs = AbsenceFactory(ortho=ortho_1)
     RdvFactory(
         debut=datetime(year=2021, month=2,
@@ -87,8 +95,9 @@ def test_overlap_rdv(ortho1_client, ortho_1 ):
     assert res.status_code == 400
     assert has_code_error(res, "overlap")
 
+
 @pytest.mark.django_db
-def test_overlap_abs(ortho1_client, ortho_1 ):
+def test_overlap_abs(ortho1_client, ortho_1):
     abs = AbsenceFactory(ortho=ortho_1)
     AbsenceFactory(
         debut=datetime(year=2021, month=2,
@@ -104,19 +113,23 @@ def test_overlap_abs(ortho1_client, ortho_1 ):
     assert res.status_code == 400
     assert has_code_error(res, "overlap")
 
+
 @pytest.mark.django_db
 def test_supprime_abs(ortho1_client, ortho_1):
-    abs = AbsenceFactory(ortho= ortho_1)
+    abs = AbsenceFactory(ortho=ortho_1)
     res = ortho1_client.delete(reverse("abs-detail", args=[abs.id]))
     with pytest.raises(Absence.DoesNotExist):
         abs.refresh_from_db()
     assert res.status_code == 204
 
+
 @pytest.mark.django_db
 def test_debut_avant_fin(ortho1_client, ortho_1):
     abs = AbsenceFactory(ortho=ortho_1)
-    debut = datetime(year=2021, month=1, day=1, hour=10, minute=10,tzinfo=pytz.UTC)
-    fin = datetime(year=2021, month=1, day=1, hour=9, minute=50,tzinfo=pytz.UTC)
+    debut = datetime(year=2021, month=1, day=1, hour=10, minute=10,
+                     tzinfo=pytz.UTC)
+    fin = datetime(year=2021, month=1, day=1, hour=9, minute=50,
+                   tzinfo=pytz.UTC)
     res = ortho1_client.put(reverse("abs-detail", args=[abs.id]), {
         "debut": debut, "fin": fin,
         "raison": "vacance",

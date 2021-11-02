@@ -39,6 +39,7 @@ def test_non_auth(api_client):
     })
     assert res.status_code == 401
 
+
 @pytest.mark.django_db
 def test_non_owner(ortho_1, client_factory):
     user = UserFactory()

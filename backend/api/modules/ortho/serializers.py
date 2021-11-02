@@ -8,4 +8,3 @@ class OrthoSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
     numero_tel = serializers.CharField(allow_blank=True)
     id = serializers.IntegerField(read_only=True)
-

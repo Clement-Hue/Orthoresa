@@ -1,15 +1,15 @@
-import pytest
 from datetime import datetime
 
+import pytest
 import pytz
 from django.urls import reverse
 from freezegun import freeze_time
 from rest_framework_simplejwt.tokens import RefreshToken, AccessToken
 
 from api.modules.event.rendez_vous.factories import RdvFactory
-from orthoresa.utils import has_code_error
 from api.modules.ortho.factories import OrthoFactory
 from api.modules.patient.factories import PatientFactory
+from orthoresa.utils import has_code_error
 
 
 @pytest.mark.django_db
@@ -26,19 +26,24 @@ def test_get_tokens_praticien(api_client):
     assert AccessToken(res.data['access'])
     assert res.data['is_ortho'] == True
 
+
 @pytest.mark.django_db
 @freeze_time("2021-10-08")
 def test_get_notifications(api_client):
     password = "MyPass123!"
     ortho = OrthoFactory(email="pierre@hotmail.fr", password=password)
     PatientFactory(details__ortho=ortho, is_active=False)
-    RdvFactory(patient__details__ortho=ortho, confirme=False, debut=datetime(2021, 10, 10, hour=9, tzinfo=pytz.UTC))
-    RdvFactory(patient__details__ortho=ortho, confirme=False, debut=datetime(2021,10,10, hour=10, tzinfo=pytz.UTC))
-    RdvFactory(patient__details__ortho=ortho, confirme=False, debut=datetime(2021,10,1, tzinfo=pytz.UTC))
+    RdvFactory(patient__details__ortho=ortho, confirme=False,
+               debut=datetime(2021, 10, 10, hour=9, tzinfo=pytz.UTC))
+    RdvFactory(patient__details__ortho=ortho, confirme=False,
+               debut=datetime(2021, 10, 10, hour=10, tzinfo=pytz.UTC))
+    RdvFactory(patient__details__ortho=ortho, confirme=False,
+               debut=datetime(2021, 10, 1, tzinfo=pytz.UTC))
     res = api_client.post(reverse("auth-list"), {
         "email": ortho.email, "password": password
     })
     assert res.status_code == 200
+
 
 @pytest.mark.django_db
 def test_get_tokens_patient(api_client):
@@ -52,6 +57,7 @@ def test_get_tokens_patient(api_client):
     assert AccessToken(res.data['access'])
     assert res.data['is_ortho'] == False
 
+
 @pytest.mark.django_db
 def test_wrong_password(api_client):
     user = OrthoFactory(email="pierre@hotmail.fr", password="pass1234!")
@@ -60,6 +66,7 @@ def test_wrong_password(api_client):
     })
     assert res.status_code == 401
     assert has_code_error(res, "no_active_account")
+
 
 @pytest.mark.django_db
 def test_wrong_email(api_client):
@@ -71,15 +78,18 @@ def test_wrong_email(api_client):
     assert res.status_code == 401
     assert has_code_error(res, "no_active_account")
 
+
 @pytest.mark.django_db
 def test_compte_pas_actif(api_client):
     password = "MyPass123!"
-    user = OrthoFactory(email="pierre@hotmail.fr", password=password, is_active=False)
+    user = OrthoFactory(email="pierre@hotmail.fr", password=password,
+                        is_active=False)
     res = api_client.post(reverse("auth-list"), {
         "email": user.email, "password": password
     })
     assert res.status_code == 401
     assert has_code_error(res, "no_active_account")
+
 
 @pytest.mark.django_db
 def test_total_attempt(api_client):

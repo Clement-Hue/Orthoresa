@@ -8,7 +8,9 @@ from api.modules.patient.factories import PatientFactory
 @pytest.mark.django_db
 def test_get_list_ortho(api_client):
     ortho = OrthoFactory()
-    user_list = [ortho, OrthoFactory(), OrthoFactory(),  PatientFactory(details__ortho=ortho), OrthoFactory(is_active=False)]
+    user_list = [ortho, OrthoFactory(), OrthoFactory(),
+                 PatientFactory(details__ortho=ortho),
+                 OrthoFactory(is_active=False)]
     res = api_client.get(reverse("ortho-list"))
     assert res.status_code == 200
     assert len(res.data) == 3

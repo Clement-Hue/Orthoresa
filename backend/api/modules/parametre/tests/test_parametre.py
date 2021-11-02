@@ -2,8 +2,8 @@ import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from orthoresa.utils import has_field_error
 from api.modules.patient.factories import PatientFactory
+from orthoresa.utils import has_field_error
 
 
 @pytest.mark.django_db
@@ -113,6 +113,7 @@ def test_non_owner(ortho1_client: APIClient, ortho_2, param):
                              **param
                              })
     assert res.status_code == 403
+
 
 @pytest.mark.django_db
 def test_nb_semaine_ouverte_max(ortho1_client, param):

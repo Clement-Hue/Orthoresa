@@ -22,7 +22,8 @@ def test_get_rdvs_patient(patient1_ortho1_client, list_rdv):
 
 def test_get_rdvs_avec_debut(patient1_ortho1_client, list_rdv):
     debut = datetime(2021, 1, 9, hour=10, minute=30, tzinfo=pytz.UTC)
-    res = patient1_ortho1_client.get(reverse("reservation-list"), {"debut": debut.strftime('%Y-%m-%d %H:%M')})
+    res = patient1_ortho1_client.get(reverse("reservation-list"), {
+        "debut": debut.strftime('%Y-%m-%d %H:%M')})
     assert res.status_code == 200
     assert len(res.data) == 2
 

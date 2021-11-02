@@ -1,11 +1,13 @@
-from django.db import close_old_connections
-from channels.db import database_sync_to_async
-from django.contrib.auth.models import AnonymousUser
-from rest_framework_simplejwt.tokens import   UntypedToken
-from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
-from channels.middleware import BaseMiddleware
-from api.modules.user.models import User
 from urllib.parse import parse_qs
+
+from channels.db import database_sync_to_async
+from channels.middleware import BaseMiddleware
+from django.contrib.auth.models import AnonymousUser
+from django.db import close_old_connections
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.tokens import UntypedToken
+
+from api.modules.user.models import User
 
 
 def decode_query_string(qs, param):

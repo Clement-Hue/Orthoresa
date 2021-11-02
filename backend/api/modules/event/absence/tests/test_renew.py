@@ -8,9 +8,9 @@ from api.modules.event.absence.models import Absence
 
 
 @pytest.mark.django_db
-def test_renew_rdv(ortho1_client, ortho_1 ):
-    abs = AbsenceFactory( ortho=ortho_1,
-                      )
+def test_renew_rdv(ortho1_client, ortho_1):
+    abs = AbsenceFactory(ortho=ortho_1,
+                         )
     res = ortho1_client.post(reverse("abs-renew", args=[abs.id]), {
         "nb_renew": 3
     })

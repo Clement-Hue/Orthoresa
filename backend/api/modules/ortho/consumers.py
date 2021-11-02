@@ -26,8 +26,10 @@ class OrthoConsumer(JsonWebsocket):
         counters = args.get("counters")
         await self.send_json({
             "counters": {
-                "patient": await sync_to_async(self.get_patient_counter)("patient" in counters),
-                "rdv": await sync_to_async(self.get_rdv_counter)("rdv" in counters)
+                "patient": await sync_to_async(self.get_patient_counter)(
+                    "patient" in counters),
+                "rdv": await sync_to_async(self.get_rdv_counter)(
+                    "rdv" in counters)
             }
         })
 

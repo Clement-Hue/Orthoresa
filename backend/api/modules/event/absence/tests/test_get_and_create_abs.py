@@ -35,15 +35,16 @@ def test_non_ortho(patient1_ortho1_client):
     debut = datetime(2021, 1, 1, tzinfo=pytz.UTC)
     fin = datetime(2021, 1, 10, tzinfo=pytz.UTC)
     res = patient1_ortho1_client.get(reverse('abs-list'),
-                            {"debut": debut.strftime('%Y-%m-%d %H:%M'),
-                             "fin": fin.strftime('%Y-%m-%d %H:%M')})
+                                     {"debut": debut.strftime('%Y-%m-%d %H:%M'),
+                                      "fin": fin.strftime('%Y-%m-%d %H:%M')})
     assert res.status_code == 403
 
+
 @pytest.mark.django_db
-def test_create_abs(ortho1_client, ortho_1 ):
+def test_create_abs(ortho1_client, ortho_1):
     res = ortho1_client.post(reverse("abs-list"), {
-        "debut": datetime(2021,1,1,hour=10, tzinfo=pytz.UTC),
-        "fin": datetime(2021,1,1,hour=10, minute=20, tzinfo=pytz.UTC),
+        "debut": datetime(2021, 1, 1, hour=10, tzinfo=pytz.UTC),
+        "fin": datetime(2021, 1, 1, hour=10, minute=20, tzinfo=pytz.UTC),
         "raison": "vacance", "ortho": ortho_1.id
     })
     abs = Absence.objects.last()
@@ -58,6 +59,7 @@ def test_create_abs(ortho1_client, ortho_1 ):
         "raison": abs.raison
     }
 
+
 @pytest.mark.django_db
 def test_overlap_rdv(ortho1_client, ortho_1):
     RdvFactory(
@@ -68,8 +70,8 @@ def test_overlap_rdv(ortho1_client, ortho_1):
         patient__details__ortho=ortho_1
     )
     res = ortho1_client.post(reverse("abs-list"), {
-        "debut": datetime(2021,1,1,hour=9,minute=30, tzinfo=pytz.UTC),
-        "fin": datetime(2021,1,1,hour=10,minute=10, tzinfo=pytz.UTC),
+        "debut": datetime(2021, 1, 1, hour=9, minute=30, tzinfo=pytz.UTC),
+        "fin": datetime(2021, 1, 1, hour=10, minute=10, tzinfo=pytz.UTC),
         "raison": "vacance", "ortho": ortho_1.id
     })
     assert res.status_code == 400
@@ -92,6 +94,7 @@ def test_overlap_abs(ortho1_client, ortho_1):
     })
     assert res.status_code == 400
     assert has_code_error(res, "overlap")
+
 
 @pytest.mark.django_db
 def test_debut_avant_fin(ortho1_client, ortho_1):

@@ -7,7 +7,8 @@ from api.modules.parametre.models import HoraireJour, ParametreOrtho
 
 
 @transaction.atomic
-def update_parametre(param: ParametreOrtho, nb_smaine_ouverte_rdv: int, jours: Dict[str, HoraireJour]):
+def update_parametre(param: ParametreOrtho, nb_smaine_ouverte_rdv: int,
+                     jours: Dict[str, HoraireJour]):
     param.nb_semaine_ouverte_rdv = nb_smaine_ouverte_rdv
     list_jour = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
     for jour in list_jour:

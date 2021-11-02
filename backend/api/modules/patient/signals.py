@@ -1,10 +1,11 @@
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
-from django.db.models.signals import post_save, pre_delete
 from django.db import transaction
+from django.db.models.signals import post_save, pre_delete
 from django.dispatch import receiver
 
 from api.modules.patient.models import Patient
+
 
 def patient_notif(patient: Patient):
     channel_layer = get_channel_layer()
@@ -16,7 +17,9 @@ def patient_notif(patient: Patient):
         }
     )
 
-@receiver([pre_delete, post_save], sender=Patient, dispatch_uid="patient_counter")
+
+@receiver([pre_delete, post_save], sender=Patient,
+          dispatch_uid="patient_counter")
 def patient_counter(sender, instance, **kwargs):
     if not hasattr(instance, "details"): return
     transaction.on_commit(lambda: patient_notif(instance))

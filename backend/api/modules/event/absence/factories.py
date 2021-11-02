@@ -1,7 +1,7 @@
-import factory
 import datetime
 from datetime import timedelta
 
+import factory
 import pytz
 from factory.django import DjangoModelFactory
 
@@ -18,9 +18,10 @@ class AbsenceFactory(DjangoModelFactory):
 
     debut = factory.Faker(
         "date_time_between_dates",
-        datetime_start= datetime.datetime(2020,1,1),
+        datetime_start=datetime.datetime(2020, 1, 1),
         tzinfo=pytz.UTC
     )
-    fin = factory.lazy_attribute(lambda obj: obj.debut + timedelta(minutes=obj.duration))
+    fin = factory.lazy_attribute(
+        lambda obj: obj.debut + timedelta(minutes=obj.duration))
     raison = ""
     ortho = factory.SubFactory(OrthoFactory)

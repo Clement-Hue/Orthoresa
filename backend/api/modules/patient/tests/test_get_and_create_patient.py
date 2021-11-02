@@ -1,19 +1,19 @@
 from datetime import timedelta
+from numbers import Number
 
 import pytest
 from django.urls import reverse
-from numbers import Number
-
 from pytest_mock import MockerFixture
 
-from orthoresa.utils import has_field_error, has_code_error
 from api.modules.patient.emails import ActivationEmail, CreatePatientEmail
 from api.modules.patient.factories import PatientFactory
 from api.modules.user.models import User
+from orthoresa.utils import has_field_error, has_code_error
 
 
 @pytest.mark.django_db
-def test_get_list_patient(ortho1_client, list_patient, django_assert_num_queries):
+def test_get_list_patient(ortho1_client, list_patient,
+                          django_assert_num_queries):
     with django_assert_num_queries(2):
         res = ortho1_client.get(reverse("patient-list"))
     assert res.status_code == 200
@@ -36,6 +36,7 @@ def test_get_list_patient_active(ortho1_client, list_patient):
     assert res.data[0]['pseudo'] == sorted_list[0].details.pseudo
     assert res.data[0]['is_active'] == True
     assert res.data[0]['numero_tel'] == sorted_list[0].numero_tel
+
 
 @pytest.mark.django_db
 def test_patient_non_autorise(client_factory):
@@ -71,11 +72,14 @@ def test_patient_deja_active(ortho1_client, ortho_1, mocker: MockerFixture):
 
 
 @pytest.mark.django_db
-def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture, django_assert_num_queries):
+def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture,
+                        django_assert_num_queries):
     password = "password123!"
     send = mocker.patch.object(CreatePatientEmail, "send")
-    email = mocker.patch.object(CreatePatientEmail, "__init__", return_value=None)
-    mocker.patch("api.modules.patient.services.generate_password", return_value=password)
+    email = mocker.patch.object(CreatePatientEmail, "__init__",
+                                return_value=None)
+    mocker.patch("api.modules.patient.services.generate_password",
+                 return_value=password)
     with django_assert_num_queries(9):
         res = ortho1_client.post(reverse("patient-list"), {
             "nom": "Pierre", "prenom": "Emmanuel", "numero_tel": "",
@@ -97,6 +101,7 @@ def test_create_patient(ortho1_client, ortho_1, mocker: MockerFixture, django_as
         "patient": pat,
         "password": password
     })
+
 
 @pytest.mark.django_db
 def test_create_patient_avec_rdv_duration(ortho1_client):
@@ -123,6 +128,7 @@ def test_create_patient_reponse(ortho1_client):
     assert res.data['email'] == "pierre@hotmail.fr"
     assert res.data['rdv_duration'] == "00:30:00"
     assert res.data['pseudo'] == "Emmanuel Pierre"
+
 
 def test_invalid_numero_tel(ortho1_client):
     res = ortho1_client.post(reverse("patient-list"), {

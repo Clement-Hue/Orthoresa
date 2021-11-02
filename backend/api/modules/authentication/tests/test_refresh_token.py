@@ -2,8 +2,8 @@ import pytest
 from django.urls import reverse
 from rest_framework_simplejwt.tokens import RefreshToken, AccessToken
 
-from orthoresa.utils import has_code_error
 from api.modules.ortho.factories import OrthoFactory
+from orthoresa.utils import has_code_error
 
 
 @pytest.mark.django_db
@@ -15,7 +15,6 @@ def test_refresh_token(api_client):
     })
     assert res.status_code == 200
     assert AccessToken(res.data["access"])
-
 
 
 @pytest.mark.django_db

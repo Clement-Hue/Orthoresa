@@ -24,16 +24,16 @@ class PatientDetails(BaseModel):
         db_table = "patient_details"
 
     patient = models.OneToOneField(
-        User, on_delete=models.CASCADE, primary_key=True, related_name='details')
+        User, on_delete=models.CASCADE, primary_key=True,
+        related_name='details')
     ortho = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='patients')
-    rdv_duration = models.DurationField(default=timedelta(minutes=30), validators=[rdv_duration_validator])
+    rdv_duration = models.DurationField(default=timedelta(minutes=30),
+                                        validators=[rdv_duration_validator])
     pseudo = models.CharField(default='', max_length=255)
-
 
     def __str__(self):
         return self.patient.nom
-
 
     def clean_pseudo(self, value, old_value):
         if not value:

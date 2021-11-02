@@ -1,16 +1,17 @@
 from datetime import timedelta, time
 
-
 from api.modules.event.rendez_vous.models import RendezVous
-from .tasks import send_rdv_email, send_rdv_change_email, send_rdv_supprime_email
-from api.modules.user.models import User
-from api.modules.patient.models import Patient
 from api.modules.event.services import renew_event
+from api.modules.patient.models import Patient
+from api.modules.user.models import User
+from .tasks import send_rdv_email, send_rdv_change_email, \
+    send_rdv_supprime_email
 
 
 def add_rdv(debut, fin, confirme: bool, commentaire: str, patient: Patient,
             pris_par: str) -> RendezVous:
-    rdv = RendezVous(debut=debut, fin=fin, confirme=confirme, commentaire=commentaire,
+    rdv = RendezVous(debut=debut, fin=fin, confirme=confirme,
+                     commentaire=commentaire,
                      patient=patient, pris_par=pris_par)
     rdv.clean_and_create()
     if confirme is True:
@@ -18,7 +19,8 @@ def add_rdv(debut, fin, confirme: bool, commentaire: str, patient: Patient,
     return rdv
 
 
-def update_rdv(rdv: RendezVous, debut: time, fin: time, confirme: bool, commentaire: str, raison=''):
+def update_rdv(rdv: RendezVous, debut: time, fin: time, confirme: bool,
+               commentaire: str, raison=''):
     date_ancien_rdv = rdv.debut
     was_confirmed = rdv.confirme
     rdv.debut = debut
@@ -35,8 +37,10 @@ def renew_rdv(event: RendezVous, time: int) -> RendezVous:
     return add_rdv(debut=event.debut + timedelta(weeks=time + 1),
                    fin=event.fin + timedelta(weeks=time + 1),
                    confirme=False,
-                   commentaire='', patient=event.patient, pris_par=RendezVous.Role.ORTHO)
+                   commentaire='', patient=event.patient,
+                   pris_par=RendezVous.Role.ORTHO)
 
 
 def delete_rdv(rdv: RendezVous, ortho: User, raison=''):
-    send_rdv_supprime_email.delay( rdv_id=rdv.id, ortho_id=ortho.id, raison=raison)
+    send_rdv_supprime_email.delay(rdv_id=rdv.id, ortho_id=ortho.id,
+                                  raison=raison)

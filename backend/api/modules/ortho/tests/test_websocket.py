@@ -3,8 +3,8 @@ from asgiref.sync import sync_to_async
 from channels.testing import WebsocketCommunicator
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from orthoresa.routing import application
 from api.modules.ortho.factories import OrthoFactory
+from orthoresa.routing import application
 
 
 @pytest.mark.asyncio
@@ -12,7 +12,8 @@ from api.modules.ortho.factories import OrthoFactory
 async def test_connection_ws():
     ortho = await sync_to_async(OrthoFactory)()
     tokens = RefreshToken.for_user(user=ortho)
-    communicator = WebsocketCommunicator(application, f"/?token={tokens.access_token}")
+    communicator = WebsocketCommunicator(application,
+                                         f"/?token={tokens.access_token}")
     connected, subprotocol = await communicator.connect()
     assert connected
     await communicator.disconnect()

@@ -9,8 +9,8 @@ from api.modules.event.absence.factories import AbsenceFactory
 from api.modules.event.rendez_vous.emails import RendezVousEmail
 from api.modules.event.rendez_vous.factories import RdvFactory
 from api.modules.event.rendez_vous.models import RendezVous
-from orthoresa.utils import has_code_error
 from api.modules.patient.factories import PatientFactory
+from orthoresa.utils import has_code_error
 
 
 @pytest.mark.django_db
@@ -40,8 +40,8 @@ def test_get_rdvs(ortho1_client, list_rdv):
 @pytest.mark.django_db
 def test_create_rdv(ortho1_client, patient1_ortho1):
     ortho1_client.post(reverse("rdv-list"), {
-        "debut": datetime(2021,1,1, hour=10, tzinfo=pytz.UTC),
-        "fin": datetime(2021,1,1, hour=10, minute=20, tzinfo=pytz.UTC),
+        "debut": datetime(2021, 1, 1, hour=10, tzinfo=pytz.UTC),
+        "fin": datetime(2021, 1, 1, hour=10, minute=20, tzinfo=pytz.UTC),
         "commentaire": "un commentaire", "patient": patient1_ortho1.id,
         "confirme": False
     })
@@ -57,8 +57,8 @@ def test_create_rdv(ortho1_client, patient1_ortho1):
 @pytest.mark.django_db
 def test_reponse(ortho1_client, patient1_ortho1):
     res = ortho1_client.post(reverse("rdv-list"), {
-        "debut": datetime(2021,1,1, hour=10, tzinfo=pytz.UTC),
-        "fin": datetime(2021,1,1, hour=10, minute=20, tzinfo=pytz.UTC),
+        "debut": datetime(2021, 1, 1, hour=10, tzinfo=pytz.UTC),
+        "fin": datetime(2021, 1, 1, hour=10, minute=20, tzinfo=pytz.UTC),
         "commentaire": "un commentaire", "patient": patient1_ortho1.id,
         "confirme": False
     })
@@ -79,8 +79,8 @@ def test_reponse(ortho1_client, patient1_ortho1):
 @pytest.mark.django_db
 def test_debut_avant_fin(ortho1_client, patient1_ortho1):
     res = ortho1_client.post(reverse("rdv-list"), {
-        "debut": datetime(2021,1,1, hour=10, minute=20, tzinfo=pytz.UTC),
-        "fin": datetime(2021,1,1, hour=10, tzinfo=pytz.UTC),
+        "debut": datetime(2021, 1, 1, hour=10, minute=20, tzinfo=pytz.UTC),
+        "fin": datetime(2021, 1, 1, hour=10, tzinfo=pytz.UTC),
         "commentaire": "un commentaire", "patient": patient1_ortho1.id,
         "confirme": False
     })
@@ -90,8 +90,8 @@ def test_debut_avant_fin(ortho1_client, patient1_ortho1):
 @pytest.mark.django_db
 def test_patient_non_select(ortho1_client):
     res = ortho1_client.post(reverse("rdv-list"), {
-        "debut": datetime(2021,1,1, hour=10, tzinfo=pytz.UTC),
-        "fin": datetime(2021,1,1, hour=10, minute=20, tzinfo=pytz.UTC),
+        "debut": datetime(2021, 1, 1, hour=10, tzinfo=pytz.UTC),
+        "fin": datetime(2021, 1, 1, hour=10, minute=20, tzinfo=pytz.UTC),
         "commentaire": "un commentaire",
         "confirme": False
     })
@@ -116,11 +116,12 @@ def test_envoie_mail(ortho1_client, ortho_1, patient1_ortho1,
 
 
 @pytest.mark.django_db
-def test_non_envoie_mail_non_confirme(ortho1_client, patient1_ortho1, mocker: MockerFixture):
+def test_non_envoie_mail_non_confirme(ortho1_client, patient1_ortho1,
+                                      mocker: MockerFixture):
     email = mocker.patch.object(RendezVousEmail, "send")
     ortho1_client.post(reverse("rdv-list"), {
-        "debut": datetime(2021,1,1, hour=10, tzinfo=pytz.UTC),
-        "fin": datetime(2021,1,1, hour=10, minute=20, tzinfo=pytz.UTC),
+        "debut": datetime(2021, 1, 1, hour=10, tzinfo=pytz.UTC),
+        "fin": datetime(2021, 1, 1, hour=10, minute=20, tzinfo=pytz.UTC),
         "commentaire": "", "patient": patient1_ortho1.id,
         "confirme": False
     })
@@ -137,8 +138,8 @@ def test_overlap_rdv(ortho1_client, ortho_1):
         patient__details__ortho=ortho_1
     )
     res = ortho1_client.post(reverse("rdv-list"), {
-        "debut": datetime(2021,1,1, hour=9, minute=30, tzinfo=pytz.UTC),
-        "fin": datetime(2021,1,1, hour=10, minute=10, tzinfo=pytz.UTC),
+        "debut": datetime(2021, 1, 1, hour=9, minute=30, tzinfo=pytz.UTC),
+        "fin": datetime(2021, 1, 1, hour=10, minute=10, tzinfo=pytz.UTC),
         "commentaire": "", "patient": PatientFactory(details__ortho=ortho_1).id,
         "confirme": False
     })
@@ -156,8 +157,8 @@ def test_overlap_abs(ortho1_client, ortho_1):
         ortho=ortho_1
     )
     res = ortho1_client.post(reverse("rdv-list"), {
-        "debut": datetime(2021,1,1, hour=9, minute=30, tzinfo=pytz.UTC),
-        "fin": datetime(2021,1,1, hour=10, minute=10, tzinfo=pytz.UTC),
+        "debut": datetime(2021, 1, 1, hour=9, minute=30, tzinfo=pytz.UTC),
+        "fin": datetime(2021, 1, 1, hour=10, minute=10, tzinfo=pytz.UTC),
         "commentaire": "", "patient": PatientFactory(details__ortho=ortho_1).id,
         "confirme": False
     })

@@ -10,7 +10,7 @@ from api.core.validators.others import numero_tel_validator
 
 class UserManager(BaseUserManager):
     def create_user(self, nom, prenom, email, numero_tel="", password=None
-                    , is_active=False, is_admin=False, is_ortho=False ):
+                    , is_active=False, is_admin=False, is_ortho=False):
         user_obj = self.model(prenom=prenom, nom=nom, is_active=is_active,
                               is_admin=is_admin, is_ortho=is_ortho,
                               numero_tel=numero_tel)
@@ -19,13 +19,12 @@ class UserManager(BaseUserManager):
         user_obj.save()
         return user_obj
 
-
     def create_superuser(self, nom, prenom, email, numero_tel, password):
         super_user = self.create_user(nom, prenom, email, numero_tel, password,
-                                      is_active=True, is_admin=True, is_ortho=False)
+                                      is_active=True, is_admin=True,
+                                      is_ortho=False)
         super_user.is_superuser = True
         return super_user
-
 
     def create(self, **kwargs):
         return self.create_user(**kwargs)
@@ -38,7 +37,8 @@ class User(AbstractBaseUser, BaseModel):
     password = models.CharField(max_length=128)
     nom = models.CharField(max_length=20)
     prenom = models.CharField(max_length=20)
-    numero_tel = models.CharField(max_length=10, blank=True, validators=[numero_tel_validator])
+    numero_tel = models.CharField(max_length=10, blank=True,
+                                  validators=[numero_tel_validator])
     email = models.EmailField(unique=True, max_length=255, error_messages={
         "unique": "Cette adresse email existe déjà"
     })
@@ -62,10 +62,11 @@ class User(AbstractBaseUser, BaseModel):
 
     def activate(self):
         if self.is_active is True:
-            raise ValidationError("Le patient est déjà active", code="already-activated")
+            raise ValidationError("Le patient est déjà active",
+                                  code="already-activated")
         self.is_active = True
 
-    def clean_prenom(self,value, old_value):
+    def clean_prenom(self, value, old_value):
         return value.title()
 
     def clean_nom(self, value, old_value):
@@ -76,8 +77,6 @@ class User(AbstractBaseUser, BaseModel):
 
     def __str__(self):
         return self.nom
-
-
 
     @property
     def group_name(self):
