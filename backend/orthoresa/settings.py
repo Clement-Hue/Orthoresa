@@ -31,7 +31,7 @@ DOMAIN = "orthoresa.fr"
 SITE_NAME = "Orthoresa"
 
 
-# supposé envoyé un mail en cas d'erreur
+# supposé envoyer un mail en cas d'erreur
 ADMINS = [('clement', 'clementhuee@gmail.com')]
 
 ALLOWED_HOSTS = ["localhost", "application"]
