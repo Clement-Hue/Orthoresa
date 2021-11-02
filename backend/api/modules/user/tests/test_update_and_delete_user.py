@@ -6,11 +6,12 @@ from api.modules.user.models import User
 
 
 @pytest.mark.django_db
-def test_update_user(ortho1_client, ortho_1):
-    res = ortho1_client.put(reverse("user-detail", args=['me']), {
-        "prenom": "gérard", "nom": "falo", "email": "falo@hotmail.fr",
-        "numero_tel": ""
-    })
+def test_update_user(ortho1_client, ortho_1, django_assert_num_queries):
+    with django_assert_num_queries(4):
+        res = ortho1_client.put(reverse("user-detail", args=['me']), {
+            "prenom": "gérard", "nom": "falo", "email": "falo@hotmail.fr",
+            "numero_tel": ""
+        })
     ortho_1.refresh_from_db()
     assert res.status_code == 200
     assert ortho_1.prenom == "Gérard"
