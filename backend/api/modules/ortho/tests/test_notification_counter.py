@@ -106,6 +106,23 @@ async def test_get_notif_rdv_deleted(ortho_1_socket: WebsocketCommunicator,
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
+async def test_get_notif_rdv_deleted_after_patient_deletion(ortho_1_socket: WebsocketCommunicator,
+                                     patient1_ortho1):
+    await sync_to_async(RdvFactory)(patient=patient1_ortho1,
+                                          confirme=False,
+                                          debut=datetime(3000, 10, 10,
+                                                         tzinfo=pytz.UTC))
+    await ortho_1_socket.connect()
+    data = await ortho_1_socket.receive_json_from()
+    assert data["counters"]["rdv"] == 1
+    await sync_to_async(patient1_ortho1.delete)()
+    data = await ortho_1_socket.receive_json_from()
+    assert data["counters"]["rdv"] == 0
+    await ortho_1_socket.disconnect()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.asyncio
 async def test_register_patient_notification(
         ortho_1_socket: WebsocketCommunicator, ortho_1, api_client):
     await ortho_1_socket.connect()
