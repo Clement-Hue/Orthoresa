@@ -38,3 +38,7 @@ class RendezVous(EventModel):
 
     def __str__(self):
         return self.patient.nom
+
+    @property
+    def ortho(self):
+        return self.patient.details.ortho

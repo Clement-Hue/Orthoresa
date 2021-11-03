@@ -18,6 +18,10 @@ class Patient(User):
 
     objects = PatientManager()
 
+    @property
+    def ortho(self):
+        return self.details.ortho
+
 
 class PatientDetails(BaseModel):
     class Meta:
@@ -31,6 +35,7 @@ class PatientDetails(BaseModel):
     rdv_duration = models.DurationField(default=timedelta(minutes=30),
                                         validators=[rdv_duration_validator])
     pseudo = models.CharField(default='', max_length=255)
+
 
     def __str__(self):
         return self.patient.nom

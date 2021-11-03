@@ -23,5 +23,5 @@ def rdv_notif(rdv: RendezVous, ortho: Ortho):
 @receiver([post_save, pre_delete], sender=RendezVous,
           dispatch_uid="rdv_counter")
 def rdv_counter(sender, instance, **kwargs):
-    ortho = instance.patient.details.ortho
+    ortho = instance.ortho
     transaction.on_commit(lambda: rdv_notif(instance, ortho))

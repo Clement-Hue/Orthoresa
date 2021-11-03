@@ -10,7 +10,7 @@ from api.modules.patient.models import Patient
 def patient_notif(patient: Patient):
     channel_layer = get_channel_layer()
     async_to_sync(channel_layer.group_send)(
-        patient.details.ortho.group_name,
+        patient.ortho.group_name,
         {
             "type": "counters",
             "counters": ["patient"]
