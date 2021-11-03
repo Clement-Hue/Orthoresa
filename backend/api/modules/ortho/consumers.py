@@ -1,6 +1,6 @@
-from asgiref.sync import sync_to_async, async_to_sync
+from asgiref.sync import async_to_sync
 
-from api.core.querysets import get_nb_new_rdv, get_nb_new_patient
+from api.modules.ortho.Counters import Counters
 from orthoresa.mixins import JsonWebsocket
 
 RDV_CANCELED = "RDV_CANCELED"
@@ -20,28 +20,13 @@ class OrthoConsumer(JsonWebsocket):
                 user.group_name,
                 self.channel_name
             )
-            self.counters({"counters": ["rdv", "patient"]})
+            self._counters = Counters(user)
+            self._counters.has_changed(
+                lambda counters: self.send_json({"counters": counters})
+            )
 
     def counters(self, args):
-        counters = args.get("counters")
-        self.send_json({
-            "counters": {
-                "patient": self.get_patient_counter(
-                    "patient" in counters),
-                "rdv": self.get_rdv_counter(
-                    "rdv" in counters)
-            }
-        })
-
-    def get_rdv_counter(self, update=True):
-        if update or not hasattr(self, "rdv_counter"):
-            self.rdv_counter = get_nb_new_rdv(self.scope["user"])
-        return self.rdv_counter
-
-    def get_patient_counter(self, update=True):
-        if update or not hasattr(self, "patient_counter"):
-            self.patient_counter = get_nb_new_patient(self.scope["user"])
-        return self.patient_counter
+        self._counters.refresh(args.get("counters"))
 
     def ortho_notification(self, message):
         self.send_json(message)
