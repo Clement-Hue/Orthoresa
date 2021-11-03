@@ -1,41 +1,54 @@
-from asgiref.sync import sync_to_async, async_to_sync
+from asgiref.sync import sync_to_async
 
-from api.modules.ortho.utils.counters_cache import CountersCache
+from api.core.querysets import get_nb_new_rdv, get_nb_new_patient
 from orthoresa.mixins import JsonWebsocket
 
 RDV_CANCELED = "RDV_CANCELED"
 RDV_CREATED = "RDV_CREATED"
 NEW_PATIENT = "NEW_PATIENT"
 
+
 class OrthoConsumer(JsonWebsocket):
 
-    def connect(self):
+    async def connect(self):
         user = self.scope['user']
         if user.is_anonymous or not user.is_ortho:
-            self.close()
+            await self.close()
         else:  # on connecte l'ortho au websocket pour qu'elle puisse recevoir les notifications
-            self.accept()
-            async_to_sync(self.channel_layer.group_add)(
+            await self.accept()
+            await self.channel_layer.group_add(
                 user.group_name,
                 self.channel_name
             )
-            self.counter_cache = CountersCache(user)
-            self.counter_cache.has_changed(
-                lambda counters:  self.send_json({"counters": counters})
-            )
+            await self.counters({"counters": ["rdv", "patient"]})
 
-    def save_value(self, args):
-        self.counter_cache.update_cache_value(args.get("value"))
+    async def counters(self, args):
+        counters = args.get("counters")
+        await self.send_json({
+            "counters": {
+                "patient": await sync_to_async(self.get_patient_counter)(
+                    "patient" in counters),
+                "rdv": await sync_to_async(self.get_rdv_counter)(
+                    "rdv" in counters)
+            }
+        })
 
-    def delete_value(self, args):
-        self.counter_cache.remove_from_cache(args.get("value"))
+    def get_rdv_counter(self, update=True):
+        if update or not hasattr(self, "rdv_counter"):
+            self.rdv_counter = get_nb_new_rdv(self.scope["user"])
+        return self.rdv_counter
 
-    def ortho_notification(self, message):
-        self.send_json(message)
+    def get_patient_counter(self, update=True):
+        if update or not hasattr(self, "patient_counter"):
+            self.patient_counter = get_nb_new_patient(self.scope["user"])
+        return self.patient_counter
 
-    def disconnect(self, code):
+    async def ortho_notification(self, message):
+        await self.send_json(message)
+
+    async def disconnect(self, code):
         if not self.scope["user"].is_anonymous:
-            async_to_sync(self.channel_layer.group_discard)(
+            await self.channel_layer.group_discard(
                 self.scope['user'].group_name,
                 self.channel_name
             )

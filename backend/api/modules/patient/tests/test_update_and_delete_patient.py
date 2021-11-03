@@ -20,7 +20,7 @@ def test_delete_patient(ortho1_client, ortho_1):
 def test_partial_update_patient(ortho1_client, ortho_1,
                                 django_assert_num_queries):
     pat = PatientFactory(details__ortho=ortho_1)
-    with django_assert_num_queries(10):
+    with django_assert_num_queries(9):
         res = ortho1_client.patch(reverse("patient-detail", args=[pat.id]), {
             "details": {"rdvDuration": "00:15:00", "pseudo": "titi"}
         })

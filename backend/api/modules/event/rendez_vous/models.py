@@ -24,10 +24,6 @@ class RendezVous(EventModel):
 
     DUREE_RDV_DEFAULT = timedelta(minutes=30)
 
-    @property
-    def ortho(self):
-        return self.patient.details.ortho
-
     def clean_confirme(self, value, old_value):
         if old_value is True and value is False:
             raise ValidationError('On ne peut déconfirmer un rendez-vous',
