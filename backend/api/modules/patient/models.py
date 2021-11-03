@@ -18,6 +18,10 @@ class Patient(User):
 
     objects = PatientManager()
 
+    @property
+    def ortho(self):
+        return self.details.ortho
+
 
 class PatientDetails(BaseModel):
     class Meta:

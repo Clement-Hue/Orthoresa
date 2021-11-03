@@ -5,5 +5,4 @@ class ApiConfig(AppConfig):
     name = 'api'
 
     def ready(self):
-        from .modules.event.rendez_vous import signals
-        from .modules.patient import signals
+        from .modules.ortho import signals

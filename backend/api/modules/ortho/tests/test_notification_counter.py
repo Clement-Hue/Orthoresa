@@ -13,7 +13,6 @@ from api.modules.patient.factories import PatientFactory
 
 
 @pytest.mark.django_db(transaction=True)
-@freeze_time("2021-10-08")
 @pytest.mark.asyncio
 async def test_get_notif_rdv_created(ortho_1_socket: WebsocketCommunicator,
                                      ortho_1):
@@ -22,7 +21,7 @@ async def test_get_notif_rdv_created(ortho_1_socket: WebsocketCommunicator,
     data = await ortho_1_socket.receive_json_from()
     assert data["counters"]["rdv"] == 0
     await sync_to_async(RdvFactory)(patient=patient, confirme=False,
-                                    debut=datetime(2021, 10, 10,
+                                    debut=datetime(3000, 10, 10,
                                                    tzinfo=pytz.UTC))
     data = await ortho_1_socket.receive_json_from()
     assert data["counters"]["rdv"] == 1
@@ -30,13 +29,12 @@ async def test_get_notif_rdv_created(ortho_1_socket: WebsocketCommunicator,
 
 
 @pytest.mark.django_db(transaction=True)
-@freeze_time("2021-10-08")
 @pytest.mark.asyncio
 async def test_get_notif_rdv_change_confirme_false(
         ortho_1_socket: WebsocketCommunicator, ortho_1):
     rdv = await sync_to_async(RdvFactory)(patient__details__ortho=ortho_1,
                                           confirme=True,
-                                          debut=datetime(2021, 10, 10,
+                                          debut=datetime(3000, 10, 10,
                                                          tzinfo=pytz.UTC))
     await ortho_1_socket.connect()
     data = await ortho_1_socket.receive_json_from()
@@ -49,13 +47,12 @@ async def test_get_notif_rdv_change_confirme_false(
 
 
 @pytest.mark.django_db(transaction=True)
-@freeze_time("2021-10-08")
 @pytest.mark.asyncio
 async def test_get_notif_rdv_change_confirme_true(
         ortho_1_socket: WebsocketCommunicator, ortho_1):
     rdv = await sync_to_async(RdvFactory)(patient__details__ortho=ortho_1,
                                           confirme=False,
-                                          debut=datetime(2021, 10, 10,
+                                          debut=datetime(3000, 10, 10,
                                                          tzinfo=pytz.UTC))
     await ortho_1_socket.connect()
     data = await ortho_1_socket.receive_json_from()
@@ -68,13 +65,12 @@ async def test_get_notif_rdv_change_confirme_true(
 
 
 @pytest.mark.django_db(transaction=True)
-@freeze_time("2021-10-08")
 @pytest.mark.asyncio
 async def test_get_notif_rdv_change_debut(ortho_1_socket: WebsocketCommunicator,
                                           ortho_1):
     rdv = await sync_to_async(RdvFactory)(patient__details__ortho=ortho_1,
                                           confirme=False,
-                                          debut=datetime(2021, 10, 10,
+                                          debut=datetime(3000, 10, 10,
                                                          tzinfo=pytz.UTC))
     await ortho_1_socket.connect()
     data = await ortho_1_socket.receive_json_from()
@@ -87,13 +83,12 @@ async def test_get_notif_rdv_change_debut(ortho_1_socket: WebsocketCommunicator,
 
 
 @pytest.mark.django_db(transaction=True)
-@freeze_time("2021-10-08")
 @pytest.mark.asyncio
 async def test_get_notif_rdv_deleted(ortho_1_socket: WebsocketCommunicator,
                                      ortho_1):
     rdv = await sync_to_async(RdvFactory)(patient__details__ortho=ortho_1,
                                           confirme=False,
-                                          debut=datetime(2021, 10, 10,
+                                          debut=datetime(3000, 10, 10,
                                                          tzinfo=pytz.UTC))
     await ortho_1_socket.connect()
     data = await ortho_1_socket.receive_json_from()
@@ -182,7 +177,6 @@ async def test_get_no_notif_ortho_created(ortho_1_socket: WebsocketCommunicator,
 
 
 @pytest.mark.django_db(transaction=True)
-@freeze_time("2021-10-08")
 @pytest.mark.asyncio
 async def test_get_notif_patient_and_rdv(ortho_1_socket: WebsocketCommunicator,
                                          ortho_1):
@@ -190,7 +184,7 @@ async def test_get_notif_patient_and_rdv(ortho_1_socket: WebsocketCommunicator,
                                               is_active=False)
     await sync_to_async(RdvFactory)(patient__details__ortho=ortho_1,
                                     confirme=False,
-                                    debut=datetime(2021, 10, 10,
+                                    debut=datetime(3000, 10, 10,
                                                    tzinfo=pytz.UTC))
     await ortho_1_socket.connect()
     data = await ortho_1_socket.receive_json_from()
@@ -200,4 +194,20 @@ async def test_get_notif_patient_and_rdv(ortho_1_socket: WebsocketCommunicator,
     data = await ortho_1_socket.receive_json_from()
     assert data["counters"]["patient"] == 0
     assert data["counters"]["rdv"] == 1
+    await ortho_1_socket.disconnect()
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.asyncio
+async def test_get_no_notif_because_counter_unchanged(
+        ortho_1_socket: WebsocketCommunicator,
+        ortho_1):
+    rdv = await sync_to_async(RdvFactory)(patient__details__ortho=ortho_1,
+                                          confirme=True,
+                                          debut=datetime(2021, 10, 10,
+                                                         tzinfo=pytz.UTC))
+    await ortho_1_socket.connect()
+    data = await ortho_1_socket.receive_json_from()
+    assert data["counters"]["rdv"] == 0
+    await sync_to_async(rdv.delete)()
+    assert await ortho_1_socket.receive_nothing()
     await ortho_1_socket.disconnect()
