@@ -34,7 +34,7 @@ class RendezVous(EventModel):
         return self.patient.details.ortho
 
     def owner(self, user: User):
-        return self.patient.id == user.id or self.patient.details.ortho.id == user.id
+        return self.patient_id == user.id or self.patient.details.ortho_id == user.id
 
     def __str__(self):
         return self.patient.nom
