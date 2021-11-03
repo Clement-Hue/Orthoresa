@@ -201,3 +201,19 @@ async def test_get_notif_patient_and_rdv(ortho_1_socket: WebsocketCommunicator,
     assert data["counters"]["patient"] == 0
     assert data["counters"]["rdv"] == 1
     await ortho_1_socket.disconnect()
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.asyncio
+async def test_get_no_notif_because_counter_unchanged(
+        ortho_1_socket: WebsocketCommunicator,
+        ortho_1):
+    rdv = await sync_to_async(RdvFactory)(patient__details__ortho=ortho_1,
+                                          confirme=True,
+                                          debut=datetime(2021, 10, 10,
+                                                         tzinfo=pytz.UTC))
+    await ortho_1_socket.connect()
+    data = await ortho_1_socket.receive_json_from()
+    assert data["counters"]["rdv"] == 0
+    await sync_to_async(rdv.delete)()
+    assert await ortho_1_socket.receive_nothing()
+    await ortho_1_socket.disconnect()
