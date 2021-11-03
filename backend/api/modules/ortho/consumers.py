@@ -1,5 +1,6 @@
 from asgiref.sync import sync_to_async, async_to_sync
 
+from api.modules.ortho.signals import ObjectSerializer
 from api.modules.ortho.utils.counters_cache import CountersCache
 from orthoresa.mixins import JsonWebsocket
 
@@ -25,7 +26,11 @@ class OrthoConsumer(JsonWebsocket):
             )
 
     def save_value(self, args):
-        self.counter_cache.update_cache_value(args.get("value"))
+        Class = args.get("class")
+        data = args.get("value")
+        ObjectSerializer(model=Class, data=data)
+        object = Class(**data)
+        self.counter_cache.update_cache_value(object)
 
     def delete_value(self, args):
         self.counter_cache.remove_from_cache(args.get("value"))
