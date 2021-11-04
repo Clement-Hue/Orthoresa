@@ -1,9 +1,9 @@
 import {
-    within, RenderResult, screen, waitFor, fireEvent, prettyDOM, waitForElementToBeRemoved,
+    within, RenderResult, screen, waitFor, fireEvent, waitForElementToBeRemoved,
 } from '@testing-library/react';
 import React from 'react';
 import { Router } from 'react-router-dom';
-import { renderWithStore } from 'test-utils';
+import { mockServError, renderWithStore } from 'test-utils';
 import { mocked } from 'ts-jest/utils';
 import { createMemoryHistory, MemoryHistory } from 'history';
 import ComptePage from './ComptePage';
@@ -41,6 +41,18 @@ describe('test page account', () => {
     });
 
     describe('Personal information', () => {
+        function changeInfo(label: string, dataAttr: keyof typeof data, value: string) {
+            const row = fixture.getByRole('row', {
+                name: new RegExp(`${label} ${data[dataAttr]}`, 'i'),
+            });
+            const editButton = within(row).getByRole('button', { name: /edit/i });
+            fireEvent.click(editButton);
+            const textBox = within(row).getByRole('textbox') as HTMLInputElement;
+            expect(textBox.value).toEqual(data[dataAttr]);
+            fireEvent.change(textBox, { target: { value } });
+            return row;
+        }
+
         it('should get user info displayed', async () => {
             const { queryByText } = fixture;
             await waitFor(() => {
@@ -58,20 +70,16 @@ describe('test page account', () => {
             ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should edit the %s', async (label, attr, value) => {
             const dataAttr = attr as keyof UserData;
-            const row = fixture.getByRole('row', {
-                name: new RegExp(`${label} ${data[dataAttr]}`, 'i'),
-            });
-            const editButton = within(row).getByRole('button', { name: /edit/i });
-            fireEvent.click(editButton);
-            const textBox = within(row).getByRole('textbox') as HTMLInputElement;
-            expect(textBox.value).toEqual(data[dataAttr]);
-            fireEvent.change(textBox, { target: { value } });
+            const row = changeInfo(label, dataAttr, value);
             const validateButton = within(row).getByRole('button', {
                 name: /validate/i,
             });
             fireEvent.click(validateButton);
             await waitFor(() => {
                 expect(within(row).queryByText(value)).toBeInTheDocument();
+                expect(screen.queryByRole('alert', {
+                    name: 'valider',
+                })).toBeInTheDocument();
             });
             expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
             expect(mockApi.updateUser).toHaveBeenCalledWith({
@@ -84,15 +92,53 @@ describe('test page account', () => {
             ['prénom', 'prenom', 'Paul'],
             ['adresse email', 'email', 'paul@hotmail.fr'],
             ['numéro de téléphone', 'numeroTel', '0647852162'],
+        ])('should handle serveur error of %s', async (label, attr, value) => {
+            const dataAttr = attr as keyof UserData;
+            const row = changeInfo(label, dataAttr, value);
+            mockApi.updateUser.mockRejectedValue(mockServError({ msg: `${label} invalid`, field: attr }));
+            const validateButton = within(row).getByRole('button', {
+                name: /validate/i,
+            });
+            fireEvent.click(validateButton);
+            await waitFor(() => {
+                expect(within(row).queryByText(data[dataAttr]!)).toBeInTheDocument();
+                const alert = screen.queryByRole('alert', {
+                    name: 'erreur',
+                });
+                expect(alert).toBeInTheDocument();
+                expect(alert).toHaveTextContent(`${label} invalid`);
+            });
+            expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
+            expect(mockApi.updateUser).toHaveBeenCalledWith({
+                ...data, [dataAttr]: value,
+            });
+        });
+
+        it.each([
+            ['nom', 'nom'],
+            ['prénom', 'prenom'],
+            ['adresse email', 'email'],
+            ['numéro de téléphone', 'numeroTel'],
+        ])('should reset the value if the field %s is validated empty', async (label, attr) => {
+            const dataAttr = attr as keyof UserData;
+            const row = changeInfo(label, dataAttr, '');
+            const validateButton = within(row).getByRole('button', {
+                name: /validate/i,
+            });
+            fireEvent.click(validateButton);
+            expect(within(row).queryByText(data[dataAttr]!)).toBeInTheDocument();
+            expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
+            expect(mockApi.updateUser).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ['nom', 'nom', 'Riou'],
+            ['prénom', 'prenom', 'Paul'],
+            ['adresse email', 'email', 'paul@hotmail.fr'],
+            ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should cancel the edition of %s', (label, attr, value) => {
             const dataAttr = attr as keyof UserData;
-            const row = fixture.getByRole('row', {
-                name: new RegExp(`${label} ${data[dataAttr]}`, 'i'),
-            });
-            const editButton = within(row).getByRole('button', { name: /edit/i });
-            fireEvent.click(editButton);
-            const textBox = within(row).getByRole('textbox') as HTMLInputElement;
-            fireEvent.change(textBox, { target: { value } });
+            const row = changeInfo(label, dataAttr, '');
             const cancelButton = within(row).getByRole('button', {
                 name: /cancel/i,
             });

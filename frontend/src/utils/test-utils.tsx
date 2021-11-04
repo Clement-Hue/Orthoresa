@@ -16,7 +16,15 @@ function renderWithStore(
     return rtlRender(ui, { wrapper: Wrapper, ...renderOptions });
 }
 
+function mockServError(...err: {msg: string, field?: string}[]) {
+    return {
+        response: {
+            data: { errors: err.map((e) => ({ message: e.msg, field: e.field })) },
+        },
+    };
+}
+
 // re-export everything
 export * from '@testing-library/react';
 // override render method
-export { renderWithStore };
+export { renderWithStore, mockServError };

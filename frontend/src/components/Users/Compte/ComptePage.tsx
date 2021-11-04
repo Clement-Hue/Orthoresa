@@ -41,6 +41,7 @@ class ComptePage extends Component<Props, State> {
 
     /**
      * Passse d'un tab à un autre
+     * @param event
      * @param tabValue: numéro du tab selectionné
      */
     handleTabChange = (event: React.ChangeEvent<{}>, tabValue: number) => {
