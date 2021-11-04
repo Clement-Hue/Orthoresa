@@ -13,7 +13,7 @@ volumes/
 staticfiles/
 db.json
 dump.sql
-.idea
+**/.idea
 .vscode
 *.pem
 

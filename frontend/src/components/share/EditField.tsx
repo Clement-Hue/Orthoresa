@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
+    IconButton,
     Input, TableCell,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
@@ -8,20 +9,12 @@ import {
 } from '@material-ui/icons';
 import { Tooltip } from '#share';
 
-const styles = (theme: any) => ({
-    button: {
-        cursor: 'pointer',
-    },
+const styles = () => ({
     checkButton: {
-        cursor: 'pointer',
         color: 'green',
-        marginRight: theme.spacing(1),
-        fontSize: 30,
     },
     cancelButton: {
-        cursor: 'pointer',
         color: 'red',
-        fontSize: 30,
     },
 });
 
@@ -71,14 +64,22 @@ const EditField: React.FC<Props> = ({
                                 value={value}
                                 onChange={(e) => setValue(e.target.value)}
                             />
-                            <CheckCircle
-                                className={classes.checkButton}
+                            <IconButton
                                 onClick={onClick}
-                            />
-                            <Cancel
-                                className={classes.cancelButton}
+                                aria-label="validate"
+                            >
+                                <CheckCircle
+                                    className={classes.checkButton}
+                                />
+                            </IconButton>
+                            <IconButton
                                 onClick={cancelEdit}
-                            />
+                                aria-label="cancel"
+                            >
+                                <Cancel
+                                    className={classes.cancelButton}
+                                />
+                            </IconButton>
                         </>
                     )
                     : (
@@ -88,10 +89,12 @@ const EditField: React.FC<Props> = ({
                     )}
             </InputCell>
             <TableCell>
-                <Edit
-                    className={classes.button}
+                <IconButton
                     onClick={openEdit}
-                />
+                    aria-label="edit"
+                >
+                    <Edit />
+                </IconButton>
             </TableCell>
         </>
     );

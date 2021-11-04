@@ -14,7 +14,6 @@
     "@material-ui/icons": "^4.9.1",
     "@material-ui/lab": "^4.0.0-alpha.55",
     "@svgr/webpack": "4.3.3",
-    "@testing-library/jest-dom": "^4.2.4",
     "@testing-library/user-event": "^7.2.1",
     "@types/fullcalendar": "^3.8.0",
     "@types/moment-duration-format": "^2.2.2",
@@ -92,6 +91,7 @@
     "semver": "6.3.0",
     "style-loader": "0.23.1",
     "terser-webpack-plugin": "2.3.4",
+    "ts-jest": "^27.0.7",
     "ts-pnp": "1.1.5",
     "typescript": "^3.9.5",
     "url-loader": "2.3.0",
@@ -132,6 +132,16 @@
         "error",
         4
       ],
+      "import/no-extraneous-dependencies": [
+        "error",
+        {
+          "devDependencies": [
+            "**/*.test.ts*",
+            "**/*.spec.ts*",
+            "**/test-utils.ts*"
+          ]
+        }
+      ],
       "react/no-unescaped-entities": "off",
       "import/no-unresolved": "off",
       "no-var": "error",
@@ -161,67 +171,13 @@
       "last 1 safari version"
     ]
   },
-  "jest": {
-    "roots": [
-      "<rootDir>/src"
-    ],
-    "collectCoverageFrom": [
-      "src/**/*.{js,jsx,ts,tsx}",
-      "!src/**/*.d.ts"
-    ],
-    "setupFiles": [
-      "react-app-polyfill/jsdom"
-    ],
-    "setupFilesAfterEnv": [
-      "<rootDir>/src/setupTests.js"
-    ],
-    "testMatch": [
-      "<rootDir>/src/**/__tests__/**/*.{js,jsx,ts,tsx}",
-      "<rootDir>/src/**/*.{spec,test}.{js,jsx,ts,tsx}"
-    ],
-    "testEnvironment": "jest-environment-jsdom-fourteen",
-    "transform": {
-      "^.+\\.(js|jsx|ts|tsx)$": "<rootDir>/node_modules/babel-jest",
-      "^.+\\.css$": "<rootDir>/config/jest/cssTransform.js",
-      "^(?!.*\\.(js|jsx|ts|tsx|css|json)$)": "<rootDir>/config/jest/fileTransform.js"
-    },
-    "transformIgnorePatterns": [
-      "[/\\\\]node_modules[/\\\\].+\\.(js|jsx|ts|tsx)$",
-      "^.+\\.module\\.(css|sass|scss)$"
-    ],
-    "modulePaths": [],
-    "moduleNameMapper": {
-      "^react-native$": "react-native-web",
-      "^.+\\.module\\.(css|sass|scss)$": "identity-obj-proxy",
-      "^#components(.*)$": "<rootDir>/src/components$1",
-      "^#api(.*)$": "<rootDir>/src/components/api$1",
-      "^#helper(.*)$": "<rootDir>/src/components/helpers$1",
-      "^#share(.*)$": "<rootDir>/src/components/share$1",
-      "^#actions(.*)$": "<rootDir>/src/components/store/actions$1"
-    },
-    "moduleFileExtensions": [
-      "web.js",
-      "js",
-      "web.ts",
-      "ts",
-      "web.tsx",
-      "tsx",
-      "json",
-      "web.jsx",
-      "jsx",
-      "node"
-    ],
-    "watchPlugins": [
-      "jest-watch-typeahead/filename",
-      "jest-watch-typeahead/testname"
-    ]
-  },
   "babel": {
     "presets": [
       "react-app"
     ]
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^5.15.0",
     "@testing-library/react": "^10.2.1",
     "@types/jest": "^25.2.3",
     "@types/react-redux": "^7.1.9",

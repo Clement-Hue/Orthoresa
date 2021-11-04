@@ -52,7 +52,7 @@ const TabContainer: React.FC<Props> = ({
         </Tabs>
         <Grid xs={7} item>
 
-            <TabPanel value={tabValue} index={0}>
+            <TabPanel value={tabValue} index={0} aria-label="info-perso">
                 <InfoPerso
                     handleSubmit={updateUserData}
                     handleDeleteCompte={handleDeleteCompte}
