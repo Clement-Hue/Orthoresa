@@ -2,12 +2,14 @@ import {
     within, RenderResult, screen, waitFor, fireEvent, prettyDOM, waitForElementToBeRemoved,
 } from '@testing-library/react';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { Router } from 'react-router-dom';
 import { renderWithStore } from 'test-utils';
 import { mocked } from 'ts-jest/utils';
+import { createMemoryHistory, MemoryHistory } from 'history';
 import ComptePage from './ComptePage';
 import * as api from '#api';
 import { UserData } from '#types';
+import routes from '#components/Routes';
 
 jest.mock('#api');
 const mockApi = mocked(api);
@@ -15,9 +17,12 @@ const mockApi = mocked(api);
 describe('test page account', () => {
     let data: UserData;
     let fixture: RenderResult;
+    let history!: MemoryHistory<unknown>;
+
     afterEach(() => {
         jest.clearAllMocks();
     });
+
     beforeEach(() => {
         data = {
             nom: 'Houl',
@@ -25,17 +30,18 @@ describe('test page account', () => {
             prenom: 'Pierre',
             numeroTel: '0647524585',
         };
+        history = createMemoryHistory({ initialEntries: [routes.compte] });
         mockApi.getUserData.mockResolvedValue(data);
         mockApi.updateUser.mockImplementation((args) => Promise.resolve(args));
         fixture = renderWithStore(
-            <MemoryRouter>
+            <Router history={history}>
                 <ComptePage />
-            </MemoryRouter>,
+            </Router>,
         );
     });
 
     describe('Personal information', () => {
-        it('info displayed', async () => {
+        it('should get user info displayed', async () => {
             const { queryByText } = fixture;
             await waitFor(() => {
                 expect(queryByText(data.nom!)).toBeInTheDocument();
@@ -45,42 +51,54 @@ describe('test page account', () => {
             });
         });
 
-        it('should change the name', async () => {
+        it.each([
+            ['nom', 'nom', 'Riou'],
+            ['prénom', 'prenom', 'Paul'],
+            ['adresse email', 'email', 'paul@hotmail.fr'],
+            ['numéro de téléphone', 'numeroTel', '0647852162'],
+        ])('should edit the %s', async (label, attr, value) => {
+            const dataAttr = attr as keyof UserData;
             const row = fixture.getByRole('row', {
-                name: new RegExp(`nom ${data.nom}`, 'i'),
+                name: new RegExp(`${label} ${data[dataAttr]}`, 'i'),
             });
             const editButton = within(row).getByRole('button', { name: /edit/i });
             fireEvent.click(editButton);
             const textBox = within(row).getByRole('textbox') as HTMLInputElement;
-            expect(textBox.value).toEqual(data.nom);
-            fireEvent.change(textBox, { target: { value: 'falo' } });
+            expect(textBox.value).toEqual(data[dataAttr]);
+            fireEvent.change(textBox, { target: { value } });
             const validateButton = within(row).getByRole('button', {
                 name: /validate/i,
             });
             fireEvent.click(validateButton);
             await waitFor(() => {
-                expect(within(row).queryByText('falo')).toBeInTheDocument();
+                expect(within(row).queryByText(value)).toBeInTheDocument();
             });
             expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
             expect(mockApi.updateUser).toHaveBeenCalledWith({
-                ...data, nom: 'falo',
+                ...data, [dataAttr]: value,
             });
         });
 
-        it('should cancel the edition', () => {
+        it.each([
+            ['nom', 'nom', 'Riou'],
+            ['prénom', 'prenom', 'Paul'],
+            ['adresse email', 'email', 'paul@hotmail.fr'],
+            ['numéro de téléphone', 'numeroTel', '0647852162'],
+        ])('should cancel the edition of %s', (label, attr, value) => {
+            const dataAttr = attr as keyof UserData;
             const row = fixture.getByRole('row', {
-                name: new RegExp(`nom ${data.nom}`, 'i'),
+                name: new RegExp(`${label} ${data[dataAttr]}`, 'i'),
             });
             const editButton = within(row).getByRole('button', { name: /edit/i });
             fireEvent.click(editButton);
             const textBox = within(row).getByRole('textbox') as HTMLInputElement;
-            fireEvent.change(textBox, { target: { value: 'falo' } });
+            fireEvent.change(textBox, { target: { value } });
             const cancelButton = within(row).getByRole('button', {
                 name: /cancel/i,
             });
             fireEvent.click(cancelButton);
             expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
-            expect(within(row).queryByText(data.nom!)).toBeInTheDocument();
+            expect(within(row).queryByText(data[dataAttr]!)).toBeInTheDocument();
             expect(mockApi.updateUser).not.toHaveBeenCalled();
         });
     });
@@ -90,29 +108,27 @@ describe('test page account', () => {
             name: /êtes-vous sûr/i,
         });
 
-        it('should delete account', async () => {
-            const { getByRole } = fixture;
-            const deleteButton = getByRole('button', {
+        beforeEach(() => {
+            const deleteButton = fixture.getByRole('button', {
                 name: /supprimer mon compte/i,
             });
             fireEvent.click(deleteButton);
             expect(confirmDialog()).toBeInTheDocument();
-            const validateButton = getByRole('button', {
+        });
+
+        it('should delete account', async () => {
+            const validateButton = fixture.getByRole('button', {
                 name: /supprimer mon compte/i,
             });
             fireEvent.click(validateButton);
             expect(mockApi.deleteCompte).toHaveBeenCalled();
-            // TODO change history location
+            await waitFor(() => {
+                expect(history.location.pathname).toEqual(routes.home);
+            });
         });
 
         it('should cancel the deletion', async () => {
-            const { getByRole } = fixture;
-            const deleteButton = getByRole('button', {
-                name: /supprimer mon compte/i,
-            });
-            fireEvent.click(deleteButton);
-            expect(confirmDialog()).toBeInTheDocument();
-            const cancelButton = getByRole('button', {
+            const cancelButton = fixture.getByRole('button', {
                 name: /annuler/i,
             });
             fireEvent.click(cancelButton);
