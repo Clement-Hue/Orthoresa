@@ -26,6 +26,7 @@ describe('test page account', () => {
             numeroTel: '0647524585',
         };
         mockApi.getUserData.mockResolvedValue(data);
+        mockApi.updateUser.mockImplementation((args) => Promise.resolve(args));
         fixture = renderWithStore(
             <MemoryRouter>
                 <ComptePage />
@@ -33,30 +34,54 @@ describe('test page account', () => {
         );
     });
 
-    it('info displayed', async () => {
-        const { queryByText } = fixture;
-        await waitFor(() => {
-            expect(queryByText(data.nom!)).toBeInTheDocument();
-            expect(queryByText(data.prenom!)).toBeInTheDocument();
-            expect(queryByText(data.email!)).toBeInTheDocument();
-            expect(queryByText(data.numeroTel!)).toBeInTheDocument();
+    describe('Personal information', () => {
+        it('info displayed', async () => {
+            const { queryByText } = fixture;
+            await waitFor(() => {
+                expect(queryByText(data.nom!)).toBeInTheDocument();
+                expect(queryByText(data.prenom!)).toBeInTheDocument();
+                expect(queryByText(data.email!)).toBeInTheDocument();
+                expect(queryByText(data.numeroTel!)).toBeInTheDocument();
+            });
         });
-    });
 
-    it('should change the name', () => {
-        const row = fixture.getByRole('row', {
-            name: new RegExp(`nom ${data.nom}`, 'i'),
+        it('should change the name', async () => {
+            const row = fixture.getByRole('row', {
+                name: new RegExp(`nom ${data.nom}`, 'i'),
+            });
+            const editButton = within(row).getByRole('button', { name: /edit/i });
+            fireEvent.click(editButton);
+            const textBox = within(row).getByRole('textbox') as HTMLInputElement;
+            expect(textBox.value).toEqual(data.nom);
+            fireEvent.change(textBox, { target: { value: 'falo' } });
+            const validateButton = within(row).getByRole('button', {
+                name: /validate/i,
+            });
+            fireEvent.click(validateButton);
+            await waitFor(() => {
+                expect(within(row).queryByText('falo')).toBeInTheDocument();
+            });
+            expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
+            expect(mockApi.updateUser).toHaveBeenCalledWith({
+                ...data, nom: 'falo',
+            });
         });
-        const editButton = within(row).getByRole('button', { name: /edit/i });
-        fireEvent.click(editButton);
-        const textBox = within(row).getByDisplayValue(data.nom!) as HTMLInputElement;
-        fireEvent.change(textBox, { target: { value: 'falo' } });
-        const validateButton = within(row).getByRole('button', {
-            name: /validate/i,
-        });
-        fireEvent.click(validateButton);
-        expect(mockApi.updateUser).toHaveBeenCalledWith({
-            ...data, nom: 'falo',
+
+        it('should cancel the edition', () => {
+            const row = fixture.getByRole('row', {
+                name: new RegExp(`nom ${data.nom}`, 'i'),
+            });
+            const editButton = within(row).getByRole('button', { name: /edit/i });
+            fireEvent.click(editButton);
+            const textBox = within(row).getByRole('textbox') as HTMLInputElement;
+            fireEvent.change(textBox, { target: { value: 'falo' } });
+            const cancelButton = within(row).getByRole('button', {
+                name: /cancel/i,
+            });
+            fireEvent.click(cancelButton);
+            expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
+            expect(within(row).queryByText(data.nom!)).toBeInTheDocument();
+            expect(mockApi.updateUser).not.toHaveBeenCalled();
         });
     });
 
