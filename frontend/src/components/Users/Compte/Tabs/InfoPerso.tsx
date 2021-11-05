@@ -107,7 +107,7 @@ interface Props {
     handleCloseAlert: (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => void,
     classes: { [key:string]: string},
     successMessage: boolean,
-    errors?: ErrorUser,
+    errors?: ErrorUser | null,
     user?: UserData,
 }
 

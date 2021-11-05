@@ -7,7 +7,7 @@ import {
 } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
 import { InfoPerso, ChangePassword } from './Tabs';
-import { ChangeEvent, ErrorUser, UserData } from '#components/types';
+import { ErrorUser, UserData } from '#components/types';
 
 const Mytab = withStyles({
     root: {
@@ -36,8 +36,8 @@ const TabPanel: React.FC<{value:number, index:number}> = ({
 
 const TabContainer: React.FC<Props> = ({
     handleCloseAlert, errors, successMessage = false,
-    handleTabChange, tabValue, handleInputChange, updateUserData,
-    handleChangePassword, handleDeleteCompte, user,
+    handleTabChange, tabValue, updateUserData,
+    handleDeleteCompte, user,
 }) => (
     <Grid justifyContent="center" container>
         <Tabs
@@ -64,13 +64,7 @@ const TabContainer: React.FC<Props> = ({
             </TabPanel>
 
             <TabPanel value={tabValue} index={1}>
-                <ChangePassword
-                    handleCloseAlert={handleCloseAlert}
-                    successMessage={successMessage}
-                    errors={errors}
-                    handleChangePassword={handleChangePassword}
-                    handleInputChange={handleInputChange}
-                />
+                <ChangePassword />
             </TabPanel>
 
         </Grid>
@@ -78,14 +72,12 @@ const TabContainer: React.FC<Props> = ({
 );
 
 interface Props {
-    handleInputChange: (event: ChangeEvent) => void,
     handleDeleteCompte: () => void,
-    handleChangePassword: (event: React.FormEvent<HTMLFormElement>) => void,
     updateUserData: (value: string, fieldName: string) => void,
     handleCloseAlert: (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => void,
     handleTabChange: (event: React.ChangeEvent<{}>, tabValue: number) => void,
     successMessage?: boolean,
-    errors?: ErrorUser,
+    errors?: ErrorUser | null,
     tabValue: number,
     user?: UserData,
 }

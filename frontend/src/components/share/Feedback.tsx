@@ -41,7 +41,7 @@ const Feedback: React.FC<Props> = ({
 );
 
 interface Props {
-    errors?: {[key:string]: string | undefined},
+    errors?: {[key:string]: string | undefined} | null,
     show?: boolean,
     handleClose?: (event: React.SyntheticEvent<any, Event>, reason?: SnackbarCloseReason) => void,
 }

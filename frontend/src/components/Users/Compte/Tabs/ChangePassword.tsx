@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { withStyles } from '@material-ui/core';
+import { useFormik } from 'formik';
 import { PasswordForm, ButtonNormal, Feedback } from '#share';
-import { ChangeEvent, PasswordField } from '#types';
+import { PasswordField } from '#types';
+import * as api from '#api';
+import { formatServError, validateUser } from '#helpers';
 
 const styles = () => ({
     form: {
@@ -10,37 +13,65 @@ const styles = () => ({
 });
 
 const ChangePassword: React.FC<Props> = ({
-    handleChangePassword, errors, handleInputChange, classes, successMessage = false,
-    handleCloseAlert,
-}) => (
-    <form noValidate onSubmit={handleChangePassword}>
-        <Feedback
-            show={successMessage}
-            handleClose={handleCloseAlert}
-        />
-        <PasswordForm
-            classes={classes.form}
-            errors={errors}
-            handleInputChange={handleInputChange}
-            fields={[
-                PasswordField.CONFIRM_PASSWORD, PasswordField.OLD_PASSWORD, PasswordField.PASSWORD,
-            ]}
-        />
-        <div>
-            <ButtonNormal>
+    classes,
+}) => {
+    const [success, setSuccess] = useState(false);
+
+    const handleCloseAlert = (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => {
+        if (reason === 'clickaway') return;
+        setSuccess(false);
+    };
+
+    const formik = useFormik({
+        initialValues: {
+            oldPassword: '',
+            password: '',
+            confirmPassword: '',
+        },
+        validateOnChange: false,
+        validate({ oldPassword, password, confirmPassword }) {
+            const { err } = validateUser({ password, confirmPassword, oldPassword });
+            return err ?? {};
+        },
+        onSubmit: async ({ oldPassword, password }, formikHelpers) => {
+            try {
+                await api.changePassword({ oldPassword, password });
+                setSuccess(true);
+            } catch (err) {
+                formikHelpers.setErrors(formatServError(err));
+            }
+        },
+    });
+
+    return (
+        <form noValidate onSubmit={formik.handleSubmit}>
+            <Feedback
+                show={success}
+                handleClose={handleCloseAlert}
+            />
+            <PasswordForm
+                classes={classes.form}
+                errors={formik.errors}
+                handleInputChange={formik.handleChange}
+                handleBlur={formik.handleBlur}
+                touched={formik.touched}
+                values={formik.values}
+                fields={[
+                    PasswordField.CONFIRM_PASSWORD, PasswordField.OLD_PASSWORD,
+                    PasswordField.PASSWORD,
+                ]}
+            />
+            <div>
+                <ButtonNormal>
                 Enregistrer
-            </ButtonNormal>
-        </div>
-    </form>
-);
+                </ButtonNormal>
+            </div>
+        </form>
+    );
+};
 
 interface Props {
-    handleChangePassword: (event: React.FormEvent<HTMLFormElement>) => void,
-    handleInputChange: (event: ChangeEvent) => void,
-    handleCloseAlert: (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => void,
-    successMessage?: boolean,
-    errors?: { [key:string]: string | undefined},
-    classes: {[key:string]: string},
+    classes: {[key:string]: string}
 }
 
 export default withStyles(styles)(ChangePassword);

@@ -19,6 +19,13 @@ describe('test page account', () => {
     let fixture: RenderResult;
     let history!: MemoryHistory<unknown>;
 
+    const loadingUserData = () => waitFor(() => {
+        expect(fixture.queryByText(data.nom!)).toBeInTheDocument();
+        expect(fixture.queryByText(data.prenom!)).toBeInTheDocument();
+        expect(fixture.queryByText(data.email!)).toBeInTheDocument();
+        expect(fixture.queryByText(data.numeroTel!)).toBeInTheDocument();
+    });
+
     afterEach(() => {
         jest.clearAllMocks();
     });
@@ -38,9 +45,7 @@ describe('test page account', () => {
                 <ComptePage />
             </Router>,
         );
-        await waitFor(() => {
-            expect(mockApi.getUserData).toHaveBeenCalled();
-        });
+        await loadingUserData();
     });
 
     describe('Personal information', () => {
@@ -55,16 +60,6 @@ describe('test page account', () => {
             fireEvent.change(textBox, { target: { value } });
             return row;
         }
-
-        it('should get user info displayed', async () => {
-            const { queryByText } = fixture;
-            await waitFor(() => {
-                expect(queryByText(data.nom!)).toBeInTheDocument();
-                expect(queryByText(data.prenom!)).toBeInTheDocument();
-                expect(queryByText(data.email!)).toBeInTheDocument();
-                expect(queryByText(data.numeroTel!)).toBeInTheDocument();
-            });
-        });
 
         it.each([
             ['nom', 'nom', 'Riou'],
@@ -207,6 +202,9 @@ describe('test page account', () => {
     });
 
     describe('change password', () => {
+        const CURRENT_PASSWORD_LABEL = /mot de passe actuel/i;
+        const NEW_PASSWORD_LABEL = /^nouveau mot de passe/i;
+        const CONFIRM_PASSWORD_LABEL = /confirmez votre nouveau mot de passe/i;
         beforeEach(() => {
             fireEvent.click(
                 fixture.getByRole('tab', {
@@ -219,42 +217,53 @@ describe('test page account', () => {
             const { getByLabelText, getByRole, queryByRole } = fixture;
             const oldPassword = 'mypassword';
             const newPassword = 'new-password';
+            expect(queryByRole('alert', { name: 'valider' })).not.toBeInTheDocument();
             fireEvent.change(
-                getByLabelText(/mot de passe actuel/i),
+                getByLabelText(CURRENT_PASSWORD_LABEL),
                 { target: { value: oldPassword } },
             );
+            expect(getByLabelText(CURRENT_PASSWORD_LABEL)).toHaveValue(oldPassword);
             fireEvent.change(
-                getByLabelText(/^nouveau mot de passe/i),
+                getByLabelText(NEW_PASSWORD_LABEL),
                 { target: { value: newPassword } },
             );
+            expect(getByLabelText(NEW_PASSWORD_LABEL)).toHaveValue(newPassword);
             fireEvent.change(
-                getByLabelText(/confirmez votre nouveau mot de passe/i),
+                getByLabelText(CONFIRM_PASSWORD_LABEL),
                 { target: { value: newPassword } },
             );
+            expect(getByLabelText(NEW_PASSWORD_LABEL)).toHaveValue(newPassword);
             fireEvent.click(getByRole('button', { name: /enregistrer/i }));
-            expect(mockApi.changePassword).toHaveBeenCalledWith(
-                { oldPassword, password: newPassword },
-            );
             await waitFor(() => {
+                expect(mockApi.changePassword).toHaveBeenCalledWith(
+                    { oldPassword, password: newPassword },
+                );
                 expect(queryByRole('alert', { name: 'valider' })).toBeInTheDocument();
             });
         });
 
-        it('should warn field are required', () => {
-            const { getByRole, getByLabelText, getAllByText } = fixture;
+        it('should warn field are required', async () => {
+            const {
+                getByRole, getByLabelText, getAllByText, findAllByText,
+            } = fixture;
+            getByLabelText(CURRENT_PASSWORD_LABEL).focus();
+            getByLabelText(NEW_PASSWORD_LABEL).focus();
+            expect(await findAllByText(/ce champ est obligatoire/i)).toHaveLength(1);
             fireEvent.click(getByRole('button', { name: /enregistrer/i }));
-            expect(getByLabelText(/mot de passe actuel/i)).toBeInvalid();
-            expect(getAllByText(/ce champ est obligatoire/i)).toHaveLength(3);
+            await waitFor(() => {
+                expect(getByLabelText(CURRENT_PASSWORD_LABEL)).toBeInvalid();
+                expect(getAllByText(/ce champ est obligatoire/i)).toHaveLength(3);
+            });
         });
 
         it("should warn confirm password and password don't match ", () => {
             const { getByLabelText, queryAllByText } = fixture;
             fireEvent.change(
-                getByLabelText(/^nouveau mot de passe/i),
+                getByLabelText(NEW_PASSWORD_LABEL),
                 { target: { value: 'pass' } },
             );
             fireEvent.change(
-                getByLabelText(/confirmez votre nouveau mot de passe/i),
+                getByLabelText(CONFIRM_PASSWORD_LABEL),
                 { target: { value: 'password' } },
             );
             expect(queryAllByText(/les mots de passe ne correspondent pas/i)).toBeTruthy();
@@ -268,15 +277,15 @@ describe('test page account', () => {
             const oldPassword = 'mypassword';
             const newPassword = 'new-password';
             fireEvent.change(
-                getByLabelText(/mot de passe actuel/i),
+                getByLabelText(CURRENT_PASSWORD_LABEL),
                 { target: { value: oldPassword } },
             );
             fireEvent.change(
-                getByLabelText(/^nouveau mot de passe/i),
+                getByLabelText(NEW_PASSWORD_LABEL),
                 { target: { value: newPassword } },
             );
             fireEvent.change(
-                getByLabelText(/confirmez votre nouveau mot de passe/i),
+                getByLabelText(CONFIRM_PASSWORD_LABEL),
                 { target: { value: newPassword } },
             );
             fireEvent.click(getByRole('button', { name: /enregistrer/i }));
