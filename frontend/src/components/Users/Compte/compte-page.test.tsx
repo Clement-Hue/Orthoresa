@@ -1,5 +1,5 @@
 import {
-    within, RenderResult, screen, waitFor, fireEvent, waitForElementToBeRemoved,
+    within, RenderResult, screen, waitFor, fireEvent, waitForElementToBeRemoved, act, findByText,
 } from '@testing-library/react';
 import React from 'react';
 import { Router } from 'react-router-dom';
@@ -23,7 +23,7 @@ describe('test page account', () => {
         jest.clearAllMocks();
     });
 
-    beforeEach(() => {
+    beforeEach(async () => {
         data = {
             nom: 'Houl',
             email: 'pierre@hotmail.fr',
@@ -38,6 +38,9 @@ describe('test page account', () => {
                 <ComptePage />
             </Router>,
         );
+        await waitFor(() => {
+            expect(mockApi.getUserData).toHaveBeenCalled();
+        });
     });
 
     describe('Personal information', () => {
@@ -70,7 +73,7 @@ describe('test page account', () => {
             ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should edit the %s', async (label, attr, value) => {
             const dataAttr = attr as keyof UserData;
-            const row = editField(label, dataAttr, value);
+            const row = await editField(label, dataAttr, value);
             const validateButton = within(row).getByRole('button', {
                 name: /validate/i,
             });
@@ -94,10 +97,12 @@ describe('test page account', () => {
             ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should validate when pressing enter', async (label, attr, value) => {
             const dataAttr = attr as keyof UserData;
-            const row = editField(label, dataAttr, value);
+            const row = await editField(label, dataAttr, value);
             const textbox = within(row).getByRole('textbox');
             fireEvent.keyPress(textbox, { key: 'Enter', code: 'Enter', charCode: 13 });
-            expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
+            await waitFor(() => {
+                expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
+            });
             expect(mockApi.updateUser).toHaveBeenCalledWith({
                 ...data, [dataAttr]: value,
             });
@@ -110,7 +115,7 @@ describe('test page account', () => {
             ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should show serveur error of %s', async (label, attr, value) => {
             const dataAttr = attr as keyof UserData;
-            const row = editField(label, dataAttr, value);
+            const row = await editField(label, dataAttr, value);
             mockApi.updateUser.mockRejectedValueOnce(mockServError({ msg: `${label} invalid`, field: attr }));
             const validateButton = within(row).getByRole('button', {
                 name: /validate/i,

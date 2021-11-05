@@ -1,92 +1,90 @@
-import React, { Component } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ThunkDispatch } from 'redux-thunk';
 import { bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
-import { withRouter, RouteComponentProps } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 import * as actionsAuth from '#actions/auth';
 import routes from '#components/Routes';
 import * as api from '#api';
 import TabContainer from './TabContainer';
 import { formatServError, validateUser } from '#components/helpers';
-import { ChangeEvent, UserData, ErrorUser } from '#components/types';
+import { ChangeEvent, ErrorUser, UserData } from '#components/types';
 import { AppActions } from '#components/store/types/actions';
 
-class ComptePage extends Component<Props, State> {
-    constructor(props: Props) {
-        super(props);
-        this.state = {
-            user: undefined, // permet de reset les valeurs par défault en cas d'erreur
-            errors: undefined,
-            successMessage: false,
-            tabValue: 0,
-            oldPassword: '',
-            password: '',
-            confirmPassword: '',
-        };
-        this.updateUserData = this.updateUserData.bind(this);
-        this.handleDeleteCompte = this.handleDeleteCompte.bind(this);
-    }
-
-    componentDidMount() {
-        this.getUserData();
-    }
-
-    /**
-     * Charge du serveur les informations personnelles de l'utilisateur
-     */
-    async getUserData() {
-        const user = await api.getUserData();
-        this.setState({ user });
-    }
+function ComptePage(props: Props) {
+    const history = useHistory();
+    const [user, setUser] = useState<UserData>();
+    const [errors, setErrors] = useState<ErrorUser>();
+    const [tabValue, setTabValue] = useState(0);
+    const [successMessage, setSuccessMessage] = useState(false);
+    const [passwords, setPasswords] = useState({ oldPassword: '', password: '', confirmPassword: '' });
 
     /**
      * Passse d'un tab à un autre
      * @param event
-     * @param tabValue: numéro du tab selectionné
+     * @param tab: numéro du tab selectionné
      */
-    handleTabChange = (event: React.ChangeEvent<{}>, tabValue: number) => {
-        this.setState({
-            tabValue,
-            errors: undefined,
-            oldPassword: '',
-            password: '',
-            confirmPassword: '',
-        });
+    const handleTabChange = (event: React.ChangeEvent<{}>, tab: number) => {
+        setTabValue(tab);
+        setErrors(errors);
+        setPasswords({ oldPassword: '', password: '', confirmPassword: '' });
     };
 
     /**
      * Ferme le snackBar
      */
-    handleCloseAlert = (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => {
+    const handleCloseAlert = (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => {
         if (reason === 'clickaway') return;
-        this.setState({ successMessage: false, errors: undefined });
+        setSuccessMessage(false);
+        setErrors(undefined);
     };
 
     /**
      * Met à jour les states du formulaire en cas d'événemnt onChange
      */
-    handleInputUserChange = (e: ChangeEvent) => {
+    const handleInputUserChange = (e: ChangeEvent) => {
         e.preventDefault();
-        this.setState<any>({ [e.target.name]: e.target.value });
+        setPasswords({ ...passwords, [e.target.name]: e.target.value });
     };
+
+    /**
+     * Charge du serveur les informations personnelles de l'utilisateur
+     */
+    async function getUserData() {
+        const userData = await api.getUserData();
+        setUser(userData);
+    }
+
+    /**
+     * Envoie au serveur le nouveau et ancine mot de passe afin de le changer
+     */
+    async function changePassword(oldPassword: string, password: string) {
+        try {
+            await api.changePassword({ oldPassword, password });
+            setSuccessMessage(true);
+            setErrors(undefined);
+        } catch (err) {
+            setErrors(formatServError(err));
+        }
+    }
 
     /**
      * Vérfie que l'ancien mot de passe est bon, si oui, change le mot
      * de passe de l'utilisateur
      */
-    handleChangePassword = (e:React.FormEvent<HTMLFormElement>) => {
+    const handleChangePassword = (e:React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const { password, confirmPassword, oldPassword } = this.state;
+        const { password, confirmPassword, oldPassword } = passwords;
         const { err, data } = validateUser({ password, confirmPassword, oldPassword });
-        if (err) this.setState({ errors: err });
+        if (err) setErrors(err);
         else if (data?.oldPassword && data?.password) {
-            this.changePassword(data.oldPassword, data.password);
+            changePassword(data.oldPassword, data.password);
         }
     };
 
-    async handleDeleteCompte() {
+    async function handleDeleteCompte() {
         await api.deleteCompte();
-        const { logout, history } = this.props;
+        const { logout } = props;
         logout();
         history.push(routes.home);
     }
@@ -95,55 +93,39 @@ class ComptePage extends Component<Props, State> {
      * Envoie au serveur les données changé par l'utilisateur lorsqu'il clique sur le logo
      * de check.
      * Il peut changer son nom, prénom, email et numéro de téléphone
-     * @param {str} value: valeur du champ qui a été changé
+     * @param value: valeur du champ qui a été changé
+     * @param fieldname
      */
-    async updateUserData(value: string, fieldname: string) {
-        const { user } = this.state;
-        const data: any = { ...user };
-        data[fieldname] = value;
+    async function updateUserData(value: string, fieldname: string) {
+        const data: UserData = { ...user, [fieldname]: value };
         try {
             const userData = await api.updateUser(data);
-            this.setState({
-                successMessage: true,
-                errors: undefined,
-                user: userData,
-            });
+            setSuccessMessage(true);
+            setErrors(undefined);
+            setUser(userData);
         } catch (err) {
-            this.setState({ errors: formatServError(err) });
+            setErrors(formatServError(err));
         }
     }
 
-    /**
-     * Envoie au serveur le nouveau et ancine mot de passe afin de le changer
-     */
-    async changePassword(oldPassword: string, password: string) {
-        try {
-            await api.changePassword({ oldPassword, password });
-            this.setState({ successMessage: true, errors: undefined });
-        } catch (err) {
-            this.setState({ errors: formatServError(err) });
-        }
-    }
+    useEffect(() => {
+        getUserData();
+    }, []);
 
-    render() {
-        const {
-            tabValue, errors, successMessage, user,
-        } = this.state;
-        return (
-            <TabContainer
-                handleTabChange={this.handleTabChange}
-                handleInputChange={this.handleInputUserChange}
-                handleChangePassword={this.handleChangePassword}
-                updateUserData={this.updateUserData}
-                handleCloseAlert={this.handleCloseAlert}
-                handleDeleteCompte={this.handleDeleteCompte}
-                tabValue={tabValue}
-                errors={errors}
-                successMessage={successMessage}
-                user={user}
-            />
-        );
-    }
+    return (
+        <TabContainer
+            handleTabChange={handleTabChange}
+            handleInputChange={handleInputUserChange}
+            handleChangePassword={handleChangePassword}
+            updateUserData={updateUserData}
+            handleCloseAlert={handleCloseAlert}
+            handleDeleteCompte={handleDeleteCompte}
+            tabValue={tabValue}
+            errors={errors}
+            successMessage={successMessage}
+            user={user}
+        />
+    );
 }
 
 const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
@@ -160,9 +142,8 @@ interface State {
     confirmPassword: string,
 }
 
-interface Props extends RouteComponentProps {
+interface Props {
     logout: () => void,
 }
 
-// withRouter pour l'history
-export default withRouter((connect(null, mapDispatchToProps))(ComptePage));
+export default connect(null, mapDispatchToProps)(ComptePage);

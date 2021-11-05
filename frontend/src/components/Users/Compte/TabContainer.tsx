@@ -39,7 +39,7 @@ const TabContainer: React.FC<Props> = ({
     handleTabChange, tabValue, handleInputChange, updateUserData,
     handleChangePassword, handleDeleteCompte, user,
 }) => (
-    <Grid justify="center" container>
+    <Grid justifyContent="center" container>
         <Tabs
             orientation="vertical"
             value={tabValue}
@@ -52,7 +52,7 @@ const TabContainer: React.FC<Props> = ({
         </Tabs>
         <Grid xs={7} item>
 
-            <TabPanel value={tabValue} index={0} aria-label="info-perso">
+            <TabPanel value={tabValue} index={0}>
                 <InfoPerso
                     handleSubmit={updateUserData}
                     handleDeleteCompte={handleDeleteCompte}

@@ -89,7 +89,7 @@ const InfoPerso: React.FC<Props> = ({
                 </Table>
             </TableContainer>
             <Divider />
-            <List component="nav" aria-label="main mailbox folders">
+            <List component="nav" aria-label="options">
                 <ListItem button onClick={() => setConfirmDelete(true)}>
                     <ListItemIcon>
                         <HighlightOff fontSize="large" color="secondary" />
