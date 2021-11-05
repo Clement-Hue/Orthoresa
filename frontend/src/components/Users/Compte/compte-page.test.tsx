@@ -41,7 +41,7 @@ describe('test page account', () => {
     });
 
     describe('Personal information', () => {
-        function changeInfo(label: string, dataAttr: keyof typeof data, value: string) {
+        function editField(label: string, dataAttr: keyof typeof data, value: string) {
             const row = fixture.getByRole('row', {
                 name: new RegExp(`${label} ${data[dataAttr]}`, 'i'),
             });
@@ -70,7 +70,7 @@ describe('test page account', () => {
             ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should edit the %s', async (label, attr, value) => {
             const dataAttr = attr as keyof UserData;
-            const row = changeInfo(label, dataAttr, value);
+            const row = editField(label, dataAttr, value);
             const validateButton = within(row).getByRole('button', {
                 name: /validate/i,
             });
@@ -92,10 +92,26 @@ describe('test page account', () => {
             ['prénom', 'prenom', 'Paul'],
             ['adresse email', 'email', 'paul@hotmail.fr'],
             ['numéro de téléphone', 'numeroTel', '0647852162'],
-        ])('should handle serveur error of %s', async (label, attr, value) => {
+        ])('should validate when pressing enter', async (label, attr, value) => {
             const dataAttr = attr as keyof UserData;
-            const row = changeInfo(label, dataAttr, value);
-            mockApi.updateUser.mockRejectedValue(mockServError({ msg: `${label} invalid`, field: attr }));
+            const row = editField(label, dataAttr, value);
+            const textbox = within(row).getByRole('textbox');
+            fireEvent.keyPress(textbox, { key: 'Enter', code: 'Enter', charCode: 13 });
+            expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
+            expect(mockApi.updateUser).toHaveBeenCalledWith({
+                ...data, [dataAttr]: value,
+            });
+        });
+
+        it.each([
+            ['nom', 'nom', 'Riou'],
+            ['prénom', 'prenom', 'Paul'],
+            ['adresse email', 'email', 'paul@hotmail.fr'],
+            ['numéro de téléphone', 'numeroTel', '0647852162'],
+        ])('should show serveur error of %s', async (label, attr, value) => {
+            const dataAttr = attr as keyof UserData;
+            const row = editField(label, dataAttr, value);
+            mockApi.updateUser.mockRejectedValueOnce(mockServError({ msg: `${label} invalid`, field: attr }));
             const validateButton = within(row).getByRole('button', {
                 name: /validate/i,
             });
@@ -121,7 +137,7 @@ describe('test page account', () => {
             ['numéro de téléphone', 'numeroTel'],
         ])('should reset the value if the field %s is validated empty', async (label, attr) => {
             const dataAttr = attr as keyof UserData;
-            const row = changeInfo(label, dataAttr, '');
+            const row = editField(label, dataAttr, '');
             const validateButton = within(row).getByRole('button', {
                 name: /validate/i,
             });
@@ -138,7 +154,7 @@ describe('test page account', () => {
             ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should cancel the edition of %s', (label, attr, value) => {
             const dataAttr = attr as keyof UserData;
-            const row = changeInfo(label, dataAttr, '');
+            const row = editField(label, dataAttr, value);
             const cancelButton = within(row).getByRole('button', {
                 name: /cancel/i,
             });
@@ -182,6 +198,87 @@ describe('test page account', () => {
             await waitForElementToBeRemoved(
                 () => confirmDialog(),
             );
+        });
+    });
+
+    describe('change password', () => {
+        beforeEach(() => {
+            fireEvent.click(
+                fixture.getByRole('tab', {
+                    name: /changer de mot de passe/i,
+                }),
+            );
+        });
+
+        it('should change the password', async () => {
+            const { getByLabelText, getByRole, queryByRole } = fixture;
+            const oldPassword = 'mypassword';
+            const newPassword = 'new-password';
+            fireEvent.change(
+                getByLabelText(/mot de passe actuel/i),
+                { target: { value: oldPassword } },
+            );
+            fireEvent.change(
+                getByLabelText(/^nouveau mot de passe/i),
+                { target: { value: newPassword } },
+            );
+            fireEvent.change(
+                getByLabelText(/confirmez votre nouveau mot de passe/i),
+                { target: { value: newPassword } },
+            );
+            fireEvent.click(getByRole('button', { name: /enregistrer/i }));
+            expect(mockApi.changePassword).toHaveBeenCalledWith(
+                { oldPassword, password: newPassword },
+            );
+            await waitFor(() => {
+                expect(queryByRole('alert', { name: 'valider' })).toBeInTheDocument();
+            });
+        });
+
+        it('should warn field are required', () => {
+            const { getByRole, getByLabelText, getAllByText } = fixture;
+            fireEvent.click(getByRole('button', { name: /enregistrer/i }));
+            expect(getByLabelText(/mot de passe actuel/i)).toBeInvalid();
+            expect(getAllByText(/ce champ est obligatoire/i)).toHaveLength(3);
+        });
+
+        it("should warn confirm password and password don't match ", () => {
+            const { getByLabelText, queryAllByText } = fixture;
+            fireEvent.change(
+                getByLabelText(/^nouveau mot de passe/i),
+                { target: { value: 'pass' } },
+            );
+            fireEvent.change(
+                getByLabelText(/confirmez votre nouveau mot de passe/i),
+                { target: { value: 'password' } },
+            );
+            expect(queryAllByText(/les mots de passe ne correspondent pas/i)).toBeTruthy();
+        });
+
+        it('should show server error', async () => {
+            const {
+                getByLabelText, queryByRole, queryByText, getByRole,
+            } = fixture;
+            mockApi.changePassword.mockRejectedValueOnce(mockServError({ msg: 'invalid password', field: 'password' }));
+            const oldPassword = 'mypassword';
+            const newPassword = 'new-password';
+            fireEvent.change(
+                getByLabelText(/mot de passe actuel/i),
+                { target: { value: oldPassword } },
+            );
+            fireEvent.change(
+                getByLabelText(/^nouveau mot de passe/i),
+                { target: { value: newPassword } },
+            );
+            fireEvent.change(
+                getByLabelText(/confirmez votre nouveau mot de passe/i),
+                { target: { value: newPassword } },
+            );
+            fireEvent.click(getByRole('button', { name: /enregistrer/i }));
+            await waitFor(() => {
+                expect(queryByRole('alert', { name: 'valider' })).not.toBeInTheDocument();
+                expect(queryByText(/invalid password/i)).toBeInTheDocument();
+            });
         });
     });
 });
