@@ -4,7 +4,8 @@ import { useFormik } from 'formik';
 import { PasswordForm, ButtonNormal, Feedback } from '#share';
 import { PasswordField } from '#types';
 import * as api from '#api';
-import { formatServError, validateUser } from '#helpers';
+import { messages, Yup } from '#utils/validations';
+import { formatServError } from '#helpers';
 
 const styles = () => ({
     form: {
@@ -29,10 +30,19 @@ const ChangePassword: React.FC<Props> = ({
             confirmPassword: '',
         },
         validateOnChange: false,
-        validate({ oldPassword, password, confirmPassword }) {
-            const { err } = validateUser({ password, confirmPassword, oldPassword });
-            return err ?? {};
+        validate({ password, confirmPassword }) {
+            const err: {password?: string, confirmPassword?: string} = {};
+            if (password && confirmPassword && password !== confirmPassword) {
+                err.password = messages.PASSWORD_MISMATCH;
+                err.confirmPassword = messages.PASSWORD_MISMATCH;
+            }
+            return err;
         },
+        validationSchema: Yup.object().shape({
+            oldPassword: Yup.string().required(),
+            password: Yup.string().required(),
+            confirmPassword: Yup.string().required(),
+        }),
         onSubmit: async ({ oldPassword, password }, formikHelpers) => {
             try {
                 await api.changePassword({ oldPassword, password });

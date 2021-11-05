@@ -10,6 +10,7 @@ import ComptePage from './ComptePage';
 import * as api from '#api';
 import { UserData } from '#types';
 import routes from '#components/Routes';
+import { messages } from '#utils/validations';
 
 jest.mock('#api');
 const mockApi = mocked(api);
@@ -248,11 +249,11 @@ describe('test page account', () => {
             } = fixture;
             getByLabelText(CURRENT_PASSWORD_LABEL).focus();
             getByLabelText(NEW_PASSWORD_LABEL).focus();
-            expect(await findAllByText(/ce champ est obligatoire/i)).toHaveLength(1);
+            expect(await findAllByText(messages.REQUIRED)).toHaveLength(1);
             fireEvent.click(getByRole('button', { name: /enregistrer/i }));
             await waitFor(() => {
                 expect(getByLabelText(CURRENT_PASSWORD_LABEL)).toBeInvalid();
-                expect(getAllByText(/ce champ est obligatoire/i)).toHaveLength(3);
+                expect(getAllByText(messages.REQUIRED)).toHaveLength(3);
             });
         });
 
