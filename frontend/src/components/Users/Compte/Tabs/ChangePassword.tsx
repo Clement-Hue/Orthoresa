@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { InputAdornment, withStyles } from '@material-ui/core';
-import { Formik, Form, FormikHelpers } from 'formik';
+import { Form, FormikHelpers } from 'formik';
 import { Lock } from '@material-ui/icons';
+import { FormHandler } from '#utils';
 import { ButtonNormal, Feedback } from '#share';
 import * as api from '#api';
 import { messages, Yup } from '#utils/validations';
-import { formatServError } from '#helpers';
 import { InputField } from '#components/share/Input';
 
 const styles = () => ({
@@ -47,13 +47,9 @@ const ChangePassword: React.FC<Props> = ({
 
     const onSubmit = async ({ oldPassword, password }: typeof initValues,
         formikHelpers: FormikHelpers<any>) => {
-        try {
-            await api.changePassword({ oldPassword, password });
-            setSuccess(true);
-            formikHelpers.resetForm();
-        } catch (err) {
-            formikHelpers.setErrors(formatServError(err));
-        }
+        await api.changePassword({ oldPassword, password });
+        setSuccess(true);
+        formikHelpers.resetForm();
     };
 
     return (
@@ -62,9 +58,8 @@ const ChangePassword: React.FC<Props> = ({
                 show={success}
                 handleClose={handleCloseAlert}
             />
-            <Formik
+            <FormHandler
                 initialValues={initValues}
-                validateOnChange={false}
                 validate={validate}
                 validationSchema={schema}
                 onSubmit={onSubmit}
@@ -123,7 +118,7 @@ const ChangePassword: React.FC<Props> = ({
                         </div>
                     </Form>
                 )}
-            </Formik>
+            </FormHandler>
         </>
     );
 };

@@ -2,7 +2,8 @@ import React from 'react';
 import {
     fireEvent, render, RenderResult, waitFor,
 } from '@testing-library/react';
-import { Form, Formik } from 'formik';
+import { Form } from 'formik';
+import { FormHandler } from '#utils';
 import { InputField } from './Input';
 import { messages, Yup } from '#utils/validations';
 import { ButtonNormal } from '#components/share/Buttons';
@@ -13,7 +14,7 @@ describe('test input field', () => {
     beforeEach(() => {
         const schema = Yup.object().shape({ test: Yup.string().required() });
         fixture = render(
-            <Formik
+            <FormHandler
                 initialValues={{ test: '' }}
                 validationSchema={schema}
                 onSubmit={async () => {}}
@@ -28,7 +29,7 @@ describe('test input field', () => {
                         <ButtonNormal> save </ButtonNormal>
                     </Form>
                 )}
-            </Formik>,
+            </FormHandler>,
         );
     });
 
