@@ -1,5 +1,5 @@
 import {
-    within, RenderResult, screen, waitFor, fireEvent, waitForElementToBeRemoved, act, findByText,
+    within, RenderResult, screen, waitFor, fireEvent, waitForElementToBeRemoved, act, findByText, queryByLabelText,
 } from '@testing-library/react';
 import React from 'react';
 import { Router } from 'react-router-dom';
@@ -215,7 +215,9 @@ describe('test page account', () => {
         });
 
         it('should change the password', async () => {
-            const { getByLabelText, getByRole, queryByRole } = fixture;
+            const {
+                getByLabelText, getByRole, queryByRole,
+            } = fixture;
             const oldPassword = 'mypassword';
             const newPassword = 'new-password';
             expect(queryByRole('alert', { name: 'valider' })).not.toBeInTheDocument();
@@ -239,6 +241,9 @@ describe('test page account', () => {
                 expect(mockApi.changePassword).toHaveBeenCalledWith(
                     { oldPassword, password: newPassword },
                 );
+                expect(getByLabelText(CURRENT_PASSWORD_LABEL)).toHaveValue('');
+                expect(getByLabelText(NEW_PASSWORD_LABEL)).toHaveValue('');
+                expect(getByLabelText(CONFIRM_PASSWORD_LABEL)).toHaveValue('');
                 expect(queryByRole('alert', { name: 'valider' })).toBeInTheDocument();
             });
         });

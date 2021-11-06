@@ -118,6 +118,7 @@
       "airbnb"
     ],
     "rules": {
+      "react/jsx-props-no-spreading": "off",
       "react/sort-comp": "off",
       "indent": [
         "error",
