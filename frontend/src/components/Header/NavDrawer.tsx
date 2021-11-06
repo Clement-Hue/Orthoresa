@@ -16,7 +16,7 @@ import { ThunkDispatch } from 'redux-thunk';
 import { bindActionCreators } from 'redux';
 import * as actionsAuth from '#actions/auth';
 import routes from '#components/Routes';
-import { ConnexionContainer } from '#components/Users';
+import { ConnexionContainer } from '#components/users';
 import OrthoMenu from './OrthoMenu';
 import PatientMenu from './PatientMenu';
 import { AppState } from '#components/store/store';
@@ -204,8 +204,8 @@ const NavDrawer: React.FC<Props> = ({
                                     className={classes.menuItem}
                                     onClick={closeDrawer}
                                     component={Link}
-                                    to={routes.compte}
-                                    selected={routes.compte === pathname}
+                                    to={routes.account}
+                                    selected={routes.account === pathname}
                                 >
                                     <ListItemIcon>
                                         <AccountCircleIcon />

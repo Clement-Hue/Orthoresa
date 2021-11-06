@@ -1,4 +1,5 @@
 export * from './Buttons';
+export { default as TextField } from './text-field';
 export { default as UserForm } from './UserForm';
 export { default as Feedback } from './Feedback';
 export { default as ConfirmDialog } from './ConfirmDialog';

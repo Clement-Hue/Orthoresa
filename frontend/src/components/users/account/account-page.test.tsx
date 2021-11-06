@@ -1,12 +1,12 @@
 import {
-    within, RenderResult, screen, waitFor, fireEvent, waitForElementToBeRemoved, act, findByText, queryByLabelText,
+    within, RenderResult, screen, waitFor, fireEvent, waitForElementToBeRemoved,
 } from '@testing-library/react';
 import React from 'react';
 import { Router } from 'react-router-dom';
 import { mockServError, renderWithStore } from 'test-utils';
 import { mocked } from 'ts-jest/utils';
 import { createMemoryHistory, MemoryHistory } from 'history';
-import ComptePage from './ComptePage';
+import ComptePage from './account-page';
 import * as api from '#api';
 import { UserData } from '#types';
 import routes from '#components/Routes';
@@ -15,7 +15,7 @@ import { messages } from '#utils/validations';
 jest.mock('#api');
 const mockApi = mocked(api);
 
-describe('test page account', () => {
+describe('test account page', () => {
     let data: UserData;
     let fixture: RenderResult;
     let history!: MemoryHistory<unknown>;
@@ -38,7 +38,7 @@ describe('test page account', () => {
             prenom: 'Pierre',
             numeroTel: '0647524585',
         };
-        history = createMemoryHistory({ initialEntries: [routes.compte] });
+        history = createMemoryHistory({ initialEntries: [routes.account] });
         mockApi.getUserData.mockResolvedValue(data);
         mockApi.updateUser.mockImplementation((args) => Promise.resolve(args));
         fixture = renderWithStore(
@@ -74,6 +74,7 @@ describe('test page account', () => {
                 name: /validate/i,
             });
             fireEvent.click(validateButton);
+            expect(within(row).getByRole('textbox')).toBeDisabled();
             await waitFor(() => {
                 expect(within(row).queryByText(value)).toBeInTheDocument();
                 expect(screen.queryByRole('alert', {
@@ -96,6 +97,7 @@ describe('test page account', () => {
             const row = await editField(label, dataAttr, value);
             const textbox = within(row).getByRole('textbox');
             fireEvent.keyPress(textbox, { key: 'Enter', code: 'Enter', charCode: 13 });
+            expect(within(row).getByRole('textbox')).toBeDisabled();
             await waitFor(() => {
                 expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
             });
@@ -262,8 +264,9 @@ describe('test page account', () => {
             });
         });
 
-        it("should warn confirm password and password don't match ", () => {
-            const { getByLabelText, queryAllByText } = fixture;
+        it("should warn confirm password and password don't match ", async () => {
+            const { getByLabelText, queryByText, getByRole } = fixture;
+            expect(queryByText(messages.PASSWORD_MISMATCH)).not.toBeInTheDocument();
             fireEvent.change(
                 getByLabelText(NEW_PASSWORD_LABEL),
                 { target: { value: 'pass' } },
@@ -272,7 +275,10 @@ describe('test page account', () => {
                 getByLabelText(CONFIRM_PASSWORD_LABEL),
                 { target: { value: 'password' } },
             );
-            expect(queryAllByText(/les mots de passe ne correspondent pas/i)).toBeTruthy();
+            fireEvent.click(getByRole('button', { name: /enregistrer/i }));
+            await waitFor(() => {
+                expect(queryByText(messages.PASSWORD_MISMATCH)).toBeInTheDocument();
+            });
         });
 
         it('should show server error', async () => {

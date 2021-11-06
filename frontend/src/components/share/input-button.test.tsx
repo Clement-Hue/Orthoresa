@@ -4,7 +4,7 @@ import {
 } from '@testing-library/react';
 import { Form } from 'formik';
 import { FormHandler } from '#utils';
-import { InputField } from './Input';
+import TextField from './text-field';
 import { messages, Yup } from '#utils/validations';
 import { ButtonNormal } from '#components/share/Buttons';
 
@@ -21,7 +21,7 @@ describe('test input field', () => {
             >
                 {() => (
                     <Form>
-                        <InputField
+                        <TextField
                             label="label"
                             name="test"
                             helperText="helper-text"

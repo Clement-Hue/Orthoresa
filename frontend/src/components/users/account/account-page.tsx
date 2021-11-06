@@ -6,12 +6,12 @@ import { useHistory } from 'react-router-dom';
 import * as actionsAuth from '#actions/auth';
 import routes from '#components/Routes';
 import * as api from '#api';
-import TabContainer from './TabContainer';
+import TabContainer from './tab-container';
 import { formatServError } from '#components/helpers';
 import { ErrorUser, UserData } from '#components/types';
 import { AppActions } from '#components/store/types/actions';
 
-function ComptePage(props: Props) {
+function AccountPage(props: Props) {
     const history = useHistory();
     const [user, setUser] = useState<UserData>();
     const [errors, setErrors] = useState<ErrorUser | null>(null);
@@ -97,4 +97,4 @@ interface Props {
     logout: () => void,
 }
 
-export default connect(null, mapDispatchToProps)(ComptePage);
+export default connect(null, mapDispatchToProps)(AccountPage);

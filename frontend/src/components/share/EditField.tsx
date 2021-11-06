@@ -29,21 +29,29 @@ const EditField: React.FC<Props> = ({
 }) => {
     const [edit, setEdit] = useState<boolean>(false);
     const [value, setValue] = useState(defaultValue);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
         setValue(defaultValue);
     }, [defaultValue, edit]);
 
-    const onClick = () => {
-        if (value && fieldName) handleSubmit(value, fieldName);
+    async function editing() {
+        if (value && fieldName) {
+            setIsSubmitting(true);
+            await handleSubmit(value, fieldName);
+            setIsSubmitting(false);
+        }
         setEdit(false);
+    }
+
+    const onClick = () => {
+        editing();
     };
 
-    const onKeyPress = (e: React.KeyboardEvent<HTMLTableHeaderCellElement>) => {
+    const onKeyPress = async (e: React.KeyboardEvent<HTMLTableHeaderCellElement>) => {
         if (e.key === 'Enter') {
             e.preventDefault();
-            if (value && fieldName) handleSubmit(value, fieldName);
-            setEdit(false);
+            editing();
         }
     };
 
@@ -60,6 +68,7 @@ const EditField: React.FC<Props> = ({
                             <Input
                                 autoFocus
                                 name={fieldName}
+                                disabled={isSubmitting}
                                 type="text"
                                 value={value}
                                 onChange={(e) => setValue(e.target.value)}

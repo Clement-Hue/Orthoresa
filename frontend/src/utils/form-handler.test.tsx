@@ -5,7 +5,7 @@ import {
 import { Form } from 'formik';
 import { mockServError } from 'test-utils';
 import { FormHandler } from '#utils/index';
-import { InputField } from '#components/share/Input';
+import { TextField } from '#components/share';
 import { ButtonNormal } from '#share';
 import { messages, Yup } from '#utils/validations';
 import Mock = jest.Mock;
@@ -28,11 +28,11 @@ describe('form handler component', () => {
                 }}
             >
                 <Form>
-                    <InputField
+                    <TextField
                         label="field1"
                         name="field1"
                     />
-                    <InputField
+                    <TextField
                         label="field2"
                         name="field2"
                     />

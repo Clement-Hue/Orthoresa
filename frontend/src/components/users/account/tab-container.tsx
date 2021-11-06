@@ -6,7 +6,7 @@ import {
     Info, Lock,
 } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
-import { InfoPerso, ChangePassword } from './Tabs';
+import { InfoPerso, ChangePassword } from './tabs';
 import { ErrorUser, UserData } from '#components/types';
 
 const Mytab = withStyles({
