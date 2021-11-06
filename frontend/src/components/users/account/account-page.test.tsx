@@ -59,6 +59,7 @@ describe('test account page', () => {
             const textBox = within(row).getByRole('textbox') as HTMLInputElement;
             expect(textBox.value).toEqual(data[dataAttr]);
             fireEvent.change(textBox, { target: { value } });
+            expect(textBox.value).toEqual(value);
             return row;
         }
 
@@ -165,6 +166,11 @@ describe('test account page', () => {
             expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
             expect(within(row).queryByText(data[dataAttr]!)).toBeInTheDocument();
             expect(mockApi.updateUser).not.toHaveBeenCalled();
+            const editButton = within(row).getByRole('button', { name: /edit/i });
+            fireEvent.click(editButton);
+            const textBox = within(row).getByRole('textbox') as HTMLInputElement;
+            expect(textBox.value).toEqual(data[dataAttr]); // ensure that when cancelling the
+            // textbox take the init value when re-editing
         });
     });
 

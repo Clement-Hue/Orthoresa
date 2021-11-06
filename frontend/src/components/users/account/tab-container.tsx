@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode, useState } from 'react';
 import {
     Grid, Tabs, Typography, Box, Tab,
 } from '@material-ui/core';
@@ -6,8 +6,6 @@ import {
     Info, Lock,
 } from '@material-ui/icons';
 import { withStyles } from '@material-ui/core/styles';
-import { InfoPerso, ChangePassword } from './tabs';
-import { ErrorUser, UserData } from '#components/types';
 
 const Mytab = withStyles({
     root: {
@@ -35,51 +33,40 @@ const TabPanel: React.FC<{value:number, index:number}> = ({
 );
 
 const TabContainer: React.FC<Props> = ({
-    handleCloseAlert, errors, successMessage = false,
-    handleTabChange, tabValue, updateUserData,
-    handleDeleteCompte, user,
-}) => (
-    <Grid justifyContent="center" container>
-        <Tabs
-            orientation="vertical"
-            value={tabValue}
-            onChange={handleTabChange}
-            aria-label="tab compte"
-            centered
-        >
-            <Mytab icon={<Info fontSize="small" />} label="Informations personnelles" />
-            <Mytab icon={<Lock fontSize="small" />} label="Changer de mot de passe" />
-        </Tabs>
-        <Grid xs={7} item>
+    tab1, tab2,
+}) => {
+    const [tabValue, setTabValue] = useState(0);
 
-            <TabPanel value={tabValue} index={0}>
-                <InfoPerso
-                    handleSubmit={updateUserData}
-                    handleDeleteCompte={handleDeleteCompte}
-                    errors={errors}
-                    handleCloseAlert={handleCloseAlert}
-                    successMessage={successMessage}
-                    user={user}
-                />
-            </TabPanel>
+    return (
+        <Grid justifyContent="center" container>
+            <Tabs
+                orientation="vertical"
+                value={tabValue}
+                onChange={(e, tab) => setTabValue(tab)}
+                aria-label="tab compte"
+                centered
+            >
+                <Mytab icon={<Info fontSize="small" />} label="Informations personnelles" />
+                <Mytab icon={<Lock fontSize="small" />} label="Changer de mot de passe" />
+            </Tabs>
+            <Grid xs={7} item>
 
-            <TabPanel value={tabValue} index={1}>
-                <ChangePassword />
-            </TabPanel>
+                <TabPanel value={tabValue} index={0}>
+                    {tab1}
+                </TabPanel>
 
+                <TabPanel value={tabValue} index={1}>
+                    {tab2}
+                </TabPanel>
+
+            </Grid>
         </Grid>
-    </Grid>
-);
+    );
+};
 
 interface Props {
-    handleDeleteCompte: () => void,
-    updateUserData: (value: string, fieldName: string) => void,
-    handleCloseAlert: (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => void,
-    handleTabChange: (event: React.ChangeEvent<{}>, tabValue: number) => void,
-    successMessage?: boolean,
-    errors?: ErrorUser | null,
-    tabValue: number,
-    user?: UserData,
+    tab1: ReactNode
+    tab2: ReactNode
 }
 
 export default TabContainer;

@@ -5,8 +5,8 @@ const messages = {
     PASSWORD_MISMATCH: 'Le mot de passe de confirmation ne correspond pas au mot de passe',
 };
 
-Yup.addMethod(Yup.string, 'match', function (field: string, message: string) {
-    return this.test('match other field', message, function (value) {
+Yup.addMethod(Yup.string, 'match', function match(field: string, message: string) {
+    return this.test('match other field', message, function test(value) {
         return this.parent[field] === value;
     });
 });

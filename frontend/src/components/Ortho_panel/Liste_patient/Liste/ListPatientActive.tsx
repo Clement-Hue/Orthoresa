@@ -62,7 +62,7 @@ const ListPatientActive: React.FC<Props> = ({
                                         </div>
                                     )}
                                     fieldName={`${patient.id}`}
-                                    defaultValue={patient.pseudo}
+                                    initValue={patient.pseudo}
                                     handleSubmit={changePatientPseudo}
                                 />
                                 <TableCell>

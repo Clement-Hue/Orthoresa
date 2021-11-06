@@ -25,15 +25,15 @@ const InputCell = withStyles(() => ({
 }))(TableCell);
 
 const EditField: React.FC<Props> = ({
-    classes, fieldName, handleSubmit, name, defaultValue, tooltip = '',
+    classes, fieldName, handleSubmit, name, initValue, tooltip = '',
 }) => {
     const [edit, setEdit] = useState<boolean>(false);
-    const [value, setValue] = useState(defaultValue);
+    const [value, setValue] = useState(initValue);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
-        setValue(defaultValue);
-    }, [defaultValue, edit]);
+        setValue(initValue);
+    }, [initValue, edit]);
 
     async function editing() {
         if (value && fieldName) {
@@ -60,7 +60,7 @@ const EditField: React.FC<Props> = ({
 
     return (
         <>
-            <TableCell hidden={!name}>{name}</TableCell>
+            <TableCell>{name}</TableCell>
             <InputCell onKeyPress={onKeyPress}>
                 {edit
                     ? (
@@ -93,7 +93,7 @@ const EditField: React.FC<Props> = ({
                     )
                     : (
                         <Tooltip title={tooltip}>
-                            {defaultValue}
+                            {initValue}
                         </Tooltip>
                     )}
             </InputCell>
@@ -111,7 +111,7 @@ const EditField: React.FC<Props> = ({
 
 interface Props {
     classes: { [key:string]: string},
-    defaultValue?: string,
+    initValue?: string,
     fieldName?: string,
     name?: string,
     tooltip?: string | React.ReactElement<any, any>,
