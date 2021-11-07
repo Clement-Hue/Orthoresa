@@ -85,7 +85,7 @@ class Connexion extends Component<Props, State> {
             <>
                 <DialogTitle id="dialog-title">
                     <AccountCircle className={classes.accountIcon} />
-                        Connexion
+                    Connexion
                 </DialogTitle>
                 <form noValidate onSubmit={this.handleSubmit}>
                     <DialogContent dividers>
@@ -95,18 +95,18 @@ class Connexion extends Component<Props, State> {
                             handleInputChange={this.handleInputChange}
                         />
                         <DialogContentText>
-                        Mot de passe oublié ?
+                            Mot de passe oublié ?
                             <Button
                                 onClick={() => showModal(ConnexionModal.RESET_PASSWORD)}
                             >
-                        cliquez ici
+                                cliquez ici
                             </Button>
                         </DialogContentText>
                     </DialogContent>
 
                     <DialogActions className={classes.dialogActions}>
                         <ButtonNormal loading={loading}>
-                        Connexion
+                            Connexion
                         </ButtonNormal>
                     </DialogActions>
                 </form>

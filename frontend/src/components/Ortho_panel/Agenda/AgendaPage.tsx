@@ -87,7 +87,7 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
      * @param {object} newEventData: info du nouvel événement
      * @param {str} type: type d'événement (absence "abs" ou rendez-vous "rdv")
      */
-    function addEvent(newEventData: ValidatedAbsData | ValidatedRdvData, type: Type) {
+    const addEvent = (newEventData: ValidatedAbsData | ValidatedRdvData, type: Type) => {
         if (!calendarRef.current) return;
         const calendarApi = calendarRef.current.getApi();
         let newEvent;
@@ -95,14 +95,14 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
         else if (type === Type.abs && isOfType<ValidatedAbsData>(newEventData, 'raison')) newEvent = createAbsObject(newEventData);
         else throw new Error('invalide type (abs ou rdv)');
         calendarApi.addEvent(newEvent, type);
-    }
+    };
 
     /**
      * Met à jour l'affichage d'un event quand celui-ci a été modifié sur le serveur
      * @param eventInfo: data de l'event modifié
      * @param type: "abs" ou "rdv"
      */
-    function updateEvent(eventInfo: ValidatedRdvData | ValidatedAbsData, type: Type) {
+    const updateEvent = (eventInfo: ValidatedRdvData | ValidatedAbsData, type: Type) => {
         if (!calendarRef.current) return;
         const calendarApi = calendarRef.current.getApi();
         const event = calendarApi.getEventById(`${eventInfo.id}-${type}`);
@@ -113,37 +113,37 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
             event.setExtendedProp('confirme', eventInfo.confirme);
             event.setExtendedProp('commentaire', eventInfo.commentaire);
         } else if (type === Type.abs && isOfType<ValidatedAbsData>(eventInfo, 'raison')) event.setProp('title', eventInfo.raison);
-    }
+    };
 
     /**
      * Supprime un event de l'affichage quand celui-ci a été supprimé sur le serveur
      */
-    function deleteEvent({ id }: {id: number}, type: Type) {
+    const deleteEvent = ({ id }: {id: number}, type: Type) => {
         if (!calendarRef.current) return;
         const calendarApi = calendarRef.current.getApi();
         const event = calendarApi.getEventById(`${id}-${type}`);
         if (event) event.remove();
-    }
+    };
 
     /**
      * Envoie les modifications du rendez-vous à la Base de donnée
      * @param  {} data: data à envoyer à la Base de donnée
      * @param  {int} id: id du rendez-vous
      */
-    async function updateRdv(data: ValidatedRdvData, id: number) {
+    const updateRdv = async (data: ValidatedRdvData, id: number) => {
         const updatedRdv = await api.updateRdv(id, data);
         updateEvent(updatedRdv, Type.rdv);
-    }
+    };
 
     /**
      * Met à jour l'absence dans la Base de donnée
      * @param  {obj} data: data à envoyer à la Base de donnée
      * @param {int} id: id de l'absence
      */
-    async function updateAbs(data: ValidatedAbsData, id: number) {
+    const updateAbs = async (data: ValidatedAbsData, id: number) => {
         const updatedAbs = await api.updateAbs(id, data);
         updateEvent(updatedAbs, Type.abs);
-    }
+    };
 
     /**
      * Renvoie la fonction qui gére l'évnément du websocket

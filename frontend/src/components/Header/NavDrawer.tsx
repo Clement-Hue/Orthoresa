@@ -110,10 +110,10 @@ const NavDrawer: React.FC<Props> = ({
     const openDrawer = () => setOpen(true);
     const closeDrawer = () => setOpen(false);
 
-    function deconnexion() {
+    const deconnexion = () => {
         logout();
         history.push(routes.home);
-    }
+    };
 
     return (
         <div className={classes.root}>
@@ -135,7 +135,7 @@ const NavDrawer: React.FC<Props> = ({
                         <MenuIcon />
                     </IconButton>
                     <Typography className={classes.orthoresa} noWrap>
-                            Orthoresa
+                        Orthoresa
                     </Typography>
                     {isAuthenticated ? (
                         <Button
@@ -143,7 +143,7 @@ const NavDrawer: React.FC<Props> = ({
                             className={classes.button}
                             onClick={deconnexion}
                         >
-                                    Déconnexion
+                            Déconnexion
                         </Button>
                     ) : (
                         <ConnexionContainer />

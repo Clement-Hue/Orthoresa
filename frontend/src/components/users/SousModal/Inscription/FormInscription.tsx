@@ -41,7 +41,7 @@ const FormInscription: React.FC<Props> = ({
                         <Button
                             onClick={showOrthoInscription}
                         >
-                        cliquez ici
+                            cliquez ici
                         </Button>
                     </div>
                 )}

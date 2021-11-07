@@ -46,7 +46,7 @@ const EditRdv: React.FC<Props> = ({
      * l'icone du menu, ou en cas d'erreur, les affiches à l'utilisateur
      * @param  {} data: data à envoyer à la Base de donnée
      */
-    async function modifRdv(data: ValidatedRdvData) {
+    const modifRdv = async (data: ValidatedRdvData) => {
         setLoading(true);
         try {
             const updatedRdv = await api.updateRdv(rdvId, data);
@@ -57,14 +57,14 @@ const EditRdv: React.FC<Props> = ({
             setLoading(false);
             setRaisonDialog(false);
         }
-    }
+    };
 
     /**
      * Gére l'envoie du formulaire, émet une erreur si le début est avant la fin
      * ou créer les datas à envoyer à la Base de donnée
      */
-    function handleSubmit(e:
-        React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement, MouseEvent>) {
+    const handleSubmit = (e:
+        React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
         e.preventDefault();
         const { err, data } = validateRdv({ mode: Mode.edit })(values);
         if (err) setErrors(err);
@@ -72,20 +72,20 @@ const EditRdv: React.FC<Props> = ({
             if (confirme && alertMail && !showRaisonDialog) setRaisonDialog(true);
             else modifRdv(data);
         }
-    }
+    };
 
-    function handleInputChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setValues({ ...values, [e.target.name]: e.target.value });
-    }
+    };
 
     /**
      * Change le state du checkbox "confirmer" et indique qu'un mail sera envoyé
      * @param  {} e
      */
-    function handleSwitch(e: React.ChangeEvent<HTMLInputElement>) {
+    const handleSwitch = (e: React.ChangeEvent<HTMLInputElement>) => {
         setValues({ ...values, [e.target.name]: e.target.checked });
         setAlertMail(e.target.checked);
-    }
+    };
 
     return (
         <>

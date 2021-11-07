@@ -100,9 +100,10 @@ const ChangePassword: React.FC<Props> = ({
                             ),
                         }}
                     />
+
                     <div>
                         <ButtonNormal>
-                                Enregistrer
+                            Enregistrer
                         </ButtonNormal>
                     </div>
                 </Form>

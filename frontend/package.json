@@ -52,8 +52,7 @@
     "fullcalendar": "^5.10.1",
     "html-webpack-plugin": "4.0.0-beta.11",
     "identity-obj-proxy": "3.0.0",
-    "jest": "^27.3.0",
-    "jest-environment-jsdom-fourteen": "1.0.1",
+    "jest": "^27.3.1",
     "jest-resolve": "24.9.0",
     "jest-watch-typeahead": "0.4.2",
     "mini-css-extract-plugin": "0.9.0",
@@ -116,8 +115,13 @@
       "airbnb"
     ],
     "rules": {
+      "no-undef": "off",
+      "react/require-default-props": "off",
       "react/jsx-props-no-spreading": "off",
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": ["error"],
       "react/sort-comp": "off",
+      "no-use-before-define": "off",
       "indent": [
         "error",
         4
@@ -134,8 +138,11 @@
         "error",
         {
           "devDependencies": [
-            "**/*.test.ts*",
-            "**/*.spec.ts*",
+            "**/*.test.ts",
+            "**/setupTests.js",
+            "**/*.spec.ts",
+            "**/*.test.tsx",
+            "**/*.spec.tsx",
             "**/test-utils.ts*"
           ]
         }
@@ -143,6 +150,8 @@
       "react/no-unescaped-entities": "off",
       "import/no-unresolved": "off",
       "no-var": "error",
+      "no-shadow": "off",
+      "@typescript-eslint/no-shadow": ["error"],
       "import/extensions": "off",
       "react/jsx-filename-extension": [
         1,
@@ -153,8 +162,7 @@
             ".ts"
           ]
         }
-      ],
-      "react/prop-types": "off"
+      ]
     }
   },
   "browserslist": {

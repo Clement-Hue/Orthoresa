@@ -33,7 +33,7 @@ const EditAbsContainer: React.FC<Props> = ({
     /**
      * Supprime l'absence
      */
-    function handelDelete() {
+    const handelDelete = () => {
         api.deleteAbs(absId)
             .then(() => {
                 deleteEvent({ id: absId }, Type.abs);
@@ -41,12 +41,12 @@ const EditAbsContainer: React.FC<Props> = ({
             }).catch((err) => {
                 setErrors(formatServError(err));
             });
-    }
+    };
 
     /**
      * Duplique l'absence la semaine porchaine
      */
-    async function renewAbs(nbRenew: number) {
+    const renewAbs = async (nbRenew: number) => {
         try {
             const listAbs = await api.renewAbs(absId, nbRenew);
             listAbs.forEach((newAbs) => {
@@ -54,7 +54,7 @@ const EditAbsContainer: React.FC<Props> = ({
             });
             closeModal();
         } catch (err) { setErrors(formatServError(err)); }
-    }
+    };
 
     return (
         <>

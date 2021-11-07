@@ -1,7 +1,7 @@
+import React from 'react';
 import {
     within, RenderResult, screen, waitFor, fireEvent, waitForElementToBeRemoved,
 } from '@testing-library/react';
-import React from 'react';
 import { Router } from 'react-router-dom';
 import { mockServError, renderWithStore } from 'test-utils';
 import { mocked } from 'ts-jest/utils';

@@ -216,7 +216,7 @@ class StepperContainer extends Component<Props, State> {
                         <div className={classes.center}>
                             {(etapeActive > 0 && etapeActive < 3) && (
                                 <Button onClick={this.handleRetour} className={classes.button}>
-                                        Retour
+                                    Retour
                                 </Button>
                             )}
                         </div>

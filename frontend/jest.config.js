@@ -4,7 +4,7 @@ const { compilerOptions } = require('./tsconfig');
 
 module.exports = {
     preset: 'ts-jest',
-    testEnvironment: 'jest-environment-jsdom-fourteen',
+    testEnvironment: 'jsdom',
     roots: [
         '<rootDir>/src',
     ],

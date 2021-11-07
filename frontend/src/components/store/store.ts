@@ -12,10 +12,10 @@ const rootReducer = combineReducers({
     alerteReducer,
 });
 
+export type AppState = ReturnType<typeof rootReducer>
+
 const store = createStore(rootReducer, composeWithDevTools(
     applyMiddleware(thunk as ThunkMiddleware<AppState, AppActions>),
 ));
-
-export type AppState = ReturnType<typeof rootReducer>
 
 export default store;

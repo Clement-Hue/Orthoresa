@@ -5,16 +5,16 @@ import { ButtonNormal } from '#share';
 const SuccessMessage: React.FC<Props> = ({ handleClose, orthoInscription }) => (
     <>
         <DialogTitle>
-                Inscription réussie
+            Inscription réussie
         </DialogTitle>
         <DialogContent>
-                Un email vous sera envoyé lorsque
+            Un email vous sera envoyé lorsque
             {orthoInscription ? "l'administrateur" : 'votre orthophoniste '}
-                aura validé votre inscription
+            aura validé votre inscription
         </DialogContent>
         <DialogActions>
             <ButtonNormal onClick={handleClose}>
-                    Fermer
+                Fermer
             </ButtonNormal>
         </DialogActions>
     </>

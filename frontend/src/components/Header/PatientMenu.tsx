@@ -19,7 +19,7 @@ const OrthoMenu: React.FC<Props> = ({
         <ListItemIcon>
             <DateRangeIcon />
         </ListItemIcon>
-            Mes rendez-vous
+        Mes rendez-vous
     </MenuItem>
 );
 

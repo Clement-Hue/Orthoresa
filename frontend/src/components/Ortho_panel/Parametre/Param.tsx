@@ -39,7 +39,7 @@ const Param: React.FC<Props> = ({
 }) => (
     <Container className="mb-5">
         <Typography variant="h4">
-                    Paramètres
+            Paramètres
         </Typography>
         <TextField
             id="select-openWeek"
@@ -190,7 +190,7 @@ const Param: React.FC<Props> = ({
             onClick={handleSubmit}
             disabled={!disabled}
         >
-                Enregistrer
+            Enregistrer
         </ButtonNormal>
     </Container>
 );

@@ -24,7 +24,7 @@ const OrthoMenu: React.FC<Props> = ({
                     <DateRangeIcon />
                 </Badge>
             </ListItemIcon>
-                Agenda
+            Agenda
         </MenuItem>
         <MenuItem
             className={classes.menuItem}
@@ -38,7 +38,7 @@ const OrthoMenu: React.FC<Props> = ({
                     <PeopleIcon />
                 </Badge>
             </ListItemIcon>
-                Liste des patients
+            Liste des patients
         </MenuItem>
         <MenuItem
             className={classes.menuItem}
@@ -50,7 +50,7 @@ const OrthoMenu: React.FC<Props> = ({
             <ListItemIcon>
                 <SettingsIcon />
             </ListItemIcon>
-                Paramètres
+            Paramètres
         </MenuItem>
     </div>
 );

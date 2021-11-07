@@ -58,7 +58,7 @@ const ListPatientNonActive: React.FC<Props> = ({
                                             className={classes.activeButton}
                                             onClick={() => activePatient(patient.id)}
                                         >
-                                        Accepter
+                                            Accepter
                                         </Button>
                                     )}
                             </TableCell>

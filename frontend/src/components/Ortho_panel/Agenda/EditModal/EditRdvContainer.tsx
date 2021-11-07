@@ -25,7 +25,7 @@ const EditRdvContainer: React.FC<Props> = ({
     const [modal, setModal] = useState<Mode>(Mode.detail);
     const [errors, setErrors] = useState({});
 
-    async function renewRdv(nbRenew: number) {
+    const renewRdv = async (nbRenew: number) => {
         try {
             const listRdv = await api.renewRdv(rdvId, nbRenew);
             listRdv.forEach((newRdv) => {
@@ -33,18 +33,18 @@ const EditRdvContainer: React.FC<Props> = ({
             });
             closeModal();
         } catch (err) { setErrors(formatServError(err)); }
-    }
+    };
 
     /**
      * Supprime le rendez-vous
      */
-    async function handleDelete(raison = '') {
+    const handleDelete = async (raison = '') => {
         try {
             await api.deleteRdv(rdvId, raison);
             deleteEvent({ id: rdvId }, Type.rdv);
             closeModal();
         } catch (err) { setErrors(formatServError(err)); }
-    }
+    };
 
     return (
         <>

@@ -33,11 +33,11 @@ const InfoPerso: React.FC<Props> = ({
         setErrors(null);
     };
 
-    async function handleDeleteAccount() {
+    const handleDeleteAccount = async () => {
         await api.deleteCompte();
         logout();
         history.push(routes.home);
-    }
+    };
 
     /**
      * Envoie au serveur les données changé par l'utilisateur lorsqu'il clique sur le logo
@@ -46,7 +46,7 @@ const InfoPerso: React.FC<Props> = ({
      * @param value: valeur du champ qui a été changé
      * @param fieldname
      */
-    async function updateUserData(value: string, fieldname: string) {
+    const updateUserData = async (value: string, fieldname: string) => {
         const data: UserData = { ...user, [fieldname]: value };
         try {
             const userData = await api.updateUser(data);
@@ -56,7 +56,7 @@ const InfoPerso: React.FC<Props> = ({
         } catch (err) {
             setErrors(formatServError(err));
         }
-    }
+    };
 
     return (
         <>
@@ -72,8 +72,8 @@ const InfoPerso: React.FC<Props> = ({
                 handleConfirm={handleDeleteAccount}
                 handleClose={() => setConfirmDelete(false)}
             >
-            Toutes vos informations personnelles seront définitivement supprimées.
-            Vous serez aussitôt déconnecté.
+                Toutes vos informations personnelles seront définitivement supprimées.
+                Vous serez aussitôt déconnecté.
             </ConfirmDialog>
             <InfoUserTable
                 user={user}
