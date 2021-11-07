@@ -1,13 +1,14 @@
 version: "3.9"
 
 x-backend_volume: &backend_volume ./backend:/code
+x-db: &db db
 
 x-env: &env
            PROD: "False"
            SECRET_KEY: secret_key
            EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
            REDIS_SERVER: redis://redis:6379
-           &db MYSQL_DATABASE: db
+           MYSQL_DATABASE: *db
            MYSQL_USER: root
            MYSQL_PASSWORD: root
            MYSQL_HOST: mysql
@@ -18,8 +19,8 @@ services:
         mysql:
                 image: "mysql:5.7"
                 environment: 
-                   - *db
-                   - MYSQL_ROOT_PASSWORD= root
+                   MYSQL_DATABASE: *db
+                   MYSQL_ROOT_PASSWORD: root
                 volumes:
                         - dev-data:/var/lib/mysql
 
@@ -42,15 +43,6 @@ services:
                           python manage.py runserver 0.0.0.0:8000;
                 depends_on:
                         - mysql
-        test:
-                image: dev
-                environment: *env
-                volumes:
-                        - *backend_volume
-                entrypoint:
-                        ptw
-                depends_on:
-                        - application
 
 
         redis:
