@@ -9,10 +9,10 @@ from api.modules.event.rendez_vous.models import RendezVous
 
 @pytest.mark.django_db
 def test_renew_rdv(ortho1_client, ortho_1, django_assert_num_queries):
-    rdv = RdvFactory( patient__details__ortho=ortho_1,
-                        pris_par=RendezVous.Role.PATIENT,
-                        confirme=True
-                    )
+    rdv = RdvFactory(patient__details__ortho=ortho_1,
+                     pris_par=RendezVous.Role.PATIENT,
+                     confirme=True
+                     )
     with django_assert_num_queries(17):
         res = ortho1_client.post(reverse("rdv-renew", args=[rdv.id]), {
             "nb_renew": 3

@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 
 import os
 from datetime import timedelta
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -30,8 +31,7 @@ DEBUG = not os.environ.get("PROD") == "True"
 DOMAIN = "orthoresa.fr"
 SITE_NAME = "Orthoresa"
 
-
-# supposé envoyé un mail en cas d'erreur
+# supposé envoyer un mail en cas d'erreur
 ADMINS = [('clement', 'clementhuee@gmail.com')]
 
 ALLOWED_HOSTS = ["localhost", "application"]
@@ -59,7 +59,6 @@ INSTALLED_APPS = [
     'api',
 ]
 
-
 MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -70,7 +69,6 @@ MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     "axes.middleware.AxesMiddleware"
 ]
-
 
 ROOT_URLCONF = 'orthoresa.urls'
 
@@ -94,7 +92,6 @@ WSGI_APPLICATION = 'orthoresa.wsgi.application'
 
 ASGI_APPLICATION = "orthoresa.routing.application"
 
-
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
 # automatiquement changé par django_heroku
@@ -109,7 +106,6 @@ DATABASES = {
         'PORT': os.getenv("MYSQL_PORT"),
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
@@ -130,7 +126,6 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
 # https://docs.djangoproject.com/en/3.0/topics/i18n/
 
@@ -148,7 +143,6 @@ INTERNAL_IPS = [
 
 AUTH_USER_MODEL = 'api.User'
 
-
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 
@@ -157,7 +151,6 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = ['frontend/build']
 
 STATIC_ROOT = "./staticfiles"
-
 
 # cors utilisé sur le serveur rect de developement
 CORS_ORIGIN_ALLOW_ALL = False
@@ -183,7 +176,6 @@ AXES_FAILURE_LIMIT = 7
 AXES_COOLOFF_TIME = timedelta(minutes=15)
 AXE_REST_FRAMEWORK_ACTIVE = True
 AXES_LOCKOUT_CALLABLE = "orthoresa.utils.generate_lockout_response"
-
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
@@ -216,7 +208,6 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS") == "True"
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND')
-
 
 CELERY_BROKER_URL = os.getenv("REDIS_SERVER")
 CELERY_ACCEPT_CONTENT = ['json']

@@ -8,7 +8,7 @@ const routes = {
     orthoPanel,
     home: '/',
     rendezVous: '/Rendez_vous',
-    compte: '/user/compte/',
+    account: '/user/compte/',
     resetPassword: '/user/reset_password/:uid/:token',
     cgu: '/Condition-general-utilisation',
     mentionLegal: '/mention-legal',

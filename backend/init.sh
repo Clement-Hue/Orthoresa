@@ -2,8 +2,8 @@
 
 printf "=== Initialisation du serveur Web ===\n"
 
-printf "En attente de la base de données... "
-while ! wget -q --spider mysql:3306; do
+printf "En attente de la base de données ${MYSQL_HOST}:${MYSQL_PORT}... "
+while ! wget -q --spider ${MYSQL_HOST}:${MYSQL_PORT}; do
         sleep 1
 done
 printf "OK\n"

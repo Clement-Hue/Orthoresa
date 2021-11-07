@@ -2,6 +2,7 @@
 *.log
 *.pot
 *.pyc
+*.swp
 __pycache__/
 local_settings.py
 db.sqlite3
@@ -12,7 +13,7 @@ volumes/
 staticfiles/
 db.json
 dump.sql
-.idea
+**/.idea
 .vscode
 *.pem
 

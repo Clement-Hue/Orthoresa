@@ -6,7 +6,8 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 
-from api.modules.authentication.serializers import ForgetPasswordSerializer, ResetPasswordSerializer, \
+from api.modules.authentication.serializers import ForgetPasswordSerializer, \
+    ResetPasswordSerializer, \
     MyTokenObtainPairSerializer, MyVerifyTokenSerializer
 from api.modules.authentication.services import forget_password, reset_password
 from api.modules.user.models import User
@@ -35,7 +36,6 @@ class AuthViewSet(GenericViewSet):
         data["is_ortho"] = user.is_ortho
         return Response(data=data, status=status.HTTP_200_OK)
 
-
     @action(detail=False, methods=['post'])
     def verify(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -63,4 +63,3 @@ class AuthViewSet(GenericViewSet):
         serializer.is_valid(raise_exception=True)
         reset_password(**serializer.validated_data)
         return Response(status=status.HTTP_204_NO_CONTENT)
-

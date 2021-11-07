@@ -57,6 +57,11 @@ Commande pour lancer les tests:
 ```bash
 ptw
 ```
+Commande pour le coverage
+```bash
+pytest --cov=. --cov-report=html
+```
+Avec __--cov-repot=html__ pour obtenir un rapport sous format html
 
 ## Dumpdata
 

@@ -7,7 +7,7 @@ from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 def generate_password():
     s = "abcdefghijklmnopqrstuvwxyz01234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()?"
     passlen = 6
-    password =  "".join(random.sample(s,passlen ))
+    password = "".join(random.sample(s, passlen))
     return password
 
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
+    IconButton,
     Input, TableCell,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
@@ -8,20 +9,12 @@ import {
 } from '@material-ui/icons';
 import { Tooltip } from '#share';
 
-const styles = (theme: any) => ({
-    button: {
-        cursor: 'pointer',
-    },
+const styles = () => ({
     checkButton: {
-        cursor: 'pointer',
         color: 'green',
-        marginRight: theme.spacing(1),
-        fontSize: 30,
     },
     cancelButton: {
-        cursor: 'pointer',
         color: 'red',
-        fontSize: 30,
     },
 });
 
@@ -32,25 +25,33 @@ const InputCell = withStyles(() => ({
 }))(TableCell);
 
 const EditField: React.FC<Props> = ({
-    classes, fieldName, handleSubmit, name, defaultValue, tooltip = '',
+    classes, fieldName, handleSubmit, name, initValue, tooltip = '',
 }) => {
     const [edit, setEdit] = useState<boolean>(false);
-    const [value, setValue] = useState(defaultValue);
+    const [value, setValue] = useState(initValue);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
-        setValue(defaultValue);
-    }, [defaultValue, edit]);
+        setValue(initValue);
+    }, [initValue, edit]);
+
+    async function editing() {
+        if (value && fieldName) {
+            setIsSubmitting(true);
+            await handleSubmit(value, fieldName);
+            setIsSubmitting(false);
+        }
+        setEdit(false);
+    }
 
     const onClick = () => {
-        if (value && fieldName) handleSubmit(value, fieldName);
-        setEdit(false);
+        editing();
     };
 
-    const onKeyPress = (e: React.KeyboardEvent<HTMLTableHeaderCellElement>) => {
+    const onKeyPress = async (e: React.KeyboardEvent<HTMLTableHeaderCellElement>) => {
         if (e.key === 'Enter') {
             e.preventDefault();
-            if (value && fieldName) handleSubmit(value, fieldName);
-            setEdit(false);
+            editing();
         }
     };
 
@@ -59,7 +60,7 @@ const EditField: React.FC<Props> = ({
 
     return (
         <>
-            <TableCell hidden={!name}>{name}</TableCell>
+            <TableCell>{name}</TableCell>
             <InputCell onKeyPress={onKeyPress}>
                 {edit
                     ? (
@@ -67,31 +68,42 @@ const EditField: React.FC<Props> = ({
                             <Input
                                 autoFocus
                                 name={fieldName}
+                                disabled={isSubmitting}
                                 type="text"
                                 value={value}
                                 onChange={(e) => setValue(e.target.value)}
                             />
-                            <CheckCircle
-                                className={classes.checkButton}
+                            <IconButton
                                 onClick={onClick}
-                            />
-                            <Cancel
-                                className={classes.cancelButton}
+                                aria-label="validate"
+                            >
+                                <CheckCircle
+                                    className={classes.checkButton}
+                                />
+                            </IconButton>
+                            <IconButton
                                 onClick={cancelEdit}
-                            />
+                                aria-label="cancel"
+                            >
+                                <Cancel
+                                    className={classes.cancelButton}
+                                />
+                            </IconButton>
                         </>
                     )
                     : (
                         <Tooltip title={tooltip}>
-                            {defaultValue}
+                            {initValue}
                         </Tooltip>
                     )}
             </InputCell>
             <TableCell>
-                <Edit
-                    className={classes.button}
+                <IconButton
                     onClick={openEdit}
-                />
+                    aria-label="edit"
+                >
+                    <Edit />
+                </IconButton>
             </TableCell>
         </>
     );
@@ -99,7 +111,7 @@ const EditField: React.FC<Props> = ({
 
 interface Props {
     classes: { [key:string]: string},
-    defaultValue?: string,
+    initValue?: string,
     fieldName?: string,
     name?: string,
     tooltip?: string | React.ReactElement<any, any>,

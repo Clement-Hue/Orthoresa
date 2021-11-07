@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta
 
-
 from api.modules.event.absence.models import Absence
 from api.modules.event.services import renew_event
 from api.modules.user.models import User
@@ -12,15 +11,17 @@ def add_abs(debut: datetime, fin: datetime, raison: str, ortho: User):
     return abs
 
 
-def update_abs(abs: Absence, debut: datetime, fin: datetime, raison: str, **kwargs):
+def update_abs(abs: Absence, debut: datetime, fin: datetime, raison: str,
+               **kwargs):
     abs.debut = debut
     abs.fin = fin
     abs.raison = raison
     abs.clean_and_save()
 
+
 @renew_event
 def renew_abs(event: Absence, time):
     return add_abs(
-            debut=event.debut + timedelta(weeks=time + 1),
-            fin=event.fin + timedelta(weeks=time + 1),
-            raison=event.raison, ortho=event.ortho)
+        debut=event.debut + timedelta(weeks=time + 1),
+        fin=event.fin + timedelta(weeks=time + 1),
+        raison=event.raison, ortho=event.ortho)

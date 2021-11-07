@@ -1,13 +1,13 @@
-import pytest
 from datetime import datetime
 
+import pytest
 import pytz
 from django.urls import reverse
+from freezegun import freeze_time
 
 from api.modules.parametre.models import ParametreOrtho
-from orthoresa.utils import has_field_error
 from api.modules.user.models import User
-from freezegun import freeze_time
+from orthoresa.utils import has_field_error
 
 
 @pytest.mark.django_db

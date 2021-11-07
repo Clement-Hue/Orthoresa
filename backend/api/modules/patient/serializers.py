@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from api.modules.user.models import User
 
 
@@ -24,12 +25,11 @@ class PatientSerializer(serializers.Serializer):
         return rep
 
 
-
 class RegistrationPatientSerializer(serializers.Serializer):
     nom = serializers.CharField()
     prenom = serializers.CharField()
     numero_tel = serializers.CharField(allow_blank=True)
     password = serializers.CharField(write_only=True)
     email = serializers.CharField()
-    ortho = serializers.PrimaryKeyRelatedField(write_only=True, queryset=User.objects.all())
-
+    ortho = serializers.PrimaryKeyRelatedField(write_only=True,
+                                               queryset=User.objects.all())

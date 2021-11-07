@@ -1,32 +1,37 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { withStyles } from '@material-ui/core/styles';
 import {
     CircularProgress, Button,
 } from '@material-ui/core';
+import { FormikContext } from 'formik';
 import Tooltip from './Tooltip';
 
 const MyButton: React.FC<Props> = ({
-    classes, onClick, tooltip = '', loading = false, disabled = false, children,
-}) => (
-    <>
-        {(loading) ? (
-            <Button classes={classes} variant="contained" disabled>
-                <CircularProgress size={24} />
-                Chargement...
-            </Button>
-        ) : (
-            <Tooltip
-                arrow
-                title={tooltip}
-                placement="top"
-            >
-                <Button type={onClick ? 'button' : 'submit'} classes={classes} disabled={disabled} variant="contained" onClick={onClick}>
-                    {children}
+    classes, onClick, tooltip = '', loading = undefined, disabled = false, children,
+}) => {
+    const formikContext = useContext(FormikContext);
+    const isLoading = loading === undefined ? formikContext?.isSubmitting : loading;
+    return (
+        <>
+            {(isLoading) ? (
+                <Button classes={classes} variant="contained" disabled>
+                    <CircularProgress size={24} />
+                    Chargement...
                 </Button>
-            </Tooltip>
-        )}
-    </>
-);
+            ) : (
+                <Tooltip
+                    arrow
+                    title={tooltip}
+                    placement="top"
+                >
+                    <Button type={onClick ? 'button' : 'submit'} classes={classes} disabled={disabled} variant="contained" onClick={onClick}>
+                        {children}
+                    </Button>
+                </Tooltip>
+            )}
+        </>
+    );
+};
 
 interface Props {
     onClick?: ((event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void),

@@ -13,4 +13,3 @@ def param():
             "fin_pause_midi": "14:00:00",
         }
     return data
-

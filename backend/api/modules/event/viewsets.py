@@ -8,7 +8,8 @@ from rest_framework.viewsets import GenericViewSet
 from .filters import EventFilter
 
 
-class EventModelViewSet(GenericViewSet, mixins.CreateModelMixin, mixins.UpdateModelMixin,
+class EventModelViewSet(GenericViewSet, mixins.CreateModelMixin,
+                        mixins.UpdateModelMixin,
                         mixins.ListModelMixin, mixins.DestroyModelMixin):
     class RenewEventSerializer(serializers.Serializer):
         nb_renew = serializers.IntegerField(min_value=1, max_value=12)

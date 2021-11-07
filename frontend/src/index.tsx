@@ -15,10 +15,6 @@ import 'moment/locale/fr';
 /* eslint-disable global-require */
 if (process.env.NODE_ENV === 'development') {
     axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
-    const whyDidYouRender = require('@welldone-software/why-did-you-render');
-    whyDidYouRender(React, {
-        trackAllPureComponents: true,
-    });
 }
 
 // Notifications

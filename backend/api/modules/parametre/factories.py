@@ -3,9 +3,11 @@ from factory.django import DjangoModelFactory
 
 from .models import ParametreOrtho, HoraireJour
 
+
 class HoraireFactory(DjangoModelFactory):
     class Meta:
         model = HoraireJour
+
 
 class ParametreFactory(DjangoModelFactory):
     class Meta:

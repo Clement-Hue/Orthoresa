@@ -1,8 +1,8 @@
+from api.modules.event.viewsets import EventModelViewSet
 from orthoresa.permissions import IsOrtho
 from .models import Absence
 from .serializers import AbsSerializer
 from .services import renew_abs, update_abs, add_abs
-from api.modules.event.viewsets import EventModelViewSet
 
 
 class AbsenceViewSet(EventModelViewSet):
@@ -14,7 +14,8 @@ class AbsenceViewSet(EventModelViewSet):
         return Absence.objects.filter(ortho=ortho)
 
     def perform_renew(self, serializer):
-        abs_list = renew_abs(event=serializer.instance, times=serializer.validated_data.get("nb_renew"))
+        abs_list = renew_abs(event=serializer.instance,
+                             times=serializer.validated_data.get("nb_renew"))
         return AbsSerializer(abs_list, many=True).data
 
     def perform_update(self, serializer):
@@ -25,4 +26,5 @@ class AbsenceViewSet(EventModelViewSet):
                    raison=validated_data.get("raison", instance.raison))
 
     def perform_create(self, serializer):
-        serializer.instance = add_abs(ortho=self.request.user, **serializer.validated_data)
+        serializer.instance = add_abs(ortho=self.request.user,
+                                      **serializer.validated_data)

@@ -2,9 +2,9 @@ import pytest
 from django.urls import reverse
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from orthoresa.utils import has_code_error
 from api.modules.ortho.factories import OrthoFactory
 from api.modules.patient.factories import PatientFactory
+from orthoresa.utils import has_code_error
 
 
 @pytest.mark.django_db
@@ -18,6 +18,7 @@ def test_verify_refresh_token_ortho(api_client):
     assert RefreshToken(res.data["refresh"])
     assert res.data["is_ortho"] == True
 
+
 @pytest.mark.django_db
 def test_verify_refresh_token_patient(api_client):
     user = PatientFactory()
@@ -28,6 +29,7 @@ def test_verify_refresh_token_patient(api_client):
     assert res.status_code == 200
     assert RefreshToken(res.data["refresh"])
     assert res.data["is_ortho"] == False
+
 
 @pytest.mark.django_db
 def test_wrong_refresh_token(api_client):

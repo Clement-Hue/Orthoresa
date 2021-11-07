@@ -1,7 +1,9 @@
-from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from channels.generic.websocket import AsyncJsonWebsocketConsumer, \
+    JsonWebsocketConsumer
+from django.core.exceptions import ValidationError
 from djangorestframework_camel_case.util import camelize
 from rest_framework import exceptions as rest_exceptions
-from django.core.exceptions import ValidationError
+
 
 def get_first_matching_attr(obj, *attrs, default=None):
     for attr in attrs:
@@ -45,9 +47,9 @@ class ApiErrorsMixin:
         return super().handle_exception(exc)
 
 
-class JsonWebsocket(AsyncJsonWebsocketConsumer):
-    async def send_json(self, content, close=False):
+class JsonWebsocket(JsonWebsocketConsumer):
+    def send_json(self, content, close=False):
         """
         Encode the given content as JSON and send it to the client.
         """
-        await super().send_json(camelize(content), close)
+        super().send_json(camelize(content), close)

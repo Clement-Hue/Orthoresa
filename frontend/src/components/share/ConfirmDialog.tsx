@@ -16,10 +16,10 @@ const ConfirmDialog: React.FC<Props> = ({
     <Dialog
         open={show}
         onClose={handleClose}
-        aria-labelledby="alert-supprime-patient"
+        aria-labelledby="confirm-dialog-title"
         aria-describedby="alert-confirmation"
     >
-        <DialogTitle id="alert-supprime-patient">
+        <DialogTitle id="confirm-dialog-title">
             {title}
         </DialogTitle>
         <DialogContent>

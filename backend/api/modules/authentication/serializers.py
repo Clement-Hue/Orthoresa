@@ -13,11 +13,13 @@ class ResetPasswordSerializer(serializers.Serializer):
     uid = serializers.CharField()
     token = serializers.CharField()
 
+
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
     errorMessage = "Adresse email ou mot de passe incorrect"
     default_error_messages = {
         'no_active_account': {"email": errorMessage, "password": errorMessage}
     }
+
 
 class MyVerifyTokenSerializer(serializers.Serializer):
     token = serializers.CharField()
@@ -30,4 +32,3 @@ class MyVerifyTokenSerializer(serializers.Serializer):
         refresh.set_iat()
         data['refresh'] = str(refresh)
         return data
-

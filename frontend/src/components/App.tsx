@@ -11,7 +11,7 @@ import Footer from '#components/Footer';
 import {
     HomePage, NotFoundPage, CguPage, ConfidentialitePage, MentionLegalPage,
 } from './Autres';
-import { ResetPasswordPage } from '#components/Users';
+import { ResetPasswordPage } from '#components/users';
 import routes from '#components/Routes';
 import * as actionsAuth from '#actions/auth';
 import * as actionsAlerte from '#actions/alerte';
@@ -26,7 +26,7 @@ const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'));
 const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/ListPatientPage'));
 const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/ParamPage'));
 const ListeRdvPage = lazy(() => import('./Patient/ListRdvPage'));
-const ComptePage = lazy(() => import('./Users/Compte/ComptePage'));
+const AccountPage = lazy(() => import('./users/account/account-page'));
 
 class App extends Component<Props, {}> {
     constructor(props: Props) {
@@ -175,7 +175,7 @@ class App extends Component<Props, {}> {
                             component={ParametrePage}
                         />
                         <this.AuthenticateRoute path={routes.rendezVous} component={ListeRdvPage} />
-                        <this.AuthenticateRoute path={routes.compte} component={ComptePage} />
+                        <this.AuthenticateRoute path={routes.account} component={AccountPage} />
                         <Route path={routes.resetPassword} component={ResetPasswordPage} />
                         <Route path={routes.cgu} component={CguPage} />
                         <Route path={routes.mentionLegal} component={MentionLegalPage} />

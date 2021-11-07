@@ -3,11 +3,12 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from api.modules.user.serializers import UserSerializer, ChangePasswordSerializer
-from api.modules.user.services import update_user, change_password
 from api.core.mixins import UserLookupUpMixin
-from orthoresa.permissions import IsOwner
 from api.modules.user.models import User
+from api.modules.user.serializers import UserSerializer, \
+    ChangePasswordSerializer
+from api.modules.user.services import update_user, change_password
+from orthoresa.permissions import IsOwner
 
 
 class UserViewSet(UserLookupUpMixin, GenericViewSet, mixins.UpdateModelMixin,
@@ -20,7 +21,6 @@ class UserViewSet(UserLookupUpMixin, GenericViewSet, mixins.UpdateModelMixin,
             return ChangePasswordSerializer
         return UserSerializer
 
-
     @action(detail=True, methods=['post'])
     def change_password(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -32,6 +32,9 @@ class UserViewSet(UserLookupUpMixin, GenericViewSet, mixins.UpdateModelMixin,
     def perform_update(self, serializer):
         instance = serializer.instance
         validated_data = serializer.validated_data
-        update_user(user=instance, prenom=validated_data.get("prenom", instance.prenom),
-                    nom=validated_data.get("nom", instance.nom), email=validated_data.get("email", instance.email),
-                    numero_tel=validated_data.get("numero_tel", instance.numero_tel))
+        update_user(user=instance,
+                    prenom=validated_data.get("prenom", instance.prenom),
+                    nom=validated_data.get("nom", instance.nom),
+                    email=validated_data.get("email", instance.email),
+                    numero_tel=validated_data.get("numero_tel",
+                                                  instance.numero_tel))

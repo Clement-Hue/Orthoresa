@@ -22,6 +22,9 @@
         "jsx": "react",
         "baseUrl": "src",
         "paths": {
+            "test-utils": ["utils/test-utils"],
+            "#utils/*": ["utils/*"],
+            "#utils": ["utils"],
             "#components/*": [
                 "components/*"
             ],
@@ -42,7 +45,7 @@
             ],
             "#types": [
                 "components/types"
-            ],
+            ]
         }
     },
     "include": [

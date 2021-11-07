@@ -1,7 +1,7 @@
 from collections import defaultdict
 
-from django.db import models
 from django.core.exceptions import ValidationError
+from django.db import models
 
 
 class BaseModel(models.Model):
@@ -18,7 +18,6 @@ class BaseModel(models.Model):
                 self._old_values[f.name].append(value)
         super().__setattr__(key, value)
 
-
     def clean_fields(self, exclude=None):
         if exclude is None:
             exclude = []
@@ -31,7 +30,8 @@ class BaseModel(models.Model):
                 old_values = self._old_values[f.name]
                 old_value = old_values[-2] if len(old_values) > 1 else None
                 try:
-                    setattr(self, f.name, getattr(self, clean_func)(raw_value, old_value))
+                    setattr(self, f.name,
+                            getattr(self, clean_func)(raw_value, old_value))
                 except ValidationError as e:
                     raise ValidationError({f.name: e})
 
@@ -44,5 +44,3 @@ class BaseModel(models.Model):
     def clean_and_save(self, **kwargs):
         self.full_clean(**kwargs)
         self.save()
-
-

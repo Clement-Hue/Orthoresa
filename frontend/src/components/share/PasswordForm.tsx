@@ -6,7 +6,8 @@ import { Lock } from '@material-ui/icons';
 import { ChangeEvent, PasswordField, ErrorUser } from '#types';
 
 const PasswordForm: React.FC<Props> = ({
-    handleInputChange, fields, errors, classes,
+    values = { oldPassword: '', password: '', confirmPassword: '' }, handleInputChange, fields, errors, classes,
+    handleBlur = () => {}, touched = { oldPassword: true, password: true, confirmPassword: true },
 }) => (
     <>
         {fields.includes(PasswordField.OLD_PASSWORD) && (
@@ -18,10 +19,12 @@ const PasswordForm: React.FC<Props> = ({
                 id="oldPassword-input"
                 label="Mot de passe actuel"
                 name={PasswordField.OLD_PASSWORD}
-                error={!!errors?.oldPassword}
+                error={touched.oldPassword && !!errors?.oldPassword}
                 placeholder="Entrez votre mot de passe actuel"
                 onChange={handleInputChange}
-                helperText={errors?.oldPassword}
+                helperText={touched.oldPassword && errors?.oldPassword}
+                onBlur={handleBlur}
+                value={values.oldPassword}
                 InputProps={{
                     startAdornment: (
                         <InputAdornment position="start">
@@ -40,10 +43,12 @@ const PasswordForm: React.FC<Props> = ({
                 id="password-input"
                 label="Nouveau mot de passe"
                 name={PasswordField.PASSWORD}
-                error={!!errors?.password}
+                error={touched.password && !!errors?.password}
                 placeholder="Entrez votre nouveau mot de passe"
                 onChange={handleInputChange}
-                helperText={errors?.password}
+                helperText={touched.password && errors?.password}
+                onBlur={handleBlur}
+                value={values.password}
                 InputProps={{
                     startAdornment: (
                         <InputAdornment position="start">
@@ -62,10 +67,12 @@ const PasswordForm: React.FC<Props> = ({
                 id="confirm-password-input"
                 label="Confirmez votre nouveau mot de passe"
                 name={PasswordField.CONFIRM_PASSWORD}
-                error={!!errors?.confirmPassword}
+                error={touched.confirmPassword && !!errors?.confirmPassword}
                 placeholder="Confirmez votre nouveau mot de passe"
                 onChange={handleInputChange}
-                helperText={errors?.confirmPassword}
+                helperText={touched.confirmPassword && errors?.confirmPassword}
+                onBlur={handleBlur}
+                value={values.confirmPassword}
                 InputProps={{
                     startAdornment: (
                         <InputAdornment position="start">
@@ -80,9 +87,12 @@ const PasswordForm: React.FC<Props> = ({
 
 interface Props {
     handleInputChange: (e: ChangeEvent) => void,
-    errors?: ErrorUser,
+    handleBlur?: (e: any) => void,
+    errors?: ErrorUser | null,
     fields: Array<PasswordField>,
     classes?: string,
+    touched?: {oldPassword?: any, password?: any, confirmPassword?: any}
+    values?: {oldPassword: string, password: string, confirmPassword: string}
 }
 
 export default PasswordForm;

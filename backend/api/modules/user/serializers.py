@@ -8,8 +8,6 @@ class UserSerializer(serializers.Serializer):
     numero_tel = serializers.CharField(allow_blank=True)
 
 
-
 class ChangePasswordSerializer(serializers.Serializer):
     old_password = serializers.CharField()
     password = serializers.CharField()
-

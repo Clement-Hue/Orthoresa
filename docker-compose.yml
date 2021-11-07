@@ -61,7 +61,7 @@ services:
                    - bash
                    - -ecx
                    - |
-                     while ! wget -q --spider  mysql:3306; do sleep 1; done;
+                     while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
                      celery -A orthoresa worker --pidfile= --concurrency=1  -l INFO
                 depends_on:
                       - redis
@@ -75,7 +75,7 @@ services:
                    - bash
                    - -ecx
                    - |
-                     while ! wget -q --spider  mysql:3306; do sleep 1; done;
+                     while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
                      celery -A orthoresa beat --pidfile=  -l INFO
                 depends_on:
                        - redis
