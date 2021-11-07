@@ -11,6 +11,7 @@ import * as api from '#api';
 import { UserData } from '#types';
 import routes from '#components/Routes';
 import { messages } from '#utils/validations';
+import { AlertSnackbarProvder } from '#components/share/alert-snackbar';
 
 jest.mock('#api');
 const mockApi = mocked(api);
@@ -43,7 +44,9 @@ describe('test account page', () => {
         mockApi.updateUser.mockImplementation((args) => Promise.resolve(args));
         fixture = renderWithStore(
             <Router history={history}>
-                <ComptePage />
+                <AlertSnackbarProvder>
+                    <ComptePage />
+                </AlertSnackbarProvder>
             </Router>,
         );
         await loadingUserData();
@@ -79,7 +82,7 @@ describe('test account page', () => {
             await waitFor(() => {
                 expect(within(row).queryByText(value)).toBeInTheDocument();
                 expect(screen.queryByRole('alert', {
-                    name: 'valider',
+                    name: 'success',
                 })).toBeInTheDocument();
             });
             expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
@@ -123,7 +126,7 @@ describe('test account page', () => {
             await waitFor(() => {
                 expect(within(row).queryByText(data[dataAttr]!)).toBeInTheDocument();
                 const alert = screen.queryByRole('alert', {
-                    name: 'erreur',
+                    name: 'error',
                 });
                 expect(alert).toBeInTheDocument();
                 expect(alert).toHaveTextContent(`${label} invalid`);
@@ -228,7 +231,7 @@ describe('test account page', () => {
             } = fixture;
             const oldPassword = 'mypassword';
             const newPassword = 'new-password';
-            expect(queryByRole('alert', { name: 'valider' })).not.toBeInTheDocument();
+            expect(queryByRole('alert', { name: 'success' })).not.toBeInTheDocument();
             fireEvent.change(
                 getByLabelText(CURRENT_PASSWORD_LABEL),
                 { target: { value: oldPassword } },
@@ -252,7 +255,7 @@ describe('test account page', () => {
                 expect(getByLabelText(CURRENT_PASSWORD_LABEL)).toHaveValue('');
                 expect(getByLabelText(NEW_PASSWORD_LABEL)).toHaveValue('');
                 expect(getByLabelText(CONFIRM_PASSWORD_LABEL)).toHaveValue('');
-                expect(queryByRole('alert', { name: 'valider' })).toBeInTheDocument();
+                expect(queryByRole('alert', { name: 'success' })).toBeInTheDocument();
             });
         });
 
@@ -308,7 +311,7 @@ describe('test account page', () => {
             );
             fireEvent.click(getByRole('button', { name: /enregistrer/i }));
             await waitFor(() => {
-                expect(queryByRole('alert', { name: 'valider' })).not.toBeInTheDocument();
+                expect(queryByRole('alert', { name: 'success' })).not.toBeInTheDocument();
                 expect(queryByText(/invalid password/i)).toBeInTheDocument();
             });
         });

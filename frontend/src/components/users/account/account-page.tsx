@@ -6,6 +6,7 @@ import { ChangePassword, InfoPerso } from '#components/users/account/tabs';
 
 function AccountPage() {
     const [user, setUser] = useState<UserData>();
+
     /**
      * Charge du serveur les informations personnelles de l'utilisateur
      */

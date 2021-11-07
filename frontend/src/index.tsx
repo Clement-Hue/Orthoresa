@@ -10,6 +10,7 @@ import * as serviceWorker from './serviceWorker';
 import store from '#components/store';
 import App from '#components/App';
 import 'moment/locale/fr';
+import { AlertSnackbarProvder } from '#components/share/alert-snackbar';
 
 // Permet de se connecter à l'api en development
 /* eslint-disable global-require */
@@ -36,7 +37,9 @@ ReactDOM.render(
                 </Button>
             )}
         >
-            <App />
+            <AlertSnackbarProvder>
+                <App />
+            </AlertSnackbarProvder>
         </SnackbarProvider>
     </Provider>,
     document.getElementById('root'),

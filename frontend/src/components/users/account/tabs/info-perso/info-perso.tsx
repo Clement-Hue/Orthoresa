@@ -7,31 +7,22 @@ import { useHistory } from 'react-router-dom';
 import { ThunkDispatch } from 'redux-thunk';
 import { bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
-import { ConfirmDialog, Feedback } from '#share';
-import { UserData, ErrorUser } from '#types';
+import { ConfirmDialog } from '#share';
+import { UserData } from '#types';
 import InfoUserTable from '#components/users/account/tabs/info-perso/info-user-table';
 import * as api from '#api';
 import routes from '#components/Routes';
 import { formatServError } from '#helpers';
 import { AppActions } from '#components/store/types/actions';
 import * as actionsAuth from '#actions/auth';
+import { useAlertSnackbar } from '#components/share/alert-snackbar';
 
 const InfoPerso: React.FC<Props> = ({
     logout, user, handleUserDataChange,
 }) => {
     const [confirmDelete, setConfirmDelete] = useState(false);
     const history = useHistory();
-    const [errors, setErrors] = useState<ErrorUser | null>(null);
-    const [success, setSuccess] = useState(false);
-
-    /**
-     * Ferme le snackBar
-     */
-    const handleCloseAlert = (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => {
-        if (reason === 'clickaway') return;
-        setSuccess(false);
-        setErrors(null);
-    };
+    const { alertMessage } = useAlertSnackbar();
 
     const handleDeleteAccount = async () => {
         await api.deleteCompte();
@@ -50,21 +41,15 @@ const InfoPerso: React.FC<Props> = ({
         const data: UserData = { ...user, [fieldname]: value };
         try {
             const userData = await api.updateUser(data);
-            setErrors(null);
-            setSuccess(true);
+            alertMessage('success');
             handleUserDataChange(userData);
         } catch (err) {
-            setErrors(formatServError(err));
+            alertMessage('error', formatServError(err));
         }
     };
 
     return (
         <>
-            <Feedback
-                errors={errors}
-                show={success}
-                handleClose={handleCloseAlert}
-            />
             <ConfirmDialog
                 show={confirmDelete}
                 title="Êtes-vous sûr de vouloir supprimer votre compte ?"
