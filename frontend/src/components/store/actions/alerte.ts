@@ -1,12 +1,12 @@
-import ReconnectingWebSocket from 'reconnecting-websocket';
 import { AppActions, AlerteAction } from '../types/actions';
 import { SocketRdvData, SocketPatientData } from '#types';
+import WebSocket from '#utils/websocket';
 
 /**
  * Emet les messages du socket
  */
 export const socketMessage = (
-    socket: ReconnectingWebSocket, message?: SocketRdvData | SocketPatientData,
+    socket: WebSocket, message?: SocketRdvData | SocketPatientData,
 ): AppActions => ({
     type: AlerteAction.SOCKET_MESSAGE,
     message,

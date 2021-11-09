@@ -1,0 +1,178 @@
+import React from 'react';
+import {
+    fireEvent, RenderResult, waitFor,
+} from '@testing-library/react';
+import { Router } from 'react-router-dom';
+import { mockServError, renderWithStore } from 'test-utils';
+import { createMemoryHistory, MemoryHistory } from 'history';
+import { mocked } from 'ts-jest/utils';
+import * as api from '#api';
+import routes from '#components/Routes';
+import { messages } from '#utils';
+import { ConnexionContainer } from '#components/users';
+
+const EMAIL_LABEL = /adresse email/i;
+const PASSWORD_LABEL = /^mot de passe \*$/i;
+const CONNEXION = /connexion/i;
+const RESET_EMAIL_LABEL = /veuillez saisir votre adresse email/i;
+
+jest.mock('#api');
+jest.mock('#utils/websocket');
+const mockApi = mocked(api);
+
+describe('connexion', () => {
+    let fixture: RenderResult;
+    let history: MemoryHistory;
+
+    afterEach(() => {
+        jest.clearAllMocks();
+    });
+
+    beforeEach(() => {
+        history = createMemoryHistory();
+        fixture = renderWithStore(
+            <Router history={history}>
+                <ConnexionContainer />
+            </Router>,
+        );
+        fireEvent.click(
+            fixture.getByRole('button', { name: /connexion/i }),
+        );
+    });
+
+    it.each([
+        ['patient', routes.rendezVous, false],
+        ['ortho', routes.orthoPanel.agenda, true],
+    ])('should connect the %s', async (user, route, isOrtho) => {
+        const { queryByRole, getByLabelText, getByRole } = fixture;
+        mockApi.login.mockResolvedValue({ isOrtho, access: 'access', refresh: 'refresh' });
+        expect(queryByRole('dialog')).toBeInTheDocument();
+        fireEvent.change(
+            getByLabelText(EMAIL_LABEL),
+            { target: { value: 'pierre@hotmail.fr' } },
+        );
+        fireEvent.change(
+            getByLabelText(PASSWORD_LABEL),
+            { target: { value: 'password' } },
+        );
+        expect(getByLabelText(PASSWORD_LABEL)).toHaveValue('password');
+        expect(getByLabelText(EMAIL_LABEL)).toHaveValue('pierre@hotmail.fr');
+        await waitFor(() => {
+            expect(getByRole('button', { name: CONNEXION })).toBeEnabled();
+        });
+        fireEvent.click(
+            getByRole('button', { name: CONNEXION }),
+        );
+        await waitFor(() => {
+            expect(mockApi.login).toHaveBeenCalled();
+            expect(history.location.pathname).toEqual(route);
+        });
+    });
+
+    it('should warn required fields', async () => {
+        const { getByRole, getByLabelText, getAllByText } = fixture;
+        expect(getByLabelText(EMAIL_LABEL)).toBeRequired();
+        expect(getByLabelText(PASSWORD_LABEL)).toBeRequired();
+        fireEvent.click(
+            getByRole('button', { name: CONNEXION }),
+        );
+        await waitFor(() => {
+            expect(getByLabelText(EMAIL_LABEL)).toBeInvalid();
+            expect(getByLabelText(PASSWORD_LABEL)).toBeInvalid();
+            expect(getAllByText(messages.REQUIRED)).toHaveLength(2);
+        });
+    });
+
+    it('should show server error', async () => {
+        const { getByLabelText, getByRole, queryByText } = fixture;
+        mockApi.login.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }));
+        fireEvent.change(getByLabelText(EMAIL_LABEL),
+            { target: { value: 'pierre@hotmail.fr' } });
+        fireEvent.change(getByLabelText(PASSWORD_LABEL),
+            { target: { value: 'password' } });
+        fireEvent.click(
+            getByRole('button', { name: CONNEXION }),
+        );
+        await waitFor(() => {
+            expect(getByLabelText(EMAIL_LABEL)).toBeInvalid();
+            expect(queryByText('invalid email')).toBeInTheDocument();
+        });
+    });
+
+    it('should warn invalid email', async () => {
+        const { getByLabelText, getByRole, queryByText } = fixture;
+        fireEvent.change(getByLabelText(EMAIL_LABEL),
+            { target: { value: 'pierreil.fr' } });
+        fireEvent.change(getByLabelText(PASSWORD_LABEL),
+            { target: { value: 'password' } });
+        fireEvent.click(
+            getByRole('button', { name: CONNEXION }),
+        );
+        await waitFor(() => {
+            expect(getByLabelText(EMAIL_LABEL)).toBeInvalid();
+            expect(queryByText(messages.EMAIL)).toBeInTheDocument();
+        });
+    });
+
+    describe('reset password', () => {
+        beforeEach(() => {
+            fireEvent.click(
+                fixture.getByLabelText(/mot de passe oublié/i),
+            );
+        });
+
+        it('should reset password and close dialog', async () => {
+            const {
+                getByLabelText, queryByLabelText, getByRole, queryByText, queryByRole,
+            } = fixture;
+            expect(queryByLabelText(RESET_EMAIL_LABEL)).toBeInTheDocument();
+            fireEvent.change(
+                getByLabelText(RESET_EMAIL_LABEL),
+                { target: { value: 'pierre@hotmail.fr' } },
+            );
+            fireEvent.click(
+                getByRole('button', { name: /envoyer/i }),
+            );
+            await waitFor(() => {
+                expect(queryByText(/Un email a été envoyé/i)).toBeInTheDocument();
+            });
+            fireEvent.click(
+                getByRole('button', { name: /fermer/i }),
+            );
+            await waitFor(() => {
+                expect(queryByRole('dialog')).not.toBeInTheDocument();
+            });
+        });
+
+        it('should warn required email', async () => {
+            const {
+                getByRole, queryByText, getByLabelText,
+            } = fixture;
+            expect(getByLabelText(RESET_EMAIL_LABEL)).toBeRequired();
+            fireEvent.click(
+                getByRole('button', { name: /envoyer/i }),
+            );
+            await waitFor(() => {
+                expect(getByLabelText(RESET_EMAIL_LABEL)).toBeInvalid();
+                expect(queryByText(messages.REQUIRED)).toBeInTheDocument();
+            });
+        });
+
+        it('should warn invalid email', async () => {
+            const {
+                getByLabelText, getByRole, queryByText,
+            } = fixture;
+            fireEvent.change(
+                getByLabelText(RESET_EMAIL_LABEL),
+                { target: { value: 'pierreail.fr' } },
+            );
+            fireEvent.click(
+                getByRole('button', { name: /envoyer/i }),
+            );
+            await waitFor(() => {
+                expect(getByLabelText(RESET_EMAIL_LABEL)).toBeInvalid();
+                expect(queryByText(messages.EMAIL)).toBeInTheDocument();
+            });
+        });
+    });
+});

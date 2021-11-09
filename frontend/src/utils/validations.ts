@@ -3,6 +3,7 @@ import * as Yup from 'yup';
 const messages = {
     REQUIRED: 'Ce champ est obligatoire',
     PASSWORD_MISMATCH: 'Le mot de passe de confirmation ne correspond pas au mot de passe',
+    EMAIL: 'Veuillez saisir une adresse email valide',
 };
 
 Yup.addMethod(Yup.string, 'match', function match(field: string, message: string) {
@@ -14,6 +15,9 @@ Yup.addMethod(Yup.string, 'match', function match(field: string, message: string
 Yup.setLocale({
     mixed: {
         required: messages.REQUIRED,
+    },
+    string: {
+        email: messages.EMAIL,
     },
 });
 

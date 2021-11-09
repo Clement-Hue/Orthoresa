@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { AlertSnackbarProvder, useAlertSnackbar } from './alert-snackbar';
 
-describe.only('alert snackbar', () => {
+describe('alert snackbar', () => {
     it('should open the snackbar', async () => {
         const ChildComponent = () => {
             const { alertMessage } = useAlertSnackbar();

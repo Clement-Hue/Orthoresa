@@ -1,6 +1,8 @@
 import axios from 'axios';
 import axiosAuth from '#components/Axios';
-import { UserData, ResetPasswordData, OrthoData } from '#types';
+import {
+    UserData, ResetPasswordData, OrthoData, LoginData,
+} from '#types';
 
 export async function updateUser(data: UserData): Promise<Pick<UserData, 'nom'|'prenom'|'email'| 'numeroTel'>> {
     return axiosAuth.put('/api/users/me/', data).then((res) => res.data);
@@ -37,4 +39,9 @@ export async function inscription(data: UserData, ortho = false) {
 
 export async function getListOrtho(): Promise<OrthoData[]> {
     return axios.get('/api/orthos/').then((res) => res.data);
+}
+
+export async function login(data: LoginData): Promise<{isOrtho: boolean,
+access: string, refresh: string}> {
+    return axios.post('/api/auth/', data).then((res) => res.data);
 }

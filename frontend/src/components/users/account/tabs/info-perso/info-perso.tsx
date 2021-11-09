@@ -4,25 +4,24 @@ import {
 } from '@material-ui/core';
 import { HighlightOff } from '@material-ui/icons';
 import { useHistory } from 'react-router-dom';
-import { ThunkDispatch } from 'redux-thunk';
-import { bindActionCreators } from 'redux';
-import { connect } from 'react-redux';
 import { ConfirmDialog } from '#share';
 import { UserData } from '#types';
 import InfoUserTable from '#components/users/account/tabs/info-perso/info-user-table';
 import * as api from '#api';
 import routes from '#components/Routes';
 import { formatServError } from '#helpers';
-import { AppActions } from '#components/store/types/actions';
 import * as actionsAuth from '#actions/auth';
 import { useAlertSnackbar } from '#components/share/alert-snackbar';
+import { useAppDispatch } from '#components/store/store';
 
 const InfoPerso: React.FC<Props> = ({
-    logout, user, handleUserDataChange,
+    user, handleUserDataChange,
 }) => {
     const [confirmDelete, setConfirmDelete] = useState(false);
     const history = useHistory();
+    const dispatch = useAppDispatch();
     const { alertMessage } = useAlertSnackbar();
+    const logout = () => dispatch(actionsAuth.logout());
 
     const handleDeleteAccount = async () => {
         await api.deleteCompte();
@@ -77,14 +76,9 @@ const InfoPerso: React.FC<Props> = ({
     );
 };
 
-const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
-    logout: bindActionCreators(actionsAuth.logout, dispatch),
-});
-
 interface Props {
-    logout: () => void,
     user?: UserData
     handleUserDataChange: (u: UserData) => void
 }
 
-export default connect(null, mapDispatchToProps)(InfoPerso);
+export default InfoPerso;

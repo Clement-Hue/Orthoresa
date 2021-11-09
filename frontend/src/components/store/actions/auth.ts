@@ -1,12 +1,13 @@
 import axios from 'axios';
-import ReconnectingWebSocket, { Event, ErrorEvent } from 'reconnecting-websocket';
 import { Dispatch } from 'redux';
 import TokenStorage from '../tokenStorage';
 import {
     AppActions, AuthAction,
 } from '../types/actions';
 import * as actionsAlerte from '#actions/alerte';
+import * as api from '#api';
 import store, { AppState } from '../store';
+import WebSocket from '#utils/websocket';
 
 // on set le endpoint
 const loc = window.location;
@@ -32,19 +33,12 @@ const connectWebsocket = () => (dispatch: Dispatch<AppActions>) => {
         maxRetries: 10,
     };
     const token = TokenStorage.getRefreshToken();
-    const socket = new ReconnectingWebSocket(`${endpoint}?token=${token}`, undefined, options);
+    const socket = new WebSocket(endpoint, token, options);
+    socket.connect();
     dispatch(actionsAlerte.socketMessage(socket));
-    // websocket onopen event listener
-    socket.onopen = (e: Event) => { console.log('connecté', e); };
-    socket.onmessage = (e: MessageEvent) => {
-        const data = JSON.parse(e.data);
+    socket.onMessage((data) => {
         dispatch(actionsAlerte.socketMessage(socket, data));
-    };
-    // websocket onclose event listener
-    socket.onclose = () => { console.log('Socket fermé'); };
-
-    // websocket onerror event listener
-    socket.onerror = (error: ErrorEvent) => { console.error('le socket a rencontré une erreur', error); };
+    });
 };
 
 export const authStart = (isRefreshing = false): AppActions => ({
@@ -87,22 +81,20 @@ export const authLogin = (email: string, password: string) => (
     dispatch: Dispatch<AppActions>,
 ) => new Promise((resolve, reject) => {
     dispatch(authStart());
-    axios.post('/api/auth/', {
+    api.login({
         email,
         password,
+    }).then((data) => {
+        const { isOrtho } : { isOrtho: boolean} = data;
+        // on store les tokens et le role
+        TokenStorage.storeToken(data.access);
+        TokenStorage.storeRefreshToken(data.refresh);
+        if (isOrtho) {
+            store.dispatch(connectWebsocket()); // connection websocket si l'user est ortho
+        }
+        dispatch(authSuccess(isOrtho));
+        resolve(isOrtho);
     })
-        .then((response) => {
-            const { data } = response;
-            const { isOrtho } : { isOrtho: boolean} = data;
-            // on store les tokens et le role
-            TokenStorage.storeToken(data.access);
-            TokenStorage.storeRefreshToken(data.refresh);
-            if (isOrtho) {
-                store.dispatch(connectWebsocket()); // connection websocket si l'user est ortho
-            }
-            dispatch(authSuccess(isOrtho));
-            resolve(isOrtho);
-        })
         .catch((error) => {
             reject(error);
             dispatch(authFail(error));

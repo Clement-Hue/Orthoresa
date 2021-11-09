@@ -46,3 +46,8 @@ export enum PasswordField {
     OLD_PASSWORD = 'oldPassword',
     CONFIRM_PASSWORD = 'confirmPassword',
 }
+
+export interface LoginData {
+    email: string
+    password: string
+}

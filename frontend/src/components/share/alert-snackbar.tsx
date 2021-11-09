@@ -57,7 +57,7 @@ export const AlertSnackbarProvder = ({ children, duration = 3000 }:
             <AlertSnackBarContext.Provider value={{ alertMessage }}>
                 {children}
             </AlertSnackBarContext.Provider>
-            {messages.length && messages.map((message) => (
+            {messages && messages.map((message) => (
                 <AlertSnackbar
                     key={message}
                     handleClose={handleClose}

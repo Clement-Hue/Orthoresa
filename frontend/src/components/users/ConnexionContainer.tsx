@@ -3,7 +3,7 @@ import {
     Button, Dialog, Tab, Tabs,
 } from '@material-ui/core';
 import { Person, PersonAdd } from '@material-ui/icons';
-import { Connexion, InscriptionContainer, ResetPassword } from './SousModal';
+import { LoginDialog, InscriptionContainer, ResetPasswordDialog } from './SousModal';
 
 export enum ConnexionModal {
     CONNEXION = 'connexion',
@@ -92,14 +92,14 @@ class ConnexionContainer extends Component<{}, State> {
                         <Tab icon={<PersonAdd />} label="Inscription" />
                     </Tabs>
                     {{
-                        [ConnexionModal.CONNEXION]: <Connexion
+                        [ConnexionModal.CONNEXION]: <LoginDialog
                             showModal={this.showModal}
                         />,
                         [ConnexionModal.INSCRIPTION]: <InscriptionContainer
                             hiddenTab={this.hiddeTab}
                             handleClose={this.handleClose}
                         />,
-                        [ConnexionModal.RESET_PASSWORD]: <ResetPassword
+                        [ConnexionModal.RESET_PASSWORD]: <ResetPasswordDialog
                             hiddenTab={this.hiddeTab}
                             handleClose={this.handleClose}
                         />,

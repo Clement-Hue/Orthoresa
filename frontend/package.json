@@ -118,8 +118,12 @@
       "no-undef": "off",
       "react/require-default-props": "off",
       "react/jsx-props-no-spreading": "off",
+      "no-useless-constructor": "off",
+      "@typescript-eslint/no-useless-constructor": ["error"],
       "no-unused-vars": "off",
-      "@typescript-eslint/no-unused-vars": ["error"],
+      "@typescript-eslint/no-unused-vars": [
+        "error"
+      ],
       "react/sort-comp": "off",
       "no-use-before-define": "off",
       "indent": [
@@ -151,7 +155,9 @@
       "import/no-unresolved": "off",
       "no-var": "error",
       "no-shadow": "off",
-      "@typescript-eslint/no-shadow": ["error"],
+      "@typescript-eslint/no-shadow": [
+        "error"
+      ],
       "import/extensions": "off",
       "react/jsx-filename-extension": [
         1,
@@ -188,6 +194,7 @@
     "@types/jest": "^25.2.3",
     "@types/react-redux": "^7.1.9",
     "axios-mock-adapter": "^1.18.1",
+    "jest-localstorage-mock": "^2.4.18",
     "npm": "^6.14.5",
     "react-test-renderer": "^16.13.1",
     "redux-mock-store": "^1.5.4"

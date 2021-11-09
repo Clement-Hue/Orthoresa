@@ -3,6 +3,7 @@ import {
 } from 'redux';
 import { composeWithDevTools } from 'redux-devtools-extension';
 import thunk, { ThunkMiddleware } from 'redux-thunk';
+import { useDispatch } from 'react-redux';
 import authReducer from './reducers/auth';
 import alerteReducer from './reducers/alerte';
 import { AppActions } from './types/actions';
@@ -17,5 +18,8 @@ export type AppState = ReturnType<typeof rootReducer>
 const store = createStore(rootReducer, composeWithDevTools(
     applyMiddleware(thunk as ThunkMiddleware<AppState, AppActions>),
 ));
+
+type AppDispatch = typeof store.dispatch
+export const useAppDispatch = () => useDispatch<AppDispatch>();
 
 export default store;

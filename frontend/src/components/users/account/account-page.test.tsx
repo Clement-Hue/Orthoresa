@@ -198,6 +198,7 @@ describe('test account page', () => {
             expect(mockApi.deleteCompte).toHaveBeenCalled();
             await waitFor(() => {
                 expect(history.location.pathname).toEqual(routes.home);
+                expect(localStorage.clear).toHaveBeenCalled();
             });
         });
 
@@ -263,12 +264,17 @@ describe('test account page', () => {
             const {
                 getByRole, getByLabelText, getAllByText, findAllByText,
             } = fixture;
+            expect(getByLabelText(CURRENT_PASSWORD_LABEL)).toBeRequired();
+            expect(getByLabelText(NEW_PASSWORD_LABEL)).toBeRequired();
+            expect(getByLabelText(CONFIRM_PASSWORD_LABEL)).toBeRequired();
             getByLabelText(CURRENT_PASSWORD_LABEL).focus();
             getByLabelText(NEW_PASSWORD_LABEL).focus();
             expect(await findAllByText(messages.REQUIRED)).toHaveLength(1);
             fireEvent.click(getByRole('button', { name: /enregistrer/i }));
             await waitFor(() => {
                 expect(getByLabelText(CURRENT_PASSWORD_LABEL)).toBeInvalid();
+                expect(getByLabelText(NEW_PASSWORD_LABEL)).toBeInvalid();
+                expect(getByLabelText(CONFIRM_PASSWORD_LABEL)).toBeInvalid();
                 expect(getAllByText(messages.REQUIRED)).toHaveLength(3);
             });
         });

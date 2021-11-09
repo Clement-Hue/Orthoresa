@@ -1,3 +1,3 @@
-export { default as Connexion } from './Connexion';
+export { default as LoginDialog } from './login-dialog';
 export { default as InscriptionContainer } from './InscriptionContainer';
-export { default as ResetPassword } from './ResetPassword';
+export { default as ResetPasswordDialog } from './reset-password-dialog';

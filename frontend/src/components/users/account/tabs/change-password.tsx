@@ -49,6 +49,7 @@ const ChangePassword: React.FC<Props> = ({
                     <TextField
                         fullWidth
                         className={classes.form}
+                        required
                         type="password"
                         name="oldPassword"
                         label="Mot de passe actuel"
@@ -64,6 +65,7 @@ const ChangePassword: React.FC<Props> = ({
                     <TextField
                         fullWidth
                         className={classes.form}
+                        required
                         type="password"
                         name="password"
                         label="Nouveau mot de passe"
@@ -79,6 +81,7 @@ const ChangePassword: React.FC<Props> = ({
                     <TextField
                         fullWidth
                         className={classes.form}
+                        required
                         type="password"
                         name="confirmPassword"
                         label="Confirmez votre nouveau mot de passe"
