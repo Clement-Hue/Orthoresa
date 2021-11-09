@@ -40,13 +40,22 @@ describe('connexion', () => {
         );
     });
 
+    it('should have connexion tab', () => {
+        const { queryByRole } = fixture;
+        expect(queryByRole('tablist', { name: /connexion tab/i })).toBeInTheDocument();
+    });
+
+    it('should the connexion dialog be displayed', () => {
+        const { queryByRole } = fixture;
+        expect(queryByRole('dialog')).toBeInTheDocument();
+    });
+
     it.each([
         ['patient', routes.rendezVous, false],
         ['ortho', routes.orthoPanel.agenda, true],
     ])('should connect the %s', async (user, route, isOrtho) => {
-        const { queryByRole, getByLabelText, getByRole } = fixture;
+        const { getByLabelText, getByRole } = fixture;
         mockApi.login.mockResolvedValue({ isOrtho, access: 'access', refresh: 'refresh' });
-        expect(queryByRole('dialog')).toBeInTheDocument();
         fireEvent.change(
             getByLabelText(EMAIL_LABEL),
             { target: { value: 'pierre@hotmail.fr' } },
@@ -119,6 +128,11 @@ describe('connexion', () => {
             fireEvent.click(
                 fixture.getByLabelText(/mot de passe oublié/i),
             );
+        });
+
+        it('should not have connexion tab', () => {
+            const { queryByRole } = fixture;
+            expect(queryByRole('tablist', { name: /connexion tab/i })).not.toBeInTheDocument();
         });
 
         it('should reset password and close dialog', async () => {

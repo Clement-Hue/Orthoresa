@@ -6,6 +6,7 @@ import { Router } from 'react-router-dom';
 import { mockServError, renderWithStore } from 'test-utils';
 import { mocked } from 'ts-jest/utils';
 import { createMemoryHistory, MemoryHistory } from 'history';
+import exp from 'constants';
 import ComptePage from './account-page';
 import * as api from '#api';
 import { UserData } from '#types';
@@ -159,7 +160,7 @@ describe('test account page', () => {
             ['prénom', 'prenom', 'Paul'],
             ['adresse email', 'email', 'paul@hotmail.fr'],
             ['numéro de téléphone', 'numeroTel', '0647852162'],
-        ])('should cancel the edition of %s', (label, attr, value) => {
+        ])('should cancel the edition of %s and reset the textbox', (label, attr, value) => {
             const dataAttr = attr as keyof UserData;
             const row = editField(label, dataAttr, value);
             const cancelButton = within(row).getByRole('button', {
@@ -187,6 +188,9 @@ describe('test account page', () => {
                 name: /supprimer mon compte/i,
             });
             fireEvent.click(deleteButton);
+        });
+
+        it('should confirm disalog be displayed', () => {
             expect(confirmDialog()).toBeInTheDocument();
         });
 
@@ -208,9 +212,9 @@ describe('test account page', () => {
             });
             fireEvent.click(cancelButton);
             expect(mockApi.deleteCompte).not.toHaveBeenCalled();
-            await waitForElementToBeRemoved(
-                () => confirmDialog(),
-            );
+            await waitFor(() => {
+                expect(confirmDialog()).not.toBeInTheDocument();
+            });
         });
     });
 
@@ -226,7 +230,7 @@ describe('test account page', () => {
             );
         });
 
-        it('should change the password', async () => {
+        it('should change the password and reset form', async () => {
             const {
                 getByLabelText, getByRole, queryByRole,
             } = fixture;
@@ -292,6 +296,7 @@ describe('test account page', () => {
             );
             fireEvent.click(getByRole('button', { name: /enregistrer/i }));
             await waitFor(() => {
+                expect(getByLabelText(CONFIRM_PASSWORD_LABEL)).toBeInvalid();
                 expect(queryByText(messages.PASSWORD_MISMATCH)).toBeInTheDocument();
             });
         });
@@ -318,6 +323,7 @@ describe('test account page', () => {
             fireEvent.click(getByRole('button', { name: /enregistrer/i }));
             await waitFor(() => {
                 expect(queryByRole('alert', { name: 'success' })).not.toBeInTheDocument();
+                expect(getByLabelText(NEW_PASSWORD_LABEL)).toBeInvalid();
                 expect(queryByText(/invalid password/i)).toBeInTheDocument();
             });
         });

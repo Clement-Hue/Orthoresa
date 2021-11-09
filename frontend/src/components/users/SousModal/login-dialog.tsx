@@ -10,7 +10,7 @@ import { TextField } from '#share';
 import { ButtonNormal } from '#components/share/Buttons';
 import routes from '#components/Routes';
 import * as actionsAuth from '#actions/auth';
-import { ConnexionModal } from '../ConnexionContainer';
+import { ConnexionModal } from '../connexion-container';
 import { FormHandler, Yup } from '#utils';
 import { useAppDispatch } from '#components/store/store';
 
@@ -33,7 +33,7 @@ const schema = Yup.object().shape({
 });
 
 const LoginDialog: React.FC<Props> = ({
-    classes, showModal,
+    classes, changeModal,
 }) => {
     const history = useHistory();
     const dispatch = useAppDispatch();
@@ -96,7 +96,7 @@ const LoginDialog: React.FC<Props> = ({
                             </span>
                             <Button
                                 aria-labelledby="reset-password"
-                                onClick={() => showModal(ConnexionModal.RESET_PASSWORD)}
+                                onClick={() => changeModal(ConnexionModal.RESET_PASSWORD)}
                             >
                                 cliquez ici
                             </Button>
@@ -115,7 +115,7 @@ const LoginDialog: React.FC<Props> = ({
 };
 
 interface Props {
-    showModal: (modalName: ConnexionModal) => void,
+    changeModal: (modalName: ConnexionModal) => void,
     classes: { [key:string]: string },
 }
 
