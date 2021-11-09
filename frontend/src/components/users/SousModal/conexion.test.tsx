@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-    fireEvent, RenderResult, waitFor,
+    fireEvent, RenderResult, waitFor, screen, act,
 } from '@testing-library/react';
 import { Router } from 'react-router-dom';
 import { mockServError, renderWithStore } from 'test-utils';
@@ -188,5 +188,23 @@ describe('connexion', () => {
                 expect(queryByText(messages.EMAIL)).toBeInTheDocument();
             });
         });
+    });
+
+    it('should show login dialog after closing', async () => {
+        const { getByLabelText, queryByRole, getByRole } = fixture;
+        fireEvent.click(
+            getByLabelText(/mot de passe oublié/i),
+        );
+        const element = getByRole('none');
+        fireEvent.mouseDown(element);
+        fireEvent.mouseUp(element);
+        await waitFor(() => {
+            expect(queryByRole('dialog')).not.toBeInTheDocument();
+        });
+        fireEvent.click(
+            getByRole('button', { name: /connexion/i }),
+        );
+        expect(queryByRole('heading', { name: /connexion/i })).toBeInTheDocument();
+        expect(queryByRole('tablist', { name: /connexion tab/i })).toBeInTheDocument();
     });
 });

@@ -33,7 +33,7 @@ const FormInscription: React.FC<Props> = ({
     if (!orthoInscription) fields.push(UserField.ORTHO);
     return (
         <>
-            <DialogTitle id="dialog-title">
+            <DialogTitle>
                 Inscrivez-vous
                 {!orthoInscription && (
                     <div className="small-text text-muted ">

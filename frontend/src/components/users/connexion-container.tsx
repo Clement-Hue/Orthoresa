@@ -27,6 +27,12 @@ const ConnexionContainer: React.FC<{}> = () => {
     const changeModal = (m: ConnexionModal) => setModal(m);
     const closeModal = () => setShow(false);
     const hideTab = () => setHiddenTab(true);
+    const showModal = () => {
+        setShow(true);
+        setModal(ConnexionModal.LOGIN);
+        setTab(0);
+        setHiddenTab(false);
+    };
 
     return (
         <>
@@ -34,7 +40,7 @@ const ConnexionContainer: React.FC<{}> = () => {
                 style={{ backgroundColor: '#ff4000' }}
                 variant="contained"
                 color="primary"
-                onClick={() => setShow(true)}
+                onClick={showModal}
             >
                 Connexion
             </Button>
@@ -44,7 +50,6 @@ const ConnexionContainer: React.FC<{}> = () => {
                 fullWidth
                 maxWidth="xs"
                 onClose={() => setShow(false)}
-                aria-labelledby="form-dialog-title"
             >
                 <Tabs
                     value={tab}
