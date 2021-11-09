@@ -1,18 +1,18 @@
 import React from 'react';
 import { useHistory } from 'react-router-dom';
-import { withStyles } from '@material-ui/core/styles';
 import {
     Button, DialogActions, DialogContent, DialogContentText, DialogTitle, InputAdornment,
 } from '@material-ui/core';
 import { AccountCircle, Mail } from '@material-ui/icons';
 import { Form } from 'formik';
+import { withStyles } from '@material-ui/core/styles';
 import { TextField } from '#share';
 import { ButtonNormal } from '#components/share/Buttons';
 import routes from '#components/Routes';
 import * as actionsAuth from '#actions/auth';
-import { ConnexionModal } from '../connexion-container';
 import { FormHandler, Yup } from '#utils';
 import { useAppDispatch } from '#components/store/store';
+import { LoginDialogType } from '#components/users/SousModal/login-dialog-container';
 
 const styles = () => ({
     dialogActions: {
@@ -33,7 +33,7 @@ const schema = Yup.object().shape({
 });
 
 const LoginDialog: React.FC<Props> = ({
-    classes, changeModal,
+    classes, changeDialog,
 }) => {
     const history = useHistory();
     const dispatch = useAppDispatch();
@@ -96,7 +96,7 @@ const LoginDialog: React.FC<Props> = ({
                             </span>
                             <Button
                                 aria-labelledby="reset-password"
-                                onClick={() => changeModal(ConnexionModal.RESET_PASSWORD)}
+                                onClick={() => changeDialog(LoginDialogType.RESET_PASSWORD)}
                             >
                                 cliquez ici
                             </Button>
@@ -115,8 +115,8 @@ const LoginDialog: React.FC<Props> = ({
 };
 
 interface Props {
-    changeModal: (modalName: ConnexionModal) => void,
-    classes: { [key:string]: string },
+    classes: {[key: string]: string}
+    changeDialog: (d: LoginDialogType) => void
 }
 
 export default withStyles(styles)(LoginDialog);
