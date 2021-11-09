@@ -1,4 +1,5 @@
 ### Django ###
+**/coverage/*
 *.log
 *.pot
 *.pyc

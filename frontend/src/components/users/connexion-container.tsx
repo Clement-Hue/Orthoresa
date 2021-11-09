@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import {
-    Button, Dialog, Tab, Tabs,
+    Button, Dialog, Tab,
 } from '@material-ui/core';
 import { Person, PersonAdd } from '@material-ui/icons';
-import { TabContext, TabPanel } from '@material-ui/lab';
+import { TabContext, TabPanel, TabList } from '@material-ui/lab';
 import { InscriptionContainer, LoginDialogContainer } from './SousModal';
 
 const ConnexionContainer: React.FC<{}> = () => {
@@ -43,8 +43,7 @@ const ConnexionContainer: React.FC<{}> = () => {
                 onClose={() => setShow(false)}
             >
                 <TabContext value={tab}>
-                    <Tabs
-                        value={tab}
+                    <TabList
                         onChange={handleChangeTab}
                         hidden={hiddenTab}
                         variant="fullWidth"
@@ -55,7 +54,7 @@ const ConnexionContainer: React.FC<{}> = () => {
                     >
                         <Tab icon={<Person />} label="Connexion" value="0" />
                         <Tab icon={<PersonAdd />} label="Inscription" value="1" />
-                    </Tabs>
+                    </TabList>
                     <TabPanel value="0">
                         <LoginDialogContainer
                             hiddenTab={hideTab}

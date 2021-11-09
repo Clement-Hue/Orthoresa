@@ -204,7 +204,7 @@ describe('connexion', () => {
         fireEvent.click(
             getByRole('button', { name: /connexion/i }),
         );
-        expect(queryByRole('heading', { name: /connexion/i })).toBeInTheDocument();
+        expect(queryByRole('tabpanel', { name: /connexion/i })).toBeInTheDocument();
         expect(queryByRole('tablist', { name: /connexion tab/i })).toBeInTheDocument();
     });
 });
