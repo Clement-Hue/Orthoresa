@@ -1,9 +1,9 @@
 import React from 'react';
 import { DialogActions, DialogContent, DialogTitle } from '@material-ui/core';
 import { ButtonNormal } from '#share';
-import { UserType } from '#components/users/SousModal/InscriptionContainer';
+import { UserType } from '#types';
 
-const SuccessMessage: React.FC<Props> = ({ handleClose, userType }) => (
+const SuccessMessageDialog: React.FC<Props> = ({ handleClose, userType }) => (
     <>
         <DialogTitle>
             Inscription réussie
@@ -27,4 +27,4 @@ interface Props {
     userType: UserType,
 }
 
-export default SuccessMessage;
+export default SuccessMessageDialog;

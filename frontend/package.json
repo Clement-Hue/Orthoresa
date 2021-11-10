@@ -101,7 +101,8 @@
     "build": "node scripts/build.js",
     "test": "node scripts/test.js",
     "lint": "eslint .",
-    "lint:fix": "eslint --fix ."
+    "lint:fix": "eslint --fix .",
+	"coverage": "npm test -- --coverage --watchAll=false"
   },
   "eslintConfig": {
     "env": {

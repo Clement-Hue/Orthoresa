@@ -90,7 +90,7 @@ describe('subscription', () => {
         expect(queryByRole('tabpanel', { name: /inscription/i })).toBeInTheDocument();
     });
 
-    it('should subscribe th ortho', async () => {
+    it('should subscribe the ortho', async () => {
         const {
             getByRole, queryByText, getByLabelText, queryByRole,
         } = fixture;
@@ -117,6 +117,10 @@ describe('subscription', () => {
             expect(mockApi.inscription).toHaveBeenCalledWith(data, true);
             expect(queryByRole('tablist', { name: /connexion tab/i })).not.toBeInTheDocument();
             expect(queryByText(/un email vous sera envoyé/i)).toBeInTheDocument();
+        });
+        fireEvent.click(getByRole('button', { name: /fermer/i }));
+        await waitFor(() => {
+            expect(queryByRole('dialog')).not.toBeInTheDocument();
         });
     });
 
@@ -155,7 +159,7 @@ describe('subscription', () => {
         });
     });
 
-    it('should subscribe th ortho', async () => {
+    it('should show server error', async () => {
         const { getByRole, getByText, getByLabelText } = fixture;
         mockApi.inscription.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }));
         fireEvent.click(getByLabelText(/vous êtes orthophoniste \?/i));

@@ -12,11 +12,10 @@ import { Form } from 'formik';
 import { ButtonNormal, TextField } from '#share';
 import routes from '#components/Routes';
 import {
-    OrthoData, UserData,
+    OrthoData, UserData, UserType,
 } from '#types';
 import { FormHandler, messages, Yup } from '#utils';
 import * as api from '#api';
-import { UserType } from '#components/users/SousModal/InscriptionContainer';
 
 const styles = () => ({
     input: {
@@ -47,7 +46,7 @@ const schema = Yup.object().shape({
     confirmPassword: Yup.string().required().match('password', messages.PASSWORD_MISMATCH),
 });
 
-const FormInscription: React.FC<Props> = ({
+const SubscriptionDialog: React.FC<Props> = ({
     listOrtho, classes, userType, success,
     setUserType,
 }) => {
@@ -231,4 +230,4 @@ interface Props {
     setUserType: (u: UserType) => void
 }
 
-export default withStyles(styles)(FormInscription);
+export default withStyles(styles)(SubscriptionDialog);

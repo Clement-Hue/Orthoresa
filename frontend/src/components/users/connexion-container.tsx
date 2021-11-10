@@ -4,7 +4,7 @@ import {
 } from '@material-ui/core';
 import { Person, PersonAdd } from '@material-ui/icons';
 import { TabContext, TabPanel, TabList } from '@material-ui/lab';
-import { InscriptionContainer, LoginDialogContainer } from './SousModal';
+import { SubscriptionDialogContainer, LoginDialogContainer } from './SousModal';
 
 const ConnexionContainer: React.FC<{}> = () => {
     const [show, setShow] = useState(false);
@@ -62,7 +62,7 @@ const ConnexionContainer: React.FC<{}> = () => {
                         />
                     </TabPanel>
                     <TabPanel value="1">
-                        <InscriptionContainer
+                        <SubscriptionDialogContainer
                             hiddenTab={hideTab}
                             handleClose={closeModal}
                         />

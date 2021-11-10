@@ -10,6 +10,7 @@ import { ButtonNormal } from '#components/share/Buttons';
 
 describe('test input field', () => {
     let fixture!: RenderResult;
+    let disabled: boolean;
 
     beforeEach(() => {
         const schema = Yup.object().shape({ test: Yup.string().required() });
@@ -19,16 +20,14 @@ describe('test input field', () => {
                 validationSchema={schema}
                 onSubmit={async () => {}}
             >
-                {() => (
-                    <Form>
-                        <TextField
-                            label="label"
-                            name="test"
-                            helperText="helper-text"
-                        />
-                        <ButtonNormal> save </ButtonNormal>
-                    </Form>
-                )}
+                <Form>
+                    <TextField
+                        label="label"
+                        name="test"
+                        helperText="helper-text"
+                    />
+                    <ButtonNormal disabled={disabled}> save </ButtonNormal>
+                </Form>
             </FormHandler>,
         );
     });

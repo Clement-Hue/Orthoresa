@@ -1,2 +1,2 @@
-export { default as SuccessMessage } from './SuccessMessage';
-export { default as FormInscription } from './FormInscription';
+export { default as SuccessMessageDialog } from './success-message-dialog';
+export { default as SubscriptionDialog } from './subscription-dialog';
