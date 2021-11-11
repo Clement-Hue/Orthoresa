@@ -19,8 +19,9 @@ def _create_patient(nom: str, prenom: str, email: str, numero_tel: str,
     details = details if details else {}
     patient = Patient(prenom=prenom, nom=nom, email=email,
                       numero_tel=numero_tel,
-                      is_active=is_active, password=password)
+                      is_active=is_active)
     patient.details = PatientDetails(ortho=ortho, **details)
+    patient.validate_and_set_password(password)
     patient.clean_and_create()
     patient.details.clean_and_create(exclude=["patient"])
     return patient
@@ -33,8 +34,12 @@ def activate_patient(ortho: Ortho, patient: Patient) -> Patient:
     return patient
 
 
+
 def add_patient(ortho: Ortho, prenom: str, nom: str, email: str,
                 numero_tel: str, details) -> Patient:
+    """
+    Call when a doctor add a patient themselves
+    """
     password = generate_password()
     patient = _create_patient(nom=nom, prenom=prenom, email=email,
                               numero_tel=numero_tel,
