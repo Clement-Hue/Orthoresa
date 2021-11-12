@@ -1,23 +1,12 @@
 from datetime import datetime
-from os import getenv
-from sqlalchemy import create_engine, Column, Integer, String, Boolean, DateTime, Table, ForeignKey, Text
-from dotenv import load_dotenv
-from sqlalchemy.orm import registry, sessionmaker, Session, relationship
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Table
+from sqlalchemy.orm import relationship
 
 from api.models.absence import Absence
 from api.models.rendez_vous import RendezVous
 from api.models.user import User, Ortho, Patient
-
-load_dotenv()
-
-engine = create_engine(f"mysql://{getenv('MYSQL_USER')}:"
-                       f"{getenv('MYSQL_PASSWORD')}@"
-                       f"{getenv('MYSQL_HOST')}/{getenv('MYSQL_DATABASE')}",
-                       echo=True, future=True)
-
-SessionLocal = sessionmaker(bind=engine)
-db: Session = SessionLocal()
-mapper_registry = registry()
+from api.repositoories.registry import mapper_registry
+from api.repositoories.mapping_events import absence_table, rdv_table
 
 user_table = Table(
     'user',
@@ -34,28 +23,6 @@ user_table = Table(
     Column('reception_mail', Boolean(), default=True),
     Column('date_inscription', DateTime(), default=datetime.now()),
     Column('last_login', DateTime()),
-)
-
-absence_table = Table(
-    'absence',
-    mapper_registry.metadata,
-    Column('id', Integer, primary_key=True),
-    Column('debut', DateTime()),
-    Column('fin', DateTime()),
-    Column('raison', String(50)),
-    Column('ortho_id', ForeignKey(user_table.c.id))
-)
-
-rdv_table = Table(
-    'rendez_vous',
-    mapper_registry.metadata,
-    Column('id', Integer, primary_key=True),
-    Column('debut', DateTime()),
-    Column('fin', DateTime()),
-    Column('commentaire', Text()),
-    Column('confirme', Boolean()),
-    Column('pris_par', String(10)),
-    Column('patient_id', ForeignKey(user_table.c.id))
 )
 
 mapper_registry.map_imperatively(User, user_table, properties={
@@ -85,5 +52,3 @@ mapper_registry.map_imperatively(Ortho, inherits=User, polymorphic_identity=True
 mapper_registry.map_imperatively(Patient, inherits=User, polymorphic_identity=False, properties={
     'rdv': relationship(RendezVous, back_populates='patient')
 })
-
-metadata = mapper_registry.metadata

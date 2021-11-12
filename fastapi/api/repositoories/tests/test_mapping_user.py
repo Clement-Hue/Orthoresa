@@ -1,7 +1,6 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
 
-from api.models.absence import Absence
 from api.models.user import Patient, Ortho, User
 
 
