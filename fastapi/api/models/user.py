@@ -16,11 +16,12 @@ class User:
 
 class Ortho(User):
     def __init__(self, absences: List['Absences'] =None, rdv: List['RendezVous']=None,
-                 patients: List['Details'] = None, *args, **kwargs):
+                 patients: List['Details'] = None, setting: 'Setting' = None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.patients = [] if patients is None else patients
         self.rdv = [] if rdv is None else rdv
         self.absences = [] if absences is None else absences
+        self.setting = setting
 
 
 class Patient(User):

@@ -42,7 +42,7 @@ mapper_registry.map_imperatively(RendezVous, rdv_table, properties={
     'take_by': rdv_table.c.pris_par,
     'patient': relationship(Patient, back_populates='rdv'),
     'ortho': relationship(Ortho, secondary=details_table, uselist=False,
-                          overlaps='ortho, patients',
+                          viewonly=True,
                     primaryjoin='RendezVous.patient_id == Details.patient_id', secondaryjoin='Details.ortho_id == Ortho.id'
                  )
 })

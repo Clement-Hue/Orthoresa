@@ -2,7 +2,7 @@ from datetime import datetime
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Table, BigInteger, ForeignKey
 from sqlalchemy.orm import relationship
 
-from api.models import Absence, RendezVous, User, Ortho, Patient, Details
+from api.models import Absence, RendezVous, User, Ortho, Patient, Details, Setting
 from api.repositoories.orm.registry import mapper_registry
 
 user_table = Table(
@@ -40,9 +40,10 @@ mapper_registry.map_imperatively(User, user_table, properties={
 
 mapper_registry.map_imperatively(Ortho, inherits=User, polymorphic_identity=True, properties={
     'absences': relationship(Absence, back_populates='ortho'),
+    'setting': relationship(Setting, back_populates='ortho', uselist=False),
     'patients': relationship(Details, foreign_keys=details_table.c.ortho_id, back_populates='ortho'),
     'rdv': relationship(RendezVous,secondary=details_table, overlaps='patients',
-                        back_populates='ortho',
+                        viewonly=True,
                         primaryjoin='Ortho.id == Details.ortho_id', secondaryjoin='RendezVous.patient_id == Details.patient_id')
 })
 mapper_registry.map_imperatively(Patient, inherits=User, polymorphic_identity=False, properties={
@@ -51,6 +52,5 @@ mapper_registry.map_imperatively(Patient, inherits=User, polymorphic_identity=Fa
 })
 mapper_registry.map_imperatively(Details, details_table, properties={
     'patient': relationship(Patient,foreign_keys=details_table.c.patient_id, back_populates='details'),
-    'ortho': relationship(Ortho, foreign_keys=details_table.c.ortho_id, back_populates='patients',
-                          overlaps='rdv'),
+    'ortho': relationship(Ortho, foreign_keys=details_table.c.ortho_id, back_populates='patients' ),
 })

@@ -18,7 +18,8 @@ def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_detail
     assert len(pat.rdv) == 1
     assert pat.details.ortho.id == 1
 
-def test_mapping_ortho(db: Session, insert_ortho, insert_patient,insert_details, insert_absence, insert_rdv,
+def test_mapping_ortho(db: Session, insert_ortho, insert_patient,insert_details, insert_absence
+                       , insert_rdv, insert_setting
                        ):
     ortho: Ortho = db.query(Ortho).first()
     assert db.query(User).count() == 2
@@ -35,6 +36,7 @@ def test_mapping_ortho(db: Session, insert_ortho, insert_patient,insert_details,
     assert ortho.absences[0].id == 1
     assert len(ortho.rdv) == 1
     assert ortho.rdv[0].id == 1
+    assert ortho.setting.open_week == 3
 
 
 def test_mapping_patient_details(db: Session,insert_ortho,insert_patient, insert_details):
