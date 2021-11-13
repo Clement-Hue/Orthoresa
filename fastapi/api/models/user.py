@@ -3,8 +3,7 @@ from typing import List
 
 class User:
     def __init__(self,  password, email, firstname, lastname, subscription_date=None,
-                 is_active=False, phone_number='', id =None,):
-        self.id = id
+                 is_active=False, phone_number=''):
         self.subscription_date = subscription_date
         self.firstname = firstname
         self.lastname = lastname
@@ -14,7 +13,7 @@ class User:
         self.phone_number = phone_number
 
 
-class Ortho(User):
+class Doctor(User):
     def __init__(self, absences: List['Absences'] =None, rdv: List['RendezVous']=None,
                  patients: List['Details'] = None, setting: 'Setting' = None, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -32,8 +31,8 @@ class Patient(User):
 
 
 class Details():
-    def __init__(self, rdv_duration, pseudo, patient: Patient, ortho: Ortho):
+    def __init__(self, rdv_duration, pseudo, patient: Patient, doctor: Doctor):
         self.rdv_duration = rdv_duration
         self.pseudo = pseudo
         self.patient = patient
-        self.ortho = ortho
+        self.doctor = doctor

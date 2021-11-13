@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
 
-from api.models.user import Patient, Ortho, User, Details
+from api.models.user import Patient, Doctor, User, Details
 
 
 def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_details, insert_rdv):
@@ -16,14 +16,14 @@ def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_detail
     assert pat.subscription_date == datetime(month=10, year=2020, day=2)
     assert pat.rdv[0].id == 1
     assert len(pat.rdv) == 1
-    assert pat.details.ortho.id == 1
+    assert pat.details.doctor.id == 1
 
 def test_mapping_ortho(db: Session, insert_ortho, insert_patient,insert_details, insert_absence
                        , insert_rdv, insert_setting
                        ):
-    ortho: Ortho = db.query(Ortho).first()
+    ortho: Doctor = db.query(Doctor).first()
     assert db.query(User).count() == 2
-    assert db.query(Ortho).count() == 1
+    assert db.query(Doctor).count() == 1
     assert ortho.firstname == 'Robert'
     assert ortho.lastname == 'Falo'
     assert ortho.email == 'robert@hotmail.fr'
@@ -44,4 +44,4 @@ def test_mapping_patient_details(db: Session,insert_ortho,insert_patient, insert
     assert details.rdv_duration == 1800 # TODO create type decorator
     assert details.pseudo == 'Robert Savate'
     assert details.patient.id == 2
-    assert details.ortho.id == 1
+    assert details.doctor.id == 1

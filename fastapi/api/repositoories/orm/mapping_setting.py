@@ -1,7 +1,7 @@
 from sqlalchemy import Table, Column, Integer, Time, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
 
-from api.models import Schedule, Setting, Ortho
+from api.models import Schedule, Setting, Doctor
 from api.repositoories.orm import mapper_registry
 from api.repositoories.orm.mapping_user import user_table
 
@@ -45,5 +45,5 @@ mapper_registry.map_imperatively(Setting, setting_table, properties={
     'thursday': relationship(Schedule, foreign_keys=setting_table.c.jeudi_id),
     'friday': relationship(Schedule, foreign_keys=setting_table.c.vendredi_id),
     'saturday': relationship(Schedule, foreign_keys=setting_table.c.samedi_id),
-    'ortho': relationship(Ortho,back_populates='setting')
+    'doctor': relationship(Doctor, back_populates='setting')
 })

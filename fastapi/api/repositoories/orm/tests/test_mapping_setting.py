@@ -22,4 +22,4 @@ def test_mapping_setting(db: Session, insert_setting):
     assert setting.thursday.id == 4
     assert setting.friday.id == 5
     assert setting.saturday.id == 6
-    assert setting.ortho.id == 1
+    assert setting.doctor.id == 1

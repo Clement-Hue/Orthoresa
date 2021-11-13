@@ -2,7 +2,7 @@ from sqlalchemy import Table, Column, Integer, DateTime, String, ForeignKey, \
     Text, Boolean
 from sqlalchemy.orm import relationship
 
-from api.models import Absence, RendezVous, Ortho, Patient
+from api.models import Absence, RendezVous, Doctor, Patient
 from api.repositoories.orm.mapping_user import details_table
 from api.repositoories.orm.registry import mapper_registry
 
@@ -31,7 +31,7 @@ mapper_registry.map_imperatively(Absence, absence_table, properties={
     'start': absence_table.c.debut,
     'end': absence_table.c.fin,
     'reason': absence_table.c.raison,
-    'ortho': relationship(Ortho, back_populates='absences')
+    'doctor': relationship(Doctor, back_populates='absences')
 })
 
 mapper_registry.map_imperatively(RendezVous, rdv_table, properties={
@@ -41,8 +41,8 @@ mapper_registry.map_imperatively(RendezVous, rdv_table, properties={
     'confirm': rdv_table.c.confirme,
     'take_by': rdv_table.c.pris_par,
     'patient': relationship(Patient, back_populates='rdv'),
-    'ortho': relationship(Ortho, secondary=details_table, uselist=False,
+    'doctor': relationship(Doctor, secondary=details_table, uselist=False,
                           viewonly=True,
-                    primaryjoin='RendezVous.patient_id == Details.patient_id', secondaryjoin='Details.ortho_id == Ortho.id'
-                 )
+                          primaryjoin='RendezVous.patient_id == Details.patient_id', secondaryjoin='Details.ortho_id == Doctor.id'
+                          )
 })

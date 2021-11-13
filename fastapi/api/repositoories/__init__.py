@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 
-from api.models import Ortho
+from api.models import Doctor
 from api.repositoories.orm import metadata
 
 load_dotenv()

@@ -1,9 +1,9 @@
 
 
 class Absence:
-    def __init__(self, id, start, end, reason, ortho: 'Ortho'):
+    def __init__(self, id, start, end, reason, doctor: 'Doctor'):
         self.id = id
         self.start = start
         self.end = end
         self.reason = reason
-        self.ortho = ortho
+        self.doctor = doctor

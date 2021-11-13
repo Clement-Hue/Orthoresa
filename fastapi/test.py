@@ -1,5 +1,5 @@
-from api.models import Ortho
+from api.models import Doctor
 from api.repositoories import db
 
-ortho = db.query(Ortho).first()
+ortho = db.query(Doctor).first()
 print(ortho.rdv)

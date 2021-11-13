@@ -1,6 +1,6 @@
 from datetime import time
 
-from api.models import Ortho
+from api.models import Doctor
 
 
 class Schedule:
@@ -12,7 +12,7 @@ class Schedule:
         self.end_break = end_break
 
 class Setting:
-    def __init__(self, open_week: int,ortho: Ortho, monday: Schedule, tuesday: Schedule, wed: Schedule,
+    def __init__(self, open_week: int, doctor: Doctor, monday: Schedule, tuesday: Schedule, wed: Schedule,
                  thu: Schedule, fri: Schedule, sat: Schedule):
         self.open_week = open_week
         self.monday = monday
@@ -21,7 +21,7 @@ class Setting:
         self.thursday = thu
         self.friday = fri
         self.saturday = sat
-        self.ortho = ortho
+        self.doctor = doctor
 
 
 
