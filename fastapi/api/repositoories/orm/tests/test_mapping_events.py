@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
-from api.models.absence import Absence
-from api.models.rendez_vous import RendezVous
+from api.models.events.absence import Absence
+from api.models.events.rendez_vous import RendezVous
 
 
 def test_mapping_absence(db: Session, insert_ortho, insert_absence):

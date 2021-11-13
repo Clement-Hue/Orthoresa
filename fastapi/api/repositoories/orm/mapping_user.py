@@ -1,8 +1,10 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Table, BigInteger, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Table, BigInteger, ForeignKey, join
 from sqlalchemy.orm import relationship
 
-from api.models import Absence, RendezVous, User, Doctor, Patient, Details, Setting
+from api.models import Absence, RendezVous, User, Setting
+from api.models.doctor import Doctor
+from api.models.patient import Patient, Details
 from api.repositoories.orm.registry import mapper_registry
 
 user_table = Table(

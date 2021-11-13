@@ -1,5 +1,5 @@
 from api.models import Doctor
-from api.repositoories import db
+from api.repositoories.engine import db
 
-ortho = db.query(Doctor).first()
-print(ortho.rdv)
+doctor: Doctor = db.query(Doctor).first()
+print(doctor.patients[0].pseudo)

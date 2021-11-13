@@ -2,7 +2,9 @@ from sqlalchemy import Table, Column, Integer, DateTime, String, ForeignKey, \
     Text, Boolean
 from sqlalchemy.orm import relationship
 
-from api.models import Absence, RendezVous, Doctor, Patient
+from api.models import Absence, RendezVous
+from api.models.doctor import Doctor
+from api.models.patient import Patient
 from api.repositoories.orm.mapping_user import details_table
 from api.repositoories.orm.registry import mapper_registry
 

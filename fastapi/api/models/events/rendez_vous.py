@@ -1,6 +1,7 @@
+from .event import Event
 
 
-class RendezVous:
+class RendezVous(Event):
     def __init__(self, id, start, end, comment, confirm, take_by, patient: 'Patient', doctor: 'Doctor'):
         self.id = id
         self.start = start

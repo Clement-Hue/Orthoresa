@@ -1,6 +1,7 @@
+from .event import Event
 
 
-class Absence:
+class Absence(Event):
     def __init__(self, id, start, end, reason, doctor: 'Doctor'):
         self.id = id
         self.start = start

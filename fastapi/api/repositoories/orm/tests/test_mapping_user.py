@@ -1,7 +1,9 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
 
-from api.models.user import Patient, Doctor, User, Details
+from api.models.user import User
+from api.models import Doctor
+from api.models.patient import Patient, Details
 
 
 def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_details, insert_rdv):
