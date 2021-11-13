@@ -42,11 +42,12 @@ mapper_registry.map_imperatively(Ortho, inherits=User, polymorphic_identity=True
     'absences': relationship(Absence, back_populates='ortho'),
     'patients': relationship(Details, foreign_keys=details_table.c.ortho_id, back_populates='ortho'),
     'rdv': relationship(RendezVous,secondary=details_table, overlaps='patients',
+                        back_populates='ortho',
                         primaryjoin='Ortho.id == Details.ortho_id', secondaryjoin='RendezVous.patient_id == Details.patient_id')
 })
 mapper_registry.map_imperatively(Patient, inherits=User, polymorphic_identity=False, properties={
     'rdv': relationship(RendezVous, back_populates='patient'),
-    'details': relationship(Details,foreign_keys=details_table.c.patient_id , back_populates='patient' )
+    'details': relationship(Details,foreign_keys=details_table.c.patient_id , back_populates='patient', uselist=False )
 })
 mapper_registry.map_imperatively(Details, details_table, properties={
     'patient': relationship(Patient,foreign_keys=details_table.c.patient_id, back_populates='details'),

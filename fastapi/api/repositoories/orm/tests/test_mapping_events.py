@@ -12,7 +12,7 @@ def test_mapping_absence(db: Session, insert_ortho, insert_absence):
     assert abs.ortho.id == 1
 
 
-def test_mapping_rdv(db: Session, insert_patient, insert_rdv):
+def test_mapping_rdv(db: Session, insert_patient, insert_ortho, insert_details, insert_rdv):
     rdv: RendezVous = db.query(RendezVous).first()
     assert rdv.start == insert_rdv['start']
     assert rdv.end == insert_rdv['end']
@@ -20,3 +20,4 @@ def test_mapping_rdv(db: Session, insert_patient, insert_rdv):
     assert rdv.confirm == True
     assert rdv.take_by == 'Ortho'
     assert rdv.patient.id == 2
+    assert rdv.ortho.id == 1

@@ -24,11 +24,10 @@ class Ortho(User):
 
 
 class Patient(User):
-    def __init__(self, rdv=None, *args, **kwargs):
+    def __init__(self, rdv=None, details=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if rdv is None:
-            rdv = []
-        self.rdv = rdv
+        self.rdv = [] if rdv is None else rdv
+        self.details = details
 
 
 class Details():

@@ -11,7 +11,7 @@ def db():
     engine = create_engine(f"mysql://{getenv('MYSQL_USER')}:"
                            f"{getenv('MYSQL_PASSWORD')}@"
                            f"{getenv('MYSQL_HOST')}/test_{getenv('MYSQL_DATABASE')}",
-                           echo=False, future=True)
+                           echo=True, future=True)
     metadata.create_all(bind=engine)
     connection = engine.connect()
     transaction = connection.begin()

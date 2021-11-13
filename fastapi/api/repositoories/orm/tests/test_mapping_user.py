@@ -2,13 +2,12 @@ from sqlalchemy.orm import Session
 from datetime import datetime
 
 from api.models.user import Patient, Ortho, User, Details
-from api.repositoories.orm.mapping_user import user_table
 
 
-def test_mapping_patient(db: Session, insert_patient, insert_rdv):
+def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_details, insert_rdv):
     pat: Patient = db.query(Patient).first()
-    assert db.query(Ortho).first() == None
-    assert db.query(User).count() == 1
+    assert db.query(User).count() == 2
+    assert db.query(Patient).count() == 1
     assert pat.firstname == 'Pierre'
     assert pat.lastname == 'Oli'
     assert pat.email == 'pierre@hotmail.fr'
@@ -17,6 +16,7 @@ def test_mapping_patient(db: Session, insert_patient, insert_rdv):
     assert pat.subscription_date == datetime(month=10, year=2020, day=2)
     assert pat.rdv[0].id == 1
     assert len(pat.rdv) == 1
+    assert pat.details.ortho.id == 1
 
 def test_mapping_ortho(db: Session, insert_ortho, insert_patient,insert_details, insert_absence, insert_rdv,
                        ):

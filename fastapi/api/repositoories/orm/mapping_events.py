@@ -3,6 +3,7 @@ from sqlalchemy import Table, Column, Integer, DateTime, String, ForeignKey, \
 from sqlalchemy.orm import relationship
 
 from api.models import Absence, RendezVous, Ortho, Patient
+from api.repositoories.orm.mapping_user import details_table
 from api.repositoories.orm.registry import mapper_registry
 
 absence_table = Table(
@@ -39,5 +40,9 @@ mapper_registry.map_imperatively(RendezVous, rdv_table, properties={
     'comment': rdv_table.c.commentaire,
     'confirm': rdv_table.c.confirme,
     'take_by': rdv_table.c.pris_par,
-    'patient': relationship(Patient, back_populates='rdv')
+    'patient': relationship(Patient, back_populates='rdv'),
+    'ortho': relationship(Ortho, secondary=details_table, uselist=False,
+                          overlaps='ortho, patients',
+                    primaryjoin='RendezVous.patient_id == Details.patient_id', secondaryjoin='Details.ortho_id == Ortho.id'
+                 )
 })
