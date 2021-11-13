@@ -1,8 +1,5 @@
 from typing import List
 
-from api.models.absence import Absence
-from api.models.rendez_vous import RendezVous
-
 
 class User:
     def __init__(self,  password, email, firstname, lastname, subscription_date=None,
@@ -18,9 +15,12 @@ class User:
 
 
 class Ortho(User):
-    def __init__(self, absences: List[Absence], *args, **kwargs):
+    def __init__(self, absences: List['Absences'] =None, rdv: List['RendezVous']=None,
+                 patients: List['Details'] = None, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.absences = absences
+        self.patients = [] if patients is None else patients
+        self.rdv = [] if rdv is None else rdv
+        self.absences = [] if absences is None else absences
 
 
 class Patient(User):
@@ -29,3 +29,11 @@ class Patient(User):
         if rdv is None:
             rdv = []
         self.rdv = rdv
+
+
+class Details():
+    def __init__(self, rdv_duration, pseudo, patient: Patient, ortho: Ortho):
+        self.rdv_duration = rdv_duration
+        self.pseudo = pseudo
+        self.patient = patient
+        self.ortho = ortho

@@ -19,4 +19,4 @@ def test_mapping_rdv(db: Session, insert_patient, insert_rdv):
     assert rdv.comment == 'a comment'
     assert rdv.confirm == True
     assert rdv.take_by == 'Ortho'
-    assert rdv.patient.id == 1
+    assert rdv.patient.id == 2
