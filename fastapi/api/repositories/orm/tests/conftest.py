@@ -24,7 +24,7 @@ def insert_rdv(db: Session):
     end = datetime(day=1, month=10, year=2020, hour=10)
     db.execute("INSERT INTO rendez_vous (id, debut, fin, commentaire, confirme, "
                "pris_par, patient_id) VALUES "
-               f"(1,'{start}', '{end}', 'a comment',True, 'Ortho', 2)")
+               f"(1,'{start}', '{end}', 'a comment',True, 'Doctor', 2)")
     return {'start':start, 'end': end}
 
 @pytest.fixture
@@ -38,7 +38,7 @@ def insert_absence(db: Session):
 @pytest.fixture
 def insert_details(db: Session):
     db.execute("INSERT INTO patient_details (pseudo, rdv_duration, ortho_id, patient_id) VALUES"
-               f"('Robert Savate','{timedelta(minutes=30).total_seconds()}', 1, 2)")
+               f"('Robert Savate','1800000000', 1, 2)")
 
 
 @pytest.fixture

@@ -5,7 +5,9 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, scoped_session
 
-from api.repositoories.orm import metadata
+from api.repositories.orm.factories import PatientFactory, DoctorFactory, DetailsFactory, \
+    RdvFactory, AbsenceFactory, SettingFactory, ScheduleFactory
+from api.repositories.orm import metadata
 
 load_dotenv()
 
@@ -17,6 +19,9 @@ def create_database(db_url, db_name ):
 
 
 def set_db_name(request):
+    """
+    Create a database for each thread when using pytest-xdist
+    """
     suffix = getattr(request.config, "workerinput", {}).get("workerid")
     db_name = f"test_{getenv('MYSQL_DATABASE')}"
     if suffix:
@@ -38,11 +43,22 @@ def db(request):
     session = scoped_session(
         sessionmaker( bind=connection)
     )
+    register_factories(session)
+    session.begin = session.begin_nested # creating a transaction should be a nested one
     yield session
 
     session.remove()
     transaction.rollback()
     connection.close()
 
+
+def register_factories(session):
+    PatientFactory._meta.sqlalchemy_session = session
+    DoctorFactory._meta.sqlalchemy_session = session
+    DetailsFactory._meta.sqlalchemy_session = session
+    RdvFactory._meta.sqlalchemy_session = session
+    AbsenceFactory._meta.sqlalchemy_session = session
+    SettingFactory._meta.sqlalchemy_session = session
+    ScheduleFactory._meta.sqlalchemy_session = session
 
 

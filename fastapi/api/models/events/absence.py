@@ -2,9 +2,7 @@ from .event import Event
 
 
 class Absence(Event):
-    def __init__(self, id, start, end, reason, doctor: 'Doctor'):
-        self.id = id
-        self.start = start
-        self.end = end
+    def __init__(self, reason, doctor: 'Doctor', *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.reason = reason
         self.doctor = doctor

@@ -1,12 +1,12 @@
 from sqlalchemy import Table, Column, Integer, DateTime, String, ForeignKey, \
-    Text, Boolean
+    Text, Boolean, Enum
 from sqlalchemy.orm import relationship
 
-from api.models import Absence, RendezVous
+from api.models import Absence, RendezVous, UserType
 from api.models.doctor import Doctor
 from api.models.patient import Patient
-from api.repositoories.orm.mapping_user import details_table
-from api.repositoories.orm.registry import mapper_registry
+from .mapping_user import details_table
+from .registry import mapper_registry
 
 absence_table = Table(
     'absence',
@@ -25,7 +25,7 @@ rdv_table = Table(
     Column('fin', DateTime()),
     Column('commentaire', Text()),
     Column('confirme', Boolean()),
-    Column('pris_par', String(10)),
+    Column('pris_par', Enum(UserType)),
     Column('patient_id', ForeignKey('user.id'))
 )
 

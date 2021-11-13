@@ -1,9 +1,10 @@
 from sqlalchemy.orm import Session
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from api.models.user import User
-from api.models import Doctor
+from api.models import Doctor, Setting, RendezVous, UserType
 from api.models.patient import Patient, Details
+from api.repositories.orm.factories import DetailsFactory, DoctorFactory
 
 
 def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_details, insert_rdv):
@@ -43,7 +44,12 @@ def test_mapping_ortho(db: Session, insert_ortho, insert_patient,insert_details,
 
 def test_mapping_patient_details(db: Session,insert_ortho,insert_patient, insert_details):
     details: Details = db.query(Details).first()
-    assert details.rdv_duration == 1800 # TODO create type decorator
+    assert details.rdv_duration == timedelta(minutes=30)
     assert details.pseudo == 'Robert Savate'
     assert details.patient.id == 2
     assert details.doctor.id == 1
+
+def test_save_patient_detail(db: Session):
+    details = DetailsFactory()
+    db.commit()
+    assert details.rdv_duration == timedelta(minutes=30)

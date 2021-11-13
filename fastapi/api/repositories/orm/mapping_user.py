@@ -5,7 +5,8 @@ from sqlalchemy.orm import relationship
 from api.models import Absence, RendezVous, User, Setting
 from api.models.doctor import Doctor
 from api.models.patient import Patient, Details
-from api.repositoories.orm.registry import mapper_registry
+from .registry import mapper_registry
+from .types import Duration
 
 user_table = Table(
     'user',
@@ -28,7 +29,7 @@ details_table = Table(
     'patient_details',
     mapper_registry.metadata,
     Column('pseudo', String(255)),
-    Column('rdv_duration', BigInteger()),
+    Column('rdv_duration', Duration()),
     Column('ortho_id', ForeignKey('user.id')),
     Column('patient_id', ForeignKey('user.id'), primary_key=True)
 )
@@ -44,7 +45,7 @@ mapper_registry.map_imperatively(Doctor, inherits=User, polymorphic_identity=Tru
     'absences': relationship(Absence, back_populates='doctor'),
     'setting': relationship(Setting, back_populates='doctor', uselist=False),
     'patients': relationship(Details, foreign_keys=details_table.c.ortho_id, back_populates='doctor'),
-    'rdv': relationship(RendezVous,secondary=details_table, overlaps='patients',
+    'rdv': relationship(RendezVous,secondary=details_table,
                         viewonly=True,
                         primaryjoin='Doctor.id == Details.ortho_id', secondaryjoin='RendezVous.patient_id == Details.patient_id')
 })

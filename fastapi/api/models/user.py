@@ -1,4 +1,7 @@
-class User:
+from abc import ABC
+
+
+class User(ABC):
     def __init__(self,  password, email, firstname, lastname, subscription_date=None,
                  is_active=False, phone_number=''):
         self.subscription_date = subscription_date

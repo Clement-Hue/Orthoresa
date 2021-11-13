@@ -12,11 +12,11 @@ class Schedule:
         self.end_break = end_break
 
 class Setting:
-    def __init__(self, open_week: int, doctor: Doctor, monday: Schedule, tuesday: Schedule, wed: Schedule,
+    def __init__(self, open_week: int, doctor: Doctor, mon: Schedule, tue: Schedule, wed: Schedule,
                  thu: Schedule, fri: Schedule, sat: Schedule):
         self.open_week = open_week
-        self.monday = monday
-        self.tuesday = tuesday
+        self.monday = mon
+        self.tuesday = tue
         self.wednesday = wed
         self.thursday = thu
         self.friday = fri
