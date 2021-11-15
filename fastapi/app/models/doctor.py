@@ -1,6 +1,6 @@
 from typing import List
 
-from api.models import User
+from app.models import User
 
 
 class Doctor(User):

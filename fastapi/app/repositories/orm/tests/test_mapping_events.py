@@ -1,16 +1,16 @@
 from sqlalchemy.orm import Session
 
-from api.models import UserType
-from api.models.events.absence import Absence
-from api.models.events.rendez_vous import RendezVous
+from app.models import UserType
+from app.models.events.absence import Absence
+from app.models.events.rendez_vous import RendezVous
 
 
 def test_mapping_absence(db: Session, insert_ortho, insert_absence):
-    abs: Absence = db.query(Absence).first()
-    assert abs.start == insert_absence['start']
-    assert abs.end == insert_absence['end']
-    assert abs.reason == 'raison'
-    assert abs.doctor.id == 1
+    absence: Absence = db.query(Absence).first()
+    assert absence.start == insert_absence['start']
+    assert absence.end == insert_absence['end']
+    assert absence.reason == 'raison'
+    assert absence.doctor.id == 1
 
 
 def test_mapping_rdv(db: Session, insert_patient, insert_ortho, insert_details, insert_rdv):

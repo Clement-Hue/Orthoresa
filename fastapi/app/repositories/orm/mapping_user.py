@@ -2,9 +2,9 @@ from datetime import datetime
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Table, BigInteger, ForeignKey, join
 from sqlalchemy.orm import relationship
 
-from api.models import Absence, RendezVous, User, Setting
-from api.models.doctor import Doctor
-from api.models.patient import Patient, Details
+from app.models import Absence, RendezVous, User, Setting
+from app.models.doctor import Doctor
+from app.models.patient import Patient, Details
 from .registry import mapper_registry
 from .types import Duration
 
@@ -49,10 +49,12 @@ mapper_registry.map_imperatively(Doctor, inherits=User, polymorphic_identity=Tru
                         viewonly=True,
                         primaryjoin='Doctor.id == Details.ortho_id', secondaryjoin='RendezVous.patient_id == Details.patient_id')
 })
+
 mapper_registry.map_imperatively(Patient, inherits=User, polymorphic_identity=False, properties={
     'rdv': relationship(RendezVous, back_populates='patient'),
     'details': relationship(Details,foreign_keys=details_table.c.patient_id , back_populates='patient', uselist=False )
 })
+
 mapper_registry.map_imperatively(Details, details_table, properties={
     'patient': relationship(Patient,foreign_keys=details_table.c.patient_id, back_populates='details'),
     'doctor': relationship(Doctor, foreign_keys=details_table.c.ortho_id, back_populates='patients'),

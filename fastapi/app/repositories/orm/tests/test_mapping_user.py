@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 
-from api.models.user import User
-from api.models import Doctor, Setting, RendezVous, UserType
-from api.models.patient import Patient, Details
-from api.repositories.orm.factories import DetailsFactory, DoctorFactory
+from app.models.user import User
+from app.models import Doctor, Setting, RendezVous, UserType
+from app.models.patient import Patient, Details
+from app.repositories.orm.factories import DetailsFactory, DoctorFactory
 
 
 def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_details, insert_rdv):

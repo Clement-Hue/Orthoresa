@@ -5,9 +5,9 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, scoped_session
 
-from api.repositories.orm.factories import PatientFactory, DoctorFactory, DetailsFactory, \
+from app.repositories.orm.factories import PatientFactory, DoctorFactory, DetailsFactory, \
     RdvFactory, AbsenceFactory, SettingFactory, ScheduleFactory
-from api.repositories.orm import metadata
+from app.repositories.orm import metadata
 
 load_dotenv()
 
