@@ -12,4 +12,4 @@ engine = create_engine(f"mysql://{getenv('MYSQL_USER')}:"
                        f"{getenv('MYSQL_HOST')}/{getenv('MYSQL_DATABASE')}",
                        echo=False, future=True)
 
-SessionLocal = sessionmaker(bind=engine)
+SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)

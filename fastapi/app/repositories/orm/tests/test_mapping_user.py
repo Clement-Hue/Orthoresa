@@ -1,9 +1,9 @@
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 
-from app.models.user import User
-from app.models import Doctor, Setting, RendezVous, UserType
-from app.models.patient import Patient, Details
+from app.modules.user import User
+from app.modules import Doctor, Setting, RendezVous, UserType
+from app.modules.patient import Patient, Details
 from app.repositories.orm.factories import DetailsFactory, DoctorFactory
 
 

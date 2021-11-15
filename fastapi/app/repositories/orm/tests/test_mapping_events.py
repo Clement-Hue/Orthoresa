@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 
-from app.models import UserType
-from app.models.events.absence import Absence
-from app.models.events.rendez_vous import RendezVous
+from app.modules import UserType
+from app.modules.events.absence import Absence
+from app.modules.events.rendez_vous import RendezVous
 
 
 def test_mapping_absence(db: Session, insert_ortho, insert_absence):

@@ -4,7 +4,7 @@ import pytz
 from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, lazy_attribute
 from factory.alchemy import SQLAlchemyModelFactory
 
-from app.models import User, Patient, Doctor, Details, RendezVous, UserType, Absence, Schedule, Setting
+from app.modules import User, Patient, Doctor, Details, RendezVous, UserType, Absence, Schedule, Setting
 
 
 class UserFactory(SQLAlchemyModelFactory):
@@ -24,7 +24,7 @@ class  PatientFactory(UserFactory):
         model = Patient
 
     details = RelatedFactory(
-        "app.repositories.conftest.DetailsFactory",
+        "app.conftest.DetailsFactory",
         factory_related_name="patient"
     )
     

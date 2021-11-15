@@ -1,7 +1,7 @@
 from datetime import timedelta
 
-from app.models import User
-from app.models.doctor import Doctor
+from app.modules import User
+from app.modules.doctor.models import Doctor
 
 
 class Patient(User):

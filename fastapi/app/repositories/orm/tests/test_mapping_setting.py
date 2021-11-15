@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from datetime import time
 
-from app.models import Schedule, Setting
+from app.modules import Schedule, Setting
 
 
 def test_mapping_schedule(db: Session,insert_schedule):
