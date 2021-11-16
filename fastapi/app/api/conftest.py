@@ -1,13 +1,14 @@
 import pytest
 from fastapi.testclient import TestClient
-from pytest_mock import MockerFixture
 
 from sqlalchemy.orm import Session
 
 from app.api.main import fastapi
+from app.core.unit_of_work import SQLAUnitOfWork
 
 
 @pytest.fixture()
-def client(db: Session, mocker: MockerFixture):
-    mocker.patch("app.core.unit_of_work.SessionLocal", db) # patch sqla session
+def client(db: Session):
+    uow = SQLAUnitOfWork(session_factory=db)
+    fastapi.container.unit_of_work.override(uow)
     return TestClient(fastapi)

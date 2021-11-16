@@ -1,7 +1,7 @@
-from pydantic import BaseModel
+from app.core.schema import CamelCaseMdoel
 
 
-class DoctorOutput(BaseModel):
+class DoctorOutput(CamelCaseMdoel):
     firstname: str
     lastname: str
     email: str

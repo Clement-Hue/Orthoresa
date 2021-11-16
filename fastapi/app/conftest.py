@@ -3,12 +3,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, scoped_session
 
 from app.core.settings import settings
+from app.repositories.database import SQLADatabase
 from app.repositories.orm.factories import PatientFactory, DoctorFactory, DetailsFactory, \
     RdvFactory, AbsenceFactory, SettingFactory, ScheduleFactory
-from app.repositories.orm import metadata
 
 
-def create_database(db_url, db_name):
+def create_test_db(db_url, db_name):
     engine = create_engine(db_url)
     engine.execute(f"CREATE DATABASE IF NOT EXISTS {db_name}")
     engine.dispose()
@@ -31,10 +31,10 @@ def db(request):
     db_url = f"mysql://{settings.MYSQL_USER}:" \
              f"{settings.MYSQL_PASSWORD}@" \
              f"{settings.MYSQL_HOST}/"
-    create_database(db_url, db_name)
-    engine = create_engine(db_url + db_name, echo=False, future=True)
-    metadata.create_all(bind=engine)
-    connection = engine.connect()
+    create_test_db(db_url, db_name)
+    db = SQLADatabase(db_url + db_name, expire_on_commit=True)
+    db.create_database()
+    connection = db.engine.connect()
     transaction = connection.begin()
 
     session = scoped_session(
