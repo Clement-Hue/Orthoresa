@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 
-class DoctorModel(BaseModel):
+class DoctorOutput(BaseModel):
     firstname: str
     lastname: str
     email: str

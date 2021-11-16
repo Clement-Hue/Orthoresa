@@ -1,25 +1,42 @@
 from contextvars import ContextVar
+import inspect
 
 from sqlalchemy.orm import Session, sessionmaker, scoped_session
 
 from app.modules import Doctor
 from app.repositories.orm import metadata
-from app.repositories.session import  engine
+from app.repositories.orm.session import  engine
 
 metadata.create_all(bind=engine)
 SessionLocal = scoped_session(sessionmaker(bind=engine))
+context = ContextVar('session')
 
-context = ContextVar('sess')
-def session() -> Session:
-    return context.get()
+class UnitOfWork:
+    def __init__(self):
+        print('opening session')
+        self.session = context.get(None) or  SessionLocal()
+        print(self.session)
+        context.set(self.session)
 
-def func():
-    context.set(sessionmaker(bind=engine)())
+    def __del__(self):
+        print("clsoing session")
+        self.session.close()
+
+def func(text: str):
+    uow = UnitOfWork()
+    uow.session.query(Doctor).all()
     inner()
 
-
 def inner():
-    print(session().query(Doctor).first().firstname)
+    uow = UnitOfWork()
 
-s = SessionLocal()
-print(s == SessionLocal)
+func('hello')
+a = SessionLocal()
+b = SessionLocal()
+
+def fetch():
+    with SessionLocal() as s:
+        s = SessionLocal()
+        doc = s.query(Doctor).first()
+    return doc
+print(fetch().absences[0])

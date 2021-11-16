@@ -1,14 +1,13 @@
 from typing import List
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 
-from app.api import deps
-from .schemas import DoctorModel
-from app.modules import Doctor
+from app.core.unit_of_work import SQLAUnitOfWork, UnitOfWork
+from .schemas import DoctorOutput
 
 router = APIRouter()
 
-@router.get('/', response_model=List[DoctorModel])
-def get_active_doctors(db: Session = Depends(deps.get_db)):
-    return db.query(Doctor).filter(Doctor.is_active == True).all()
+@router.get('/', response_model=List[DoctorOutput], description="Get all doctors that are currently active",)
+def get_active_doctors():
+    uow = SQLAUnitOfWork()
+    return uow.doctor.get_active_doctors()

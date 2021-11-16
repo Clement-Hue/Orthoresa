@@ -1,6 +1,6 @@
 from typing import Generator
 
-from app.repositories.session import SessionLocal
+from app.repositories.orm.session import SessionLocal
 
 
 def get_db() -> Generator:
