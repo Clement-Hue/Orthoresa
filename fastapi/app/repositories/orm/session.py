@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.core.settings import settings
+from settings import settings
 
 engine = create_engine(f"mysql://{settings.MYSQL_USER}:"
                        f"{settings.MYSQL_PASSWORD}@"

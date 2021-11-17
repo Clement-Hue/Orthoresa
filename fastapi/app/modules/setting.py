@@ -4,16 +4,17 @@ from app.modules.doctor.models import Doctor
 
 
 class Schedule:
-    def __init__(self,activate: bool, start: time, end: time, start_break: time, end_break: time):
+    def __init__(self, activate=True, start=time(9), end=time(17), start_break=time(12), end_break=time(14)):
         self.activate = activate
         self.start = start
         self.end = end
         self.start_break = start_break
         self.end_break = end_break
 
+
 class Setting:
-    def __init__(self, open_week: int, doctor: Doctor, mon: Schedule, tue: Schedule, wed: Schedule,
-                 thu: Schedule, fri: Schedule, sat: Schedule):
+    def __init__(self, open_week: int,  mon: Schedule, tue:Schedule, wed:Schedule,
+                 thu: Schedule, fri: Schedule, sat: Schedule, doctor: Doctor = None):
         self.open_week = open_week
         self.monday = mon
         self.tuesday = tue
@@ -22,6 +23,3 @@ class Setting:
         self.friday = fri
         self.saturday = sat
         self.doctor = doctor
-
-
-

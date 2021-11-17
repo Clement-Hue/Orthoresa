@@ -1,0 +1,62 @@
+from typing import List
+from datetime import datetime, time
+
+from dotenv import load_dotenv
+from freezegun import freeze_time
+from sqlalchemy.orm import Session
+
+from app.api.main import fastapi
+from app.modules import Doctor , Schedule
+from app.repositories.orm.factories import DoctorFactory
+
+def test_get_list_active_doctor(client, db):
+    docs: List[Doctor] = [DoctorFactory(is_active=True), DoctorFactory(is_active=True),
+            DoctorFactory(is_active=False)]
+    db.commit()
+    res = client.get(fastapi.url_path_for("get_active_doctors"))
+    assert res.status_code == 200
+    assert len(res.json()) == 2
+    for data, doc in zip(res.json(), docs):
+        assert len(data) == 5
+        assert data['id'] == doc.id
+        assert data['firstname'] == doc.firstname
+        assert data['lastname'] == doc.lastname
+        assert data['email'] == doc.email
+        assert data['phoneNumber'] == doc.phone_number
+
+
+@freeze_time("2021-01-01")
+def test_register_doctor(client, db: Session):
+    res = client.post(fastapi.url_path_for("register_doctor"), json={
+        "lastname": "finge", "firstname": "pierre",
+        "email": "finge@hotmail.fr", "password": "password123!",
+    })
+    assert res.status_code == 201
+    user: Doctor = db.query(Doctor).first()
+    schedule = db.query(Schedule).all()
+    assert len(schedule) == 6
+    assert user.setting.open_week == 3
+    assert user.firstname == "Pierre"
+    assert user.lastname == "Finge"
+    assert user.email == "finge@hotmail.fr"
+    for day in ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']:
+        assert getattr(user.setting, day).start == time(9)
+        assert getattr(user.setting, day).start_break == time(12)
+        assert getattr(user.setting, day).end_break == time(14)
+        assert getattr(user.setting, day).end == time(17)
+    assert user.subscription_date == datetime(2021, 1, 1)
+
+@freeze_time("2021-01-01")
+def test_register_doctor_response(client, db: Session):
+    res = client.post(fastapi.url_path_for("register_doctor"), json={
+        "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
+        "email": "finge@hotmail.fr", "password": "password123!",
+    })
+    doc = db.query(Doctor).first()
+    data = res.json()
+    assert len(data) == 5
+    assert data['id'] == doc.id
+    assert data['firstname'] == doc.firstname
+    assert data['lastname'] == doc.lastname
+    assert data['email'] == doc.email
+    assert data['phoneNumber'] == doc.phone_number

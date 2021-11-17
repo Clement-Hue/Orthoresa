@@ -12,4 +12,18 @@ class User(ABC):
         self.is_active = is_active
         self.phone_number = phone_number
 
+    @property
+    def firstname(self):
+        return self._firstname
 
+    @firstname.setter
+    def firstname(self, value: str):
+        self._firstname = value.title()
+
+    @property
+    def lastname(self):
+        return self._lastname
+
+    @lastname.setter
+    def lastname(self, value: str):
+        self._lastname = value.title()

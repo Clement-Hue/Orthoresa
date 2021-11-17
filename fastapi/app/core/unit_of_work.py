@@ -3,6 +3,7 @@ from abc import ABC
 from sqlalchemy.orm import Session
 
 from app.modules.doctor.repository import SQLADoctorRepository, DoctorRepository
+from app.repositories.database import SessionLocal
 
 
 class UnitOfWork(ABC):
@@ -17,8 +18,8 @@ class UnitOfWork(ABC):
 
 
 class SQLAUnitOfWork(UnitOfWork):
-    def __init__(self, session_factory):
-        self.session: Session = session_factory()
+    def __init__(self, session_factory=None):
+        self.session: Session = SessionLocal() if session_factory is None else session_factory()
         super().__init__(doctor=SQLADoctorRepository(self.session))
 
     def __del__(self):

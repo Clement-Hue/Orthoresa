@@ -1,4 +1,5 @@
 import sys
+import os
 
 from pydantic import BaseSettings
 
@@ -13,4 +14,5 @@ class Settings(BaseSettings):
     MYSQL_DATABASE: str
 
 
-settings = Settings(_env_file=".env")
+ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+settings = Settings(_env_file= os.path.join(ROOT_DIR,".env"))

@@ -2,8 +2,8 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, scoped_session
 
-from app.core.settings import settings
-from app.repositories.database import SQLADatabase
+from app.repositories.orm import metadata
+from settings import settings
 from app.repositories.orm.factories import PatientFactory, DoctorFactory, DetailsFactory, \
     RdvFactory, AbsenceFactory, SettingFactory, ScheduleFactory
 
@@ -32,13 +32,13 @@ def db(request):
              f"{settings.MYSQL_PASSWORD}@" \
              f"{settings.MYSQL_HOST}/"
     create_test_db(db_url, db_name)
-    db = SQLADatabase(db_url + db_name, expire_on_commit=True)
-    db.create_database()
-    connection = db.engine.connect()
+    engine = create_engine(db_url + db_name)
+    metadata.create_all(bind=engine)
+    connection = engine.connect()
     transaction = connection.begin()
 
     session = scoped_session(
-        sessionmaker(bind=connection)
+        sessionmaker(bind=connection, expire_on_commit=True)
     )
     register_factories(session)
     yield session
