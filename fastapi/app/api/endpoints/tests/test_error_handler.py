@@ -1,9 +1,12 @@
 import pytest
 import json
+
+from pydantic import BaseModel
 from pytest_mock import MockFixture
 
-from app.api.main import application_exception_handler, request_validation_handler
+from app.api.main import application_exception_handler, request_validation_handler, fastapi
 from app.core.exceptions import ApplicationException
+from app.core.utils import has_message_error
 
 
 @pytest.mark.asyncio
@@ -28,3 +31,12 @@ async def test_request_validation_error(mocker: MockFixture):
          "field": "email",
          "type": "value_error.email"}
     ]}
+
+def test_translate_pydantic_error(client):
+    class InputModel(BaseModel):
+        firstname: str
+    @fastapi.post("/test_error")
+    def test_error(input: InputModel):
+        return "res"
+    res = client.post(fastapi.url_path_for("test_error"))
+    assert has_message_error(res, "Ce champs est requis")

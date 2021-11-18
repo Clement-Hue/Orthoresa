@@ -1,8 +1,18 @@
 from fastapi.exceptions import RequestValidationError
+from pydantic_i18n import PydanticI18n
 from starlette import status
 from starlette.responses import JSONResponse
 
 from app.core.exceptions import ApplicationException
+from settings import settings
+
+translations = {
+    "fr_FR": {
+        "field required": "Ce champs est requis"
+    }
+}
+
+tr = PydanticI18n(translations, default_locale=settings.LOCAL)
 
 
 async def application_exception_handler(request, exc: ApplicationException):
@@ -12,7 +22,8 @@ async def application_exception_handler(request, exc: ApplicationException):
 
 async def request_validation_handler(request, exc: RequestValidationError):
     res = {'errors': []}
-    for err in exc.errors():
+    errors = tr.translate(exc.errors(), locale=settings.LOCAL)
+    for err in errors:
         res['errors'].append({
             "message": err['msg'],
             "field": ".".join(err['loc'][1:]),

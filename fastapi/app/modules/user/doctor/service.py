@@ -1,5 +1,3 @@
-import pytz
-
 from app.core.services import BaseService
 from app.modules import Doctor, Setting, Schedule
 from datetime import datetime

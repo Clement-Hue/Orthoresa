@@ -5,7 +5,7 @@ from freezegun import freeze_time
 from sqlalchemy.orm import Session
 
 from app.api.main import fastapi
-from app.core.utils import has_error
+from app.core.utils import has_type_error
 from app.modules import Doctor, Schedule
 from app.repositories.orm.factories import DoctorFactory, UserFactory, PatientFactory
 
@@ -70,7 +70,7 @@ def test_invalid_email(client):
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
         "email": "finail.fr", "password": "password123!",
     })
-    assert has_error(res, "value_error.email")
+    assert has_type_error(res, "value_error.email")
 
 
 def test_email_already_exist(client, db):
@@ -80,4 +80,4 @@ def test_email_already_exist(client, db):
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
         "email": "pierre@hotmail.Fr", "password": "password123!",
     })
-    assert has_error(res, "already_exist.email")
+    assert has_type_error(res, "already_exist.email")
