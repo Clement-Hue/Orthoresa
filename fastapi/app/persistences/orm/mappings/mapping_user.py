@@ -6,7 +6,7 @@ from app.modules import Absence, RendezVous, User, Setting
 from app.modules.user.doctor.models import Doctor
 from app.modules.patient import Patient, Details
 from app.persistences.orm.registry import mapper_registry
-from app.persistences.orm.types import Duration
+from app.persistences.orm.types import Duration, PhoneNumber
 
 user_table = Table(
     'user',
@@ -15,7 +15,7 @@ user_table = Table(
     Column('password', String(128)),
     Column('nom', String(20)),
     Column('prenom', String(20)),
-    Column('numero_tel', String(10)),
+    Column('numero_tel', PhoneNumber()),
     Column('email', String(255), unique=True),
     Column('is_active', Boolean()),
     Column('is_ortho', Boolean()),
@@ -38,7 +38,7 @@ mapper_registry.map_imperatively(User, user_table, properties={
     'subscription_date': user_table.c.date_inscription,
     '_lastname': user_table.c.nom,
     '_firstname': user_table.c.prenom,
-    'phone_number': user_table.c.numero_tel,
+    '_phone_number': user_table.c.numero_tel,
 }, polymorphic_on=user_table.c.is_ortho)
 
 mapper_registry.map_imperatively(Doctor, inherits=User, polymorphic_identity=True, properties={

@@ -13,7 +13,7 @@ class UserFactory(SQLAlchemyModelFactory):
 
     lastname = Faker("last_name")
     firstname = Faker("first_name")
-    phone_number = ""
+    phone_number = None
     password = 'password'
     email = Faker("email")
     is_active = True

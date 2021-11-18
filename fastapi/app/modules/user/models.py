@@ -1,9 +1,9 @@
-from abc import ABC
+import phonenumbers
 
 from app.core.utils import pwd_context
 
 
-class User(ABC):
+class User():
     def __init__(self,  email, firstname, lastname, password=None, subscription_date=None,
                  is_active=False, phone_number=''):
         self.subscription_date = subscription_date
@@ -13,6 +13,16 @@ class User(ABC):
         self.password = password
         self.is_active = is_active
         self.phone_number = phone_number
+
+    @property
+    def phone_number(self):
+        return self._phone_number
+
+    @phone_number.setter
+    def phone_number(self, value):
+        if value:
+            self._phone_number = phonenumbers.parse(value, region="FR")
+        self._phone_number = None
 
     @property
     def firstname(self):

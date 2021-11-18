@@ -7,10 +7,10 @@ from sqlalchemy.orm import Session
 from app.api.main import fastapi
 from app.core.utils import has_type_error
 from app.modules import Doctor, Schedule
-from app.persistences.orm.factories import DoctorFactory, UserFactory, PatientFactory
+from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
-def test_get_list_active_doctor(client, db):
+def test_get_list_active_doctor(client, db: Session):
     docs: List[Doctor] = [DoctorFactory(is_active=True), DoctorFactory(is_active=True),
                           DoctorFactory(is_active=False)]
     db.commit()
