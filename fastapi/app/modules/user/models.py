@@ -1,8 +1,10 @@
 from abc import ABC
 
+from app.core.utils import pwd_context
+
 
 class User(ABC):
-    def __init__(self,  password, email, firstname, lastname, subscription_date=None,
+    def __init__(self,  email, firstname, lastname, password=None, subscription_date=None,
                  is_active=False, phone_number=''):
         self.subscription_date = subscription_date
         self.firstname = firstname
@@ -27,3 +29,9 @@ class User(ABC):
     @lastname.setter
     def lastname(self, value: str):
         self._lastname = value.title()
+
+    def set_password(self, value: str):
+        self.password = pwd_context.hash(value)
+
+    def verify_password(self, plain_password: str):
+        return pwd_context.verify(plain_password, self.password)

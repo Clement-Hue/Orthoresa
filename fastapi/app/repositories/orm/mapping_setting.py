@@ -2,7 +2,7 @@ from sqlalchemy import Table, Column, Integer, Time, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
 
 from app.modules import Schedule, Setting
-from app.modules.doctor.models import Doctor
+from app.modules.user.doctor.models import Doctor
 from . import mapper_registry
 from .mapping_user import user_table
 

@@ -1,6 +1,6 @@
 from datetime import time
 
-from app.modules.doctor.models import Doctor
+from app.modules.user.doctor.models import Doctor
 
 
 class Schedule:

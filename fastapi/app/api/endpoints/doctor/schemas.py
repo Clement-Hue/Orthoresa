@@ -1,21 +1,23 @@
 from typing import Optional
 
-from app.core.schema import CamelCaseMdoel
+from pydantic import EmailStr
+
+from app.api.endpoints.schema import CamelCaseModel
 
 
-class DoctorOutput(CamelCaseMdoel):
+class DoctorOutput(CamelCaseModel):
     id: int
     firstname: str
     lastname: str
-    email: str
+    email: EmailStr
     phone_number: Optional[str] = None
 
     class Config:
         orm_mode = True
 
-class DoctorRegistrationInput(CamelCaseMdoel):
+class DoctorRegistrationInput(CamelCaseModel):
     firstname: str
     lastname: str
-    email: str
+    email: EmailStr
     phone_number: Optional[str] = None
     password: str

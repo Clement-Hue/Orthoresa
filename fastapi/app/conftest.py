@@ -24,9 +24,8 @@ def set_db_name(request):
         db_name = "{}_{}".format(db_name, suffix)
     return db_name
 
-
-@pytest.fixture(scope='function')
-def db(request):
+@pytest.fixture()
+def connection(request):
     db_name = set_db_name(request)
     db_url = f"mysql://{settings.MYSQL_USER}:" \
              f"{settings.MYSQL_PASSWORD}@" \
@@ -35,15 +34,14 @@ def db(request):
     engine = create_engine(db_url + db_name)
     metadata.create_all(bind=engine)
     connection = engine.connect()
-    transaction = connection.begin()
+    return connection
 
-    session = scoped_session(
-        sessionmaker(bind=connection, expire_on_commit=True)
-    )
+@pytest.fixture()
+def db(connection):
+    transaction = connection.begin()
+    session = scoped_session(sessionmaker(bind=connection, expire_on_commit=True))
     register_factories(session)
     yield session
-
-    session.remove()
     transaction.rollback()
     connection.close()
 

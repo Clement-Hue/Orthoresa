@@ -1,13 +1,23 @@
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 
-from app.api.routes import api_router
+from app.api.endpoints.exception_handlers import application_exception_handler, request_validation_handler
+from app.api.endpoints.schema import InvalidRequest
+from app.api.routes import router
+from app.core.exceptions import ApplicationException
 from settings import settings
 from app.repositories.database import create_database
+
 
 def create_app():
     create_database()
     fastapi = FastAPI(title=settings.PROJECT_NAME)
-    fastapi.include_router(api_router)
+    fastapi.include_router(router, responses={422: {"model": InvalidRequest},
+                                              400: {'model': InvalidRequest},
+                                              })
+    fastapi.add_exception_handler(RequestValidationError, request_validation_handler)
+    fastapi.add_exception_handler(ApplicationException, application_exception_handler)
     return fastapi
+
 
 fastapi = create_app()

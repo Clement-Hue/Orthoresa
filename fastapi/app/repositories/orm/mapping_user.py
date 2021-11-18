@@ -3,7 +3,7 @@ from sqlalchemy import Column, Integer, String, Boolean, DateTime, Table, Foreig
 from sqlalchemy.orm import relationship
 
 from app.modules import Absence, RendezVous, User, Setting
-from app.modules.doctor.models import Doctor
+from app.modules.user.doctor.models import Doctor
 from app.modules.patient import Patient, Details
 from .registry import mapper_registry
 from .types import Duration
@@ -16,7 +16,7 @@ user_table = Table(
     Column('nom', String(20)),
     Column('prenom', String(20)),
     Column('numero_tel', String(10)),
-    Column('email', String(255)),
+    Column('email', String(255), unique=True),
     Column('is_active', Boolean()),
     Column('is_ortho', Boolean()),
     Column('is_admin', Boolean(), default=False),

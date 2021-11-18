@@ -3,7 +3,7 @@ from sqlalchemy import Table, Column, Integer, DateTime, String, ForeignKey, \
 from sqlalchemy.orm import relationship
 
 from app.modules import Absence, RendezVous, UserType
-from app.modules.doctor.models import Doctor
+from app.modules.user.doctor.models import Doctor
 from app.modules.patient import Patient
 from .mapping_user import details_table
 from .registry import mapper_registry
