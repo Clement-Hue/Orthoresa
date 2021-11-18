@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.repositories import BaseRepository
 from app.modules.user.doctor.repository import SQLADoctorRepository, DoctorRepository
 from app.modules.user.repository import SQLAUserRepository
-from app.repositories.database import SessionLocal
+from app.persistences.database import SessionLocal
 
 
 class UnitOfWork(ABC):

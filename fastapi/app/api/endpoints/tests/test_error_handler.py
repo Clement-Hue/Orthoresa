@@ -32,11 +32,20 @@ async def test_request_validation_error(mocker: MockFixture):
          "type": "value_error.email"}
     ]}
 
-def test_translate_pydantic_error(client):
-    class InputModel(BaseModel):
+
+def test_translate_pydantic_error_and_field(client):
+    class Fullname(BaseModel):
         firstname: str
+        lastname: str
+
+    class InputModel(BaseModel):
+        fullname: Fullname
+
     @fastapi.post("/test_error")
     def test_error(input: InputModel):
-        return "res"
-    res = client.post(fastapi.url_path_for("test_error"))
-    assert has_message_error(res, "Ce champs est requis")
+        return
+
+    res = client.post(fastapi.url_path_for("test_error"), json={
+        "fullname": {"firstname": "Pierre"}
+    })
+    assert has_message_error(res, "Ce champs est requis", field="fullname.lastname")

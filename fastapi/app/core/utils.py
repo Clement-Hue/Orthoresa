@@ -9,10 +9,10 @@ def has_type_error(res: Response, type: str):
             return True
     return False
 
-def has_message_error(res: Response, message: str):
+def has_message_error(res: Response, message: str, field: str = None):
     data = res.json()
     for err in data["errors"]:
-        if message == err["message"]:
+        if message == err["message"] and field == err.get("field", None):
             return True
     return False
 

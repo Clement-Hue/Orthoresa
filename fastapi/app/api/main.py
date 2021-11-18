@@ -2,11 +2,11 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
 from app.api.endpoints.exception_handlers import application_exception_handler, request_validation_handler
-from app.api.endpoints.schema import InvalidRequest
+from app.api.endpoints.schemas import InvalidRequest
 from app.api.routes import router
 from app.core.exceptions import ApplicationException
 from settings import settings
-from app.repositories.database import create_database
+from app.persistences.database import create_database
 
 
 def create_app():

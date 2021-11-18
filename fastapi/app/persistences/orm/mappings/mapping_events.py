@@ -5,8 +5,8 @@ from sqlalchemy.orm import relationship
 from app.modules import Absence, RendezVous, UserType
 from app.modules.user.doctor.models import Doctor
 from app.modules.patient import Patient
-from .mapping_user import details_table
-from .registry import mapper_registry
+from app.persistences.orm.mappings.mapping_user import details_table
+from app.persistences.orm.registry import mapper_registry
 
 absence_table = Table(
     'absence',

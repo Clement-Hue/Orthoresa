@@ -3,7 +3,7 @@ from sqlalchemy.orm import relationship
 
 from app.modules import Schedule, Setting
 from app.modules.user.doctor.models import Doctor
-from . import mapper_registry
+from app.persistences.orm import mapper_registry
 from .mapping_user import user_table
 
 schedule_table = Table(

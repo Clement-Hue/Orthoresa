@@ -4,8 +4,8 @@ import inspect
 from sqlalchemy.orm import Session, sessionmaker, scoped_session
 
 from app.modules import Doctor
-from app.repositories.orm import metadata
-from app.repositories.orm.session import  engine
+from app.persistences.orm import metadata
+from app.persistences.orm.session import  engine
 
 metadata.create_all(bind=engine)
 SessionLocal = scoped_session(sessionmaker(bind=engine))

@@ -1,0 +1,36 @@
+import re
+
+
+class PasswordError(ValueError):
+    pass
+
+
+class Password(str):
+    MIN_LENGTH = 6
+    regex = {
+        'digits': re.compile(r'\d+'),
+        'letters': re.compile(r'[a-zA-Z]+'),
+        'symbols': re.compile(r'[`~\!@#\$%\^\&\*\(\)\-_\=\+\[\{\}\]\\\|;\:\'",<.>\/\?\€\£\¥\₹]+'),
+    }
+
+    @classmethod
+    def __get_validators__(cls):
+        yield cls.validate
+
+    @classmethod
+    def validate(cls, v):
+        if not isinstance(v, str):
+            raise TypeError('string required')
+        if len(v) < cls.MIN_LENGTH:
+            raise PasswordError(f"le mot de passe doit faire au moins {cls.MIN_LENGTH} caractères")
+        if v == v.lower():
+            raise PasswordError("le {field} doit contenir au moins 1 majuscule")
+        if v == v.upper():
+            raise PasswordError("le mot de passe doit contenir au moins 1 minuscule")
+        if not re.search(cls.regex["symbols"], v):
+            raise PasswordError("le mot de passe doit contenir au moins un caractère spécial")
+        if not re.search(cls.regex["digits"], v):
+            raise PasswordError("le mot de passe doit contenir au moins 1 chiffre")
+        if not re.search(cls.regex["letters"], v):
+            raise PasswordError("le mot de passe doit contenir au moins 1 lettre")
+        return v

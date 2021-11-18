@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.api.main import fastapi
 from app.core.utils import has_type_error
 from app.modules import Doctor, Schedule
-from app.repositories.orm.factories import DoctorFactory, UserFactory, PatientFactory
+from app.persistences.orm.factories import DoctorFactory, UserFactory, PatientFactory
 
 
 def test_get_list_active_doctor(client, db):
@@ -30,7 +30,7 @@ def test_get_list_active_doctor(client, db):
 def test_register_doctor(client, db: Session):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre",
-        "email": "finge@hotmail.fr", "password": "password123!",
+        "email": "finge@hotmail.fr", "password": "Password123!",
     })
     assert res.status_code == 201
     user: Doctor = db.query(Doctor).first()
@@ -40,7 +40,7 @@ def test_register_doctor(client, db: Session):
     assert user.firstname == "Pierre"
     assert user.lastname == "Finge"
     assert user.email == "finge@hotmail.fr"
-    assert user.verify_password("password123!")
+    assert user.verify_password("Password123!")
     for day in ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']:
         assert getattr(user.setting, day).start == time(9)
         assert getattr(user.setting, day).start_break == time(12)
@@ -53,7 +53,7 @@ def test_register_doctor(client, db: Session):
 def test_register_doctor_response(client, db: Session):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
-        "email": "finge@hotmail.fr", "password": "password123!",
+        "email": "finge@hotmail.fr", "password": "Password123!",
     })
     doc = db.query(Doctor).first()
     data = res.json()
@@ -64,11 +64,18 @@ def test_register_doctor_response(client, db: Session):
     assert data['email'] == doc.email
     assert data['phoneNumber'] == doc.phone_number
 
+def test_invalid_password(client):
+    res = client.post(fastapi.url_path_for("register_doctor"), json={
+        "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
+        "email": "pierre@hotmail.fr", "password": "pass",
+    })
+    assert has_type_error(res, "value_error.password")
+
 
 def test_invalid_email(client):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
-        "email": "finail.fr", "password": "password123!",
+        "email": "finail.fr", "password": "Password123!",
     })
     assert has_type_error(res, "value_error.email")
 
@@ -78,6 +85,6 @@ def test_email_already_exist(client, db):
     db.commit()
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
-        "email": "pierre@hotmail.Fr", "password": "password123!",
+        "email": "pierre@hotmail.Fr", "password": "Password123!",
     })
     assert has_type_error(res, "already_exist.email")

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from app.modules.user.models import User
 from app.modules import Doctor
 from app.modules.patient import Patient, Details
-from app.repositories.orm.factories import DetailsFactory
+from app.persistences.orm.factories import DetailsFactory
 
 
 def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_details, insert_rdv):

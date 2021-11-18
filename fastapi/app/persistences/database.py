@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.repositories.orm import metadata
+from app.persistences.orm import metadata
 from settings import settings
 
 engine = create_engine( f"mysql://{settings.MYSQL_USER}:"

@@ -2,9 +2,9 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, scoped_session
 
-from app.repositories.orm import metadata
+from app.persistences.orm import metadata
 from settings import settings
-from app.repositories.orm.factories import PatientFactory, DoctorFactory, DetailsFactory, \
+from app.persistences.orm.factories import PatientFactory, DoctorFactory, DetailsFactory, \
     RdvFactory, AbsenceFactory, SettingFactory, ScheduleFactory
 
 
