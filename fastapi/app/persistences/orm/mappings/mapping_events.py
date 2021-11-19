@@ -2,7 +2,8 @@ from sqlalchemy import Table, Column, Integer, DateTime, String, ForeignKey, \
     Text, Boolean, Enum
 from sqlalchemy.orm import relationship
 
-from app.modules import Absence, RendezVous, UserType
+from app.modules import Absence, RendezVous
+from app.modules.user.models import UserType
 from app.modules.user.doctor.models import Doctor
 from app.modules.patient import Patient
 from app.persistences.orm.mappings.mapping_user import details_table

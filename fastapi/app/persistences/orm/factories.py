@@ -4,7 +4,8 @@ import pytz
 from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, lazy_attribute
 from factory.alchemy import SQLAlchemyModelFactory
 
-from app.modules import User, Patient, Doctor, Details, RendezVous, UserType, Absence, Schedule, Setting
+from app.modules import User, Patient, Doctor, Details, RendezVous, Absence, Schedule, Setting
+from app.modules.user.models import UserType
 
 
 class UserFactory(SQLAlchemyModelFactory):
@@ -13,13 +14,13 @@ class UserFactory(SQLAlchemyModelFactory):
 
     lastname = Faker("last_name")
     firstname = Faker("first_name")
-    phone_number = None
+    phone_number = "0321526325"
     password = 'password'
     email = Faker("email")
     is_active = True
 
 
-class  PatientFactory(UserFactory):
+class PatientFactory(UserFactory):
     class Meta:
         model = Patient
 
@@ -27,7 +28,8 @@ class  PatientFactory(UserFactory):
         "app.conftest.DetailsFactory",
         factory_related_name="patient"
     )
-    
+
+
 class ScheduleFactory(SQLAlchemyModelFactory):
     class Meta:
         model = Schedule
@@ -37,6 +39,7 @@ class ScheduleFactory(SQLAlchemyModelFactory):
     end = time(hour=17)
     start_break = time(hour=12)
     end_break = time(hour=14)
+
 
 class SettingFactory(SQLAlchemyModelFactory):
     class Meta:
@@ -50,14 +53,16 @@ class SettingFactory(SQLAlchemyModelFactory):
     fri = SubFactory(ScheduleFactory)
     sat = SubFactory(ScheduleFactory)
 
-class  DoctorFactory(UserFactory):
+
+class DoctorFactory(UserFactory):
     class Meta:
         model = Doctor
-        
+
     setting = RelatedFactory(
         SettingFactory,
         factory_related_name="doctor",
     )
+
 
 class DetailsFactory(SQLAlchemyModelFactory):
     class Meta:
@@ -69,12 +74,14 @@ class DetailsFactory(SQLAlchemyModelFactory):
     pseudo = LazyAttribute(
         lambda obj: f"{obj.patient.firstname} {obj.patient.lastname}")
 
+
 class EventFactory(SQLAlchemyModelFactory):
     class Meta:
         abstract = True
 
     class Params:
         duration = 30
+
     start = Faker(
         "date_time_between_dates",
         datetime_start=datetime(2020, 1, 1),
@@ -82,6 +89,7 @@ class EventFactory(SQLAlchemyModelFactory):
     )
     end = lazy_attribute(
         lambda obj: obj.start + timedelta(minutes=obj.duration))
+
 
 class RdvFactory(EventFactory):
     class Meta:
@@ -91,6 +99,7 @@ class RdvFactory(EventFactory):
     take_by = UserType.Doctor
     confirm = False
     patient = SubFactory(PatientFactory)
+
 
 class AbsenceFactory(EventFactory):
     class Meta:

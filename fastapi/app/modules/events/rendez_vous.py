@@ -1,13 +1,9 @@
-from enum import Enum
-
 from .event import Event
+from ..user.models import UserType
 
-class UserType(Enum):
-    Doctor = 'Doctor' # TODO Don't forget to update value 'Ortho' of column 'pris_par' in database
-    Patient = 'Patient'
 
 class RendezVous(Event):
-    def __init__(self,  take_by: UserType, patient: 'Patient', doctor: 'Doctor'= None,
+    def __init__(self, take_by: UserType, patient: 'Patient', doctor: 'Doctor'= None,
                  confirm = False, comment = '', *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.comment = comment

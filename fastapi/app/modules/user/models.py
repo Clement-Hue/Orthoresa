@@ -1,5 +1,4 @@
-import phonenumbers
-
+from enum import Enum
 from app.core.utils import pwd_context
 
 
@@ -13,16 +12,6 @@ class User():
         self.password = password
         self.is_active = is_active
         self.phone_number = phone_number
-
-    @property
-    def phone_number(self):
-        return self._phone_number
-
-    @phone_number.setter
-    def phone_number(self, value):
-        if value:
-            self._phone_number = phonenumbers.parse(value, region="FR")
-        self._phone_number = None
 
     @property
     def firstname(self):
@@ -45,3 +34,8 @@ class User():
 
     def verify_password(self, plain_password: str):
         return pwd_context.verify(plain_password, self.password)
+
+
+class UserType(Enum):
+    Doctor = 'Doctor' # TODO Don't forget to update value 'Ortho' of column 'pris_par' in database
+    Patient = 'Patient'

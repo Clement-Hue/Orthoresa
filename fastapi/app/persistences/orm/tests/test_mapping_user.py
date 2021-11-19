@@ -1,11 +1,10 @@
-from phonenumbers import PhoneNumber
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 
 from app.modules.user.models import User
 from app.modules import Doctor
 from app.modules.patient import Patient, Details
-from app.persistences.orm.factories import DetailsFactory
+from app.persistences.orm.factories import DetailsFactory, DoctorFactory
 
 
 def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_details, insert_rdv):
@@ -16,8 +15,7 @@ def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_detail
     assert pat.lastname == 'Oli'
     assert pat.email == 'pierre@hotmail.fr'
     assert pat.password == 'password'
-    assert isinstance(pat.phone_number, PhoneNumber)
-    assert pat.phone_number.national_number == 321524585
+    assert pat.phone_number == "0321524585"
     assert pat.subscription_date == datetime(month=10, year=2020, day=2)
     assert pat.rdv[0].id == 1
     assert len(pat.rdv) == 1
@@ -33,7 +31,7 @@ def test_mapping_ortho(db: Session, insert_ortho, insert_patient,insert_details,
     assert ortho.lastname == 'Falo'
     assert ortho.email == 'robert@hotmail.fr'
     assert ortho.password == 'password'
-    assert ortho.phone_number.national_number == 321524585
+    assert ortho.phone_number == "0321524585"
     assert ortho.subscription_date == datetime(month=10, year=2020, day=2)
     assert len(ortho.patients) == 1
     assert ortho.patients[0].patient.id == 2
