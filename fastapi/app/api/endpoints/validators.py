@@ -12,6 +12,16 @@ class Password(str):
         'letters': re.compile(r'[a-zA-Z]+'),
         'symbols': re.compile(r'[`~\!@#\$%\^\&\*\(\)\-_\=\+\[\{\}\]\\\|;\:\'",<.>\/\?\€\£\¥\₹]+'),
     }
+    
+    @classmethod
+    def __modify_schema__(cls, field_schema):
+        field_schema.update(
+            minLength=cls.MIN_LENGTH,
+            description="The password must contains at least 1 uppercase, 1 "
+                        "lowercase, 1 special caracter and 1 number",
+            example="MyPassword123!"
+        )
+
 
     @classmethod
     def __get_validators__(cls):
@@ -22,9 +32,9 @@ class Password(str):
         if not isinstance(v, str):
             raise TypeError('string required')
         if len(v) < cls.MIN_LENGTH:
-            raise PasswordError(f"le mot de passe doit faire au moins {cls.MIN_LENGTH} caractères")
+            raise PasswordError(f"le mot de passe doit contenir au moins {cls.MIN_LENGTH} caractères")
         if v == v.lower():
-            raise PasswordError("le {field} doit contenir au moins 1 majuscule")
+            raise PasswordError("le mot de passe doit contenir au moins 1 majuscule")
         if v == v.upper():
             raise PasswordError("le mot de passe doit contenir au moins 1 minuscule")
         if not re.search(cls.regex["symbols"], v):

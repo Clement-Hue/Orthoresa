@@ -2,10 +2,10 @@ from fastapi.openapi.models import Response
 from passlib.context import CryptContext
 
 
-def has_type_error(res: Response, type: str):
+def has_type_error(res: Response, type: str, field: str= None):
     data = res.json()
     for err in data["errors"]:
-        if type == err["type"]:
+        if type == err["type"] and field == err.get("field", None):
             return True
     return False
 

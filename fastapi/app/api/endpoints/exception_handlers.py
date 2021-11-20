@@ -8,7 +8,8 @@ from settings import settings
 
 translations = {
     "fr_FR": {
-        "field required": "Ce champs est requis"
+        "field required": "Ce champs est requis",
+        "ensure this value has at most {} characters":  "La longueur maximal est de {} caractères"
     }
 }
 

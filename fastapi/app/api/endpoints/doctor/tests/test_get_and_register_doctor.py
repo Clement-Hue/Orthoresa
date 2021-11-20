@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api.main import fastapi
 from app.core.utils import has_type_error
-from app.modules import Doctor, Schedule
+from app.modules import Doctor, Schedule, RendezVous, UserType
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
@@ -69,7 +69,7 @@ def test_invalid_password(client):
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
         "email": "pierre@hotmail.fr", "password": "pass",
     })
-    assert has_type_error(res, "value_error.password")
+    assert has_type_error(res, "value_error.password", "password")
 
 
 def test_invalid_email(client):
@@ -77,7 +77,7 @@ def test_invalid_email(client):
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
         "email": "finail.fr", "password": "Password123!",
     })
-    assert has_type_error(res, "value_error.email")
+    assert has_type_error(res, "value_error.email", "email")
 
 
 def test_email_already_exist(client, db):
@@ -88,3 +88,17 @@ def test_email_already_exist(client, db):
         "email": "pierre@hotmail.Fr", "password": "Password123!",
     })
     assert has_type_error(res, "already_exist.email")
+
+
+def test_invalid_data(client):
+    res = client.post(fastapi.url_path_for("register_doctor"), json={
+        "lastname": "fffffffffffffffffffffffffffffffffffffff",
+        "firstname": "ffffffffffffffffffffffffffffffffffffffff",
+        "email": "finge@hotmail.fr", "password": "Password123!",
+        "phoneNumber": "fffffffffffffffffff"
+    })
+    assert res.status_code == 422
+    assert has_type_error(res, "value_error.any_str.max_length", "phoneNumber")
+    assert has_type_error(res, "value_error.any_str.max_length", "lastname")
+    assert has_type_error(res, "value_error.any_str.max_length", "firstname")
+
