@@ -11,7 +11,13 @@ from app.persistences.database import create_database
 
 def create_app():
     create_database()
-    fastapi = FastAPI(title=settings.PROJECT_NAME)
+    fastapi = FastAPI(title=settings.PROJECT_NAME, description="Private api of Orthoresa",
+                      version="1.0",
+                      openapi_tags=[
+                          {"name": "doctors",
+                           "description": "Get infos and manage doctors"
+                           }
+                      ])
     fastapi.include_router(router, responses={422: {"model": InvalidRequest},
                                               400: {'model': InvalidRequest},
                                               })

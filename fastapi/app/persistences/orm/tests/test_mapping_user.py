@@ -7,10 +7,10 @@ from app.modules.patient import Patient, Details
 from app.persistences.orm.factories import DetailsFactory
 
 
-def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_details, insert_rdv):
-    pat: Patient = db.query(Patient).first()
-    assert db.query(User).count() == 2
-    assert db.query(Patient).count() == 1
+def test_mapping_patient(sqla_session: Session, insert_patient,insert_ortho, insert_details, insert_rdv):
+    pat: Patient = sqla_session.query(Patient).first()
+    assert sqla_session.query(User).count() == 2
+    assert sqla_session.query(Patient).count() == 1
     assert pat.firstname == 'Pierre'
     assert pat.lastname == 'Oli'
     assert pat.email == 'pierre@hotmail.fr'
@@ -21,12 +21,12 @@ def test_mapping_patient(db: Session, insert_patient,insert_ortho, insert_detail
     assert len(pat.rdv) == 1
     assert pat.details.doctor.id == 1
 
-def test_mapping_ortho(db: Session, insert_ortho, insert_patient,insert_details, insert_absence
+def test_mapping_ortho(sqla_session: Session, insert_ortho, insert_patient,insert_details, insert_absence
                        , insert_rdv, insert_setting
                        ):
-    ortho: Doctor = db.query(Doctor).first()
-    assert db.query(User).count() == 2
-    assert db.query(Doctor).count() == 1
+    ortho: Doctor = sqla_session.query(Doctor).first()
+    assert sqla_session.query(User).count() == 2
+    assert sqla_session.query(Doctor).count() == 1
     assert ortho.firstname == 'Robert'
     assert ortho.lastname == 'Falo'
     assert ortho.email == 'robert@hotmail.fr'
@@ -42,14 +42,14 @@ def test_mapping_ortho(db: Session, insert_ortho, insert_patient,insert_details,
     assert ortho.setting.open_week == 3
 
 
-def test_mapping_patient_details(db: Session,insert_ortho,insert_patient, insert_details):
-    details: Details = db.query(Details).first()
+def test_mapping_patient_details(sqla_session: Session,insert_ortho,insert_patient, insert_details):
+    details: Details = sqla_session.query(Details).first()
     assert details.rdv_duration == timedelta(minutes=30)
     assert details.pseudo == 'Robert Savate'
     assert details.patient.id == 2
     assert details.doctor.id == 1
 
-def test_save_patient_detail(db: Session):
+def test_save_patient_detail(sqla_session: Session):
     details = DetailsFactory()
-    db.commit()
+    sqla_session.commit()
     assert details.rdv_duration == timedelta(minutes=30)

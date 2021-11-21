@@ -3,11 +3,10 @@ from fastapi.testclient import TestClient
 
 from app.api.deps import get_unit_of_work
 from app.api.main import fastapi
-from app.core.unit_of_work import SQLAUnitOfWork
+from app.core.utils import TestSession
 
 
 @pytest.fixture()
-def client(db):
-    uow = SQLAUnitOfWork(session_factory=db)
-    fastapi.dependency_overrides[get_unit_of_work] = lambda: uow
+def client(db: TestSession):
+    fastapi.dependency_overrides[get_unit_of_work] = lambda: db.get_unit_of_work()
     return TestClient(fastapi)

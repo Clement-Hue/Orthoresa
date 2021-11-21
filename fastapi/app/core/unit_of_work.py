@@ -21,8 +21,8 @@ class UnitOfWork(ABC):
 
 
 class SQLAUnitOfWork(UnitOfWork):
-    def __init__(self, session_factory=None):
-        self.session: Session = SessionLocal() if session_factory is None else session_factory()
+    def __init__(self, session=None):
+        self.session: Session = SessionLocal() if session is None else session
         super().__init__(doctor=SQLADoctorRepository(self.session),
                          user=SQLAUserRepository(self.session))
 

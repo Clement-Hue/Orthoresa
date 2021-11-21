@@ -2,18 +2,17 @@ from typing import List
 from datetime import datetime, time
 
 from freezegun import freeze_time
-from sqlalchemy.orm import Session
 
 from app.api.main import fastapi
-from app.core.utils import has_type_error
-from app.modules import Doctor, Schedule, RendezVous, UserType
+from app.core.utils import has_type_error, TestSession
+from app.modules import Doctor, Schedule
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
-def test_get_list_active_doctor(client, db: Session):
+def test_get_list_active_doctor(client):
     docs: List[Doctor] = [DoctorFactory(is_active=True), DoctorFactory(is_active=True),
                           DoctorFactory(is_active=False)]
-    db.commit()
+    print(docs[0].id)
     res = client.get(fastapi.url_path_for("get_active_doctors"))
     assert res.status_code == 200
     assert len(res.json()) == 2
@@ -27,14 +26,14 @@ def test_get_list_active_doctor(client, db: Session):
 
 
 @freeze_time("2021-01-01")
-def test_register_doctor(client, db: Session):
+def test_register_doctor(client, db: TestSession):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre",
         "email": "finge@hotmail.fr", "password": "Password123!",
     })
     assert res.status_code == 201
-    user: Doctor = db.query(Doctor).first()
-    schedule = db.query(Schedule).all()
+    user: Doctor = db.get_last(Doctor)
+    schedule = db.get_all(Schedule)
     assert len(schedule) == 6
     assert user.setting.open_week == 3
     assert user.firstname == "Pierre"
@@ -50,12 +49,12 @@ def test_register_doctor(client, db: Session):
 
 
 @freeze_time("2021-01-01")
-def test_register_doctor_response(client, db: Session):
+def test_register_doctor_response(client, db: TestSession):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
         "email": "finge@hotmail.fr", "password": "Password123!",
     })
-    doc = db.query(Doctor).first()
+    doc = db.get_last(Doctor)
     data = res.json()
     assert len(data) == 5
     assert data['id'] == doc.id
@@ -63,6 +62,7 @@ def test_register_doctor_response(client, db: Session):
     assert data['lastname'] == doc.lastname
     assert data['email'] == doc.email
     assert data['phoneNumber'] == doc.phone_number
+
 
 def test_invalid_password(client):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
@@ -80,9 +80,8 @@ def test_invalid_email(client):
     assert has_type_error(res, "value_error.email", "email")
 
 
-def test_email_already_exist(client, db):
+def test_email_already_exist(client):
     PatientFactory(email="pierre@hotmail.fr")
-    db.commit()
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
         "email": "pierre@hotmail.Fr", "password": "Password123!",
@@ -101,4 +100,3 @@ def test_invalid_data(client):
     assert has_type_error(res, "value_error.any_str.max_length", "phoneNumber")
     assert has_type_error(res, "value_error.any_str.max_length", "lastname")
     assert has_type_error(res, "value_error.any_str.max_length", "firstname")
-
