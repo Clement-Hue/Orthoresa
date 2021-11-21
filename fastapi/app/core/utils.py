@@ -1,5 +1,3 @@
-from abc import ABC, abstractmethod
-
 from fastapi.openapi.models import Response
 from passlib.context import CryptContext
 
@@ -22,27 +20,4 @@ def has_message_error(res: Response, message: str, field: str = None):
 pwd_context = CryptContext(schemes=["bcrypt", "django_pbkdf2_sha256"], deprecated="auto")
 
 
-class TestDatabase(ABC):
-    @abstractmethod
-    def start(self, request):
-        pass
 
-    @abstractmethod
-    def end(self):
-        pass
-
-    @abstractmethod
-    def get_session(self) -> 'TestSession':
-        pass
-
-
-
-class TestSession:
-    def get_all(self, model):
-        pass
-
-    def get_last(self, model):
-        pass
-
-    def get_unit_of_work(self) -> 'UnitOfWork':
-        pass

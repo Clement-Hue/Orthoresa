@@ -1,4 +1,4 @@
-from app.core.services import BaseService
+from app.core.interfaces import BaseService
 from app.core.utils import pwd_context
 from app.modules import User
 

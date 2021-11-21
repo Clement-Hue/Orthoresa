@@ -3,9 +3,8 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.api.main import fastapi
-from app.core.unit_of_work import SQLAUnitOfWork
-from app.core.utils import TestDatabase, TestSession
+from app.persistences.repositories.unit_of_work import SQLAUnitOfWork
+from app.core.interfaces import TestDatabase, TestSession
 from app.persistences.orm import metadata
 from app.persistences.orm.factories import PatientFactory, DoctorFactory, DetailsFactory, RdvFactory, AbsenceFactory, \
     SettingFactory, ScheduleFactory
@@ -20,8 +19,7 @@ def db(request):
 
 
 class TestSQLASession(TestSession):
-    def __init__(self, connection, **kwargs):
-        session_factory = sessionmaker(bind=connection, expire_on_commit=True, **kwargs)
+    def __init__(self, session_factory):
         self.session = session_factory()
         self.register_factories(self.session)
 
@@ -33,13 +31,12 @@ class TestSQLASession(TestSession):
 
 
     def register_factories(self, session):
-        PatientFactory._meta.sqlalchemy_session = session
-        DoctorFactory._meta.sqlalchemy_session = session
-        DetailsFactory._meta.sqlalchemy_session = session
-        RdvFactory._meta.sqlalchemy_session = session
-        AbsenceFactory._meta.sqlalchemy_session = session
-        SettingFactory._meta.sqlalchemy_session = session
-        ScheduleFactory._meta.sqlalchemy_session = session
+        for factory in [
+            PatientFactory, DoctorFactory, DetailsFactory, RdvFactory, AbsenceFactory,
+            SettingFactory, ScheduleFactory
+        ]:
+            factory._meta.sqlalchemy_session = session
+            factory._meta.sqlalchemy_session_persistence = "commit"
 
     def get_unit_of_work(self) -> 'UnitOfWork':
         return SQLAUnitOfWork(session=self.session)
@@ -62,7 +59,7 @@ class TestSQLADatabase(TestDatabase):
 
 
     def get_session(self, **kwargs) -> TestSQLASession:
-        return TestSQLASession(connection=self.connection)
+        return TestSQLASession(session_factory=self.session_factory)
 
 
     def end(self):
@@ -80,3 +77,4 @@ class TestSQLADatabase(TestDatabase):
         metadata.create_all(bind=engine)
         self.connection = engine.connect()
         self.transaction = self.connection.begin()
+        self.session_factory = sessionmaker(bind=self.connection, expire_on_commit=True)

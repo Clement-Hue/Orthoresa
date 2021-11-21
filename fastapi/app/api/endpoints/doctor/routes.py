@@ -2,7 +2,7 @@ from typing import List
 
 from fastapi import APIRouter, Depends, status
 
-from app.core.unit_of_work import UnitOfWork
+from app.core.interfaces import UnitOfWork
 from app.modules.user.doctor.service import DoctorService
 from ..schemas import UserOutput, UserInput
 from app.api.deps import get_unit_of_work, get_service

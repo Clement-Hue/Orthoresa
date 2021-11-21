@@ -1,5 +1,5 @@
 from fastapi import Depends
-from app.core.unit_of_work import SQLAUnitOfWork
+from app.persistences.repositories.unit_of_work import SQLAUnitOfWork
 
 
 def get_unit_of_work():

@@ -4,7 +4,8 @@ from datetime import datetime, time
 from freezegun import freeze_time
 
 from app.api.main import fastapi
-from app.core.utils import has_type_error, TestSession
+from app.core.utils import has_type_error
+from app.core.interfaces import TestSession
 from app.modules import Doctor, Schedule
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
@@ -12,7 +13,6 @@ from app.persistences.orm.factories import DoctorFactory, PatientFactory
 def test_get_list_active_doctor(client):
     docs: List[Doctor] = [DoctorFactory(is_active=True), DoctorFactory(is_active=True),
                           DoctorFactory(is_active=False)]
-    print(docs[0].id)
     res = client.get(fastapi.url_path_for("get_active_doctors"))
     assert res.status_code == 200
     assert len(res.json()) == 2

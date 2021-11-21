@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.api.deps import get_unit_of_work
 from app.api.main import fastapi
-from app.core.utils import TestSession
+from app.core.interfaces import TestSession
 
 
 @pytest.fixture()

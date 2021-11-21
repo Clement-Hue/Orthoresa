@@ -1,6 +1,6 @@
 from pytest_mock import MockerFixture
 
-from app.core.unit_of_work import SQLAUnitOfWork
+from app.persistences.repositories.unit_of_work import SQLAUnitOfWork
 
 
 def test_close_session(mocker: MockerFixture):

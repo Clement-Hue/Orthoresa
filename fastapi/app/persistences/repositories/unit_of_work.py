@@ -1,23 +1,8 @@
-from abc import ABC
-
 from sqlalchemy.orm import Session
 
-from app.core.repositories import BaseRepository
-from app.modules.user.doctor.repository import SQLADoctorRepository, DoctorRepository
-from app.modules.user.repository import SQLAUserRepository
+from app.core.interfaces import UnitOfWork
 from app.persistences.database import SessionLocal
-
-
-class UnitOfWork(ABC):
-    def __init__(self, doctor: DoctorRepository, user: BaseRepository):
-        self.doctor = doctor
-        self.user = user
-
-    def commit(self):
-        pass
-
-    def rollback(self):
-        pass
+from app.persistences.repositories.user import SQLADoctorRepository, SQLAUserRepository
 
 
 class SQLAUnitOfWork(UnitOfWork):
@@ -34,4 +19,3 @@ class SQLAUnitOfWork(UnitOfWork):
 
     def rollback(self):
         self.session.rollback()
-
