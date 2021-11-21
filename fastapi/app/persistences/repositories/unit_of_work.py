@@ -14,6 +14,9 @@ class SQLAUnitOfWork(UnitOfWork):
     def __del__(self):
         self.session.close()
 
+    def begin(self):
+        self.session.begin_nested()
+
     def commit(self):
         self.session.commit()
 

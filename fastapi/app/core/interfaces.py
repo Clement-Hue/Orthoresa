@@ -21,9 +21,15 @@ class UnitOfWork(ABC):
         self.doctor = doctor
         self.user = user
 
+    @abstractmethod
+    def begin(self):
+        pass
+
+    @abstractmethod
     def commit(self):
         pass
 
+    @abstractmethod
     def rollback(self):
         pass
 
