@@ -1,3 +1,6 @@
+from contextlib import contextmanager
+
+import pytest
 from fastapi.openapi.models import Response
 from passlib.context import CryptContext
 
@@ -20,4 +23,10 @@ def has_message_error(res: Response, message: str, field: str = None):
 pwd_context = CryptContext(schemes=["bcrypt", "django_pbkdf2_sha256"], deprecated="auto")
 
 
+@contextmanager
+def not_raises(exception):
+  try:
+    yield
+  except exception:
+    raise pytest.fail(f"DID RAISE {exception}")
 

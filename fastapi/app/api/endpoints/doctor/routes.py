@@ -19,4 +19,5 @@ def get_active_doctors(uow: UnitOfWork = Depends(get_unit_of_work)):
              description="Register a doctor in the application", )
 def register_doctor(input: UserInput,
                     doctor_service: DoctorService = Depends(get_service(DoctorService))):
-    return doctor_service.register_doctor(**input.dict())
+    with doctor_service.uow:
+        return doctor_service.register_doctor(**input.dict())

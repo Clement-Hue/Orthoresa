@@ -9,7 +9,6 @@ class SQLAUserRepository(SQLABaseRepository):
         if self.session.query(User).filter_by(email=user.email).first():
             raise AlreadyExistEmail()
         self.session.add(user)
-        self.session.commit()
 
 
 class SQLADoctorRepository(SQLAUserRepository, DoctorRepository):

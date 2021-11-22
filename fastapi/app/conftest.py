@@ -1,6 +1,6 @@
 import pytest
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from app.persistences.repositories.unit_of_work import SQLAUnitOfWork
@@ -12,16 +12,24 @@ from settings import settings
 
 @pytest.fixture()
 def db(request):
-    db = TestSQLADatabase()
+    db = SQLATestDatabase()
     db.start(request)
     yield db.get_session()
     db.end()
 
 
-class TestSQLASession(TestSession):
-    def __init__(self, session_factory):
+class SQLATestSession(TestSession):
+    def __init__(self, session_factory, connection):
+        self.session_factory = session_factory
         self.session = session_factory()
         self.register_factories(self.session)
+        self.nested = connection.begin_nested()
+
+        @event.listens_for(self.session, "after_transaction_end")
+        def end_savepoint(session, transaction):
+            if not self.nested.is_active:
+                self.nested = connection.begin_nested()
+
 
     def get_all(self, model):
         return self.session.query(model).all()
@@ -39,9 +47,9 @@ class TestSQLASession(TestSession):
             factory._meta.sqlalchemy_session_persistence = "commit"
 
     def get_unit_of_work(self) -> 'UnitOfWork':
-        return SQLAUnitOfWork(session=self.session)
+        return SQLAUnitOfWork(session_factory=self.session_factory)
 
-class TestSQLADatabase(TestDatabase):
+class SQLATestDatabase(TestDatabase):
     def create_test_db(self, db_url, db_name):
         engine = create_engine(db_url)
         engine.execute(f"CREATE DATABASE IF NOT EXISTS {db_name}")
@@ -58,8 +66,9 @@ class TestSQLADatabase(TestDatabase):
         return db_name
 
 
-    def get_session(self, **kwargs) -> TestSQLASession:
-        return TestSQLASession(session_factory=self.session_factory)
+    def get_session(self, **kwargs) -> SQLATestSession:
+        return SQLATestSession(session_factory=self.session_factory,
+                               connection=self.connection)
 
 
     def end(self):
@@ -73,8 +82,8 @@ class TestSQLADatabase(TestDatabase):
                  f"{settings.MYSQL_PASSWORD}@" \
                  f"{settings.MYSQL_HOST}/"
         self.create_test_db(db_url, db_name)
-        engine = create_engine(db_url + db_name)
+        engine = create_engine(db_url + db_name, echo=False)
         metadata.create_all(bind=engine)
         self.connection = engine.connect()
         self.transaction = self.connection.begin()
-        self.session_factory = sessionmaker(bind=self.connection, expire_on_commit=True)
+        self.session_factory = sessionmaker(bind=self.connection)

@@ -6,7 +6,7 @@ from app.api.endpoints.schemas import InvalidRequest
 from app.api.routes import router
 from app.core.exceptions import ApplicationException
 from settings import settings
-from app.persistences.database import create_database
+from app.persistences.database import create_database, SessionLocal
 
 
 def create_app():
@@ -18,6 +18,7 @@ def create_app():
                            "description": "Get infos and manage doctors"
                            }
                       ])
+    fastapi.database_session = SessionLocal
     fastapi.include_router(router, responses={422: {"model": InvalidRequest},
                                               400: {'model': InvalidRequest},
                                               })

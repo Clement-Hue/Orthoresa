@@ -72,11 +72,13 @@ def test_invalid_password(client):
     assert has_type_error(res, "value_error.password", "password")
 
 
-def test_invalid_email(client):
+def test_invalid_email(client, db: TestSession):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
         "email": "finail.fr", "password": "Password123!",
     })
+    doc = db.get_last(Doctor)
+    assert doc is None
     assert has_type_error(res, "value_error.email", "email")
 
 

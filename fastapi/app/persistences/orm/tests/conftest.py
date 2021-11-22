@@ -2,11 +2,11 @@ import pytest
 from datetime import datetime,  time
 from sqlalchemy.orm import Session
 
-from app.conftest import TestSQLADatabase
+from app.conftest import SQLATestDatabase
 
 @pytest.fixture()
 def sqla_session(request):
-    db = TestSQLADatabase()
+    db = SQLATestDatabase()
     db.start(request)
     yield db.get_session().session
     db.end()
