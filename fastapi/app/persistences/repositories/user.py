@@ -8,7 +8,7 @@ class SQLAUserRepository(SQLABaseRepository):
     def save(self, user: User):
         if self.session.query(User).filter_by(email=user.email).first():
             raise AlreadyExistEmail()
-        self.session.add(user)
+        super().save(user)
 
 
 class SQLADoctorRepository(SQLAUserRepository, DoctorRepository):

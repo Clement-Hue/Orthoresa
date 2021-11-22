@@ -49,3 +49,12 @@ def test_translate_pydantic_error_and_field(client):
         "fullname": {"firstname": "Pierre"}
     })
     assert has_message_error(res, "Ce champs est requis", field="fullname.lastname")
+
+def test_should_commit_on_exit(client,  mocker: MockFixture):
+    uow = mocker.MagicMock()
+    fastapi.container.uow.override(uow)
+    @fastapi.get("/fake")
+    def fake_route():
+        return
+    client.get(fastapi.url_path_for("fake_route"))
+    uow.__enter__.assert_called()

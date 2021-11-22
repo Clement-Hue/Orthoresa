@@ -1,8 +1,12 @@
+from dependency_injector.wiring import Provide, inject
 from fastapi.exceptions import RequestValidationError
 from pydantic_i18n import PydanticI18n
 from starlette import status
+from starlette.middleware.base import RequestResponseEndpoint
+from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from app.core.container import Container
 from app.core.exceptions import ApplicationException
 from settings import settings
 
@@ -31,3 +35,10 @@ async def request_validation_handler(request, exc: RequestValidationError):
             "type": err["type"]
         })
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=res)
+
+
+@inject
+async def commit_on_exit(request: Request, call_next: RequestResponseEndpoint, uow= Provide[Container.uow]):
+    with uow:
+        response = await call_next(request)
+    return response

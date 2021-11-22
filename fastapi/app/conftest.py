@@ -1,7 +1,12 @@
 import pytest
+from dependency_injector.wiring import Provider
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
+from starlette.testclient import TestClient
+
+from app.api.deps import get_unit_of_work
+from app.api.main import fastapi
 
 from app.persistences.repositories.unit_of_work import SQLAUnitOfWork
 from app.core.interfaces import TestDatabase, TestSession
@@ -47,7 +52,7 @@ class SQLATestSession(TestSession):
             factory._meta.sqlalchemy_session_persistence = "commit"
 
     def get_unit_of_work(self) -> 'UnitOfWork':
-        return SQLAUnitOfWork(session_factory=self.session_factory)
+        return  SQLAUnitOfWork(session_factory=self.session_factory)
 
 class SQLATestDatabase(TestDatabase):
     def create_test_db(self, db_url, db_name):
@@ -87,3 +92,9 @@ class SQLATestDatabase(TestDatabase):
         self.connection = engine.connect()
         self.transaction = self.connection.begin()
         self.session_factory = sessionmaker(bind=self.connection)
+
+
+@pytest.fixture()
+def client(db: TestSession):
+    fastapi.container.uow.override(db.get_unit_of_work())
+    return TestClient(fastapi)

@@ -9,4 +9,4 @@ class SQLABaseRepository(BaseRepository):
 
     def save(self, entity):
         self.session.add(entity)
-        self.session.commit()
+        self.session.flush()

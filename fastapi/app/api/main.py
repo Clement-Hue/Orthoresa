@@ -1,15 +1,19 @@
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
+from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.api.endpoints.exception_handlers import application_exception_handler, request_validation_handler
+from app.api.endpoints.middlewares import application_exception_handler, request_validation_handler, \
+    commit_on_exit
 from app.api.endpoints.schemas import InvalidRequest
 from app.api.routes import router
+from app.core.container import Container
 from app.core.exceptions import ApplicationException
 from settings import settings
-from app.persistences.database import create_database, SessionLocal
+from app.persistences.database import create_database
 
 
 def create_app():
+    container = Container()
     create_database()
     fastapi = FastAPI(title=settings.PROJECT_NAME, description="Private api of Orthoresa",
                       version="1.0",
@@ -18,12 +22,13 @@ def create_app():
                            "description": "Get infos and manage doctors"
                            }
                       ])
-    fastapi.database_session = SessionLocal
+    fastapi.container = container
     fastapi.include_router(router, responses={422: {"model": InvalidRequest},
                                               400: {'model': InvalidRequest},
                                               })
     fastapi.add_exception_handler(RequestValidationError, request_validation_handler)
     fastapi.add_exception_handler(ApplicationException, application_exception_handler)
+    fastapi.add_middleware(BaseHTTPMiddleware, dispatch=commit_on_exit)
     return fastapi
 
 
