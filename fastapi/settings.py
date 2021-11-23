@@ -1,5 +1,6 @@
 import sys
 import os
+from typing import Literal
 
 from pydantic import BaseSettings
 from pydantic.schema import timedelta
@@ -9,7 +10,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = 'Orthoresa'
     SECRET_KEY: str
     LOCAL = 'fr_FR'
-    MODE: str = "test" if "pytest" in sys.modules else 'dev'
+    MODE: Literal['test', 'dev', 'prod'] = "test" if "pytest" in sys.modules else 'dev'
     ACCESS_TOKEN_EXPIRE = timedelta(minutes=30)
     REFRESH_TOKEN_EXPIRE = timedelta(weeks=1)
     MYSQL_USER: str

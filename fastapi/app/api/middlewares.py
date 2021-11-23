@@ -8,6 +8,7 @@ from starlette.responses import JSONResponse
 
 from app.core.container import Container
 from app.core.exceptions import ApplicationException
+from app.core.interfaces import UnitOfWork
 from settings import settings
 
 translations = {
@@ -38,7 +39,11 @@ async def request_validation_handler(request, exc: RequestValidationError):
 
 
 @inject
-async def commit_on_exit(request: Request, call_next: RequestResponseEndpoint, uow= Provide[Container.uow]):
-    with uow:
+async def commit_on_exit(request: Request, call_next: RequestResponseEndpoint, uow: UnitOfWork= Provide[Container.uow]):
+    response = None
+    try:
         response = await call_next(request)
+        uow.commit()
+    except:
+        uow.rollback()
     return response

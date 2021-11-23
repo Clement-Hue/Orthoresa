@@ -6,8 +6,7 @@ from fastapi import APIRouter, Depends, status
 from app.core.container import Container
 from app.core.interfaces import UnitOfWork
 from app.modules.user.doctor.service import DoctorService
-from ..schemas import UserOutput, UserInput
-from app.api.deps import get_service
+from app.api.endpoints.user.schemas import UserOutput, UserInput
 
 router = APIRouter()
 

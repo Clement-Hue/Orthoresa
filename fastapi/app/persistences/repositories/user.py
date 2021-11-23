@@ -11,7 +11,7 @@ class SQLAUserRepository(SQLABaseRepository):
         super().save(user)
 
 
-class SQLADoctorRepository(SQLAUserRepository, DoctorRepository):
+class SQLADoctorRepository(DoctorRepository, SQLAUserRepository):
 
     def get_active_doctors(self):
         return self.session.query(Doctor).filter_by(is_active=True).all()

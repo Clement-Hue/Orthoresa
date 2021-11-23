@@ -1,12 +1,4 @@
-from sqlite3 import SQLITE_ALTER_TABLE
-
-import pytest
 from pytest_mock import MockerFixture
-from sqlalchemy.exc import InvalidRequestError
-
-from app.conftest import SQLATestSession
-from app.core.interfaces import TestSession
-from app.core.utils import not_raises
 from app.persistences.repositories.unit_of_work import SQLAUnitOfWork
 
 
@@ -26,7 +18,7 @@ def test_commit_context_manager(mocker: MockerFixture):
     session.commit.ssert_called()
 
 
-def test_not_commit_when_exception(mocker: MockerFixture):
+def test_not_commit_when_exception_context_manager(mocker: MockerFixture):
     session = mocker.Mock()
     session_factory = mocker.Mock(return_value=session)
     uow = SQLAUnitOfWork(session_factory=session_factory)

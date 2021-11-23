@@ -1,4 +1,4 @@
-from .endpoints import doctor
+from .endpoints.user import doctor
 from fastapi import APIRouter
 
 router = APIRouter()

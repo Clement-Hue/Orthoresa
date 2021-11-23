@@ -1,9 +1,11 @@
 import pytest
 import json
 
+from fastapi import HTTPException
 from pydantic import BaseModel
 from pytest_mock import MockFixture
 
+from app.api.middlewares import commit_on_exit
 from app.api.main import application_exception_handler, request_validation_handler, fastapi
 from app.core.exceptions import ApplicationException
 from app.core.utils import has_message_error
@@ -50,11 +52,18 @@ def test_translate_pydantic_error_and_field(client):
     })
     assert has_message_error(res, "Ce champs est requis", field="fullname.lastname")
 
-def test_should_commit_on_exit(client,  mocker: MockFixture):
+@pytest.mark.asyncio
+async def test_should_commit_on_exit(client,  mocker: MockFixture):
     uow = mocker.MagicMock()
     fastapi.container.uow.override(uow)
-    @fastapi.get("/fake")
-    def fake_route():
-        return
-    client.get(fastapi.url_path_for("fake_route"))
-    uow.__enter__.assert_called()
+    next = mocker.AsyncMock()
+    await commit_on_exit(mocker.Mock(), next)
+    uow.commit.assert_called()
+
+@pytest.mark.asyncio
+async def test_should_rollback_on_error(client, mocker: MockFixture):
+    uow = mocker.MagicMock()
+    next = mocker.AsyncMock(side_effect=HTTPException(status_code=400))
+    fastapi.container.uow.override(uow)
+    await commit_on_exit(mocker.Mock(), next)
+    uow.rollback.assert_called()

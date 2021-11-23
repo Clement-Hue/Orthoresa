@@ -1,7 +1,7 @@
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from app.api.endpoints.validators import Password
+from app.api.validators import Password
 
 
 class Model(BaseModel):
@@ -29,5 +29,4 @@ def test_should_container_a_digit():
 
 def test_should_container_a_letter():
     with pytest.raises(ValidationError):
-        Model(password="4545454875123!")
-
+        Model(password="F45454875123!")

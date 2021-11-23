@@ -21,6 +21,13 @@ class UnitOfWork(ABC):
         self.doctor = doctor
         self.user = user
 
+    @abstractmethod
+    def commit(self):
+        pass
+
+    @abstractmethod
+    def rollback(self):
+        pass
 
 class BaseService(ABC):
     def __init__(self, uow: UnitOfWork):
