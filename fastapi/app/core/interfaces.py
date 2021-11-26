@@ -1,36 +1,7 @@
 from abc import ABC, abstractmethod
-from typing import List
-
-from app.modules import Doctor
-
-
-class BaseRepository(ABC):
-
-    @abstractmethod
-    def save(self, entity):
-        pass
-
-
-class DoctorRepository(BaseRepository):
-    @abstractmethod
-    def get_active_doctors(self) -> List[Doctor]:
-        pass
-
-class UnitOfWork(ABC):
-    def __init__(self, doctor: DoctorRepository, user: BaseRepository):
-        self.doctor = doctor
-        self.user = user
-
-    @abstractmethod
-    def commit(self):
-        pass
-
-    @abstractmethod
-    def rollback(self):
-        pass
 
 class BaseService(ABC):
-    def __init__(self, uow: UnitOfWork):
+    def __init__(self, uow: 'UnitOfWork'):
         self.uow = uow
 
 

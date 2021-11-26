@@ -4,7 +4,8 @@ import pytz
 from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, lazy_attribute
 from factory.alchemy import SQLAlchemyModelFactory
 
-from app.modules import User, Patient, Doctor, Details, RendezVous, Absence, Schedule, Setting
+from app.modules.user import User, Patient, Doctor, Details,  Schedule, Setting
+from app.modules.events import RendezVous, Absence
 from app.modules.user.models import UserType
 
 

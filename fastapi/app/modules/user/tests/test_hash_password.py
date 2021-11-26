@@ -1,8 +1,7 @@
 from passlib.context import CryptContext
 from pytest_mock import MockerFixture
 
-from app.modules import User
-from app.modules.user.service import UserService
+from app.modules.user import User, UserService
 
 
 def test_hashing_user_password():

@@ -1,6 +1,13 @@
+from abc import ABC, abstractmethod
+
 from sqlalchemy.orm import Session
 
-from app.core.interfaces import BaseRepository
+
+class BaseRepository(ABC):
+
+    @abstractmethod
+    def save(self, entity):
+        pass
 
 
 class SQLABaseRepository(BaseRepository):

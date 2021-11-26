@@ -1,6 +1,6 @@
 from app.core.interfaces import BaseService
 from app.core.utils import pwd_context
-from app.modules import User
+from app.modules.user import User
 
 
 class UserService(BaseService):

@@ -4,7 +4,7 @@ from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends, status
 
 from app.core.container import Container
-from app.core.interfaces import UnitOfWork
+from app.core.unit_of_work import UnitOfWork
 from app.modules.user.doctor.service import DoctorService
 from app.api.endpoints.user.schemas import UserOutput, UserInput
 

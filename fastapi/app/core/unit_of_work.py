@@ -1,7 +1,24 @@
-from sqlalchemy.orm import Session
+from abc import ABC, abstractmethod
 
-from app.core.interfaces import UnitOfWork
-from app.persistences.repositories.user import SQLADoctorRepository, SQLAUserRepository
+from sqlalchemy.orm import Session
+from app.modules.user.repository import SQLAUserRepository
+from app.modules.user.doctor.repository import SQLADoctorRepository
+from app.modules.repository import BaseRepository
+from app.modules.user.doctor.repository import DoctorRepository
+
+
+class UnitOfWork(ABC):
+    def __init__(self, doctor: DoctorRepository, user: BaseRepository):
+        self.doctor = doctor
+        self.user = user
+
+    @abstractmethod
+    def commit(self):
+        pass
+
+    @abstractmethod
+    def rollback(self):
+        pass
 
 
 class SQLAUnitOfWork(UnitOfWork):

@@ -8,7 +8,7 @@ from starlette.responses import JSONResponse
 
 from app.core.container import Container
 from app.core.exceptions import ApplicationException
-from app.core.interfaces import UnitOfWork
+from app.core.unit_of_work import UnitOfWork
 from settings import settings
 
 translations = {

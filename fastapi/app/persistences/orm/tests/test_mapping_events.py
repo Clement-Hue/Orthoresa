@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.modules import UserType
+from app.modules.user import UserType
 from app.modules.events.absence import Absence
 from app.modules.events.rendez_vous import RendezVous
 
