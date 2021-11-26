@@ -3,7 +3,7 @@ from app.core.utils import pwd_context
 
 
 class User():
-    def __init__(self,  email, firstname, lastname, password=None, subscription_date=None,
+    def __init__(self, email, firstname, lastname, password=None, subscription_date=None,
                  is_active=False, phone_number=''):
         self.subscription_date = subscription_date
         self.firstname = firstname
@@ -37,5 +37,5 @@ class User():
 
 
 class UserType(Enum):
-    Doctor = 'Doctor' # TODO Don't forget to update value 'Ortho' of column 'pris_par' in database
+    Doctor = 'Doctor'
     Patient = 'Patient'

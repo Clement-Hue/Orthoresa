@@ -1,8 +1,7 @@
 from sqlalchemy import Table, Column, Integer, Time, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
 
-from app.modules.setting import Schedule, Setting
-from app.modules.user.doctor import Doctor
+from app.modules.user.doctor import Doctor, Setting, Schedule
 from app.persistences.orm import mapper_registry
 from .mapping_user import user_table
 

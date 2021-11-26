@@ -1,6 +1,5 @@
 from app.core.interfaces import BaseService
-from app.modules.setting import Setting, Schedule
-from app.modules.user.doctor import Doctor
+from .models import Doctor, Schedule, Setting
 from datetime import datetime
 
 

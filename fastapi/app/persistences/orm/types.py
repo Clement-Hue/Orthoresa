@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from sqlalchemy import types, BigInteger, String
+from sqlalchemy import types, BigInteger
 
 
 class Duration(types.TypeDecorator):

@@ -3,8 +3,7 @@ from sqlalchemy import Column, Integer, String, Boolean, DateTime, Table, Foreig
 from sqlalchemy.orm import relationship
 
 from app.modules.events import Absence, RendezVous
-from app.modules.setting import Setting
-from app.modules.user import User, Doctor, Patient, Details
+from app.modules.user import User, Doctor, Patient, Details, Setting
 from app.persistences.orm.registry import mapper_registry
 from app.persistences.orm.types import Duration
 
