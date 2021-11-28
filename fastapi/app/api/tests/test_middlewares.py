@@ -59,11 +59,15 @@ async def test_should_commit_on_exit(client,  mocker: MockFixture):
     next = mocker.AsyncMock()
     await commit_on_exit(mocker.Mock(), next)
     uow.commit.assert_called()
+    uow.close.assert_called()
 
 @pytest.mark.asyncio
 async def test_should_rollback_on_error(client, mocker: MockFixture):
     uow = mocker.MagicMock()
     next = mocker.AsyncMock(side_effect=HTTPException(status_code=400))
     fastapi.container.uow.override(uow)
-    await commit_on_exit(mocker.Mock(), next)
-    uow.rollback.assert_called()
+    with pytest.raises(HTTPException):
+        await commit_on_exit(mocker.Mock(), next)
+    uow.commit.assert_not_called()
+    uow.close.assert_called()
+

@@ -6,7 +6,7 @@ def test_close_session(mocker: MockerFixture):
     session = mocker.Mock()
     session_factory = mocker.Mock(return_value=session)
     uow = SQLAUnitOfWork(session_factory=session_factory)
-    uow.__del__()
+    uow.close()
     session.close.assert_called()
 
 def test_commit_context_manager(mocker: MockerFixture):

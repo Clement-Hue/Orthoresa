@@ -1,4 +1,4 @@
-from app.core.interfaces import BaseService
+from app.modules.service import BaseService
 from .models import Doctor, Schedule, Setting
 from datetime import datetime
 
@@ -12,5 +12,5 @@ class DoctorService(BaseService):
                                         mon=Schedule(), tue=Schedule(), wed=Schedule(),
                                         thu=Schedule(), fri=Schedule(), sat=Schedule()))
         doctor.set_password(password)
-        self.uow.doctor.save(doctor)
+        self.uow.doctor.add(doctor)
         return doctor

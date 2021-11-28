@@ -25,5 +25,5 @@ def test_django_password(mocker: MockerFixture):
     assert user.verify_password("sisole") is True
     user_service.update_user_password(user, "sisole")
     assert pwd_context.identify(user.password) == "bcrypt"
-    uow.user.save.assert_called()
+    uow.user.add.assert_called()
 

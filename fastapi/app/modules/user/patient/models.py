@@ -1,10 +1,13 @@
+from __future__ import annotations
 from datetime import timedelta
-
+from typing import List, TYPE_CHECKING
 from app.modules.user import User, Doctor
+if TYPE_CHECKING:
+    from app.modules.events import RendezVous
 
 
 class Patient(User):
-    def __init__(self, details=None, rdv=None, *args, **kwargs):
+    def __init__(self, details: Details=None, rdv: List[RendezVous] =None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.rdv = [] if rdv is None else rdv
         self.details = details

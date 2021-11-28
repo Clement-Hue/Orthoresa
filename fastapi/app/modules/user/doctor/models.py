@@ -1,12 +1,15 @@
+from __future__ import annotations
 from datetime import time
-from typing import List
-
+from typing import List, TYPE_CHECKING
 from app.modules.user.models import User
+if TYPE_CHECKING:
+    from app.modules.events import Absence, RendezVous
+    from app.modules.user import Details
 
 
 class Doctor(User):
-    def __init__(self, absences: List['Absence'] =None, rdv: List['RendezVous']=None,
-                 patients: List['Details'] = None, setting: 'Setting' = None, *args, **kwargs):
+    def __init__(self, absences: List[Absence] =None, rdv: List[RendezVous]=None,
+                 patients: List[Details] = None, setting: Setting = None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.patients = [] if patients is None else patients
         self.rdv = [] if rdv is None else rdv

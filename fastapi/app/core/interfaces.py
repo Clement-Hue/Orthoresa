@@ -1,9 +1,5 @@
 from abc import ABC, abstractmethod
 
-class BaseService(ABC):
-    def __init__(self, uow: 'UnitOfWork'):
-        self.uow = uow
-
 
 class TestDatabase(ABC):
     @abstractmethod
