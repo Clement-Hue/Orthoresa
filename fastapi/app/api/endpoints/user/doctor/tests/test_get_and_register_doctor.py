@@ -4,8 +4,7 @@ from datetime import datetime, time
 from freezegun import freeze_time
 
 from app.api.main import fastapi
-from app.core.utils import has_type_error
-from app.core.interfaces import TestSession
+from app.core.utils import has_type_error, TestSession
 from app.modules.user import Doctor, Schedule
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 

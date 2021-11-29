@@ -49,5 +49,4 @@ def test_mapping_patient_details(sqla_session: Session,insert_ortho,insert_patie
 
 def test_duration_type(sqla_session: Session):
     details = DetailsFactory()
-    sqla_session.commit()
     assert details.rdv_duration == timedelta(minutes=30)

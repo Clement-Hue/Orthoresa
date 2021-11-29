@@ -26,7 +26,7 @@ class PatientFactory(UserFactory):
         model = Patient
 
     details = RelatedFactory(
-        "app.conftest.DetailsFactory",
+        "app.persistences.orm.factories.DetailsFactory",
         factory_related_name="patient"
     )
 

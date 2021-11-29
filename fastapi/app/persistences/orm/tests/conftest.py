@@ -2,14 +2,9 @@ import pytest
 from datetime import datetime,  time
 from sqlalchemy.orm import Session
 
-from app.conftest import SQLATestDatabase
+from conftest import SQLATestDatabase
+from settings import settings
 
-@pytest.fixture()
-def sqla_session(request):
-    db = SQLATestDatabase()
-    db.start(request)
-    yield db.get_session().session
-    db.end()
 
 @pytest.fixture
 def insert_patient(sqla_session: Session):

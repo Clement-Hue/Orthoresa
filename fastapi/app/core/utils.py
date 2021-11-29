@@ -30,3 +30,10 @@ def not_raises(exception):
         yield
     except exception:
         raise pytest.fail(f"DID RAISE {exception}")
+
+class TestSession():
+    def get_all(self, model):
+        pass
+
+    def get_last(self, model):
+        pass
