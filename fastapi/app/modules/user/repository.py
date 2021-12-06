@@ -1,21 +1,13 @@
 from abc import abstractmethod
-from typing import TypedDict
 
 from app.core.exceptions import AlreadyExistEmail
 from app.modules.user.models import User
 from app.modules.repository import SQLABaseRepository, BaseRepository
 
 
-class UserValues(TypedDict):
-    firstname: str
-    lastname: str
-    phone_number: str
-    email: str
-
-
 class UserRepository(BaseRepository):
     @abstractmethod
-    def update(self, user, values: UserValues):
+    def get_user(self, email: str) -> User:
         pass
 
 
@@ -24,5 +16,5 @@ class SQLAUserRepository(UserRepository, SQLABaseRepository):
         if self.session.query(User).filter_by(email=user.email).first():
             raise AlreadyExistEmail()
 
-    def update(self, user, values: UserValues):
-        pass
+    def get_user(self, email: str):
+        return self.session.query(User).filter_by(email=email).first()

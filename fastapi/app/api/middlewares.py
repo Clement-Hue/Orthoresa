@@ -23,7 +23,7 @@ tr = PydanticI18n(translations, default_locale=settings.LOCAL)
 
 async def application_exception_handler(request, exc: ApplicationException):
     return JSONResponse({"errors": [{"message": exc.message, "type": exc.type}]}
-                        , status_code=400)
+                        , status_code=exc.status_code)
 
 
 async def request_validation_handler(request, exc: RequestValidationError):

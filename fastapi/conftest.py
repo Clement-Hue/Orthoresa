@@ -11,7 +11,7 @@ from app.core.utils import TestSession
 
 from app.persistences.orm import metadata
 from app.persistences.orm.factories import DetailsFactory, PatientFactory, RdvFactory, AbsenceFactory, DoctorFactory, \
-    ScheduleFactory, SettingFactory
+    ScheduleFactory, SettingFactory, UserFactory
 from settings import settings
 
 class SQLATestDatabase():
@@ -49,7 +49,7 @@ def db_url():
 def factories():
     return [
         PatientFactory, DoctorFactory, DetailsFactory, RdvFactory, AbsenceFactory,
-        SettingFactory, ScheduleFactory
+        SettingFactory, ScheduleFactory, UserFactory
     ]
 
 

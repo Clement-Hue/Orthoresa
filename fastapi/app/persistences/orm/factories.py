@@ -1,7 +1,7 @@
 from datetime import timedelta, datetime, time
 
 import pytz
-from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, lazy_attribute
+from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, lazy_attribute, PostGenerationMethodCall
 from factory.alchemy import SQLAlchemyModelFactory
 
 from app.modules.user import User, Patient, Doctor, Details, Schedule, Setting
@@ -16,7 +16,7 @@ class UserFactory(SQLAlchemyModelFactory):
     lastname = Faker("last_name")
     firstname = Faker("first_name")
     phone_number = "0321526325"
-    password = 'password'
+    password = PostGenerationMethodCall('set_password', 'Password123!')
     email = Faker("email")
     is_active = True
 

@@ -1,4 +1,5 @@
 from contextlib import contextmanager
+from datetime import datetime
 
 import pytest
 from fastapi.openapi.models import Response
@@ -21,7 +22,7 @@ def has_message_error(res: Response, message: str, field: str = None):
     return False
 
 
-pwd_context = CryptContext(schemes=["bcrypt", "django_pbkdf2_sha256"], deprecated="auto")
+pwd_context = CryptContext(schemes=["pbkdf2_sha256", "django_pbkdf2_sha256"], deprecated="auto")
 
 
 @contextmanager
@@ -37,3 +38,7 @@ class TestSession():
 
     def get_last(self, model):
         pass
+
+
+def _date_to_int(date: datetime):
+    return int(date.timestamp())
