@@ -3,7 +3,6 @@ from typing import List
 from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends, status
 
-from app.core.container import Container
 from app.core.unit_of_work import UnitOfWork
 from app.modules.user.doctor.service import DoctorService
 from app.api.endpoints.user.schemas import UserOutput, UserInput
@@ -13,7 +12,7 @@ router = APIRouter()
 
 @router.get('/', response_model=List[UserOutput], description="Get all doctors that are currently active", )
 @inject
-def get_active_doctors(uow: UnitOfWork = Depends(Provide[Container.uow]) ):
+def get_active_doctors(uow: UnitOfWork = Depends(Provide['uow']) ):
     return uow.doctor.get_active_doctors()
 
 
@@ -21,5 +20,5 @@ def get_active_doctors(uow: UnitOfWork = Depends(Provide[Container.uow]) ):
              description="Register a doctor in the application", )
 @inject
 def register_doctor(input: UserInput,
-                    doctor_service: DoctorService = Depends(Provide[Container.doctor_service])):
+                    doctor_service: DoctorService = Depends(Provide['doctor_service'])):
     return doctor_service.register_doctor(**input.dict())

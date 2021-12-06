@@ -1,6 +1,7 @@
 from dependency_injector import containers, providers
 
 from app import api
+from app.modules.user import UserService
 from app.modules.user.doctor.service import DoctorService
 from app.persistences.database import SQLADatabase
 from app.core.unit_of_work import SQLAUnitOfWork
@@ -21,5 +22,10 @@ class Container(containers.DeclarativeContainer):
 
     doctor_service = providers.Factory(
         DoctorService,
+        uow=uow
+    )
+
+    user_service = providers.Factory(
+        UserService,
         uow=uow
     )
