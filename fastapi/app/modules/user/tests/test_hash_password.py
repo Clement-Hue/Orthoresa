@@ -24,6 +24,7 @@ def test_django_password(mocker: MockerFixture):
     assert user.verify_password("sisole") is True
     user_service.update_user_password(user, "sisole")
     assert pwd_context.identify(user.password) == "pbkdf2_sha256"
+    assert user.verify_password("sisole") is True
 
 
 def test_update_password_on_login(mocker: MockerFixture):

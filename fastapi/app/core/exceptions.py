@@ -17,3 +17,10 @@ class UnAuthorized(ApplicationException):
 
     def __init__(self, message: str, type: str):
         super().__init__(message=message, type=type)
+
+
+class Forbidden(ApplicationException):
+    status_code = 403
+
+    def __init__(self, message: str = "Vous n'êtes pas autorisé", type: str = "unallowed.user"):
+        super().__init__(message=message, type=type)

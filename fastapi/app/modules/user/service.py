@@ -9,7 +9,7 @@ class UserService(BaseService):
     def update_user_password(self, user:User, plain_password: str):
         valid, new_hash = pwd_context.verify_and_update(plain_password, user.password)
         if valid and new_hash:
-            user.set_password(new_hash)
+            user.password = new_hash
 
     def login(self, email: str, password: str):
         user = self.uow.user.get_user_by_email(email=email)

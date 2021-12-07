@@ -2,18 +2,18 @@ import pytest
 from pytest_mock import MockerFixture
 from faker import Faker
 
-from app.api.deps import JWTBearer, get_user
-from app.core.exceptions import UnAuthorized
+from app.api.deps import AuthRoute, get_user, DoctorRoute
+from app.core.exceptions import UnAuthorized, Forbidden
 from app.core.tokens import AccessToken
 from app.core.unit_of_work import UnitOfWork
-from app.modules.user import User
+from app.modules.user import User, Doctor
 from app.persistences.orm.factories import UserFactory
 
 
 def test_auth_header_missing(mocker: MockerFixture):
     req = mocker.MagicMock()
     req.headers = {}
-    jwt = JWTBearer()
+    jwt = AuthRoute()
     with pytest.raises(UnAuthorized) as exc:
         jwt(req)
     assert exc.value.type == "missing.header"
@@ -23,7 +23,7 @@ def test_auth_header_missing(mocker: MockerFixture):
 def test_invalid_token(mocker: MockerFixture):
     req = mocker.MagicMock()
     req.headers = {"Authorization": "Bearer ffff"}
-    jwt = JWTBearer()
+    jwt = AuthRoute()
     with pytest.raises(UnAuthorized) as exc:
         jwt(req)
     assert exc.value.type == "invalid.token"
@@ -32,7 +32,7 @@ def test_invalid_token(mocker: MockerFixture):
 def test_invalid_authorization_header(mocker: MockerFixture):
     req = mocker.MagicMock()
     req.headers = {"Authorization": "Bearer "}
-    jwt = JWTBearer()
+    jwt = AuthRoute()
     with pytest.raises(UnAuthorized) as exc:
         jwt(req)
     assert exc.value.type == "invalid.header"
@@ -43,7 +43,7 @@ def test_bearer_mispelled(db, mocker: MockerFixture):
     user = UserFactory()
     token = AccessToken.create(user)
     req.headers = {"Authorization": f"Bea {token}"}
-    jwt = JWTBearer()
+    jwt = AuthRoute()
     with pytest.raises(UnAuthorized) as exc:
         jwt(req)
     assert exc.value.type == "invalid.header"
@@ -57,7 +57,7 @@ def test_user_not_in_database(mocker: MockerFixture):
     uow.user.get_user.return_value = None
     token = AccessToken.create(user)
     req.headers = {"Authorization": f"Bearer {token}"}
-    jwt = JWTBearer()
+    jwt = AuthRoute()
     with pytest.raises(UnAuthorized) as exc:
         jwt(req, uow=uow)
     assert exc.value.type == "unknown.user"
@@ -70,8 +70,20 @@ def test_should_add_user_in_request(mocker: MockerFixture):
    uow.user.get_user.return_value = user
    token = AccessToken.create(user)
    req.headers = {"Authorization": f"Bearer {token}"}
-   jwt = JWTBearer()
+   jwt = AuthRoute()
    jwt(req, uow=uow)
    assert req.state.user == user
    assert get_user(request=req) == user
 
+def test_doctor_route(mocker: MockerFixture):
+    req = mocker.MagicMock()
+    uow: UnitOfWork = mocker.MagicMock()
+    fake = Faker()
+    user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
+    uow.user.get_user.return_value = user
+    token = AccessToken.create(user)
+    req.headers = {"Authorization": f"Bearer {token}"}
+    jwt = DoctorRoute()
+    with pytest.raises(Forbidden) as exc:
+        jwt(req, uow=uow)
+    assert exc.value.type == "unallowed.user"

@@ -2,10 +2,14 @@ from app.api.main import fastapi
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
-def test_unauthenticated_route(client):
+def test_unauthenticated(client):
     res = client.get(fastapi.url_path_for("get_active_patients_list"))
     assert res.status_code == 401
     assert res.headers['WWW-Authenticate'] == 'Bearer'
+
+def test_not_a_doctor(auth_client):
+    res = auth_client(PatientFactory()).get(fastapi.url_path_for("get_active_patients_list"))
+    assert res.status_code == 403
 
 def test_get_patients_list(auth_client):
     doctor = DoctorFactory()
