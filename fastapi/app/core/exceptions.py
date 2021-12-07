@@ -1,5 +1,6 @@
 class ApplicationException(Exception):
     status_code = 400
+    headers = {}
 
     def __init__(self, message:str, type: str):
         self.message = message
@@ -12,6 +13,7 @@ class AlreadyExistEmail(ApplicationException):
 
 class UnAuthorized(ApplicationException):
     status_code = 401
+    headers = {"WWW-Authenticate": "Bearer"}
 
     def __init__(self, message: str, type: str):
         super().__init__(message=message, type=type)

@@ -7,7 +7,9 @@ from sqlalchemy_utils import drop_database, create_database, database_exists
 from starlette.testclient import TestClient
 
 from app.api.main import fastapi
+from app.core.tokens import AccessToken
 from app.core.utils import TestSession
+from app.modules.user import User
 
 from app.persistences.orm import metadata
 from app.persistences.orm.factories import DetailsFactory, PatientFactory, RdvFactory, AbsenceFactory, DoctorFactory, \
@@ -40,6 +42,13 @@ def client(session_factory, sqla_session):
     fastapi.container.db.override(db)
     return TestClient(fastapi)
 
+@pytest.fixture()
+def auth_client(client):
+    def inner(user: User):
+        token = AccessToken.create(user)
+        client.headers["Authorization"] = f"Bearer {token}"
+        return client
+    return inner
 
 @pytest.fixture(scope="session")
 def db_url():

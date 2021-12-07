@@ -31,6 +31,6 @@ def test_update_password_on_login(mocker: MockerFixture):
     user_service = UserService(uow)
     user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr")
     user.password = "pbkdf2_sha256$216000$1bsCy9b3Giyi$rgloRKlvtTrkfdi5iBz/tkceSWn0RB7g50XaW/7NiMA="
-    uow.user.get_user.return_value = user
+    uow.user.get_user_by_email.return_value = user
     user_service.login("pierre@hotmail.fr", password="sisole")
     assert pwd_context.identify(user.password) == "pbkdf2_sha256"

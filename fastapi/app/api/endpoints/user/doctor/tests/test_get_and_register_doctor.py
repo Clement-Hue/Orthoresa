@@ -16,12 +16,13 @@ def test_get_list_active_doctor(client):
     assert res.status_code == 200
     assert len(res.json()) == 2
     for data, doc in zip(res.json(), docs):
-        assert len(data) == 5
+        assert len(data) == 6
         assert data['id'] == doc.id
         assert data['firstname'] == doc.firstname
         assert data['lastname'] == doc.lastname
         assert data['email'] == doc.email
         assert data['phoneNumber'] == doc.phone_number
+        assert data['isActive'] == doc.is_active
 
 
 @freeze_time("2021-01-01")
@@ -55,12 +56,13 @@ def test_register_doctor_response(client, db: TestSession):
     })
     doc = db.get_last(Doctor)
     data = res.json()
-    assert len(data) == 5
+    assert len(data) == 6
     assert data['id'] == doc.id
     assert data['firstname'] == doc.firstname
     assert data['lastname'] == doc.lastname
     assert data['email'] == doc.email
     assert data['phoneNumber'] == doc.phone_number
+    assert data['isActive'] == doc.is_active
 
 
 def test_invalid_password(client):

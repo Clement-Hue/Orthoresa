@@ -12,7 +12,7 @@ class UserService(BaseService):
             user.set_password(new_hash)
 
     def login(self, email: str, password: str):
-        user = self.uow.user.get_user(email=email)
+        user = self.uow.user.get_user_by_email(email=email)
         if not user:
             raise UnAuthorized(message="Cette adresse email n'est pas enregistré", type="unknown.email")
         if not user.verify_password(password):

@@ -14,6 +14,7 @@ class UserModel(CamelCaseModel):
 
 
 class UserOutput(UserModel):
+    is_active: bool
     id: int
 
     class Config:
