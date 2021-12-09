@@ -21,6 +21,9 @@ def create_app():
                           {"name": "doctors",
                            "description": "Get infos and manage doctors"
                            },
+                          {"name": "patients",
+                           "description": "Get infos and manage patients"
+                           },
                           {"name": "auth",
                            "description": "Authentication management"
                            }

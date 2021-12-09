@@ -2,7 +2,7 @@ import pytest
 from pytest_mock import MockerFixture
 from faker import Faker
 
-from app.api.deps import AuthRoute, get_user, DoctorRoute
+from app.api.deps import AuthRoute, get_user
 from app.core.exceptions import UnAuthorized, Forbidden
 from app.core.tokens import AccessToken
 from app.core.unit_of_work import UnitOfWork
@@ -83,7 +83,7 @@ def test_doctor_route(mocker: MockerFixture):
     uow.user.get_user.return_value = user
     token = AccessToken.create(user)
     req.headers = {"Authorization": f"Bearer {token}"}
-    jwt = DoctorRoute()
+    jwt = AuthRoute(Doctor)
     with pytest.raises(Forbidden) as exc:
         jwt(req, uow=uow)
     assert exc.value.type == "unallowed.user"

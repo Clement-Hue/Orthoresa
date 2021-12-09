@@ -6,7 +6,7 @@ from fastapi.requests import Request
 from app.core.exceptions import UnAuthorized, Forbidden
 from app.core.tokens import token_factory
 from app.core.unit_of_work import UnitOfWork
-from app.modules.user import User, Doctor
+from app.modules.user import User
 from fastapi.security import HTTPBearer
 
 
@@ -14,7 +14,11 @@ def get_user(request: Request) -> User:
     return request.state.user
 
 class AuthRoute(HTTPBearer):
-    user_type = None
+
+    def __init__(self, *args):
+        super().__init__(bearerFormat="JWT")
+        self.user_types = args
+
     @inject
     def __call__(self, request: Request, uow: UnitOfWork = Depends(Provide['uow'])):
         try:
@@ -23,20 +27,25 @@ class AuthRoute(HTTPBearer):
             raise UnAuthorized(message="Authorization header manquant", type="missing.header")
         try:
             bearer, token = auth_header.split()
-            if bearer != "Bearer":
+            if bearer.lower() != "bearer":
                 raise ValueError
         except ValueError:
             raise UnAuthorized(message="En tête Authorization invalide, Bearer <token> attendu", type="invalid.header")
         try:
             token = token_factory(token)
             user = uow.user.get_user(token.payload['sub'])
-            request.state.user = user
             if not user:
                 raise UnAuthorized(message="Utilisateur inconnu", type="unknown.user")
-            if self.user_type and not isinstance(user, self.user_type):
+            if not self.is_allowed_user(user):
                 raise Forbidden()
+            request.state.user = user
         except DecodeError:
             raise UnAuthorized(message="Token invalide", type="invalid.token")
 
-class DoctorRoute(AuthRoute):
-    user_type = Doctor
+    def is_allowed_user(self, user: User):
+        if not self.user_types:
+            return True
+        for user_type in self.user_types:
+            if isinstance(user, user_type):
+                return True
+        return False
