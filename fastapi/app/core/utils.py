@@ -39,6 +39,12 @@ class TestSession():
     def get_last(self, model):
         pass
 
+    def get(self, model, pk):
+        pass
+
+    def refresh(self, entity):
+        pass
+
 
 def _date_to_int(date: datetime):
     return int(date.timestamp())

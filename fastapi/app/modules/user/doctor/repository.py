@@ -8,11 +8,14 @@ from app.modules.repository import BaseRepository
 
 class DoctorRepository(BaseRepository):
     @abstractmethod
-    def get_active_doctors(self) -> List[Doctor]:
+    def get_doctors(self, is_active: bool= None) -> List[Doctor]:
         pass
 
 
 class SQLADoctorRepository(DoctorRepository, SQLAUserRepository):
 
-    def get_active_doctors(self):
-        return self.session.query(Doctor).filter_by(is_active=True).all()
+    def get_doctors(self, is_active:bool = None):
+        query = self.session.query(Doctor)
+        if is_active is not None:
+            query = query.filter_by(is_active=is_active)
+        return query.all()

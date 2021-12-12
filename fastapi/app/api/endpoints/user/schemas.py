@@ -21,5 +21,8 @@ class UserOutput(UserModel):
         orm_mode = True
 
 
-class UserInput(UserModel):
+class UserRegistrationInput(UserModel):
     password: Password
+
+class UserInput(UserModel):
+    pass

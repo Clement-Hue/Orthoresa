@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import List, TypedDict
+from typing import List
 
 from sqlalchemy.orm import joinedload
 
@@ -10,7 +10,7 @@ from app.persistences.orm import details_table, user_table
 
 class PatientRepository(BaseRepository):
     @abstractmethod
-    def get_patients_of_doctor(self, doctor: Doctor, is_active: bool = None) -> List[Patient]:
+    def get_patients_of_doctor(self, doctor: Doctor, is_active: bool = None ) -> List[Patient]:
         pass
 
 

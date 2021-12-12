@@ -3,19 +3,19 @@ from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
 def test_unauthenticated(client):
-    res = client.get(fastapi.url_path_for("get_patients_list"))
+    res = client.get(fastapi.url_path_for("get_patients"))
     assert res.status_code == 401
     assert res.headers['WWW-Authenticate'] == 'Bearer'
 
 def test_not_a_doctor(auth_client):
-    res = auth_client(PatientFactory()).get(fastapi.url_path_for("get_patients_list"))
+    res = auth_client(PatientFactory()).get(fastapi.url_path_for("get_patients"))
     assert res.status_code == 403
 
 def test_get_active_patients_list(auth_client):
     doctor = DoctorFactory()
     patients = [PatientFactory(details__doctor=doctor), PatientFactory(details__doctor=doctor),
      PatientFactory(details__doctor=doctor, is_active=False)]
-    res = auth_client(doctor).get(fastapi.url_path_for("get_patients_list") + "?is_active=true" )
+    res = auth_client(doctor).get(fastapi.url_path_for("get_patients") + "?is_active=true" )
     data = res.json()
     assert res.status_code == 200
     assert len(data) == 2
@@ -34,7 +34,8 @@ def test_get_patients_list(auth_client):
     doctor = DoctorFactory()
     patients = [PatientFactory(details__doctor=doctor), PatientFactory(details__doctor=doctor),
                 PatientFactory(details__doctor=doctor, is_active=False)]
-    res = auth_client(doctor).get(fastapi.url_path_for("get_patients_list"))
+    res = auth_client(doctor).get(fastapi.url_path_for("get_patients"))
     data = res.json()
     assert res.status_code == 200
     assert len(data) == 3
+

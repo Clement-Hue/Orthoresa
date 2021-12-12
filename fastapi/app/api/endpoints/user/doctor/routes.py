@@ -1,24 +1,26 @@
-from typing import List
+from typing import List, Optional
 
 from dependency_injector.wiring import Provide, inject
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 
 from app.core.unit_of_work import UnitOfWork
 from app.modules.user.doctor.service import DoctorService
-from app.api.endpoints.user.schemas import UserOutput, UserInput
+from app.api.endpoints.user.schemas import UserOutput, UserRegistrationInput
 
 router = APIRouter()
 
 
-@router.get('/', response_model=List[UserOutput], description="Get all doctors that are currently active", )
+@router.get('/', response_model=List[UserOutput], description="Get all doctors" )
 @inject
-def get_active_doctors(uow: UnitOfWork = Depends(Provide['uow']) ):
-    return uow.doctor.get_active_doctors()
+def get_doctors(uow: UnitOfWork = Depends(Provide['uow']),
+                is_active: Optional[bool] = Query(None, description="Return active or non active doctors"),
+                ):
+    return uow.doctor.get_doctors(is_active=is_active)
 
 
 @router.post('/', status_code=status.HTTP_201_CREATED, response_model=UserOutput,
              description="Register a doctor in the application", )
 @inject
-def register_doctor(input: UserInput,
+def register_doctor(input: UserRegistrationInput,
                     doctor_service: DoctorService = Depends(Provide['doctor_service'])):
     return doctor_service.register_doctor(**input.dict())

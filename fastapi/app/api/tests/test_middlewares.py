@@ -55,9 +55,13 @@ def test_translate_pydantic_error_and_field(client):
 @pytest.mark.asyncio
 async def test_should_commit_on_exit(client,  mocker: MockFixture):
     uow = mocker.MagicMock()
-    fastapi.container.uow.override(uow)
+    res = mocker.MagicMock()
+    res.status_code = 200
     next = mocker.AsyncMock()
-    await commit_on_exit(mocker.Mock(), next)
+    next.return_value = res
+    request = mocker.MagicMock()
+    request.method = "post"
+    await commit_on_exit(request, next, uow=uow)
     uow.commit.assert_called()
     uow.close.assert_called()
 
@@ -65,9 +69,28 @@ async def test_should_commit_on_exit(client,  mocker: MockFixture):
 async def test_should_rollback_on_error(client, mocker: MockFixture):
     uow = mocker.MagicMock()
     next = mocker.AsyncMock(side_effect=HTTPException(status_code=400))
-    fastapi.container.uow.override(uow)
     with pytest.raises(HTTPException):
-        await commit_on_exit(mocker.Mock(), next)
+        await commit_on_exit(mocker.Mock(), next, uow=uow)
     uow.commit.assert_not_called()
     uow.close.assert_called()
 
+@pytest.mark.asyncio
+async def test_should_not_commit_when_get(client, mocker:MockFixture):
+    uow = mocker.MagicMock()
+    next = mocker.AsyncMock()
+    request = mocker.MagicMock()
+    request.method = 'get'
+    await commit_on_exit(request, next, uow=uow)
+    uow.commit.assert_not_called()
+
+@pytest.mark.asyncio
+async def test_should_not_commit_when_error(client, mocker:MockFixture):
+    uow = mocker.MagicMock()
+    next = mocker.AsyncMock()
+    res = mocker.MagicMock()
+    res.status_code = 400
+    next.return_value = res
+    request = mocker.MagicMock()
+    request.method = 'put'
+    await commit_on_exit(request, next, uow=uow)
+    uow.commit.assert_not_called()

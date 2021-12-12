@@ -11,7 +11,7 @@ class SQLADatabase:
             f"{settings.MYSQL_HOST}/{settings.MYSQL_DATABASE}"
         self.engine = create_engine( self.url
             ,echo=False, future=True)
-        self.session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
+        self.session_factory = sessionmaker(bind=self.engine, autoflush=False)
 
     def create_database(self):
         metadata.create_all(bind=self.engine)

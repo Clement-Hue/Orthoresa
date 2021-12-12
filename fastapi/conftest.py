@@ -31,6 +31,12 @@ class SQLATestSession(TestSession):
     def get_last(self, model):
         return self.session.query(model).first()
 
+    def get(self, model, pk):
+        return self.session.query(model).get(pk)
+
+    def refresh(self, entity):
+        self.session.refresh(entity)
+
 @pytest.fixture()
 def db(sqla_session):
     yield SQLATestSession(sqla_sesssion=sqla_session)
@@ -99,7 +105,7 @@ def transaction(connection):
 
 @pytest.fixture(scope="module")
 def session_factory(connection):
-    return sessionmaker(bind=connection)
+    return sessionmaker(bind=connection, autoflush=False)
 
 @pytest.fixture()
 def sqla_session(request, connection, transaction, session_factory, factories):

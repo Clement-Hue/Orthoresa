@@ -2,6 +2,8 @@ from abc import ABC, abstractmethod
 
 from sqlalchemy.orm import Session
 
+from app.modules.user import User
+
 
 class BaseRepository(ABC):
 
@@ -9,18 +11,12 @@ class BaseRepository(ABC):
     def add(self, entity):
         pass
 
-    def update(self, entity, values):
-        pass
-
 
 class SQLABaseRepository(BaseRepository):
+
     def __init__(self, session: Session):
         self.session = session
 
-    def check_constraints(self, entity):
-        pass
-
-    def add(self, entity):
-        self.check_constraints(entity)
+    def add(self, entity: User):
         self.session.add(entity)
         self.session.flush()

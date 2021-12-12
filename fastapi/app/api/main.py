@@ -26,6 +26,9 @@ def create_app():
                            },
                           {"name": "auth",
                            "description": "Authentication management"
+                           },
+                          {"name": "user",
+                           "description": "Get and change user information"
                            }
                       ])
     fastapi.container = container

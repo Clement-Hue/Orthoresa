@@ -9,10 +9,10 @@ from app.modules.user import Doctor, Schedule
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
-def test_get_list_active_doctor(client):
+def test_get_list_active_doctors(client):
     docs: List[Doctor] = [DoctorFactory(is_active=True), DoctorFactory(is_active=True),
                           DoctorFactory(is_active=False)]
-    res = client.get(fastapi.url_path_for("get_active_doctors"))
+    res = client.get(fastapi.url_path_for("get_doctors") + "?is_active=true")
     assert res.status_code == 200
     assert len(res.json()) == 2
     for data, doc in zip(res.json(), docs):
@@ -24,6 +24,12 @@ def test_get_list_active_doctor(client):
         assert data['phoneNumber'] == doc.phone_number
         assert data['isActive'] == doc.is_active
 
+def test_get_all_dcotors(client):
+    docs: List[Doctor] = [DoctorFactory(is_active=True), DoctorFactory(is_active=True),
+                          DoctorFactory(is_active=False)]
+    res = client.get(fastapi.url_path_for("get_doctors"))
+    assert res.status_code == 200
+    assert len(res.json()) == 3
 
 @freeze_time("2021-01-01")
 def test_register_doctor(client, db: TestSession):

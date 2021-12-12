@@ -5,6 +5,7 @@ from app.core.utils import pwd_context
 from app.modules.user import User
 
 
+
 class UserService(BaseService):
     def update_user_password(self, user:User, plain_password: str):
         valid, new_hash = pwd_context.verify_and_update(plain_password, user.password)
@@ -20,3 +21,10 @@ class UserService(BaseService):
         self.update_user_password(user=user, plain_password=password)
         refresh = RefreshToken.create(user)
         return {"refresh": str(refresh), 'access': str(refresh.access_token)}
+
+    def change_user_info(self, user: User, firstname:str, lastname:str, email: str, phone_number: str):
+        user.firstname = firstname
+        user.lastname = lastname
+        user.email = email
+        user.phone_number = phone_number
+        self.uow.user.verify_email_uniqueness(user)
