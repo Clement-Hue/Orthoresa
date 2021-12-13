@@ -19,6 +19,24 @@ def test_change_info(auth_client, db: TestSession):
     assert user.lastname == "Falo"
     assert user.email == "falo@hotmail.fr"
 
+
+def test_change_info_response(auth_client, db: TestSession):
+    user = DoctorFactory()
+    res = auth_client(user).put(fastapi.url_path_for("change_personal_info"),
+                                json={"firstname": "jack", "lastname": "prado", "email": "jack@hotmail.fr",
+                                      "phone_number": ""
+                                      })
+    data = res.json()
+    assert res.status_code == 200
+    assert len(data) == 6
+    assert data['id'] == user.id
+    assert data['firstname'] == "Jack"
+    assert data['lastname'] == "Prado"
+    assert data['email'] == "jack@hotmail.fr"
+    assert data['phoneNumber'] == ""
+    assert data['isActive'] == True
+
+
 def test_email_already_exists(auth_client):
     DoctorFactory( email="falo@hotmail.fr" )
     user = DoctorFactory()

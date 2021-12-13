@@ -6,14 +6,14 @@ from app.api.endpoints.schemas import CamelCaseModel
 from app.api.validators import Password
 
 
-class UserModel(CamelCaseModel):
+class BaseUser(CamelCaseModel):
     firstname: str = Field(max_length=20)
     lastname: str = Field(max_length=20)
     email: EmailStr
     phone_number: Optional[str] = Field(None, max_length=10)
 
 
-class UserOutput(UserModel):
+class UserOutput(BaseUser):
     is_active: bool
     id: int
 
@@ -21,8 +21,8 @@ class UserOutput(UserModel):
         orm_mode = True
 
 
-class UserRegistrationInput(UserModel):
+class UserRegistrationInput(BaseUser):
     password: Password
 
-class UserInput(UserModel):
+class UserInput(BaseUser):
     pass

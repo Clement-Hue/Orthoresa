@@ -1,5 +1,6 @@
 from abc import abstractmethod
 
+
 from app.core.exceptions import AlreadyExistEmail
 from app.modules.user.models import User
 from app.modules.repository import SQLABaseRepository, BaseRepository
@@ -32,6 +33,7 @@ class UserRepository(BaseRepository):
         """
         self.verify_email_uniqueness(user)
         super().add(user)
+
 
 class SQLAUserRepository(UserRepository, SQLABaseRepository):
     def verify_email_uniqueness(self, user: User):

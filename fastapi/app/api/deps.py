@@ -1,9 +1,6 @@
-import re
-from typing import Optional
-
 from dependency_injector.wiring import inject, Provide
-from fastapi import Depends, Query
-from jwt import DecodeError
+from fastapi import Depends
+from jwt import DecodeError, ExpiredSignatureError
 from fastapi.requests import Request
 
 from app.core.exceptions import UnAuthorized, Forbidden
@@ -44,6 +41,9 @@ class AuthRoute(HTTPBearer):
             request.state.user = user
         except DecodeError:
             raise UnAuthorized(message="Token invalide", type="invalid.token")
+        except ExpiredSignatureError:
+            raise UnAuthorized(message="Token expiré", type="expired.token")
+
 
     def is_allowed_user(self, user: User):
         if not self.user_types:
@@ -52,12 +52,3 @@ class AuthRoute(HTTPBearer):
             if isinstance(user, user_type):
                 return True
         return False
-
-
-class Sorting:
-    regex = r"^(\w+)\((asc|desc)\)$"
-    def __init__(self, sort_by: Optional[str] = Query(None, regex=regex) ):
-        self.sorting = None
-        if sort_by:
-            m = re.compile(self.regex).match(sort_by)
-            self.sorting = {"value": m.group(1), "by": m.group(2)}

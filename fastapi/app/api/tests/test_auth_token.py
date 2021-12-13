@@ -1,4 +1,5 @@
 import pytest
+from freezegun import freeze_time
 from pytest_mock import MockerFixture
 from faker import Faker
 
@@ -38,7 +39,7 @@ def test_invalid_authorization_header(mocker: MockerFixture):
     assert exc.value.type == "invalid.header"
 
 
-def test_bearer_mispelled(db, mocker: MockerFixture):
+def test_bearer_misspelled(db, mocker: MockerFixture):
     req = mocker.MagicMock()
     user = UserFactory()
     token = AccessToken.create(user)
@@ -48,6 +49,16 @@ def test_bearer_mispelled(db, mocker: MockerFixture):
         jwt(req)
     assert exc.value.type == "invalid.header"
 
+def test_token_expired(db, mocker: MockerFixture):
+    req = mocker.MagicMock()
+    user = UserFactory()
+    with freeze_time("2020-01-01"):
+        token = AccessToken.create(user)
+    req.headers = {"Authorization": f"Bearer {token}"}
+    jwt = AuthRoute()
+    with pytest.raises(UnAuthorized) as exc:
+        jwt(req)
+    assert exc.value.type == "expired.token"
 
 def test_user_not_in_database(mocker: MockerFixture):
     req = mocker.MagicMock()

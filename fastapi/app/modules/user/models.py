@@ -3,7 +3,7 @@ from enum import Enum
 from app.core.utils import pwd_context
 
 
-class User():
+class User:
     def __init__(self, email, firstname, lastname, password=None, subscription_date=None,
                  is_active=False, phone_number=''):
         self.subscription_date = subscription_date

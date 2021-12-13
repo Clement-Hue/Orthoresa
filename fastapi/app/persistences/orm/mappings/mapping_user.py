@@ -33,6 +33,7 @@ details_table = Table(
     Column('patient_id', ForeignKey('user.id'), primary_key=True)
 )
 
+
 mapper_registry.map_imperatively(User, user_table, properties={
     'subscription_date': user_table.c.date_inscription,
     '_lastname': user_table.c.nom,
