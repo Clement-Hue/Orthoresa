@@ -1,7 +1,6 @@
 from dependency_injector.wiring import Provide, inject
 from fastapi.exceptions import RequestValidationError
 from pydantic_i18n import PydanticI18n
-from sqlalchemy.exc import IntegrityError
 from starlette import status
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.requests import Request
@@ -50,3 +49,4 @@ async def commit_on_exit(request: Request, call_next: RequestResponseEndpoint, u
     finally:
         uow.close()
     return response
+

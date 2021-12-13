@@ -7,10 +7,10 @@ from app.api.validators import Password
 
 
 class BaseUser(CamelCaseModel):
-    firstname: str = Field(max_length=20)
-    lastname: str = Field(max_length=20)
+    firstname: str = Field(max_length=20, example="Pierre")
+    lastname: str = Field(max_length=20, example="Fariniez")
     email: EmailStr
-    phone_number: Optional[str] = Field(None, max_length=10)
+    phone_number: Optional[str] = Field(None, max_length=10, example="0686579014")
 
 
 class UserOutput(BaseUser):

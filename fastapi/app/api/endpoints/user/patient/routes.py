@@ -12,7 +12,7 @@ router = APIRouter()
 
 
 @router.get("/", response_model=List[PatientOutput], dependencies=[Depends(AuthRoute(Doctor))],
-            description=" Get all current patients of the current doctor. "
+            description=" Get all patients of the authenticated doctor. "
             "This endpoint is only reachable for an  <code>authenticated:doctor</code>")
 @inject
 def get_patients(user: Doctor = Depends(get_user),
