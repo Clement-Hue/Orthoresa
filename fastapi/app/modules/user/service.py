@@ -23,8 +23,6 @@ class UserService(BaseService):
         return {"refresh": str(refresh), 'access': str(refresh.access_token)}
 
     def change_user_info(self, user: User, firstname:str, lastname:str, email: str, phone_number: str):
-        if user.email != email:
-            self.uow.user.verify_email_uniqueness(email)
         user.firstname = firstname
         user.lastname = lastname
         user.email = email

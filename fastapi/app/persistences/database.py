@@ -10,7 +10,7 @@ class SQLADatabase:
         self.url = URL.create(drivername="mysql", username=settings.MYSQL_USER, password=settings.MYSQL_PASSWORD,
             host=settings.MYSQL_HOST, database=settings.MYSQL_DATABASE)
         self.engine = create_engine( self.url
-            ,echo=True, future=True)
+            ,echo=False, future=True)
         self.session_factory = sessionmaker(bind=self.engine, autoflush=False)
 
     def create_database(self):

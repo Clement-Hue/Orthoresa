@@ -89,7 +89,7 @@ def db_schema(request, engine ):
     drop_database(engine.url)
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def connection(engine, db_schema):
     connection = engine.connect()
     yield connection
@@ -103,22 +103,17 @@ def transaction(connection):
     transaction.rollback()
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def session_factory(connection):
     return sessionmaker(bind=connection, autoflush=False)
 
 @pytest.fixture()
 def sqla_session(request, connection, transaction, session_factory, factories):
     session = session_factory()
-    connection.begin_nested()
     for factory in factories:
         factory._meta.sqlalchemy_session = session
         factory._meta.sqlalchemy_session_persistence = "commit"
 
-    @event.listens_for(session, "after_transaction_end")
-    def end_savepoint(session, trans):
-        if trans.nested and not trans._parent.nested:
-            connection.begin_nested()
 
     yield session
     session.close()

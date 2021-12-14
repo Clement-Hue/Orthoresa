@@ -1,5 +1,6 @@
 from enum import Enum
 
+from app.core.events import emit, ChangeEmail
 from app.core.utils import pwd_context
 
 
@@ -13,6 +14,16 @@ class User:
         self.password = password
         self.is_active = is_active
         self.phone_number = phone_number
+
+    @property
+    def email(self):
+        return self._email
+
+    @email.setter
+    def email(self, value: str):
+        if self.email != value:
+            emit(ChangeEmail(value=value))
+        self._email = value
 
     @property
     def firstname(self):

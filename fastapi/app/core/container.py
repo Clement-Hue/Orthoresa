@@ -1,6 +1,6 @@
 from dependency_injector import containers, providers
 
-from app import api, core
+from app import api, modules
 from app.modules.user import UserService
 from app.modules.user.doctor.service import DoctorService
 from app.persistences.database import SQLADatabase
@@ -9,7 +9,7 @@ from app.core.unit_of_work import SQLAUnitOfWork
 
 class Container(containers.DeclarativeContainer):
 
-    wiring_config = containers.WiringConfiguration(packages=[api, core])
+    wiring_config = containers.WiringConfiguration(packages=[api, modules])
 
     db = providers.Singleton(
         SQLADatabase,

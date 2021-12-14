@@ -3,12 +3,10 @@ import pytest
 from app.api.main import fastapi
 from app.persistences.orm.factories import PatientFactory
 
-@pytest.mark.django_db
 def test_auth_route(client):
     res = client.get(fastapi.url_path_for("get_personal_info"))
     assert res.status_code == 401
 
-@pytest.mark.django_db
 def test_retrieve_user(auth_client):
     user = PatientFactory()
     res = auth_client(user).get(fastapi.url_path_for("get_personal_info"))

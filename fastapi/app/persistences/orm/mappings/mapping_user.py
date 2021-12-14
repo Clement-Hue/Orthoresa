@@ -38,6 +38,7 @@ mapper_registry.map_imperatively(User, user_table, properties={
     'subscription_date': user_table.c.date_inscription,
     '_lastname': user_table.c.nom,
     '_firstname': user_table.c.prenom,
+    '_email': user_table.c.email,
     'phone_number': user_table.c.numero_tel,
 }, polymorphic_on=user_table.c.is_ortho)
 

@@ -1,12 +1,14 @@
 from abc import abstractmethod
 
 
+from app.core.events import ChangeEmail
 from app.core.exceptions import AlreadyExistEmail
 from app.modules.user.models import User
 from app.modules.repository import SQLABaseRepository, BaseRepository
 
 
 class UserRepository(BaseRepository):
+
     @abstractmethod
     def get_user_by_email(self, email: str) -> User:
         pass
@@ -18,33 +20,23 @@ class UserRepository(BaseRepository):
     @abstractmethod
     def verify_email_uniqueness(self, email: str):
         """
-        Verify if the current email is not already present in
-        database, if so raise an error otherwise return None
+        Verify if the email pass as parameter is already used by another user
         :param email: the email to verify
         :raises AlreadyExistEmail: if the email is already used by another user
         """
         pass
 
 
-    def add(self, user: User):
-        """
-        Verify the uniqueness of the email and add the user to the database
-        :param user: the user
-        """
-        self.verify_email_uniqueness(user.email)
-        super().add(user)
-
 
 class SQLAUserRepository(UserRepository, SQLABaseRepository):
+
     def verify_email_uniqueness(self, email: str):
-        exist = self.session.query(User).filter_by(email=email).first()
-        if exist:
+        if self.session.query(User).filter_by(_email=email).first():
             raise AlreadyExistEmail()
 
+
     def get_user_by_email(self, email: str):
-        return self.session.query(User).filter_by(email=email).first()
+        return self.session.query(User).filter_by(_email=email).first()
 
     def get_user(self, id: int):
         return self.session.query(User).filter_by(id=id).first()
-
-
