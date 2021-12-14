@@ -10,7 +10,7 @@ def event(target):
 
 
 @event
-class ChangeEmail:
+class EmailChanged:
     value: str
 
 

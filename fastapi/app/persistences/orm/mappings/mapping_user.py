@@ -44,7 +44,8 @@ mapper_registry.map_imperatively(User, user_table, properties={
 
 mapper_registry.map_imperatively(Doctor, inherits=User, polymorphic_identity=True, properties={
     'absences': relationship(Absence, back_populates='doctor'),
-    'setting': relationship(Setting, back_populates='doctor', uselist=False),
+    'setting': relationship(Setting, back_populates='doctor', uselist=False,
+                            cascade="save-update,merge,delete"),
     'patients': relationship(Details, foreign_keys=details_table.c.ortho_id, back_populates='doctor'),
     'rdv': relationship(RendezVous,secondary=details_table,
                         viewonly=True,
@@ -53,7 +54,8 @@ mapper_registry.map_imperatively(Doctor, inherits=User, polymorphic_identity=Tru
 
 mapper_registry.map_imperatively(Patient, inherits=User, polymorphic_identity=False, properties={
     'rdv': relationship(RendezVous, back_populates='patient'),
-    'details': relationship(Details,foreign_keys=details_table.c.patient_id , back_populates='patient', uselist=False )
+    'details': relationship(Details,foreign_keys=details_table.c.patient_id , back_populates='patient', uselist=False,
+                            cascade="save-update,merge,delete")
 })
 
 mapper_registry.map_imperatively(Details, details_table, properties={

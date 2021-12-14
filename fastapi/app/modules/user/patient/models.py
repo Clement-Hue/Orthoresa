@@ -13,7 +13,7 @@ class Patient(User):
         self.details = details
 
 
-class Details():
+class Details:
     def __init__(self, rdv_duration: timedelta, pseudo: str, patient: Patient, doctor: Doctor):
         self.rdv_duration = rdv_duration
         self.pseudo = pseudo

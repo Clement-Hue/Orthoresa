@@ -1,7 +1,5 @@
 from abc import abstractmethod
 
-
-from app.core.events import ChangeEmail
 from app.core.exceptions import AlreadyExistEmail
 from app.modules.user.models import User
 from app.modules.repository import SQLABaseRepository, BaseRepository
@@ -30,13 +28,12 @@ class UserRepository(BaseRepository):
 
 class SQLAUserRepository(UserRepository, SQLABaseRepository):
 
-    def verify_email_uniqueness(self, email: str):
+    def verify_email_uniqueness(self, email: str) -> None:
         if self.session.query(User).filter_by(_email=email).first():
             raise AlreadyExistEmail()
 
-
-    def get_user_by_email(self, email: str):
+    def get_user_by_email(self, email: str) -> User:
         return self.session.query(User).filter_by(_email=email).first()
 
-    def get_user(self, id: int):
+    def get_user(self, id: int) -> User:
         return self.session.query(User).filter_by(id=id).first()

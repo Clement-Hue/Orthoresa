@@ -27,3 +27,6 @@ class UserService(BaseService):
         user.lastname = lastname
         user.email = email
         user.phone_number = phone_number
+
+    def delete_account(self, user: User):
+        self.uow.user.delete(user)

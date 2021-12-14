@@ -26,12 +26,15 @@ class SQLATestSession(TestSession):
         self.session = sqla_sesssion
 
     def get_all(self, model):
+        self.session.expire_all()
         return self.session.query(model).all()
 
     def get_last(self, model):
+        self.session.expire_all()
         return self.session.query(model).first()
 
     def get(self, model, pk):
+        self.session.expire_all()
         return self.session.query(model).get(pk)
 
     def refresh(self, entity):

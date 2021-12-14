@@ -1,6 +1,6 @@
 from enum import Enum
 
-from app.core.events import emit, ChangeEmail
+from app.core.events import emit, EmailChanged
 from app.core.utils import pwd_context
 
 
@@ -22,7 +22,7 @@ class User:
     @email.setter
     def email(self, value: str):
         if self.email != value:
-            emit(ChangeEmail(value=value))
+            emit(EmailChanged(value=value))
         self._email = value
 
     @property
@@ -44,7 +44,7 @@ class User:
     def set_password(self, value: str):
         self.password = pwd_context.hash(value)
 
-    def verify_password(self, plain_password: str):
+    def verify_password(self, plain_password: str) -> bool:
         return pwd_context.verify(plain_password, self.password)
 
 

@@ -1,9 +1,12 @@
 
 from app.api.main import fastapi
 from app.core.utils import TestSession, has_type_error
-from app.persistences.orm.factories import DoctorFactory
+from app.modules.events import RendezVous, Absence
+from app.modules.user import User, Details
+from app.persistences.orm.factories import DoctorFactory, PatientFactory, RdvFactory, AbsenceFactory
 
-def test_unauthenticated(client):
+
+def test_unauthenticated_change_info(client):
     res = client.put(fastapi.url_path_for("change_personal_info"))
     assert res.status_code == 401
 
@@ -46,3 +49,19 @@ def test_email_already_exists(auth_client):
                                       })
     assert res.status_code == 400
     assert has_type_error(res, "already_exist.email")
+
+def test_unauthenticated_delete_account(client):
+    res = client.delete( fastapi.url_path_for("delete_account") )
+    assert res.status_code == 401
+
+def test_delete_patient_account(auth_client, db: TestSession):
+    patient = PatientFactory()
+    res = auth_client(patient).delete( fastapi.url_path_for("delete_account") )
+    assert db.get(User, patient.id) is None
+    assert res.status_code == 204
+
+def test_delete_doctor(auth_client, db: TestSession):
+    doctor = DoctorFactory()
+    res = auth_client(doctor).delete( fastapi.url_path_for("delete_account") )
+    assert db.get(User, doctor.id) is None
+    assert res.status_code == 204
