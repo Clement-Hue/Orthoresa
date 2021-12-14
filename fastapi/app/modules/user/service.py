@@ -1,8 +1,18 @@
+from __future__ import annotations
+
+from abc import ABC
+from dataclasses import dataclass
+
+from typing import TYPE_CHECKING
+from dependency_injector.wiring import inject, Provide
+
 from app.core.exceptions import UnAuthorized
 from app.core.tokens import RefreshToken
 from app.modules.service import BaseService
 from app.core.utils import pwd_context
 from app.modules.user import User
+if TYPE_CHECKING:
+    from app.core.unit_of_work import UnitOfWork
 
 
 
@@ -30,3 +40,39 @@ class UserService(BaseService):
 
     def delete_account(self, user: User):
         self.uow.user.delete(user)
+
+class Command(ABC):
+    pass
+
+@dataclass
+class ChangeUserInfo(Command):
+   firstname: str
+   lastname: str
+   email: str
+   phone_number: str
+   user: User
+
+class CommandHandler(ABC):
+    @inject
+    def __init__(self, uow: UnitOfWork = Provide['uow']):
+        self.uow = uow
+
+    def execute(self, command:Command):
+        pass
+
+class ChangeUserInfoHandler(CommandHandler):
+    def execute(self, command: ChangeUserInfo):
+        user = command.user
+        user.firstname = command.firstname
+        user.lastname = command.lastname
+        user.email = command.email
+        user.phone_number = command.phone_number
+
+
+commands = {
+    ChangeUserInfo: ChangeUserInfoHandler
+}
+
+def command_bus(command: Command):
+    handler: CommandHandler = commands[type(command)]()
+    return handler.execute(command)
