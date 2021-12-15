@@ -1,10 +1,11 @@
 from abc import ABC
+from dataclasses import dataclass
 from datetime import datetime
 
+@dataclass(frozen=True)
 class Period:
-    def __init__(self, start: datetime, end: datetime):
-        self.start = start
-        self.end = end
+    start: datetime
+    end: datetime
 
     def __composite_values__(self):
         return self.start, self.end
