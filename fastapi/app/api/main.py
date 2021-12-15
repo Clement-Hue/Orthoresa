@@ -33,6 +33,7 @@ def create_app():
     fastapi.container = container
     fastapi.include_router(router, responses={422: {"model": InvalidRequest},
                                               400: {'model': InvalidRequest},
+                                              403: {'model': InvalidRequest},
                                               401: {'model': InvalidRequest},
                                               })
     fastapi.add_exception_handler(RequestValidationError, request_validation_handler)

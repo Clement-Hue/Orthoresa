@@ -4,7 +4,7 @@ from pytest_mock import MockerFixture
 from faker import Faker
 
 from app.api.deps import AuthRoute, get_user
-from app.core.exceptions import UnAuthorized, Forbidden
+from app.core.exceptions import UnAuthorized, Forbidden, NotFound
 from app.core.tokens import AccessToken
 from app.core.unit_of_work import UnitOfWork
 from app.modules.user import User, Doctor
@@ -65,7 +65,7 @@ def test_user_not_in_database(mocker: MockerFixture):
     uow: UnitOfWork = mocker.MagicMock()
     fake = Faker()
     user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
-    uow.user.get_user.return_value = None
+    uow.user.get_user.side_effect = NotFound()
     token = AccessToken.create(user)
     req.headers = {"Authorization": f"Bearer {token}"}
     jwt = AuthRoute()

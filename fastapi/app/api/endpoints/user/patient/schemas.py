@@ -8,6 +8,7 @@ class PatientOutput(UserOutput):
     rdv_duration: timedelta
     pseudo: str
 
+
     @classmethod
     def serialize_patient(cls, pat: Patient):
         return cls.parse_obj({"id": pat.id,

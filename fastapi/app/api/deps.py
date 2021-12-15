@@ -3,7 +3,7 @@ from fastapi import Depends
 from jwt import DecodeError, ExpiredSignatureError
 from fastapi.requests import Request
 
-from app.core.exceptions import UnAuthorized, Forbidden
+from app.core.exceptions import UnAuthorized, Forbidden, NotFound
 from app.core.tokens import token_factory
 from app.core.unit_of_work import UnitOfWork
 from app.modules.user import User
@@ -34,11 +34,11 @@ class AuthRoute(HTTPBearer):
         try:
             token = token_factory(token)
             user = uow.user.get_user(token.payload['sub'])
-            if not user:
-                raise UnAuthorized(message="Utilisateur inconnu", type="unknown.user")
             if not self.is_allowed_user(user):
                 raise Forbidden()
             request.state.user = user
+        except NotFound:
+            raise UnAuthorized(message="Utilisateur inconnu", type="unknown.user")
         except DecodeError:
             raise UnAuthorized(message="Token invalide", type="invalid.token")
         except ExpiredSignatureError:

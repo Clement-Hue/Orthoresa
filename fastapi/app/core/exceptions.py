@@ -7,9 +7,6 @@ class ApplicationException(Exception):
         self.type = type
 
 
-class AlreadyExistEmail(ApplicationException):
-    def __init__(self):
-        super().__init__(message="Cette adresse email existe déjà", type="already_exist.email")
 
 class UnAuthorized(ApplicationException):
     status_code = 401
@@ -24,3 +21,17 @@ class Forbidden(ApplicationException):
 
     def __init__(self, message: str = "Vous n'êtes pas autorisé", type: str = "unallowed.user"):
         super().__init__(message=message, type=type)
+
+class NotFound(ApplicationException):
+    status_code = 404
+
+    def __init__(self, message="Ressource non trouvé", type="not_found"):
+        super().__init__(message=message, type=type)
+
+class AlreadyExistEmail(ApplicationException):
+    def __init__(self):
+        super().__init__(message="Cette adresse email existe déjà", type="already_exist.email")
+
+class AlreadyActivated(ApplicationException):
+    def __init__(self):
+        super().__init__(message="Cette utilisateur est déja activé", type="already.activated")

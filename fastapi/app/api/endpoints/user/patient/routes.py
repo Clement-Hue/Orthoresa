@@ -5,18 +5,30 @@ from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import get_user, AuthRoute
 from app.api.endpoints.user.patient.schemas import PatientOutput
+from app.core.commands import CommandBus
 from app.core.unit_of_work import UnitOfWork
 from app.modules.user import Doctor
+from app.modules.user.patient.commands import ActivatePatient
 
 router = APIRouter()
 
 
 @router.get("/", response_model=List[PatientOutput], dependencies=[Depends(AuthRoute(Doctor))],
             description=" Get all patients of the authenticated doctor. "
-            "This endpoint is only reachable for an  <code>authenticated:doctor</code>")
+            "This endpoint is only available for  <code>authenticated:doctor</code>")
 @inject
 def get_patients(user: Doctor = Depends(get_user),
                       is_active: Optional[bool] = Query(None, description="Return active or non active patients"),
                       uow: UnitOfWork = Depends(Provide['uow'])):
     patients = uow.patient.get_patients_of_doctor(user, is_active=is_active)
     return [PatientOutput.serialize_patient(pat) for pat in patients]
+
+@router.post("/{patient_id}/activate", dependencies=[Depends(AuthRoute(Doctor))],
+             status_code=204, description="Activate a patient who has registered in the application for "
+                         "the authenticated doctor. This endpoint is only available for  "
+                         "<code>authenticated:doctor</code>. ")
+@inject
+def activate_patient(patient_id: int, bus: CommandBus = Depends(Provide['bus']),
+                        uow: UnitOfWork = Depends(Provide['uow'])):
+    patient = uow.user.get_user(patient_id)
+    return bus.dispatch(ActivatePatient(patient=patient))

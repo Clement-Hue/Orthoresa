@@ -1,6 +1,7 @@
 from enum import Enum
 
 from app.core.events import emit, EmailChanged
+from app.core.exceptions import AlreadyActivated
 from app.core.utils import pwd_context
 
 
@@ -47,6 +48,10 @@ class User:
     def verify_password(self, plain_password: str) -> bool:
         return pwd_context.verify(plain_password, self.password)
 
+    def activate(self):
+        if self.is_active is True:
+            raise AlreadyActivated()
+        self.is_active = True
 
 class UserType(Enum):
     Doctor = 'Doctor'
