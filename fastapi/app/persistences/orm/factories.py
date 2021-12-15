@@ -1,11 +1,11 @@
 from datetime import timedelta, datetime, time
 
 import pytz
-from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, lazy_attribute, PostGenerationMethodCall
+from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, lazy_attribute, PostGenerationMethodCall, Factory
 from factory.alchemy import SQLAlchemyModelFactory
 
 from app.modules.user import User, Patient, Doctor, Details, Schedule, Setting
-from app.modules.events import RendezVous, Absence
+from app.modules.events import RendezVous, Absence, Period
 from app.modules.user.models import UserType
 
 
@@ -76,9 +76,9 @@ class DetailsFactory(SQLAlchemyModelFactory):
         lambda obj: f"{obj.patient.firstname} {obj.patient.lastname}")
 
 
-class EventFactory(SQLAlchemyModelFactory):
+class PeriodFactory(Factory):
     class Meta:
-        abstract = True
+        model = Period
 
     class Params:
         duration = 30
@@ -89,7 +89,14 @@ class EventFactory(SQLAlchemyModelFactory):
         tzinfo=pytz.UTC
     )
     end = lazy_attribute(
-        lambda obj: obj.start + timedelta(minutes=obj.duration))
+        lambda obj: obj.start + timedelta(minutes=obj.duration)
+    )
+
+class EventFactory(SQLAlchemyModelFactory):
+    class Meta:
+        abstract = True
+
+    period= SubFactory(PeriodFactory)
 
 
 class RdvFactory(EventFactory):

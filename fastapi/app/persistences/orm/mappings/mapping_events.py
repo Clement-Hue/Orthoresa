@@ -1,8 +1,8 @@
 from sqlalchemy import Table, Column, Integer, DateTime, String, ForeignKey, \
     Text, Boolean, Enum
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, composite
 
-from app.modules.events import Absence, RendezVous
+from app.modules.events import Absence, RendezVous, Period
 from app.modules.user import UserType, Doctor, Patient
 from app.persistences.orm.mappings.mapping_user import details_table
 from app.persistences.orm.registry import mapper_registry
@@ -29,15 +29,13 @@ rdv_table = Table(
 )
 
 mapper_registry.map_imperatively(Absence, absence_table, properties={
-    'start': absence_table.c.debut,
-    'end': absence_table.c.fin,
+    "period": composite(Period, absence_table.c.debut, absence_table.c.fin),
     'reason': absence_table.c.raison,
     'doctor': relationship(Doctor, back_populates='absences')
 })
 
 mapper_registry.map_imperatively(RendezVous, rdv_table, properties={
-    'start': rdv_table.c.debut,
-    'end': rdv_table.c.fin,
+    "_period": composite(Period, rdv_table.c.debut, rdv_table.c.fin),
     'comment': rdv_table.c.commentaire,
     'confirm': rdv_table.c.confirme,
     'take_by': rdv_table.c.pris_par,
