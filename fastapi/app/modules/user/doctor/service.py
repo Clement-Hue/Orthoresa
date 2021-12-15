@@ -7,9 +7,6 @@ from .models import Doctor, Schedule, Setting
 from datetime import datetime
 
 
-class DoctorService(BaseService):
-    pass
-
 @command_handler(RegisterDoctor)
 class RegisterDoctorHandler(CommandHandler):
     def execute(self, cmd: RegisterDoctor):
