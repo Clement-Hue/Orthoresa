@@ -33,6 +33,10 @@ class SQLATestSession(TestSession):
         self.session.expire_all()
         return self.session.query(model).first()
 
+    def delete(self, entity):
+        self.session.delete(entity)
+        self.session.commit()
+
     def get(self, model, pk):
         self.session.expire_all()
         return self.session.query(model).get(pk)

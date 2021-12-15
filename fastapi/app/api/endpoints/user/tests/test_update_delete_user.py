@@ -1,9 +1,7 @@
-
 from app.api.main import fastapi
 from app.core.utils import TestSession, has_type_error
-from app.modules.events import RendezVous, Absence
-from app.modules.user import User, Details
-from app.persistences.orm.factories import DoctorFactory, PatientFactory, RdvFactory, AbsenceFactory
+from app.modules.user import User
+from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
 def test_unauthenticated_change_info(client):
