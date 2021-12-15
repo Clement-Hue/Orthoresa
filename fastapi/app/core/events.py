@@ -22,7 +22,7 @@ def remove_handler(event, func: Callable):
     handlers[event][func.__name__] = None
 
 
-def handler(event):
+def event_handler(event):
     def decorate(func: Callable):
         add_handler(event, func)
         return func

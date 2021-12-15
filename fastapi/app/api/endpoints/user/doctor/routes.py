@@ -3,7 +3,9 @@ from typing import List, Optional
 from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends, status, Query
 
+from app.core.commands import CommandBus
 from app.core.unit_of_work import UnitOfWork
+from app.modules.user import RegisterDoctor
 from app.modules.user.doctor.service import DoctorService
 from app.api.endpoints.user.schemas import UserOutput, UserRegistrationInput
 
@@ -22,5 +24,5 @@ def get_doctors(uow: UnitOfWork = Depends(Provide['uow']),
              description="Register a doctor in the application", )
 @inject
 def register_doctor(input: UserRegistrationInput,
-                    doctor_service: DoctorService = Depends(Provide['doctor_service'])):
-    return doctor_service.register_doctor(**input.dict())
+                    bus: CommandBus = Depends(Provide['bus'])):
+    return bus.dispatch(RegisterDoctor(**input.dict()))
