@@ -1,7 +1,4 @@
-from operator import attrgetter
-
 from app.core.commands import CommandHandler, command_handler
-from app.modules.service import BaseService
 from .commands import RegisterDoctor
 from .models import Doctor, Schedule, Setting
 from datetime import datetime

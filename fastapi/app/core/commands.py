@@ -2,8 +2,10 @@ from __future__ import annotations
 from abc import ABC
 from typing import TYPE_CHECKING,  Tuple
 from dependency_injector.wiring import inject, Provide
+from sqlalchemy.orm.exc import DetachedInstanceError
+
 if TYPE_CHECKING:
-    from app.core.unit_of_work import UnitOfWork
+    from app.core.unit_of_work import UnitOfWork, SQLAUnitOfWork
 
 
 class CommandHandler(ABC):
@@ -14,7 +16,7 @@ class CommandHandler(ABC):
     def execute(self, command):
         pass
 
-class CommandMiddlware(ABC):
+class CommandMiddleware(ABC):
     def __init__(self):
         self.next = None
 
@@ -25,7 +27,7 @@ class CommandBus:
     commands = {}
 
     def __init__(self, *middlewares):
-        self.middlewares: Tuple[CommandMiddlware] = middlewares +  (self,)
+        self.middlewares: Tuple[CommandMiddleware] = middlewares + (self,)
         for i in range(len(self.middlewares) - 1) :
             self.middlewares[i].next = self.middlewares[i+1].handle
 
@@ -39,6 +41,16 @@ class CommandBus:
 
     def dispatch(self, command):
         return self.middlewares[0].handle(command)
+
+class TransactionMiddleware(CommandMiddleware):
+    def __init__(self, uow: SQLAUnitOfWork):
+        super().__init__()
+        self.uow = uow
+
+    def handle(self, command):
+        response = self.next(command)
+        self.uow.commit()
+        return response
 
 
 def command_handler(command):

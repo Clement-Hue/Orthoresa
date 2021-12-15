@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.api.middlewares import application_exception_handler, request_validation_handler, commit_on_exit
+from app.api.middlewares import application_exception_handler, request_validation_handler, open_connexion
 from app.api.endpoints.schemas import InvalidRequest
 from app.api.routes import router
 from app.core.container import Container
@@ -37,7 +37,7 @@ def create_app():
                                               })
     fastapi.add_exception_handler(RequestValidationError, request_validation_handler)
     fastapi.add_exception_handler(ApplicationException, application_exception_handler)
-    fastapi.add_middleware(BaseHTTPMiddleware, dispatch=commit_on_exit)
+    fastapi.add_middleware(BaseHTTPMiddleware, dispatch=open_connexion)
     return fastapi
 
 

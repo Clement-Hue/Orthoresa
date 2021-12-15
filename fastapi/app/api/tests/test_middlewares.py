@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel
 from pytest_mock import MockFixture
 
-from app.api.middlewares import commit_on_exit
+from app.api.middlewares import open_connexion
 from app.api.main import application_exception_handler, request_validation_handler, fastapi
 from app.core.exceptions import ApplicationException
 from app.core.utils import has_message_error
@@ -53,44 +53,14 @@ def test_translate_pydantic_error_and_field(client):
     assert has_message_error(res, "Ce champs est requis", field="fullname.lastname")
 
 @pytest.mark.asyncio
-async def test_should_commit_on_exit(client,  mocker: MockFixture):
+async def test_shoud_close_connexion(client,  mocker: MockFixture):
     uow = mocker.MagicMock()
     res = mocker.MagicMock()
-    res.status_code = 200
     next = mocker.AsyncMock()
     next.return_value = res
     request = mocker.MagicMock()
-    request.method = "post"
-    await commit_on_exit(request, next, uow=uow)
-    uow.commit.assert_called()
+    await open_connexion(request, next, uow=uow)
     uow.close.assert_called()
 
-@pytest.mark.asyncio
-async def test_should_rollback_on_error(client, mocker: MockFixture):
-    uow = mocker.MagicMock()
-    next = mocker.AsyncMock(side_effect=HTTPException(status_code=400))
-    with pytest.raises(HTTPException):
-        await commit_on_exit(mocker.Mock(), next, uow=uow)
-    uow.commit.assert_not_called()
-    uow.close.assert_called()
 
-@pytest.mark.asyncio
-async def test_should_not_commit_when_get(client, mocker:MockFixture):
-    uow = mocker.MagicMock()
-    next = mocker.AsyncMock()
-    request = mocker.MagicMock()
-    request.method = 'get'
-    await commit_on_exit(request, next, uow=uow)
-    uow.commit.assert_not_called()
 
-@pytest.mark.asyncio
-async def test_should_not_commit_when_error(client, mocker:MockFixture):
-    uow = mocker.MagicMock()
-    next = mocker.AsyncMock()
-    res = mocker.MagicMock()
-    res.status_code = 400
-    next.return_value = res
-    request = mocker.MagicMock()
-    request.method = 'put'
-    await commit_on_exit(request, next, uow=uow)
-    uow.commit.assert_not_called()

@@ -1,6 +1,10 @@
+from dependency_injector.wiring import Provide
+from fastapi.params import Depends
+
 from .endpoints.user import doctor, patient
 from .endpoints import auth, user
 from fastapi import APIRouter
+
 
 router = APIRouter(prefix='/api')
 router.include_router(doctor.router, prefix="/doctors", tags=["doctors"])

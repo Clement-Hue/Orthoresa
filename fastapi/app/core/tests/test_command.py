@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from pytest_mock import MockerFixture
 
-from app.core.commands import CommandBus, CommandHandler, command_handler, CommandMiddlware
+from app.core.commands import CommandBus, CommandHandler, command_handler, CommandMiddleware
 
 
 def test_create_command_handler():
@@ -20,7 +20,7 @@ def test_create_command_handler():
     assert bus.dispatch(cmd) == 'work'
 
 def test_command_middleware(mocker: MockerFixture):
-    class Middleware(CommandMiddlware):
+    class Middleware(CommandMiddleware):
         def handle(self, command):
             return self.next(command)
     mid_1 = Middleware()

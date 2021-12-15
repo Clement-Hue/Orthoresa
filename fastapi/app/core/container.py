@@ -1,7 +1,7 @@
 from dependency_injector import containers, providers
 
 from app import api, modules
-from app.core.commands import CommandBus
+from app.core.commands import CommandBus, TransactionMiddleware
 from app.persistences.database import SQLADatabase
 from app.core.unit_of_work import SQLAUnitOfWork
 
@@ -19,6 +19,12 @@ class Container(containers.DeclarativeContainer):
         session_factory=db.provided.session_factory
     )
 
+    transaction_middleware = providers.Factory(
+        TransactionMiddleware,
+        uow=uow
+    )
+
     bus = providers.ContextLocalSingleton(
-        CommandBus
+        CommandBus,
+        transaction_middleware
     )

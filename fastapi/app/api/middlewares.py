@@ -39,13 +39,10 @@ async def request_validation_handler(request, exc: RequestValidationError):
 
 
 @inject
-async def commit_on_exit(request: Request, call_next: RequestResponseEndpoint, uow: SQLAUnitOfWork= Provide[Container.uow]):
+async def open_connexion(request: Request, call_next: RequestResponseEndpoint, uow: SQLAUnitOfWork= Provide[Container.uow]):
     response = None
     try:
         response = await call_next(request)
-        if request.method.lower() in ["put", "patch", "post", "delete"] and \
-            response.status_code < 400:
-            uow.commit()
     finally:
         uow.close()
     return response
