@@ -4,7 +4,8 @@ from fastapi.params import Depends
 
 from app.api.deps import get_user, AuthRoute
 from app.api.endpoints.user.schemas import UserInput, UserOutput
-from app.modules.user import UserService, User, command_bus, ChangeUserInfo
+from app.modules.user import UserService, User, ChangeUserInfo
+from app.core.commands import CommandBus
 
 router = APIRouter()
 
@@ -12,8 +13,9 @@ router = APIRouter()
 @router.put("/me", response_model=UserOutput, dependencies=[Depends(AuthRoute())],
             description="Change personal user information of the authenticated user")
 @inject
-def change_personal_info(input: UserInput, user: User = Depends(get_user)):
-    command_bus(ChangeUserInfo(user=user, **input.dict()))
+def change_personal_info(input: UserInput, user: User = Depends(get_user),
+                         command_bus: CommandBus = Depends(Provide['bus'])):
+    command_bus.dispatch(ChangeUserInfo(user=user, **input.dict()))
     return user
 
 

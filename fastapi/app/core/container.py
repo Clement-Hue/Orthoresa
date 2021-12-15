@@ -1,6 +1,7 @@
 from dependency_injector import containers, providers
 
 from app import api, modules
+from app.core.commands import CommandBus
 from app.modules.user import UserService
 from app.modules.user.doctor.service import DoctorService
 from app.persistences.database import SQLADatabase
@@ -18,6 +19,10 @@ class Container(containers.DeclarativeContainer):
     uow = providers.ContextLocalSingleton(
         SQLAUnitOfWork,
         session_factory=db.provided.session_factory
+    )
+
+    bus = providers.Factory(
+        CommandBus
     )
 
     doctor_service = providers.Factory(

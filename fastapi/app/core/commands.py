@@ -1,0 +1,48 @@
+from __future__ import annotations
+from abc import ABC
+from typing import TYPE_CHECKING,  Tuple
+from dependency_injector.wiring import inject, Provide
+if TYPE_CHECKING:
+    from app.core.unit_of_work import UnitOfWork
+
+
+class CommandHandler(ABC):
+    @inject
+    def __init__(self, uow: UnitOfWork = Provide['uow']):
+        self.uow = uow
+
+    def execute(self, command):
+        pass
+
+class CommandMiddlware(ABC):
+    def __init__(self):
+        self.next = None
+
+    def handle(self, command):
+        pass
+
+class CommandBus:
+    commands = {}
+
+    def __init__(self, *middlewares):
+        self.middlewares: Tuple[CommandMiddlware] = middlewares +  (self,)
+        for i in range(len(self.middlewares) - 1) :
+            self.middlewares[i].next = self.middlewares[i+1].handle
+
+    @classmethod
+    def subscribe(cls, handler, command):
+        cls.commands[command] = handler
+
+    def handle(self, command):
+        handler: CommandHandler = self.commands[type(command)]()
+        return handler.execute(command)
+
+    def dispatch(self, command):
+        return self.middlewares[0].handle(command)
+
+
+def command_handler(command):
+    def handler(target):
+        CommandBus.subscribe(handler=target, command=command)
+        return target
+    return handler
