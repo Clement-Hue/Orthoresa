@@ -15,7 +15,8 @@ router = APIRouter()
 
 @router.get("/", response_model=List[PatientOutput], dependencies=[Depends(AuthRoute(Doctor))],
             description=" Get all patients of the authenticated doctor. "
-            "This endpoint is only available for  <code>authenticated:doctor</code>")
+            "This endpoint is only available for  <code>authenticated:doctor</code>",
+            responses={403: {"description": "Forbidden if not a doctor"}})
 @inject
 def get_patients(user: Doctor = Depends(get_user),
                       is_active: Optional[bool] = Query(None, description="Return active or non active patients"),
@@ -25,8 +26,12 @@ def get_patients(user: Doctor = Depends(get_user),
 
 @router.post("/{patient_id}/activate", dependencies=[Depends(AuthRoute(Doctor))],
              status_code=204, description="Activate a patient who has registered in the application for "
-                         "the authenticated doctor. This endpoint is only available for  "
-                         "<code>authenticated:doctor</code>. ")
+                         "the authenticated doctor and send him an email. This endpoint is only available for  "
+                         "<code>authenticated:doctor</code>. ", responses={
+        400: {"description": "The patient is already activate"},
+        404: {"description": "The patient doesn't exist"},
+        403: {"description": "Forbidden if not a doctor"}
+    })
 @inject
 def activate_patient(patient_id: int, bus: CommandBus = Depends(Provide['bus']),
                         uow: UnitOfWork = Depends(Provide['uow'])):

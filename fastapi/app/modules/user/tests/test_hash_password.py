@@ -2,7 +2,8 @@ from pytest_mock import MockerFixture
 
 from app.core.unit_of_work import UnitOfWork
 from app.core.utils import pwd_context
-from app.modules.user import User, LoginHandler, Login
+from app.modules.user import User, Login
+from app.modules.user.handlers import LoginHandler
 
 
 def test_hashing_user_password():

@@ -12,10 +12,11 @@ router = APIRouter()
 
 
 @router.put("/me", response_model=UserOutput, dependencies=[Depends(AuthRoute())],
-            description="Change personal user information of the authenticated user")
+            description="Change personal user information of the authenticated user",
+            responses={400: {"description": "The email already exists"}})
 @inject
 def change_personal_info(input: UserInput, user: User = Depends(get_user),
-                         bus: CommandBus = Depends(Provide['bus'])):
+                         bus: CommandBus = Depends(Provide['bus']), ):
     return bus.dispatch(ChangeUserInfo(user=user, **input.dict()))
 
 

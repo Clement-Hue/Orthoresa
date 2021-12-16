@@ -11,7 +11,10 @@ router = APIRouter()
 
 @router.post('/login', response_model=Tokens,
              description="Get an access and refresh token for the user."
-                         " The user must be registered in the application")
+                         " The user must be registered in the application",
+             responses={
+                 401: {"description": "Email or password invalid"}
+             })
 @inject
 def login(input: LoginInput, bus: CommandBus = Depends(Provide['bus'])):
     return bus.dispatch(Login(**input.dict()))

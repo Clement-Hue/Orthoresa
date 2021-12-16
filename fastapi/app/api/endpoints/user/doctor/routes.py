@@ -20,7 +20,9 @@ def get_doctors(uow: UnitOfWork = Depends(Provide['uow']),
 
 
 @router.post('/', status_code=status.HTTP_201_CREATED, response_model=UserOutput,
-             description="Register a doctor in the application", )
+             description="Register a doctor in the application", responses={
+        400: {"description": "The email already exists"},
+    })
 @inject
 def register_doctor(input: UserRegistrationInput,
                     bus: CommandBus = Depends(Provide['bus'])):

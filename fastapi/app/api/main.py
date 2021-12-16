@@ -31,11 +31,7 @@ def create_app():
                            }
                       ])
     fastapi.container = container
-    fastapi.include_router(router, responses={422: {"model": InvalidRequest},
-                                              400: {'model': InvalidRequest},
-                                              403: {'model': InvalidRequest},
-                                              401: {'model': InvalidRequest},
-                                              })
+    fastapi.include_router(router, responses={422: {"model": InvalidRequest}})
     fastapi.add_exception_handler(RequestValidationError, request_validation_handler)
     fastapi.add_exception_handler(ApplicationException, application_exception_handler)
     fastapi.add_middleware(BaseHTTPMiddleware, dispatch=open_connexion)
