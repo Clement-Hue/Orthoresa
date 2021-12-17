@@ -1,6 +1,6 @@
 from dependency_injector.wiring import inject, Provide
 from fastapi import Depends
-from jwt import DecodeError, ExpiredSignatureError
+from jwt import DecodeError, ExpiredSignatureError, InvalidTokenError
 from fastapi.requests import Request
 
 from app.core.exceptions import UnAuthorized, Forbidden, NotFound
@@ -12,6 +12,7 @@ from fastapi.security import HTTPBearer
 
 def get_user(request: Request) -> User:
     return request.state.user
+
 
 class AuthRoute(HTTPBearer):
 
@@ -39,11 +40,10 @@ class AuthRoute(HTTPBearer):
             request.state.user = user
         except NotFound:
             raise UnAuthorized(message="Utilisateur inconnu", type="unknown.user")
-        except DecodeError:
-            raise UnAuthorized(message="Token invalide", type="invalid.token")
         except ExpiredSignatureError:
             raise UnAuthorized(message="Token expiré", type="expired.token")
-
+        except InvalidTokenError:
+            raise UnAuthorized(message="Token invalide", type="invalid.token")
 
     def is_allowed_user(self, user: User):
         if not self.user_types:
