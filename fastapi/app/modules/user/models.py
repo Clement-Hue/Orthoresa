@@ -1,6 +1,7 @@
 from enum import Enum
 
-from app.core.events import emit, EmailChanged
+from app.core.events import emit
+from app.modules.user.events import EmailChanged
 from app.core.exceptions import AlreadyActivated
 from app.core.utils import pwd_context
 

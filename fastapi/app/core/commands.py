@@ -4,6 +4,8 @@ from typing import TYPE_CHECKING,  Tuple
 from dependency_injector.wiring import inject, Provide
 from sqlalchemy.orm.exc import DetachedInstanceError
 
+from app.core.emails.service import EmailService
+
 if TYPE_CHECKING:
     from app.core.unit_of_work import UnitOfWork, SQLAUnitOfWork
 
@@ -26,7 +28,8 @@ class CommandMiddleware(ABC):
 class CommandBus:
     commands = {}
 
-    def __init__(self, *middlewares):
+    def __init__(self, *middlewares, email_service: EmailService = Provide['email_service']):
+        self.email_service = email_service
         self.middlewares: Tuple[CommandMiddleware] = middlewares + (self,)
         for i in range(len(self.middlewares) - 1) :
             self.middlewares[i].next = self.middlewares[i+1].handle
@@ -40,7 +43,9 @@ class CommandBus:
         return handler.execute(command)
 
     def dispatch(self, command):
-        return self.middlewares[0].handle(command)
+        res = self.middlewares[0].handle(command)
+        self.email_service.proceed()
+        return res
 
 class TransactionMiddleware(CommandMiddleware):
     def __init__(self, uow: SQLAUnitOfWork):

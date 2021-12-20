@@ -1,17 +1,12 @@
 from dataclasses import dataclass
 from typing import Callable
 
-
 handlers = {}
 
 
 def event(target):
     handlers[target] = {}
     return dataclass(target)
-
-@event
-class EmailChanged:
-    value: str
 
 
 def add_handler(event, func: Callable):

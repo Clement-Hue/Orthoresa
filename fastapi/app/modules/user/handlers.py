@@ -3,7 +3,8 @@ from __future__ import annotations
 from dependency_injector.wiring import inject, Provide
 
 from app.core.commands import command_handler, CommandHandler
-from app.core.events import EmailChanged, event_handler
+from app.core.events import event_handler
+from app.modules.user.events import EmailChanged
 from app.core.exceptions import UnAuthorized
 from app.core.tokens import RefreshToken
 from app.core.unit_of_work import UnitOfWork
