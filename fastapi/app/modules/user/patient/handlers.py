@@ -10,7 +10,14 @@ from app.modules.user.patient.commands import ActivatePatient
 @inject
 def patient_activated_handler(event: PatientActivated, email_service: EmailService = Provide['email_service']):
     email_service.new_email(to=event.patient.email, template_name='activation_email.html', data={
-        "doctor": event.patient.details.doctor
+        "doctor": {
+            "firstname": event.patient.details.doctor.firstname,
+            "lastname": event.patient.details.doctor.lastname,
+        },
+        "patient": {
+            "firstname": event.patient.firstname,
+            "lastname": event.patient.lastname
+        }
     })
 
 @command_handler(command=ActivatePatient)

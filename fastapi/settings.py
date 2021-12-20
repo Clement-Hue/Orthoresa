@@ -8,6 +8,7 @@ from pydantic.schema import timedelta
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = 'Orthoresa'
+    DOMAIN: str = "orthoresa.fr"
     SECRET_KEY: str
     LOCAL = 'fr_FR'
     MODE: Literal['test', 'dev', 'prod'] = "test" if "pytest" in sys.modules else 'dev'
@@ -17,6 +18,9 @@ class Settings(BaseSettings):
     MYSQL_PASSWORD: str
     MYSQL_HOST: str
     MYSQL_DATABASE: str
+
+    CELERY_BROKER_URL: str = "redis://"
+
 
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))

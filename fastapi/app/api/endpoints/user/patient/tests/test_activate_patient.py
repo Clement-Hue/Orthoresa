@@ -14,16 +14,22 @@ def test_unauthenticated_to_activate(client):
     res = client.post(fastapi.url_path_for("activate_patient", patient_id=1))
     assert res.status_code == 401
 
+
 def test_activating_patient(auth_client, db: TestSession, mocker: MockerFixture):
+    doctor = DoctorFactory()
+    pat: Patient = PatientFactory(is_active=False, details__doctor=doctor)
+    res = auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
+    assert res.status_code == 204
+    db.refresh(pat)
+    assert pat.is_active == True
+
+def test_send_email(auth_client, db: TestSession, mocker: MockerFixture):
     doctor = DoctorFactory()
     pat: Patient = PatientFactory(is_active=False, details__doctor=doctor)
     email_service = mocker.MagicMock()
     with fastapi.container.email_service.override(email_service):
-        res = auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
+        auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
     assert email_service.new_email.call_args.kwargs['to'] == pat.email
-    assert res.status_code == 204
-    db.refresh(pat)
-    assert pat.is_active == True
 
 
 def test_already_activate_patient(auth_client, db: TestSession):

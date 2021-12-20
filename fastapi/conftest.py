@@ -48,6 +48,9 @@ class SQLATestSession(TestSession):
 def db(sqla_session):
     yield SQLATestSession(sqla_sesssion=sqla_session)
 
+@pytest.fixture(autouse=True, scope="session")
+def set_test_settings():
+    settings.CELERY_BROKER_URL = 'memory://'
 
 @pytest.fixture()
 def client(session_factory, sqla_session):
