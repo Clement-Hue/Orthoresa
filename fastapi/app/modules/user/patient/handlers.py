@@ -6,7 +6,8 @@ from app.core.events import event_handler
 from app.modules.user import PatientActivated
 from app.modules.user.patient.commands import ActivatePatient
 
-@event_handler(event=PatientActivated)
+
+@event_handler(event=PatientActivated, after_command=True)
 @inject
 def patient_activated_handler(event: PatientActivated, email_service: EmailService = Provide['email_service']):
     email_service.new_email(to=event.patient.email, template_name='activation_email.html', data={
@@ -19,6 +20,7 @@ def patient_activated_handler(event: PatientActivated, email_service: EmailServi
             "lastname": event.patient.lastname
         }
     })
+
 
 @command_handler(command=ActivatePatient)
 class ActivatePatientHandler(CommandHandler):

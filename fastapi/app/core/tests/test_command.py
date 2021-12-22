@@ -43,14 +43,3 @@ def test_command_middleware(mocker: MockerFixture, Command):
     spy_mid_2.assert_called_with(cmd)
 
 
-def test_proceed_email(mocker: MockerFixture, Command):
-    email_service = mocker.MagicMock()
-    bus = CommandBus(email_service=email_service)
-    @command_handler(Command)
-    class Handler(CommandHandler):
-        def execute(self, command):
-            return "work"
-
-    cmd = Command(value="test")
-    bus.dispatch(cmd)
-    email_service.proceed.assert_called()

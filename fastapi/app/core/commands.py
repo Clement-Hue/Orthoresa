@@ -5,6 +5,7 @@ from dependency_injector.wiring import inject, Provide
 from sqlalchemy.orm.exc import DetachedInstanceError
 
 from app.core.emails.service import EmailService
+from app.core.events import publish_queue, event_queue, init_event_queue
 
 if TYPE_CHECKING:
     from app.core.unit_of_work import UnitOfWork, SQLAUnitOfWork
@@ -28,8 +29,7 @@ class CommandMiddleware(ABC):
 class CommandBus:
     commands = {}
 
-    def __init__(self, *middlewares, email_service: EmailService = Provide['email_service']):
-        self.email_service = email_service
+    def __init__(self, *middlewares):
         self.middlewares: Tuple[CommandMiddleware] = middlewares + (self,)
         for i in range(len(self.middlewares) - 1) :
             self.middlewares[i].next = self.middlewares[i+1].handle
@@ -39,12 +39,14 @@ class CommandBus:
         cls.commands[command] = handler
 
     def handle(self, command):
+        init_event_queue()
         handler: CommandHandler = self.commands[type(command)]()
-        return handler.execute(command)
+        res = handler.execute(command)
+        publish_queue()
+        return res
 
     def dispatch(self, command):
         res = self.middlewares[0].handle(command)
-        self.email_service.proceed()
         return res
 
 class TransactionMiddleware(CommandMiddleware):

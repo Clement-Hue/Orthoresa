@@ -1,6 +1,6 @@
 import sys
 import os
-from typing import Literal
+from typing import Literal, List
 
 from pydantic import BaseSettings
 from pydantic.schema import timedelta

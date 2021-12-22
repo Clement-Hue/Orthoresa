@@ -1,6 +1,7 @@
 from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
+from app.core.unit_of_work import SQLAUnitOfWork
 from app.core.utils import TestSession, has_type_error
 from app.modules.user import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
@@ -15,7 +16,7 @@ def test_unauthenticated_to_activate(client):
     assert res.status_code == 401
 
 
-def test_activating_patient(auth_client, db: TestSession, mocker: MockerFixture):
+def test_activating_patient(auth_client, db: TestSession):
     doctor = DoctorFactory()
     pat: Patient = PatientFactory(is_active=False, details__doctor=doctor)
     res = auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
@@ -30,7 +31,7 @@ def test_send_email(auth_client, db: TestSession, mocker: MockerFixture):
     with fastapi.container.email_service.override(email_service):
         auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
     assert email_service.new_email.call_args.kwargs['to'] == pat.email
-
+    assert email_service.new_email.call_args.kwargs['template_name'] == "activation_email.html"
 
 def test_already_activate_patient(auth_client, db: TestSession):
     doctor = DoctorFactory()
