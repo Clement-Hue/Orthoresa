@@ -1,58 +1,68 @@
+import asyncio
+
 import pytest
 from pytest_mock import MockerFixture
-from app.core.events import event, init_event_queue
 
-from app.core.events import add_handler, event, emit, handlers, remove_handler, publish_queue, event_queue, \
-    event_handler
+from app.core.events import EventBus
 
 
 def test_create_event():
     class FalseEvent:
         pass
+
     with pytest.raises(KeyError):
-        assert handlers[FalseEvent]
-    @event
+        assert EventBus.handlers[FalseEvent]
+
+    @EventBus.event
     class CustomEvent:
         pass
-    assert handlers[CustomEvent] == {}
+
+    assert EventBus.handlers[CustomEvent] == {}
+
 
 def test_handler(mocker: MockerFixture):
     handler = mocker.MagicMock(__name__="handler")
-    @event
+
+    @EventBus.event
     class CustomEvent:
         pass
-    add_handler(CustomEvent, handler)
+    event_bus = EventBus()
+    event_bus.add_handler(CustomEvent, handler)
     custom_event = CustomEvent()
-    emit(custom_event)
+    event_bus.emit(custom_event)
     handler.assert_called_with(custom_event)
 
 
 def test_event_queue(mocker: MockerFixture):
     handler = mocker.MagicMock(__name__="handler")
-    @event
+
+    @EventBus.event
     class CustomEvent:
         pass
-    add_handler(CustomEvent, handler, after_command=True)
+    event_bus = EventBus()
+    event_bus.add_handler(CustomEvent, handler, on_publish=True)
     e1 = CustomEvent()
     e2 = CustomEvent()
-    emit(e1)
-    emit(e2)
+    event_bus.emit(e1)
+    event_bus.emit(e2)
     handler.assert_not_called()
-    publish_queue()
+    event_bus.publish_queue()
     assert handler.call_count == 2
-    assert event_queue.get() == []
+    assert event_bus.queue == []
 
 
 def test_event_handler_decorator():
-    @event
+    @EventBus.event
     class CustomEvent:
         pass
-    @event_handler(CustomEvent, after_command=True)
+
+    @EventBus.handler(CustomEvent, on_publish=True)
     def handler(event):
         pass
-    assert event_queue.get() == []
+
+    event_bus = EventBus()
     e = CustomEvent()
-    emit(e)
-    assert event_queue.get() == [e]
-    publish_queue()
-    assert event_queue.get() == []
+    event_bus.emit(e)
+    assert event_bus.queue == [e]
+    event_bus.publish_queue()
+    assert event_bus.queue == []

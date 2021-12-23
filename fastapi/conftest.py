@@ -118,12 +118,11 @@ def session_factory(connection):
     return sessionmaker(bind=connection, autoflush=False)
 
 @pytest.fixture()
-def sqla_session(request, connection, transaction, session_factory, factories):
+def sqla_session(request, transaction, session_factory, factories):
     session = session_factory()
     for factory in factories:
         factory._meta.sqlalchemy_session = session
         factory._meta.sqlalchemy_session_persistence = "commit"
-
 
     yield session
     session.close()

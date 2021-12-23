@@ -1,48 +1,64 @@
-from _contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Callable, List
+from typing import Callable
 
-handlers = {}
-event_queue = ContextVar("event_queue", default=[])
-
-
-def event(target):
-    handlers[target] = {}
-    return dataclass(target)
+from dependency_injector.wiring import Provide, inject
+from sqlalchemy import orm
 
 
-def add_handler(event, func: Callable, after_command=False):
-    handlers[event][func.__name__] = {"func": func, "postpone": after_command}
+class EventBus:
+    handlers = {}
+
+    def __init__(self):
+        self.queue = []
+
+    @classmethod
+    def event(cls, target):
+        cls.handlers[target] = {}
+        return dataclass(target)
+
+    @classmethod
+    def add_handler(cls, event, func: Callable, on_publish=False):
+        cls.handlers[event][func.__name__] = {"func": func, "on_publish": on_publish}
+
+    @classmethod
+    def remove_handler(cls, event, func: Callable):
+        cls.handlers[event][func.__name__] = None
+
+    @classmethod
+    def handler(cls, event, on_publish=False):
+        def decorate(func: Callable):
+            cls.add_handler(event, func, on_publish)
+            return func
+
+        return decorate
+
+    def emit(self, event):
+        for name, handler in self.handlers[type(event)].items():
+            if handler is not None:
+                if handler['on_publish']:
+                    self.queue.append(event)
+                else:
+                    handler['func'](event)
 
 
-def remove_handler(event, func: Callable):
-    handlers[event][func.__name__] = None
+    def publish_queue(self):
+        for event in self.queue:
+            for name, handler in self.handlers[type(event)].items():
+                if handler is not None and handler['on_publish']:
+                    handler['func'](event)
+        self.queue = []
 
 
-def event_handler(event, after_command=False):
-    def decorate(func: Callable):
-        add_handler(event, func, after_command)
-        return func
+class EventBusMixin:
+    @inject
+    def __init__(self, event_bus: EventBus = Provide["event_bus"]):
+        self.event_bus = event_bus
 
-    return decorate
-
-def init_event_queue():
-    event_queue.set([])
-
-def emit(event):
-    for name, handler in handlers[type(event)].items():
-        if handler is not None:
-            if handler['postpone']:
-                queue = event_queue.get()
-                queue.append(event)
-                event_queue.set(queue)
-            else:
-                handler['func'](event)
-
-
-def publish_queue():
-    for event in event_queue.get():
-        for name, handler in handlers[type(event)].items():
-            if handler is not None and handler['postpone']:
-                handler['func'](event)
-    init_event_queue()
+    @orm.reconstructor
+    @inject
+    def init_on_load(self, event_bus: EventBus = Provide["event_bus"]):
+        """
+        SQLAlchemy specific, allow sqla to init event_bus when objects are
+        fetched from the db
+        """
+        self.event_bus = event_bus

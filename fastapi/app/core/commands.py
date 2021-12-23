@@ -2,10 +2,7 @@ from __future__ import annotations
 from abc import ABC
 from typing import TYPE_CHECKING,  Tuple
 from dependency_injector.wiring import inject, Provide
-from sqlalchemy.orm.exc import DetachedInstanceError
-
-from app.core.emails.service import EmailService
-from app.core.events import publish_queue, event_queue, init_event_queue
+from app.core.events import EventBus
 
 if TYPE_CHECKING:
     from app.core.unit_of_work import UnitOfWork, SQLAUnitOfWork
@@ -29,7 +26,8 @@ class CommandMiddleware(ABC):
 class CommandBus:
     commands = {}
 
-    def __init__(self, *middlewares):
+    def __init__(self, *middlewares, event_bus: EventBus = Provide["event_bus"]):
+        self.event_bus = event_bus
         self.middlewares: Tuple[CommandMiddleware] = middlewares + (self,)
         for i in range(len(self.middlewares) - 1) :
             self.middlewares[i].next = self.middlewares[i+1].handle
@@ -39,10 +37,9 @@ class CommandBus:
         cls.commands[command] = handler
 
     def handle(self, command):
-        init_event_queue()
         handler: CommandHandler = self.commands[type(command)]()
         res = handler.execute(command)
-        publish_queue()
+        self.event_bus.publish_queue()
         return res
 
     def dispatch(self, command):

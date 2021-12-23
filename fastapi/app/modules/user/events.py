@@ -1,6 +1,6 @@
-from app.core.events import event
+from app.core.events import EventBus
 
 
-@event
+@EventBus.event
 class EmailChanged:
     value: str

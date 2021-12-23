@@ -3,7 +3,7 @@ from __future__ import annotations
 from dependency_injector.wiring import inject, Provide
 
 from app.core.commands import command_handler, CommandHandler
-from app.core.events import event_handler
+from app.core.events import EventBus
 from app.modules.user.events import EmailChanged
 from app.core.exceptions import UnAuthorized
 from app.core.tokens import RefreshToken
@@ -12,7 +12,7 @@ from app.core.utils import pwd_context
 from app.modules.user.commands import DeleteAccount, Login, User, ChangeUserInfo
 
 
-@event_handler(event=EmailChanged)
+@EventBus.handler(event=EmailChanged)
 @inject
 def verify_email_uniqueness(event: EmailChanged, uow: UnitOfWork = Provide["uow"]):
     uow.user.verify_email_uniqueness(event.value)
