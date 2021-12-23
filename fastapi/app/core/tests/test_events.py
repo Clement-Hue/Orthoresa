@@ -11,13 +11,13 @@ def test_create_event():
         pass
 
     with pytest.raises(KeyError):
-        assert EventBus.handlers[FalseEvent]
+        assert EventBus.events[FalseEvent]
 
     @EventBus.event
     class CustomEvent:
         pass
 
-    assert EventBus.handlers[CustomEvent] == {}
+    assert EventBus.events[CustomEvent] == {}
 
 
 def test_handler(mocker: MockerFixture):
@@ -27,7 +27,7 @@ def test_handler(mocker: MockerFixture):
     class CustomEvent:
         pass
     event_bus = EventBus()
-    event_bus.add_handler(CustomEvent, handler)
+    event_bus.subscribe(CustomEvent, handler)
     custom_event = CustomEvent()
     event_bus.emit(custom_event)
     handler.assert_called_with(custom_event)
@@ -40,13 +40,13 @@ def test_event_queue(mocker: MockerFixture):
     class CustomEvent:
         pass
     event_bus = EventBus()
-    event_bus.add_handler(CustomEvent, handler, on_publish=True)
+    event_bus.subscribe(CustomEvent, handler, on_publish=True)
     e1 = CustomEvent()
     e2 = CustomEvent()
     event_bus.emit(e1)
     event_bus.emit(e2)
     handler.assert_not_called()
-    event_bus.publish_queue()
+    event_bus.publish_events()
     assert handler.call_count == 2
     assert event_bus.queue == []
 
@@ -64,5 +64,5 @@ def test_event_handler_decorator():
     e = CustomEvent()
     event_bus.emit(e)
     assert event_bus.queue == [e]
-    event_bus.publish_queue()
+    event_bus.publish_events()
     assert event_bus.queue == []

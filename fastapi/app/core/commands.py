@@ -48,7 +48,7 @@ class CommandBus:
     def handle(self, command):
         handler: CommandHandler = self.commands[type(command)]()
         res = handler.execute(command)
-        self.event_bus.publish_queue()
+        self.event_bus.publish_events()
         return res
 
     def dispatch(self, command):
