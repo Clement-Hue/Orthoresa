@@ -1,10 +1,10 @@
-from app.core.commands import CommandHandler, command_handler
+from app.core.commands import CommandHandler, CommandBus
 from .commands import RegisterDoctor
 from .models import Doctor, Schedule, Setting
 from datetime import datetime
 
 
-@command_handler(RegisterDoctor)
+@CommandBus.handler(RegisterDoctor)
 class RegisterDoctorHandler(CommandHandler):
     def execute(self, cmd: RegisterDoctor):
         doctor = Doctor(firstname=cmd.firstname, lastname=cmd.lastname, email=cmd.email,

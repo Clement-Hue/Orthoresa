@@ -16,7 +16,6 @@ class Container(containers.DeclarativeContainer):
         SQLADatabase,
     )
 
-
     uow = providers.ContextLocalSingleton(
         SQLAUnitOfWork,
         session_factory=db.provided.session_factory

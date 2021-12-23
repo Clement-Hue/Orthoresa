@@ -1,6 +1,6 @@
 from dependency_injector.wiring import Provide, inject
 
-from app.core.commands import CommandHandler, command_handler
+from app.core.commands import CommandHandler, CommandBus
 from app.core.emails.service import EmailService
 from app.core.events import EventBus
 from app.modules.user import PatientActivated
@@ -22,7 +22,7 @@ def patient_activated_handler(event: PatientActivated, email_service: EmailServi
     })
 
 
-@command_handler(command=ActivatePatient)
+@CommandBus.handler(command=ActivatePatient)
 class ActivatePatientHandler(CommandHandler):
     def execute(self, cmd: ActivatePatient):
         cmd.patient.activate()

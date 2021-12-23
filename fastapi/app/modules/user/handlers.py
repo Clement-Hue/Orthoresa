@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dependency_injector.wiring import inject, Provide
 
-from app.core.commands import command_handler, CommandHandler
+from app.core.commands import CommandBus, CommandHandler
 from app.core.events import EventBus
 from app.modules.user.events import EmailChanged
 from app.core.exceptions import UnAuthorized
@@ -18,13 +18,13 @@ def verify_email_uniqueness(event: EmailChanged, uow: UnitOfWork = Provide["uow"
     uow.user.verify_email_uniqueness(event.value)
 
 
-@command_handler(DeleteAccount)
+@CommandBus.handler(DeleteAccount)
 class DeleteAccountHandler(CommandHandler):
     def execute(self, command):
         self.uow.user.delete(command.user)
 
 
-@command_handler(Login)
+@CommandBus.handler(Login)
 class LoginHandler(CommandHandler):
     def execute(self, command: Login):
         email, password = command.email, command.password
@@ -43,7 +43,7 @@ class LoginHandler(CommandHandler):
             user.password = new_hash
 
 
-@command_handler(ChangeUserInfo)
+@CommandBus.handler(ChangeUserInfo)
 class ChangeUserInfoHandler(CommandHandler):
     def execute(self, command: ChangeUserInfo):
         user = command.user

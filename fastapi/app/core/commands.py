@@ -33,6 +33,15 @@ class CommandBus:
             self.middlewares[i].next = self.middlewares[i+1].handle
 
     @classmethod
+    def handler(cls, command):
+        def handler(target):
+            cls.subscribe(handler=target, command=command)
+            return target
+
+        return handler
+
+
+    @classmethod
     def subscribe(cls, handler, command):
         cls.commands[command] = handler
 
@@ -56,9 +65,3 @@ class TransactionMiddleware(CommandMiddleware):
         self.uow.commit()
         return response
 
-
-def command_handler(command):
-    def handler(target):
-        CommandBus.subscribe(handler=target, command=command)
-        return target
-    return handler

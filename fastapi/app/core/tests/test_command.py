@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import pytest
 from pytest_mock import MockerFixture
 
-from app.core.commands import CommandBus, CommandHandler, command_handler, CommandMiddleware
+from app.core.commands import CommandBus, CommandHandler, CommandMiddleware
 
 @pytest.fixture
 def Command():
@@ -15,7 +15,7 @@ def Command():
 def test_create_command_handler(Command):
     bus = CommandBus()
 
-    @command_handler(Command)
+    @CommandBus.handler(Command)
     class Handler(CommandHandler):
         def execute(self, command):
             return "work"
@@ -32,7 +32,7 @@ def test_command_middleware(mocker: MockerFixture, Command):
     spy_mid_1 = mocker.spy(mid_1, "handle")
     spy_mid_2 = mocker.spy(mid_2, "handle")
     bus = CommandBus(mid_1, mid_2)
-    @command_handler(Command)
+    @CommandBus.handler(Command)
     class Handler(CommandHandler):
         def execute(self, command):
             return 'work'
