@@ -1,8 +1,10 @@
+import pytest
+from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 
 from app.modules.user import Doctor, User, Patient, Details
-from app.persistences.orm.factories import DetailsFactory
+from app.persistences.orm.factories import DetailsFactory, DoctorFactory, RdvFactory, AbsenceFactory
 
 
 def test_mapping_patient(sqla_session: Session, insert_patient,insert_ortho, insert_details, insert_rdv):
@@ -50,3 +52,11 @@ def test_mapping_patient_details(sqla_session: Session,insert_ortho,insert_patie
 def test_duration_type(sqla_session: Session):
     details = DetailsFactory()
     assert details.rdv_duration == timedelta(minutes=30)
+
+def test_delete_cascade_abs_doctor(sqla_session: Session):
+    doctor = DoctorFactory()
+    abs = AbsenceFactory(doctor=doctor)
+    sqla_session.delete(doctor)
+    sqla_session.commit()
+    with pytest.raises(InvalidRequestError):
+        sqla_session.refresh(abs)

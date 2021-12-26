@@ -1,6 +1,6 @@
 from abc import abstractmethod
 
-from app.core.exceptions import AlreadyExistEmail, NotFound
+from app.core.exceptions import AlreadyExistEmail, NotFoundUser
 from app.modules.user.models import User
 from app.modules.repository import SQLABaseRepository, BaseRepository
 
@@ -12,7 +12,7 @@ class UserRepository(BaseRepository):
         pass
 
     @abstractmethod
-    def get_user(self, id: int) -> User:
+    def get_user(self, id: int):
         """
         Get the user data from the database
         :param id: id of the user
@@ -42,7 +42,7 @@ class SQLAUserRepository(UserRepository, SQLABaseRepository):
         return self.session.query(User).filter_by(_email=email).first()
 
     def get_user(self, id: int) -> User:
-        user =  self.session.query(User).filter_by(id=id).first()
+        user =  self.session.query(User).get(id)
         if not user:
-            raise NotFound(message="Cet utilisateur n'existe pas", type="not_found.user")
+            raise NotFoundUser()
         return user

@@ -1,6 +1,9 @@
+from pydantic import Field
 from pydantic.schema import timedelta
+from strawberry.exceptions import FieldWithResolverAndDefaultValueError
 
-from app.api.endpoints.user.schemas import UserOutput
+from app.api.endpoints.user.schemas import UserOutput, BaseUser
+from app.api.validators import Password
 from app.modules.user import Patient
 
 
@@ -19,3 +22,7 @@ class PatientOutput(UserOutput):
                 "email": pat.email,
                 "rdv_duration": pat.details.rdv_duration,
                 "pseudo": pat.details.pseudo})
+
+class PatientRegistrationInput(BaseUser):
+    doctor: int = Field(..., description="id of the doctor of the patient")
+    password: Password

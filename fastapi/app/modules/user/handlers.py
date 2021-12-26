@@ -4,12 +4,13 @@ from dependency_injector.wiring import inject, Provide
 
 from app.core.commands import CommandBus, CommandHandler
 from app.core.events import EventBus
+from app.modules.user import ChangePassword
 from app.modules.user.events import EmailChanged
-from app.core.exceptions import UnAuthorized
+from app.core.exceptions import UnAuthorized, InvalidCurrentPassword
 from app.core.tokens import RefreshToken
 from app.core.unit_of_work import UnitOfWork
-from app.core.utils import pwd_context
-from app.modules.user.commands import DeleteAccount, Login, User, ChangeUserInfo
+from app.modules.user.commands import DeleteAccount, Login, ChangeUserInfo
+from app.modules.user.utils import update_user_password
 
 
 @EventBus.handler(event=EmailChanged)
@@ -33,14 +34,9 @@ class LoginHandler(CommandHandler):
             raise UnAuthorized(message="Cette adresse email n'est pas enregistré", type="unknown.email")
         if not user.verify_password(password):
             raise UnAuthorized(message="Mot de passe incorrect", type="invalid.password")
-        self.update_user_password(user=user, plain_password=password)
+        update_user_password(user=user, plain_password=password)
         refresh = RefreshToken.create(user)
         return {"refresh": str(refresh), 'access': str(refresh.access_token)}
-
-    def update_user_password(self, user:User, plain_password: str):
-        valid, new_hash = pwd_context.verify_and_update(plain_password, user.password)
-        if valid and new_hash:
-            user.password = new_hash
 
 
 @CommandBus.handler(ChangeUserInfo)
@@ -52,3 +48,10 @@ class ChangeUserInfoHandler(CommandHandler):
         user.email = command.email
         user.phone_number = command.phone_number
         return user
+
+@CommandBus.handler(ChangePassword)
+class ChangePasswordHandler(CommandHandler):
+    def execute(self, cmd: ChangePassword):
+        if not cmd.user.verify_password(cmd.old_password):
+            raise InvalidCurrentPassword()
+        cmd.user.set_password(cmd.password)

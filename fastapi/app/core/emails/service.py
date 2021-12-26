@@ -10,8 +10,7 @@ app.config_from_object(settings, namespace="CELERY")
 env = Environment(loader=PackageLoader("app.core.emails"), autoescape=select_autoescape())
 
 class EmailService:
-    queue = []
-    def new_email(self, to: str, template_name: str, data: dict):
+    def send(self, to: str, template_name: str, data: dict):
         """
         Add an email to the queue, the emails will be sent once proceed is called
         """
@@ -24,9 +23,3 @@ class EmailService:
             template.render(context)
 
         send_mail.delay(to=to, context=context, template_name=template_name)
-
-    def proceed(self):
-        """
-        Send all email added to the queue
-        """
-        pass

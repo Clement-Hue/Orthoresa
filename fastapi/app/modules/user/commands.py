@@ -21,3 +21,9 @@ class ChangeUserInfo:
     email: str
     phone_number: str
     user: User
+
+@dataclass
+class ChangePassword:
+    user: User
+    old_password: str
+    password: str

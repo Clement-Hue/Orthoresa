@@ -38,23 +38,23 @@ def test_register_doctor(client, db: TestSession):
         "email": "finge@hotmail.fr", "password": "Password123!",
     })
     assert res.status_code == 201
-    user: Doctor = db.get_last(Doctor)
+    doctor: Doctor = db.get_last(Doctor)
     schedule = db.get_all(Schedule)
     assert len(schedule) == 6
-    assert user.setting.open_week == 3
-    assert user.firstname == "Pierre"
-    assert user.lastname == "Finge"
-    assert user.email == "finge@hotmail.fr"
-    assert user.verify_password("Password123!")
+    assert doctor.setting.open_week == 3
+    assert doctor.firstname == "Pierre"
+    assert doctor.lastname == "Finge"
+    assert doctor.is_active == False
+    assert doctor.email == "finge@hotmail.fr"
+    assert doctor.verify_password("Password123!")
     for day in ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']:
-        assert getattr(user.setting, day).start == time(9)
-        assert getattr(user.setting, day).start_break == time(12)
-        assert getattr(user.setting, day).end_break == time(14)
-        assert getattr(user.setting, day).end == time(17)
-    assert user.subscription_date == datetime(2021, 1, 1)
+        assert getattr(doctor.setting, day).start == time(9)
+        assert getattr(doctor.setting, day).start_break == time(12)
+        assert getattr(doctor.setting, day).end_break == time(14)
+        assert getattr(doctor.setting, day).end == time(17)
+    assert doctor.subscription_date == datetime(2021, 1, 1)
 
 
-@freeze_time("2021-01-01")
 def test_register_doctor_response(client, db: TestSession):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",

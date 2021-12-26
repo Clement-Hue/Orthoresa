@@ -4,6 +4,7 @@ from app.core.unit_of_work import UnitOfWork
 from app.core.utils import pwd_context
 from app.modules.user import User, Login
 from app.modules.user.handlers import LoginHandler
+from app.modules.user.utils import update_user_password
 
 
 def test_hashing_user_password():
@@ -22,7 +23,7 @@ def test_django_password(mocker: MockerFixture):
     user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr")
     user.password = "pbkdf2_sha256$216000$1bsCy9b3Giyi$rgloRKlvtTrkfdi5iBz/tkceSWn0RB7g50XaW/7NiMA="
     assert user.verify_password("sisole") is True
-    login_handler.update_user_password(user, "sisole")
+    update_user_password(user, "sisole")
     assert pwd_context.identify(user.password) == "pbkdf2_sha256"
     assert user.verify_password("sisole") is True
 

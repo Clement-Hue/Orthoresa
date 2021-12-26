@@ -6,6 +6,9 @@ class ApplicationException(Exception):
         self.message = message
         self.type = type
 
+class InvalidCurrentPassword(ApplicationException):
+    def __init__(self):
+        super().__init__("Le mot de passe actuel est incorrect", type="invalid.current_password")
 
 
 class UnAuthorized(ApplicationException):
@@ -27,6 +30,14 @@ class NotFound(ApplicationException):
 
     def __init__(self, message="Ressource non trouvé", type="not_found"):
         super().__init__(message=message, type=type)
+
+class NotFoundUser(NotFound):
+    def __init__(self):
+        super().__init__(message="Cet utilisateur n'existe pas", type="not_found.user")
+
+class NotFoundDoctor(NotFound):
+    def __init__(self):
+        super().__init__(message="Ce docteur n'existe pas", type="not_found.doctor")
 
 class AlreadyExistEmail(ApplicationException):
     def __init__(self):

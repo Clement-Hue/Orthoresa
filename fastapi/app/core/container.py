@@ -21,7 +21,7 @@ class Container(containers.DeclarativeContainer):
         session_factory=db.provided.session_factory
     )
 
-    email_service = providers.ContextLocalSingleton(
+    email_service = providers.Singleton(
         EmailService
     )
 
@@ -34,7 +34,7 @@ class Container(containers.DeclarativeContainer):
         uow=uow
     )
 
-    bus = providers.ContextLocalSingleton(
+    command_bus = providers.ContextLocalSingleton(
         CommandBus,
         transaction_middleware
     )

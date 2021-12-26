@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, status, Query
 from app.core.commands import CommandBus
 from app.core.unit_of_work import UnitOfWork
 from app.modules.user import RegisterDoctor
-from app.api.endpoints.user.schemas import UserOutput, UserRegistrationInput
+from app.api.endpoints.user.schemas import UserOutput
+from app.api.endpoints.user.doctor.schemas import DoctorRegistrationInput
 
 router = APIRouter()
 
@@ -24,6 +25,6 @@ def get_doctors(uow: UnitOfWork = Depends(Provide['uow']),
         400: {"description": "The email already exists"},
     })
 @inject
-def register_doctor(input: UserRegistrationInput,
-                    bus: CommandBus = Depends(Provide['bus'])):
+def register_doctor(input: DoctorRegistrationInput,
+                    bus: CommandBus = Depends(Provide['command_bus'])):
     return bus.dispatch(RegisterDoctor(**input.dict()))

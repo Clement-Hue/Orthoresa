@@ -21,8 +21,9 @@ class UserOutput(BaseUser):
         orm_mode = True
 
 
-class UserRegistrationInput(BaseUser):
-    password: Password
-
 class UserInput(BaseUser):
     pass
+
+class ChangePasswordInput(CamelCaseModel):
+    old_password: str
+    password: Password

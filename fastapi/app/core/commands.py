@@ -52,8 +52,14 @@ class CommandBus:
         return res
 
     def dispatch(self, command):
+        """
+        Resolve and execute a handler associate to the command
+        :param command: command to execute
+        :return: the result of the handler
+        """
         res = self.middlewares[0].handle(command)
         return res
+
 
 class TransactionMiddleware(CommandMiddleware):
     def __init__(self, uow: SQLAUnitOfWork):

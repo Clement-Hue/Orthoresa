@@ -21,7 +21,7 @@ class Patient(User):
 
 
 class Details:
-    def __init__(self, rdv_duration: timedelta, pseudo: str, patient: Patient, doctor: Doctor):
+    def __init__(self, rdv_duration: timedelta, pseudo: str, doctor: Doctor, patient: Patient = None ):
         self.rdv_duration = rdv_duration
         self.pseudo = pseudo
         self.patient = patient

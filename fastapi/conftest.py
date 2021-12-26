@@ -16,6 +16,7 @@ from app.persistences.orm.factories import DetailsFactory, PatientFactory, RdvFa
     ScheduleFactory, SettingFactory, UserFactory
 from settings import settings
 
+
 class SQLATestDatabase():
     def __init__(self, session_factory):
         self.session_factory = session_factory
@@ -44,19 +45,23 @@ class SQLATestSession(TestSession):
     def refresh(self, entity):
         self.session.refresh(entity)
 
+
 @pytest.fixture()
 def db(sqla_session):
     yield SQLATestSession(sqla_sesssion=sqla_session)
 
+
 @pytest.fixture(autouse=True, scope="session")
 def set_test_settings():
     settings.CELERY_BROKER_URL = 'memory://'
+
 
 @pytest.fixture()
 def client(session_factory, sqla_session):
     db = SQLATestDatabase(session_factory=session_factory)
     fastapi.container.db.override(db)
     return TestClient(fastapi)
+
 
 @pytest.fixture()
 def auth_client(client):
@@ -66,9 +71,11 @@ def auth_client(client):
         return client
     return inner
 
+
 @pytest.fixture(scope="session")
 def db_url():
     return make_url(f"mysql://{settings.MYSQL_USER}:{settings.MYSQL_PASSWORD}@{settings.MYSQL_HOST}/test_{settings.MYSQL_DATABASE}")
+
 
 @pytest.fixture(scope="session")
 def factories():
@@ -79,7 +86,7 @@ def factories():
 
 
 @pytest.fixture(scope="session")
-def engine(request, db_url: URL ):
+def engine(request, db_url: URL):
     engine = create_engine(db_url)
     # Put a suffix like _gw0, _gw1 etc on xdist processes
     xdist_suffix = getattr(request.config, 'workerinput', {}).get('workerid')
@@ -89,8 +96,9 @@ def engine(request, db_url: URL ):
     yield engine
     engine.dispose()
 
+
 @pytest.fixture(scope="session")
-def db_schema(request, engine ):
+def db_schema(request, engine):
     db_exists = database_exists(engine.url)
     if not db_exists:
         create_database(engine.url)
@@ -109,13 +117,14 @@ def connection(engine, db_schema):
 @pytest.fixture()
 def transaction(connection):
     transaction = connection.begin()
-    yield connection
+    yield transaction
     transaction.rollback()
 
 
 @pytest.fixture(scope="session")
 def session_factory(connection):
     return sessionmaker(bind=connection, autoflush=False)
+
 
 @pytest.fixture()
 def sqla_session(request, transaction, session_factory, factories):

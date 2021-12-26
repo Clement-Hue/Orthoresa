@@ -43,7 +43,7 @@ mapper_registry.map_imperatively(User, user_table, properties={
 }, polymorphic_on=user_table.c.is_ortho)
 
 mapper_registry.map_imperatively(Doctor, inherits=User, polymorphic_identity=True, properties={
-    'absences': relationship(Absence, back_populates='doctor'),
+    'absences': relationship(Absence, back_populates='doctor', cascade="save-update,merge,delete"),
     'setting': relationship(Setting, back_populates='doctor', uselist=False,
                             cascade="save-update,merge,delete"),
     'patients': relationship(Details, foreign_keys=details_table.c.ortho_id, back_populates='doctor'),
