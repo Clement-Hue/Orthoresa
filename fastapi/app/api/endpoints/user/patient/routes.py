@@ -4,11 +4,13 @@ from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import get_user, AuthRoute
-from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistrationInput, PatientCreationInput
+from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistrationInput, PatientCreationInput, \
+    ChangePatientInfoInput
 from app.core.commands import CommandBus
+from app.core.exceptions import NotFoundPatient
 from app.core.unit_of_work import UnitOfWork
 from app.modules.user import Doctor
-from app.modules.user.patient.commands import ActivatePatient, RegisterPatient, CreatePatient
+from app.modules.user.patient.commands import ActivatePatient, RegisterPatient, CreatePatient, ChangePatientInfo
 
 router = APIRouter()
 
@@ -64,3 +66,19 @@ def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provid
                      doctor: Doctor = Depends(get_user)):
     patient = bus.dispatch(CreatePatient(doctor=doctor, **input.dict()))
     return PatientOutput.serialize_patient(patient)
+
+
+@router.patch('/{patient_id}',  response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
+             description="Change patient information. This endpoint is only available for  <code>authenticated:doctor</code>", responses={
+        400: {"description": "The email already exists"},
+        403: {"description": "Forbidden if not a doctor"},
+        404: {"description": "If the patient doesn't exist or doesn't belong to the current doctor"},
+    })
+@inject
+def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: CommandBus = Depends(Provide["command_bus"]),
+                        doctor: Doctor = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
+    pat = uow.patient.get_patient(patient_id)
+    if not pat or pat.details.doctor != doctor:
+        raise NotFoundPatient()
+    bus.dispatch(ChangePatientInfo(patient=pat, **input.dict()))
+    return PatientOutput.serialize_patient(pat)

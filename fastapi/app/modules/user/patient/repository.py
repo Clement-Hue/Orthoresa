@@ -13,6 +13,10 @@ class PatientRepository(BaseRepository):
     def get_patients_of_doctor(self, doctor: Doctor, is_active: bool = None ) -> List[Patient]:
         pass
 
+    @abstractmethod
+    def get_patient(self, id: int) -> Patient:
+        pass
+
 
 class SQLAPatientRepository(PatientRepository, SQLAUserRepository):
 
@@ -24,3 +28,6 @@ class SQLAPatientRepository(PatientRepository, SQLAUserRepository):
             .join(details_table, user_table.c.id == details_table.c.patient_id).filter_by(ortho_id=doctor.id) \
             .options(joinedload(Patient.details)) \
             .all()
+
+    def get_patient(self, id: int) -> Patient:
+        return self.session.query(Patient).get(id)

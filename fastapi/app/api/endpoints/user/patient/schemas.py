@@ -1,10 +1,20 @@
-from pydantic import Field
-from pydantic.schema import timedelta
-from strawberry.exceptions import FieldWithResolverAndDefaultValueError
+from typing import Optional
 
-from app.api.endpoints.user.schemas import UserOutput, BaseUser
+from pydantic import Field, EmailStr
+from pydantic.schema import timedelta
+
+from app.api.endpoints.schemas import CamelCaseModel
+from app.api.endpoints.user.schemas import UserOutput, BaseUser, UserInput
 from app.api.validators import Password
 from app.modules.user import Patient
+
+class ChangePatientInfoInput(CamelCaseModel):
+    firstname: Optional[str] = Field(None, max_length=20, example="Pierre")
+    lastname: Optional[str] = Field(None, max_length=20, example="Fariniez")
+    email: Optional[EmailStr] = None
+    phone_number: Optional[str] = Field(None, max_length=10, example="0686579014")
+    rdv_duration: Optional[timedelta] = None
+    pseudo: Optional[str] = None
 
 
 class PatientOutput(UserOutput):
@@ -27,5 +37,5 @@ class PatientCreationInput(BaseUser):
     pass
 
 class PatientRegistrationInput(BaseUser):
-    doctor: int = Field(..., description="id of the doctor of the patient")
+    doctor: int = Field(..., description="The id of the doctor of the patient")
     password: Password

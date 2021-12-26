@@ -16,6 +16,8 @@ class Doctor(User):
         self.absences = [] if absences is None else absences
         self.setting = setting
 
+    def __eq__(self, other: Doctor):
+        return self.email == other.email
 
 class Schedule:
     def __init__(self, activate=True, start=time(9), end=time(17), start_break=time(12), end_break=time(14)):

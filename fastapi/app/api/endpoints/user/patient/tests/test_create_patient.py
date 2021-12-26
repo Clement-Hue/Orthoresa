@@ -52,3 +52,4 @@ def test_forbidden_endpoint_for_patient(auth_client):
         "email": "pierre@hotmail.fr"
     })
     assert res.status_code == 403
+

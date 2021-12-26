@@ -35,6 +35,10 @@ class NotFoundUser(NotFound):
     def __init__(self):
         super().__init__(message="Cet utilisateur n'existe pas", type="not_found.user")
 
+class NotFoundPatient(NotFound):
+    def __init__(self):
+        super().__init__(message="Ce patient n'existe pas", type="not_found.patient")
+
 class NotFoundDoctor(NotFound):
     def __init__(self):
         super().__init__(message="Ce docteur n'existe pas", type="not_found.doctor")

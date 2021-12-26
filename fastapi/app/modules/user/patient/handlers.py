@@ -5,7 +5,7 @@ from app.core.commands import CommandHandler, CommandBus
 from app.core.emails.service import EmailService
 from app.core.events import EventBus
 from app.modules.user import PatientActivated, Patient, Details
-from app.modules.user.patient.commands import ActivatePatient, RegisterPatient, CreatePatient
+from app.modules.user.patient.commands import ActivatePatient, RegisterPatient, CreatePatient, ChangePatientInfo
 from app.modules.user.patient.events import PatientCreated
 from app.modules.user.utils import generate_password
 
@@ -72,3 +72,14 @@ class CreatePatientHandler(CommandHandler):
         self.uow.patient.add(patient)
         self.event_bus.emit(PatientCreated(patient=patient, doctor=cmd.doctor, password=password))
         return patient
+
+
+@CommandBus.handler(command=ChangePatientInfo)
+class ChangePatientInfoHandler(CommandHandler):
+    def execute(self, cmd: ChangePatientInfo):
+        if cmd.rdv_duration is not None: cmd.patient.details.rdv_duration = cmd.rdv_duration
+        if cmd.pseudo is not None: cmd.patient.details.pseudo = cmd.pseudo
+        if cmd.firstname is not None: cmd.patient.firstname = cmd.firstname
+        if cmd.lastname is not None: cmd.patient.lastname = cmd.lastname
+        if cmd.email is not None: cmd.patient.email = cmd.email
+        if cmd.phone_number is not None: cmd.patient.phone_number = cmd.phone_number
