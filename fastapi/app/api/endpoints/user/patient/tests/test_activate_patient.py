@@ -31,7 +31,7 @@ def test_send_email(auth_client, db: TestSession, mocker: MockerFixture):
     with fastapi.container.email_service.override(email_service):
         auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
     assert email_service.send.call_args.kwargs['to'] == pat.email
-    assert email_service.send.call_args.kwargs['template_name'] == "activation_email.html"
+    assert email_service.send.call_args.kwargs['template_name'] == "activated_patient_email.html"
 
 def test_already_activate_patient(auth_client, db: TestSession):
     doctor = DoctorFactory()

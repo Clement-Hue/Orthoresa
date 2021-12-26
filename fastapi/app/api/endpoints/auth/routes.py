@@ -9,12 +9,12 @@ from .schemas import Tokens, LoginInput
 router = APIRouter()
 
 
-@router.post('/login', response_model=Tokens,
-             description="Get an access and refresh token for the user."
-                         " The user must be registered in the application",
+@router.post('/tokens', response_model=Tokens,
+             description="Get an access and refresh token for the user. "
+                         "The user must be registered in the application",
              responses={
                  401: {"description": "Email or password invalid"}
              })
 @inject
-def login(input: LoginInput, bus: CommandBus = Depends(Provide['command_bus'])):
+def get_tokens(input: LoginInput, bus: CommandBus = Depends(Provide['command_bus'])):
     return bus.dispatch(Login(**input.dict()))

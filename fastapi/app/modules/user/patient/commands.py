@@ -16,3 +16,11 @@ class RegisterPatient:
     password: str
     phone_number: str
     doctor: Doctor
+
+@dataclass
+class CreatePatient:
+    firstname: str
+    lastname: str
+    email: str
+    phone_number: str
+    doctor: Doctor

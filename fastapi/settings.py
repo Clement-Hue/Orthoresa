@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     MYSQL_DATABASE: str
 
     CELERY_BROKER_URL: str = "redis://"
+    CELERY_TASK_ALWAYS_EAGER = False
+    CELERY_TASK_EAGER_PROPAGATES = False
 
 
 

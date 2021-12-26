@@ -10,8 +10,10 @@ if TYPE_CHECKING:
 
 class CommandHandler(ABC):
     @inject
-    def __init__(self, uow: UnitOfWork = Provide['uow']):
+    def __init__(self, uow: UnitOfWork = Provide['uow'],
+                 event_bus: EventBus = Provide["event_bus"]):
         self.uow = uow
+        self.event_bus = event_bus
 
     def execute(self, command):
         pass

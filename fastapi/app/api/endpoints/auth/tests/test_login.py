@@ -9,7 +9,7 @@ def test_login(client):
     email = "pierre@hotmail.fr"
     password = 'pass'
     user = DoctorFactory(email=email, password=password)
-    res = client.post(fastapi.url_path_for("login"), json={
+    res = client.post(fastapi.url_path_for("get_tokens"), json={
         "email": email, "password": password
     })
     data = res.json()
@@ -22,7 +22,7 @@ def test_login(client):
     assert refresh.payload['sub'] == user.id
 
 def test_login_unknown_user(client):
-    res = client.post(fastapi.url_path_for("login"), json={
+    res = client.post(fastapi.url_path_for("get_tokens"), json={
         "email": "pierre@hotmail.fr", "password": "pass"
     })
     assert res.status_code == 401
@@ -32,7 +32,7 @@ def test_login_invalid_password(client):
     email = "pierre@hotmail.fr"
     password = 'pass'
     DoctorFactory(email=email, password=password)
-    res = client.post(fastapi.url_path_for("login"), json={
+    res = client.post(fastapi.url_path_for("get_tokens"), json={
         "email": email, "password": "wrong_password"
     })
     assert res.status_code == 401

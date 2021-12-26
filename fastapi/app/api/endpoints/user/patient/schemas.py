@@ -23,6 +23,9 @@ class PatientOutput(UserOutput):
                 "rdv_duration": pat.details.rdv_duration,
                 "pseudo": pat.details.pseudo})
 
+class PatientCreationInput(BaseUser):
+    pass
+
 class PatientRegistrationInput(BaseUser):
     doctor: int = Field(..., description="id of the doctor of the patient")
     password: Password

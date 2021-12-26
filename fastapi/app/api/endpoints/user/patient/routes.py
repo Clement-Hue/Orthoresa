@@ -4,12 +4,11 @@ from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import get_user, AuthRoute
-from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistrationInput
-from app.api.endpoints.user.schemas import UserOutput
+from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistrationInput, PatientCreationInput
 from app.core.commands import CommandBus
 from app.core.unit_of_work import UnitOfWork
 from app.modules.user import Doctor
-from app.modules.user.patient.commands import ActivatePatient, RegisterPatient
+from app.modules.user.patient.commands import ActivatePatient, RegisterPatient, CreatePatient
 
 router = APIRouter()
 
@@ -51,4 +50,17 @@ def register_patient(input: PatientRegistrationInput, bus: CommandBus = Depends(
     input = input.dict()
     doctor: Doctor = uow.doctor.get_doctor(input.pop("doctor"))
     patient = bus.dispatch(RegisterPatient(doctor=doctor, **input))
+    return PatientOutput.serialize_patient(patient)
+
+@router.post('/create', status_code=201, response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
+             description="Register a patient in the application for the current "
+                         "authenticated doctor, the password is generated . An email is sent "
+                         "to the patient with the generated password. This endpoint is only available for  <code>authenticated:doctor</code>", responses={
+        400: {"description": "The email already exists"},
+        403: {"description": "Forbidden if not a doctor"}
+    })
+@inject
+def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provide["command_bus"]),
+                     doctor: Doctor = Depends(get_user)):
+    patient = bus.dispatch(CreatePatient(doctor=doctor, **input.dict()))
     return PatientOutput.serialize_patient(patient)
