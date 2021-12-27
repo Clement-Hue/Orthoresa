@@ -49,6 +49,7 @@ class ChangeUserInfoHandler(CommandHandler):
         user.phone_number = command.phone_number
         return user
 
+
 @CommandBus.handler(ChangePassword)
 class ChangePasswordHandler(CommandHandler):
     def execute(self, cmd: ChangePassword):

@@ -1,20 +1,16 @@
 from typing import Optional
 
-from pydantic import Field, EmailStr
+from pydantic import Field
 from pydantic.schema import timedelta
 
-from app.api.endpoints.schemas import CamelCaseModel
 from app.api.endpoints.user.schemas import UserOutput, BaseUser, UserInput
-from app.api.validators import Password
+from app.api.validators import Password, optional
 from app.modules.user import Patient
 
-class ChangePatientInfoInput(CamelCaseModel):
-    firstname: Optional[str] = Field(None, max_length=20, example="Pierre")
-    lastname: Optional[str] = Field(None, max_length=20, example="Fariniez")
-    email: Optional[EmailStr] = None
-    phone_number: Optional[str] = Field(None, max_length=10, example="0686579014")
-    rdv_duration: Optional[timedelta] = None
-    pseudo: Optional[str] = None
+@optional("firstname", "lastname", "phone_number", "email")
+class ChangePatientInfoInput(UserInput):
+    rdv_duration: Optional[timedelta]
+    pseudo: Optional[str]
 
 
 class PatientOutput(UserOutput):

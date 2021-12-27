@@ -41,7 +41,7 @@ def test_register_doctor(client, db: TestSession):
     doctor: Doctor = db.get_last(Doctor)
     schedule = db.get_all(Schedule)
     assert len(schedule) == 6
-    assert doctor.setting.open_week == 3
+    assert doctor.setting.nb_open_week == 3
     assert doctor.firstname == "Pierre"
     assert doctor.lastname == "Finge"
     assert doctor.is_active == False

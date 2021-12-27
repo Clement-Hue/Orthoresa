@@ -39,7 +39,7 @@ def test_mapping_ortho(sqla_session: Session, insert_ortho, insert_patient,inser
     assert ortho.absences[0].id == 1
     assert len(ortho.rdv) == 1
     assert ortho.rdv[0].id == 1
-    assert ortho.setting.open_week == 3
+    assert ortho.setting.nb_open_week == 3
 
 
 def test_mapping_patient_details(sqla_session: Session,insert_ortho,insert_patient, insert_details):

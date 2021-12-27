@@ -42,6 +42,7 @@ def test_partial_update_patient(auth_client, db: TestSession):
 def test_change_other_patient_info(auth_client, db: TestSession):
     doctor = DoctorFactory()
     pat: Patient = PatientFactory(details__doctor=doctor)
+    pseudo = pat.details.pseudo
     res = auth_client(doctor).patch( fastapi.url_path_for("change_patient_info", patient_id=pat.id), json={
         "firstname": "olivier", "lastname": "Falo", "email": "olivier@hotmail.fr",
         "phoneNumber": ""
@@ -53,6 +54,7 @@ def test_change_other_patient_info(auth_client, db: TestSession):
     assert pat.email == "olivier@hotmail.fr"
     assert pat.phone_number == ""
     assert pat.details.rdv_duration == timedelta(minutes=30)
+    assert pat.details.pseudo == pseudo
 
 
 def test_change_patient_info_response(auth_client):

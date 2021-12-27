@@ -16,8 +16,6 @@ class Doctor(User):
         self.absences = [] if absences is None else absences
         self.setting = setting
 
-    def __eq__(self, other: Doctor):
-        return self.email == other.email
 
 class Schedule:
     def __init__(self, activate=True, start=time(9), end=time(17), start_break=time(12), end_break=time(14)):
@@ -27,15 +25,24 @@ class Schedule:
         self.start_break = start_break
         self.end_break = end_break
 
-
-class Setting:
-    def __init__(self, open_week: int,  mon: Schedule, tue:Schedule, wed:Schedule,
+class DaysSetting:
+    def __init__(self,  mon: Schedule, tue:Schedule, wed:Schedule,
                  thu: Schedule, fri: Schedule, sat: Schedule, doctor: Doctor = None):
-        self.open_week = open_week
         self.monday = mon
         self.tuesday = tue
         self.wednesday = wed
         self.thursday = thu
         self.friday = fri
         self.saturday = sat
+        self.doctor = doctor
+
+    def __composite_values__(self):
+        return self.monday, self.tuesday, self.wednesday, self.thursday, self.friday,\
+            self.saturday
+
+
+class Setting:
+    def __init__(self, nb_open_week: int, days: DaysSetting, doctor: Doctor = None):
+        self.nb_open_week = nb_open_week
+        self.days = days
         self.doctor = doctor

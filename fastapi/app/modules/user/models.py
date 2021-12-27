@@ -18,6 +18,9 @@ class User(EventBusMixin):
         self.is_active = is_active
         self.phone_number = phone_number
 
+    def __eq__(self, other):
+        return self.email == other.email
+
     @property
     def email(self):
         return self._email

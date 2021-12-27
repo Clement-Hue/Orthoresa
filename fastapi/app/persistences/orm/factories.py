@@ -4,7 +4,7 @@ import pytz
 from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, lazy_attribute, PostGenerationMethodCall, Factory
 from factory.alchemy import SQLAlchemyModelFactory
 
-from app.modules.user import User, Patient, Doctor, Details, Schedule, Setting
+from app.modules.user import User, Patient, Doctor, Details, Schedule, Setting, DaysSetting
 from app.modules.events import RendezVous, Absence, Period
 from app.modules.user.models import UserType
 
@@ -37,22 +37,28 @@ class ScheduleFactory(SQLAlchemyModelFactory):
 
     activate = True
     start = time(hour=9)
-    end = time(hour=17)
+    end = time(hour=18)
     start_break = time(hour=12)
     end_break = time(hour=14)
 
-
-class SettingFactory(SQLAlchemyModelFactory):
+class DaysListFactory(Factory):
     class Meta:
-        model = Setting
+        model = DaysSetting
 
-    open_week = 3
     mon = SubFactory(ScheduleFactory)
     tue = SubFactory(ScheduleFactory)
     wed = SubFactory(ScheduleFactory)
     thu = SubFactory(ScheduleFactory)
     fri = SubFactory(ScheduleFactory)
     sat = SubFactory(ScheduleFactory)
+
+
+class SettingFactory(SQLAlchemyModelFactory):
+    class Meta:
+        model = Setting
+
+    nb_open_week = 3
+    days = SubFactory(DaysListFactory)
 
 
 class DoctorFactory(UserFactory):

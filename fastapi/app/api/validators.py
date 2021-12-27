@@ -1,5 +1,11 @@
 import re
 
+def optional(*fields):
+    def dec(target):
+        for field in fields:
+            target.__fields__[field].required = False
+        return target
+    return dec
 
 class PasswordError(ValueError):
     pass

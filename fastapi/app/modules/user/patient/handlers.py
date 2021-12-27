@@ -77,9 +77,9 @@ class CreatePatientHandler(CommandHandler):
 @CommandBus.handler(command=ChangePatientInfo)
 class ChangePatientInfoHandler(CommandHandler):
     def execute(self, cmd: ChangePatientInfo):
-        if cmd.rdv_duration is not None: cmd.patient.details.rdv_duration = cmd.rdv_duration
-        if cmd.pseudo is not None: cmd.patient.details.pseudo = cmd.pseudo
         if cmd.firstname is not None: cmd.patient.firstname = cmd.firstname
         if cmd.lastname is not None: cmd.patient.lastname = cmd.lastname
         if cmd.email is not None: cmd.patient.email = cmd.email
         if cmd.phone_number is not None: cmd.patient.phone_number = cmd.phone_number
+        if cmd.rdv_duration is not None: cmd.patient.details.rdv_duration = cmd.rdv_duration
+        if cmd.pseudo is not None: cmd.patient.details.pseudo = cmd.pseudo

@@ -15,11 +15,11 @@ def test_mapping_schedule(sqla_session: Session,insert_schedule):
 
 def test_mapping_setting(sqla_session: Session, insert_setting):
     setting: Setting = sqla_session.query(Setting).first()
-    assert setting.open_week == 3
-    assert setting.monday.id == 1
-    assert setting.tuesday.id == 2
-    assert setting.wednesday.id == 3
-    assert setting.thursday.id == 4
-    assert setting.friday.id == 5
-    assert setting.saturday.id == 6
+    assert setting.nb_open_week == 3
+    assert setting.days.monday.id == 1
+    assert setting.days.tuesday.id == 2
+    assert setting.days.wednesday.id == 3
+    assert setting.days.thursday.id == 4
+    assert setting.days.friday.id == 5
+    assert setting.days.saturday.id == 6
     assert setting.doctor.id == 1
