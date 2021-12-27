@@ -2,6 +2,8 @@ from abc import ABC, abstractmethod
 
 from sqlalchemy.orm import Session
 
+from app.modules.events import SQLAAbsenceRepository
+from app.modules.events.absence.repository import AbsenceRepository
 from app.modules.user import UserRepository
 from app.modules.user.patient.repository import PatientRepository, SQLAPatientRepository
 from app.modules.user.repository import SQLAUserRepository
@@ -10,10 +12,12 @@ from app.modules.user.doctor.repository import DoctorRepository
 
 
 class UnitOfWork(ABC):
-    def __init__(self, doctor: DoctorRepository, user: UserRepository, patient: PatientRepository):
+    def __init__(self, doctor: DoctorRepository, user: UserRepository, patient: PatientRepository,
+                 absence: AbsenceRepository):
         self.doctor = doctor
         self.user = user
         self.patient = patient
+        self.absence = absence
 
     @abstractmethod
     def commit(self):
@@ -29,7 +33,8 @@ class SQLAUnitOfWork(UnitOfWork):
         self.session: Session = session_factory()
         super().__init__(doctor=SQLADoctorRepository(self.session),
                          user=SQLAUserRepository(self.session),
-                         patient=SQLAPatientRepository(self.session))
+                         patient=SQLAPatientRepository(self.session),
+                         absence=SQLAAbsenceRepository(self.session))
 
     def __enter__(self):
         pass

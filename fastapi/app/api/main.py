@@ -29,8 +29,8 @@ def create_app():
                           {"name": "users",
                            "description": "Get and change user's information"
                            },
-                          {"name": "setting",
-                           "description": "Settings of doctors"
+                          {"name": "settings",
+                           "description": "Setting of doctor"
                            },
                       ])
     fastapi.container = container

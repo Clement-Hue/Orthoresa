@@ -45,12 +45,12 @@ class DaysListFactory(Factory):
     class Meta:
         model = DaysSetting
 
-    mon = SubFactory(ScheduleFactory)
-    tue = SubFactory(ScheduleFactory)
-    wed = SubFactory(ScheduleFactory)
-    thu = SubFactory(ScheduleFactory)
-    fri = SubFactory(ScheduleFactory)
-    sat = SubFactory(ScheduleFactory)
+    monday = SubFactory(ScheduleFactory)
+    tuesday = SubFactory(ScheduleFactory)
+    wednesday = SubFactory(ScheduleFactory)
+    thursday = SubFactory(ScheduleFactory)
+    friday = SubFactory(ScheduleFactory)
+    saturday = SubFactory(ScheduleFactory)
 
 
 class SettingFactory(SQLAlchemyModelFactory):

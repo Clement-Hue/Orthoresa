@@ -1,5 +1,5 @@
-from .event import Event
-from ..user import Doctor
+from app.modules.events.event import Event
+from app.modules.user import Doctor
 
 
 class Absence(Event):

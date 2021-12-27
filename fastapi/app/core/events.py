@@ -28,6 +28,7 @@ class EventBus:
     def handler(cls, event, on_publish=False):
         """
         Decorator of function which add a handler to a specific event
+        :param event: The event to listen on
         :param on_publish: if true the handler is executed when the publish method
         is called, otherwise it's called immediately when the event is emitted
         """

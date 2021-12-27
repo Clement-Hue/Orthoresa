@@ -39,6 +39,10 @@ class NotFoundPatient(NotFound):
     def __init__(self):
         super().__init__(message="Ce patient n'existe pas", type="not_found.patient")
 
+class InvalidTime(ApplicationException):
+    def __init__(self):
+        super().__init__(message="L'heure de début ne peut être avant la fin", type="invalid.time")
+
 class NotFoundDoctor(NotFound):
     def __init__(self):
         super().__init__(message="Ce docteur n'existe pas", type="not_found.doctor")

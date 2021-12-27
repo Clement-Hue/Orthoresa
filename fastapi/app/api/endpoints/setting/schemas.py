@@ -4,16 +4,28 @@ from pydantic.schema import time
 from app.api.endpoints.schemas import CamelCaseModel
 from app.modules.user import Setting
 
-
-class DaysSettingOutput(CamelCaseModel):
-    id: int
+class BaseDaysSettings(CamelCaseModel):
     activate: bool = Field(..., description="True if it's a working day")
     start: time = Field(..., description="Hour of the beginning of the day")
     end: time = Field(..., description="Hour of the end of the day")
     start_break: time = Field(..., description="Hour of the beginning of the lunch break")
     end_break: time = Field(..., description="Hour of the end of the lunch break")
 
-class DayList(CamelCaseModel):
+class DaysSettingInput(BaseDaysSettings):
+    pass
+
+class DaysSettingOutput(BaseDaysSettings):
+    id: int
+
+class DaysListInput(CamelCaseModel):
+    mon: DaysSettingInput
+    tue: DaysSettingInput
+    wed: DaysSettingInput
+    thu: DaysSettingInput
+    fri: DaysSettingInput
+    sat: DaysSettingInput
+
+class DaysListOutput(CamelCaseModel):
     mon: DaysSettingOutput
     tue: DaysSettingOutput
     wed: DaysSettingOutput
@@ -21,9 +33,11 @@ class DayList(CamelCaseModel):
     fri: DaysSettingOutput
     sat: DaysSettingOutput
 
-class SettingsOutput(CamelCaseModel):
-    nb_open_week: int = Field(..., description="Number of week to open the agenda for rendez-vous")
-    days: DayList = Field(..., description="List of day's setting")
+class BaseSetting(CamelCaseModel):
+    nb_open_week: int = Field(...,gt=0, lt=13 , description="Number of week to open the agenda for rendez-vous")
+
+class SettingOutput(BaseSetting):
+    days: DaysListOutput = Field(..., description="List of day's setting")
 
     @classmethod
     def serialize_setting(cls, setting: Setting):
@@ -38,3 +52,6 @@ class SettingsOutput(CamelCaseModel):
                 "sat": setting.days.saturday.__dict__
             }
         })
+
+class SettingInput(BaseSetting):
+    days: DaysListInput = Field(..., description="List of day's setting")

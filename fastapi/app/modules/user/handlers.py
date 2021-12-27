@@ -47,7 +47,6 @@ class ChangeUserInfoHandler(CommandHandler):
         user.lastname = command.lastname
         user.email = command.email
         user.phone_number = command.phone_number
-        return user
 
 
 @CommandBus.handler(ChangePassword)

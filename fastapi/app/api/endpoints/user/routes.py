@@ -17,7 +17,8 @@ router = APIRouter()
 @inject
 def change_personal_info(input: UserInput, user: User = Depends(get_user),
                          bus: CommandBus = Depends(Provide['command_bus']), ):
-    return bus.dispatch(ChangeUserInfo(user=user, **input.dict()))
+    bus.dispatch(ChangeUserInfo(user=user, **input.dict()))
+    return user
 
 
 @router.get("/me", response_model=UserOutput, dependencies=[Depends(AuthRoute())],

@@ -26,19 +26,6 @@ def get_patients(user: Doctor = Depends(get_user),
     patients = uow.patient.get_patients_of_doctor(user, is_active=is_active)
     return [PatientOutput.serialize_patient(pat) for pat in patients]
 
-@router.post("/{patient_id}/activate", dependencies=[Depends(AuthRoute(Doctor))],
-             status_code=204, description="Activate a patient who has registered in the application for "
-                         "the authenticated doctor and send him an email. This endpoint is only available for  "
-                         "<code>authenticated:doctor</code>. ", responses={
-        400: {"description": "The patient is already activate"},
-        404: {"description": "The patient doesn't exist"},
-        403: {"description": "Forbidden if not a doctor"}
-    })
-@inject
-def activate_patient(patient_id: int, bus: CommandBus = Depends(Provide['command_bus']),
-                        uow: UnitOfWork = Depends(Provide['uow'])):
-    patient = uow.user.get_user(patient_id)
-    return bus.dispatch(ActivatePatient(patient=patient))
 
 
 @router.post('/', status_code=201, response_model=PatientOutput,
@@ -69,7 +56,7 @@ def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provid
 
 
 @router.patch('/{patient_id}',  response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
-             description="Change patient information. This endpoint is only available for  <code>authenticated:doctor</code>", responses={
+              description="Change patient information. This endpoint is only available for  <code>authenticated:doctor</code>", responses={
         400: {"description": "The email already exists"},
         403: {"description": "Forbidden if not a doctor"},
         404: {"description": "If the patient doesn't exist or doesn't belong to the current doctor"},
@@ -82,3 +69,19 @@ def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: Com
         raise NotFoundPatient()
     bus.dispatch(ChangePatientInfo(patient=pat, **input.dict()))
     return PatientOutput.serialize_patient(pat)
+
+
+
+@router.post("/{patient_id}/activate", dependencies=[Depends(AuthRoute(Doctor))],
+             status_code=204, description="Activate a patient who has registered in the application for "
+                                          "the authenticated doctor and send him an email. This endpoint is only available for  "
+                                          "<code>authenticated:doctor</code>. ", responses={
+        400: {"description": "The patient is already activate"},
+        404: {"description": "The patient doesn't exist"},
+        403: {"description": "Forbidden if not a doctor"}
+    })
+@inject
+def activate_patient(patient_id: int, bus: CommandBus = Depends(Provide['command_bus']),
+                     uow: UnitOfWork = Depends(Provide['uow'])):
+    patient = uow.user.get_user(patient_id)
+    return bus.dispatch(ActivatePatient(patient=patient))

@@ -4,6 +4,13 @@ from datetime import datetime
 import pytest
 from fastapi.openapi.models import Response
 from passlib.context import CryptContext
+from sqlalchemy.ext.mutable import MutableComposite
+
+
+class Composite(MutableComposite):
+    def __setattr__(self, key, value):
+        object.__setattr__(self, key, value)
+        self.changed()
 
 
 def has_type_error(res: Response, type: str, field: str = None):
