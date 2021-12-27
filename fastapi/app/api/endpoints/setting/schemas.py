@@ -5,25 +5,25 @@ from app.api.endpoints.schemas import CamelCaseModel
 from app.modules.user import Setting
 
 
-class DaysOutput(CamelCaseModel):
+class DaysSettingOutput(CamelCaseModel):
     id: int
     activate: bool = Field(..., description="True if it's a working day")
-    start: time = Field(..., description="Hours of the beginning of the day")
-    end: time = Field(..., description="Hours of the end of the day")
-    start_break: time = Field(..., description="Hours of the beginning of the lunch break")
-    end_break: time = Field(..., description="Hours of the end of the lunch break")
+    start: time = Field(..., description="Hour of the beginning of the day")
+    end: time = Field(..., description="Hour of the end of the day")
+    start_break: time = Field(..., description="Hour of the beginning of the lunch break")
+    end_break: time = Field(..., description="Hour of the end of the lunch break")
 
 class DayList(CamelCaseModel):
-    mon: DaysOutput
-    tue: DaysOutput
-    wed: DaysOutput
-    thu: DaysOutput
-    fri: DaysOutput
-    sat: DaysOutput
+    mon: DaysSettingOutput
+    tue: DaysSettingOutput
+    wed: DaysSettingOutput
+    thu: DaysSettingOutput
+    fri: DaysSettingOutput
+    sat: DaysSettingOutput
 
 class SettingsOutput(CamelCaseModel):
     nb_open_week: int = Field(..., description="Number of week to open the agenda for rendez-vous")
-    days: DayList
+    days: DayList = Field(..., description="List of day's setting")
 
     @classmethod
     def serialize_setting(cls, setting: Setting):
