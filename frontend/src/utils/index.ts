@@ -1,2 +1,2 @@
-export { default as FormHandler } from './from-handler';
+export { default as FormHandler } from './form-handler';
 export * from './validations';

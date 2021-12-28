@@ -38,6 +38,10 @@ class NotFound(ApplicationException):
     def __init__(self, message="Ressource non trouvé", type="not_found"):
         super().__init__(message=message, type=type)
 
+class NotFoundAbsence(NotFound):
+    def __init__(self):
+        super().__init__(message="Cette absence n'existe pas", type="not_found.abs")
+
 class NotFoundUser(NotFound):
     def __init__(self):
         super().__init__(message="Cet utilisateur n'existe pas", type="not_found.user")

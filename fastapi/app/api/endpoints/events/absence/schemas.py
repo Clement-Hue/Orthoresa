@@ -1,5 +1,5 @@
-from pydantic import root_validator
-from pydantic.schema import datetime
+from pydantic import root_validator, Field
+from pydantic.schema import datetime, Optional
 
 from app.api.endpoints.schemas import CamelCaseModel
 from app.modules.events import Absence
@@ -8,7 +8,7 @@ from app.modules.events import Absence
 class BaseAbsence(CamelCaseModel):
     start: datetime
     end: datetime
-    reason: str
+    reason: Optional[str] = Field(None, max_length=50, description="The reason of the absence")
 
 class AbsenceInput(BaseAbsence):
     @root_validator(skip_on_failure=True)
