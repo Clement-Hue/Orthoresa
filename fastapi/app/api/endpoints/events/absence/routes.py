@@ -5,8 +5,11 @@ from fastapi import APIRouter, Depends, Query
 from datetime import datetime
 
 from app.api.deps import AuthRoute, get_user
-from app.api.endpoints.events.absence.schemas import AbsenceOutput
+from app.api.endpoints.events.absence.schemas import AbsenceOutput, AbsenceInput
+from app.api.endpoints.user.patient.schemas import PatientOutput
+from app.core.commands import CommandBus
 from app.core.unit_of_work import UnitOfWork
+from app.modules.events.absence.commands import CreateAbsence
 from app.modules.user import Doctor
 
 router = APIRouter()
@@ -22,3 +25,16 @@ def get_absences(start: datetime = Query(None, description="Return absences endi
                  doctor: Doctor = Depends(get_user)):
     absences = uow.absence.get_absence(doctor=doctor, start=start, end=end)
     return [AbsenceOutput.serialize_absence(abs) for abs in absences]
+
+@router.post("/", status_code=201, dependencies=[Depends(AuthRoute(Doctor))],
+            response_model=AbsenceOutput,
+            description="Create an absence for the current doctor. This endpoint is only "
+                        "available for <code>authenticated:doctor</code>",
+             responses={
+                 400: {"description": "The absence overlap another event / The start is after the end"}
+             })
+@inject
+def create_absence(input: AbsenceInput ,bus: CommandBus = Depends(Provide["command_bus"]),
+                 doctor: Doctor = Depends(get_user)):
+    abs = bus.dispatch(CreateAbsence(doctor=doctor, **input.dict()))
+    return AbsenceOutput.serialize_absence(abs)

@@ -2,6 +2,10 @@ from abc import ABC
 from dataclasses import dataclass
 from datetime import datetime
 
+from app.core.events import EventBusMixin
+from app.modules.events.events import PeriodChanged
+
+
 @dataclass(frozen=True)
 class Period:
     start: datetime
@@ -10,8 +14,9 @@ class Period:
     def __composite_values__(self):
         return self.start, self.end
 
-class Event(ABC):
+class Event(ABC, EventBusMixin):
     def __init__(self, period: Period):
+        super().__init__()
         self.period = period
 
     @property
@@ -20,4 +25,6 @@ class Event(ABC):
 
     @period.setter
     def period(self, period: Period):
+        if self.period != period:
+            self.event_bus.emit(PeriodChanged(period=period))
         self._period = period

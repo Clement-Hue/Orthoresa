@@ -1,4 +1,4 @@
-from .event import Event
+from .models import Event
 from ..user import Patient, Doctor
 from ..user.models import UserType
 

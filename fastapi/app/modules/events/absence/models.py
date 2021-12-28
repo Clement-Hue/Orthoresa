@@ -1,4 +1,4 @@
-from app.modules.events.event import Event
+from app.modules.events.models import Event
 from app.modules.user import Doctor
 
 

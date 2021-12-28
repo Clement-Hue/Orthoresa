@@ -10,6 +10,13 @@ class InvalidCurrentPassword(ApplicationException):
     def __init__(self):
         super().__init__("Le mot de passe actuel est incorrect", type="invalid.current_password")
 
+class OverlapRdv(ApplicationException):
+    def __init__(self):
+        super().__init__("Un rendez-vous est déjà présent à ces horaires", type="overlap.rdv")
+
+class OverlapAbs(ApplicationException):
+    def __init__(self):
+        super().__init__("Une absence est déjà présente à ces horaires", type="overlap.abs")
 
 class UnAuthorized(ApplicationException):
     status_code = 401
@@ -39,9 +46,6 @@ class NotFoundPatient(NotFound):
     def __init__(self):
         super().__init__(message="Ce patient n'existe pas", type="not_found.patient")
 
-class InvalidTime(ApplicationException):
-    def __init__(self):
-        super().__init__(message="L'heure de début ne peut être avant la fin", type="invalid.time")
 
 class NotFoundDoctor(NotFound):
     def __init__(self):

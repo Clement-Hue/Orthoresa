@@ -64,8 +64,8 @@ def test_error_start_after_end(auth_client, setting):
     setting["days"]['tue']['start'] = '15:00:00'
     setting["days"]['tue']['end'] = '05:00:00'
     res = auth_client(doctor).put(fastapi.url_path_for("change_setting"), json=setting)
-    assert res.status_code == 400
-    assert has_type_error(res, "invalid.time")
+    assert res.status_code == 422
+    assert has_type_error(res, "value_error", "days.tue")
 
 
 def test_error_start_break_after_end_break(auth_client, setting):
@@ -73,8 +73,8 @@ def test_error_start_break_after_end_break(auth_client, setting):
     setting["days"]['thu']['startBreak'] = '10:00:00'
     setting["days"]['thu']['endBreak'] = '08:00:00'
     res = auth_client(doctor).put(fastapi.url_path_for("change_setting"), json=setting)
-    assert res.status_code == 400
-    assert has_type_error(res, "invalid.time")
+    assert res.status_code == 422
+    assert has_type_error(res, "value_error", "days.thu")
 
 
 def test_error_start_break_after_start(auth_client ,setting):
@@ -82,8 +82,8 @@ def test_error_start_break_after_start(auth_client ,setting):
     setting["days"]['mon']['startBreak'] = '10:00:00'
     setting["days"]['mon']['start'] = '11:00:00'
     res = auth_client(doctor).put(fastapi.url_path_for("change_setting"), json=setting)
-    assert res.status_code == 400
-    assert has_type_error(res, "invalid.time")
+    assert res.status_code == 422
+    assert has_type_error(res, "value_error", "days.mon")
 
 def test_forbidden_endpoint_for_patient(auth_client,setting):
     patient = PatientFactory()

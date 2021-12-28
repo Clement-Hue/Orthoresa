@@ -18,10 +18,10 @@ def create_app():
                       version="1.0",
                       openapi_tags=[
                           {"name": "doctors",
-                           "description": "Get infos and manage doctors"
+                           "description": "Get info and manage doctors"
                            },
                           {"name": "patients",
-                           "description": "Get infos and manage patients"
+                           "description": "Get info and manage patients"
                            },
                           {"name": "auth",
                            "description": "Authentication management"
@@ -31,6 +31,9 @@ def create_app():
                            },
                           {"name": "settings",
                            "description": "Setting of doctor"
+                           },
+                          {"name": "absences",
+                           "description": "Get and manage absences"
                            },
                       ])
     fastapi.container = container

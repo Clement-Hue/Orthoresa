@@ -1,4 +1,4 @@
-from pydantic import Field
+from pydantic import Field, root_validator
 from pydantic.schema import time
 
 from app.api.endpoints.schemas import CamelCaseModel
@@ -12,7 +12,11 @@ class BaseDaysSettings(CamelCaseModel):
     end_break: time = Field(..., description="Hour of the end of the lunch break")
 
 class DaysSettingInput(BaseDaysSettings):
-    pass
+    @root_validator(skip_on_failure=True)
+    def check_time(cls, values):
+        if not values["start"] < values["start_break"] < values["end_break"] < values["end"]:
+            raise ValueError('La fin ne peut être avant le début')
+        return values
 
 class DaysSettingOutput(BaseDaysSettings):
     id: int

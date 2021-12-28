@@ -32,7 +32,7 @@ async def request_validation_handler(request, exc: RequestValidationError):
     for err in errors:
         res['errors'].append({
             "message": err['msg'],
-            "field": ".".join(err['loc'][1:]),
+            "field": ".".join( filter(lambda x: x!="__root__", err['loc'][1:])) or None,
             "type": err["type"]
         })
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=res)

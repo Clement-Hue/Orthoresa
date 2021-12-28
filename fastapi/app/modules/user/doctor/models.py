@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from datetime import time
 from typing import List, TYPE_CHECKING
 
-from app.core.exceptions import InvalidTime
 from app.core.utils import Composite
 from app.modules.user.models import User
 
@@ -24,14 +23,9 @@ class Doctor(User):
 
 
 class Schedule:
-    """
-    Shouldn't be mutate
-    """
 
     def __init__(self, activate=True, start=time(9), end=time(17), start_break=time(12), end_break=time(14)):
         self.activate = activate
-        if not start < start_break < end_break < end:
-            raise InvalidTime()
         self.start = start
         self.end = end
         self.start_break = start_break
