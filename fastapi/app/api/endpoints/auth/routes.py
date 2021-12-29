@@ -16,5 +16,5 @@ router = APIRouter()
                  401: {"description": "Email or password invalid"}
              })
 @inject
-def get_tokens(input: LoginInput, bus: CommandBus = Depends(Provide['command_bus'])):
-    return bus.dispatch(Login(**input.dict()))
+async def get_tokens(input: LoginInput, bus: CommandBus = Depends(Provide['command_bus'])):
+    return await bus.dispatch(Login(**input.dict()))

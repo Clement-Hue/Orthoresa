@@ -15,9 +15,9 @@ router = APIRouter()
             description="Change personal user information of the authenticated user",
             responses={400: {"description": "The email already exists"}})
 @inject
-def change_personal_info(input: UserInput, user: User = Depends(get_user),
+async def change_personal_info(input: UserInput, user: User = Depends(get_user),
                          bus: CommandBus = Depends(Provide['command_bus']), ):
-    bus.dispatch(ChangeUserInfo(user=user, **input.dict()))
+    await bus.dispatch(ChangeUserInfo(user=user, **input.dict()))
     return user
 
 
@@ -30,8 +30,8 @@ def get_personal_info(user: User = Depends(get_user)):
 @router.delete("/me", dependencies=[Depends(AuthRoute())], status_code=204,
                description="Delete the account of the authenticated user from the app")
 @inject
-def delete_account(user: User = Depends(get_user), bus: CommandBus = Depends(Provide['command_bus'])):
-    return bus.dispatch(DeleteAccount(user=user))
+async def delete_account(user: User = Depends(get_user), bus: CommandBus = Depends(Provide['command_bus'])):
+    return await bus.dispatch(DeleteAccount(user=user))
 
 @router.post("/me/change_password", dependencies=[Depends(AuthRoute())], status_code=204,
                description="Change the user's password. The current password has to "
@@ -40,6 +40,6 @@ def delete_account(user: User = Depends(get_user), bus: CommandBus = Depends(Pro
                 400: {"description": "The current password is incorrect"}
              })
 @inject
-def change_password(input: ChangePasswordInput, bus: CommandBus = Depends(Provide["command_bus"]),
+async def change_password(input: ChangePasswordInput, bus: CommandBus = Depends(Provide["command_bus"]),
                     user: User = Depends(get_user)):
-    bus.dispatch(ChangePassword(user=user ,**input.dict()))
+    await bus.dispatch(ChangePassword(user=user ,**input.dict()))

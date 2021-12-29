@@ -14,10 +14,10 @@ router = APIRouter()
 
 @router.get('/', response_model=List[UserOutput], description="Get all doctors" )
 @inject
-def get_doctors(uow: UnitOfWork = Depends(Provide['uow']),
+async def get_doctors(uow: UnitOfWork = Depends(Provide['uow']),
                 is_active: Optional[bool] = Query(None, description="Return active or non active doctors"),
                 ):
-    return uow.doctor.get_doctors(is_active=is_active)
+    return await uow.doctor.get_doctors(is_active=is_active)
 
 
 @router.post('/', status_code=status.HTTP_201_CREATED, response_model=UserOutput,
@@ -25,6 +25,6 @@ def get_doctors(uow: UnitOfWork = Depends(Provide['uow']),
         400: {"description": "The email already exists"},
     })
 @inject
-def register_doctor(input: DoctorRegistrationInput,
+async def register_doctor(input: DoctorRegistrationInput,
                     bus: CommandBus = Depends(Provide['command_bus'])):
-    return bus.dispatch(RegisterDoctor(**input.dict()))
+    return await bus.dispatch(RegisterDoctor(**input.dict()))

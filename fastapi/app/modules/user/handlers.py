@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from asgiref.sync import async_to_sync
 from dependency_injector.wiring import inject, Provide
 
 from app.core.commands import CommandBus, CommandHandler
@@ -16,20 +17,20 @@ from app.modules.user.utils import update_user_password
 @EventBus.handler(event=EmailChanged)
 @inject
 def verify_email_uniqueness(event: EmailChanged, uow: UnitOfWork = Provide["uow"]):
-    uow.user.verify_email_uniqueness(event.value)
+    async_to_sync( uow.user.verify_email_uniqueness)(event.value)
 
 
 @CommandBus.handler(DeleteAccount)
 class DeleteAccountHandler(CommandHandler):
-    def execute(self, command):
-        self.uow.user.delete(command.user)
+    async def execute(self, command):
+        await self.uow.user.delete(command.user)
 
 
 @CommandBus.handler(Login)
 class LoginHandler(CommandHandler):
-    def execute(self, command: Login):
+    async def execute(self, command: Login):
         email, password = command.email, command.password
-        user = self.uow.user.get_user_by_email(email=email)
+        user = await self.uow.user.get_user_by_email(email=email)
         if not user:
             raise UnAuthorized(message="Cette adresse email n'est pas enregistré", type="unknown.email")
         if not user.verify_password(password):
@@ -41,7 +42,7 @@ class LoginHandler(CommandHandler):
 
 @CommandBus.handler(ChangeUserInfo)
 class ChangeUserInfoHandler(CommandHandler):
-    def execute(self, command: ChangeUserInfo):
+    async def execute(self, command: ChangeUserInfo):
         user = command.user
         user.firstname = command.firstname
         user.lastname = command.lastname
@@ -51,7 +52,7 @@ class ChangeUserInfoHandler(CommandHandler):
 
 @CommandBus.handler(ChangePassword)
 class ChangePasswordHandler(CommandHandler):
-    def execute(self, cmd: ChangePassword):
+    async def execute(self, cmd: ChangePassword):
         if not cmd.user.verify_password(cmd.old_password):
             raise InvalidCurrentPassword()
         cmd.user.set_password(cmd.password)

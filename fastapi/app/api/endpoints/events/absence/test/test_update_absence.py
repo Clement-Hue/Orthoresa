@@ -132,3 +132,4 @@ def test_error_start_after_end(auth_client):
     })
     assert res.status_code == 422
     assert has_type_error(res, "value_error")
+

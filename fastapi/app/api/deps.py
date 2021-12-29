@@ -21,7 +21,7 @@ class AuthRoute(HTTPBearer):
         self.user_types = args
 
     @inject
-    def __call__(self, request: Request, uow: UnitOfWork = Depends(Provide['uow'])):
+    async def __call__(self, request: Request, uow: UnitOfWork = Depends(Provide['uow'])):
         try:
             auth_header = request.headers['Authorization']
         except KeyError:
@@ -34,7 +34,7 @@ class AuthRoute(HTTPBearer):
             raise UnAuthorized(message="En tête Authorization invalide, Bearer <token> attendu", type="invalid.header")
         try:
             token = token_factory(token)
-            user = uow.user.get_user(token.payload['sub'])
+            user = await uow.user.get_user(token.payload['sub'])
             if not self.is_allowed_user(user):
                 raise Forbidden()
             request.state.user = user

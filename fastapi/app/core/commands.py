@@ -15,14 +15,14 @@ class CommandHandler(ABC):
         self.uow = uow
         self.event_bus = event_bus
 
-    def execute(self, command):
+    async def execute(self, command):
         pass
 
 class CommandMiddleware(ABC):
     def __init__(self):
         self.next = None
 
-    def handle(self, command):
+    async def handle(self, command):
         pass
 
 class CommandBus:
@@ -47,19 +47,19 @@ class CommandBus:
     def subscribe(cls, handler, command):
         cls.commands[command] = handler
 
-    def handle(self, command):
+    async def handle(self, command):
         handler: CommandHandler = self.commands[type(command)]()
-        res = handler.execute(command)
+        res = await handler.execute(command)
         self.event_bus.publish_events()
         return res
 
-    def dispatch(self, command):
+    async def dispatch(self, command):
         """
         Resolve and execute a handler associate to the command
         :param command: command to execute
         :return: the result of the handler
         """
-        res = self.middlewares[0].handle(command)
+        res = await self.middlewares[0].handle(command)
         return res
 
 
@@ -68,8 +68,8 @@ class TransactionMiddleware(CommandMiddleware):
         super().__init__()
         self.uow = uow
 
-    def handle(self, command):
-        response = self.next(command)
+    async def handle(self, command):
+        response = await self.next(command)
         self.uow.commit()
         return response
 

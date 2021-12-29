@@ -20,10 +20,10 @@ router = APIRouter()
             "This endpoint is only available for  <code>authenticated:doctor</code>",
             responses={403: {"description": "Forbidden if not a doctor"}})
 @inject
-def get_patients(user: Doctor = Depends(get_user),
+async def get_patients(user: Doctor = Depends(get_user),
                       is_active: Optional[bool] = Query(None, description="Return active or non active patients"),
                       uow: UnitOfWork = Depends(Provide['uow'])):
-    patients = uow.patient.get_patients_of_doctor(user, is_active=is_active)
+    patients = await uow.patient.get_patients_of_doctor(user, is_active=is_active)
     return [PatientOutput.serialize_patient(pat) for pat in patients]
 
 
@@ -34,11 +34,11 @@ def get_patients(user: Doctor = Depends(get_user),
         404: {"description": "The doctor doesn't exist"}
     })
 @inject
-def register_patient(input: PatientRegistrationInput, bus: CommandBus = Depends(Provide["command_bus"]),
+async def register_patient(input: PatientRegistrationInput, bus: CommandBus = Depends(Provide["command_bus"]),
                      uow: UnitOfWork = Depends(Provide['uow'])):
     input = input.dict()
-    doctor: Doctor = uow.doctor.get_doctor(input.pop("doctor"))
-    patient = bus.dispatch(RegisterPatient(doctor=doctor, **input))
+    doctor: Doctor = await uow.doctor.get_doctor(input.pop("doctor"))
+    patient = await bus.dispatch(RegisterPatient(doctor=doctor, **input))
     return PatientOutput.serialize_patient(patient)
 
 @router.post('/create', status_code=201, response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
@@ -49,9 +49,9 @@ def register_patient(input: PatientRegistrationInput, bus: CommandBus = Depends(
         403: {"description": "Forbidden if not a doctor"}
     })
 @inject
-def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provide["command_bus"]),
+async def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provide["command_bus"]),
                      doctor: Doctor = Depends(get_user)):
-    patient = bus.dispatch(CreatePatient(doctor=doctor, **input.dict()))
+    patient = await bus.dispatch(CreatePatient(doctor=doctor, **input.dict()))
     return PatientOutput.serialize_patient(patient)
 
 
@@ -62,12 +62,12 @@ def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provid
         404: {"description": "If the patient doesn't exist or doesn't belong to the current doctor"},
     })
 @inject
-def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: CommandBus = Depends(Provide["command_bus"]),
+async def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: CommandBus = Depends(Provide["command_bus"]),
                         doctor: Doctor = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
-    pat = uow.patient.get_patient(patient_id)
+    pat = await uow.patient.get_patient(patient_id)
     if not pat or pat.details.doctor != doctor:
         raise NotFoundPatient()
-    bus.dispatch(ChangePatientInfo(patient=pat, **input.dict()))
+    await bus.dispatch(ChangePatientInfo(patient=pat, **input.dict()))
     return PatientOutput.serialize_patient(pat)
 
 
@@ -81,7 +81,7 @@ def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: Com
         403: {"description": "Forbidden if not a doctor"}
     })
 @inject
-def activate_patient(patient_id: int, bus: CommandBus = Depends(Provide['command_bus']),
+async def activate_patient(patient_id: int, bus: CommandBus = Depends(Provide['command_bus']),
                      uow: UnitOfWork = Depends(Provide['uow'])):
-    patient = uow.user.get_user(patient_id)
-    return bus.dispatch(ActivatePatient(patient=patient))
+    patient = await uow.user.get_user(patient_id)
+    return await bus.dispatch(ActivatePatient(patient=patient))

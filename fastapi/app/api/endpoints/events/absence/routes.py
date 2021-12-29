@@ -6,7 +6,6 @@ from datetime import datetime
 
 from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.events.absence.schemas import AbsenceOutput, AbsenceInput
-from app.api.endpoints.user.patient.schemas import PatientOutput
 from app.core.commands import CommandBus
 from app.core.exceptions import NotFoundAbsence
 from app.core.unit_of_work import UnitOfWork
@@ -21,11 +20,11 @@ router = APIRouter()
             description="Get all absences of the current doctor. This endpoint is only "
                         "available for <code>authenticated:doctor</code>")
 @inject
-def get_absences(start: datetime = Query(None, description="Return absences ending after this date"),
+async def get_absences(start: datetime = Query(None, description="Return absences ending after this date"),
                  end: datetime = Query(None, description="Return absences starting before this date"),
                  uow: UnitOfWork = Depends(Provide["uow"]),
                  doctor: Doctor = Depends(get_user)):
-    absences = uow.absence.get_absences(doctor=doctor, start=start, end=end)
+    absences = await uow.absence.get_absences(doctor=doctor, start=start, end=end)
     return [AbsenceOutput.serialize_absence(abs) for abs in absences]
 
 
@@ -37,9 +36,9 @@ def get_absences(start: datetime = Query(None, description="Return absences endi
                  400: {"description": "The absence overlap another event"}
              })
 @inject
-def create_absence(input: AbsenceInput, bus: CommandBus = Depends(Provide["command_bus"]),
+async def create_absence(input: AbsenceInput, bus: CommandBus = Depends(Provide["command_bus"]),
                    doctor: Doctor = Depends(get_user)):
-    abs = bus.dispatch(CreateAbsence(doctor=doctor, **input.dict()))
+    abs = await bus.dispatch(CreateAbsence(doctor=doctor, **input.dict()))
     return AbsenceOutput.serialize_absence(abs)
 
 @router.put("/{absence_id}",  dependencies=[Depends(AuthRoute(Doctor))],
@@ -50,10 +49,10 @@ def create_absence(input: AbsenceInput, bus: CommandBus = Depends(Provide["comma
                  400: {"description": "The absence overlap another event"}
              })
 @inject
-def update_absence(absence_id: int, input: AbsenceInput, bus: CommandBus = Depends(Provide["command_bus"]),
+async def update_absence(absence_id: int, input: AbsenceInput, bus: CommandBus = Depends(Provide["command_bus"]),
                    doctor: Doctor = Depends(get_user), uow: UnitOfWork = Depends(Provide["uow"])):
-    abs = uow.absence.get_absence(absence_id)
+    abs = await uow.absence.get_absence(absence_id)
     if not abs or abs.doctor != doctor:
         raise NotFoundAbsence()
-    bus.dispatch(ChangeAbsence(absence=abs, **input.dict()))
+    await bus.dispatch(ChangeAbsence(absence=abs, **input.dict()))
     return AbsenceOutput.serialize_absence(abs)

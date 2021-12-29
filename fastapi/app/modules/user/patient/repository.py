@@ -10,17 +10,17 @@ from app.persistences.orm import details_table, user_table
 
 class PatientRepository(BaseRepository):
     @abstractmethod
-    def get_patients_of_doctor(self, doctor: Doctor, is_active: bool = None ) -> List[Patient]:
+    async def get_patients_of_doctor(self, doctor: Doctor, is_active: bool = None ) -> List[Patient]:
         pass
 
     @abstractmethod
-    def get_patient(self, id: int) -> Patient:
+    async def get_patient(self, id: int) -> Patient:
         pass
 
 
 class SQLAPatientRepository(PatientRepository, SQLAUserRepository):
 
-    def get_patients_of_doctor(self, doctor: Doctor, is_active: bool = None) -> List[Patient]:
+    async def get_patients_of_doctor(self, doctor: Doctor, is_active: bool = None) -> List[Patient]:
         query = self.session.query(Patient)
         if is_active is not None:
             query = query.filter_by(is_active=is_active)
@@ -29,5 +29,5 @@ class SQLAPatientRepository(PatientRepository, SQLAUserRepository):
             .options(joinedload(Patient.details)) \
             .all()
 
-    def get_patient(self, id: int) -> Patient:
+    async def get_patient(self, id: int) -> Patient:
         return self.session.query(Patient).get(id)

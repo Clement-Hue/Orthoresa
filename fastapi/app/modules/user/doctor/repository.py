@@ -9,11 +9,11 @@ from app.core.exceptions import NotFoundDoctor
 
 class DoctorRepository(BaseRepository):
     @abstractmethod
-    def get_doctors(self, is_active: bool= None) -> List[Doctor]:
+    async def get_doctors(self, is_active: bool= None) -> List[Doctor]:
         pass
 
     @abstractmethod
-    def get_doctor(self, id: int) -> Doctor:
+    async def get_doctor(self, id: int) -> Doctor:
         """
         Get the doctor based on his id
         :param id: id of the doctor to fetch from the database
@@ -22,7 +22,8 @@ class DoctorRepository(BaseRepository):
         """
         pass
 
-    def get_setting(self, doctor) -> Setting:
+    @abstractmethod
+    async def get_setting(self, doctor) -> Setting:
         """
         Fetch the doctor's setting
         """
@@ -31,18 +32,18 @@ class DoctorRepository(BaseRepository):
 
 class SQLADoctorRepository(DoctorRepository, SQLAUserRepository):
 
-    def get_doctor(self, id: int) -> Doctor:
+    async def get_doctor(self, id: int) -> Doctor:
         doctor = self.session.query(Doctor).get(id)
         if not doctor:
             raise NotFoundDoctor()
         return doctor
 
 
-    def get_doctors(self, is_active:bool = None):
+    async def get_doctors(self, is_active:bool = None):
         query = self.session.query(Doctor)
         if is_active is not None:
             query = query.filter_by(is_active=is_active)
         return query.all()
 
-    def get_setting(self, doctor: Doctor) -> Setting:
+    async def get_setting(self, doctor: Doctor) -> Setting:
         return self.session.query(Setting).get(doctor.id)

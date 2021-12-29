@@ -50,33 +50,33 @@ class ActivatePatientHandler(CommandHandler):
 
 @CommandBus.handler(command=RegisterPatient)
 class RegisterPatientHandler(CommandHandler):
-    def execute(self, cmd: RegisterPatient):
+    async def execute(self, cmd: RegisterPatient):
         patient = Patient(firstname=cmd.firstname, lastname=cmd.lastname, email=cmd.email,
                           phone_number=cmd.phone_number, subscription_date=datetime.now())
         patient.details = Details(rdv_duration=timedelta(minutes=30), doctor=cmd.doctor,
                                   pseudo=f"{patient.firstname} {patient.lastname}")
         patient.set_password(cmd.password)
-        self.uow.patient.add(patient)
+        await self.uow.patient.add(patient)
         return patient
 
 
 @CommandBus.handler(command=CreatePatient)
 class CreatePatientHandler(CommandHandler):
-    def execute(self, cmd: CreatePatient):
+    async def execute(self, cmd: CreatePatient):
         patient = Patient(firstname=cmd.firstname, lastname=cmd.lastname, email=cmd.email,
                           phone_number=cmd.phone_number, subscription_date=datetime.now())
         patient.details = Details(rdv_duration=timedelta(minutes=30), doctor=cmd.doctor,
                                   pseudo=f"{patient.firstname} {patient.lastname}")
         password = generate_password()
         patient.set_password(password)
-        self.uow.patient.add(patient)
+        await self.uow.patient.add(patient)
         self.event_bus.emit(PatientCreated(patient=patient, doctor=cmd.doctor, password=password))
         return patient
 
 
 @CommandBus.handler(command=ChangePatientInfo)
 class ChangePatientInfoHandler(CommandHandler):
-    def execute(self, cmd: ChangePatientInfo):
+    async def execute(self, cmd: ChangePatientInfo):
         if cmd.firstname is not None: cmd.patient.firstname = cmd.firstname
         if cmd.lastname is not None: cmd.patient.lastname = cmd.lastname
         if cmd.email is not None: cmd.patient.email = cmd.email

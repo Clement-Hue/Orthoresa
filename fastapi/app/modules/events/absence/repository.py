@@ -10,21 +10,21 @@ from app.modules.user import Doctor
 class AbsenceRepository(BaseRepository):
 
     @abstractmethod
-    def get_absences(self, doctor: Doctor, start: datetime = None, end: datetime = None) -> List[Absence]:
+    async def get_absences(self, doctor: Doctor, start: datetime = None, end: datetime = None) -> List[Absence]:
         """
         Get all absences of a doctor
         """
         pass
 
     @abstractmethod
-    def get_absence(self, id: int) -> Absence:
+    async def get_absence(self, id: int) -> Absence:
         """
         Get an existing absence based on its id
         """
         pass
 
 class SQLAAbsenceRepository(SQLABaseRepository ,AbsenceRepository):
-    def get_absences(self, doctor: Doctor, start: datetime = None, end: datetime = None):
+    async def get_absences(self, doctor: Doctor, start: datetime = None, end: datetime = None):
         query = self.session.query(Absence).filter_by(doctor=doctor)
         if start is not None:
             query = query.filter(Absence.fin >= start)
@@ -32,5 +32,5 @@ class SQLAAbsenceRepository(SQLABaseRepository ,AbsenceRepository):
             query = query.filter(Absence.debut <= end)
         return query
 
-    def get_absence(self, id: int):
+    async def get_absence(self, id: int):
         return self.session.query(Absence).get(id)

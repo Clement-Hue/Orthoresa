@@ -7,7 +7,7 @@ from datetime import datetime
 
 @CommandBus.handler(RegisterDoctor)
 class RegisterDoctorHandler(CommandHandler):
-    def execute(self, cmd: RegisterDoctor):
+    async def execute(self, cmd: RegisterDoctor):
         doctor = Doctor(firstname=cmd.firstname, lastname=cmd.lastname, email=cmd.email,
                         phone_number=cmd.phone_number, subscription_date=datetime.now(),
                         setting=Setting(nb_open_week=3, days=DaysSetting(
@@ -15,13 +15,13 @@ class RegisterDoctorHandler(CommandHandler):
                             thursday=Schedule(), friday=Schedule(), saturday=Schedule()))
                         )
         doctor.set_password(cmd.password)
-        self.uow.doctor.add(doctor)
+        await self.uow.doctor.add(doctor)
         return doctor
 
 
 @CommandBus.handler(ChangeSetting)
 class ChangeSettingHandler(CommandHandler):
-    def execute(self, cmd: ChangeSetting):
+    async def execute(self, cmd: ChangeSetting):
         setting = cmd.setting
         setting.nb_open_week = cmd.nb_open_week
         setting.days.monday = Schedule(**cmd.days["mon"])

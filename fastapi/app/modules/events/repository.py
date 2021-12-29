@@ -7,7 +7,7 @@ from app.modules.repository import BaseRepository, SQLABaseRepository
 
 class EventRepository(BaseRepository):
     @abstractmethod
-    def check_overalapping(self, period: Period):
+    async def check_overalapping(self, period: Period):
         """
         Check if a period doesn't overlap any other events
         :param period: the period to check
@@ -19,7 +19,7 @@ class EventRepository(BaseRepository):
 
 class SQLAEventRepository(SQLABaseRepository, EventRepository):
 
-    def check_overalapping(self, period: Period):
+    async def check_overalapping(self, period: Period):
         def _check_overlap_event(event_table):
             return self.session.query(event_table) \
                 .filter(event_table.debut < period.end, event_table.fin > period.start)\
