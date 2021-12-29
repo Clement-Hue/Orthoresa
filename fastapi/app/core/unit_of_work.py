@@ -52,7 +52,7 @@ class SQLAUnitOfWork(UnitOfWork):
     def close(self):
         self.session.close()
 
-    def commit(self):
+    async def commit(self):
         self.session.commit()
 
     def rollback(self):

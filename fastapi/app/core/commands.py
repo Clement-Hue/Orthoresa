@@ -70,6 +70,6 @@ class TransactionMiddleware(CommandMiddleware):
 
     async def handle(self, command):
         response = await self.next(command)
-        self.uow.commit()
+        await self.uow.commit()
         return response
 

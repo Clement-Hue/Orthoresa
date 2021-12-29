@@ -39,7 +39,7 @@ class EventBus:
 
         return decorate
 
-    def emit(self, event):
+    async def emit(self, event):
         """
         Emit a specific event
         :param event: Event object to emit
@@ -49,7 +49,7 @@ class EventBus:
                 if handler['on_publish']:
                     self.queue.append(event)
                 else:
-                    handler['func'](event)
+                    await handler['func'](event)
 
 
     def publish_events(self):

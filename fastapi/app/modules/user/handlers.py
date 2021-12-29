@@ -16,8 +16,8 @@ from app.modules.user.utils import update_user_password
 
 @EventBus.handler(event=EmailChanged)
 @inject
-def verify_email_uniqueness(event: EmailChanged, uow: UnitOfWork = Provide["uow"]):
-    async_to_sync( uow.user.verify_email_uniqueness)(event.value)
+async def verify_email_uniqueness(event: EmailChanged, uow: UnitOfWork = Provide["uow"]):
+     await uow.user.verify_email_uniqueness(event.value)
 
 
 @CommandBus.handler(DeleteAccount)
