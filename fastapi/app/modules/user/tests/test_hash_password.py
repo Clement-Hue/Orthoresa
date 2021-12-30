@@ -7,17 +7,17 @@ from app.modules.user.handlers import LoginHandler
 from app.modules.user.utils import update_user_password
 
 
-def test_hashing_user_password():
+def test_hashing_user_password(db):
     user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr")
     user.set_password("mypass")
     assert pwd_context.verify("mypass", user.password) is True
 
-def test_verify_password():
+def test_verify_password(db):
     user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr")
     user.password = pwd_context.hash("pass")
     assert user.verify_password("pass") is True
 
-def test_django_password(mocker: MockerFixture):
+def test_django_password(db, mocker: MockerFixture):
     uow = mocker.MagicMock()
     login_handler = LoginHandler(uow=uow)
     user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr")
@@ -28,7 +28,7 @@ def test_django_password(mocker: MockerFixture):
     assert user.verify_password("sisole") is True
 
 
-def test_update_password_on_login(mocker: MockerFixture):
+def test_update_password_on_login(db, mocker: MockerFixture):
     uow: UnitOfWork = mocker.MagicMock()
     login_handler = LoginHandler(uow=uow)
     user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr")

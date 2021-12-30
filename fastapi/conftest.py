@@ -1,3 +1,5 @@
+import asyncio
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL, make_url
@@ -8,6 +10,7 @@ from starlette.testclient import TestClient
 
 from app.api.main import fastapi
 from app.core.tokens import AccessToken
+from app.core.unit_of_work import SQLAUnitOfWork
 from app.core.utils import TestSession
 from app.modules.user import User
 
@@ -20,6 +23,11 @@ from settings import settings
 class SQLATestDatabase():
     def __init__(self, session_factory):
         self.session_factory = session_factory
+
+class TestSQLAUow(SQLAUnitOfWork):
+    def __init__(self, session_factory):
+        self.session_factory = session_factory
+        super().__init__(session_factory)
 
 
 class SQLATestSession(TestSession):
@@ -60,10 +68,8 @@ def set_test_settings():
 
 
 @pytest.fixture()
-def client(session_factory, sqla_session):
-    db = SQLATestDatabase(session_factory=session_factory)
-    fastapi.container.db.override(db)
-    return TestClient(fastapi)
+def client(sqla_session, session_factory):
+    yield TestClient(fastapi)
 
 
 @pytest.fixture()
@@ -101,7 +107,7 @@ def engine(request, db_url: URL):
 
 
 @pytest.fixture(scope="session")
-def db_schema(request, engine):
+def db_schema(engine):
     db_exists = database_exists(engine.url)
     if not db_exists:
         create_database(engine.url)
@@ -110,8 +116,8 @@ def db_schema(request, engine):
     drop_database(engine.url)
 
 
-@pytest.fixture(scope="session")
-def connection(engine, db_schema):
+@pytest.fixture()
+def connection(db_schema, engine):
     connection = engine.connect()
     yield connection
     connection.close()
@@ -124,9 +130,13 @@ def transaction(connection):
     transaction.rollback()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture()
 def session_factory(connection):
-    return sessionmaker(bind=connection, autoflush=False)
+    session_factory = sessionmaker(bind=connection, autoflush=False)
+    db = SQLATestDatabase(session_factory=session_factory)
+    fastapi.container.db.override(db)
+    with fastapi.container.uow.reset():
+        yield session_factory
 
 
 @pytest.fixture()

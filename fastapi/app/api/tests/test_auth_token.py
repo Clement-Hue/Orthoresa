@@ -60,7 +60,7 @@ def test_token_expired(db, mocker: MockerFixture):
         jwt(req)
     assert exc.value.type == "expired.token"
 
-def test_user_not_in_database(mocker: MockerFixture):
+def test_user_not_in_database(db, mocker: MockerFixture):
     req = mocker.MagicMock()
     uow: UnitOfWork = mocker.MagicMock()
     fake = Faker()
@@ -73,7 +73,7 @@ def test_user_not_in_database(mocker: MockerFixture):
         jwt(req, uow=uow)
     assert exc.value.type == "unknown.user"
 
-def test_should_add_user_in_request(mocker: MockerFixture):
+def test_should_add_user_in_request(db, mocker: MockerFixture):
    req = mocker.MagicMock()
    uow: UnitOfWork = mocker.MagicMock()
    fake = Faker()
@@ -86,7 +86,7 @@ def test_should_add_user_in_request(mocker: MockerFixture):
    assert req.state.user == user
    assert get_user(request=req) == user
 
-def test_doctor_route(mocker: MockerFixture):
+def test_doctor_route(db, mocker: MockerFixture):
     req = mocker.MagicMock()
     uow: UnitOfWork = mocker.MagicMock()
     fake = Faker()
