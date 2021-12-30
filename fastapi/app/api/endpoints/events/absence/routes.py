@@ -6,11 +6,10 @@ from datetime import datetime
 
 from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.events.absence.schemas import AbsenceOutput, AbsenceInput
-from app.api.endpoints.user.patient.schemas import PatientOutput
 from app.core.commands import CommandBus
 from app.core.exceptions import NotFoundAbsence
 from app.core.unit_of_work import UnitOfWork
-from app.modules.events.absence.commands import CreateAbsence, ChangeAbsence
+from app.modules.events.absence.commands import CreateAbsence, ChangeAbsence, DeleteAbsence
 from app.modules.user import Doctor
 
 router = APIRouter()
@@ -19,7 +18,10 @@ router = APIRouter()
 @router.get("/", dependencies=[Depends(AuthRoute(Doctor))],
             response_model=List[AbsenceOutput],
             description="Get all absences of the current doctor. This endpoint is only "
-                        "available for <code>authenticated:doctor</code>")
+                        "available for <code>authenticated:doctor</code>",
+            responses={
+                403: {"description": "Forbidden if not a doctor"}
+            })
 @inject
 def get_absences(start: datetime = Query(None, description="Return absences ending after this date"),
                  end: datetime = Query(None, description="Return absences starting before this date"),
@@ -34,7 +36,8 @@ def get_absences(start: datetime = Query(None, description="Return absences endi
              description="Create an absence for the current doctor. This endpoint is only "
                          "available for <code>authenticated:doctor</code>",
              responses={
-                 400: {"description": "The absence overlap another event"}
+                 400: {"description": "The absence overlap another event"},
+                 403: {"description": "Forbidden if not a doctor"}
              })
 @inject
 def create_absence(input: AbsenceInput, bus: CommandBus = Depends(Provide["command_bus"]),
@@ -47,7 +50,9 @@ def create_absence(input: AbsenceInput, bus: CommandBus = Depends(Provide["comma
              description="Update an absence of the current doctor. This endpoint is only "
                          "available for <code>authenticated:doctor</code>",
              responses={
-                 400: {"description": "The absence overlap another event"}
+                 400: {"description": "The absence overlap another event"},
+                 403: {"description": "Forbidden if not a doctor"},
+                 404: {"description": "The absence doesn't exist for the current doctor"}
              })
 @inject
 def update_absence(absence_id: int, input: AbsenceInput, bus: CommandBus = Depends(Provide["command_bus"]),
@@ -57,3 +62,19 @@ def update_absence(absence_id: int, input: AbsenceInput, bus: CommandBus = Depen
         raise NotFoundAbsence()
     bus.dispatch(ChangeAbsence(absence=abs, **input.dict()))
     return AbsenceOutput.serialize_absence(abs)
+
+
+@router.delete("/{absence_id}",  dependencies=[Depends(AuthRoute(Doctor))], status_code=204,
+            description="Delete an absence of the current doctor. This endpoint is only "
+                        "available for <code>authenticated:doctor</code>",
+            responses={
+                403: {"description": "Forbidden if not a doctor"},
+                404: {"description": "The absence doesn't exist for the current doctor"}
+            })
+@inject
+def delete_absence(absence_id: int, bus: CommandBus = Depends(Provide["command_bus"]) ,
+                   doctor: Doctor = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
+    abs = uow.absence.get_absence(absence_id)
+    if not abs or abs.doctor != doctor:
+        raise NotFoundAbsence()
+    bus.dispatch(DeleteAbsence(abs))

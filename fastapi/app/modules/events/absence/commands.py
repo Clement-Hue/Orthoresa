@@ -18,3 +18,7 @@ class ChangeAbsence:
     start: datetime
     end: datetime
     reason: str
+
+@dataclass
+class DeleteAbsence:
+    absence: Absence

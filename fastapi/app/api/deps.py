@@ -1,6 +1,6 @@
 from dependency_injector.wiring import inject, Provide
 from fastapi import Depends
-from jwt import DecodeError, ExpiredSignatureError, InvalidTokenError
+from jwt import ExpiredSignatureError, InvalidTokenError
 from fastapi.requests import Request
 
 from app.core.exceptions import UnAuthorized, Forbidden, NotFound

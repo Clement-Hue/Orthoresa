@@ -26,7 +26,6 @@ def get_settings(doctor: Doctor = Depends(get_user), uow: UnitOfWork = Depends(P
                         "endpoint is only available for <code>authenticated:doctor</code>",
             dependencies=[Depends(AuthRoute(Doctor))],
             responses={
-                400: {"description": "If the beginnings of days are before the end"},
                 403: {"description": "Forbidden if not a doctor"},
             })
 @inject

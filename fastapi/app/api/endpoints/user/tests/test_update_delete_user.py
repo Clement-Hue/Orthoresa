@@ -58,7 +58,7 @@ def test_delete_patient_account(auth_client, db: TestSession):
     assert db.get(User, patient.id) is None
     assert res.status_code == 204
 
-def test_delete_doctor(auth_client, db: TestSession):
+def test_delete_doctor_account(auth_client, db: TestSession):
     doctor = DoctorFactory()
     res = auth_client(doctor).delete( fastapi.url_path_for("delete_account") )
     assert db.get(User, doctor.id) is None

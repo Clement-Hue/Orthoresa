@@ -15,14 +15,14 @@ class CommandHandler(ABC):
         self.uow = uow
         self.event_bus = event_bus
 
-    def execute(self, command):
+    def execute(self, cmd):
         pass
 
 class CommandMiddleware(ABC):
     def __init__(self):
         self.next = None
 
-    def handle(self, command):
+    def handle(self, cmd):
         pass
 
 class CommandBus:

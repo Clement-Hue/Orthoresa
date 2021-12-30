@@ -1,6 +1,6 @@
 from app.core.commands import CommandHandler, CommandBus
 from app.modules.events import Absence, Period
-from app.modules.events.absence.commands import CreateAbsence, ChangeAbsence
+from app.modules.events.absence.commands import CreateAbsence, ChangeAbsence, DeleteAbsence
 
 
 @CommandBus.handler(command=CreateAbsence)
@@ -18,3 +18,9 @@ class CreateAbsenceHandler(CommandHandler):
         abs = cmd.absence
         abs.period = Period(start=cmd.start, end=cmd.end)
         abs.reason = cmd.reason
+
+
+@CommandBus.handler(command=DeleteAbsence)
+class DeleteAbsenceHandler(CommandHandler):
+    def execute(self, cmd: DeleteAbsence):
+        self.uow.absence.delete(cmd.absence)
