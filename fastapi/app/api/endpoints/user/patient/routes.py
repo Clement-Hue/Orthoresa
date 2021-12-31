@@ -7,9 +7,9 @@ from app.api.deps import get_user, AuthRoute
 from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistrationInput, PatientCreationInput, \
     ChangePatientInfoInput
 from app.core.commands import CommandBus
-from app.core.exceptions import NotFoundPatient, Forbidden
+from app.core.exceptions import Forbidden
 from app.core.unit_of_work import UnitOfWork
-from app.modules.user import Doctor
+from app.modules.user import Doctor, User
 from app.modules.user.patient.commands import ActivatePatient, RegisterPatient, CreatePatient, ChangePatientInfo
 
 router = APIRouter()
@@ -63,12 +63,12 @@ def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provid
     })
 @inject
 def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: CommandBus = Depends(Provide["command_bus"]),
-                        doctor: Doctor = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
-    pat = uow.patient.get_patient(patient_id)
-    if pat.details.doctor != doctor:
+                        user: User = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
+    patient = uow.patient.get_patient(patient_id)
+    if not user.own_patient(patient):
         raise Forbidden()
-    bus.dispatch(ChangePatientInfo(patient=pat, **input.dict()))
-    return PatientOutput.serialize_patient(pat)
+    bus.dispatch(ChangePatientInfo(patient=patient, **input.dict()))
+    return PatientOutput.serialize_patient(patient)
 
 
 
@@ -82,8 +82,8 @@ def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: Com
     })
 @inject
 def activate_patient(patient_id: int, bus: CommandBus = Depends(Provide['command_bus']),
-                     doctor: Doctor = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
+                     user: User = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
     patient = uow.patient.get_patient(patient_id)
-    if patient.details.doctor != doctor:
+    if not user.own_patient(patient):
         raise Forbidden()
     return bus.dispatch(ActivatePatient(patient=patient))

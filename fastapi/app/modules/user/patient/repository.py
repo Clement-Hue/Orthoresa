@@ -18,9 +18,10 @@ class PatientRepository(BaseRepository):
     def get_patient(self, id: int) -> Patient:
         """
         Get a patient based on the id
-        :param id: The id of the absence to fetch
+
+        :param id: The id of the patient to fetch
         :raise NotFoundPatient: If the patient doesn't exist
-        :return: The absence
+        :return: The patient
         """
         pass
 

@@ -9,7 +9,7 @@ from app.modules.user.models import User
 
 if TYPE_CHECKING:
     from app.modules.events import Absence, RendezVous
-    from app.modules.user import Details
+    from app.modules.user import Details, Patient
 
 
 class Doctor(User):
@@ -20,6 +20,12 @@ class Doctor(User):
         self.rdv = [] if rdv is None else rdv
         self.absences = [] if absences is None else absences
         self.setting = setting
+
+    def own_absence(self, abs: Absence):
+        return abs.doctor == self
+
+    def own_patient(self, pat: Patient):
+        return pat.details.doctor == self
 
 
 class Schedule:

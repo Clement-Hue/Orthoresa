@@ -1,9 +1,15 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 from enum import Enum
 
 from app.core.events import EventBusMixin
 from app.modules.user.events import EmailChanged
 from app.core.exceptions import AlreadyActivated
 from app.core.utils import pwd_context
+if TYPE_CHECKING:
+    from app.modules.events import Absence
+    from app.modules.user import Patient
+
 
 
 class User(EventBusMixin):
@@ -57,6 +63,12 @@ class User(EventBusMixin):
         if self.is_active is True:
             raise AlreadyActivated()
         self.is_active = True
+
+    def own_absence(self, abs: Absence):
+        return False
+
+    def own_patient(self, pat: Patient):
+        return False
 
 class UserType(Enum):
     Doctor = 'Doctor'
