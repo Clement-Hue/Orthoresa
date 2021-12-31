@@ -59,7 +59,7 @@ def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provid
               description="Change patient information. This endpoint is only available for  <code>authenticated:doctor</code>", responses={
         400: {"description": "The email already exists"},
         403: {"description": "Forbidden if not a doctor or not the patient's doctor"},
-        404: {"description": "If the patient doesn't exist or doesn't belong to the current doctor"},
+        404: {"description": "If the patient doesn't exist"},
     })
 @inject
 def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: CommandBus = Depends(Provide["command_bus"]),

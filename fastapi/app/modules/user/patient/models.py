@@ -19,6 +19,9 @@ class Patient(User):
         super().activate()
         self.event_bus.emit(PatientActivated(patient=self))
 
+    def own_rendez_vous(self, rdv: RendezVous):
+        return rdv.patient == self
+
 
 class Details:
     def __init__(self, rdv_duration: timedelta, pseudo: str, doctor: Doctor, patient: Patient = None ):

@@ -47,6 +47,22 @@ def create_absence(input: AbsenceInput, bus: CommandBus = Depends(Provide["comma
     return AbsenceOutput.serialize_absence(abs)
 
 
+@router.get("/{absence_id}", dependencies=[Depends(AuthRoute(Doctor))],
+            response_model=AbsenceOutput,
+            description="Get details about an absence of the current doctor. This endpoint is only "
+                        "available for <code>authenticated:doctor</code>",
+            responses={
+                403: {"description": "Forbidden if not a doctor or not owner"},
+                404: {"description": "The absence doesn't exist"}
+            })
+@inject
+def get_absence(absence_id: int, user: User = Depends(get_user), uow: UnitOfWork = Depends(Provide["uow"])):
+    abs = uow.absence.get_absence(absence_id)
+    if not user.own_absence(abs):
+        raise Forbidden()
+    return AbsenceOutput.serialize_absence(abs)
+
+
 @router.put("/{absence_id}", dependencies=[Depends(AuthRoute(Doctor))],
             response_model=AbsenceOutput,
             description="Update an absence of the current doctor. This endpoint is only "
@@ -54,7 +70,7 @@ def create_absence(input: AbsenceInput, bus: CommandBus = Depends(Provide["comma
             responses={
                 400: {"description": "The absence overlap another event"},
                 403: {"description": "Forbidden if not a doctor or not owner"},
-                404: {"description": "The absence doesn't exist for the current doctor"}
+                404: {"description": "The absence doesn't exist"}
             })
 @inject
 def update_absence(absence_id: int, input: AbsenceInput, bus: CommandBus = Depends(Provide["command_bus"]),
@@ -71,7 +87,7 @@ def update_absence(absence_id: int, input: AbsenceInput, bus: CommandBus = Depen
                            "available for <code>authenticated:doctor</code>",
                responses={
                    403: {"description": "Forbidden if not a doctor or not owner"},
-                   404: {"description": "The absence doesn't exist for the current doctor"}
+                   404: {"description": "The absence doesn't exist"}
                })
 @inject
 def delete_absence(absence_id: int, bus: CommandBus = Depends(Provide["command_bus"]),
@@ -83,13 +99,13 @@ def delete_absence(absence_id: int, bus: CommandBus = Depends(Provide["command_b
 
 
 @router.post("/{absence_id}/renew", dependencies=[Depends(AuthRoute(Doctor))], status_code=201,
-             response_model=List[AbsenceOutput],
+             response_model=List[AbsenceOutput], response_description="Return the renewed absences",
              description="Renew an absence for the next weeks of the current doctor. This endpoint is only "
                          "available for <code>authenticated:doctor</code>",
              responses={
                  403: {"description": "Forbidden if not a doctor or not owner"},
                  400: {"description": "If a renewed absence overlap another event"},
-                 404: {"description": "The absence doesn't exist for the current doctor"}
+                 404: {"description": "The absence doesn't exist"}
              })
 @inject
 def renew_absence(absence_id: int, input: RenewEventInput, bus: CommandBus = Depends(Provide["command_bus"]),

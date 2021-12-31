@@ -14,7 +14,7 @@ class CreateAbsenceHandler(CommandHandler):
 
 
 @CommandBus.handler(command=ChangeAbsence)
-class CreateAbsenceHandler(CommandHandler):
+class ChangeAbsenceHandler(CommandHandler):
     def execute(self, cmd: ChangeAbsence):
         abs = cmd.absence
         abs.period = Period(start=cmd.start, end=cmd.end)

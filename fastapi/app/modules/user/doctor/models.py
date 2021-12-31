@@ -27,6 +27,9 @@ class Doctor(User):
     def own_patient(self, pat: Patient):
         return pat.details.doctor == self
 
+    def own_rendez_vous(self, rdv: RendezVous):
+        return rdv.doctor == self
+
 
 class Schedule:
 

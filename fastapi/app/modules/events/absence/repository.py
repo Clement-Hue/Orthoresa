@@ -23,7 +23,7 @@ class AbsenceRepository(BaseRepository):
         Get an existing absence based on its id
         :param id: The id of the absence to fetch
         :raise NotFoundAbsence: If the absence doesn't exist
-        :return: the asbence to fetch
+        :return: the absence to fetch
         """
         pass
 

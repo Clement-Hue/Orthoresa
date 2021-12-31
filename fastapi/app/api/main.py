@@ -35,6 +35,9 @@ def create_app():
                           {"name": "absences",
                            "description": "Get and manage absences"
                            },
+                          {"name": "rendez-vous",
+                           "description": "Get and manage rendez-vous"
+                           },
                       ])
     fastapi.container = container
     fastapi.include_router(router, responses={422: {"model": InvalidRequest}})

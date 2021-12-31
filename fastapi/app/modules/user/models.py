@@ -9,6 +9,7 @@ from app.core.utils import pwd_context
 if TYPE_CHECKING:
     from app.modules.events import Absence
     from app.modules.user import Patient
+    from app.modules.events.rendez_vous.models import RendezVous
 
 
 
@@ -70,6 +71,9 @@ class User(EventBusMixin):
     def own_patient(self, pat: Patient):
         return False
 
-class UserType(Enum):
+    def own_rendez_vous(self, rdv: RendezVous):
+        return False
+
+class UserType(str, Enum):
     Doctor = 'Doctor'
     Patient = 'Patient'

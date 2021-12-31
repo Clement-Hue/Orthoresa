@@ -42,6 +42,10 @@ class NotFoundAbsence(NotFound):
     def __init__(self):
         super().__init__(message="Cette absence n'existe pas", type="not_found.abs")
 
+class NotFoundRendezVous(NotFound):
+    def __init__(self):
+        super().__init__(message="Ce rendez-vous n'existe pas", type="not_found.rdv")
+
 class NotFoundUser(NotFound):
     def __init__(self):
         super().__init__(message="Cet utilisateur n'existe pas", type="not_found.user")
