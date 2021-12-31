@@ -2,6 +2,7 @@ from abc import abstractmethod
 from datetime import datetime
 from typing import List
 
+from app.core.exceptions import NotFoundAbsence
 from app.modules.events.absence.models import Absence
 from app.modules.repository import BaseRepository, SQLABaseRepository
 from app.modules.user import Doctor
@@ -20,6 +21,9 @@ class AbsenceRepository(BaseRepository):
     def get_absence(self, id: int) -> Absence:
         """
         Get an existing absence based on its id
+        :param id: The id of the absence to fetch
+        :raise NotFoundAbsence: If the absence doesn't exist
+        :return: the asbence to fetch
         """
         pass
 
@@ -33,4 +37,7 @@ class SQLAAbsenceRepository(SQLABaseRepository ,AbsenceRepository):
         return query
 
     def get_absence(self, id: int):
-        return self.session.query(Absence).get(id)
+        abs = self.session.query(Absence).get(id)
+        if not abs:
+            raise NotFoundAbsence()
+        return abs

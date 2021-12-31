@@ -32,8 +32,7 @@ def test_error_absence_not_belong_to_doctor(auth_client):
         "start": str(start), "end": str(end),
         "reason": "vacance",
     })
-    assert res.status_code == 404
-    assert has_type_error(res, "not_found.abs")
+    assert res.status_code == 403
 
 def test_update_abs(auth_client, db: TestSession):
     doctor = DoctorFactory()

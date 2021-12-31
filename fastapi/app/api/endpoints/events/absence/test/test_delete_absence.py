@@ -20,7 +20,7 @@ def test_abs_doesnt_belong_to_doctor(auth_client):
     doctor = DoctorFactory()
     abs = AbsenceFactory()
     res = auth_client(doctor).delete(fastapi.url_path_for("delete_absence", absence_id=abs.id))
-    assert res.status_code == 404
+    assert res.status_code == 403
 
 def test_abs_doesnt_exist(auth_client):
     doctor = DoctorFactory()

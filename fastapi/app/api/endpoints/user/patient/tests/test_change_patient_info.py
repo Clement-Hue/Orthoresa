@@ -17,8 +17,7 @@ def test_patient_not_belong_to_doctor(auth_client):
     res = auth_client(doctor).patch( fastapi.url_path_for("change_patient_info", patient_id=pat.id), json={
         "rdvDuration": "00:15:00", "pseudo": "titi"
     })
-    assert res.status_code == 404
-    assert has_type_error(res, "not_found.patient")
+    assert res.status_code == 403
 
 def test_patient_not_exist(auth_client):
     doctor = DoctorFactory()

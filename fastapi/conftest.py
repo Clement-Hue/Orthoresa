@@ -1,5 +1,3 @@
-import asyncio
-
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL, make_url
@@ -10,7 +8,6 @@ from starlette.testclient import TestClient
 
 from app.api.main import fastapi
 from app.core.tokens import AccessToken
-from app.core.unit_of_work import SQLAUnitOfWork
 from app.core.utils import TestSession
 from app.modules.user import User
 
@@ -23,11 +20,6 @@ from settings import settings
 class SQLATestDatabase():
     def __init__(self, session_factory):
         self.session_factory = session_factory
-
-class TestSQLAUow(SQLAUnitOfWork):
-    def __init__(self, session_factory):
-        self.session_factory = session_factory
-        super().__init__(session_factory)
 
 
 class SQLATestSession(TestSession):
@@ -136,7 +128,7 @@ def session_factory(connection):
     db = SQLATestDatabase(session_factory=session_factory)
     fastapi.container.db.override(db)
     with fastapi.container.uow.reset():
-        yield session_factory
+        return session_factory
 
 
 @pytest.fixture()

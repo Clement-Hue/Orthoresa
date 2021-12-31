@@ -6,7 +6,7 @@ export default function formatServError(error: any) {
     const errors: { [key:string]: string } = {};
     const listErrors = error.response?.data?.errors || [];
     listErrors.forEach((err: { [key:string ] :string }) => {
-        errors[err.field] = err.message;
+        if (err?.field) errors[err.field] = err.message;
     });
     return errors;
 }

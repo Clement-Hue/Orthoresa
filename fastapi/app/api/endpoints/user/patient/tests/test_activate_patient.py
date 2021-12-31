@@ -44,4 +44,10 @@ def test_patient_not_found(auth_client):
     doctor = DoctorFactory()
     res = auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=1))
     assert res.status_code == 404
-    assert has_type_error(res, "not_found.user")
+    assert has_type_error(res, "not_found.patient")
+
+def test_patient_doesnt_belong_to_doctor(auth_client):
+    doctor = DoctorFactory()
+    pat = PatientFactory(is_active=False)
+    res = auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
+    assert res.status_code == 403

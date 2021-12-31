@@ -3,6 +3,7 @@ from typing import List
 
 from sqlalchemy.orm import joinedload
 
+from app.core.exceptions import NotFoundPatient
 from app.modules.repository import BaseRepository
 from app.modules.user import SQLAUserRepository, Doctor, Patient
 from app.persistences.orm import details_table, user_table
@@ -15,6 +16,12 @@ class PatientRepository(BaseRepository):
 
     @abstractmethod
     def get_patient(self, id: int) -> Patient:
+        """
+        Get a patient based on the id
+        :param id: The id of the absence to fetch
+        :raise NotFoundPatient: If the patient doesn't exist
+        :return: The absence
+        """
         pass
 
 
@@ -30,4 +37,7 @@ class SQLAPatientRepository(PatientRepository, SQLAUserRepository):
             .all()
 
     def get_patient(self, id: int) -> Patient:
-        return self.session.query(Patient).get(id)
+        pat = self.session.query(Patient).get(id)
+        if not pat:
+            raise NotFoundPatient()
+        return pat

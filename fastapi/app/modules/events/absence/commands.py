@@ -22,3 +22,8 @@ class ChangeAbsence:
 @dataclass
 class DeleteAbsence:
     absence: Absence
+
+@dataclass
+class RenewAbsence:
+    absence: Absence
+    times: int
