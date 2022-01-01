@@ -47,14 +47,14 @@ def list_abs():
 
 def test_forbidden_for_non_doctor(auth_client):
     patient = PatientFactory()
-    res = auth_client(patient).get(fastapi.url_path_for('get_absences'))
+    res = auth_client(patient).get(fastapi.url_path_for('get_all_absences'))
     assert res.status_code == 403
 
 
 def test_get_absences(auth_client, list_abs):
     doctor = DoctorFactory()
     list_abs = list_abs(doctor)
-    res = auth_client(doctor).get(fastapi.url_path_for('get_absences'))
+    res = auth_client(doctor).get(fastapi.url_path_for('get_all_absences'))
     datas = res.json()
     assert res.status_code == 200
     assert len(datas) == 4
@@ -64,7 +64,7 @@ def test_get_abs_with_limit(auth_client, list_abs):
     list_abs = list_abs(doctor)
     start = datetime(2021, 1, 1, tzinfo=pytz.UTC)
     end = datetime(2021, 1, 10, tzinfo=pytz.UTC)
-    res = auth_client(doctor).get(fastapi.url_path_for('get_absences') + \
+    res = auth_client(doctor).get(fastapi.url_path_for('get_all_absences') + \
                                   f"?start={start.strftime('%Y-%m-%d %H:%M')}&end={end.strftime('%Y-%m-%d %H:%M')}")
     datas = res.json()
     assert res.status_code == 200

@@ -34,7 +34,7 @@ class SQLAAbsenceRepository(SQLABaseRepository ,AbsenceRepository):
             query = query.filter(Absence.fin >= start)
         if end is not None:
             query = query.filter(Absence.debut <= end)
-        return query
+        return query.all()
 
     def get_absence(self, id: int):
         abs = self.session.query(Absence).get(id)

@@ -24,7 +24,7 @@ router = APIRouter()
                 403: {"description": "Forbidden if not a doctor"}
             })
 @inject
-def get_absences(start: datetime = Query(None, description="Return absences ending after this date"),
+def get_all_absences(start: datetime = Query(None, description="Return absences ending after this date"),
                  end: datetime = Query(None, description="Return absences starting before this date"),
                  uow: UnitOfWork = Depends(Provide["uow"]),
                  doctor: Doctor = Depends(get_user)):

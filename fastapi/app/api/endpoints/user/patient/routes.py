@@ -20,7 +20,7 @@ router = APIRouter()
             "This endpoint is only available for  <code>authenticated:doctor</code>",
             responses={403: {"description": "Forbidden if not a doctor"}})
 @inject
-def get_patients(user: Doctor = Depends(get_user),
+def get_all_patients(user: Doctor = Depends(get_user),
                       is_active: Optional[bool] = Query(None, description="Return active or non active patients"),
                       uow: UnitOfWork = Depends(Provide['uow'])):
     patients = uow.patient.get_patients_of_doctor(user, is_active=is_active)

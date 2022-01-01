@@ -36,6 +36,9 @@ def test_get_rdv_as_doctor(auth_client):
     assert data['id']
     assert datetime.strptime(data['start'], "%Y-%m-%dT%H:%M:%S")  == rdv.period.start
     assert datetime.strptime(data['end'], "%Y-%m-%dT%H:%M:%S")  == rdv.period.end
+    assert data["patient"]['id'] == rdv.patient.id
+    assert data['patient']["pseudo"] == rdv.patient.details.pseudo
+    assert data['patient']["rdvDuration"] == rdv.patient.details.rdv_duration.total_seconds()
     assert data["takeBy"] == rdv.take_by.value
     assert data["comment"] == rdv.comment
     assert data["confirm"] == rdv.confirm
@@ -49,6 +52,9 @@ def test_get_rdv_as_patient(auth_client):
     assert data['id']
     assert datetime.strptime(data['start'], "%Y-%m-%dT%H:%M:%S")  == rdv.period.start
     assert datetime.strptime(data['end'], "%Y-%m-%dT%H:%M:%S")  == rdv.period.end
+    assert data["patient"]['id'] == rdv.patient.id
+    assert data['patient']["pseudo"] == rdv.patient.details.pseudo
+    assert data['patient']["rdvDuration"] == rdv.patient.details.rdv_duration.total_seconds()
     assert data["takeBy"] == rdv.take_by.value
     assert data["comment"] == rdv.comment
     assert data["confirm"] == rdv.confirm

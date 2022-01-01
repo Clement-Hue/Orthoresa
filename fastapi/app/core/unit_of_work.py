@@ -2,8 +2,7 @@ from abc import ABC, abstractmethod
 
 from sqlalchemy.orm import Session
 
-from app.modules.events import SQLAAbsenceRepository
-from app.modules.events.absence.repository import AbsenceRepository
+from app.modules.events.absence.repository import AbsenceRepository, SQLAAbsenceRepository
 from app.modules.events.rendez_vous.repository import RendezVousRepository, SQLARendezVousRepository
 from app.modules.events.repository import EventRepository, SQLAEventRepository
 from app.modules.user import UserRepository
