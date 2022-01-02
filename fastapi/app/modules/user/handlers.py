@@ -1,22 +1,12 @@
 from __future__ import annotations
 
-from dependency_injector.wiring import inject, Provide
 
 from app.core.commands import CommandBus, CommandHandler
-from app.core.events import EventBus
 from app.modules.user import ChangePassword
-from app.modules.user.events import EmailChanged
 from app.core.exceptions import UnAuthorized, InvalidCurrentPassword
 from app.core.tokens import RefreshToken
-from app.core.unit_of_work import UnitOfWork
 from app.modules.user.commands import DeleteAccount, Login, ChangeUserInfo
 from app.modules.user.utils import update_user_password
-
-
-@EventBus.handler(event=EmailChanged)
-@inject
-def verify_email_uniqueness(event: EmailChanged, uow: UnitOfWork = Provide["uow"]):
-    uow.user.verify_email_uniqueness(event.value)
 
 
 @CommandBus.handler(DeleteAccount)

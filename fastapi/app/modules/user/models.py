@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING
 from enum import Enum
 
 from app.core.events import EventBusMixin
-from app.modules.user.events import EmailChanged
 from app.core.exceptions import AlreadyActivated
 from app.core.utils import pwd_context
 if TYPE_CHECKING:
@@ -27,16 +26,6 @@ class User(EventBusMixin):
 
     def __eq__(self, other):
         return self.email == other.email
-
-    @property
-    def email(self):
-        return self._email
-
-    @email.setter
-    def email(self, value: str):
-        if self.email != value:
-            self.event_bus.emit(EmailChanged(value=value))
-        self._email = value
 
     @property
     def firstname(self):

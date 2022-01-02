@@ -9,16 +9,19 @@ from app.modules.user import UserType
 class PatientDetailsOutput(CamelCaseModel):
     id: int = Field(..., description="Id of the patient")
     pseudo: str = Field(...,description="Pseudo of the patient")
-    rdv_duration: timedelta
 
 class BaseRendezVous(BaseEvent):
-    comment: str = Field(..., description="Note about the rendez-vous")
     confirm: bool = Field(...,description="Wether a rendez-vous is confirmed, a rendez-vous cannot be unconfirmed")
 
-class RendezVousOutput(BaseRendezVous):
+class RendezVousPatientOutput(BaseRendezVous):
+    id: int
+    take_by: UserType
+
+class RendezVousDoctorOutput(BaseRendezVous):
     id: int
     patient: PatientDetailsOutput
     take_by: UserType
+    comment: str = Field(..., description="Note about the rendez-vous")
 
 
     @classmethod
@@ -33,6 +36,5 @@ class RendezVousOutput(BaseRendezVous):
             "patient": {
                 "id": rdv.patient.id,
                 "pseudo": rdv.patient.details.pseudo,
-                "rdv_duration": rdv.patient.details.rdv_duration
             }
         })

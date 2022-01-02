@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from app.core.events import EventBusMixin
-from app.modules.events.events import PeriodChanged
+from app.modules.user import Doctor
 
 
 @dataclass(frozen=True)
@@ -18,16 +18,7 @@ class Period:
         return self.start, self.end
 
 class Event(ABC, EventBusMixin):
-    def __init__(self, period: Period):
+    def __init__(self, period: Period, doctor:Doctor=None):
         super().__init__()
+        self.doctor = doctor
         self.period = period
-
-    @property
-    def period(self):
-        return self._period
-
-    @period.setter
-    def period(self, period: Period):
-        if self.period != period:
-            self.event_bus.emit(PeriodChanged(period=period))
-        self._period = period

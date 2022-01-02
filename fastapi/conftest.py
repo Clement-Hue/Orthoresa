@@ -1,5 +1,5 @@
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy_utils import drop_database, create_database, database_exists
@@ -58,7 +58,6 @@ def set_test_settings():
     settings.CELERY_TASK_EAGER_PROPAGATES = True
 
 
-
 @pytest.fixture()
 def client(sqla_session, session_factory):
     yield TestClient(fastapi)
@@ -70,12 +69,14 @@ def auth_client(client):
         token = AccessToken.create(user)
         client.headers["Authorization"] = f"Bearer {token}"
         return client
+
     return inner
 
 
 @pytest.fixture(scope="session")
 def db_url():
-    return make_url(f"mysql://{settings.MYSQL_USER}:{settings.MYSQL_PASSWORD}@{settings.MYSQL_HOST}/test_{settings.MYSQL_DATABASE}")
+    return make_url(
+        f"mysql://{settings.MYSQL_USER}:{settings.MYSQL_PASSWORD}@{settings.MYSQL_HOST}/test_{settings.MYSQL_DATABASE}")
 
 
 @pytest.fixture(scope="session")
@@ -117,7 +118,7 @@ def connection(db_schema, engine):
 
 @pytest.fixture()
 def transaction(connection):
-    transaction = connection.begin()
+    transaction = connection.begin_nested()
     yield transaction
     transaction.rollback()
 
@@ -132,11 +133,19 @@ def session_factory(connection):
 
 
 @pytest.fixture()
-def sqla_session(request, transaction, session_factory, factories):
+def sqla_session(request, connection, transaction, session_factory, factories):
     session = session_factory()
     for factory in factories:
         factory._meta.sqlalchemy_session = session
         factory._meta.sqlalchemy_session_persistence = "commit"
+
+    nested = connection.begin_nested()
+
+    @event.listens_for(session, "after_transaction_end")
+    def end_savepoint(session, transaction):
+        nonlocal nested
+        if not nested.is_active:
+            nested = connection.begin_nested()
 
     yield session
     session.close()

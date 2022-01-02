@@ -70,6 +70,37 @@ def test_overlap_abs(auth_client):
     assert res.status_code == 400
     assert has_type_error(res, "overlap.abs")
 
+def test_no_overlap_other_doctor_absence(auth_client):
+    doctor = DoctorFactory()
+    AbsenceFactory(period=Period(
+        start=datetime(year=2021, month=1,
+                       day=1, hour=9, minute=0),
+        end=datetime(year=2021, month=1,
+                     day=1, hour=10, minute=0)
+    ),
+    )
+    res = auth_client(doctor).post(fastapi.url_path_for("create_absence"), json={
+        "start": str(datetime(2021, 1, 1, hour=9, minute=30)),
+        "end": str(datetime(2021, 1, 1, hour=10, minute=10 )),
+        "reason": "vacance", "doctor": doctor.id
+    })
+    assert res.status_code == 201
+
+def test_no_overlap_other_doctor_rdv(auth_client):
+    doctor = DoctorFactory()
+    RdvFactory(period=Period(
+        start=datetime(year=2021, month=1,
+                       day=1, hour=10, minute=0),
+        end=datetime(year=2021, month=1,
+                     day=1, hour=10, minute=20)
+    ),
+    )
+    res = auth_client(doctor).post( fastapi.url_path_for("create_absence"), json={
+        "start": str(datetime(2021, 1, 1, hour=9, minute=30)),
+        "end": str(datetime(2021, 1, 1, hour=10, minute=10)),
+        "reason": "vacance", "doctor": doctor.id
+    })
+    assert res.status_code == 201
 
 def test_start_after_end(auth_client):
     doctor = DoctorFactory()
