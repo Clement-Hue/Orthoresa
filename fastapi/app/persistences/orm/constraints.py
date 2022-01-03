@@ -18,16 +18,14 @@ def _check_overlapping(event_class, event: Event):
         query = query.filter(event_class.id != event.id)
     return query.first()
 
-def check_overlapping_event(event: Event):
+
+@event.listens_for(Event, 'before_update', propagate=True)
+@event.listens_for(Event, 'before_insert', propagate=True)
+def event_overlapping_constraint(mapper, connection, event: Event):
     if _check_overlapping(RendezVous, event):
         raise OverlapRdv()
     if _check_overlapping(Absence, event):
         raise OverlapAbs()
-
-@event.listens_for(Absence, 'before_update')
-@event.listens_for(Absence, 'before_insert')
-def absence_overlapping_constraint(mapper, connection, abs: Absence):
-    check_overlapping_event(abs)
 
 @event.listens_for(User, 'before_update', propagate=True)
 @event.listens_for(User, 'before_insert', propagate=True)
