@@ -60,8 +60,8 @@ class NotFoundDoctor(NotFound):
         super().__init__(message="Ce docteur n'existe pas", type="not_found.doctor")
 
 class AlreadyExistEmail(ApplicationException):
-    def __init__(self):
-        super().__init__(message="Cette adresse email existe déjà", type="already_exist.email")
+    def __init__(self, value):
+        super().__init__(message=f"L'adresse email {value} est déja enregistrée", type="already_exist.email")
 
 class AlreadyActivated(ApplicationException):
     def __init__(self):

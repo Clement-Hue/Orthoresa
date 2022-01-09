@@ -33,4 +33,4 @@ def user_email_uniqueness_constraint(mapper, connection, user: User):
     session = object_session(user)
     if session.query(User).filter_by(email=user.email).filter(User.id != user.id)\
             .first():
-        raise AlreadyExistEmail()
+        raise AlreadyExistEmail(user.email)
