@@ -1,0 +1,51 @@
+App\Domain\Auth\Entity\User:
+  type: entity
+  repositoryClass: App\Domain\Auth\Repository\UserRepository
+  inheritanceType: SINGLE_TABLE
+  discriminatorColumn:
+    name: is_ortho
+    type: integer
+  discriminatorMap:
+    0: Patient
+    1: Doctor
+  table: user
+  id:
+    id:
+      type: integer
+      generator:
+        strategy: Auto
+  fields:
+    firstname:
+      type: string
+      length: 20
+      column: prenom
+    lastname:
+      type: string
+      length: 20
+      column: nom
+    email:
+      type: string
+      length: 255
+      column: email
+      unique: true
+    phoneNumber:
+      type: string
+      length: 10
+      column: numero_tel
+      nullable: true
+    lastLogin:
+      type: datetime
+      nullable: true
+      column: last_login
+    subscriptionDate:
+      type: datetime
+      column: date_inscription
+    isActive:
+      type: boolean
+      column: is_active
+    password:
+      type: string
+      length: 120
+      column: password
+
+

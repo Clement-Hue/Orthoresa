@@ -1,0 +1,7 @@
+kernel:
+    resource: ../../src/Kernel.php
+    type: annotation
+
+http:
+    resource: ../../src/Http/Controller
+    type: annotation

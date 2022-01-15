@@ -1,0 +1,2 @@
+App\Domain\Auth\Entity\Patient:
+  type: entity

@@ -1,0 +1,2 @@
+App\Domain\Auth\Entity\Doctor:
+  type: entity
