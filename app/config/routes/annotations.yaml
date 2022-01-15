@@ -5,3 +5,8 @@ kernel:
 http:
     resource: ../../src/Http/Controller
     type: annotation
+
+api:
+    resource: ../../src/Api/Controller
+    prefix: /api
+    type: annotation
