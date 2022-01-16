@@ -1,0 +1,25 @@
+App\Domain\Setting\Entity\DaySetting:
+  type: entity
+  repositoryClass: App\Domain\Event\Repository\DaySettingRepository
+  table: horaire
+  id:
+    id:
+      type: integer
+      generator:
+        strategy: Auto
+  fields:
+    activate:
+      type: boolean
+      column: jour_on_off
+    startDay:
+      type: time
+      column: debut_jour
+    endDay:
+      type: time
+      column: fin_jour
+    startBreak:
+      type: time
+      column: debut_pause_midi
+    endBreak:
+      type: time
+      column: fin_pause_midi

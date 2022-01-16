@@ -1,0 +1,29 @@
+App\Domain\Setting\Entity\PatientSetting:
+  type: entity
+  repositoryClass: App\Domain\Event\Repository\PatientSettingRepository
+  table: patient_details
+  id:
+    id:
+      type: integer
+      column: patient_id
+      generator:
+        strategy: Auto
+  fields:
+    appointmentDuration:
+      type: bigint
+      column: rdv_duration
+    pseudo:
+      type: string
+      length: 255
+      column: pseudo
+  oneToOne:
+    doctor:
+      targetEntity: Doctor
+      joinColumn:
+        name: ortho_id
+        referencedColumnName: id
+    patient:
+      targetEntity: Patient
+      joinColumn:
+        name: patient_id
+        referencedColumnName: id

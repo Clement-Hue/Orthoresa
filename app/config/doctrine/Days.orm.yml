@@ -1,0 +1,33 @@
+App\Domain\Setting\Entity\Days:
+  type: embeddable
+  oneToOne:
+    monday:
+      targetEntity: DaySetting
+      joinColumn:
+        name: lundi_id
+        referencedColumnName: id
+    tuesday:
+      targetEntity: DaySetting
+      joinColumn:
+        name: mardi_id
+        referencedColumnName: id
+    wednesday:
+      targetEntity: DaySetting
+      joinColumn:
+        name: mercredi_id
+        referencedColumnName: id
+    thursday:
+      targetEntity: DaySetting
+      joinColumn:
+        name: jeudi_id
+        referencedColumnName: id
+    friday:
+      targetEntity: DaySetting
+      joinColumn:
+        name: vendredi_id
+        referencedColumnName: id
+    saturday:
+      targetEntity: DaySetting
+      joinColumn:
+        name: samedi_id
+        referencedColumnName: id

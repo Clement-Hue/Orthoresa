@@ -1,0 +1,32 @@
+App\Domain\Event\Entity\Appointment:
+  type: entity
+  repositoryClass: App\Domain\Event\Repository\AppointmentRepository
+  table: rendez_vous
+  oneToOne:
+    patient:
+      targetEntity: Patient
+      joinColumn:
+        name: patient_id
+        referencedColumnName: id
+  id:
+    id:
+      type: integer
+      generator:
+        strategy: Auto
+  fields:
+    start:
+      type: datetime
+      column: debut
+    end:
+      type: datetime
+      column: fin
+    comment:
+      type: text
+      column: commentaire
+    confirm:
+      type: boolean
+      column: confirme
+    takeBy:
+      type: string
+      length: 10
+      column: pris_par
