@@ -4,33 +4,111 @@ namespace App\Domain\Setting\Entity;
 
 class Days
 {
-    /**
-     * @var DaySetting
-     */
-    public $monday;
+    private DaySetting $monday;
+
+    private DaySetting $tuesday;
+
+    private DaySetting $wednesday;
+
+    private DaySetting $thursday;
+
+    private DaySetting $friday;
+
+    private DaySetting $saturday;
 
     /**
-     * @var DaySetting
+     * @return DaySetting
      */
-    public $tuesday;
+    public function getMonday(): DaySetting
+    {
+        return $this->monday;
+    }
 
     /**
-     * @var DaySetting
+     * @param DaySetting $monday
      */
-    public $wednesday;
+    public function setMonday(DaySetting $monday): void
+    {
+        $this->monday = $monday;
+    }
 
     /**
-     * @var DaySetting
+     * @return DaySetting
      */
-    public $thursday;
+    public function getTuesday(): DaySetting
+    {
+        return $this->tuesday;
+    }
 
     /**
-     * @var DaySetting
+     * @param DaySetting $tuesday
      */
-    public $friday;
+    public function setTuesday(DaySetting $tuesday): void
+    {
+        $this->tuesday = $tuesday;
+    }
 
     /**
-     * @var DaySetting
+     * @return DaySetting
      */
-    public $saturday;
+    public function getWednesday(): DaySetting
+    {
+        return $this->wednesday;
+    }
+
+    /**
+     * @param DaySetting $wednesday
+     */
+    public function setWednesday(DaySetting $wednesday): void
+    {
+        $this->wednesday = $wednesday;
+    }
+
+    /**
+     * @return DaySetting
+     */
+    public function getThursday(): DaySetting
+    {
+        return $this->thursday;
+    }
+
+    /**
+     * @param DaySetting $thursday
+     */
+    public function setThursday(DaySetting $thursday): void
+    {
+        $this->thursday = $thursday;
+    }
+
+    /**
+     * @return DaySetting
+     */
+    public function getFriday(): DaySetting
+    {
+        return $this->friday;
+    }
+
+    /**
+     * @param DaySetting $friday
+     */
+    public function setFriday(DaySetting $friday): void
+    {
+        $this->friday = $friday;
+    }
+
+    /**
+     * @return DaySetting
+     */
+    public function getSaturday(): DaySetting
+    {
+        return $this->saturday;
+    }
+
+    /**
+     * @param DaySetting $saturday
+     */
+    public function setSaturday(DaySetting $saturday): void
+    {
+        $this->saturday = $saturday;
+    }
 }

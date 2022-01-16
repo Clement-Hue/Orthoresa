@@ -1,2 +1,3 @@
 App\Domain\Auth\Entity\Doctor:
   type: entity
+  repositoryClass: App\Domain\Auth\Repository\DoctorRepository

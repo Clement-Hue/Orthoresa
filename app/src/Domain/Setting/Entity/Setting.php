@@ -2,19 +2,62 @@
 
 namespace App\Domain\Setting\Entity;
 
+
 use App\Domain\Auth\Entity\Doctor;
 
 class Setting
 {
-    public $daySetting;
+    private Days $daySetting;
+
+    private Doctor $doctor;
+
+    private int $openWeeks;
 
     /**
-     * @var Doctor
+     * @return Days
      */
-    public $doctor;
+    public function getDaySetting(): Days
+    {
+        return $this->daySetting;
+    }
 
     /**
-     * @var integer
+     * @param Days $daySetting
      */
-    public $openWeeks;
+    public function setDaySetting(Days $daySetting): void
+    {
+        $this->daySetting = $daySetting;
+    }
+
+    /**
+     * @return Doctor
+     */
+    public function getDoctor(): Doctor
+    {
+        return $this->doctor;
+    }
+
+    /**
+     * @param Doctor $doctor
+     */
+    public function setDoctor(Doctor $doctor): void
+    {
+        $this->doctor = $doctor;
+    }
+
+    /**
+     * @return int
+     */
+    public function getOpenWeeks(): int
+    {
+        return $this->openWeeks;
+    }
+
+    /**
+     * @param int $openWeeks
+     */
+    public function setOpenWeeks(int $openWeeks): void
+    {
+        $this->openWeeks = $openWeeks;
+    }
 }

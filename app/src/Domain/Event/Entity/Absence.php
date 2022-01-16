@@ -6,15 +6,57 @@ use App\Domain\Auth\Entity\Doctor;
 
 class Absence extends Event
 {
-    public $id;
+    private int $id;
+
+    private string $reason;
+
+    private Doctor $doctor;
 
     /**
-     * @var string
+     * @return int
      */
-    public $reason;
+    public function getId(): int
+    {
+        return $this->id;
+    }
 
     /**
-     * @var Doctor
+     * @param int $id
      */
-    public $doctor;
+    public function setId(int $id): void
+    {
+        $this->id = $id;
+    }
+
+    /**
+     * @return string
+     */
+    public function getReason(): string
+    {
+        return $this->reason;
+    }
+
+    /**
+     * @param string $reason
+     */
+    public function setReason(string $reason): void
+    {
+        $this->reason = $reason;
+    }
+
+    /**
+     * @return Doctor
+     */
+    public function getDoctor(): Doctor
+    {
+        return $this->doctor;
+    }
+
+    /**
+     * @param Doctor $doctor
+     */
+    public function setDoctor(Doctor $doctor): void
+    {
+        $this->doctor = $doctor;
+    }
 }

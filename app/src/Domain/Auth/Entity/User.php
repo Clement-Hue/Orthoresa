@@ -7,25 +7,25 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity('email', message: "email.unique")]
 class User
 {
-    private  $id;
+    private int $id;
 
-    private $firstname;
+    private string $firstname;
 
-    private $lastname;
+    private string $lastname;
 
     #[Assert\NotNull]
     #[Assert\Email]
-    private $email;
+    private string $email;
 
-    private $phoneNumber;
+    private string $phoneNumber;
 
-    private $isActive;
+    private bool $isActive;
 
-    private $password;
+    private string $password;
 
-    private $subscriptionDate;
+    private \DateTime $subscriptionDate;
 
-    private $lastLogin;
+    private \DateTime $lastLogin;
 
     public function getId(): ?int
     {
