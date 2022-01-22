@@ -15,6 +15,7 @@ import { AppState } from '#components/store/store';
 const COLOR_RDV_CONFIRME = '#7fdae6';
 const COLOR_RDV_NON_CONFIRME = '#2737d6';
 const COLOR_ABSENCE = '#9df0c7';
+const COLOR_TEXT = '#000000';
 
 /**
  *  Créer un event object pour fullcalendar à partir des donnée fetch
@@ -26,6 +27,7 @@ function createAbsObject(data: ValidatedAbsData): EventInput {
         start: data.debut,
         end: data.fin,
         title: data.raison,
+        textColor: COLOR_TEXT,
         backgroundColor: COLOR_ABSENCE,
         extendedProps: {
             type: 'abs',
@@ -43,6 +45,7 @@ function createRdvObject(data: ValidatedRdvData): EventInput {
         start: data.debut,
         end: data.fin,
         title: data.pseudo,
+        textColor: COLOR_TEXT,
         backgroundColor: data.confirme ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME,
         extendedProps: {
             type: 'rdv',
