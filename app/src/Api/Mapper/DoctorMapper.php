@@ -11,7 +11,7 @@ class DoctorMapper implements MapperInterface
      * @param DoctorEntity $val
      * @return Doctor
      */
-    public function transform($val): Doctor
+    public function __invoke($val): Doctor
     {
         $doctor = new Doctor();
         $doctor->email = $val->getEmail();

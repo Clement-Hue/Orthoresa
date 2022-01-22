@@ -1,6 +1,13 @@
-App\Domain\Setting\Entity\Days:
-  type: embeddable
+App\Domain\Setting\Entity\Setting:
+  type: entity
+  repositoryClass: App\Domain\Setting\Repository\SettingRepository
+  table: parametre
   oneToOne:
+    doctor:
+      targetEntity: App\Domain\Auth\Entity\Doctor
+      joinColumn:
+        name: ortho_id
+        referencedColumnName: id
     monday:
       targetEntity: DaySetting
       joinColumn:
@@ -31,3 +38,15 @@ App\Domain\Setting\Entity\Days:
       joinColumn:
         name: samedi_id
         referencedColumnName: id
+  id:
+    id:
+      type: integer
+      column: ortho_id
+      generator:
+        strategy: Auto
+  fields:
+    openWeeks:
+      type: integer
+      column: nb_semaine_ouverte_rdv
+
+

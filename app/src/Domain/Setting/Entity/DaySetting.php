@@ -6,8 +6,6 @@ class DaySetting
 {
     private int $id;
 
-    private Days $days;
-
     private bool $activate;
 
     private $startDay;
@@ -34,21 +32,6 @@ class DaySetting
         $this->id = $id;
     }
 
-    /**
-     * @return Days
-     */
-    public function getDays(): Days
-    {
-        return $this->days;
-    }
-
-    /**
-     * @param Days $days
-     */
-    public function setDays(Days $days): void
-    {
-        $this->days = $days;
-    }
 
     /**
      * @return bool

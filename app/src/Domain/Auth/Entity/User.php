@@ -1,10 +1,7 @@
 <?php
 
 namespace App\Domain\Auth\Entity;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
-use Symfony\Component\Validator\Constraints as Assert;
 
-#[UniqueEntity('email', message: "email.unique")]
 class User
 {
     private int $id;
@@ -13,8 +10,6 @@ class User
 
     private string $lastname;
 
-    #[Assert\NotNull]
-    #[Assert\Email]
     private string $email;
 
     private string $phoneNumber;
@@ -109,22 +104,21 @@ class User
         return $this->subscriptionDate;
     }
 
-    public function setSubscriptionDate(\DateTimeInterface $subscriptionDate): self
+    public function setSubscriptionDate(\DateTime $subscriptionDate): self
     {
         $this->subscriptionDate = $subscriptionDate;
 
         return $this;
     }
 
-    public function getLastLogin(): ?\DateTimeInterface
+    public function getLastLogin(): ?\DateTime
     {
         return $this->lastLogin;
     }
 
-    public function setLastLogin(?\DateTimeInterface $lastLogin): self
+    public function setLastLogin(?\DateTime$lastLogin): self
     {
         $this->lastLogin = $lastLogin;
-
         return $this;
     }
 }

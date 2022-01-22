@@ -13,13 +13,17 @@ App\Domain\Setting\Entity\DaySetting:
       column: jour_on_off
     startDay:
       type: time
+      length: 6
       column: debut_jour
     endDay:
       type: time
+      length: 6
       column: fin_jour
     startBreak:
       type: time
+      length: 6
       column: debut_pause_midi
     endBreak:
       type: time
+      length: 6
       column: fin_pause_midi
