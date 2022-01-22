@@ -1,4 +1,6 @@
 ### Django ###
+coverage/
+app
 *.log
 *.pot
 *.pyc
