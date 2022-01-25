@@ -3,6 +3,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker
 
 from app.persistences.orm import metadata
+from app.persistences.sqla import DBSession
 from settings import settings
 
 class SQLADatabase:
@@ -15,3 +16,4 @@ class SQLADatabase:
 
     def create_database(self):
         metadata.create_all(bind=self.engine)
+

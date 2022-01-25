@@ -1,8 +1,7 @@
 from abc import ABC, abstractmethod
 
-from sqlalchemy.orm import Session
-
-from app.modules.user import User
+from app.core.exceptions import NotFound
+from app.persistences.sqla import db
 
 
 class BaseRepository(ABC):
@@ -15,16 +14,23 @@ class BaseRepository(ABC):
     def delete(self, entity):
         pass
 
+    @abstractmethod
+    def get_by_pk(self, pk):
+        pass
 
-class SQLABaseRepository(BaseRepository):
+class SQLABaseRepository(BaseRepository, ABC):
+    entity = None
+    not_found_exception = NotFound
 
-    def __init__(self, session: Session):
-        self.session = session
+    def get_by_pk(self, pk):
+        entity = db.session.query(self.entity).get(pk)
+        if not entity:
+            raise self.not_found_exception()
+        return entity
 
     def add(self, entity):
-        self.session.add(entity)
-        self.session.flush()
+        db.session.add(entity)
 
     def delete(self, entity):
-        self.session.delete(entity)
+        db.session.delete(entity)
 

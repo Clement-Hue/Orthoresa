@@ -2,6 +2,7 @@ from __future__ import annotations
 
 
 from app.core.commands import CommandBus, CommandHandler
+from app.core.unit_of_work import uow
 from app.modules.user import ChangePassword
 from app.core.exceptions import UnAuthorized, InvalidCurrentPassword
 from app.core.tokens import RefreshToken
@@ -12,14 +13,14 @@ from app.modules.user.utils import update_user_password
 @CommandBus.handler(DeleteAccount)
 class DeleteAccountHandler(CommandHandler):
     def execute(self, command):
-        self.uow.user.delete(command.user)
+        uow.delete(command.user)
 
 
 @CommandBus.handler(Login)
 class LoginHandler(CommandHandler):
     def execute(self, command: Login):
         email, password = command.email, command.password
-        user = self.uow.user.get_user_by_email(email=email)
+        user = uow.user.get_by_email(email=email)
         if not user:
             raise UnAuthorized(message="Cette adresse email n'est pas enregistré", type="unknown.email")
         if not user.verify_password(password):

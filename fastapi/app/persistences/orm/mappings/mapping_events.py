@@ -14,7 +14,7 @@ absence_table = Table(
     Column('debut', DateTime()),
     Column('fin', DateTime()),
     Column('raison', String(50)),
-    Column('ortho_id', ForeignKey('user.id'))
+    Column('doctor_id', ForeignKey('user.id'))
 )
 rdv_table = Table(
     'rendez_vous',
@@ -42,6 +42,6 @@ mapper_registry.map_imperatively(RendezVous, rdv_table, properties={
     'patient': relationship(Patient, back_populates='rdv'),
     'doctor': relationship(Doctor, secondary=details_table, uselist=False,
                           viewonly=True,
-                          primaryjoin='RendezVous.patient_id == Details.patient_id', secondaryjoin='Details.ortho_id == Doctor.id'
+                          primaryjoin='RendezVous.patient_id == Details.patient_id', secondaryjoin='Details.doctor_id == Doctor.id'
                           )
 })

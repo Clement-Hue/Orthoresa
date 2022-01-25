@@ -2,7 +2,7 @@ from pytest_mock import MockerFixture
 
 from app.core.unit_of_work import UnitOfWork
 from app.core.utils import pwd_context
-from app.modules.user import User, Login
+from app.modules.user import User, Login, SQLAUserRepository
 from app.modules.user.handlers import LoginHandler
 from app.modules.user.utils import update_user_password
 
@@ -29,10 +29,9 @@ def test_django_password(db, mocker: MockerFixture):
 
 
 def test_update_password_on_login(db, mocker: MockerFixture):
-    uow: UnitOfWork = mocker.MagicMock()
-    login_handler = LoginHandler(uow=uow)
+    login_handler = LoginHandler()
     user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr")
     user.password = "pbkdf2_sha256$216000$1bsCy9b3Giyi$rgloRKlvtTrkfdi5iBz/tkceSWn0RB7g50XaW/7NiMA="
-    uow.user.get_user_by_email.return_value = user
+    mocker.patch.object(SQLAUserRepository, "get_by_email", return_value=user)
     login_handler.execute(Login(email="pierre@hotmail.fr", password="sisole"))
     assert pwd_context.identify(user.password) == "pbkdf2_sha256"

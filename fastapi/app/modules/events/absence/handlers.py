@@ -9,7 +9,7 @@ class CreateAbsenceHandler(CommandHandler):
     def execute(self, cmd: CreateAbsence):
         abs = Absence(period=Period(start=cmd.start, end=cmd.end),
                       reason=cmd.reason, doctor=cmd.doctor)
-        self.uow.absence.add(abs)
+        self.uow.add(abs)
         return abs
 
 
@@ -24,7 +24,7 @@ class ChangeAbsenceHandler(CommandHandler):
 @CommandBus.handler(command=DeleteAbsence)
 class DeleteAbsenceHandler(CommandHandler):
     def execute(self, cmd: DeleteAbsence):
-        self.uow.absence.delete(cmd.absence)
+        self.uow.delete(cmd.absence)
 
 
 @CommandBus.handler(command=RenewAbsence)

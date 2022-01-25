@@ -1,9 +1,10 @@
 import asyncio
 
+import _queue
 import pytest
 from pytest_mock import MockerFixture
 
-from app.core.events import EventBus
+from app.core.events import EventBus, _queue
 
 
 def test_create_event():
@@ -48,7 +49,7 @@ def test_event_queue(mocker: MockerFixture):
     handler.assert_not_called()
     event_bus.publish_events()
     assert handler.call_count == 2
-    assert event_bus.queue == []
+    assert _queue.get() == []
 
 
 def test_event_handler_decorator():
@@ -63,6 +64,6 @@ def test_event_handler_decorator():
     event_bus = EventBus()
     e = CustomEvent()
     event_bus.emit(e)
-    assert event_bus.queue == [e]
+    assert _queue.get() == [e]
     event_bus.publish_events()
-    assert event_bus.queue == []
+    assert _queue.get() == []

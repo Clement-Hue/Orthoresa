@@ -1,15 +1,11 @@
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Callable
 
-from dependency_injector.wiring import Provide, inject
-from sqlalchemy import orm
 
-
+_queue: ContextVar = ContextVar("event_queue", default=[])
 class EventBus:
     events = {}
-
-    def __init__(self):
-        self.queue = []
 
     @classmethod
     def event(cls, target):
@@ -46,7 +42,9 @@ class EventBus:
         for name, handler in self.events[type(event)].items():
             if handler is not None:
                 if handler['on_publish']:
-                    self.queue.append(event)
+                    queue = _queue.get().copy()
+                    queue.append(event)
+                    _queue.set(queue)
                 else:
                     handler['func'](event)
 
@@ -56,23 +54,10 @@ class EventBus:
         Call all handlers with on_publish flag of events which are in the queue.
         This reset the queue of events.
         """
-        for event in self.queue:
+        for event in _queue.get():
             for name, handler in self.events[type(event)].items():
                 if handler is not None and handler['on_publish']:
                     handler['func'](event)
-        self.queue = []
+        _queue.set([])
 
-
-class EventBusMixin:
-    @inject
-    def __init__(self, event_bus: EventBus = Provide["event_bus"]):
-        self.event_bus = event_bus
-
-    @orm.reconstructor
-    @inject
-    def init_on_load(self, event_bus: EventBus = Provide["event_bus"]):
-        """
-        SQLAlchemy specific, allow sqla to init event_bus when objects are
-        fetched from the db
-        """
-        self.event_bus = event_bus
+event_bus = EventBus()

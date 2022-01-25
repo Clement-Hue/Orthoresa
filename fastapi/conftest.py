@@ -10,6 +10,7 @@ from app.api.main import fastapi
 from app.core.tokens import AccessToken
 from app.core.utils import TestSession
 from app.modules.user import User
+from app.persistences.sqla import db as sqla_db
 
 from app.persistences.orm import metadata
 from app.persistences.orm.factories import DetailsFactory, PatientFactory, RdvFactory, AbsenceFactory, DoctorFactory, \
@@ -118,7 +119,7 @@ def connection(db_schema, engine):
 
 @pytest.fixture()
 def transaction(connection):
-    transaction = connection.begin_nested()
+    transaction = connection.begin()
     yield transaction
     transaction.rollback()
 
@@ -126,8 +127,8 @@ def transaction(connection):
 @pytest.fixture()
 def session_factory(connection):
     session_factory = sessionmaker(bind=connection, autoflush=False)
-    db = SQLATestDatabase(session_factory=session_factory)
-    fastapi.container.db.override(db)
+    sqla_db.session_factory = session_factory
+    fastapi.container.db.override( SQLATestDatabase(session_factory=session_factory) )
     with fastapi.container.uow.reset():
         return session_factory
 

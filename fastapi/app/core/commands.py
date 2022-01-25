@@ -2,7 +2,7 @@ from __future__ import annotations
 from abc import ABC
 from typing import TYPE_CHECKING,  Tuple
 from dependency_injector.wiring import inject, Provide
-from app.core.events import EventBus
+from app.core.events import event_bus
 
 if TYPE_CHECKING:
     from app.core.unit_of_work import UnitOfWork, SQLAUnitOfWork
@@ -10,10 +10,8 @@ if TYPE_CHECKING:
 
 class CommandHandler(ABC):
     @inject
-    def __init__(self, uow: UnitOfWork = Provide['uow'],
-                 event_bus: EventBus = Provide["event_bus"]):
+    def __init__(self, uow: UnitOfWork = Provide['uow']):
         self.uow = uow
-        self.event_bus = event_bus
 
     def execute(self, cmd):
         pass
@@ -28,8 +26,7 @@ class CommandMiddleware(ABC):
 class CommandBus:
     commands = {}
 
-    def __init__(self, *middlewares, event_bus: EventBus = Provide["event_bus"]):
-        self.event_bus = event_bus
+    def __init__(self, *middlewares):
         self.middlewares: Tuple[CommandMiddleware] = middlewares + (self,)
         for i in range(len(self.middlewares) - 1) :
             self.middlewares[i].next = self.middlewares[i+1].handle
@@ -50,7 +47,7 @@ class CommandBus:
     def handle(self, command):
         handler: CommandHandler = self.commands[type(command)]()
         res = handler.execute(command)
-        self.event_bus.publish_events()
+        event_bus.publish_events()
         return res
 
     def dispatch(self, command):

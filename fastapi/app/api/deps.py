@@ -1,11 +1,10 @@
-from dependency_injector.wiring import inject, Provide
-from fastapi import Depends
+from dependency_injector.wiring import inject
 from jwt import ExpiredSignatureError, InvalidTokenError
 from fastapi.requests import Request
 
 from app.core.exceptions import UnAuthorized, Forbidden, NotFound
 from app.core.tokens import token_factory
-from app.core.unit_of_work import UnitOfWork
+from app.core.unit_of_work import uow
 from app.modules.user import User
 from fastapi.security import HTTPBearer
 
@@ -21,7 +20,7 @@ class AuthRoute(HTTPBearer):
         self.user_types = args
 
     @inject
-    def __call__(self, request: Request, uow: UnitOfWork = Depends(Provide['uow'])):
+    def __call__(self, request: Request ):
         try:
             auth_header = request.headers['Authorization']
         except KeyError:
@@ -34,7 +33,7 @@ class AuthRoute(HTTPBearer):
             raise UnAuthorized(message="En tête Authorization invalide, Bearer <token> attendu", type="invalid.header")
         try:
             token = token_factory(token)
-            user = uow.user.get_user(token.payload['sub'])
+            user = uow.user.get_by_pk(token.payload['sub'])
             if not self.is_allowed_user(user):
                 raise Forbidden()
             request.state.user = user

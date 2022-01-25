@@ -4,7 +4,7 @@ from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends, status, Query
 
 from app.core.commands import CommandBus
-from app.core.unit_of_work import UnitOfWork
+from app.core.unit_of_work import uow
 from app.modules.user import RegisterDoctor
 from app.api.endpoints.user.schemas import UserOutput
 from app.api.endpoints.user.doctor.schemas import DoctorRegistrationInput
@@ -14,8 +14,7 @@ router = APIRouter()
 
 @router.get('/', response_model=List[UserOutput], description="Get all doctors" )
 @inject
-def get_doctors(uow: UnitOfWork = Depends(Provide['uow']),
-                is_active: Optional[bool] = Query(None, description="Return active or non active doctors"),
+def get_doctors( is_active: Optional[bool] = Query(None, description="Return active or non active doctors"),
                 ):
     return uow.doctor.get_doctors(is_active=is_active)
 

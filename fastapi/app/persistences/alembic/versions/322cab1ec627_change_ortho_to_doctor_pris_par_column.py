@@ -18,7 +18,15 @@ depends_on = None
 
 def upgrade():
     op.execute("UPDATE rendez_vous SET pris_par = 'Doctor' WHERE pris_par = 'Ortho'")
+    op.execute("ALTER TABLE parametre RENAME COLUMN ortho_id TO doctor_id;")
+    op.execute("ALTER TABLE patient_details RENAME COLUMN ortho_id TO doctor_id;")
+    op.execute("ALTER TABLE absence RENAME COLUMN ortho_id TO doctor_id;")
+    op.execute("ALTER TABLE user RENAME COLUMN is_ortho TO is_doctor;")
 
 
 def downgrade():
     op.execute("UPDATE rendez_vous SET pris_par = 'Ortho' WHERE pris_par = 'Doctor'")
+    op.execute("ALTER TABLE parametre RENAME COLUMN doctor_id TO ortho_id;")
+    op.execute("ALTER TABLE patient_details RENAME COLUMN doctor_id TO ortho_id;")
+    op.execute("ALTER TABLE absence RENAME COLUMN doctor_id TO ortho_id;")
+    op.execute("ALTER TABLE user RENAME COLUMN is_doctor TO is_ortho;")

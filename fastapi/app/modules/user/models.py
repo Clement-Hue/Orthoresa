@@ -2,7 +2,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from enum import Enum
 
-from app.core.events import EventBusMixin
 from app.core.exceptions import AlreadyActivated
 from app.core.utils import pwd_context
 if TYPE_CHECKING:
@@ -12,7 +11,7 @@ if TYPE_CHECKING:
 
 
 
-class User(EventBusMixin):
+class User:
     def __init__(self, email, firstname, lastname, password=None, subscription_date=None,
                  is_active=False, phone_number=''):
         super().__init__()

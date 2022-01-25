@@ -9,7 +9,7 @@ from app.api.endpoints.events.absence.schemas import AbsenceOutput, AbsenceInput
 from app.api.endpoints.events.schmeas import RenewEventInput
 from app.core.commands import CommandBus
 from app.core.exceptions import Forbidden
-from app.core.unit_of_work import UnitOfWork
+from app.core.unit_of_work import uow
 from app.modules.events.absence.commands import CreateAbsence, ChangeAbsence, DeleteAbsence, RenewAbsence
 from app.modules.user import Doctor, User
 
@@ -26,7 +26,6 @@ router = APIRouter()
 @inject
 def get_all_absences(start: datetime = Query(None, description="Return absences ending after this date"),
                  end: datetime = Query(None, description="Return absences starting before this date"),
-                 uow: UnitOfWork = Depends(Provide["uow"]),
                  doctor: Doctor = Depends(get_user)):
     absences = uow.absence.get_absences(doctor=doctor, start=start, end=end)
     return [AbsenceOutput.serialize_absence(abs) for abs in absences]
@@ -56,8 +55,8 @@ def create_absence(input: AbsenceInput, bus: CommandBus = Depends(Provide["comma
                 404: {"description": "The absence doesn't exist"}
             })
 @inject
-def get_absence(absence_id: int, user: User = Depends(get_user), uow: UnitOfWork = Depends(Provide["uow"])):
-    abs = uow.absence.get_absence(absence_id)
+def get_absence(absence_id: int, user: User = Depends(get_user)):
+    abs = uow.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
     return AbsenceOutput.serialize_absence(abs)
@@ -74,8 +73,8 @@ def get_absence(absence_id: int, user: User = Depends(get_user), uow: UnitOfWork
             })
 @inject
 def update_absence(absence_id: int, input: AbsenceInput, bus: CommandBus = Depends(Provide["command_bus"]),
-                   user: User = Depends(get_user), uow: UnitOfWork = Depends(Provide["uow"])):
-    abs = uow.absence.get_absence(absence_id)
+                   user: User = Depends(get_user)):
+    abs = uow.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
     bus.dispatch(ChangeAbsence(absence=abs, **input.dict()))
@@ -91,8 +90,8 @@ def update_absence(absence_id: int, input: AbsenceInput, bus: CommandBus = Depen
                })
 @inject
 def delete_absence(absence_id: int, bus: CommandBus = Depends(Provide["command_bus"]),
-                   user: User = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
-    abs = uow.absence.get_absence(absence_id)
+                   user: User = Depends(get_user)):
+    abs = uow.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
     bus.dispatch(DeleteAbsence(abs))
@@ -109,8 +108,8 @@ def delete_absence(absence_id: int, bus: CommandBus = Depends(Provide["command_b
              })
 @inject
 def renew_absence(absence_id: int, input: RenewEventInput, bus: CommandBus = Depends(Provide["command_bus"]),
-                  user: User = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
-    abs = uow.absence.get_absence(absence_id)
+                  user: User = Depends(get_user)):
+    abs = uow.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
     absences = bus.dispatch(RenewAbsence(absence=abs, **input.dict()))

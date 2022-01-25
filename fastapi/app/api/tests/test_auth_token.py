@@ -6,8 +6,7 @@ from faker import Faker
 from app.api.deps import AuthRoute, get_user
 from app.core.exceptions import UnAuthorized, Forbidden, NotFound
 from app.core.tokens import AccessToken
-from app.core.unit_of_work import UnitOfWork
-from app.modules.user import User, Doctor
+from app.modules.user import User, Doctor, SQLAUserRepository
 from app.persistences.orm.factories import UserFactory
 
 
@@ -62,39 +61,36 @@ def test_token_expired(db, mocker: MockerFixture):
 
 def test_user_not_in_database(db, mocker: MockerFixture):
     req = mocker.MagicMock()
-    uow: UnitOfWork = mocker.MagicMock()
+    mocker.patch.object(SQLAUserRepository, "get_by_pk", side_effect= NotFound())
     fake = Faker()
     user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
-    uow.user.get_user.side_effect = NotFound()
     token = AccessToken.create(user)
     req.headers = {"Authorization": f"Bearer {token}"}
     jwt = AuthRoute()
     with pytest.raises(UnAuthorized) as exc:
-        jwt(req, uow=uow)
+        jwt(req)
     assert exc.value.type == "unknown.user"
 
 def test_should_add_user_in_request(db, mocker: MockerFixture):
    req = mocker.MagicMock()
-   uow: UnitOfWork = mocker.MagicMock()
    fake = Faker()
    user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
-   uow.user.get_user.return_value = user
+   mocker.patch.object(SQLAUserRepository, "get_by_pk", return_value=user)
    token = AccessToken.create(user)
    req.headers = {"Authorization": f"Bearer {token}"}
    jwt = AuthRoute()
-   jwt(req, uow=uow)
+   jwt(req)
    assert req.state.user == user
    assert get_user(request=req) == user
 
 def test_doctor_route(db, mocker: MockerFixture):
     req = mocker.MagicMock()
-    uow: UnitOfWork = mocker.MagicMock()
     fake = Faker()
     user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
-    uow.user.get_user.return_value = user
+    mocker.patch.object(SQLAUserRepository, "get_by_pk", return_value=user)
     token = AccessToken.create(user)
     req.headers = {"Authorization": f"Bearer {token}"}
     jwt = AuthRoute(Doctor)
     with pytest.raises(Forbidden) as exc:
-        jwt(req, uow=uow)
+        jwt(req)
     assert exc.value.type == "unallowed.user"

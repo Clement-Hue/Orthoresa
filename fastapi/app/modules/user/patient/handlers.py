@@ -3,24 +3,27 @@ from datetime import datetime, timedelta
 
 from app.core.commands import CommandHandler, CommandBus
 from app.core.emails.service import EmailService
-from app.core.events import EventBus
+from app.core.events import EventBus, event_bus
+from app.core.unit_of_work import uow
 from app.modules.user import PatientActivated, Patient, Details
 from app.modules.user.patient.commands import ActivatePatient, RegisterPatient, CreatePatient, ChangePatientInfo
 from app.modules.user.patient.events import PatientCreated
 from app.modules.user.utils import generate_password
+from app.persistences.sqla import db
 
 
 @EventBus.handler(event=PatientActivated, on_publish=True)
 @inject
 def send_activated_patient_email(event: PatientActivated, email_service: EmailService = Provide['email_service']):
-    email_service.send(to=event.patient.email, template_name='activated_patient_email.html', data={
+    patient = uow.patient.get_by_pk(event.patient_id)
+    email_service.send(to=patient.email, template_name='activated_patient_email.html', data={
         "doctor": {
-            "firstname": event.patient.details.doctor.firstname,
-            "lastname": event.patient.details.doctor.lastname,
+            "firstname": patient.details.doctor.firstname,
+            "lastname": patient.details.doctor.lastname,
         },
         "patient": {
-            "firstname": event.patient.firstname,
-            "lastname": event.patient.lastname
+            "firstname": patient.firstname,
+            "lastname": patient.lastname
         }
     })
 
@@ -28,15 +31,17 @@ def send_activated_patient_email(event: PatientActivated, email_service: EmailSe
 @EventBus.handler(event=PatientCreated, on_publish=True)
 @inject
 def send_created_patient_email(event: PatientCreated, email_service: EmailService = Provide["email_service"]):
-    email_service.send(to=event.patient.email, template_name="created_patient_email.html", data={
+    patient = uow.patient.get_by_pk(event.patient_id)
+    doctor = uow.doctor.get_by_pk(event.doctor_id)
+    email_service.send(to=patient.email, template_name="created_patient_email.html", data={
         "doctor": {
-            "firstname": event.doctor.firstname,
-            "lastname": event.doctor.lastname
+            "firstname": doctor.firstname,
+            "lastname": doctor.lastname
         },
         "patient": {
-            "firstname": event.patient.firstname,
-            "lastname": event.patient.lastname,
-            "email": event.patient.email
+            "firstname": patient.firstname,
+            "lastname": patient.lastname,
+            "email": patient.email
         },
         "password": event.password
     })
@@ -56,7 +61,7 @@ class RegisterPatientHandler(CommandHandler):
         patient.details = Details(rdv_duration=timedelta(minutes=30), doctor=cmd.doctor,
                                   pseudo=f"{patient.firstname} {patient.lastname}")
         patient.set_password(cmd.password)
-        self.uow.patient.add(patient)
+        uow.add(patient)
         return patient
 
 
@@ -69,8 +74,8 @@ class CreatePatientHandler(CommandHandler):
                                   pseudo=f"{patient.firstname} {patient.lastname}")
         password = generate_password()
         patient.set_password(password)
-        self.uow.patient.add(patient)
-        self.event_bus.emit(PatientCreated(patient=patient, doctor=cmd.doctor, password=password))
+        uow.add(patient)
+        event_bus.emit(PatientCreated(patient_id=patient.id, doctor_id=cmd.doctor.id, password=password))
         return patient
 
 

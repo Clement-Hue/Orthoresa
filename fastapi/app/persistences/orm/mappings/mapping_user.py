@@ -17,7 +17,7 @@ user_table = Table(
     Column('numero_tel', String(10)),
     Column('email', String(255), unique=True),
     Column('is_active', Boolean()),
-    Column('is_ortho', Boolean()),
+    Column('is_doctor', Boolean()),
     Column('is_admin', Boolean(), default=False),
     Column('reception_mail', Boolean(), default=True),
     Column('date_inscription', DateTime(), default=datetime.now()),
@@ -29,7 +29,7 @@ details_table = Table(
     mapper_registry.metadata,
     Column('pseudo', String(255)),
     Column('rdv_duration', Duration()),
-    Column('ortho_id', ForeignKey('user.id')),
+    Column('doctor_id', ForeignKey('user.id')),
     Column('patient_id', ForeignKey('user.id'), primary_key=True)
 )
 
@@ -40,16 +40,16 @@ mapper_registry.map_imperatively(User, user_table, properties={
     '_firstname': user_table.c.prenom,
     'email': user_table.c.email,
     'phone_number': user_table.c.numero_tel,
-}, polymorphic_on=user_table.c.is_ortho)
+}, polymorphic_on=user_table.c.is_doctor)
 
 mapper_registry.map_imperatively(Doctor, inherits=User, polymorphic_identity=True, properties={
     'absences': relationship(Absence, back_populates='doctor', cascade="save-update,merge,delete"),
     'setting': relationship(Setting, back_populates='doctor', uselist=False,
                             cascade="save-update,merge,delete"),
-    'patients': relationship(Details, foreign_keys=details_table.c.ortho_id, back_populates='doctor'),
+    'patients': relationship(Details, foreign_keys=details_table.c.doctor_id, back_populates='doctor'),
     'rdv': relationship(RendezVous,secondary=details_table,
                         viewonly=True,
-                        primaryjoin='Doctor.id == Details.ortho_id', secondaryjoin='RendezVous.patient_id == Details.patient_id')
+                        primaryjoin='Doctor.id == Details.doctor_id', secondaryjoin='RendezVous.patient_id == Details.patient_id')
 })
 
 mapper_registry.map_imperatively(Patient, inherits=User, polymorphic_identity=False, properties={
@@ -60,5 +60,5 @@ mapper_registry.map_imperatively(Patient, inherits=User, polymorphic_identity=Fa
 
 mapper_registry.map_imperatively(Details, details_table, properties={
     'patient': relationship(Patient,foreign_keys=details_table.c.patient_id, back_populates='details'),
-    'doctor': relationship(Doctor, foreign_keys=details_table.c.ortho_id, back_populates='patients'),
+    'doctor': relationship(Doctor, foreign_keys=details_table.c.doctor_id, back_populates='patients'),
 })

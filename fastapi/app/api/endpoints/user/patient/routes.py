@@ -8,7 +8,7 @@ from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistr
     ChangePatientInfoInput
 from app.core.commands import CommandBus
 from app.core.exceptions import Forbidden
-from app.core.unit_of_work import UnitOfWork
+from app.core.unit_of_work import uow
 from app.modules.user import Doctor, User
 from app.modules.user.patient.commands import ActivatePatient, RegisterPatient, CreatePatient, ChangePatientInfo
 
@@ -21,8 +21,7 @@ router = APIRouter()
             responses={403: {"description": "Forbidden if not a doctor"}})
 @inject
 def get_all_patients(user: Doctor = Depends(get_user),
-                      is_active: Optional[bool] = Query(None, description="Return active or non active patients"),
-                      uow: UnitOfWork = Depends(Provide['uow'])):
+                      is_active: Optional[bool] = Query(None, description="Return active or non active patients") ):
     patients = uow.patient.get_patients_of_doctor(user, is_active=is_active)
     return [PatientOutput.serialize_patient(pat) for pat in patients]
 
@@ -34,10 +33,9 @@ def get_all_patients(user: Doctor = Depends(get_user),
         404: {"description": "The doctor doesn't exist"}
     })
 @inject
-def register_patient(input: PatientRegistrationInput, bus: CommandBus = Depends(Provide["command_bus"]),
-                     uow: UnitOfWork = Depends(Provide['uow'])):
+def register_patient(input: PatientRegistrationInput, bus: CommandBus = Depends(Provide["command_bus"])):
     input = input.dict()
-    doctor: Doctor = uow.doctor.get_doctor(input.pop("doctor"))
+    doctor: Doctor = uow.doctor.get_by_pk(input.pop("doctor"))
     patient = bus.dispatch(RegisterPatient(doctor=doctor, **input))
     return PatientOutput.serialize_patient(patient)
 
@@ -63,8 +61,8 @@ def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provid
     })
 @inject
 def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: CommandBus = Depends(Provide["command_bus"]),
-                        user: User = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
-    patient = uow.patient.get_patient(patient_id)
+                        user: User = Depends(get_user)):
+    patient = uow.patient.get_by_pk(patient_id)
     if not user.own_patient(patient):
         raise Forbidden()
     bus.dispatch(ChangePatientInfo(patient=patient, **input.dict()))
@@ -82,8 +80,8 @@ def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: Com
     })
 @inject
 def activate_patient(patient_id: int, bus: CommandBus = Depends(Provide['command_bus']),
-                     user: User = Depends(get_user), uow: UnitOfWork = Depends(Provide['uow'])):
-    patient = uow.patient.get_patient(patient_id)
+                     user: User = Depends(get_user)):
+    patient = uow.patient.get_by_pk(patient_id)
     if not user.own_patient(patient):
         raise Forbidden()
     return bus.dispatch(ActivatePatient(patient=patient))

@@ -21,7 +21,7 @@ setting_table = Table(
     'parametre',
     mapper_registry.metadata,
     Column('nb_semaine_ouverte_rdv', Integer()),
-    Column('ortho_id', ForeignKey(user_table.c.id), primary_key=True),
+    Column('doctor_id', ForeignKey(user_table.c.id), primary_key=True),
     Column('lundi_id', ForeignKey(schedule_table.c.id)),
     Column('mardi_id', ForeignKey(schedule_table.c.id)),
     Column('mercredi_id', ForeignKey(schedule_table.c.id)),

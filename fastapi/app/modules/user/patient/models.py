@@ -2,6 +2,7 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import List, TYPE_CHECKING
 
+from app.core.events import event_bus
 from app.modules.user import User, Doctor
 from app.modules.user.patient.events import PatientActivated
 
@@ -17,7 +18,7 @@ class Patient(User):
 
     def activate(self):
         super().activate()
-        self.event_bus.emit(PatientActivated(patient=self))
+        event_bus.emit(PatientActivated(patient_id=self.id))
 
     def own_rendez_vous(self, rdv: RendezVous):
         return rdv.patient == self
