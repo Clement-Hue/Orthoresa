@@ -2,7 +2,6 @@ import pytest
 from datetime import datetime,  time
 from sqlalchemy.orm import Session
 
-from conftest import SQLATestDatabase
 from settings import settings
 
 

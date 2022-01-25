@@ -2,6 +2,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from enum import Enum
 
+from sqlalchemy.ext.hybrid import hybrid_property
+
 from app.core.exceptions import AlreadyActivated
 from app.core.utils import pwd_context
 if TYPE_CHECKING:
@@ -26,7 +28,15 @@ class User:
     def __eq__(self, other):
         return self.email == other.email
 
-    @property
+    @hybrid_property
+    def email(self):
+        return self._email
+
+    @email.setter
+    def email(self, value):
+        self._email = value
+
+    @hybrid_property
     def firstname(self):
         return self._firstname
 
@@ -34,7 +44,7 @@ class User:
     def firstname(self, value: str):
         self._firstname = value.title()
 
-    @property
+    @hybrid_property
     def lastname(self):
         return self._lastname
 

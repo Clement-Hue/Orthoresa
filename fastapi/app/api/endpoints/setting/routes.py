@@ -1,11 +1,10 @@
-from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends
 
 from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.setting.schemas import SettingOutput, SettingInput
-from app.core.commands import CommandBus
 from app.core.unit_of_work import uow
-from app.modules.user import Doctor, ChangeSetting
+from app.modules.user.doctor import service
+from app.modules.user.doctor.models import Doctor
 
 router = APIRouter()
 
@@ -16,7 +15,6 @@ router = APIRouter()
             responses={
                 403: {"description": "Forbidden if not a doctor"},
             })
-@inject
 def get_settings(doctor: Doctor = Depends(get_user)):
     setting = uow.doctor.get_setting(doctor)
     return SettingOutput.serialize_setting(setting)
@@ -28,8 +26,8 @@ def get_settings(doctor: Doctor = Depends(get_user)):
             responses={
                 403: {"description": "Forbidden if not a doctor"},
             })
-@inject
-def change_setting(input:SettingInput, doctor: Doctor = Depends(get_user), bus: CommandBus = Depends(Provide["command_bus"])):
-    setting = uow.doctor.get_setting(doctor)
-    bus.dispatch(ChangeSetting(setting=setting, **input.dict()))
-    return SettingOutput.serialize_setting(setting)
+def change_setting(input:SettingInput, doctor: Doctor = Depends(get_user)):
+    service.change_doctor_setting(doctor=doctor, nb_open_week=input.nb_open_week, mon=input.days.mon,
+                                  tue=input.days.tue, wed=input.days.wed, fri=input.days.fri, thu=input.days.thu,
+                                  sat=input.days.sat)
+    return SettingOutput.serialize_setting(doctor.setting)

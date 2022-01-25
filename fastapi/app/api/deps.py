@@ -1,4 +1,3 @@
-from dependency_injector.wiring import inject
 from jwt import ExpiredSignatureError, InvalidTokenError
 from fastapi.requests import Request
 
@@ -19,7 +18,6 @@ class AuthRoute(HTTPBearer):
         super().__init__(bearerFormat="JWT")
         self.user_types = args
 
-    @inject
     def __call__(self, request: Request ):
         try:
             auth_header = request.headers['Authorization']

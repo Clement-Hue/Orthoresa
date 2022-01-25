@@ -1,4 +1,3 @@
-from dependency_injector.wiring import inject
 from typing import List, Union
 from fastapi import APIRouter, Depends, Query
 from datetime import datetime
@@ -16,7 +15,6 @@ router = APIRouter()
             description="Get all rendez-vous of a user. This endpoint is available for an "
                         "<code>authenticated:doctor</code> and an <code>authenticated:patient</code>",
             )
-@inject
 def get_all_rendez_vous(start: datetime = Query(None, description="Return absences ending after this date"),
                         end: datetime = Query(None, description="Return absences starting before this date"),
                         user: User = Depends(get_user)):
@@ -30,7 +28,6 @@ def get_all_rendez_vous(start: datetime = Query(None, description="Return absenc
                 403: {"description": "If not owner of the rendez-vous"},
                 404: {"description": "If the rendez-vous is not found"},
             })
-@inject
 def get_rendez_vous(rdv_id: int, user: User = Depends(get_user)):
     rdv = uow.rendez_vous.get_by_pk(rdv_id)
     if not user.own_rendez_vous(rdv):

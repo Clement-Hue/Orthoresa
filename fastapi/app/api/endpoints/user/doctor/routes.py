@@ -1,19 +1,16 @@
 from typing import List, Optional
 
-from dependency_injector.wiring import Provide, inject
-from fastapi import APIRouter, Depends, status, Query
+from fastapi import APIRouter, status, Query
 
-from app.core.commands import CommandBus
 from app.core.unit_of_work import uow
-from app.modules.user import RegisterDoctor
 from app.api.endpoints.user.schemas import UserOutput
 from app.api.endpoints.user.doctor.schemas import DoctorRegistrationInput
+from app.modules.user.doctor import service
 
 router = APIRouter()
 
 
 @router.get('/', response_model=List[UserOutput], description="Get all doctors" )
-@inject
 def get_doctors( is_active: Optional[bool] = Query(None, description="Return active or non active doctors"),
                 ):
     return uow.doctor.get_doctors(is_active=is_active)
@@ -23,7 +20,5 @@ def get_doctors( is_active: Optional[bool] = Query(None, description="Return act
              description="Register a doctor in the application", responses={
         400: {"description": "The email already exists"},
     })
-@inject
-def register_doctor(input: DoctorRegistrationInput,
-                    bus: CommandBus = Depends(Provide['command_bus'])):
-    return bus.dispatch(RegisterDoctor(**input.dict()))
+def register_doctor(input: DoctorRegistrationInput):
+    return service.register_doctor(**input.dict())

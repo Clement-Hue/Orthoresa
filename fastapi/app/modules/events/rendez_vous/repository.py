@@ -1,5 +1,4 @@
 from __future__ import annotations
-from abc import abstractmethod
 from datetime import datetime
 from typing import List, TYPE_CHECKING
 
@@ -10,7 +9,7 @@ from app.persistences.sqla import db
 from app.persistences.orm import details_table, rdv_table
 from .models import RendezVous
 if TYPE_CHECKING:
-    from ...user import Doctor
+    from ...user.doctor.models import Doctor
 
 
 class RendezVousRepository(BaseRepository):

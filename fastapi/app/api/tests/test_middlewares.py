@@ -1,11 +1,9 @@
 import pytest
 import json
 
-from fastapi import HTTPException
 from pydantic import BaseModel
 from pytest_mock import MockFixture
 
-from app.api.middlewares import open_connexion
 from app.api.main import application_exception_handler, request_validation_handler, fastapi
 from app.core.exceptions import ApplicationException
 from app.core.utils import has_message_error
@@ -52,15 +50,6 @@ def test_translate_pydantic_error_and_field(client):
     })
     assert has_message_error(res, "Ce champs est requis", field="fullname.lastname")
 
-@pytest.mark.asyncio
-async def test_shoud_close_connexion(client,  mocker: MockFixture):
-    uow = mocker.MagicMock()
-    res = mocker.MagicMock()
-    next = mocker.AsyncMock()
-    next.return_value = res
-    request = mocker.MagicMock()
-    await open_connexion(request, next, uow=uow)
-    uow.close.assert_called()
 
 
 

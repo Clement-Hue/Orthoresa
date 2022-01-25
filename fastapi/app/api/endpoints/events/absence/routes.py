@@ -1,16 +1,14 @@
 from typing import List
 
-from dependency_injector.wiring import inject, Provide
 from fastapi import APIRouter, Depends, Query
 from datetime import datetime
 
 from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.events.absence.schemas import AbsenceOutput, AbsenceInput
 from app.api.endpoints.events.schmeas import RenewEventInput
-from app.core.commands import CommandBus
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
-from app.modules.events.absence.commands import CreateAbsence, ChangeAbsence, DeleteAbsence, RenewAbsence
+from app.modules.events.absence import service
 from app.modules.user import Doctor, User
 
 router = APIRouter()
@@ -23,7 +21,6 @@ router = APIRouter()
             responses={
                 403: {"description": "Forbidden if not a doctor"}
             })
-@inject
 def get_all_absences(start: datetime = Query(None, description="Return absences ending after this date"),
                  end: datetime = Query(None, description="Return absences starting before this date"),
                  doctor: Doctor = Depends(get_user)):
@@ -39,10 +36,8 @@ def get_all_absences(start: datetime = Query(None, description="Return absences 
                  400: {"description": "The absence overlap another event"},
                  403: {"description": "Forbidden if not a doctor"}
              })
-@inject
-def create_absence(input: AbsenceInput, bus: CommandBus = Depends(Provide["command_bus"]),
-                   doctor: Doctor = Depends(get_user)):
-    abs = bus.dispatch(CreateAbsence(doctor=doctor, **input.dict()))
+def create_absence(input: AbsenceInput, doctor: Doctor = Depends(get_user)):
+    abs = service.create_absence(doctor=doctor, **input.dict())
     return AbsenceOutput.serialize_absence(abs)
 
 
@@ -54,7 +49,6 @@ def create_absence(input: AbsenceInput, bus: CommandBus = Depends(Provide["comma
                 403: {"description": "Forbidden if not a doctor or not owner"},
                 404: {"description": "The absence doesn't exist"}
             })
-@inject
 def get_absence(absence_id: int, user: User = Depends(get_user)):
     abs = uow.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
@@ -71,13 +65,11 @@ def get_absence(absence_id: int, user: User = Depends(get_user)):
                 403: {"description": "Forbidden if not a doctor or not owner"},
                 404: {"description": "The absence doesn't exist"}
             })
-@inject
-def update_absence(absence_id: int, input: AbsenceInput, bus: CommandBus = Depends(Provide["command_bus"]),
-                   user: User = Depends(get_user)):
+def update_absence(absence_id: int, input: AbsenceInput, user: User = Depends(get_user)):
     abs = uow.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
-    bus.dispatch(ChangeAbsence(absence=abs, **input.dict()))
+    service.change_absence(absence=abs, **input.dict())
     return AbsenceOutput.serialize_absence(abs)
 
 
@@ -88,13 +80,11 @@ def update_absence(absence_id: int, input: AbsenceInput, bus: CommandBus = Depen
                    403: {"description": "Forbidden if not a doctor or not owner"},
                    404: {"description": "The absence doesn't exist"}
                })
-@inject
-def delete_absence(absence_id: int, bus: CommandBus = Depends(Provide["command_bus"]),
-                   user: User = Depends(get_user)):
+def delete_absence(absence_id: int, user: User = Depends(get_user)):
     abs = uow.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
-    bus.dispatch(DeleteAbsence(abs))
+    service.delete_absence(absence=abs)
 
 
 @router.post("/{absence_id}/renew", dependencies=[Depends(AuthRoute(Doctor))], status_code=201,
@@ -106,11 +96,9 @@ def delete_absence(absence_id: int, bus: CommandBus = Depends(Provide["command_b
                  400: {"description": "If a renewed absence overlap another event"},
                  404: {"description": "The absence doesn't exist"}
              })
-@inject
-def renew_absence(absence_id: int, input: RenewEventInput, bus: CommandBus = Depends(Provide["command_bus"]),
-                  user: User = Depends(get_user)):
+def renew_absence(absence_id: int, input: RenewEventInput, user: User = Depends(get_user)):
     abs = uow.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
-    absences = bus.dispatch(RenewAbsence(absence=abs, **input.dict()))
+    absences = service.renew_absence(absence=abs, **input.dict())
     return [AbsenceOutput.serialize_absence(absence) for absence in absences]

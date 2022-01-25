@@ -18,11 +18,6 @@ from app.persistences.orm.factories import DetailsFactory, PatientFactory, RdvFa
 from settings import settings
 
 
-class SQLATestDatabase():
-    def __init__(self, session_factory):
-        self.session_factory = session_factory
-
-
 class SQLATestSession(TestSession):
     def __init__(self, sqla_sesssion):
         self.session = sqla_sesssion
@@ -60,7 +55,7 @@ def set_test_settings():
 
 
 @pytest.fixture()
-def client(sqla_session, session_factory):
+def client(sqla_session):
     yield TestClient(fastapi)
 
 
@@ -125,17 +120,9 @@ def transaction(connection):
 
 
 @pytest.fixture()
-def session_factory(connection):
-    session_factory = sessionmaker(bind=connection, autoflush=False)
-    sqla_db.session_factory = session_factory
-    fastapi.container.db.override( SQLATestDatabase(session_factory=session_factory) )
-    with fastapi.container.uow.reset():
-        return session_factory
-
-
-@pytest.fixture()
-def sqla_session(request, connection, transaction, session_factory, factories):
-    session = session_factory()
+def sqla_session(request, connection, transaction, factories):
+    sqla_db.session_factory = sessionmaker(bind=connection)
+    session = sqla_db.session_factory()
     for factory in factories:
         factory._meta.sqlalchemy_session = session
         factory._meta.sqlalchemy_session_persistence = "commit"

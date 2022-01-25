@@ -1,16 +1,14 @@
 from typing import List, Optional
 
-from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import get_user, AuthRoute
 from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistrationInput, PatientCreationInput, \
     ChangePatientInfoInput
-from app.core.commands import CommandBus
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
 from app.modules.user import Doctor, User
-from app.modules.user.patient.commands import ActivatePatient, RegisterPatient, CreatePatient, ChangePatientInfo
+from app.modules.user.patient import service
 
 router = APIRouter()
 
@@ -19,7 +17,6 @@ router = APIRouter()
             description=" Get all patients of the authenticated doctor. "
             "This endpoint is only available for  <code>authenticated:doctor</code>",
             responses={403: {"description": "Forbidden if not a doctor"}})
-@inject
 def get_all_patients(user: Doctor = Depends(get_user),
                       is_active: Optional[bool] = Query(None, description="Return active or non active patients") ):
     patients = uow.patient.get_patients_of_doctor(user, is_active=is_active)
@@ -32,11 +29,10 @@ def get_all_patients(user: Doctor = Depends(get_user),
         400: {"description": "The email already exists"},
         404: {"description": "The doctor doesn't exist"}
     })
-@inject
-def register_patient(input: PatientRegistrationInput, bus: CommandBus = Depends(Provide["command_bus"])):
+def register_patient(input: PatientRegistrationInput):
     input = input.dict()
     doctor: Doctor = uow.doctor.get_by_pk(input.pop("doctor"))
-    patient = bus.dispatch(RegisterPatient(doctor=doctor, **input))
+    patient = service.register_patient(doctor=doctor, **input)
     return PatientOutput.serialize_patient(patient)
 
 @router.post('/create', status_code=201, response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
@@ -46,10 +42,8 @@ def register_patient(input: PatientRegistrationInput, bus: CommandBus = Depends(
         400: {"description": "The email already exists"},
         403: {"description": "Forbidden if not a doctor"}
     })
-@inject
-def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provide["command_bus"]),
-                     doctor: Doctor = Depends(get_user)):
-    patient = bus.dispatch(CreatePatient(doctor=doctor, **input.dict()))
+def create_patient(input: PatientCreationInput, doctor: Doctor = Depends(get_user)):
+    patient = service.create_patient(doctor=doctor, **input.dict())
     return PatientOutput.serialize_patient(patient)
 
 
@@ -59,13 +53,15 @@ def create_patient(input: PatientCreationInput, bus: CommandBus = Depends(Provid
         403: {"description": "Forbidden if not a doctor or not the patient's doctor"},
         404: {"description": "If the patient doesn't exist"},
     })
-@inject
-def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: CommandBus = Depends(Provide["command_bus"]),
-                        user: User = Depends(get_user)):
+def change_patient_info(input: ChangePatientInfoInput, patient_id: int, user: User = Depends(get_user)):
     patient = uow.patient.get_by_pk(patient_id)
     if not user.own_patient(patient):
         raise Forbidden()
-    bus.dispatch(ChangePatientInfo(patient=patient, **input.dict()))
+    input = input.dict(exclude_none=True)
+    service.change_patient_info(patient=patient, firstname=input.get("firstname", patient.firstname),
+                                lastname=input.get("lastname", patient.lastname), email=input.get("email", patient.email),
+                                phone_number=input.get("phone_number", patient.phone_number), rdv_duration=input.get("rdv_duration", patient.details.rdv_duration),
+                                pseudo=input.get("pseudo", patient.details.pseudo))
     return PatientOutput.serialize_patient(patient)
 
 
@@ -78,10 +74,8 @@ def change_patient_info(input: ChangePatientInfoInput, patient_id: int, bus: Com
         404: {"description": "The patient doesn't exist"},
         403: {"description": "Forbidden if not a doctor or not the patient's doctor"}
     })
-@inject
-def activate_patient(patient_id: int, bus: CommandBus = Depends(Provide['command_bus']),
-                     user: User = Depends(get_user)):
+def activate_patient(patient_id: int, user: User = Depends(get_user)):
     patient = uow.patient.get_by_pk(patient_id)
     if not user.own_patient(patient):
         raise Forbidden()
-    return bus.dispatch(ActivatePatient(patient=patient))
+    return service.activate_patient(patient=patient)

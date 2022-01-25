@@ -1,4 +1,3 @@
-from dependency_injector.wiring import Provide, inject
 from fastapi.exceptions import RequestValidationError
 from pydantic_i18n import PydanticI18n
 from starlette import status
@@ -6,9 +5,8 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from app.core.container import Container
 from app.core.exceptions import ApplicationException
-from app.core.unit_of_work import  SQLAUnitOfWork
+from app.persistences.sqla import db
 from settings import settings
 
 translations = {
@@ -38,12 +36,9 @@ async def request_validation_handler(request, exc: RequestValidationError):
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=res)
 
 
-@inject
-async def open_connexion(request: Request, call_next: RequestResponseEndpoint, uow: SQLAUnitOfWork= Provide[Container.uow]):
+async def open_connexion(request: Request, call_next: RequestResponseEndpoint):
     response = None
-    try:
+    with db:
         response = await call_next(request)
-    finally:
-        uow.close()
     return response
 

@@ -1,9 +1,6 @@
-from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter
-from fastapi.params import Depends
 
-from app.core.commands import CommandBus
-from app.modules.user.commands import Login
+from app.modules.user import service
 from .schemas import Tokens, LoginInput
 
 router = APIRouter()
@@ -15,6 +12,5 @@ router = APIRouter()
              responses={
                  401: {"description": "Email or password invalid"}
              })
-@inject
-def get_tokens(input: LoginInput, bus: CommandBus = Depends(Provide['command_bus'])):
-    return bus.dispatch(Login(**input.dict()))
+def get_tokens(input: LoginInput):
+    return service.get_access_and_refresh_token(**input.dict())

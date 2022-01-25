@@ -1,7 +1,7 @@
 from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
-from app.core.unit_of_work import SQLAUnitOfWork
+from app.core.emails import email_service
 from app.core.utils import TestSession, has_type_error
 from app.modules.user import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
@@ -27,11 +27,10 @@ def test_activating_patient(auth_client, db: TestSession):
 def test_send_email(auth_client, db: TestSession, mocker: MockerFixture):
     doctor = DoctorFactory()
     pat: Patient = PatientFactory(is_active=False, details__doctor=doctor)
-    email_service = mocker.MagicMock()
-    with fastapi.container.email_service.override(email_service):
-        auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
-    assert email_service.send.call_args.kwargs['to'] == pat.email
-    assert email_service.send.call_args.kwargs['template_name'] == "activated_patient_email.html"
+    send = mocker.patch.object(email_service, "send")
+    auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
+    assert send.call_args.kwargs['to'] == pat.email
+    assert send.call_args.kwargs['template_name'] == "activated_patient_email.html"
 
 def test_already_activate_patient(auth_client, db: TestSession):
     doctor = DoctorFactory()
