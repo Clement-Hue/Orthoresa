@@ -1,12 +1,10 @@
-from app.core.events import EventBus
+from app.core.event_bus import event
 
-
-
-@EventBus.event
+@event
 class PatientActivated:
     patient_id: int
 
-@EventBus.event
+@event
 class PatientCreated:
     patient_id: int
     doctor_id: int

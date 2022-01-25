@@ -2,7 +2,7 @@ from pydantic import Field
 from pydantic.schema import Optional
 
 from app.api.endpoints.events.schmeas import BaseEvent
-from app.modules.events import Absence
+from app.modules.events.absence.models import Absence
 
 
 class BaseAbsence(BaseEvent):

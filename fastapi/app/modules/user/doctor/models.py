@@ -8,8 +8,9 @@ from app.core.utils import Composite
 from app.modules.user.models import User
 
 if TYPE_CHECKING:
-    from app.modules.events import Absence, RendezVous
-    from app.modules.user import Details, Patient
+    from app.modules.events.absence.models import Absence
+    from app.modules.events.rendez_vous.models import  RendezVous
+    from app.modules.user.patient.models import Details, Patient
 
 
 class Doctor(User):

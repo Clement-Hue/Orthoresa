@@ -5,7 +5,7 @@ from pydantic.schema import timedelta
 
 from app.api.endpoints.user.schemas import UserOutput, BaseUser, UserInput
 from app.api.validators import Password, optional
-from app.modules.user import Patient
+from app.modules.user.patient.models import Patient
 
 @optional("firstname", "lastname", "phone_number", "email")
 class ChangePatientInfoInput(UserInput):

@@ -1,7 +1,7 @@
 import random
 
 from app.core.utils import pwd_context
-from app.modules.user import User
+from app.modules.user.models import User
 
 
 def update_user_password(user:User, plain_password: str):

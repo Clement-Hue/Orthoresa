@@ -2,8 +2,8 @@ import jwt
 from uuid import uuid4
 from datetime import datetime
 
-from app.core.utils import _date_to_int
-from app.modules.user import User
+from app.core.utils import date_to_int
+from app.modules.user.models import User
 from settings import settings
 
 
@@ -43,7 +43,7 @@ class Token:
         :param algorithm: algorithm to use to encode the token
         :return: user's token
         """
-        payload = {"sub": user.id, "iat": _date_to_int(datetime.now()),
+        payload = {"sub": user.id, "iat": date_to_int(datetime.now()),
                    "jti": cls.create_jti()}
         if cls.token_type:
             payload['token_type'] = cls.token_type

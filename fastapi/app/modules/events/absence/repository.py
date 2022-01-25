@@ -5,7 +5,7 @@ from typing import List
 from app.core.exceptions import NotFoundAbsence
 from app.modules.events.absence.models import Absence
 from app.modules.repository import BaseRepository, SQLABaseRepository
-from app.modules.user import Doctor
+from app.modules.user.doctor.models import Doctor
 from app.persistences.sqla import db
 
 

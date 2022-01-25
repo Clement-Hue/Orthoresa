@@ -5,7 +5,9 @@ from sqlalchemy.orm import joinedload
 
 from app.core.exceptions import NotFoundPatient
 from app.modules.repository import BaseRepository
-from app.modules.user import SQLAUserRepository, Doctor, Patient
+from app.modules.user.repository import SQLAUserRepository
+from app.modules.user.doctor.models import Doctor
+from app.modules.user.patient.models import Patient
 from app.persistences.sqla import db
 from app.persistences.orm import details_table, user_table
 

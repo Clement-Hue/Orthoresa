@@ -1,8 +1,9 @@
 from __future__ import annotations
 from datetime import datetime, timedelta
 from app.core.unit_of_work import uow
-from app.modules.events import Absence, Period
-from app.modules.user import Doctor
+from app.modules.events.models import  Period
+from app.modules.events.absence.models import Absence
+from app.modules.user.doctor.models import Doctor
 
 
 def create_absence(doctor: Doctor, start: datetime, end: datetime, reason: str):

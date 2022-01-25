@@ -1,6 +1,6 @@
 from app.core.unit_of_work import uow
 from datetime import datetime
-from app.modules.user import Doctor, DaysSetting, Schedule, Setting
+from app.modules.user.doctor.models import Doctor, DaysSetting, Schedule, Setting
 
 
 def register_doctor(firstname: str, lastname: str, email: str, phone_number:str, password: str):

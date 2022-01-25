@@ -7,8 +7,8 @@ from sqlalchemy.ext.hybrid import hybrid_property
 from app.core.exceptions import AlreadyActivated
 from app.core.utils import pwd_context
 if TYPE_CHECKING:
-    from app.modules.events import Absence
-    from app.modules.user import Patient
+    from app.modules.events.absence.models import Absence
+    from app.modules.user.patient.models import Patient
     from app.modules.events.rendez_vous.models import RendezVous
 
 

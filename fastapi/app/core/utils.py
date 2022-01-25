@@ -6,6 +6,22 @@ from fastapi.openapi.models import Response
 from passlib.context import CryptContext
 from sqlalchemy.ext.mutable import MutableComposite
 
+from app.core import event_bus
+from app.persistences.sqla import db
+
+
+@contextmanager
+def context_initializer():
+    try:
+        db.init_session()
+        event_bus.init_queue()
+        yield
+        db.session.commit()
+        event_bus.publish_events()
+    finally:
+        db.close_session()
+        event_bus.clear_queue()
+
 
 class Composite(MutableComposite):
     def __setattr__(self, key, value):
@@ -53,5 +69,5 @@ class TestSession():
         pass
 
 
-def _date_to_int(date: datetime):
+def date_to_int(date: datetime):
     return int(date.timestamp())

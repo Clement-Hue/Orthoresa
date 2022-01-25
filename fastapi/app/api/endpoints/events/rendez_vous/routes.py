@@ -6,7 +6,7 @@ from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.events.rendez_vous.schemas import RendezVousDoctorOutput, RendezVousPatientOutput
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
-from app.modules.user import User
+from app.modules.user.models import User
 
 router = APIRouter()
 

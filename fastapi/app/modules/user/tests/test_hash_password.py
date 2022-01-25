@@ -1,7 +1,8 @@
 from pytest_mock import MockerFixture
 
 from app.core.utils import pwd_context
-from app.modules.user import User, SQLAUserRepository
+from app.modules.user.models import User
+from app.modules.user.repository import SQLAUserRepository
 from app.modules.user.service import get_access_and_refresh_token
 from app.modules.user.utils import update_user_password
 

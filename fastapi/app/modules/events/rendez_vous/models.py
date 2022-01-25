@@ -1,5 +1,6 @@
-from app.modules.events import Event
-from app.modules.user import UserType, Patient
+from app.modules.events.models import Event
+from app.modules.user.models import UserType
+from app.modules.user.patient.models import Patient
 
 
 class RendezVous(Event):

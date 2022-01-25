@@ -6,7 +6,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from app.core.exceptions import ApplicationException
-from app.persistences.sqla import db
+from app.core.utils import context_initializer
 from settings import settings
 
 translations = {
@@ -38,7 +38,7 @@ async def request_validation_handler(request, exc: RequestValidationError):
 
 async def open_connexion(request: Request, call_next: RequestResponseEndpoint):
     response = None
-    with db:
+    with context_initializer():
         response = await call_next(request)
     return response
 

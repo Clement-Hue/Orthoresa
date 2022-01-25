@@ -1,10 +1,9 @@
 from pydantic import Field
-from pydantic.schema import timedelta
 
 from app.api.endpoints.events.schmeas import BaseEvent
 from app.api.endpoints.schemas import CamelCaseModel
-from app.modules.events import RendezVous
-from app.modules.user import UserType
+from app.modules.events.rendez_vous.models import RendezVous
+from app.modules.user.models import UserType
 
 class PatientDetailsOutput(CamelCaseModel):
     id: int = Field(..., description="Id of the patient")

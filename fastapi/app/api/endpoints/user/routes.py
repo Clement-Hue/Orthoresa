@@ -3,7 +3,7 @@ from fastapi.params import Depends
 
 from app.api.deps import get_user, AuthRoute
 from app.api.endpoints.user.schemas import UserInput, UserOutput, ChangePasswordInput
-from app.modules.user import User
+from app.modules.user.models import User
 from app.modules.user import service
 
 router = APIRouter()

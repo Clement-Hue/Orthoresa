@@ -2,8 +2,11 @@ from datetime import datetime
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Table, ForeignKey
 from sqlalchemy.orm import relationship
 
-from app.modules.events import Absence, RendezVous
-from app.modules.user import User, Doctor, Patient, Details, Setting
+from app.modules.events.absence.models import Absence
+from app.modules.events.rendez_vous.models import RendezVous
+from app.modules.user.models import User
+from app.modules.user.doctor.models import Doctor, Setting
+from app.modules.user.patient.models import Patient, Details
 from app.persistences.orm.registry import mapper_registry
 from app.persistences.orm.types import Duration
 

@@ -1,7 +1,7 @@
 from app.core.exceptions import UnAuthorized, InvalidCurrentPassword
 from app.core.tokens import RefreshToken
 from app.core.unit_of_work import uow
-from app.modules.user import User
+from app.modules.user.models import User
 from app.modules.user.utils import update_user_password
 
 

@@ -5,7 +5,7 @@ from freezegun import freeze_time
 
 from app.api.main import fastapi
 from app.core.utils import has_type_error, TestSession
-from app.modules.user import Doctor, Schedule
+from app.modules.user.doctor.models import Doctor, Schedule
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 

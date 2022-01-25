@@ -1,6 +1,6 @@
 from datetime import datetime
 from app.api.main import fastapi
-from app.modules.events import Absence
+from app.modules.events.absence.models import Absence
 from app.persistences.orm.factories import DoctorFactory, AbsenceFactory, PatientFactory
 
 

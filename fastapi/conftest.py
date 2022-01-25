@@ -9,7 +9,7 @@ from starlette.testclient import TestClient
 from app.api.main import fastapi
 from app.core.tokens import AccessToken
 from app.core.utils import TestSession
-from app.modules.user import User
+from app.modules.user.models import User
 from app.persistences.sqla import db as sqla_db
 
 from app.persistences.orm import metadata

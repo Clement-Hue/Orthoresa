@@ -2,7 +2,7 @@ from pydantic import Field, root_validator
 from pydantic.schema import time
 
 from app.api.endpoints.schemas import CamelCaseModel
-from app.modules.user import Setting
+from app.modules.user.doctor.models import Setting
 
 class BaseDaysSettings(CamelCaseModel):
     activate: bool = Field(..., description="True if it's a working day")

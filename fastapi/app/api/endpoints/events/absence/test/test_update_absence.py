@@ -2,7 +2,8 @@ from datetime import datetime
 
 from app.api.main import fastapi
 from app.core.utils import TestSession, has_type_error
-from app.modules.events import Absence, Period
+from app.modules.events.models import Period
+from app.modules.events.absence.models import Absence
 from app.persistences.orm.factories import AbsenceFactory, DoctorFactory, RdvFactory, PatientFactory
 
 

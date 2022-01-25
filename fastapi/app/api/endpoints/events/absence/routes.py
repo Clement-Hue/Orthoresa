@@ -9,7 +9,8 @@ from app.api.endpoints.events.schmeas import RenewEventInput
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
 from app.modules.events.absence import service
-from app.modules.user import Doctor, User
+from app.modules.user.models import  User
+from app.modules.user.doctor.models import Doctor
 
 router = APIRouter()
 

@@ -5,7 +5,6 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.events import event_bus
 from settings import settings
 
 _session: ContextVar[Optional[Session]] = ContextVar("session", default=None)
@@ -29,14 +28,11 @@ class DBSession():
 
         return session
 
-    def __enter__(self):
+    def init_session(self):
         self._token = _session.set(self.session_factory())
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def close_session(self):
         session = _session.get()
-        if exc_type is None:
-            session.commit()
-            event_bus.publish_events()
         session.close()
         _session.reset(self._token)
 

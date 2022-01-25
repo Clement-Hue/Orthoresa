@@ -4,7 +4,7 @@ from datetime import datetime
 import pytz
 
 from app.api.main import fastapi
-from app.modules.events import Period
+from app.modules.events.models import Period
 from app.persistences.orm.factories import DoctorFactory, AbsenceFactory, PatientFactory
 
 

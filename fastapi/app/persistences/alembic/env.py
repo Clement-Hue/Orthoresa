@@ -7,7 +7,7 @@ from alembic import context
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
-from app.persistences.database import SQLADatabase
+from app.persistences.sqla import db
 
 config = context.config
 
@@ -40,7 +40,7 @@ def run_migrations_offline():
 
     """
     #url = config.get_main_option("sqlalchemy.url")
-    url = SQLADatabase().url
+    url = db.url
     context.configure(
         url=url,
         target_metadata=target_metadata,

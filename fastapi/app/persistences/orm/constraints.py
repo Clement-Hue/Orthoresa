@@ -3,10 +3,11 @@ from __future__ import annotations
 from sqlalchemy.orm import object_session
 
 from app.core.exceptions import OverlapAbs, OverlapRdv, AlreadyExistEmail
-from app.modules.events import Absence, RendezVous, Event
+from app.modules.events.absence.models import Absence, Event
+from app.modules.events.rendez_vous.models import RendezVous
 from sqlalchemy import event
 
-from app.modules.user import User
+from app.modules.user.models import User
 
 
 def _check_overlapping(event_class, event: Event):

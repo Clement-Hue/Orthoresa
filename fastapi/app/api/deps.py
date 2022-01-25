@@ -4,7 +4,7 @@ from fastapi.requests import Request
 from app.core.exceptions import UnAuthorized, Forbidden, NotFound
 from app.core.tokens import token_factory
 from app.core.unit_of_work import uow
-from app.modules.user import User
+from app.modules.user.models import User
 from fastapi.security import HTTPBearer
 
 

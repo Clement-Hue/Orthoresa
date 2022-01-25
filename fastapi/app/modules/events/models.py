@@ -2,7 +2,7 @@ from abc import ABC
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from app.modules.user import Doctor
+from app.modules.user.doctor.models import Doctor
 
 
 @dataclass(frozen=True)

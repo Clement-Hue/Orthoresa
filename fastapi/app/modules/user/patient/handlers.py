@@ -1,11 +1,11 @@
 from app.core.emails import email_service
-from app.core.events import EventBus
+from app.core import event_bus
 from app.core.unit_of_work import uow
-from app.modules.user import PatientActivated
+from app.modules.user.patient.events import PatientActivated
 from app.modules.user.patient.events import PatientCreated
 
 
-@EventBus.handler(event=PatientActivated, on_publish=True)
+@event_bus.handler(event=PatientActivated, on_publish=True)
 def send_activated_patient_email(event: PatientActivated):
     patient = uow.patient.get_by_pk(event.patient_id)
     email_service.send(to=patient.email, template_name='activated_patient_email.html', data={
@@ -20,7 +20,7 @@ def send_activated_patient_email(event: PatientActivated):
     })
 
 
-@EventBus.handler(event=PatientCreated, on_publish=True)
+@event_bus.handler(event=PatientCreated, on_publish=True)
 def send_created_patient_email(event: PatientCreated):
     patient = uow.patient.get_by_pk(event.patient_id)
     doctor = uow.doctor.get_by_pk(event.doctor_id)
