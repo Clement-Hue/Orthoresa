@@ -1,7 +1,7 @@
+from datetime import datetime
 from typing import List
 
 from fastapi import APIRouter, Depends, Query
-from datetime import datetime
 
 from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.events.absence.schemas import AbsenceOutput, AbsenceInput
@@ -9,8 +9,8 @@ from app.api.endpoints.events.schmeas import RenewEventInput
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
 from app.modules.events.absence import service
-from app.modules.user.models import  User
 from app.modules.user.doctor.models import Doctor
+from app.modules.user.models import User
 
 router = APIRouter()
 

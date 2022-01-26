@@ -1,8 +1,8 @@
-from app.modules.events.absence.repository import  AbsenceRepository
-from app.modules.events.rendez_vous.repository import  RendezVousRepository
+from app.modules.events.absence.repository import AbsenceRepository
+from app.modules.events.rendez_vous.repository import RendezVousRepository
+from app.modules.user.doctor.repository import DoctorRepository
 from app.modules.user.patient.repository import PatientRepository
 from app.modules.user.repository import UserRepository
-from app.modules.user.doctor.repository import DoctorRepository
 from app.persistences.sqla import db
 
 

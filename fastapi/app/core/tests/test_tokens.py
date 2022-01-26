@@ -1,12 +1,10 @@
 from datetime import datetime
-
-import jwt
 from uuid import UUID
 
+import jwt
 import pytest
 from freezegun import freeze_time
 from jwt import ExpiredSignatureError
-
 from pydantic.schema import timedelta
 
 from app.core.tokens import Token, AccessToken, RefreshToken, token_factory

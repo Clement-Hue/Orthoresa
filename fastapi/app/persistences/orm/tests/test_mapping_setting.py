@@ -1,5 +1,6 @@
-from sqlalchemy.orm import Session
 from datetime import time
+
+from sqlalchemy.orm import Session
 
 from app.modules.user.doctor.models import Schedule, Setting
 

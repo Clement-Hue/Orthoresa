@@ -1,11 +1,11 @@
-from jwt import ExpiredSignatureError, InvalidTokenError
 from fastapi.requests import Request
+from fastapi.security import HTTPBearer
+from jwt import ExpiredSignatureError, InvalidTokenError
 
 from app.core.exceptions import UnAuthorized, Forbidden, NotFound
 from app.core.tokens import token_factory
 from app.core.unit_of_work import uow
 from app.modules.user.models import User
-from fastapi.security import HTTPBearer
 
 
 def get_user(request: Request) -> User:

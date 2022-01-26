@@ -2,9 +2,9 @@ from typing import List, Optional
 
 from fastapi import APIRouter, status, Query
 
-from app.core.unit_of_work import uow
-from app.api.endpoints.user.schemas import UserOutput
 from app.api.endpoints.user.doctor.schemas import DoctorRegistrationInput
+from app.api.endpoints.user.schemas import UserOutput
+from app.core.unit_of_work import uow
 from app.modules.user.doctor import service
 
 router = APIRouter()

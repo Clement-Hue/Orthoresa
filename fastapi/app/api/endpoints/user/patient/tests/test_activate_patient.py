@@ -6,6 +6,7 @@ from app.core.utils import TestSession, has_type_error
 from app.modules.user.patient.models import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
+
 def test_forbidden_to_activate(auth_client):
     pat = PatientFactory()
     res = auth_client(pat).post(fastapi.url_path_for("activate_patient", patient_id=1))

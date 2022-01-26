@@ -3,6 +3,7 @@ from abc import ABC
 from app.core.exceptions import NotFound
 from app.persistences.sqla import db
 
+
 class BaseRepository(ABC):
     entity = None
     not_found_exception = NotFound

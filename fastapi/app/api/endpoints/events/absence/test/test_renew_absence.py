@@ -1,5 +1,6 @@
-from typing import List
 from datetime import timedelta, datetime
+from typing import List
+
 from app.api.main import fastapi
 from app.core.utils import TestSession
 from app.modules.events.absence.models import Absence

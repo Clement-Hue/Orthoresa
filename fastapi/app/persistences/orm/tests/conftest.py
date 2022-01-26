@@ -1,8 +1,7 @@
-import pytest
-from datetime import datetime,  time
-from sqlalchemy.orm import Session
+from datetime import datetime, time
 
-from settings import settings
+import pytest
+from sqlalchemy.orm import Session
 
 
 @pytest.fixture

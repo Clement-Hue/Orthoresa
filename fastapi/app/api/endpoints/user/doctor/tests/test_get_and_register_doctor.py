@@ -1,5 +1,5 @@
-from typing import List
 from datetime import datetime, time
+from typing import List
 
 from freezegun import freeze_time
 

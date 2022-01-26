@@ -1,5 +1,3 @@
-import pytest
-
 from app.api.main import fastapi
 from app.persistences.orm.factories import PatientFactory
 

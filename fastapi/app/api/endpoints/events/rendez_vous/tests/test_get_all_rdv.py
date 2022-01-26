@@ -1,7 +1,7 @@
+from datetime import datetime
 from typing import List
 
 import pytest
-from datetime import datetime
 
 from app.api.main import fastapi
 from app.modules.events.models import Period

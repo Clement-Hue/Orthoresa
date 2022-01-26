@@ -1,6 +1,6 @@
 from app.core.exceptions import NotFoundUser
-from app.modules.user.models import User
 from app.modules.repository import BaseRepository
+from app.modules.user.models import User
 from app.persistences.sqla import db
 
 

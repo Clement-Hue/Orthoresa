@@ -1,6 +1,6 @@
+from app.core.exceptions import NotFoundDoctor
 from app.modules.user.doctor.models import Doctor, Setting
 from app.modules.user.repository import UserRepository
-from app.core.exceptions import NotFoundDoctor
 from app.persistences.sqla import db
 
 

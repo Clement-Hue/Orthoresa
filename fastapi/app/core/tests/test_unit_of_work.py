@@ -1,4 +1,5 @@
 from pytest_mock import MockerFixture
+
 from app.core.unit_of_work import UnitOfWork
 from app.persistences.sqla import db
 

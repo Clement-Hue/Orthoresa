@@ -4,6 +4,7 @@ from pydantic.schema import time
 from app.api.endpoints.schemas import CamelCaseModel
 from app.modules.user.doctor.models import Setting
 
+
 class BaseDaysSettings(CamelCaseModel):
     activate: bool = Field(..., description="True if it's a working day")
     start: time = Field(..., description="Hour of the beginning of the day")

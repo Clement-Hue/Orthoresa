@@ -1,5 +1,6 @@
-import pytest
 from datetime import time
+
+import pytest
 
 from app.api.main import fastapi
 from app.core.utils import TestSession, has_type_error

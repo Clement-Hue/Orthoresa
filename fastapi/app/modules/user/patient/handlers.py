@@ -1,5 +1,5 @@
-from app.core.emails import email_service
 from app.core import event_bus
+from app.core.emails import email_service
 from app.core.unit_of_work import uow
 from app.modules.user.patient.events import PatientActivated
 from app.modules.user.patient.events import PatientCreated

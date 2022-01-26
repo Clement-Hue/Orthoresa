@@ -1,9 +1,10 @@
+from datetime import datetime, timedelta
+
 from app.core import event_bus
 from app.core.unit_of_work import uow
-from datetime import datetime, timedelta
-from app.modules.user.patient.models import Patient, Doctor, Details
 from app.modules.user import utils
 from app.modules.user.patient.events import PatientCreated
+from app.modules.user.patient.models import Patient, Doctor, Details
 
 
 def activate_patient(patient: Patient):

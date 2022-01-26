@@ -3,6 +3,7 @@ from pydantic.schema import datetime
 
 from app.api.endpoints.schemas import CamelCaseModel
 
+
 class BaseEvent(CamelCaseModel):
     start: datetime
     end: datetime

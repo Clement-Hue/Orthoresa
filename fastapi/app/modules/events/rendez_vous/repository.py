@@ -1,12 +1,12 @@
 from __future__ import annotations
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-
 from app.core.exceptions import NotFoundRendezVous
 from app.modules.repository import BaseRepository
-from app.persistences.sqla import db
 from app.persistences.orm import details_table, rdv_table
+from app.persistences.sqla import db
 from .models import RendezVous
 from ..repository import EventRepository
 

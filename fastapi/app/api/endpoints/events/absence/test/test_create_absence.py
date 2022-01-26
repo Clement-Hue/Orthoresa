@@ -1,9 +1,11 @@
-import pytz
 from datetime import datetime
+
+import pytz
+
 from app.api.main import fastapi
 from app.core.utils import TestSession, has_type_error
-from app.modules.events.models import Period
 from app.modules.events.absence.models import Absence
+from app.modules.events.models import Period
 from app.persistences.orm.factories import DoctorFactory, RdvFactory, AbsenceFactory, PatientFactory
 
 

@@ -1,6 +1,6 @@
-import pytest
 import json
 
+import pytest
 from pydantic import BaseModel
 from pytest_mock import MockFixture
 

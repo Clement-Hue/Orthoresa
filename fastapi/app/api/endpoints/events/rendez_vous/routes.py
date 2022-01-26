@@ -1,6 +1,7 @@
-from typing import List, Union
-from fastapi import APIRouter, Depends, Query
 from datetime import datetime
+from typing import List, Union
+
+from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.events.rendez_vous.schemas import RendezVousDoctorOutput, RendezVousPatientOutput

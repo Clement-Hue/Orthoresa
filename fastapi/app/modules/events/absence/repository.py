@@ -1,12 +1,14 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from app.core.exceptions import NotFoundAbsence
 from app.modules.events.absence.models import Absence
 from app.modules.events.repository import EventRepository
 from app.modules.repository import BaseRepository
 from app.persistences.sqla import db
+
 if TYPE_CHECKING:
     from app.modules.user.doctor.models import Doctor
 

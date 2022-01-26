@@ -1,8 +1,10 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+
 from abc import ABC
+from typing import TYPE_CHECKING
 
 from app.persistences.sqla import db
+
 if TYPE_CHECKING:
     from app.modules.events import Period, Event
 

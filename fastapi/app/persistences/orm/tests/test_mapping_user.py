@@ -1,12 +1,13 @@
+from datetime import datetime, timedelta
+
 import pytest
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.orm import Session
-from datetime import datetime, timedelta
 
-from app.modules.user.models import User
 from app.modules.user.doctor.models import Doctor
+from app.modules.user.models import User
 from app.modules.user.patient.models import Patient, Details
-from app.persistences.orm.factories import DetailsFactory, DoctorFactory,  AbsenceFactory
+from app.persistences.orm.factories import DetailsFactory, DoctorFactory, AbsenceFactory
 
 
 def test_mapping_patient(sqla_session: Session, insert_patient,insert_ortho, insert_details, insert_rdv):

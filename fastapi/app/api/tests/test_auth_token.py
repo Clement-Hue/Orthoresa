@@ -1,14 +1,14 @@
 import pytest
+from faker import Faker
 from freezegun import freeze_time
 from pytest_mock import MockerFixture
-from faker import Faker
 
 from app.api.deps import AuthRoute, get_user
 from app.core.exceptions import UnAuthorized, Forbidden, NotFound
 from app.core.tokens import AccessToken
-from app.modules.user.models import User
-from app.modules.user.repository import  UserRepository
 from app.modules.user.doctor.models import Doctor
+from app.modules.user.models import User
+from app.modules.user.repository import UserRepository
 from app.persistences.orm.factories import UserFactory
 
 

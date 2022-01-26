@@ -1,10 +1,11 @@
 from __future__ import annotations
+
 from datetime import timedelta
 from typing import List, TYPE_CHECKING
 
 from app.core import event_bus
-from app.modules.user.models import User
 from app.modules.user.doctor.models import Doctor
+from app.modules.user.models import User
 from app.modules.user.patient.events import PatientActivated
 
 if TYPE_CHECKING:

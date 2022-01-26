@@ -1,8 +1,10 @@
+from datetime import timedelta
+
 from app.api.main import fastapi
 from app.core.utils import TestSession, has_type_error
 from app.modules.user.patient.models import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
-from datetime import timedelta
+
 
 def test_forbidden_endpoint_non_doctor(auth_client):
     pat = PatientFactory()

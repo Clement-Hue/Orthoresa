@@ -1,11 +1,12 @@
-from pytest_mock import MockerFixture
 from datetime import timedelta
+
+from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
 from app.core.emails import email_service
 from app.core.utils import TestSession
-from app.modules.user.patient.models import Patient
 from app.modules.user import utils
+from app.modules.user.patient.models import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 

@@ -7,8 +7,8 @@ from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistr
     ChangePatientInfoInput
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
-from app.modules.user.models import User
 from app.modules.user.doctor.models import Doctor
+from app.modules.user.models import User
 from app.modules.user.patient import service
 
 router = APIRouter()

@@ -5,9 +5,9 @@ from sqlalchemy.orm import relationship, composite
 from app.modules.events.absence.models import Absence
 from app.modules.events.models import Period
 from app.modules.events.rendez_vous.models import RendezVous
+from app.modules.user.doctor.models import Doctor
 from app.modules.user.models import UserType
 from app.modules.user.patient.models import Patient
-from app.modules.user.doctor.models import Doctor
 from app.persistences.orm.mappings.mapping_user import details_table
 from app.persistences.orm.registry import mapper_registry
 

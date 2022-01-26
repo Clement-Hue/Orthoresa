@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.api.middlewares import application_exception_handler, request_validation_handler, open_connexion
 from app.api.endpoints.schemas import InvalidRequest
+from app.api.middlewares import application_exception_handler, request_validation_handler, open_connexion
 from app.api.routes import router
 from app.core.exceptions import ApplicationException
 from settings import settings

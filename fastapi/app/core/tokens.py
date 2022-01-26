@@ -1,6 +1,7 @@
-import jwt
-from uuid import uuid4
 from datetime import datetime
+from uuid import uuid4
+
+import jwt
 
 from app.core.utils import date_to_int
 from app.modules.user.models import User
