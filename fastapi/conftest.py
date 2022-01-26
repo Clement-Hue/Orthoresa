@@ -10,7 +10,7 @@ from app.api.main import fastapi
 from app.core.tokens import AccessToken
 from app.core.utils import TestSession
 from app.modules.user.models import User
-from app.persistences.sqla import db as sqla_db
+from app.persistences import sqla
 
 from app.persistences.orm import metadata
 from app.persistences.orm.factories import DetailsFactory, PatientFactory, RdvFactory, AbsenceFactory, DoctorFactory, \
@@ -96,7 +96,7 @@ def engine(request, db_url: URL):
 
 
 @pytest.fixture(scope="session")
-def db_schema(engine):
+def create_db(engine):
     db_exists = database_exists(engine.url)
     if not db_exists:
         create_database(engine.url)
@@ -106,7 +106,7 @@ def db_schema(engine):
 
 
 @pytest.fixture()
-def connection(db_schema, engine):
+def connection(create_db, engine):
     connection = engine.connect()
     yield connection
     connection.close()
@@ -118,11 +118,15 @@ def transaction(connection):
     yield transaction
     transaction.rollback()
 
+@pytest.fixture(autouse=True)
+def reset_app_session():
+    sqla._session.set(None)
+
 
 @pytest.fixture()
 def sqla_session(request, connection, transaction, factories):
-    sqla_db.session_factory = sessionmaker(bind=connection)
-    session = sqla_db.session_factory()
+    sqla.db.session_factory = sessionmaker(bind=connection)
+    session = sqla.db.session_factory()
     for factory in factories:
         factory._meta.sqlalchemy_session = session
         factory._meta.sqlalchemy_session_persistence = "commit"
@@ -137,3 +141,5 @@ def sqla_session(request, connection, transaction, factories):
 
     yield session
     session.close()
+
+

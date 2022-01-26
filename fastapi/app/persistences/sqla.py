@@ -10,7 +10,7 @@ from settings import settings
 _session: ContextVar[Optional[Session]] = ContextVar("session", default=None)
 
 
-class DBSession():
+class DBSession:
     def __init__(self, session_args: Dict = None):
         self._token = None
         self.session_args = session_args or {}

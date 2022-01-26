@@ -4,8 +4,11 @@ from enum import Enum
 
 from sqlalchemy.ext.hybrid import hybrid_property
 
+from app.core import event_bus
 from app.core.exceptions import AlreadyActivated
 from app.core.utils import pwd_context
+from app.modules.user.events import EmailChanged
+
 if TYPE_CHECKING:
     from app.modules.events.absence.models import Absence
     from app.modules.user.patient.models import Patient
@@ -33,8 +36,10 @@ class User:
         return self._email
 
     @email.setter
-    def email(self, value):
-        self._email = value
+    def email(self, email):
+        if email != self.email:
+            event_bus.emit(EmailChanged(email=email))
+        self._email = email
 
     @hybrid_property
     def firstname(self):

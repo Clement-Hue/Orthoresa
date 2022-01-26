@@ -3,10 +3,6 @@ from pytest_mock import MockerFixture
 
 from app.core import event_bus
 
-@pytest.fixture(autouse=True)
-def clear_events():
-    event_bus.events = {}
-
 def test_create_event():
     class FalseEvent:
         pass

@@ -1,5 +1,5 @@
-from app.modules.events.absence.repository import  SQLAAbsenceRepository
-from app.modules.events.rendez_vous.repository import  SQLARendezVousRepository
+from app.modules.events.absence.repository import  AbsenceRepository
+from app.modules.events.rendez_vous.repository import  RendezVousRepository
 from app.modules.user.patient.repository import  SQLAPatientRepository
 from app.modules.user.repository import SQLAUserRepository
 from app.modules.user.doctor.repository import SQLADoctorRepository
@@ -11,8 +11,8 @@ class UnitOfWork:
         self.doctor = SQLADoctorRepository()
         self.user = SQLAUserRepository()
         self.patient = SQLAPatientRepository()
-        self.absence = SQLAAbsenceRepository()
-        self.rendez_vous = SQLARendezVousRepository()
+        self.absence = AbsenceRepository()
+        self.rendez_vous = RendezVousRepository()
 
     def add(self, entity):
         db.session.add(entity)
