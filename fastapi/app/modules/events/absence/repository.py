@@ -1,14 +1,17 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 from datetime import datetime
 
 from app.core.exceptions import NotFoundAbsence
 from app.modules.events.absence.models import Absence
 from app.modules.events.repository import EventRepository
-from app.modules.repository import SQLABaseRepository
-from app.modules.user.doctor.models import Doctor
+from app.modules.repository import BaseRepository
 from app.persistences.sqla import db
+if TYPE_CHECKING:
+    from app.modules.user.doctor.models import Doctor
 
 
-class AbsenceRepository(SQLABaseRepository, EventRepository):
+class AbsenceRepository(BaseRepository, EventRepository):
     entity = Absence
     not_found_exception = NotFoundAbsence
 

@@ -7,7 +7,7 @@ from app.api.deps import AuthRoute, get_user
 from app.core.exceptions import UnAuthorized, Forbidden, NotFound
 from app.core.tokens import AccessToken
 from app.modules.user.models import User
-from app.modules.user.repository import  SQLAUserRepository
+from app.modules.user.repository import  UserRepository
 from app.modules.user.doctor.models import Doctor
 from app.persistences.orm.factories import UserFactory
 
@@ -63,7 +63,7 @@ def test_token_expired(db, mocker: MockerFixture):
 
 def test_user_not_in_database(db, mocker: MockerFixture):
     req = mocker.MagicMock()
-    mocker.patch.object(SQLAUserRepository, "get_by_pk", side_effect= NotFound())
+    mocker.patch.object(UserRepository, "get_by_pk", side_effect= NotFound())
     fake = Faker()
     user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
     token = AccessToken.create(user)
@@ -77,7 +77,7 @@ def test_should_add_user_in_request(db, mocker: MockerFixture):
    req = mocker.MagicMock()
    fake = Faker()
    user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
-   mocker.patch.object(SQLAUserRepository, "get_by_pk", return_value=user)
+   mocker.patch.object(UserRepository, "get_by_pk", return_value=user)
    token = AccessToken.create(user)
    req.headers = {"Authorization": f"Bearer {token}"}
    jwt = AuthRoute()
@@ -89,7 +89,7 @@ def test_doctor_route(db, mocker: MockerFixture):
     req = mocker.MagicMock()
     fake = Faker()
     user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
-    mocker.patch.object(SQLAUserRepository, "get_by_pk", return_value=user)
+    mocker.patch.object(UserRepository, "get_by_pk", return_value=user)
     token = AccessToken.create(user)
     req.headers = {"Authorization": f"Bearer {token}"}
     jwt = AuthRoute(Doctor)

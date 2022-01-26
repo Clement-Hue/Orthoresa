@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 
 class EventRepository(ABC):
-    def check_event_overlapping(self, event: Event, period: Period):
+    def check_overlapping(self, event: Event, period: Period):
         query = db.session.query(self.entity) \
             .filter(self.entity.debut < period.end, self.entity.fin > period.start) \
             .filter_by(doctor=event.doctor)

@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 
 from app.core.exceptions import NotFoundRendezVous
-from app.modules.repository import SQLABaseRepository
+from app.modules.repository import BaseRepository
 from app.persistences.sqla import db
 from app.persistences.orm import details_table, rdv_table
 from .models import RendezVous
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from ...user.doctor.models import Doctor
 
 
-class RendezVousRepository(SQLABaseRepository, EventRepository):
+class RendezVousRepository(BaseRepository, EventRepository):
     entity = RendezVous
     not_found_exception = NotFoundRendezVous
 

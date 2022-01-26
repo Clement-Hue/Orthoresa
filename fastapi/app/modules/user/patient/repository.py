@@ -1,24 +1,16 @@
-from abc import abstractmethod
-from typing import List
-
+from __future__ import annotations
+from typing import List, TYPE_CHECKING
 from sqlalchemy.orm import joinedload
-
 from app.core.exceptions import NotFoundPatient
-from app.modules.repository import BaseRepository
-from app.modules.user.repository import SQLAUserRepository
-from app.modules.user.doctor.models import Doctor
+from app.modules.user.repository import UserRepository
 from app.modules.user.patient.models import Patient
 from app.persistences.sqla import db
 from app.persistences.orm import details_table, user_table
+if TYPE_CHECKING:
+    from app.modules.user.doctor.models import Doctor
 
 
-class PatientRepository(BaseRepository):
-    @abstractmethod
-    def get_patients_of_doctor(self, doctor: Doctor, is_active: bool = None ) -> List[Patient]:
-        pass
-
-
-class SQLAPatientRepository(PatientRepository, SQLAUserRepository):
+class PatientRepository(UserRepository):
     entity = Patient
     not_found_exception = NotFoundPatient
 

@@ -1,24 +1,9 @@
-from abc import ABC, abstractmethod
+from abc import ABC
 
 from app.core.exceptions import NotFound
 from app.persistences.sqla import db
 
-
 class BaseRepository(ABC):
-
-    @abstractmethod
-    def add(self, entity):
-        pass
-
-    @abstractmethod
-    def delete(self, entity):
-        pass
-
-    @abstractmethod
-    def get_by_pk(self, pk):
-        pass
-
-class SQLABaseRepository(BaseRepository, ABC):
     entity = None
     not_found_exception = NotFound
 
