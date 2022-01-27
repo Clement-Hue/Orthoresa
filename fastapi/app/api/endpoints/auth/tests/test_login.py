@@ -1,4 +1,3 @@
-
 from app.api.main import fastapi
 from app.core.tokens import token_factory, RefreshToken, AccessToken
 from app.core.utils import has_type_error
@@ -21,12 +20,14 @@ def test_login(client):
     assert access.payload['sub'] == user.id
     assert refresh.payload['sub'] == user.id
 
+
 def test_login_unknown_user(client):
     res = client.post(fastapi.url_path_for("get_tokens"), json={
         "email": "pierre@hotmail.fr", "password": "pass"
     })
     assert res.status_code == 401
     assert has_type_error(res, "unknown.email")
+
 
 def test_login_invalid_password(client):
     email = "pierre@hotmail.fr"
@@ -37,5 +38,3 @@ def test_login_invalid_password(client):
     })
     assert res.status_code == 401
     assert has_type_error(res, "invalid.password")
-
-

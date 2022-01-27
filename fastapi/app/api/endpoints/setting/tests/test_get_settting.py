@@ -7,6 +7,7 @@ def test_forbidden_endpoint_non_doctor(auth_client):
     res = auth_client(patient).get(fastapi.url_path_for("get_settings"))
     assert res.status_code == 403
 
+
 def test_get_settings(auth_client):
     doctor = DoctorFactory()
     res = auth_client(doctor).get(fastapi.url_path_for("get_settings"))

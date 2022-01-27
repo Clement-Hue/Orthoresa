@@ -5,17 +5,17 @@ from pytest_mock import MockerFixture
 from app.api.main import fastapi
 from app.core.emails import email_service
 from app.core.utils import TestSession
-from app.modules.user import utils
+from app.modules.user import password_service
 from app.modules.user.patient.models import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
-def test_create_patient(auth_client, db: TestSession , mocker: MockerFixture ):
+def test_create_patient(auth_client, db: TestSession, mocker: MockerFixture):
     password = "password123!"
     doctor = DoctorFactory()
     send = mocker.patch.object(email_service, "send")
-    mocker.patch.object(utils, "generate_password", return_value=password)
-    res = auth_client(doctor).post(fastapi.url_path_for("create_patient") ,json={
+    mocker.patch.object(password_service, "generate_password", return_value=password)
+    res = auth_client(doctor).post(fastapi.url_path_for("create_patient"), json={
         "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",
         "email": "pierre@hotmail.fr"
     })
@@ -30,6 +30,7 @@ def test_create_patient(auth_client, db: TestSession , mocker: MockerFixture ):
     assert pat.details.rdv_duration == timedelta(minutes=30)
     assert send.call_args.kwargs['to'] == pat.email
     assert send.call_args.kwargs['template_name'] == "created_patient_email.html"
+
 
 def test_create_patient_response(auth_client):
     doctor = DoctorFactory()
@@ -54,4 +55,3 @@ def test_forbidden_endpoint_for_patient(auth_client):
         "email": "pierre@hotmail.fr"
     })
     assert res.status_code == 403
-

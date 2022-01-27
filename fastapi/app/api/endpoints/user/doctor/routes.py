@@ -10,8 +10,8 @@ from app.modules.user.doctor import service
 router = APIRouter()
 
 
-@router.get('/', response_model=List[UserOutput], description="Get all doctors" )
-def get_doctors( is_active: Optional[bool] = Query(None, description="Return active or non active doctors"),
+@router.get('/', response_model=List[UserOutput], description="Get all doctors")
+def get_doctors(is_active: Optional[bool] = Query(None, description="Return active or non active doctors"),
                 ):
     return uow.doctor.get_doctors(is_active=is_active)
 

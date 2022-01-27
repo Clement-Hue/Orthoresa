@@ -45,7 +45,8 @@ mapper_registry.map_imperatively(RendezVous, rdv_table, properties={
     'take_by': rdv_table.c.pris_par,
     'patient': relationship(Patient, back_populates='rdv'),
     'doctor': relationship(Doctor, secondary=details_table, uselist=False,
-                          viewonly=True,
-                          primaryjoin='RendezVous.patient_id == Details.patient_id', secondaryjoin='Details.doctor_id == Doctor.id'
-                          )
+                           viewonly=True,
+                           primaryjoin='RendezVous.patient_id == Details.patient_id',
+                           secondaryjoin='Details.doctor_id == Doctor.id'
+                           )
 })

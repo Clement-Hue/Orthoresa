@@ -8,7 +8,7 @@ class DoctorRepository(UserRepository):
     entity = Doctor
     not_found_exception = NotFoundDoctor
 
-    def get_doctors(self, is_active:bool = None):
+    def get_doctors(self, is_active: bool = None):
         query = db.session.query(Doctor)
         if is_active is not None:
             query = query.filter_by(is_active=is_active)

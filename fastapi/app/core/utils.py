@@ -3,7 +3,6 @@ from datetime import datetime
 
 import pytest
 from fastapi.openapi.models import Response
-from passlib.context import CryptContext
 from sqlalchemy.ext.mutable import MutableComposite
 
 from app.core import event_bus
@@ -45,15 +44,13 @@ def has_message_error(res: Response, message: str, field: str = None):
     return False
 
 
-pwd_context = CryptContext(schemes=["pbkdf2_sha256", "django_pbkdf2_sha256"], deprecated="auto")
-
-
 @contextmanager
 def not_raises(exception):
     try:
         yield
     except exception:
         raise pytest.fail(f"DID RAISE {exception}")
+
 
 class TestSession():
     def get_all(self, model):

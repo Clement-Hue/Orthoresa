@@ -36,4 +36,3 @@ def send_created_patient_email(event: PatientCreated):
         },
         "password": event.password
     })
-

@@ -45,6 +45,7 @@ class ScheduleFactory(SQLAlchemyModelFactory):
     start_break = time(hour=12)
     end_break = time(hour=14)
 
+
 class DaysListFactory(Factory):
     class Meta:
         model = DaysSetting
@@ -102,11 +103,12 @@ class PeriodFactory(Factory):
         lambda obj: obj.start + timedelta(minutes=obj.duration)
     )
 
+
 class EventFactory(SQLAlchemyModelFactory):
     class Meta:
         abstract = True
 
-    period= SubFactory(PeriodFactory)
+    period = SubFactory(PeriodFactory)
 
 
 class RdvFactory(EventFactory):

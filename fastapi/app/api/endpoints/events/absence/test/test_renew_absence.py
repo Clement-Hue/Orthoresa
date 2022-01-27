@@ -14,12 +14,14 @@ def test_forbidden_for_non_doctor(auth_client):
     })
     assert res.status_code == 403
 
+
 def test_not_found_absence(auth_client):
     doctor = DoctorFactory()
     res = auth_client(doctor).post(fastapi.url_path_for("renew_absence", absence_id=1), json={
         "times": 3
     })
     assert res.status_code == 404
+
 
 def test_absence_doesnt_belong_to_doctor(auth_client):
     doctor = DoctorFactory()
@@ -28,6 +30,7 @@ def test_absence_doesnt_belong_to_doctor(auth_client):
         "times": 3
     })
     assert res.status_code == 403
+
 
 def test_renew_abs(auth_client, db: TestSession):
     doctor = DoctorFactory()

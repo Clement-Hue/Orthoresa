@@ -28,11 +28,12 @@ def get_personal_info(user: User = Depends(get_user)):
 def delete_account(user: User = Depends(get_user)):
     return service.delete_account(user=user)
 
+
 @router.post("/me/change_password", dependencies=[Depends(AuthRoute())], status_code=204,
-               description="Change the user's password. The current password has to "
-                           "be provided to enforce security",
+             description="Change the user's password. The current password has to "
+                         "be provided to enforce security",
              responses={
-                400: {"description": "The current password is incorrect"}
+                 400: {"description": "The current password is incorrect"}
              })
 def change_password(input: ChangePasswordInput, user: User = Depends(get_user)):
-    service.change_password(user=user ,**input.dict())
+    service.change_password(user=user, **input.dict())

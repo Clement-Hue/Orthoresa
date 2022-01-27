@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 class Patient(User):
-    def __init__(self, details: Details=None, rdv: List[RendezVous] =None, *args, **kwargs):
+    def __init__(self, details: Details = None, rdv: List[RendezVous] = None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.rdv = [] if rdv is None else rdv
         self.details = details
@@ -27,7 +27,7 @@ class Patient(User):
 
 
 class Details:
-    def __init__(self, rdv_duration: timedelta, pseudo: str, doctor: Doctor, patient: Patient = None ):
+    def __init__(self, rdv_duration: timedelta, pseudo: str, doctor: Doctor, patient: Patient = None):
         self.rdv_duration = rdv_duration
         self.pseudo = pseudo
         self.patient = patient

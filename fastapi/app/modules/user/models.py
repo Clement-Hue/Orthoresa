@@ -7,14 +7,13 @@ from sqlalchemy.ext.hybrid import hybrid_property
 
 from app.core import event_bus
 from app.core.exceptions import AlreadyActivated
-from app.core.utils import pwd_context
+from app.modules.user.password_service import pwd_context
 from app.modules.user.events import EmailChanged
 
 if TYPE_CHECKING:
     from app.modules.events.absence.models import Absence
     from app.modules.user.patient.models import Patient
     from app.modules.events.rendez_vous.models import RendezVous
-
 
 
 class User:
@@ -77,6 +76,7 @@ class User:
 
     def own_rendez_vous(self, rdv: RendezVous):
         return False
+
 
 class UserType(str, Enum):
     Doctor = 'Doctor'

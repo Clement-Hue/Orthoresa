@@ -59,6 +59,7 @@ def test_get_absences(auth_client, list_abs):
     assert res.status_code == 200
     assert len(datas) == 4
 
+
 def test_get_abs_with_limit(auth_client, list_abs):
     doctor = DoctorFactory()
     list_abs = list_abs(doctor)

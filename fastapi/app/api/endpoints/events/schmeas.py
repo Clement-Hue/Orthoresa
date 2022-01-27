@@ -14,5 +14,6 @@ class BaseEvent(CamelCaseModel):
             raise ValueError("L'heure de fin ne peut être avant l'heure de début")
         return values
 
+
 class RenewEventInput(CamelCaseModel):
-    times: int = Field(...,description="Number of weeks to renew the event")
+    times: int = Field(..., description="Number of weeks to renew the event")

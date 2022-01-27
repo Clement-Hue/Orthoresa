@@ -23,9 +23,9 @@ router = APIRouter()
                 403: {"description": "Forbidden if not a doctor"}
             })
 def get_all_absences(start: datetime = Query(None, description="Return absences ending after this date"),
-                 end: datetime = Query(None, description="Return absences starting before this date"),
-                 doctor: Doctor = Depends(get_user)):
-    absences = uow.absence.get_absences(doctor=doctor, start=start, end=end)
+                     end: datetime = Query(None, description="Return absences starting before this date"),
+                     doctor: Doctor = Depends(get_user)):
+    absences = uow.absence.get_all(doctor=doctor, start=start, end=end)
     return [AbsenceOutput.serialize_absence(abs) for abs in absences]
 
 

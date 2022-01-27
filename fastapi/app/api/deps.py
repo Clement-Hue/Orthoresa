@@ -18,7 +18,7 @@ class AuthRoute(HTTPBearer):
         super().__init__(bearerFormat="JWT")
         self.user_types = args
 
-    def __call__(self, request: Request ):
+    def __call__(self, request: Request):
         try:
             auth_header = request.headers['Authorization']
         except KeyError:

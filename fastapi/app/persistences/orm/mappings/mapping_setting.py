@@ -29,7 +29,6 @@ setting_table = Table(
     Column('samedi_id', ForeignKey(schedule_table.c.id)),
 )
 
-
 mapper_registry.map_imperatively(Schedule, schedule_table, properties={
     'activate': schedule_table.c.jour_on_off,
     'start': schedule_table.c.debut_jour,
@@ -47,6 +46,6 @@ mapper_registry.map_imperatively(Setting, setting_table, properties={
     'friday': relationship(Schedule, foreign_keys=setting_table.c.vendredi_id),
     'saturday': relationship(Schedule, foreign_keys=setting_table.c.samedi_id),
     'doctor': relationship(Doctor, back_populates='setting'),
-    "days": composite(DaysSetting,"monday", "tuesday", "wednesday", "thursday", "friday",
+    "days": composite(DaysSetting, "monday", "tuesday", "wednesday", "thursday", "friday",
                       "saturday")
 })

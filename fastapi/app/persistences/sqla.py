@@ -15,7 +15,7 @@ class DBSession:
         self._token = None
         self.session_args = session_args or {}
         self.url = URL.create(drivername="mysql", username=settings.MYSQL_USER, password=settings.MYSQL_PASSWORD,
-                         host=settings.MYSQL_HOST, database=settings.MYSQL_DATABASE)
+                              host=settings.MYSQL_HOST, database=settings.MYSQL_DATABASE)
         self.engine = create_engine(self.url, echo=False, future=True)
         self.session_factory = sessionmaker(bind=self.engine)
 

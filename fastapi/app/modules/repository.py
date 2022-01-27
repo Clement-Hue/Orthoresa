@@ -13,10 +13,3 @@ class BaseRepository(ABC):
         if not entity:
             raise self.not_found_exception()
         return entity
-
-    def add(self, entity):
-        db.session.add(entity)
-
-    def delete(self, entity):
-        db.session.delete(entity)
-

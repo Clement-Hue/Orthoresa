@@ -15,32 +15,32 @@ def list_rdv_doctor():
     def inner(doctor):
         return [
             RdvFactory(period=Period(start=datetime(year=2021, month=1,
-                                      day=1, hour=10, minute=0),
-                       end=datetime(year=2021, month=1,
-                                    day=1, hour=10, minute=20) ),
+                                                    day=1, hour=10, minute=0),
+                                     end=datetime(year=2021, month=1,
+                                                  day=1, hour=10, minute=20)),
                        patient=PatientFactory(details__doctor=doctor),
                        take_by=UserType.Patient
                        ),
             RdvFactory(period=Period(start=datetime(year=2021, month=1,
-                                      day=1, hour=10, minute=20),
-                       end=datetime(year=2021, month=1,
-                                    day=1, hour=10, minute=50) ),
+                                                    day=1, hour=10, minute=20),
+                                     end=datetime(year=2021, month=1,
+                                                  day=1, hour=10, minute=50)),
                        comment="un commentaire", patient=PatientFactory(details__doctor=doctor),
                        confirm=True
                        ),
             # commence avant le 1er janvier 2021 et finis après
             RdvFactory(period=Period(start=datetime(year=2020, month=12,
-                                      day=30, hour=10, minute=20),
-                       end=datetime(year=2021, month=1,
-                                    day=1, hour=8, minute=50)
-                         ),
+                                                    day=30, hour=10, minute=20),
+                                     end=datetime(year=2021, month=1,
+                                                  day=1, hour=8, minute=50)
+                                     ),
                        patient=PatientFactory(details__doctor=doctor)
                        ),
             # commmence avant le 10 finis après
             RdvFactory(period=Period(start=datetime(year=2021, month=1,
-                                      day=9, hour=10, minute=20),
-                       end=datetime(year=2021, month=1,
-                                    day=11, hour=10, minute=50)
+                                                    day=9, hour=10, minute=20),
+                                     end=datetime(year=2021, month=1,
+                                                  day=11, hour=10, minute=50)
                                      ),
                        patient=PatientFactory(details__doctor=doctor)
                        ),
@@ -53,11 +53,14 @@ def list_rdv_doctor():
                 patient=PatientFactory(details__doctor=doctor)
             ),
         ]
+
     return inner
+
 
 def test_unauthenticated(client):
     res = client.get(fastapi.url_path_for("get_all_rendez_vous"))
     assert res.status_code == 401
+
 
 def test_get_all_rdv_of_doctor(auth_client, list_rdv_doctor):
     doctor = DoctorFactory()
@@ -79,6 +82,7 @@ def test_get_all_rdv_of_doctor(auth_client, list_rdv_doctor):
         assert data[i]['patient']['id'] == list_rdv[i].patient.id
         assert data[i]['patient']['pseudo'] == list_rdv[i].patient.details.pseudo
 
+
 def test_get_all_rdv_of_doctor_with_born(auth_client, list_rdv_doctor):
     doctor = DoctorFactory()
     list_rdv_doctor(doctor)
@@ -88,9 +92,8 @@ def test_get_all_rdv_of_doctor_with_born(auth_client, list_rdv_doctor):
                                   + f"?start={start.strftime('%Y-%m-%d %H:%M')}&end={end.strftime('%Y-%m-%d %H:%M')}")
     assert len(res.json()) == 4
 
+
 def test_get_all_rdv_of_patient(auth_client):
     patient = PatientFactory()
     res = auth_client(patient).get(fastapi.url_path_for("get_all_rendez_vous"))
     assert res.status_code == 200
-
-

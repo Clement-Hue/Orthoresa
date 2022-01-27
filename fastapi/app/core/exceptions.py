@@ -2,21 +2,25 @@ class ApplicationException(Exception):
     status_code = 400
     headers = {}
 
-    def __init__(self, message:str, type: str):
+    def __init__(self, message: str, type: str):
         self.message = message
         self.type = type
+
 
 class InvalidCurrentPassword(ApplicationException):
     def __init__(self):
         super().__init__("Le mot de passe actuel est incorrect", type="invalid.current_password")
 
+
 class OverlapRdv(ApplicationException):
     def __init__(self):
         super().__init__("Un rendez-vous est déjà présent à ces horaires", type="overlap.rdv")
 
+
 class OverlapAbs(ApplicationException):
     def __init__(self):
         super().__init__("Une absence est déjà présente à ces horaires", type="overlap.abs")
+
 
 class UnAuthorized(ApplicationException):
     status_code = 401
@@ -32,23 +36,28 @@ class Forbidden(ApplicationException):
     def __init__(self, message: str = "Vous n'êtes pas autorisé", type: str = "unallowed.user"):
         super().__init__(message=message, type=type)
 
+
 class NotFound(ApplicationException):
     status_code = 404
 
     def __init__(self, message="Ressource non trouvé", type="not_found"):
         super().__init__(message=message, type=type)
 
+
 class NotFoundAbsence(NotFound):
     def __init__(self):
         super().__init__(message="Cette absence n'existe pas", type="not_found.abs")
+
 
 class NotFoundRendezVous(NotFound):
     def __init__(self):
         super().__init__(message="Ce rendez-vous n'existe pas", type="not_found.rdv")
 
+
 class NotFoundUser(NotFound):
     def __init__(self):
         super().__init__(message="Cet utilisateur n'existe pas", type="not_found.user")
+
 
 class NotFoundPatient(NotFound):
     def __init__(self):
@@ -59,9 +68,11 @@ class NotFoundDoctor(NotFound):
     def __init__(self):
         super().__init__(message="Ce docteur n'existe pas", type="not_found.doctor")
 
+
 class AlreadyExistEmail(ApplicationException):
     def __init__(self, value):
         super().__init__(message=f"L'adresse email {value} est déja enregistrée", type="already_exist.email")
+
 
 class AlreadyActivated(ApplicationException):
     def __init__(self):

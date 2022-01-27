@@ -12,6 +12,7 @@ def test_forbidden_for_non_doctor(auth_client):
     res = auth_client(patient).put(fastapi.url_path_for("update_absence", absence_id=1))
     assert res.status_code == 403
 
+
 def test_error_absence_not_exists(auth_client):
     doctor = DoctorFactory()
     start = datetime(year=2021, month=1, day=1, hour=9, minute=50)
@@ -35,6 +36,7 @@ def test_error_absence_not_belong_to_doctor(auth_client):
     })
     assert res.status_code == 403
 
+
 def test_update_abs(auth_client, db: TestSession):
     doctor = DoctorFactory()
     abs: Absence = AbsenceFactory(doctor=doctor)
@@ -56,10 +58,11 @@ def test_update_abs(auth_client, db: TestSession):
         "reason": abs.reason
     }
 
+
 def test_update_abs_no_overlap(auth_client, db: TestSession):
     doctor = DoctorFactory()
     abs: Absence = AbsenceFactory(doctor=doctor, period=Period(
-             start=datetime(2021,1,1,10), end=datetime(2021, 1, 1, 11), ))
+        start=datetime(2021, 1, 1, 10), end=datetime(2021, 1, 1, 11), ))
     start = datetime(year=2021, month=1, day=1, hour=9, minute=50)
     end = datetime(year=2021, month=1, day=1, hour=10, minute=10)
     res = auth_client(doctor).put(fastapi.url_path_for("update_absence", absence_id=abs.id), json={
@@ -69,17 +72,16 @@ def test_update_abs_no_overlap(auth_client, db: TestSession):
     assert res.status_code == 200
 
 
-
 def test_invalid_date(auth_client):
     doctor = DoctorFactory()
     abs = AbsenceFactory(doctor=doctor)
     start = datetime(year=2021, month=1, day=1, hour=9, minute=50)
-    res = auth_client(doctor).put(fastapi.url_path_for("update_absence", absence_id=abs.id) ,json={
+    res = auth_client(doctor).put(fastapi.url_path_for("update_absence", absence_id=abs.id), json={
         "start": str(start), "end": "fff",
         "reason": "vacance",
     })
     assert res.status_code == 422
-    assert has_type_error(res, "value_error.datetime" , "end")
+    assert has_type_error(res, "value_error.datetime", "end")
 
 
 def test_reason_too_long(auth_client):
@@ -87,7 +89,7 @@ def test_reason_too_long(auth_client):
     abs = AbsenceFactory(doctor=doctor)
     start = datetime(year=2021, month=1, day=1, hour=9, minute=50)
     end = datetime(year=2021, month=1, day=1, hour=10, minute=10)
-    res = auth_client(doctor).put(fastapi.url_path_for("update_absence", absence_id=abs.id) ,json={
+    res = auth_client(doctor).put(fastapi.url_path_for("update_absence", absence_id=abs.id), json={
         "start": str(start), "end": str(end),
         "reason": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff" \
                   "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
@@ -126,7 +128,7 @@ def test_overlap_abs(auth_client):
     ),
         doctor=doctor
     )
-    res = auth_client(doctor).put(fastapi.url_path_for("update_absence", absence_id=abs.id) ,json={
+    res = auth_client(doctor).put(fastapi.url_path_for("update_absence", absence_id=abs.id), json={
         "start": "2021-02-01T09:30", "end": "2021-02-01T10:10",
         "reason": ""
     })
@@ -139,7 +141,7 @@ def test_error_start_after_end(auth_client):
     abs = AbsenceFactory(doctor=doctor)
     start = datetime(year=2021, month=1, day=1, hour=10, minute=10)
     end = datetime(year=2021, month=1, day=1, hour=9, minute=50)
-    res = auth_client(doctor).put(fastapi.url_path_for("update_absence", absence_id=abs.id) , json={
+    res = auth_client(doctor).put(fastapi.url_path_for("update_absence", absence_id=abs.id), json={
         "start": str(start), "end": str(end),
         "reason": "vacance",
     })

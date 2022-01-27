@@ -37,7 +37,6 @@ details_table = Table(
     Column('patient_id', ForeignKey('user.id'), primary_key=True)
 )
 
-
 mapper_registry.map_imperatively(User, user_table, properties={
     'subscription_date': user_table.c.date_inscription,
     '_lastname': user_table.c.nom,
@@ -51,18 +50,19 @@ mapper_registry.map_imperatively(Doctor, inherits=User, polymorphic_identity=Tru
     'setting': relationship(Setting, back_populates='doctor', uselist=False,
                             cascade="save-update,merge,delete"),
     'patients': relationship(Details, foreign_keys=details_table.c.doctor_id, back_populates='doctor'),
-    'rdv': relationship(RendezVous,secondary=details_table,
+    'rdv': relationship(RendezVous, secondary=details_table,
                         viewonly=True,
-                        primaryjoin='Doctor.id == Details.doctor_id', secondaryjoin='RendezVous.patient_id == Details.patient_id')
+                        primaryjoin='Doctor.id == Details.doctor_id',
+                        secondaryjoin='RendezVous.patient_id == Details.patient_id')
 })
 
 mapper_registry.map_imperatively(Patient, inherits=User, polymorphic_identity=False, properties={
     'rdv': relationship(RendezVous, back_populates='patient'),
-    'details': relationship(Details,foreign_keys=details_table.c.patient_id , back_populates='patient', uselist=False,
+    'details': relationship(Details, foreign_keys=details_table.c.patient_id, back_populates='patient', uselist=False,
                             cascade="save-update,merge,delete")
 })
 
 mapper_registry.map_imperatively(Details, details_table, properties={
-    'patient': relationship(Patient,foreign_keys=details_table.c.patient_id, back_populates='details'),
+    'patient': relationship(Patient, foreign_keys=details_table.c.patient_id, back_populates='details'),
     'doctor': relationship(Doctor, foreign_keys=details_table.c.doctor_id, back_populates='patients'),
 })

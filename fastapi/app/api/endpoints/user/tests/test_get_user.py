@@ -1,9 +1,11 @@
 from app.api.main import fastapi
 from app.persistences.orm.factories import PatientFactory
 
+
 def test_auth_route(client):
     res = client.get(fastapi.url_path_for("get_personal_info"))
     assert res.status_code == 401
+
 
 def test_retrieve_user(auth_client):
     user = PatientFactory()

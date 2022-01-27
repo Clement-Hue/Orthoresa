@@ -12,7 +12,7 @@ from settings import settings
 translations = {
     "fr_FR": {
         "field required": "Ce champs est requis",
-        "ensure this value has at most {} characters":  "La longueur maximal est de {} caractères"
+        "ensure this value has at most {} characters": "La longueur maximal est de {} caractères"
     }
 }
 
@@ -30,7 +30,7 @@ async def request_validation_handler(request, exc: RequestValidationError):
     for err in errors:
         res['errors'].append({
             "message": err['msg'],
-            "field": ".".join( filter(lambda x: x!="__root__", err['loc'][1:])) or None,
+            "field": ".".join(filter(lambda x: x != "__root__", err['loc'][1:])) or None,
             "type": err["type"]
         })
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=res)
@@ -41,4 +41,3 @@ async def open_connexion(request: Request, call_next: RequestResponseEndpoint):
     with context_initializer():
         response = await call_next(request)
     return response
-

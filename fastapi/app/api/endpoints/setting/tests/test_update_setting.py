@@ -21,12 +21,12 @@ def setting():
     return data
 
 
-def test_change_setting(auth_client ,setting, db:TestSession):
+def test_change_setting(auth_client, setting, db: TestSession):
     doctor = DoctorFactory()
     setting["days"]['mon']['start'] = "10:00:00"
     setting["days"]['tue']['startBreak'] = "11:00:00"
     setting["days"]['sat']['activate'] = False
-    res = auth_client(doctor).put(fastapi.url_path_for("change_setting"), json= setting )
+    res = auth_client(doctor).put(fastapi.url_path_for("change_setting"), json=setting)
     db.refresh(doctor)
     assert res.status_code == 200
     assert doctor.setting.nb_open_week == 5
@@ -34,11 +34,12 @@ def test_change_setting(auth_client ,setting, db:TestSession):
     assert doctor.setting.days.tuesday.start_break == time(11, 0)
     assert doctor.setting.days.saturday.activate == False
 
+
 def test_change_setting_response(auth_client, setting):
     doctor = DoctorFactory()
     setting["days"]["sat"]["start"] = "10:00:00"
     setting["nbOpenWeek"] = 3
-    res = auth_client(doctor).put(fastapi.url_path_for("change_setting"), json= setting )
+    res = auth_client(doctor).put(fastapi.url_path_for("change_setting"), json=setting)
     data = res.json()
     assert data["nbOpenWeek"] == 3
     for day in ['mon', 'tue', 'wed', 'thu', 'fri', "sat"]:
@@ -52,7 +53,8 @@ def test_change_setting_response(auth_client, setting):
         assert data["days"][day]['startBreak'] == "12:00:00"
         assert data["days"][day]['endBreak'] == "14:00:00"
 
-def test_wrong_time(auth_client , setting):
+
+def test_wrong_time(auth_client, setting):
     doctor = DoctorFactory()
     setting["days"]['mon']['start'] = "fff"
     res = auth_client(doctor).put(fastapi.url_path_for("change_setting"), json=setting)
@@ -78,7 +80,7 @@ def test_error_start_break_after_end_break(auth_client, setting):
     assert has_type_error(res, "value_error", "days.thu")
 
 
-def test_error_start_break_after_start(auth_client ,setting):
+def test_error_start_break_after_start(auth_client, setting):
     doctor = DoctorFactory()
     setting["days"]['mon']['startBreak'] = '10:00:00'
     setting["days"]['mon']['start'] = '11:00:00'
@@ -86,7 +88,8 @@ def test_error_start_break_after_start(auth_client ,setting):
     assert res.status_code == 422
     assert has_type_error(res, "value_error", "days.mon")
 
-def test_forbidden_endpoint_for_patient(auth_client,setting):
+
+def test_forbidden_endpoint_for_patient(auth_client, setting):
     patient = PatientFactory()
     res = auth_client(patient).put(fastapi.url_path_for("change_setting"), json=setting)
     assert res.status_code == 403

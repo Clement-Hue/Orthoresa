@@ -10,7 +10,7 @@ from app.modules.user.patient.models import Patient, Details
 from app.persistences.orm.factories import DetailsFactory, DoctorFactory, AbsenceFactory
 
 
-def test_mapping_patient(sqla_session: Session, insert_patient,insert_ortho, insert_details, insert_rdv):
+def test_mapping_patient(sqla_session: Session, insert_patient, insert_ortho, insert_details, insert_rdv):
     pat: Patient = sqla_session.query(Patient).first()
     assert sqla_session.query(User).count() == 2
     assert sqla_session.query(Patient).count() == 1
@@ -24,7 +24,8 @@ def test_mapping_patient(sqla_session: Session, insert_patient,insert_ortho, ins
     assert len(pat.rdv) == 1
     assert pat.details.doctor.id == 1
 
-def test_mapping_ortho(sqla_session: Session, insert_ortho, insert_patient,insert_details, insert_absence
+
+def test_mapping_ortho(sqla_session: Session, insert_ortho, insert_patient, insert_details, insert_absence
                        , insert_rdv, insert_setting
                        ):
     ortho: Doctor = sqla_session.query(Doctor).first()
@@ -45,16 +46,18 @@ def test_mapping_ortho(sqla_session: Session, insert_ortho, insert_patient,inser
     assert ortho.setting.nb_open_week == 3
 
 
-def test_mapping_patient_details(sqla_session: Session,insert_ortho,insert_patient, insert_details):
+def test_mapping_patient_details(sqla_session: Session, insert_ortho, insert_patient, insert_details):
     details: Details = sqla_session.query(Details).first()
     assert details.rdv_duration == timedelta(minutes=30)
     assert details.pseudo == 'Robert Savate'
     assert details.patient.id == 2
     assert details.doctor.id == 1
 
+
 def test_duration_type(sqla_session: Session):
     details = DetailsFactory()
     assert details.rdv_duration == timedelta(minutes=30)
+
 
 def test_delete_cascade_abs_doctor(sqla_session: Session):
     doctor = DoctorFactory()

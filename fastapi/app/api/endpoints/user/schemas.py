@@ -24,6 +24,7 @@ class UserOutput(BaseUser):
 class UserInput(BaseUser):
     pass
 
+
 class ChangePasswordInput(CamelCaseModel):
     old_password: str
     password: Password

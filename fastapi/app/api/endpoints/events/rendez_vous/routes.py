@@ -12,18 +12,20 @@ from app.modules.user.models import User
 router = APIRouter()
 
 
-@router.get("/", response_model=List[Union[RendezVousDoctorOutput, RendezVousPatientOutput]], dependencies=[Depends(AuthRoute())],
+@router.get("/", response_model=List[Union[RendezVousDoctorOutput, RendezVousPatientOutput]],
+            dependencies=[Depends(AuthRoute())],
             description="Get all rendez-vous of a user. This endpoint is available for an "
                         "<code>authenticated:doctor</code> and an <code>authenticated:patient</code>",
             )
 def get_all_rendez_vous(start: datetime = Query(None, description="Return absences ending after this date"),
                         end: datetime = Query(None, description="Return absences starting before this date"),
                         user: User = Depends(get_user)):
-    list_rdv = uow.rendez_vous.get_rendez_vous_of_doctor(user, start=start, end=end)
+    list_rdv = uow.rendez_vous.get_all(doctor=user, start=start, end=end)
     return [RendezVousDoctorOutput.serialize_rdv(rdv) for rdv in list_rdv]
 
 
-@router.get("/{rdv_id}", response_model=Union[RendezVousDoctorOutput, RendezVousPatientOutput], dependencies=[Depends(AuthRoute())],
+@router.get("/{rdv_id}", response_model=Union[RendezVousDoctorOutput, RendezVousPatientOutput],
+            dependencies=[Depends(AuthRoute())],
             description="Get details about a rendez-vous",
             responses={
                 403: {"description": "If not owner of the rendez-vous"},

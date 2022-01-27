@@ -12,6 +12,7 @@ class BaseDaysSettings(CamelCaseModel):
     start_break: time = Field(..., description="Hour of the beginning of the lunch break")
     end_break: time = Field(..., description="Hour of the end of the lunch break")
 
+
 class DaysSettingInput(BaseDaysSettings):
     @root_validator(skip_on_failure=True)
     def check_time(cls, values):
@@ -19,8 +20,10 @@ class DaysSettingInput(BaseDaysSettings):
             raise ValueError('La fin ne peut être avant le début')
         return values
 
+
 class DaysSettingOutput(BaseDaysSettings):
     id: int
+
 
 class DaysListInput(CamelCaseModel):
     mon: DaysSettingInput
@@ -30,6 +33,7 @@ class DaysListInput(CamelCaseModel):
     fri: DaysSettingInput
     sat: DaysSettingInput
 
+
 class DaysListOutput(CamelCaseModel):
     mon: DaysSettingOutput
     tue: DaysSettingOutput
@@ -38,8 +42,10 @@ class DaysListOutput(CamelCaseModel):
     fri: DaysSettingOutput
     sat: DaysSettingOutput
 
+
 class BaseSetting(CamelCaseModel):
-    nb_open_week: int = Field(...,gt=0, lt=13 , description="Number of week to open the agenda for rendez-vous")
+    nb_open_week: int = Field(..., gt=0, lt=13, description="Number of week to open the agenda for rendez-vous")
+
 
 class SettingOutput(BaseSetting):
     days: DaysListOutput = Field(..., description="List of day's setting")
@@ -57,6 +63,7 @@ class SettingOutput(BaseSetting):
                 "sat": setting.days.saturday.__dict__
             }
         })
+
 
 class SettingInput(BaseSetting):
     days: DaysListInput = Field(..., description="List of day's setting")

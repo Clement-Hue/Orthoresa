@@ -7,6 +7,7 @@ class Tokens(CamelCaseModel):
     refresh: str
     access: str
 
+
 class LoginInput(CamelCaseModel):
     email: EmailStr
     password: str

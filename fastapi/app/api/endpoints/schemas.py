@@ -18,5 +18,3 @@ class Errors(CamelCaseModel):
 
 class InvalidRequest(CamelCaseModel):
     errors: List[Errors]
-
-

@@ -29,7 +29,8 @@ def test_register_patient(client, db: TestSession):
     assert pat.details.pseudo == "Emmanuel Pierre"
     assert pat.is_active == False
 
-def test_register_patient_response(client, db:TestSession):
+
+def test_register_patient_response(client, db: TestSession):
     doctor = DoctorFactory()
     res = client.post(fastapi.url_path_for("register_patient"), json={
         "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",
@@ -49,6 +50,7 @@ def test_register_patient_response(client, db:TestSession):
     assert data["rdvDuration"] == 1800
     assert data["pseudo"] == "Emmanuel Pierre"
 
+
 def test_unknown_doctor(client):
     res = client.post(fastapi.url_path_for("register_patient"), json={
         "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",
@@ -58,13 +60,14 @@ def test_unknown_doctor(client):
     assert res.status_code == 404
     assert has_type_error(res, "not_found.doctor")
 
+
 def test_error_non_select_doctor(client):
     res = client.post(fastapi.url_path_for("register_patient"), json={
         "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",
         "email": "pierre@hotmail.fr", "password": "Password123!",
     })
     assert res.status_code == 422
-    assert has_type_error(res,"value_error.missing", "doctor")
+    assert has_type_error(res, "value_error.missing", "doctor")
 
 
 def test_weak_password(client):
@@ -76,6 +79,7 @@ def test_weak_password(client):
     })
     assert res.status_code == 422
     assert has_type_error(res, "value_error.password", "password")
+
 
 def test_email_already_exist(client):
     doctor = DoctorFactory(email="pierre@hotmail.fr")

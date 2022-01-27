@@ -49,7 +49,3 @@ def test_translate_pydantic_error_and_field(client):
         "fullname": {"firstname": "Pierre"}
     })
     assert has_message_error(res, "Ce champs est requis", field="fullname.lastname")
-
-
-
-

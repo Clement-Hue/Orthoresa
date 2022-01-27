@@ -8,6 +8,7 @@ def test_unauthenticated_change_info(client):
     res = client.put(fastapi.url_path_for("change_personal_info"))
     assert res.status_code == 401
 
+
 def test_change_info(auth_client, db: TestSession):
     user = DoctorFactory(email="falo@hotmail.fr")
     res = auth_client(user).put(fastapi.url_path_for("change_personal_info"),
@@ -39,7 +40,7 @@ def test_change_info_response(auth_client, db: TestSession):
 
 
 def test_email_already_exists(auth_client):
-    DoctorFactory( email="falo@hotmail.fr" )
+    DoctorFactory(email="falo@hotmail.fr")
     user = DoctorFactory()
     res = auth_client(user).put(fastapi.url_path_for("change_personal_info"),
                                 json={"firstname": "gérard", "lastname": "falo", "email": "falo@hotmail.fr",
@@ -48,18 +49,21 @@ def test_email_already_exists(auth_client):
     assert res.status_code == 400
     assert has_type_error(res, "already_exist.email")
 
+
 def test_unauthenticated_delete_account(client):
-    res = client.delete( fastapi.url_path_for("delete_account") )
+    res = client.delete(fastapi.url_path_for("delete_account"))
     assert res.status_code == 401
+
 
 def test_delete_patient_account(auth_client, db: TestSession):
     patient = PatientFactory()
-    res = auth_client(patient).delete( fastapi.url_path_for("delete_account") )
+    res = auth_client(patient).delete(fastapi.url_path_for("delete_account"))
     assert db.get(User, patient.id) is None
     assert res.status_code == 204
 
+
 def test_delete_doctor_account(auth_client, db: TestSession):
     doctor = DoctorFactory()
-    res = auth_client(doctor).delete( fastapi.url_path_for("delete_account") )
+    res = auth_client(doctor).delete(fastapi.url_path_for("delete_account"))
     assert db.get(User, doctor.id) is None
     assert res.status_code == 204

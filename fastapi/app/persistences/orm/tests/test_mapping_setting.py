@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.modules.user.doctor.models import Schedule, Setting
 
 
-def test_mapping_schedule(sqla_session: Session,insert_schedule):
+def test_mapping_schedule(sqla_session: Session, insert_schedule):
     insert_schedule(id=1)
     schedule = sqla_session.query(Schedule).first()
     assert schedule.activate == True
@@ -13,6 +13,7 @@ def test_mapping_schedule(sqla_session: Session,insert_schedule):
     assert schedule.end == time(hour=17)
     assert schedule.start_break == time(hour=12)
     assert schedule.end_break == time(hour=14)
+
 
 def test_mapping_setting(sqla_session: Session, insert_setting):
     setting: Setting = sqla_session.query(Setting).first()

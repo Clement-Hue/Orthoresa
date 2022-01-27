@@ -50,6 +50,7 @@ def test_bearer_misspelled(db, mocker: MockerFixture):
         jwt(req)
     assert exc.value.type == "invalid.header"
 
+
 def test_token_expired(db, mocker: MockerFixture):
     req = mocker.MagicMock()
     user = UserFactory()
@@ -61,9 +62,10 @@ def test_token_expired(db, mocker: MockerFixture):
         jwt(req)
     assert exc.value.type == "expired.token"
 
+
 def test_user_not_in_database(db, mocker: MockerFixture):
     req = mocker.MagicMock()
-    mocker.patch.object(UserRepository, "get_by_pk", side_effect= NotFound())
+    mocker.patch.object(UserRepository, "get_by_pk", side_effect=NotFound())
     fake = Faker()
     user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
     token = AccessToken.create(user)
@@ -73,17 +75,19 @@ def test_user_not_in_database(db, mocker: MockerFixture):
         jwt(req)
     assert exc.value.type == "unknown.user"
 
+
 def test_should_add_user_in_request(db, mocker: MockerFixture):
-   req = mocker.MagicMock()
-   fake = Faker()
-   user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
-   mocker.patch.object(UserRepository, "get_by_pk", return_value=user)
-   token = AccessToken.create(user)
-   req.headers = {"Authorization": f"Bearer {token}"}
-   jwt = AuthRoute()
-   jwt(req)
-   assert req.state.user == user
-   assert get_user(request=req) == user
+    req = mocker.MagicMock()
+    fake = Faker()
+    user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
+    mocker.patch.object(UserRepository, "get_by_pk", return_value=user)
+    token = AccessToken.create(user)
+    req.headers = {"Authorization": f"Bearer {token}"}
+    jwt = AuthRoute()
+    jwt(req)
+    assert req.state.user == user
+    assert get_user(request=req) == user
+
 
 def test_doctor_route(db, mocker: MockerFixture):
     req = mocker.MagicMock()

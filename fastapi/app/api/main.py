@@ -43,4 +43,3 @@ def create_app():
 
 
 fastapi = create_app()
-

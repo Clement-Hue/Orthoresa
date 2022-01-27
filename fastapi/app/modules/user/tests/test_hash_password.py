@@ -1,10 +1,9 @@
 from pytest_mock import MockerFixture
 
-from app.core.utils import pwd_context
 from app.modules.user.models import User
 from app.modules.user.repository import UserRepository
 from app.modules.user.service import get_access_and_refresh_token
-from app.modules.user.utils import update_user_password
+from app.modules.user.password_service import update_user_password, pwd_context
 
 
 def test_hashing_user_password(db):
@@ -12,10 +11,12 @@ def test_hashing_user_password(db):
     user.set_password("mypass")
     assert pwd_context.verify("mypass", user.password) is True
 
+
 def test_verify_password(db):
     user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr")
     user.password = pwd_context.hash("pass")
     assert user.verify_password("pass") is True
+
 
 def test_django_password(db):
     user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr")

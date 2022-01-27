@@ -1,11 +1,14 @@
 import re
 
+
 def optional(*fields):
     def dec(target):
         for field in fields:
             target.__fields__[field].required = False
         return target
+
     return dec
+
 
 class PasswordError(ValueError):
     pass
@@ -18,7 +21,7 @@ class Password(str):
         'letters': re.compile(r'[a-zA-Z]+'),
         'symbols': re.compile(r'[`~\!@#\$%\^\&\*\(\)\-_\=\+\[\{\}\]\\\|;\:\'",<.>\/\?\€\£\¥\₹]+'),
     }
-    
+
     @classmethod
     def __modify_schema__(cls, field_schema):
         field_schema.update(
@@ -27,7 +30,6 @@ class Password(str):
                         "lowercase, 1 special caracter and 1 number",
             example="MyPassword123!"
         )
-
 
     @classmethod
     def __get_validators__(cls):

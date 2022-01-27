@@ -6,7 +6,9 @@ from app.modules.events.events import PeriodChanged
 
 @event_bus.handler(PeriodChanged)
 def event_overlapping_constraint(e: PeriodChanged):
-    if uow.rendez_vous.check_overlapping(e.event, period=e.period):
+    if uow.rendez_vous.get_all(doctor=e.event.doctor, start=e.period.start, end=e.period.end,
+                               event=e.event):
         raise OverlapRdv()
-    if uow.absence.check_overlapping(e.event, period=e.period):
+    if uow.absence.get_all(doctor=e.event.doctor, start=e.period.start, end=e.period.end,
+                               event=e.event):
         raise OverlapAbs()

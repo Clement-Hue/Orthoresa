@@ -24,6 +24,7 @@ def test_handler(mocker: MockerFixture):
     @event_bus.event
     class CustomEvent:
         pass
+
     event_bus.subscribe(CustomEvent, handler)
     custom_event = CustomEvent()
     event_bus.emit(custom_event)
@@ -36,6 +37,7 @@ def test_event_queue(mocker: MockerFixture):
     @event_bus.event
     class CustomEvent:
         pass
+
     event_bus.init_queue()
     event_bus.subscribe(CustomEvent, handler, on_publish=True)
     e1 = CustomEvent()

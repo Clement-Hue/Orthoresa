@@ -14,6 +14,7 @@ def test_forbidden_if_non_doctor(auth_client):
     res = auth_client(patient).post(fastapi.url_path_for("create_absence"))
     assert res.status_code == 403
 
+
 def test_create_abs(auth_client, db: TestSession):
     doctor = DoctorFactory()
     start = datetime(2021, 1, 1, hour=10)
@@ -35,6 +36,17 @@ def test_create_abs(auth_client, db: TestSession):
         "reason": abs.reason
     }
 
+def test_create_abs_with_existing_one(auth_client, db: TestSession):
+    doctor = DoctorFactory()
+    _ = AbsenceFactory(doctor=doctor, period__start=datetime(2020, 1,1))
+    start = datetime(2021, 1, 1, hour=10)
+    end = datetime(2021, 1, 1, hour=10, minute=20)
+    res = auth_client(doctor).post(fastapi.url_path_for("create_absence"), json={
+        "start": str(start), "end": str(end),
+        "reason": "", "doctor": doctor.id
+    })
+    assert res.status_code == 201
+
 
 def test_overlap_rdv(auth_client):
     doctor = DoctorFactory()
@@ -46,7 +58,7 @@ def test_overlap_rdv(auth_client):
     ),
         patient__details__doctor=doctor
     )
-    res = auth_client(doctor).post( fastapi.url_path_for("create_absence"), json={
+    res = auth_client(doctor).post(fastapi.url_path_for("create_absence"), json={
         "start": str(datetime(2021, 1, 1, hour=9, minute=30)),
         "end": str(datetime(2021, 1, 1, hour=10, minute=10)),
         "reason": "vacance", "doctor": doctor.id
@@ -67,11 +79,12 @@ def test_overlap_abs(auth_client):
     )
     res = auth_client(doctor).post(fastapi.url_path_for("create_absence"), json={
         "start": str(datetime(2021, 1, 1, hour=9, minute=30)),
-        "end": str(datetime(2021, 1, 1, hour=10, minute=10 )),
+        "end": str(datetime(2021, 1, 1, hour=10, minute=10)),
         "reason": "vacance", "doctor": doctor.id
     })
     assert res.status_code == 400
     assert has_type_error(res, "overlap.abs")
+
 
 def test_no_overlap_other_doctor_absence(auth_client):
     doctor = DoctorFactory()
@@ -84,10 +97,11 @@ def test_no_overlap_other_doctor_absence(auth_client):
     )
     res = auth_client(doctor).post(fastapi.url_path_for("create_absence"), json={
         "start": str(datetime(2021, 1, 1, hour=9, minute=30)),
-        "end": str(datetime(2021, 1, 1, hour=10, minute=10 )),
+        "end": str(datetime(2021, 1, 1, hour=10, minute=10)),
         "reason": "vacance", "doctor": doctor.id
     })
     assert res.status_code == 201
+
 
 def test_no_overlap_other_doctor_rdv(auth_client):
     doctor = DoctorFactory()
@@ -98,16 +112,17 @@ def test_no_overlap_other_doctor_rdv(auth_client):
                      day=1, hour=10, minute=20)
     ),
     )
-    res = auth_client(doctor).post( fastapi.url_path_for("create_absence"), json={
+    res = auth_client(doctor).post(fastapi.url_path_for("create_absence"), json={
         "start": str(datetime(2021, 1, 1, hour=9, minute=30)),
         "end": str(datetime(2021, 1, 1, hour=10, minute=10)),
         "reason": "vacance", "doctor": doctor.id
     })
     assert res.status_code == 201
 
+
 def test_start_after_end(auth_client):
     doctor = DoctorFactory()
-    res = auth_client(doctor).post(fastapi.url_path_for("create_absence") ,json={
+    res = auth_client(doctor).post(fastapi.url_path_for("create_absence"), json={
         "start": str(datetime(2021, 1, 1, hour=10, minute=10, tzinfo=pytz.UTC)),
         "end": str(datetime(2021, 1, 1, hour=9, minute=30, tzinfo=pytz.UTC)),
         "reason": "vacance", "doctor": doctor.id

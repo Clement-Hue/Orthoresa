@@ -5,6 +5,7 @@ from app.core.event_bus import event
 class PatientActivated:
     patient_id: int
 
+
 @event
 class PatientCreated:
     patient_id: int

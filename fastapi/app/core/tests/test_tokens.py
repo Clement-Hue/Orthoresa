@@ -23,25 +23,28 @@ def test_encode_token(db):
 
 def test_decode_token(db):
     user = UserFactory()
-    payload = {"sub": user.id, "exp": int((datetime.now() + timedelta(minutes=30)).timestamp()),}
+    payload = {"sub": user.id, "exp": int((datetime.now() + timedelta(minutes=30)).timestamp()), }
     raw_token = jwt.encode(payload,
-                       settings.SECRET_KEY, algorithm="HS256")
+                           settings.SECRET_KEY, algorithm="HS256")
     token = token_factory(raw_token)
     assert token.payload == payload
     assert str(token) == raw_token
+
 
 def test_get_token_string_value(db):
     user = UserFactory()
     token = Token.create(user=user)
     assert str(token) == jwt.encode(token.payload, settings.SECRET_KEY, algorithm="HS256")
 
+
 def test_token_expired(db):
     user = UserFactory()
-    payload = {"sub": user.id, "exp": int((datetime(2020,1,1)).timestamp())}
+    payload = {"sub": user.id, "exp": int((datetime(2020, 1, 1)).timestamp())}
     token = jwt.encode(payload,
                        settings.SECRET_KEY, algorithm="HS256")
     with pytest.raises(ExpiredSignatureError):
         token_factory(token)
+
 
 def test_create_access_token(db):
     user = UserFactory()
@@ -50,12 +53,14 @@ def test_create_access_token(db):
     assert token.payload['exp'] == int((datetime.now() + settings.ACCESS_TOKEN_EXPIRE).timestamp())
     assert isinstance(token, AccessToken)
 
+
 def test_create_refresh_token(db):
     user = UserFactory()
     token = RefreshToken.create(user=user)
     assert token.payload['token_type'] == 'refresh'
     assert token.payload['exp'] == int((datetime.now() + settings.REFRESH_TOKEN_EXPIRE).timestamp())
     assert isinstance(token, RefreshToken)
+
 
 def test_token_factory_access_token(db):
     user = UserFactory()
@@ -65,6 +70,7 @@ def test_token_factory_access_token(db):
                        settings.SECRET_KEY, algorithm="HS256")
     access_token = token_factory(token)
     assert isinstance(access_token, AccessToken)
+
 
 def test_token_factory_refresh_token(db):
     user = UserFactory()
