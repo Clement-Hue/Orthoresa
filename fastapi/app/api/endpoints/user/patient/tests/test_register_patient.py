@@ -3,13 +3,14 @@ from datetime import timedelta, datetime
 from freezegun import freeze_time
 
 from app.api.main import fastapi
-from app.core.utils import TestSession, has_type_error
+from app.core.utils import has_type_error
+from conftest import SessionTest
 from app.modules.user.patient.models import Patient
 from app.persistences.orm.factories import DoctorFactory
 
 
 @freeze_time("2021-01-01")
-def test_register_patient(client, db: TestSession):
+def test_register_patient(client, db: SessionTest):
     doctor = DoctorFactory()
     res = client.post(fastapi.url_path_for("register_patient"), json={
         "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",
@@ -30,7 +31,7 @@ def test_register_patient(client, db: TestSession):
     assert pat.is_active == False
 
 
-def test_register_patient_response(client, db: TestSession):
+def test_register_patient_response(client, db: SessionTest):
     doctor = DoctorFactory()
     res = client.post(fastapi.url_path_for("register_patient"), json={
         "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",

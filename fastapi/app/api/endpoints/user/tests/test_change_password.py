@@ -1,10 +1,11 @@
 from app.api.main import fastapi
-from app.core.utils import has_type_error, TestSession
+from app.core.utils import has_type_error
+from conftest import SessionTest
 from app.modules.user.password_service import pwd_context
 from app.persistences.orm.factories import PatientFactory
 
 
-def test_change_password(auth_client, db: TestSession):
+def test_change_password(auth_client, db: SessionTest):
     user = PatientFactory(password="pass123!")
     res = auth_client(user).post(fastapi.url_path_for("change_password"),
                                  json={

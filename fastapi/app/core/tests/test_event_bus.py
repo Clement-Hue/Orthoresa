@@ -3,6 +3,10 @@ from pytest_mock import MockerFixture
 
 from app.core import event_bus
 
+@pytest.fixture(autouse=True)
+def reset_events(mocker: MockerFixture):
+    mocker.patch.object(event_bus, "events", {})
+
 
 def test_create_event():
     class FalseEvent:
@@ -14,7 +18,6 @@ def test_create_event():
     @event_bus.event
     class CustomEvent:
         pass
-
     assert event_bus.events[CustomEvent] == {}
 
 
@@ -32,14 +35,14 @@ def test_handler(mocker: MockerFixture):
 
 
 def test_event_queue(mocker: MockerFixture):
-    handler = mocker.MagicMock(__name__="handler")
+    handler = mocker.Mock(__name__="handler", __annotations__={})
 
     @event_bus.event
     class CustomEvent:
         pass
 
     event_bus.init_queue()
-    event_bus.subscribe(CustomEvent, handler, on_publish=True)
+    event_bus.async_handler(CustomEvent)(handler)
     e1 = CustomEvent()
     e2 = CustomEvent()
     event_bus.emit(e1)
@@ -55,8 +58,8 @@ def test_event_handler_decorator():
     class CustomEvent:
         pass
 
-    @event_bus.handler(CustomEvent, on_publish=True)
-    def handler(event):
+    @event_bus.async_handler(CustomEvent)
+    def handler(e):
         pass
 
     event_bus.init_queue()

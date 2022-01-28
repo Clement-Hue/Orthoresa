@@ -1,7 +1,8 @@
 from datetime import datetime
 
 from app.api.main import fastapi
-from app.core.utils import TestSession, has_type_error
+from app.core.utils import has_type_error
+from conftest import SessionTest
 from app.modules.events.absence.models import Absence
 from app.modules.events.models import Period
 from app.persistences.orm.factories import AbsenceFactory, DoctorFactory, RdvFactory, PatientFactory
@@ -37,7 +38,7 @@ def test_error_absence_not_belong_to_doctor(auth_client):
     assert res.status_code == 403
 
 
-def test_update_abs(auth_client, db: TestSession):
+def test_update_abs(auth_client, db: SessionTest):
     doctor = DoctorFactory()
     abs: Absence = AbsenceFactory(doctor=doctor)
     start = datetime(year=2021, month=1, day=1, hour=9, minute=50)
@@ -59,7 +60,7 @@ def test_update_abs(auth_client, db: TestSession):
     }
 
 
-def test_update_abs_no_overlap(auth_client, db: TestSession):
+def test_update_abs_no_overlap(auth_client, db: SessionTest):
     doctor = DoctorFactory()
     abs: Absence = AbsenceFactory(doctor=doctor, period=Period(
         start=datetime(2021, 1, 1, 10), end=datetime(2021, 1, 1, 11), ))

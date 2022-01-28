@@ -1,5 +1,5 @@
 from app.api.main import fastapi
-from app.core.utils import TestSession
+from conftest import SessionTest
 from app.modules.events.absence.models import Absence
 from app.persistences.orm.factories import PatientFactory, AbsenceFactory, DoctorFactory
 
@@ -10,7 +10,7 @@ def test_forbidden_for_non_doctor(auth_client):
     assert res.status_code == 403
 
 
-def test_delete_absence(auth_client, db: TestSession):
+def test_delete_absence(auth_client, db: SessionTest):
     doctor = DoctorFactory()
     abs = AbsenceFactory(doctor=doctor)
     res = auth_client(doctor).delete(fastapi.url_path_for("delete_absence", absence_id=abs.id))

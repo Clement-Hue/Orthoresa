@@ -59,7 +59,7 @@ def run_migrations_online():
     and associate a connection with the context.
 
     """
-    config = {"sqlalchemy.url": SQLADatabase().url}
+    config = {"sqlalchemy.url": db.url}
     connectable = engine_from_config(
         config,
         poolclass=pool.NullPool,

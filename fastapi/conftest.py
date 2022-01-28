@@ -8,7 +8,6 @@ from starlette.testclient import TestClient
 
 from app.api.main import fastapi
 from app.core.tokens import AccessToken
-from app.core.utils import TestSession
 from app.modules.user.models import User
 from app.persistences import sqla
 
@@ -17,10 +16,9 @@ from app.persistences.orm.factories import DetailsFactory, PatientFactory, RdvFa
     ScheduleFactory, SettingFactory, UserFactory
 from settings import settings
 
-
-class SQLATestSession(TestSession):
-    def __init__(self, sqla_sesssion):
-        self.session = sqla_sesssion
+class SessionTest:
+    def __init__(self, sqla_session):
+        self.session = sqla_session
 
     def get_all(self, model):
         self.session.expire_all()
@@ -44,7 +42,7 @@ class SQLATestSession(TestSession):
 
 @pytest.fixture()
 def db(sqla_session):
-    yield SQLATestSession(sqla_sesssion=sqla_session)
+    yield SessionTest(sqla_session=sqla_session)
 
 
 @pytest.fixture(autouse=True, scope="session")

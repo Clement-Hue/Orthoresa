@@ -7,7 +7,6 @@ from sqlalchemy.ext.hybrid import hybrid_property
 from app.core import event_bus
 from app.modules.events.events import PeriodChanged
 from app.modules.user.doctor.models import Doctor
-from app.persistences.sqla import db
 
 
 @dataclass(frozen=True)

@@ -1,7 +1,8 @@
 from datetime import timedelta
 
 from app.api.main import fastapi
-from app.core.utils import TestSession, has_type_error
+from app.core.utils import has_type_error
+from conftest import SessionTest
 from app.modules.user.patient.models import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
@@ -32,7 +33,7 @@ def test_patient_not_exist(auth_client):
     assert has_type_error(res, "not_found.patient")
 
 
-def test_partial_update_patient(auth_client, db: TestSession):
+def test_partial_update_patient(auth_client, db: SessionTest):
     doctor = DoctorFactory()
     pat = PatientFactory(details__doctor=doctor)
     res = auth_client(doctor).patch(fastapi.url_path_for("change_patient_info", patient_id=pat.id), json={
@@ -44,7 +45,7 @@ def test_partial_update_patient(auth_client, db: TestSession):
     assert pat.details.pseudo == "titi"
 
 
-def test_change_other_patient_info(auth_client, db: TestSession):
+def test_change_other_patient_info(auth_client, db: SessionTest):
     doctor = DoctorFactory()
     pat: Patient = PatientFactory(details__doctor=doctor)
     pseudo = pat.details.pseudo

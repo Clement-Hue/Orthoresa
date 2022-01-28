@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     MYSQL_HOST: str
     MYSQL_DATABASE: str
 
-    CELERY_BROKER_URL: str = "redis://"
+    CELERY_BROKER_URL: str = "memory://"
     CELERY_TASK_ALWAYS_EAGER = False
     CELERY_TASK_EAGER_PROPAGATES = False
 

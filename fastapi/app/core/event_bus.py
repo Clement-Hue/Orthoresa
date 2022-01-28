@@ -15,24 +15,42 @@ def clear_queue():
 
 
 def subscribe(event, func: Callable, on_publish=False):
+    """
+    Register an event handler
+    """
     events[event][func.__name__] = {"func": func, "on_publish": on_publish}
 
 
 def unsubscribe(event, func: Callable):
+    """
+    Unregistered an event handler
+    """
     events[event][func.__name__] = None
 
 
-def handler(event, on_publish=False):
+
+def async_handler(event):
     """
-    Decorator of function which add a handler to a specific event
+    Decorator of function which add a handler to a specific event.
+    The handler is called when publish_event method is called
     :param event: The event to listen on
-    :param on_publish: if true the handler is executed when the publish method
-    is called, otherwise it's called immediately when the event is emitted
+    """
+    def decorate(fun: Callable):
+        subscribe(event, fun, on_publish=True)
+        return fun
+
+    return decorate
+
+def handler(event):
+    """
+    Decorator of function which add a handler to a specific event.
+    The handler is called once the event is emitted
+    :param event: The event to listen on
     """
 
-    def decorate(func: Callable):
-        subscribe(event, func, on_publish)
-        return func
+    def decorate(fun: Callable):
+        subscribe(event, fun, on_publish=False)
+        return fun
 
     return decorate
 
@@ -53,7 +71,9 @@ def emit(event):
 
 def publish_events():
     """
-    Call all handlers with on_publish flag of events which are in the queue.
+    WARNING: The queue has to initialized first
+
+    Call all async handlers which are in the queue.
     This reset the queue of events.
     """
     for event in _queue.get():

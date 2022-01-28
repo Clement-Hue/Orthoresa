@@ -5,9 +5,9 @@ from app.modules.user.patient.events import PatientActivated
 from app.modules.user.patient.events import PatientCreated
 
 
-@event_bus.handler(event=PatientActivated, on_publish=True)
-def send_activated_patient_email(event: PatientActivated):
-    patient = uow.patient.get_by_pk(event.patient_id)
+@event_bus.async_handler(event=PatientActivated)
+def send_activated_patient_email(e: PatientActivated):
+    patient = uow.patient.get_by_pk(e.patient_id)
     email_service.send(to=patient.email, template_name='activated_patient_email.html', data={
         "doctor": {
             "firstname": patient.details.doctor.firstname,
@@ -20,10 +20,10 @@ def send_activated_patient_email(event: PatientActivated):
     })
 
 
-@event_bus.handler(event=PatientCreated, on_publish=True)
-def send_created_patient_email(event: PatientCreated):
-    patient = uow.patient.get_by_pk(event.patient_id)
-    doctor = uow.doctor.get_by_pk(event.doctor_id)
+@event_bus.async_handler(event=PatientCreated)
+def send_created_patient_email(e: PatientCreated):
+    patient = uow.patient.get_by_pk(e.patient_id)
+    doctor = uow.doctor.get_by_pk(e.doctor_id)
     email_service.send(to=patient.email, template_name="created_patient_email.html", data={
         "doctor": {
             "firstname": doctor.firstname,
@@ -34,5 +34,5 @@ def send_created_patient_email(event: PatientCreated):
             "lastname": patient.lastname,
             "email": patient.email
         },
-        "password": event.password
+        "password": e.password
     })

@@ -1,12 +1,10 @@
 from smtplib import SMTPException
 
-from celery import Celery
 from jinja2 import Environment, select_autoescape, PackageLoader
+from app.celery import app as celery
 
 from settings import settings
 
-app = Celery(settings.PROJECT_NAME)
-app.config_from_object(settings, namespace="CELERY")
 env = Environment(loader=PackageLoader("app.core.emails"), autoescape=select_autoescape())
 
 
@@ -20,7 +18,7 @@ def send(to: str, template_name: str, data: dict = None):
                "site_name": settings.PROJECT_NAME}
     context.update(data)
 
-    @app.task(autoretry_for=(SMTPException,))
+    @celery.task(autoretry_for=(SMTPException,))
     def send_mail(to: str, context: dict, template_name: str):
         template = env.get_template(template_name)
         template.render(context)

@@ -4,13 +4,13 @@ from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
 from app.core.emails import email_service
-from app.core.utils import TestSession
+from conftest import SessionTest
 from app.modules.user import password_service
 from app.modules.user.patient.models import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
-def test_create_patient(auth_client, db: TestSession, mocker: MockerFixture):
+def test_create_patient(auth_client, db: SessionTest, mocker: MockerFixture):
     password = "password123!"
     doctor = DoctorFactory()
     send = mocker.patch.object(email_service, "send")

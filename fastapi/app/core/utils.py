@@ -11,6 +11,9 @@ from app.persistences.sqla import db
 
 @contextmanager
 def context_initializer():
+    """
+    Initialize the session and the queue of events and close them at the end
+    """
     try:
         db.init_session()
         event_bus.init_queue()
@@ -50,20 +53,6 @@ def not_raises(exception):
         yield
     except exception:
         raise pytest.fail(f"DID RAISE {exception}")
-
-
-class TestSession():
-    def get_all(self, model):
-        pass
-
-    def get_last(self, model):
-        pass
-
-    def get(self, model, pk):
-        pass
-
-    def refresh(self, entity):
-        pass
 
 
 def date_to_int(date: datetime):

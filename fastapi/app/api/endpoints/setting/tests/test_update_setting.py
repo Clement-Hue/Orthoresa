@@ -3,7 +3,8 @@ from datetime import time
 import pytest
 
 from app.api.main import fastapi
-from app.core.utils import TestSession, has_type_error
+from app.core.utils import has_type_error
+from conftest import SessionTest
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
@@ -21,7 +22,7 @@ def setting():
     return data
 
 
-def test_change_setting(auth_client, setting, db: TestSession):
+def test_change_setting(auth_client, setting, db: SessionTest):
     doctor = DoctorFactory()
     setting["days"]['mon']['start'] = "10:00:00"
     setting["days"]['tue']['startBreak'] = "11:00:00"
