@@ -66,8 +66,7 @@ def test_token_factory_access_token(db):
     user = UserFactory()
     payload = {"sub": user.id, "exp": int((datetime.now() + timedelta(minutes=30)).timestamp()),
                "token_type": 'access'}
-    token = jwt.encode(payload,
-                       settings.SECRET_KEY, algorithm="HS256")
+    token = jwt.encode(payload, settings.SECRET_KEY, algorithm="HS256")
     access_token = token_factory(token)
     assert isinstance(access_token, AccessToken)
 
@@ -86,6 +85,7 @@ def test_token_factory_refresh_token(db):
 def test_get_access_token_from_refresh(db):
     user = UserFactory()
     refresh = RefreshToken.create(user=user)
+    refresh.payload["iat"] = int(datetime(2021,1,1).timestamp())
     access = refresh.access_token
     assert access.payload['sub'] == user.id
     assert access.payload['iat'] == int(datetime.now().timestamp())
@@ -93,3 +93,13 @@ def test_get_access_token_from_refresh(db):
     assert access.payload['jti'] != refresh.payload['jti']
     assert access.payload['exp'] == int((datetime.now() + settings.ACCESS_TOKEN_EXPIRE).timestamp())
     assert isinstance(access, AccessToken)
+
+def test_get_access_from_refresh_without_sub():
+    refresh = RefreshToken()
+    access = refresh.access_token
+    assert access.payload['iat'] == int(datetime.now().timestamp())
+    assert access.payload['token_type'] == 'access'
+    assert access.payload['jti'] != refresh.payload['jti']
+    assert access.payload['exp'] == int((datetime.now() + settings.ACCESS_TOKEN_EXPIRE).timestamp())
+    with pytest.raises(KeyError):
+        assert access.payload["sub"]

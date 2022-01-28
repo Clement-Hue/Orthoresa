@@ -11,11 +11,12 @@ from settings import settings
 def token_factory(token, secret=settings.SECRET_KEY, algorithm="HS256"):
     """
     Decode and create a token instance based on the raw token passed in parameter
-    if the token is valid
+    if the token is valid.
+
     :param token: raw token
     :param secret: secret used by the raw token
     :param algorithm: algorithm used by the raw token
-    :return: token instance based on the token_type claim
+    :return: AccessToken or RefreshToken based on token_type claim
     """
     payload = jwt.decode(token, secret, algorithms=algorithm)
     factory = Token
@@ -30,36 +31,33 @@ class Token:
     token_type = None
     lifetime = None
 
-    def __init__(self, payload, secret, algorithm):
+    def __init__(self, secret=settings.SECRET_KEY, algorithm="HS256", payload=None):
         self.secret = secret
         self.algorithm = algorithm
-        self.payload = payload
+        self.payload = payload if payload is not None else self.create_payload()
 
     @classmethod
     def create(cls, user: User, secret=settings.SECRET_KEY, algorithm="HS256"):
         """
         Create a Token for the user passed in parameter
+
         :param user: user entity
         :param secret: secret to use to encode the token
         :param algorithm: algorithm to use to encode the token
         :return: user's token
         """
-        payload = {"sub": user.id, "iat": date_to_int(datetime.now()),
-                   "jti": cls.create_jti()}
-        if cls.token_type:
-            payload['token_type'] = cls.token_type
-        if cls.lifetime:
-            payload['exp'] = cls.create_exp()
-        return cls(payload=payload, secret=secret, algorithm=algorithm)
+        token = cls(secret=secret, algorithm=algorithm)
+        token.payload["sub"] = user.id
+        return token
 
-    @classmethod
-    def create_exp(cls):
-        date = datetime.now() + cls.lifetime
-        return int(date.timestamp())
+    def create_payload(self):
+        payload = {"iat": date_to_int(datetime.now()), "jti": uuid4().hex}
+        if self.token_type:
+            payload['token_type'] = self.token_type
+        if self.lifetime:
+            payload['exp'] = int((datetime.now() + self.lifetime).timestamp())
+        return payload
 
-    @classmethod
-    def create_jti(cls):
-        return uuid4().hex
 
     def __str__(self):
         return jwt.encode(self.payload, self.secret, algorithm=self.algorithm)
@@ -76,8 +74,13 @@ class RefreshToken(Token):
 
     @property
     def access_token(self):
-        payload = self.payload.copy()
-        payload['jti'] = AccessToken.create_jti()
-        payload['token_type'] = AccessToken.token_type
-        payload['exp'] = AccessToken.create_exp()
-        return AccessToken(payload=payload, secret=self.secret, algorithm=self.algorithm)
+        """
+        Create an access's token for the same user of this refresh token
+
+        :return: AccessToken
+        """
+        token = AccessToken(secret=self.secret, algorithm=self.algorithm)
+        sub = self.payload.get("sub", None)
+        if sub is not None:
+            token.payload["sub"] = sub
+        return token
