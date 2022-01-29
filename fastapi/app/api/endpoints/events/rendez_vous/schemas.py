@@ -27,7 +27,7 @@ class RendezVousDoctorOutput(BaseRendezVous):
     comment: str = Field(..., description="Note about the rendez-vous")
 
     @classmethod
-    def serialize_rdv(cls, rdv: RendezVous):
+    def serialize(cls, rdv: RendezVous):
         return cls.parse_obj({
             "id": rdv.id,
             "start": rdv.period.start,

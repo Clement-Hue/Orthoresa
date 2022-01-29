@@ -26,7 +26,7 @@ def get_all_absences(start: datetime = Query(None, description="Return absences 
                      end: datetime = Query(None, description="Return absences starting before this date"),
                      doctor: Doctor = Depends(get_user)):
     absences = uow.absence.get_all(doctor=doctor, start=start, end=end)
-    return [AbsenceOutput.serialize_absence(abs) for abs in absences]
+    return [AbsenceOutput.serialize(abs) for abs in absences]
 
 
 @router.post("/", status_code=201, dependencies=[Depends(AuthRoute(Doctor))],
@@ -39,7 +39,7 @@ def get_all_absences(start: datetime = Query(None, description="Return absences 
              })
 def create_absence(input: AbsenceInput, doctor: Doctor = Depends(get_user)):
     abs = service.create_absence(doctor=doctor, **input.dict())
-    return AbsenceOutput.serialize_absence(abs)
+    return AbsenceOutput.serialize(abs)
 
 
 @router.get("/{absence_id}", dependencies=[Depends(AuthRoute(Doctor))],
@@ -54,7 +54,7 @@ def get_absence(absence_id: int, user: User = Depends(get_user)):
     abs = uow.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
-    return AbsenceOutput.serialize_absence(abs)
+    return AbsenceOutput.serialize(abs)
 
 
 @router.put("/{absence_id}", dependencies=[Depends(AuthRoute(Doctor))],
@@ -71,7 +71,7 @@ def update_absence(absence_id: int, input: AbsenceInput, user: User = Depends(ge
     if not user.own_absence(abs):
         raise Forbidden()
     service.change_absence(absence=abs, **input.dict())
-    return AbsenceOutput.serialize_absence(abs)
+    return AbsenceOutput.serialize(abs)
 
 
 @router.delete("/{absence_id}", dependencies=[Depends(AuthRoute(Doctor))], status_code=204,
@@ -102,4 +102,4 @@ def renew_absence(absence_id: int, input: RenewEventInput, user: User = Depends(
     if not user.own_absence(abs):
         raise Forbidden()
     absences = service.renew_absence(absence=abs, **input.dict())
-    return [AbsenceOutput.serialize_absence(absence) for absence in absences]
+    return [AbsenceOutput.serialize(absence) for absence in absences]

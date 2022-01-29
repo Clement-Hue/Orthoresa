@@ -21,7 +21,7 @@ router = APIRouter()
 def get_all_patients(user: Doctor = Depends(get_user),
                      is_active: Optional[bool] = Query(None, description="Return active or non active patients")):
     patients = uow.patient.get_patients_of_doctor(user, is_active=is_active)
-    return [PatientOutput.serialize_patient(pat) for pat in patients]
+    return [PatientOutput.serialize(pat) for pat in patients]
 
 
 @router.post('/', status_code=201, response_model=PatientOutput,
@@ -33,7 +33,7 @@ def register_patient(input: PatientRegistrationInput):
     input = input.dict()
     doctor: Doctor = uow.doctor.get_by_pk(input.pop("doctor"))
     patient = service.register_patient(doctor=doctor, **input)
-    return PatientOutput.serialize_patient(patient)
+    return PatientOutput.serialize(patient)
 
 
 @router.post('/create', status_code=201, response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
@@ -46,7 +46,7 @@ def register_patient(input: PatientRegistrationInput):
              })
 def create_patient(input: PatientCreationInput, doctor: Doctor = Depends(get_user)):
     patient = service.create_patient(doctor=doctor, **input.dict())
-    return PatientOutput.serialize_patient(patient)
+    return PatientOutput.serialize(patient)
 
 
 @router.patch('/{patient_id}', response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
@@ -67,7 +67,7 @@ def change_patient_info(input: ChangePatientInfoInput, patient_id: int, user: Us
                                 phone_number=input.get("phone_number", patient.phone_number),
                                 rdv_duration=input.get("rdv_duration", patient.details.rdv_duration),
                                 pseudo=input.get("pseudo", patient.details.pseudo))
-    return PatientOutput.serialize_patient(patient)
+    return PatientOutput.serialize(patient)
 
 
 @router.post("/{patient_id}/activate", dependencies=[Depends(AuthRoute(Doctor))],

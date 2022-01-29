@@ -60,7 +60,7 @@ def client(sqla_session):
 @pytest.fixture()
 def auth_client(client):
     def inner(user: User):
-        token = AccessToken.create(user)
+        token = AccessToken.for_user(user)
         client.headers["Authorization"] = f"Bearer {token}"
         return client
 

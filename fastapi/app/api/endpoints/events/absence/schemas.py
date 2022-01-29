@@ -17,7 +17,7 @@ class AbsenceOutput(BaseAbsence):
     id: int
 
     @classmethod
-    def serialize_absence(cls, abs: Absence):
+    def serialize(cls, abs: Absence):
         return cls.parse_obj({
             "id": abs.id,
             "start": abs.period.start,

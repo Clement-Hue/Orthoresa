@@ -29,6 +29,19 @@ class UnAuthorized(ApplicationException):
     def __init__(self, message: str, type: str):
         super().__init__(message=message, type=type)
 
+class ExpiredToken(UnAuthorized):
+    def __init__(self):
+        super().__init__(message="Token expiré",type="expired.token")
+
+class InvalidToken(UnAuthorized):
+    def __init__(self):
+        super().__init__(message="Token invalide", type="invalid.token")
+
+class AccountNotActivated(UnAuthorized):
+    def __init__(self):
+        super().__init__(message="Ce compte n'est pas actif", type="not_actif.account")
+
+
 
 class Forbidden(ApplicationException):
     status_code = 403

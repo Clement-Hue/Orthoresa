@@ -2,10 +2,14 @@ from pydantic import EmailStr
 
 from app.api.endpoints.schemas import CamelCaseModel
 
-
-class Tokens(CamelCaseModel):
-    refresh: str
+class AccessToken(CamelCaseModel):
     access: str
+
+class RefreshToken(CamelCaseModel):
+    refresh: str
+
+class Tokens(AccessToken, RefreshToken):
+    pass
 
 
 class LoginInput(CamelCaseModel):

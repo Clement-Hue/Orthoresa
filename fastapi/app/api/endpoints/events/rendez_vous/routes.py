@@ -21,7 +21,7 @@ def get_all_rendez_vous(start: datetime = Query(None, description="Return absenc
                         end: datetime = Query(None, description="Return absences starting before this date"),
                         user: User = Depends(get_user)):
     list_rdv = uow.rendez_vous.get_all(doctor=user, start=start, end=end)
-    return [RendezVousDoctorOutput.serialize_rdv(rdv) for rdv in list_rdv]
+    return [RendezVousDoctorOutput.serialize(rdv) for rdv in list_rdv]
 
 
 @router.get("/{rdv_id}", response_model=Union[RendezVousDoctorOutput, RendezVousPatientOutput],
@@ -35,4 +35,4 @@ def get_rendez_vous(rdv_id: int, user: User = Depends(get_user)):
     rdv = uow.rendez_vous.get_by_pk(rdv_id)
     if not user.own_rendez_vous(rdv):
         raise Forbidden()
-    return RendezVousDoctorOutput.serialize_rdv(rdv)
+    return RendezVousDoctorOutput.serialize(rdv)

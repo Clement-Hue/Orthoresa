@@ -1,6 +1,5 @@
 from fastapi.requests import Request
 from fastapi.security import HTTPBearer
-from jwt import ExpiredSignatureError, InvalidTokenError
 
 from app.core.exceptions import UnAuthorized, Forbidden, NotFound
 from app.core.tokens import token_factory
@@ -37,10 +36,6 @@ class AuthRoute(HTTPBearer):
             request.state.user = user
         except NotFound:
             raise UnAuthorized(message="Utilisateur inconnu", type="unknown.user")
-        except ExpiredSignatureError:
-            raise UnAuthorized(message="Token expiré", type="expired.token")
-        except InvalidTokenError:
-            raise UnAuthorized(message="Token invalide", type="invalid.token")
 
     def is_allowed_user(self, user: User):
         if not self.user_types:

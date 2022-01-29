@@ -51,7 +51,7 @@ class SettingOutput(BaseSetting):
     days: DaysListOutput = Field(..., description="List of day's setting")
 
     @classmethod
-    def serialize_setting(cls, setting: Setting):
+    def serialize(cls, setting: Setting):
         return cls.parse_obj({
             "nb_open_week": setting.nb_open_week,
             "days": {

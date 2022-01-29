@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.modules.user import service
-from .schemas import Tokens, LoginInput
+from .schemas import Tokens, LoginInput, RefreshToken, AccessToken
 
 router = APIRouter()
 
@@ -13,4 +13,28 @@ router = APIRouter()
                  401: {"description": "Email or password invalid"}
              })
 def get_tokens(input: LoginInput):
-    return service.get_access_and_refresh_token(**input.dict())
+    refresh, access = service.get_access_and_refresh_token(**input.dict())
+    return {"access": str(access), "refresh": str(refresh)}
+
+
+@router.post('/refresh', response_model=AccessToken,
+             description="Get an access token for the user who owns the refresh token. "
+                         "The user must be registered in the application",
+             responses={
+                 401: {"description": "invalid refresh token"}
+             })
+def get_access_token(input: RefreshToken):
+    access = service.get_access_token(input.refresh)
+    return {"access": str(access)}
+
+
+@router.post('/verify', response_model=RefreshToken,
+             description="Verify the current refresh token validity and generate "
+                         "a new refresh token for the user who owns the refresh token. "
+                         "The user must be registered in the application",
+             responses={
+                 401: {"description": "invalid refresh token"}
+             })
+def verify(input: RefreshToken):
+    refresh = service.verify_refresh_token(input.refresh)
+    return {"refresh": str(refresh)}

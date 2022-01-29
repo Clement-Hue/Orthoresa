@@ -28,7 +28,7 @@ def test_django_password(db):
 
 
 def test_update_password_on_login(db, mocker: MockerFixture):
-    user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr")
+    user = User(firstname="Pierre", lastname="Ouili", email="pierre@hotmail.fr", is_active=True)
     user.password = "pbkdf2_sha256$216000$1bsCy9b3Giyi$rgloRKlvtTrkfdi5iBz/tkceSWn0RB7g50XaW/7NiMA="
     mocker.patch.object(UserRepository, "get_by_email", return_value=user)
     get_access_and_refresh_token(email="pierre@hotmail.fr", password="sisole")

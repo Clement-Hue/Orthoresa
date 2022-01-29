@@ -2,7 +2,10 @@ from datetime import datetime
 from uuid import uuid4
 
 import jwt
+from jwt import ExpiredSignatureError, InvalidTokenError
 
+from app.core.exceptions import AccountNotActivated, ExpiredToken, InvalidToken
+from app.core.unit_of_work import uow
 from app.core.utils import date_to_int
 from app.modules.user.models import User
 from settings import settings
@@ -16,15 +19,21 @@ def token_factory(token, secret=settings.SECRET_KEY, algorithm="HS256"):
     :param token: raw token
     :param secret: secret used by the raw token
     :param algorithm: algorithm used by the raw token
+    :raise InvalidTokenError: if the token is invalid
     :return: AccessToken or RefreshToken based on token_type claim
     """
-    payload = jwt.decode(token, secret, algorithms=algorithm)
-    factory = Token
-    if payload.get("token_type") == AccessToken.token_type:
-        factory = AccessToken
-    if payload.get("token_type") == RefreshToken.token_type:
-        factory = RefreshToken
-    return factory(payload=payload, secret=secret, algorithm=algorithm)
+    try:
+        payload = jwt.decode(token, secret, algorithms=algorithm)
+        factory = Token
+        if payload.get("token_type") == AccessToken.token_type:
+            factory = AccessToken
+        if payload.get("token_type") == RefreshToken.token_type:
+            factory = RefreshToken
+        return factory(payload=payload, secret=secret, algorithm=algorithm)
+    except ExpiredSignatureError:
+        raise ExpiredToken()
+    except InvalidTokenError:
+        raise InvalidToken()
 
 
 class Token:
@@ -37,16 +46,20 @@ class Token:
         self.payload = payload if payload is not None else self.create_payload()
 
     @classmethod
-    def create(cls, user: User, secret=settings.SECRET_KEY, algorithm="HS256"):
+    def for_user(cls, user: User, secret=settings.SECRET_KEY, algorithm="HS256"):
         """
-        Create a Token for the user passed in parameter
+        Create a Token for the user passed in parameter. The account of the user
+        must be activated.
 
         :param user: user entity
         :param secret: secret to use to encode the token
         :param algorithm: algorithm to use to encode the token
+        :raise AccountNotActivated: if the account of the user is not activated
         :return: user's token
         """
         token = cls(secret=secret, algorithm=algorithm)
+        if not user.is_active:
+            raise AccountNotActivated()
         token.payload["sub"] = user.id
         return token
 
@@ -57,6 +70,16 @@ class Token:
         if self.lifetime:
             payload['exp'] = int((datetime.now() + self.lifetime).timestamp())
         return payload
+
+    def get_user(self):
+        """
+        Get the user's token if the sub's claim is set
+
+        :return: the user or None if the sub's claim is absent
+        """
+        user_id = self.payload.get("sub", None)
+        if user_id is not None:
+            return uow.user.get_by_pk(user_id)
 
 
     def __str__(self):

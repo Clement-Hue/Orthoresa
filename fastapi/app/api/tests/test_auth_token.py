@@ -43,7 +43,7 @@ def test_invalid_authorization_header(mocker: MockerFixture):
 def test_bearer_misspelled(db, mocker: MockerFixture):
     req = mocker.MagicMock()
     user = UserFactory()
-    token = AccessToken.create(user)
+    token = AccessToken.for_user(user)
     req.headers = {"Authorization": f"Bea {token}"}
     jwt = AuthRoute()
     with pytest.raises(UnAuthorized) as exc:
@@ -55,7 +55,7 @@ def test_token_expired(db, mocker: MockerFixture):
     req = mocker.MagicMock()
     user = UserFactory()
     with freeze_time("2020-01-01"):
-        token = AccessToken.create(user)
+        token = AccessToken.for_user(user)
     req.headers = {"Authorization": f"Bearer {token}"}
     jwt = AuthRoute()
     with pytest.raises(UnAuthorized) as exc:
@@ -67,8 +67,8 @@ def test_user_not_in_database(db, mocker: MockerFixture):
     req = mocker.MagicMock()
     mocker.patch.object(UserRepository, "get_by_pk", side_effect=NotFound())
     fake = Faker()
-    user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
-    token = AccessToken.create(user)
+    user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name(), is_active=True)
+    token = AccessToken.for_user(user)
     req.headers = {"Authorization": f"Bearer {token}"}
     jwt = AuthRoute()
     with pytest.raises(UnAuthorized) as exc:
@@ -79,9 +79,9 @@ def test_user_not_in_database(db, mocker: MockerFixture):
 def test_should_add_user_in_request(db, mocker: MockerFixture):
     req = mocker.MagicMock()
     fake = Faker()
-    user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
+    user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name(), is_active=True)
     mocker.patch.object(UserRepository, "get_by_pk", return_value=user)
-    token = AccessToken.create(user)
+    token = AccessToken.for_user(user)
     req.headers = {"Authorization": f"Bearer {token}"}
     jwt = AuthRoute()
     jwt(req)
@@ -92,9 +92,9 @@ def test_should_add_user_in_request(db, mocker: MockerFixture):
 def test_doctor_route(db, mocker: MockerFixture):
     req = mocker.MagicMock()
     fake = Faker()
-    user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name())
+    user = User(email=fake.email(), firstname=fake.first_name(), lastname=fake.last_name(), is_active=True)
     mocker.patch.object(UserRepository, "get_by_pk", return_value=user)
-    token = AccessToken.create(user)
+    token = AccessToken.for_user(user)
     req.headers = {"Authorization": f"Bearer {token}"}
     jwt = AuthRoute(Doctor)
     with pytest.raises(Forbidden) as exc:

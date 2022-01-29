@@ -19,7 +19,7 @@ class PatientOutput(UserOutput):
     pseudo: str
 
     @classmethod
-    def serialize_patient(cls, pat: Patient):
+    def serialize(cls, pat: Patient):
         return cls.parse_obj({"id": pat.id,
                               "is_active": pat.is_active,
                               "phone_number": pat.phone_number,

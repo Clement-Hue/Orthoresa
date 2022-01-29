@@ -18,7 +18,7 @@ router = APIRouter()
             })
 def get_settings(doctor: Doctor = Depends(get_user)):
     setting = uow.doctor.get_setting(doctor)
-    return SettingOutput.serialize_setting(setting)
+    return SettingOutput.serialize(setting)
 
 
 @router.put("/", response_model=SettingOutput,
@@ -32,4 +32,4 @@ def change_setting(input: SettingInput, doctor: Doctor = Depends(get_user)):
     service.change_doctor_setting(doctor=doctor, nb_open_week=input.nb_open_week, mon=input.days.mon,
                                   tue=input.days.tue, wed=input.days.wed, fri=input.days.fri, thu=input.days.thu,
                                   sat=input.days.sat)
-    return SettingOutput.serialize_setting(doctor.setting)
+    return SettingOutput.serialize(doctor.setting)
