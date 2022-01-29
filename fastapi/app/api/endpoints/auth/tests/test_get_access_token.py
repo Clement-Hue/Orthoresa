@@ -1,6 +1,6 @@
 from app.api.main import fastapi
 from app.core.tokens import token_factory, AccessToken, RefreshToken
-from app.core.utils import has_type_error
+from app.core.test_utils import has_type_error, DBTest
 from app.persistences.orm.factories import DoctorFactory
 
 
@@ -21,3 +21,14 @@ def test_wrong_refresh_token(client):
     })
     assert res.status_code == 401
     assert has_type_error(res, "invalid.token")
+
+def test_not_actif_user_cannot_have_access_token(client, db: DBTest):
+    user = DoctorFactory()
+    refresh = RefreshToken.for_user(user)
+    user.is_active = False
+    db.commit()
+    res = client.post(fastapi.url_path_for("get_access_token"), json={
+        "refresh": str(refresh)
+    })
+    assert res.status_code == 401
+    assert has_type_error(res, "not_actif.account")

@@ -73,7 +73,7 @@ class Token:
 
     def get_user(self):
         """
-        Get the user's token if the sub's claim is set
+        Get the user owning this token if the sub's claim is set
 
         :return: the user or None if the sub's claim is absent
         """
@@ -98,12 +98,22 @@ class RefreshToken(Token):
     @property
     def access_token(self):
         """
-        Create an access's token for the same user of this refresh token
+        Create an access's token for the same user of this refresh token if it
+        belongs to an user. Otherwise, it returns an anonymous access token
 
         :return: AccessToken
         """
-        token = AccessToken(secret=self.secret, algorithm=self.algorithm)
-        sub = self.payload.get("sub", None)
-        if sub is not None:
-            token.payload["sub"] = sub
-        return token
+        user = self.get_user()
+        return AccessToken.for_user(user, secret=self.secret, algorithm=self.algorithm) if user \
+            else AccessToken(secret=self.secret, algorithm=self.algorithm)
+
+    def create_new_refresh(self):
+        """
+        Return a new refresh token for the same user if this token belongs to
+        a user. Otherwise, it returns a new anonymous refresh token
+
+        :return: A new refresh token
+        """
+        user = self.get_user()
+        return RefreshToken.for_user(user, secret=self.secret, algorithm=self.algorithm) if user\
+            else RefreshToken(secret=self.secret, algorithm=self.algorithm)

@@ -1,6 +1,6 @@
 from app.api.main import fastapi
 from app.core.tokens import token_factory, RefreshToken, AccessToken
-from app.core.utils import has_type_error
+from app.core.test_utils import has_type_error
 from app.persistences.orm.factories import DoctorFactory
 
 

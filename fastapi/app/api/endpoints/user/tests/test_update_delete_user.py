@@ -1,6 +1,5 @@
 from app.api.main import fastapi
-from app.core.utils import has_type_error
-from conftest import SessionTest
+from app.core.test_utils import has_type_error, DBTest
 from app.modules.user.models import User
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
@@ -10,7 +9,7 @@ def test_unauthenticated_change_info(client):
     assert res.status_code == 401
 
 
-def test_change_info(auth_client, db: SessionTest):
+def test_change_info(auth_client, db: DBTest):
     user = DoctorFactory(email="falo@hotmail.fr")
     res = auth_client(user).put(fastapi.url_path_for("change_personal_info"),
                                 json={"firstname": "gérard", "lastname": "falo", "email": "falo@hotmail.fr",
@@ -23,7 +22,7 @@ def test_change_info(auth_client, db: SessionTest):
     assert user.email == "falo@hotmail.fr"
 
 
-def test_change_info_response(auth_client, db: SessionTest):
+def test_change_info_response(auth_client, db: DBTest):
     user = DoctorFactory()
     res = auth_client(user).put(fastapi.url_path_for("change_personal_info"),
                                 json={"firstname": "jack", "lastname": "prado", "email": "jack@hotmail.fr",
@@ -56,14 +55,14 @@ def test_unauthenticated_delete_account(client):
     assert res.status_code == 401
 
 
-def test_delete_patient_account(auth_client, db: SessionTest):
+def test_delete_patient_account(auth_client, db: DBTest):
     patient = PatientFactory()
     res = auth_client(patient).delete(fastapi.url_path_for("delete_account"))
     assert db.get(User, patient.id) is None
     assert res.status_code == 204
 
 
-def test_delete_doctor_account(auth_client, db: SessionTest):
+def test_delete_doctor_account(auth_client, db: DBTest):
     doctor = DoctorFactory()
     res = auth_client(doctor).delete(fastapi.url_path_for("delete_account"))
     assert db.get(User, doctor.id) is None

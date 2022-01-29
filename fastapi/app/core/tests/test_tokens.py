@@ -87,7 +87,7 @@ def test_token_factory_refresh_token(db):
 
 @freeze_time(datetime(2020, 1, 1, hour=9, microsecond=5))
 def test_get_access_token_from_refresh(db):
-    user = UserFactory()
+    user = DoctorFactory()
     refresh = RefreshToken.for_user(user=user)
     refresh.payload["iat"] = int(datetime(2021,1,1).timestamp())
     access = refresh.access_token
@@ -98,7 +98,7 @@ def test_get_access_token_from_refresh(db):
     assert access.payload['exp'] == int((datetime.now() + settings.ACCESS_TOKEN_EXPIRE).timestamp())
     assert isinstance(access, AccessToken)
 
-def test_get_access_from_refresh_without_sub():
+def test_get_access_from_anonymous_refresh():
     refresh = RefreshToken()
     access = refresh.access_token
     assert access.payload['iat'] == int(datetime.now().timestamp())

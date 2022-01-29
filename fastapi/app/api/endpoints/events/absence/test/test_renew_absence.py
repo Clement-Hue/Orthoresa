@@ -2,7 +2,7 @@ from datetime import timedelta, datetime
 from typing import List
 
 from app.api.main import fastapi
-from conftest import SessionTest
+from app.core.test_utils import DBTest
 from app.modules.events.absence.models import Absence
 from app.persistences.orm.factories import DoctorFactory, AbsenceFactory, PatientFactory
 
@@ -32,7 +32,7 @@ def test_absence_doesnt_belong_to_doctor(auth_client):
     assert res.status_code == 403
 
 
-def test_renew_abs(auth_client, db: SessionTest):
+def test_renew_abs(auth_client, db: DBTest):
     doctor = DoctorFactory()
     abs: Absence = AbsenceFactory(doctor=doctor)
     res = auth_client(doctor).post(fastapi.url_path_for("renew_absence", absence_id=abs.id), json={

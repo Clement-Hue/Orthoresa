@@ -6,7 +6,7 @@ from pytest_mock import MockFixture
 
 from app.api.main import application_exception_handler, request_validation_handler, fastapi
 from app.core.exceptions import ApplicationException
-from app.core.utils import has_message_error
+from app.core.test_utils import has_message_error
 
 
 @pytest.mark.asyncio

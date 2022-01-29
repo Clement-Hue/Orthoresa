@@ -4,8 +4,7 @@ from typing import List
 from freezegun import freeze_time
 
 from app.api.main import fastapi
-from app.core.utils import has_type_error
-from conftest import SessionTest
+from app.core.test_utils import has_type_error, DBTest
 from app.modules.user.doctor.models import Doctor, Schedule
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
@@ -35,7 +34,7 @@ def test_get_all_dcotors(client):
 
 
 @freeze_time("2021-01-01")
-def test_register_doctor(client, db: SessionTest):
+def test_register_doctor(client, db: DBTest):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre",
         "email": "finge@hotmail.fr", "password": "Password123!",
@@ -58,7 +57,7 @@ def test_register_doctor(client, db: SessionTest):
     assert doctor.subscription_date == datetime(2021, 1, 1)
 
 
-def test_register_doctor_response(client, db: SessionTest):
+def test_register_doctor_response(client, db: DBTest):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
         "email": "finge@hotmail.fr", "password": "Password123!",
@@ -82,7 +81,7 @@ def test_invalid_password(client):
     assert has_type_error(res, "value_error.password", "password")
 
 
-def test_invalid_email(client, db: SessionTest):
+def test_invalid_email(client, db: DBTest):
     res = client.post(fastapi.url_path_for("register_doctor"), json={
         "lastname": "finge", "firstname": "pierre", "phoneNumber": "0648596254",
         "email": "finail.fr", "password": "Password123!",

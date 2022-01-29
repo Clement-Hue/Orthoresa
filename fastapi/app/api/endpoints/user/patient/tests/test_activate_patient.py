@@ -2,8 +2,7 @@ from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
 from app.core.emails import email_service
-from app.core.utils import has_type_error
-from conftest import SessionTest
+from app.core.test_utils import has_type_error, DBTest
 from app.modules.user.patient.models import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
@@ -19,7 +18,7 @@ def test_unauthenticated_to_activate(client):
     assert res.status_code == 401
 
 
-def test_activating_patient(auth_client, db: SessionTest):
+def test_activating_patient(auth_client, db: DBTest):
     doctor = DoctorFactory()
     pat: Patient = PatientFactory(is_active=False, details__doctor=doctor)
     res = auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
@@ -28,7 +27,7 @@ def test_activating_patient(auth_client, db: SessionTest):
     assert pat.is_active == True
 
 
-def test_send_email(auth_client, db: SessionTest, mocker: MockerFixture):
+def test_send_email(auth_client, db: DBTest, mocker: MockerFixture):
     doctor = DoctorFactory()
     pat: Patient = PatientFactory(is_active=False, details__doctor=doctor)
     send = mocker.patch.object(email_service, "send")
@@ -37,7 +36,7 @@ def test_send_email(auth_client, db: SessionTest, mocker: MockerFixture):
     assert send.call_args.kwargs['template_name'] == "activated_patient_email.html"
 
 
-def test_already_activate_patient(auth_client, db: SessionTest):
+def test_already_activate_patient(auth_client, db: DBTest):
     doctor = DoctorFactory()
     pat = PatientFactory(is_active=True, details__doctor=doctor)
     res = auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))

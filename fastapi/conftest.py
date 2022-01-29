@@ -7,6 +7,7 @@ from sqlalchemy_utils import drop_database, create_database, database_exists
 from starlette.testclient import TestClient
 
 from app.api.main import fastapi
+from app.core.test_utils import DBTest
 from app.core.tokens import AccessToken
 from app.modules.user.models import User
 from app.persistences import sqla
@@ -16,33 +17,10 @@ from app.persistences.orm.factories import DetailsFactory, PatientFactory, RdvFa
     ScheduleFactory, SettingFactory, UserFactory
 from settings import settings
 
-class SessionTest:
-    def __init__(self, sqla_session):
-        self.session = sqla_session
-
-    def get_all(self, model):
-        self.session.expire_all()
-        return self.session.query(model).all()
-
-    def get_last(self, model):
-        self.session.expire_all()
-        return self.session.query(model).first()
-
-    def delete(self, entity):
-        self.session.delete(entity)
-        self.session.commit()
-
-    def get(self, model, pk):
-        self.session.expire_all()
-        return self.session.query(model).get(pk)
-
-    def refresh(self, entity):
-        self.session.refresh(entity)
-
 
 @pytest.fixture()
 def db(sqla_session):
-    yield SessionTest(sqla_session=sqla_session)
+    yield DBTest(sqla_session=sqla_session)
 
 
 @pytest.fixture(autouse=True, scope="session")

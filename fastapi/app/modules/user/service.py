@@ -63,5 +63,4 @@ def verify_refresh_token(refresh: str) -> RefreshToken:
     :return: a new refresh token for the same user
     """
     refresh = token_factory(refresh)
-    user = refresh.get_user()
-    return RefreshToken.for_user(user)
+    return refresh.create_new_refresh()

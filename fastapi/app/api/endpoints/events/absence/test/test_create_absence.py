@@ -3,8 +3,7 @@ from datetime import datetime
 import pytz
 
 from app.api.main import fastapi
-from app.core.utils import has_type_error
-from conftest import SessionTest
+from app.core.test_utils import has_type_error, DBTest
 from app.modules.events.absence.models import Absence
 from app.modules.events.models import Period
 from app.persistences.orm.factories import DoctorFactory, RdvFactory, AbsenceFactory, PatientFactory
@@ -16,7 +15,7 @@ def test_forbidden_if_non_doctor(auth_client):
     assert res.status_code == 403
 
 
-def test_create_abs(auth_client, db: SessionTest):
+def test_create_abs(auth_client, db: DBTest):
     doctor = DoctorFactory()
     start = datetime(2021, 1, 1, hour=10)
     end = datetime(2021, 1, 1, hour=10, minute=20)
@@ -37,7 +36,7 @@ def test_create_abs(auth_client, db: SessionTest):
         "reason": abs.reason
     }
 
-def test_create_abs_with_existing_one(auth_client, db: SessionTest):
+def test_create_abs_with_existing_one(auth_client, db: DBTest):
     doctor = DoctorFactory()
     _ = AbsenceFactory(doctor=doctor, period__start=datetime(2020, 1,1))
     start = datetime(2021, 1, 1, hour=10)

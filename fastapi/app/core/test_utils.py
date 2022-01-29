@@ -1,0 +1,55 @@
+from contextlib import contextmanager
+
+import pytest
+from fastapi.openapi.models import Response
+
+
+def has_type_error(res: Response, type: str, field: str = None):
+    data = res.json()
+    for err in data["errors"]:
+        if type == err["type"] and field == err.get("field", None):
+            return True
+    return False
+
+
+def has_message_error(res: Response, message: str, field: str = None):
+    data = res.json()
+    for err in data["errors"]:
+        if message == err["message"] and field == err.get("field", None):
+            return True
+    return False
+
+
+@contextmanager
+def not_raises(exception):
+    try:
+        yield
+    except exception:
+        raise pytest.fail(f"DID RAISE {exception}")
+
+
+class DBTest:
+    def __init__(self, sqla_session):
+        self.session = sqla_session
+
+    def commit(self):
+        self.session.commit()
+
+    def get_all(self, model):
+        self.session.expire_all()
+        return self.session.query(model).all()
+
+    def get_last(self, model):
+        self.session.expire_all()
+        return self.session.query(model).first()
+
+    def delete(self, entity):
+        self.session.delete(entity)
+        self.session.commit()
+
+    def get(self, model, pk):
+        self.session.expire_all()
+        return self.session.query(model).get(pk)
+
+    def refresh(self, entity):
+        self.session.refresh(entity)
