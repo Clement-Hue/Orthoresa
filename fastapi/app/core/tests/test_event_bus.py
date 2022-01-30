@@ -33,6 +33,24 @@ def test_handler(mocker: MockerFixture):
     event_bus.emit(custom_event)
     handler.assert_called_with(custom_event)
 
+def test_handler_multiple_events(mocker: MockerFixture):
+    handler = mocker.MagicMock(__name__="handler")
+
+    @event_bus.event
+    class CustomEvent1:
+        pass
+
+    @event_bus.event
+    class CustomEvent2:
+        pass
+
+    event_bus.subscribe([CustomEvent1, CustomEvent2], handler)
+    event_1 = CustomEvent1()
+    event_2 = CustomEvent2()
+    event_bus.emit(event_1)
+    handler.assert_called_with(event_1)
+    event_bus.emit(event_2)
+    handler.assert_called_with(event_2)
 
 def test_event_queue(mocker: MockerFixture):
     handler = mocker.Mock(__name__="handler", __annotations__={})
@@ -68,3 +86,15 @@ def test_event_handler_decorator():
     assert event_bus._queue.get() == [e]
     event_bus.publish_events()
     assert event_bus._queue.get() == []
+
+def test_unsubscribe(mocker: MockerFixture):
+    handler = mocker.MagicMock(__name__="handler")
+    @event_bus.event
+    class CustomEvent:
+        pass
+
+    event_bus.subscribe(CustomEvent, handler)
+    custom_event = CustomEvent()
+    event_bus.unsubscribe(CustomEvent, handler)
+    event_bus.emit(custom_event)
+    handler.assert_not_called()

@@ -1,6 +1,7 @@
+from __future__ import annotations
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Callable
+from typing import Callable, Union, List, Any
 
 _queue: ContextVar = ContextVar("event_queue")
 events = {}
@@ -14,42 +15,43 @@ def clear_queue():
     _queue.get().clear()
 
 
-def subscribe(event, func: Callable, on_publish=False):
+def subscribe(event_list, func: Callable, on_publish=False):
     """
-    Register an event handler
+    Register an event handler for one or multiple events
     """
-    events[event][func.__name__] = {"func": func, "on_publish": on_publish}
+    event_list = event_list if isinstance(event_list, List) else [event_list]
+    for event in event_list:
+        events[event][func.__name__] = {"func": func, "on_publish": on_publish}
 
 
 def unsubscribe(event, func: Callable):
     """
-    Unregistered an event handler
+    Unregistered an event handler for an event
     """
     events[event][func.__name__] = None
 
 
 
-def async_handler(event):
+def async_handler(events: Union[Any, List[Any]]):
     """
     Decorator of function which add a handler to a specific event.
     The handler is called when publish_event method is called
-    :param event: The event to listen on
+    :param events: The events to listen on
     """
     def decorate(fun: Callable):
-        subscribe(event, fun, on_publish=True)
+        subscribe(events, fun, on_publish=True)
         return fun
 
     return decorate
 
-def handler(event):
+def handler(events: Union[Any, List[Any]]):
     """
     Decorator of function which add a handler to a specific event.
     The handler is called once the event is emitted
-    :param event: The event to listen on
+    :param events: The events to listen on
     """
-
     def decorate(fun: Callable):
-        subscribe(event, fun, on_publish=False)
+        subscribe(events, fun, on_publish=False)
         return fun
 
     return decorate

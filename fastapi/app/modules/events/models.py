@@ -1,4 +1,5 @@
 from abc import ABC
+from copy import copy
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -22,7 +23,7 @@ class Period:
 
 
 class Event(ABC):
-    def __init__(self, period: Period, doctor: Doctor = None):
+    def __init__(self, period: Period=None, doctor: Doctor = None):
         self.doctor = doctor
         self.period = period
 
@@ -35,3 +36,12 @@ class Event(ABC):
         if self.period != period:
             event_bus.emit(PeriodChanged(event=self, period=period))
         self._period = period
+
+    def renew(self, times: int):
+        renewed_event_list = []
+        for i in range(1, times + 1):
+            renewed_event = copy(self)
+            renewed_event.period = self.period.add(time=timedelta(weeks=i))
+            self.doctor.absences.append(renewed_event)
+            renewed_event_list.append(renewed_event)
+        return renewed_event_list

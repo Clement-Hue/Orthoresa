@@ -13,13 +13,14 @@ from settings import settings
 
 def token_factory(token, secret=settings.SECRET_KEY, algorithm="HS256"):
     """
-    Decode and create a token instance based on the raw token passed in parameter
+    Decode and create a token instance based on the raw token passed as a parameter
     if the token is valid.
 
     :param token: raw token
     :param secret: secret used by the raw token
     :param algorithm: algorithm used by the raw token
-    :raise InvalidTokenError: if the token is invalid
+    :raise InvalidToken: if the token is invalid
+    :raise ExpiredToken: if the token is expired
     :return: AccessToken or RefreshToken based on token_type claim
     """
     try:
@@ -48,7 +49,7 @@ class Token:
     @classmethod
     def for_user(cls, user: User, secret=settings.SECRET_KEY, algorithm="HS256"):
         """
-        Create a Token for the user passed in parameter. The account of the user
+        Create a Token for the user passed as a parameter. The account of the user
         must be activated.
 
         :param user: user entity

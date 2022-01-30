@@ -39,7 +39,7 @@ def test_login_invalid_password(client):
     assert res.status_code == 401
     assert has_type_error(res, "invalid.password")
 
-def test_not_actif_account(client):
+def test_not_active_user(client):
     email = "pierre@hotmail.fr"
     password = 'pass'
     DoctorFactory(email=email, password=password, is_active=False)

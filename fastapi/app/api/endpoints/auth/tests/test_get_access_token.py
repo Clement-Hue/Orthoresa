@@ -22,7 +22,7 @@ def test_wrong_refresh_token(client):
     assert res.status_code == 401
     assert has_type_error(res, "invalid.token")
 
-def test_not_actif_user_cannot_have_access_token(client, db: DBTest):
+def test_not_active_user(client, db: DBTest):
     user = DoctorFactory()
     refresh = RefreshToken.for_user(user)
     user.is_active = False

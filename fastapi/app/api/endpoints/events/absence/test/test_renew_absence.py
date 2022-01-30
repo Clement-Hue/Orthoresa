@@ -2,9 +2,9 @@ from datetime import timedelta, datetime
 from typing import List
 
 from app.api.main import fastapi
-from app.core.test_utils import DBTest
+from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.absence.models import Absence
-from app.persistences.orm.factories import DoctorFactory, AbsenceFactory, PatientFactory
+from app.persistences.orm.factories import DoctorFactory, AbsenceFactory, PatientFactory, RdvFactory
 
 
 def test_forbidden_for_non_doctor(auth_client):
@@ -53,3 +53,13 @@ def test_renew_abs(auth_client, db: DBTest):
                == abs.period.end + timedelta(days=7 * (i + 1))
         assert data[i]['reason'] == abs.reason
         assert data[i]['id']
+
+def test_overlap_another_event(auth_client, db: DBTest):
+    doctor = DoctorFactory()
+    abs: Absence = AbsenceFactory(doctor=doctor, period__start=datetime(2021,1,1))
+    overlapped_abs = AbsenceFactory(doctor=doctor, period__start=datetime(2021,1,8))
+    res = auth_client(doctor).post(fastapi.url_path_for("renew_absence", absence_id=abs.id), json={
+        "times": 3
+    })
+    assert res.status_code == 400
+    assert has_type_error(res, type="overlap.abs")

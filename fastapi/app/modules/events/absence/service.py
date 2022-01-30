@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from app.core.unit_of_work import uow
 from app.modules.events.absence.models import Absence
@@ -25,14 +25,4 @@ def delete_absence(absence: Absence):
 
 
 def renew_absence(absence: Absence, times: int):
-    doctor = absence.doctor
-    abs_list = []
-    for i in range(1, times + 1):
-        renew_abs = Absence(
-            period=absence.period.add(time=timedelta(weeks=i)),
-            reason=absence.reason, doctor=doctor
-        )
-        doctor.absences.append(renew_abs)
-        abs_list.append(renew_abs)
-    uow.flush()
-    return abs_list
+    return absence.renew(times)
