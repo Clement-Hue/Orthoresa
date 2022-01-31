@@ -13,7 +13,6 @@ from app.persistences.orm.factories import DoctorFactory, PatientFactory
 def test_create_patient(auth_client, db: DBTest, mocker: MockerFixture):
     password = "password123!"
     doctor = DoctorFactory()
-    send = mocker.patch.object(email_service, "send")
     mocker.patch.object(password_service, "generate_password", return_value=password)
     res = auth_client(doctor).post(fastapi.url_path_for("create_patient"), json={
         "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",
@@ -28,8 +27,29 @@ def test_create_patient(auth_client, db: DBTest, mocker: MockerFixture):
     assert pat.email == "pierre@hotmail.fr"
     assert pat.details.pseudo == "Emmanuel Pierre"
     assert pat.details.rdv_duration == timedelta(minutes=30)
-    assert send.call_args.kwargs['to'] == pat.email
-    assert send.call_args.kwargs['template_name'] == "created_patient_email.html"
+
+def test_semd_created_patient_mail(auth_client,db: DBTest, mocker: MockerFixture):
+    password = "password123!"
+    doctor = DoctorFactory()
+    send = mocker.patch.object(email_service, "send")
+    mocker.patch.object(password_service, "generate_password", return_value=password)
+    auth_client(doctor).post(fastapi.url_path_for("create_patient"), json={
+        "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",
+        "email": "pierre@hotmail.fr"
+    })
+    pat: Patient = db.get_last(Patient)
+    send.assert_called_with(to=pat.email, template_name="created_patient_email.html",data={
+        "doctor": {
+            "firstname": doctor.firstname,
+            "lastname": doctor.lastname
+        },
+        "patient": {
+            "firstname": pat.firstname,
+            "lastname": pat.lastname,
+            "email": pat.email
+        },
+        "password": password
+    })
 
 
 def test_create_patient_response(auth_client):

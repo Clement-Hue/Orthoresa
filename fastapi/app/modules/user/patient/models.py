@@ -20,7 +20,7 @@ class Patient(User):
 
     def activate(self):
         super().activate()
-        event_bus.emit(PatientActivated(patient_id=self.id))
+        event_bus.emit(PatientActivated(patient=self))
 
     def own_rendez_vous(self, rdv: RendezVous):
         return rdv.patient == self

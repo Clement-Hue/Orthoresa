@@ -62,7 +62,7 @@ def emit(event):
     Emit a specific event
     :param event: Event object to emit
     """
-    for name, handler in events[type(event)].items():
+    for name, handler in events.get(type(event), {}).items():
         if handler is not None:
             if handler['on_publish']:
                 queue = _queue.get()

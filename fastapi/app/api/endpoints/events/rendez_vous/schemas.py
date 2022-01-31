@@ -40,3 +40,7 @@ class RendezVousDoctorOutput(BaseRendezVous):
                 "pseudo": rdv.patient.details.pseudo,
             }
         })
+
+class RendezVousInput(BaseRendezVous):
+    comment: str = Field(..., description="Note about the rendez-vous")
+    patient: int = Field(..., description="Id of the patient followed by the doctor")

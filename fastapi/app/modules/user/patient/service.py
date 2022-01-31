@@ -26,7 +26,7 @@ def create_patient(doctor: Doctor, firstname: str, lastname: str, email: str, ph
     password = password_service.generate_password()
     patient.set_password(password)
     uow.add(patient)
-    event_bus.emit(PatientCreated(patient_id=patient.id, doctor_id=doctor.id, password=password))
+    event_bus.emit(PatientCreated(patient=patient, doctor=doctor, password=password))
     return patient
 
 

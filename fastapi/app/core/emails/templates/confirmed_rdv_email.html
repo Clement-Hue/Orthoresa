@@ -1,0 +1,12 @@
+{% block subject %}Rendez-vous avec votre orthophoniste {{doctor.firstname}} {{doctor.lastname}}{% endblock %}
+
+{% block html_body %}
+
+Bonjour {{patient.firstname}} {{patient.lastname}}
+
+<p>Vous avez rendez-vous avec votre orthophoniste {{doctor.firstname}} {{doctor.nom}}
+    le {{rdv.start}}. </p>
+
+<p>À Bientôt </p>
+
+<p>{{site_name}} </p>

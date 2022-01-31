@@ -27,13 +27,21 @@ def test_activating_patient(auth_client, db: DBTest):
     assert pat.is_active == True
 
 
-def test_send_email(auth_client, db: DBTest, mocker: MockerFixture):
+def test_send_activate_patient_email(auth_client, db: DBTest, mocker: MockerFixture):
     doctor = DoctorFactory()
     pat: Patient = PatientFactory(is_active=False, details__doctor=doctor)
     send = mocker.patch.object(email_service, "send")
     auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
-    assert send.call_args.kwargs['to'] == pat.email
-    assert send.call_args.kwargs['template_name'] == "activated_patient_email.html"
+    send.assert_called_with(to=pat.email, template_name="activated_patient_email.html",data={
+        "doctor": {
+            "firstname": doctor.firstname,
+            "lastname": doctor.lastname,
+        },
+        "patient": {
+            "firstname": pat.firstname,
+            "lastname": pat.lastname
+        }
+    })
 
 
 def test_already_activate_patient(auth_client, db: DBTest):
