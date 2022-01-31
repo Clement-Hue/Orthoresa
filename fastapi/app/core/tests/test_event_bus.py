@@ -1,3 +1,5 @@
+import asyncio
+
 import pytest
 from pytest_mock import MockerFixture
 
@@ -98,3 +100,29 @@ def test_unsubscribe(mocker: MockerFixture):
     event_bus.unsubscribe(CustomEvent, handler)
     event_bus.emit(custom_event)
     handler.assert_not_called()
+
+@pytest.mark.asyncio
+async def test_context_queue():
+    @event_bus.event
+    class CustomEvent:
+        pass
+
+    @event_bus.async_handler(CustomEvent)
+    def handler(e):
+        pass
+
+    event_bus.async_handler(CustomEvent)(handler)
+    e1 = CustomEvent()
+    async def coroutine():
+        event_bus.init_queue()
+        event_bus.emit(e1)
+        assert len(event_bus._queue.get()) == 1
+        assert event_bus._queue.get() == [e1]
+
+    task1 = asyncio.create_task(coroutine())
+
+    task2 = asyncio.create_task(coroutine())
+
+    await task1
+    await task2
+

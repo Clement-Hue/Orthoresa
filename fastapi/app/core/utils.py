@@ -20,7 +20,7 @@ def context_initializer():
         event_bus.publish_events()
     finally:
         db.close_session()
-        event_bus.clear_queue()
+        event_bus.clear_queue() # optional but to be sure
 
 
 class Composite(MutableComposite):

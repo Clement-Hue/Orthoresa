@@ -1,3 +1,7 @@
+from sqlalchemy.ext.hybrid import hybrid_property
+
+from app.core import event_bus
+from app.modules.events.rendez_vous.events import RdvConfirmed
 from app.modules.events.models import Event
 from app.modules.user.models import UserType
 from app.modules.user.patient.models import Patient
@@ -11,3 +15,13 @@ class RendezVous(Event):
         self.confirm = confirm
         self.take_by = take_by
         self.patient = patient
+
+    @hybrid_property
+    def confirm(self):
+        return self._confirm
+
+    @confirm.setter
+    def confirm(self, confirm: bool):
+        if confirm:
+            event_bus.emit(RdvConfirmed(rdv=self))
+        self._confirm = confirm

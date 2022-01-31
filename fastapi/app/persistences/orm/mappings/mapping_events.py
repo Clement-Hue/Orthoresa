@@ -41,7 +41,7 @@ mapper_registry.map_imperatively(Absence, absence_table, properties={
 mapper_registry.map_imperatively(RendezVous, rdv_table, properties={
     "_period": composite(Period, rdv_table.c.debut, rdv_table.c.fin),
     'comment': rdv_table.c.commentaire,
-    'confirm': rdv_table.c.confirme,
+    '_confirm': rdv_table.c.confirme,
     'take_by': rdv_table.c.pris_par,
     'patient': relationship(Patient, back_populates='rdv'),
     'doctor': relationship(Doctor, secondary=details_table, uselist=False,

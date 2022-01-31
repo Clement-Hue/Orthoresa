@@ -48,7 +48,7 @@ def get_rendez_vous(rdv_id: int, user: User = Depends(get_user)):
                  404: {"description": "if the patient doesn't exist"},
                  403: {"description": "if not a doctor or the patient is not followed by the doctor"},
              })
-def create_rdv(input: RendezVousInput, doctor: Doctor = Depends(get_user)):
+def create_rendez_vous(input: RendezVousInput, doctor: Doctor = Depends(get_user)):
     input = input.dict()
     patient = uow.patient.get_by_pk(input.pop("patient"))
     if not doctor.own_patient(patient):

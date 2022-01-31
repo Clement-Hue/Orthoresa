@@ -3,7 +3,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Callable, Union, List, Any
 
-_queue: ContextVar = ContextVar("event_queue")
+_queue: ContextVar = ContextVar("event_queue", default=[])
 events = {}
 
 

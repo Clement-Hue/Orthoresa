@@ -11,7 +11,7 @@ from app.persistences.orm.factories import DoctorFactory, PatientFactory, RdvFac
 
 def test_not_a_doctor(auth_client):
     patient = PatientFactory()
-    res = auth_client(patient).post(fastapi.url_path_for("create_rdv"), json={})
+    res = auth_client(patient).post(fastapi.url_path_for("create_rendez_vous"), json={})
     assert res.status_code == 403
 
 
@@ -20,7 +20,7 @@ def test_create_rdv(auth_client, db: DBTest):
     patient = PatientFactory(details__doctor=doctor)
     start = datetime(2021, 1, 1, hour=10)
     end = datetime(2021, 1, 1, hour=10, minute=20)
-    res = auth_client(doctor).post(fastapi.url_path_for("create_rdv"), json={
+    res = auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(start), "end": str(end),
         "comment": "a comment", "patient": patient.id,
         "confirm": False
@@ -37,7 +37,7 @@ def test_create_rdv(auth_client, db: DBTest):
 def test_patient_not_followed_by_doctor(auth_client):
     doctor = DoctorFactory()
     patient = PatientFactory()
-    res = auth_client(doctor).post(fastapi.url_path_for("create_rdv"), json={
+    res = auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(datetime(2021, 1, 1, hour=10)), "end": str(datetime(2021, 1, 1, hour=10, minute=20)),
         "comment": "a comment", "patient": patient.id,
         "confirm": False
@@ -50,7 +50,7 @@ def test_response(auth_client, db: DBTest):
     patient = PatientFactory(details__doctor=doctor)
     start = datetime(2021, 1, 1, hour=10)
     end = datetime(2021, 1, 1, hour=10, minute=20)
-    res = auth_client(doctor).post(fastapi.url_path_for("create_rdv"), json={
+    res = auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(start), "end": str(end),
         "comment": "a comment", "patient": patient.id,
         "confirm": False
@@ -74,7 +74,7 @@ def test_response(auth_client, db: DBTest):
 def test_start_before_end(auth_client):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    res = auth_client(doctor).post(fastapi.url_path_for("create_rdv"), json={
+    res = auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(datetime(2021, 1, 1, hour=10, minute=20)),
         "end": str(datetime(2021, 1, 1, hour=10)),
         "comment": "a comment", "patient": patient.id,
@@ -85,7 +85,7 @@ def test_start_before_end(auth_client):
 
 def test_patient_not_select(auth_client):
     doctor = DoctorFactory()
-    res = auth_client(doctor).post(fastapi.url_path_for("create_rdv"), json={
+    res = auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(datetime(2021, 1, 1, hour=10)),
         "end": str(datetime(2021, 1, 1, hour=10, minute=20)),
         "comment": "un commentaire",
@@ -99,7 +99,7 @@ def test_send_confirmed_rdv_mail(auth_client, mocker: MockerFixture):
     patient = PatientFactory(details__doctor=doctor)
     start = datetime(2021, 1, 1, hour=10, minute=0)
     end = datetime(2021, 1, 1, hour=10, minute=20)
-    auth_client(doctor).post(fastapi.url_path_for("create_rdv"), json={
+    auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(start), "end": str(end),
         "comment": "un commentaire", "patient": patient.id,
         "confirm": True
@@ -118,7 +118,7 @@ def test_not_send_email_rdv_unconfirmed(auth_client, mocker: MockerFixture):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
     send = mocker.patch.object(email_service, "send")
-    auth_client(doctor).post(fastapi.url_path_for("create_rdv"), {
+    auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), {
         "start": str(datetime(2021, 1, 1, hour=10)),
         "end": str(datetime(2021, 1, 1, hour=10, minute=20)),
         "comment": "", "patient": patient.id,
@@ -136,7 +136,7 @@ def test_overlap_rdv(auth_client):
                              day=1, hour=10, minute=20),
         patient__details__doctor=doctor
     )
-    res = auth_client(doctor).post(fastapi.url_path_for("create_rdv"), json={
+    res = auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(datetime(2021, 1, 1, hour=9, minute=30)),
         "end": str(datetime(2021, 1, 1, hour=10, minute=10)),
         "comment": "", "patient": PatientFactory(details__doctor=doctor).id,
@@ -155,7 +155,7 @@ def test_overlap_abs(auth_client):
                              day=1, hour=10, minute=20),
         doctor=doctor
     )
-    res = auth_client(doctor).post(fastapi.url_path_for("create_rdv"), json={
+    res = auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(datetime(2021, 1, 1, hour=9, minute=30)),
         "end": str(datetime(2021, 1, 1, hour=10, minute=10)),
         "comment": "", "patient": PatientFactory(details__doctor=doctor).id,
