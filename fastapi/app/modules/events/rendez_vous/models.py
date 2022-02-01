@@ -1,6 +1,7 @@
 from sqlalchemy.ext.hybrid import hybrid_property
 
 from app.core import event_bus
+from app.core.exceptions import UnconfirmedRdv
 from app.modules.events.rendez_vous.events import RdvConfirmed
 from app.modules.events.models import Event
 from app.modules.user.models import UserType
@@ -22,6 +23,8 @@ class RendezVous(Event):
 
     @confirm.setter
     def confirm(self, confirm: bool):
-        if confirm:
+        if self.confirm is True and confirm is False:
+            raise UnconfirmedRdv()
+        if not self.confirm and confirm is True:
             event_bus.emit(RdvConfirmed(rdv=self))
         self._confirm = confirm

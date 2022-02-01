@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import Field
 
 from app.api.endpoints.events.schmeas import BaseEvent
@@ -44,3 +46,8 @@ class RendezVousDoctorOutput(BaseRendezVous):
 class RendezVousInput(BaseRendezVous):
     comment: str = Field(..., description="Note about the rendez-vous")
     patient: int = Field(..., description="Id of the patient followed by the doctor")
+
+class RendezVousUpdateInput(BaseRendezVous):
+    comment: str = Field(..., description="Note about the rendez-vous")
+    reason: Optional[str] = Field("", description="The reason of a changement of period send to "
+                                                  "the patient if the rendez-vous is confirmed")

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.events.rendez_vous.schemas import RendezVousDoctorOutput, RendezVousPatientOutput, \
-    RendezVousInput
+    RendezVousInput, RendezVousUpdateInput
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
 from app.modules.events.rendez_vous import service
@@ -54,4 +54,19 @@ def create_rendez_vous(input: RendezVousInput, doctor: Doctor = Depends(get_user
     if not doctor.own_patient(patient):
         raise Forbidden(type="not_owner.patient")
     rdv = service.create_rdv(**input, patient=patient)
+    return RendezVousDoctorOutput.serialize(rdv)
+
+
+@router.put("/{rdv_id}", response_model=RendezVousDoctorOutput, dependencies=[Depends(AuthRoute(Doctor))],
+            description="Update a rendez-vous. This endpoint is available for an <code>authenticated:doctor</code>.",
+            responses={
+                400: {"description": "if the rendez-vous overlap another event"},
+                404: {"description": "if the rendez-vous doesn't exist"},
+                403: {"description": "if not a doctor or the rendez-vous doesn't belong to the doctor"},
+            })
+def update_rendez_vous(rdv_id: int, input: RendezVousUpdateInput, doctor: Doctor = Depends(get_user)):
+    rdv = uow.rendez_vous.get_by_pk(rdv_id)
+    if not doctor.own_rendez_vous(rdv):
+        raise Forbidden()
+    service.update_rendez_vous(**input.dict(), rdv=rdv)
     return RendezVousDoctorOutput.serialize(rdv)
