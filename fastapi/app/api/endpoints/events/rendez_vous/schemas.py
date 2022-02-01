@@ -7,6 +7,7 @@ from app.api.endpoints.schemas import CamelCaseModel
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
 
+_comment: str = Field(..., description="Note about the rendez-vous")
 
 class PatientDetailsOutput(CamelCaseModel):
     id: int = Field(..., description="Id of the patient")
@@ -14,7 +15,8 @@ class PatientDetailsOutput(CamelCaseModel):
 
 
 class BaseRendezVous(BaseEvent):
-    confirm: bool = Field(..., description="Wether a rendez-vous is confirmed, a rendez-vous cannot be unconfirmed")
+    confirm: bool = Field(..., description="Wether a rendez-vous is confirmed, a rendez-vous cannot be unconfirmed. "
+                                           "Once the rendez-vous is confirmed, an email is sent to the patient")
 
 
 class RendezVousPatientOutput(BaseRendezVous):
@@ -26,7 +28,7 @@ class RendezVousDoctorOutput(BaseRendezVous):
     id: int
     patient: PatientDetailsOutput
     take_by: UserType
-    comment: str = Field(..., description="Note about the rendez-vous")
+    comment: str = _comment
 
     @classmethod
     def serialize(cls, rdv: RendezVous):
@@ -44,10 +46,10 @@ class RendezVousDoctorOutput(BaseRendezVous):
         })
 
 class RendezVousInput(BaseRendezVous):
-    comment: str = Field(..., description="Note about the rendez-vous")
+    comment: str = _comment
     patient: int = Field(..., description="Id of the patient followed by the doctor")
 
 class RendezVousUpdateInput(BaseRendezVous):
-    comment: str = Field(..., description="Note about the rendez-vous")
-    reason: Optional[str] = Field("", description="The reason of a changement of period send to "
-                                                  "the patient if the rendez-vous is confirmed")
+    comment: str = _comment
+    reason: Optional[str] = Field("", description="The reason of changement of the the rendez-vous's start send to "
+                                                  "the patient if the rendez-vous was confirmed")
