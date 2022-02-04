@@ -26,3 +26,7 @@ def update_rendez_vous(rdv: RendezVous, start: datetime, end: datetime, comment:
     rdv.period = Period(start=start, end=end)
     rdv.comment = comment
     rdv.confirm = confirm
+
+
+def delete_rdv(rdv: RendezVous, reason: str):
+    uow.delete(rdv)

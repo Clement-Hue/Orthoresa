@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.events.rendez_vous.schemas import RendezVousDoctorOutput, RendezVousPatientOutput, \
-    RendezVousInput, RendezVousUpdateInput
+    RendezVousInput, RendezVousUpdateInput, RendezVousDeleteInput
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
 from app.modules.events.rendez_vous import service
@@ -70,3 +70,16 @@ def update_rendez_vous(rdv_id: int, input: RendezVousUpdateInput, doctor: Doctor
         raise Forbidden()
     service.update_rendez_vous(**input.dict(), rdv=rdv)
     return RendezVousDoctorOutput.serialize(rdv)
+
+
+@router.delete("/{rdv_id}", dependencies=[Depends(AuthRoute(Doctor))], status_code=204,
+            description="Delete a rendez-vous. This endpoint is available for an <code>authenticated:doctor</code>.",
+            responses={
+                404: {"description": "if the rendez-vous doesn't exist"},
+                403: {"description": "if not a doctor or the rendez-vous doesn't belong to the doctor"},
+            })
+def delete_rendez_vous(rdv_id: int, input: RendezVousDeleteInput, doctor: Doctor = Depends(get_user) ):
+    rdv = uow.rendez_vous.get_by_pk(rdv_id)
+    if not doctor.own_rendez_vous(rdv):
+        raise Forbidden()
+    service.delete_rdv(rdv, reason=input.reason)

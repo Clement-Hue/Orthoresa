@@ -1,33 +1,64 @@
-#
-#@pytest.mark.django_db
-#def test_supprime_rdv(ortho1_client, mocker: MockerFixture, patient1_ortho1,
-#                      ortho_1):
-#    rdv = RdvFactory(patient=patient1_ortho1, confirme=True)
-#    send = mocker.patch.object(RendezVousSupprime, "send")
-#    email = mocker.patch.object(RendezVousSupprime, "__init__",
-#                                return_value=None)
-#    res = ortho1_client.delete(reverse("rdv-detail", args=[rdv.id]), {
-#        "raison": "empéchement"
-#    })
-#    with pytest.raises(RendezVous.DoesNotExist):
-#        rdv.refresh_from_db()
-#    assert res.status_code == 204
-#    send.assert_called_with(to=[patient1_ortho1.email])
-#    email.assert_called_with(context={
-#        "patient": patient1_ortho1, "ortho": ortho_1, "raison": "empéchement",
-#        "date_rdv": rdv.debut,
-#    })
-#
-#
-#def test_supprime_rdv_non_confirme(ortho1_client, mocker: MockerFixture,
-#                                   ortho_1):
-#    rdv = RdvFactory(patient__details__ortho=ortho_1, confirme=False)
-#    send = mocker.patch.object(RendezVousSupprime, "send")
-#    ortho1_client.delete(reverse("rdv-detail", args=[
-#        rdv.id]), {
-#                             "raison": "empéchement"
-#                         })
-#    with pytest.raises(RendezVous.DoesNotExist):
-#        rdv.refresh_from_db()
-#    send.assert_not_called()
-#
+from pytest_mock import MockerFixture
+
+from app.api.main import fastapi
+from app.core.emails import email_service
+from app.core.test_utils import DBTest, has_type_error
+from app.modules.events.rendez_vous.models import RendezVous
+from app.persistences.orm.factories import RdvFactory, DoctorFactory, PatientFactory
+
+def test_not_doctor(auth_client):
+    patient =PatientFactory()
+    res = auth_client(patient).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=1), json={
+        "reason": "empéchement"
+    })
+    assert res.status_code == 403
+
+def test_not_owner(auth_client):
+    doctor = DoctorFactory()
+    rdv: RendezVous = RdvFactory()
+    res = auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id), json={
+        "reason": ""
+    })
+    assert res.status_code == 403
+
+def test_rdv_not_exist(auth_client):
+    doctor = DoctorFactory()
+    res = auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=1), json={
+        "reason": "empéchement"
+    })
+    assert res.status_code == 404
+    assert has_type_error(res, "not_found.rdv")
+
+def test_delete_rdv(auth_client, mocker: MockerFixture, db: DBTest):
+    doctor = DoctorFactory()
+    patient = PatientFactory(details__doctor=doctor)
+    rdv: RendezVous = RdvFactory(patient=patient, confirm=True)
+    rdv_start = rdv.period.start
+    send = mocker.patch.object(email_service, "send")
+    res = auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id), json={
+        "reason": "empéchement"
+    })
+    assert db.get(RendezVous, rdv.id) == None
+    assert res.status_code == 204
+    send.assert_called_with(to=patient.email, template_name="delete_rdv_email.html", data={
+        "patient": {
+            "firstname": patient.firstname,
+            "lastname": patient.lastname
+        }, "doctor": {
+            "firstname": doctor.firstname,
+            "lastname": doctor.lastname
+        },
+        "rdv_start": rdv_start,
+        "reason": "empéchement",
+    })
+
+
+def test_delete_unconfirmed_rdv(auth_client, mocker: MockerFixture, db: DBTest):
+    doctor = DoctorFactory()
+    rdv = RdvFactory(patient__details__doctor=doctor, confirm=False)
+    send = mocker.patch.object(email_service, "send")
+    auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id),
+        json={ "raison": "empéchement" })
+    assert db.get(RendezVous, rdv.id) == None
+    send.assert_not_called()
+

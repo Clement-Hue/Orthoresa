@@ -5,7 +5,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from app.core.exceptions import ApplicationException
+from app.core.exceptions import ApplicationException, RequestError
 from app.core.utils import context_initializer
 from settings import settings
 
@@ -37,8 +37,8 @@ async def request_validation_handler(request, exc: RequestValidationError):
 
 
 async def open_connexion(request: Request, call_next: RequestResponseEndpoint):
-    with context_initializer() as ctx:
+    with context_initializer():
         response = await call_next(request)
         if response.status_code >= 400:
-            ctx(error=True)
+            raise RequestError()
     return response

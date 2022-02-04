@@ -1,9 +1,9 @@
 from contextlib import contextmanager
 from datetime import datetime
-from fastapi import Response
 from sqlalchemy.ext.mutable import MutableComposite
 
 from app.core import event_bus
+from app.core.exceptions import RequestError
 from app.persistences.sqla import db
 
 
@@ -13,16 +13,13 @@ def context_initializer():
     Initialize the session and the queue of events and close them at the end
     """
     try:
-        err = False
-        def ctx(error):
-            nonlocal err
-            err = error
         db.init_session()
         event_bus.init_queue()
-        yield ctx
-        if not err:
-            db.session.commit()
-            event_bus.publish_events()
+        yield
+        db.session.commit()
+        event_bus.publish_events()
+    except RequestError:
+        pass
     finally:
         db.close_session()
         event_bus.clear_queue() # optional but to be sure

@@ -53,3 +53,8 @@ class RendezVousUpdateInput(BaseRendezVous):
     comment: str = _comment
     reason: Optional[str] = Field("", description="The reason of changement of the the rendez-vous's start send to "
                                                   "the patient if the rendez-vous was confirmed")
+
+
+class RendezVousDeleteInput(CamelCaseModel):
+    reason: Optional[str] = Field("", description="The reason of the rendez-vous's deletion sent to the patient if "
+                                                  "the rendez-vous was confirmed")

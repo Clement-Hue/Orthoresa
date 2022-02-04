@@ -94,3 +94,6 @@ class AlreadyActivated(ApplicationException):
 class UnconfirmedRdv(ApplicationException):
     def __init__(self):
         super().__init__(message="Un rendez-vous ne peut être déconfirmé", type="unconfirmed.rdv")
+
+class RequestError(Exception):
+    pass
