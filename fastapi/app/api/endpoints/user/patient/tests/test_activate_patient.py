@@ -1,7 +1,7 @@
 from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
-from app.core.emails import email_service
+from app.core.email import email_service
 from app.core.test_utils import has_type_error, DBTest
 from app.modules.user.patient.models import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory

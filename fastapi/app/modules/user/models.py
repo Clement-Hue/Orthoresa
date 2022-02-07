@@ -20,7 +20,6 @@ if TYPE_CHECKING:
 class User:
     def __init__(self, email, firstname, lastname, password=None, subscription_date=datetime.now(),
                  is_active=False, phone_number=''):
-        super().__init__()
         self.subscription_date = subscription_date
         self.firstname = firstname
         self.lastname = lastname

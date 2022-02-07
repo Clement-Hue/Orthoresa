@@ -31,6 +31,9 @@ class Doctor(User):
     def own_rendez_vous(self, rdv: RendezVous):
         return rdv.doctor == self
 
+    def __str__(self):
+        return "Doctor"
+
 
 class Schedule:
 

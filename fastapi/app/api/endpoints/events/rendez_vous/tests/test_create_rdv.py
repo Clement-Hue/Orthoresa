@@ -3,7 +3,7 @@ from datetime import datetime
 from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
-from app.core.emails import email_service
+from app.core.email import email_service
 from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType

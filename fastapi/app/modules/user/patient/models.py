@@ -32,6 +32,8 @@ class Patient(User):
         patient.details = Details(doctor=doctor, pseudo=f"{patient.firstname} {patient.lastname}")
         return patient
 
+    def __str__(self):
+        return "Patient"
 
 class Details:
     def __init__(self,  pseudo: str, doctor: Doctor, patient: Patient = None, rdv_duration = timedelta(minutes=30),):

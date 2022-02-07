@@ -28,6 +28,7 @@ def set_test_settings():
     settings.CELERY_BROKER_URL = 'memory://'
     settings.CELERY_TASK_ALWAYS_EAGER = True
     settings.CELERY_TASK_EAGER_PROPAGATES = True
+    settings.EMAIL_BACKEND = "app.core.email.backend.TestBackend"
 
 
 @pytest.fixture()

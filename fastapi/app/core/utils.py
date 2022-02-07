@@ -1,5 +1,7 @@
 from contextlib import contextmanager
 from datetime import datetime
+from importlib import import_module
+
 from sqlalchemy.ext.mutable import MutableComposite
 
 from app.core import event_bus
@@ -24,6 +26,13 @@ def context_initializer():
         db.close_session()
         event_bus.clear_queue() # optional but to be sure
 
+def dyanmic_loader(module_path):
+    """
+    Load class, function or variable dynamically from a module thanks to the path pass as parameter
+    """
+    module, class_name = module_path.rsplit(".",1)
+    module = import_module(module)
+    return getattr(module, class_name)
 
 class Composite(MutableComposite):
     def __setattr__(self, key, value):

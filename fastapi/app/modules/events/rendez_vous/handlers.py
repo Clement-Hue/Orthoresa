@@ -1,5 +1,5 @@
 from app.core import event_bus
-from app.core.emails import email_service
+from app.core.email import email_service
 from app.modules.events.rendez_vous.events import RdvConfirmed, StartConfirmedRdvChanged, ConfirmedRdvDeleted
 
 
@@ -13,6 +13,7 @@ def send_confirmed_rdv_email(e: RdvConfirmed):
                            "doctor": {"firstname": doctor.firstname, "lastname": doctor.lastname},
                            "rdv": {"start": e.rdv.period.start}
                        })
+
 
 @event_bus.async_handler(events=StartConfirmedRdvChanged)
 def send_start_changed_confirmed_rdv_email(e: StartConfirmedRdvChanged):
@@ -29,6 +30,7 @@ def send_start_changed_confirmed_rdv_email(e: StartConfirmedRdvChanged):
         "new_start": e.new_start,
         "reason": e.reason
     })
+
 
 @event_bus.async_handler(events=ConfirmedRdvDeleted)
 def send_deleted_rdv_email(e: ConfirmedRdvDeleted):
