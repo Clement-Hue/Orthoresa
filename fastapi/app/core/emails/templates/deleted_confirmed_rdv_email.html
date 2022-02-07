@@ -1,0 +1,19 @@
+{% block subject %}Annulation de votre rendez-vous avec votre orthophoniste {{doctor.firstname}} {{doctor.lastname}}{% endblock %}
+
+{% block html_body %}
+
+Bonjour {{patient.firstname}} {{patient.lastname}}
+
+<p>Votre rendez-vous avec votre orthophoniste {{doctor.firstname}} {{doctor.lastname}} du
+    {{rdv_start}} a été annulé <br>
+    {% if raison %}
+    Raison: "{{reason}}" <br>
+    {% endif %}
+    Merci de votre compréhension. Pour plus d'informations, merci de contacter
+    votre orthophoniste.
+</p>
+
+<p>À Bientôt </p>
+
+<p>{{site_name}} </p>
+{% endblock %}

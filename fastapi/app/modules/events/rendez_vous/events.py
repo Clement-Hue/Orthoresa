@@ -5,6 +5,8 @@ from datetime import datetime
 from app.core.event_bus import event
 
 if TYPE_CHECKING:
+    from app.modules.user.doctor.models import Doctor
+    from app.modules.user.patient.models import Patient
     from app.modules.events.rendez_vous.models import RendezVous
 
 
@@ -19,3 +21,11 @@ class StartConfirmedRdvChanged:
     reason: str
     new_start: datetime
     old_start: datetime
+
+
+@event
+class ConfirmedRdvDeleted:
+    doctor: Doctor
+    patient: Patient
+    start: datetime
+    reason: str

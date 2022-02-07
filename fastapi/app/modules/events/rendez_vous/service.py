@@ -3,7 +3,7 @@ from datetime import datetime
 from app.core import event_bus
 from app.core.unit_of_work import uow
 from app.modules.events.models import Period
-from app.modules.events.rendez_vous.events import StartConfirmedRdvChanged
+from app.modules.events.rendez_vous.events import StartConfirmedRdvChanged, ConfirmedRdvDeleted
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
 from app.modules.user.patient.models import Patient
@@ -30,3 +30,5 @@ def update_rendez_vous(rdv: RendezVous, start: datetime, end: datetime, comment:
 
 def delete_rdv(rdv: RendezVous, reason: str):
     uow.delete(rdv)
+    if rdv.confirm:
+        event_bus.emit(ConfirmedRdvDeleted(doctor=rdv.doctor, patient=rdv.patient, reason=reason, start=rdv.period.start))
