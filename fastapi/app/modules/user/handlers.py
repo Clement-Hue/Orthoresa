@@ -6,6 +6,5 @@ from app.modules.user.events import EmailChanged
 
 @event_bus.handler(EmailChanged)
 def check_email_uniqueness(e: EmailChanged):
-    user = uow.user.get_by_email(e.email)
-    if user:
+    if uow.user.get_by_email(e.email):
         raise AlreadyExistEmail(e.email)

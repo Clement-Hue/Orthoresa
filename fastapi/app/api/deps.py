@@ -40,7 +40,4 @@ class AuthRoute(HTTPBearer):
     def is_allowed_user(self, user: User):
         if not self.user_types:
             return True
-        for user_type in self.user_types:
-            if isinstance(user, user_type):
-                return True
-        return False
+        return any(isinstance(user, user_type) for user_type in self.user_types)

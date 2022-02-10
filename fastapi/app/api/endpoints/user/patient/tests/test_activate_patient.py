@@ -32,7 +32,7 @@ def test_send_activate_patient_email(auth_client, db: DBTest, mocker: MockerFixt
     pat: Patient = PatientFactory(is_active=False, details__doctor=doctor)
     send = mocker.patch.object(email_service, "send")
     auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
-    send.assert_called_with(to=pat.email, template_name="activated_patient_email.html",data={
+    send.assert_called_with(to=pat.email, template="activated_patient_email.html",data={
         "doctor": {
             "firstname": doctor.firstname,
             "lastname": doctor.lastname,

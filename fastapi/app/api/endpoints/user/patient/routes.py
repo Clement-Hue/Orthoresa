@@ -82,5 +82,4 @@ def activate_patient(patient_id: int, user: User = Depends(get_user)):
     patient = uow.patient.get_by_pk(patient_id)
     if not user.own_patient(patient):
         raise Forbidden()
-    pat = service.activate_patient(patient=patient)
-    return pat
+    return service.activate_patient(patient=patient)

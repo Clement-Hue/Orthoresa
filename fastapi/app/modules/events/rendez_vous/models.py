@@ -23,8 +23,8 @@ class RendezVous(Event):
 
     @confirm.setter
     def confirm(self, confirm: bool):
-        if self.confirm is True and confirm is False:
+        if self.confirm is True and not confirm:
             raise UnconfirmedRdv()
-        if not self.confirm and confirm is True:
+        if not self.confirm and confirm:
             event_bus.emit(RdvConfirmed(rdv=self))
         self._confirm = confirm

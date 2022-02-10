@@ -38,7 +38,7 @@ def test_semd_created_patient_mail(auth_client,db: DBTest, mocker: MockerFixture
         "email": "pierre@hotmail.fr"
     })
     pat: Patient = db.get_last(Patient)
-    send.assert_called_with(to=pat.email, template_name="created_patient_email.html",data={
+    send.assert_called_with(to=pat.email, template="created_patient_email.html",data={
         "doctor": {
             "firstname": doctor.firstname,
             "lastname": doctor.lastname

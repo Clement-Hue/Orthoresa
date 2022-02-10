@@ -38,9 +38,9 @@ def test_delete_rdv(auth_client, mocker: MockerFixture, db: DBTest):
     res = auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id), json={
         "reason": "empéchement"
     })
-    assert db.get(RendezVous, rdv.id) == None
+    assert db.get(RendezVous, rdv.id) is None
     assert res.status_code == 204
-    send.assert_called_with(to=patient.email, template_name="deleted_confirmed_rdv_email.html", data={
+    send.assert_called_with(to=patient.email, template="deleted_confirmed_rdv_email.html", data={
         "patient": {
             "firstname": patient.firstname,
             "lastname": patient.lastname
@@ -59,6 +59,6 @@ def test_delete_unconfirmed_rdv(auth_client, mocker: MockerFixture, db: DBTest):
     send = mocker.patch.object(email_service, "send")
     auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id),
         json={ "raison": "empéchement" })
-    assert db.get(RendezVous, rdv.id) == None
+    assert db.get(RendezVous, rdv.id) is None
     send.assert_not_called()
 

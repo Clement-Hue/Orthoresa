@@ -6,18 +6,18 @@ from fastapi.openapi.models import Response
 
 def has_type_error(res: Response, type: str, field: str = None):
     data = res.json()
-    for err in data["errors"]:
-        if type == err["type"] and field == err.get("field", None):
-            return True
-    return False
+    return any(
+        type == err["type"] and field == err.get("field", None)
+        for err in data["errors"]
+    )
 
 
 def has_message_error(res: Response, message: str, field: str = None):
     data = res.json()
-    for err in data["errors"]:
-        if message == err["message"] and field == err.get("field", None):
-            return True
-    return False
+    return any(
+        message == err["message"] and field == err.get("field", None)
+        for err in data["errors"]
+    )
 
 
 @contextmanager

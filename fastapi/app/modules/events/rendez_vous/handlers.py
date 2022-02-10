@@ -7,7 +7,7 @@ from app.modules.events.rendez_vous.events import RdvConfirmed, StartConfirmedRd
 def send_confirmed_rdv_email(e: RdvConfirmed):
     patient = e.rdv.patient
     doctor = e.rdv.doctor
-    email_service.send(to=patient.email, template_name="confirmed_rdv_email.html",
+    email_service.send(to=patient.email, template="confirmed_rdv_email.html",
                        data={
                            "patient": {"firstname": patient.firstname, "lastname": patient.lastname},
                            "doctor": {"firstname": doctor.firstname, "lastname": doctor.lastname},
@@ -19,7 +19,7 @@ def send_confirmed_rdv_email(e: RdvConfirmed):
 def send_start_changed_confirmed_rdv_email(e: StartConfirmedRdvChanged):
     patient = e.rdv.patient
     doctor = e.rdv.doctor
-    email_service.send(to=patient.email, template_name="start_confirmed_rdv_changed.html", data={
+    email_service.send(to=patient.email, template="start_confirmed_rdv_changed.html", data={
         "doctor": {
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },
@@ -34,7 +34,7 @@ def send_start_changed_confirmed_rdv_email(e: StartConfirmedRdvChanged):
 
 @event_bus.async_handler(events=ConfirmedRdvDeleted)
 def send_deleted_rdv_email(e: ConfirmedRdvDeleted):
-    email_service.send(to=e.patient.email, template_name="deleted_confirmed_rdv_email.html", data={
+    email_service.send(to=e.patient.email, template="deleted_confirmed_rdv_email.html", data={
         "patient": {
             "firstname": e.patient.firstname,
             "lastname": e.patient.lastname

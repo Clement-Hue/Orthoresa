@@ -104,7 +104,7 @@ def test_send_confirmed_rdv_mail(auth_client, mocker: MockerFixture):
         "comment": "un commentaire", "patient": patient.id,
         "confirm": True
     })
-    send.assert_called_with(to=patient.email, template_name="confirmed_rdv_email.html", data={
+    send.assert_called_with(to=patient.email, template="confirmed_rdv_email.html", data={
         "doctor" :{
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },

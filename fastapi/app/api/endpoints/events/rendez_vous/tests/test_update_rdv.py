@@ -142,7 +142,7 @@ def test_mail_rdv_confirmed(auth_client, mocker: MockerFixture):
         "confirm": True
     })
     assert send.call_count == 1
-    send.assert_called_with(to=patient.email, template_name="confirmed_rdv_email.html", data={
+    send.assert_called_with(to=patient.email, template="confirmed_rdv_email.html", data={
         "doctor": {
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },
@@ -167,7 +167,7 @@ def test_mail_change_rdv(auth_client, mocker: MockerFixture):
         "comment": "un commentaire", "reason": "vacance",
         "confirm": True
     })
-    send.assert_called_with(to=patient.email, template_name="start_confirmed_rdv_changed.html", data={
+    send.assert_called_with(to=patient.email, template="start_confirmed_rdv_changed.html", data={
         "doctor": {
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },
