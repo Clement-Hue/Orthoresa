@@ -50,5 +50,5 @@ class ConsoleBackend(BaseBackend):
         print(msg)
 
 
-class TestBackend(BaseBackend):
+class DummyBackend(BaseBackend):
     pass
