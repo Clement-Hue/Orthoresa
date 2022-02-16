@@ -1,7 +1,8 @@
 import smtplib
 import ssl
 from abc import ABC
-from typing import List, Union
+from email.message import EmailMessage
+from typing import Optional
 
 
 class BaseBackend(ABC):
@@ -18,14 +19,14 @@ class BaseBackend(ABC):
     def __exit__(self, exc_type, exc_val, exc_tb):
         pass
 
-    def send_mail(self, from_addr: str, to_addrs: Union[str, List[str]], msg: str):
+    def send_mail(self, message: EmailMessage):
         pass
 
 
 class SMTPBackend(BaseBackend):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.smtp = None
+        self.smtp: Optional[smtplib.SMTP] = None
 
     def __enter__(self):
         self.smtp = smtplib.SMTP(host=self.host, port=self.port)
@@ -39,15 +40,13 @@ class SMTPBackend(BaseBackend):
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.smtp.quit()
 
-    def send_mail(self, from_addr: str, to_addrs: Union[str, List[str]], msg: str):
-        self.smtp.sendmail(from_addr=from_addr, to_addrs=to_addrs, msg=msg)
+    def send_mail(self, message: EmailMessage):
+        self.smtp.send_message(msg=message)
 
 
 class ConsoleBackend(BaseBackend):
-    def send_mail(self, from_addr: str, to_addrs: Union[str, List[str]], msg: str):
-        print(f"FROM {from_addr}\n")
-        print(f"TO {to_addrs}\n")
-        print(msg)
+    def send_mail(self, message: EmailMessage):
+        print(message)
 
 
 class DummyBackend(BaseBackend):

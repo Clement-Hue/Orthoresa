@@ -7,6 +7,7 @@ from html2text import html2text
 from jinja2 import Environment, select_autoescape, PackageLoader, Template
 from app.celery import app as celery
 from app.core.utils import dyanmic_loader
+from email.message import EmailMessage
 
 from settings import settings
 
@@ -36,12 +37,12 @@ def send(to: str, template: Union[str, Template], data: dict = None):
     def send_mail(to: str, subject: str, html: str):
         with Backend(host=settings.EMAIL_HOST, port=settings.EMAIL_PORT, user=settings.EMAIL_HOST_USER,
                          password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS ) as server:
-            mime = create_mime_message(subject=subject, html=html, to=to)
-            server.send_mail(from_addr=settings.DEFAULT_FROM_EMAIL, to_addrs=to, msg=mime.as_string())
+            msg = create_email_message(subject=subject, html=html, to=to)
+            server.send_mail(message=msg)
     send_mail.delay(to=to, subject=subject, html=html)
 
 
-def create_mime_message(subject, html, to):
+def create_email_message(subject, html, to):
     """
     Create a MIME multipart mail message
 
@@ -50,10 +51,10 @@ def create_mime_message(subject, html, to):
     :param to: email of the recipient
     :return: MIME multipart mail message
     """
-    msg = MIMEMultipart("alternative")
+    msg = EmailMessage()
+    msg["Subject"] = subject
     msg["From"] = settings.DEFAULT_FROM_EMAIL
     msg["To"] = to
-    msg["Subject"] = subject
-    msg.attach(MIMEText(html2text(html, "plain")))
-    msg.attach(MIMEText(html, "html"))
+    msg.set_content(html2text(html))
+    msg.add_alternative(html, subtype="html")
     return msg

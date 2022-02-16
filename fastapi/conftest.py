@@ -29,6 +29,7 @@ def set_test_settings():
     settings.CELERY_TASK_ALWAYS_EAGER = True
     settings.CELERY_TASK_EAGER_PROPAGATES = True
     settings.EMAIL_BACKEND = "app.core.email.backend.DummyBackend"
+    settings.DEFAULT_FROM_EMAIL = "orthoresa@test.fr"
 
 
 @pytest.fixture()
