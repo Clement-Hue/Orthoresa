@@ -3,10 +3,11 @@ import json
 import pytest
 from pydantic import BaseModel
 from pytest_mock import MockFixture
+from fastapi import Response
 
 from app.api.main import application_exception_handler, request_validation_handler, fastapi
 from app.core.exceptions import ApplicationException
-from app.core.test_utils import has_message_error
+from app.core.test_utils import has_message_error, custom_route
 
 
 @pytest.mark.asyncio
@@ -41,11 +42,11 @@ def test_translate_pydantic_error_and_field(client):
     class InputModel(BaseModel):
         fullname: Fullname
 
-    @fastapi.post("/test_error")
-    def test_error(input: InputModel):
-        return
+    def route(input: InputModel):
+        pass
 
-    res = client.post(fastapi.url_path_for("test_error"), json={
-        "fullname": {"firstname": "Pierre"}
-    })
+    with custom_route("/test", route, methods=["POST"], name="test_error"):
+        res = client.post(fastapi.url_path_for("test_error"), json={
+            "fullname": {"firstname": "Pierre"}
+        })
     assert has_message_error(res, "Ce champs est requis", field="fullname.lastname")

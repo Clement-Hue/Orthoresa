@@ -1,4 +1,5 @@
 import pytest
+import socketio
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.orm import sessionmaker
@@ -7,7 +8,7 @@ from sqlalchemy_utils import drop_database, create_database, database_exists
 from starlette.testclient import TestClient
 
 from app.api.main import fastapi
-from app.core.test_utils import DBTest
+from app.core.test_utils import DBTest, UvicornTestServer
 from app.core.tokens import AccessToken
 from app.modules.user.models import User
 from app.persistences import sqla
@@ -96,6 +97,7 @@ def transaction(connection):
     yield transaction
     transaction.rollback()
 
+
 @pytest.fixture(autouse=True)
 def reset_app_session():
     sqla._session.set(None)
@@ -121,3 +123,17 @@ def sqla_session(request, connection, transaction, factories):
     session.close()
 
 
+@pytest.fixture()
+async def socket():
+    server = UvicornTestServer()
+    await server.up()
+    yield server.config
+    await server.down()
+
+
+@pytest.fixture()
+async def socket_client(socket):
+    sio = socketio.AsyncClient()
+    await sio.connect(f"http://{socket.host}:{socket.port}", socketio_path="/sio/socket.io")
+    yield sio
+    await sio.disconnect()

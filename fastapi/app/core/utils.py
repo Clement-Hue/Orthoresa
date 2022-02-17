@@ -43,14 +43,3 @@ class Composite(MutableComposite):
 def date_to_int(date: datetime):
     return int(date.timestamp())
 
-def custom_route(fastapi):
-    """
-    Create a custom route for test and remove it at the end
-    """
-
-    @contextmanager
-    def context_manager(*args, **kwargs):
-        fastapi.add_route(*args, **kwargs)
-        yield
-        del fastapi.router.routes[-1]
-    return context_manager
