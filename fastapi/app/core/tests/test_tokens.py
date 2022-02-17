@@ -7,6 +7,7 @@ from freezegun import freeze_time
 from pydantic.schema import timedelta
 
 from app.core.exceptions import ExpiredToken, InvalidToken
+from app.core.test_utils import not_raises
 from app.core.tokens import Token, AccessToken, RefreshToken, token_factory
 from app.persistences.orm.factories import UserFactory, DoctorFactory
 from settings import settings
@@ -112,3 +113,9 @@ def test_get_user_from_token(db):
     user = DoctorFactory()
     token = Token.for_user(user=user)
     assert token.get_user() == user
+
+def test_valid_access_token(db):
+    user = DoctorFactory()
+    token = AccessToken.for_user(user)
+    with not_raises(InvalidToken):
+        assert isinstance(token_factory(str(token)), AccessToken)

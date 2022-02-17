@@ -31,10 +31,10 @@ def token_factory(token, secret=settings.SECRET_KEY, algorithm="HS256"):
         if payload.get("token_type") == RefreshToken.token_type:
             factory = RefreshToken
         return factory(payload=payload, secret=secret, algorithm=algorithm)
-    except ExpiredSignatureError:
-        raise ExpiredToken()
-    except InvalidTokenError:
-        raise InvalidToken()
+    except ExpiredSignatureError as e:
+        raise ExpiredToken() from e
+    except InvalidTokenError as e:
+        raise InvalidToken() from e
 
 
 class Token:
@@ -77,6 +77,7 @@ class Token:
         Get the user owning this token if the sub's claim is set
 
         :return: the user or None if the sub's claim is absent
+        :raise NotFound: if the user doesn't exist
         """
         user_id = self.payload.get("sub", None)
         if user_id is not None:

@@ -20,22 +20,23 @@ class AuthRoute(HTTPBearer):
     def __call__(self, request: Request):
         try:
             auth_header = request.headers['Authorization']
-        except KeyError:
-            raise UnAuthorized(message="Authorization header manquant", type="missing.header")
+        except KeyError as e:
+            raise UnAuthorized( message="Authorization header manquant", type="missing.header" ) from e
         try:
             bearer, token = auth_header.split()
             if bearer.lower() != "bearer":
                 raise ValueError
-        except ValueError:
-            raise UnAuthorized(message="En tête Authorization invalide, Bearer <token> attendu", type="invalid.header")
+        except ValueError as e:
+            raise UnAuthorized( message="En-tête Authorization invalide, Bearer <token> attendu",
+                type="invalid.header", ) from e
         try:
             token = token_factory(token)
             user = uow.user.get_by_pk(token.payload['sub'])
             if not self.is_allowed_user(user):
                 raise Forbidden()
             request.state.user = user
-        except NotFound:
-            raise UnAuthorized(message="Utilisateur inconnu", type="unknown.user")
+        except NotFound as e:
+            raise UnAuthorized(message="Utilisateur inconnu", type="unknown.user") from e
 
     def is_allowed_user(self, user: User):
         if not self.user_types:
