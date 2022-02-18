@@ -1,10 +1,10 @@
 from datetime import datetime
-from typing import List, Union
+from typing import List
 
 from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import AuthRoute, get_user
-from app.api.endpoints.events.rendez_vous.schemas import RendezVousDoctorOutput, RendezVousPatientOutput, \
+from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput, \
     RendezVousInput, RendezVousUpdateInput, RendezVousDeleteInput
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
@@ -15,21 +15,22 @@ from app.modules.user.models import User
 router = APIRouter()
 
 
-@router.get("/", response_model=List[Union[RendezVousDoctorOutput, RendezVousPatientOutput]],
-            dependencies=[Depends(AuthRoute())],
-            description="Get all rendez-vous of a user. This endpoint is available for an "
-                        "<code>authenticated:doctor</code> and an <code>authenticated:patient</code>",
+@router.get("/", response_model=List[RendezVousOutput],
+            dependencies=[Depends(AuthRoute(Doctor))],
+            description="Get all rendez-vous of a doctor. This endpoint is available for an "
+                        "<code>authenticated:doctor</code>"
             )
 def get_all_rendez_vous(start: datetime = Query(None, description="Return absences ending after this date"),
                         end: datetime = Query(None, description="Return absences starting before this date"),
                         user: User = Depends(get_user)):
     list_rdv = uow.rendez_vous.get_all(doctor=user, start=start, end=end)
-    return [RendezVousDoctorOutput.serialize(rdv) for rdv in list_rdv]
+    return [RendezVousOutput.serialize(rdv) for rdv in list_rdv]
 
 
-@router.get("/{rdv_id}", response_model=Union[RendezVousDoctorOutput, RendezVousPatientOutput],
-            dependencies=[Depends(AuthRoute())],
-            description="Get details about a rendez-vous",
+@router.get("/{rdv_id}", response_model=RendezVousOutput ,
+            dependencies=[Depends(AuthRoute(Doctor))],
+            description="Get details about a rendez-vous. This endpoint is available for an"
+                        " <code>authenticated:doctor</code>",
             responses={
                 403: {"description": "If not owner of the rendez-vous"},
                 404: {"description": "If the rendez-vous is not found"},
@@ -38,10 +39,10 @@ def get_rendez_vous(rdv_id: int, user: User = Depends(get_user)):
     rdv = uow.rendez_vous.get_by_pk(rdv_id)
     if not user.own_rendez_vous(rdv):
         raise Forbidden()
-    return RendezVousDoctorOutput.serialize(rdv)
+    return RendezVousOutput.serialize(rdv)
 
 
-@router.post("/", response_model=RendezVousDoctorOutput, dependencies=[Depends(AuthRoute(Doctor))], status_code=201,
+@router.post("/", response_model=RendezVousOutput, dependencies=[Depends(AuthRoute(Doctor))], status_code=201,
              description="Create a rendez-vous. This endpoint is available for an <code>authenticated:doctor</code>.",
              responses={
                  400: {"description": "if the rendez-vous overlap another event"},
@@ -54,10 +55,10 @@ def create_rendez_vous(input: RendezVousInput, doctor: Doctor = Depends(get_user
     if not doctor.own_patient(patient):
         raise Forbidden(type="not_owner.patient")
     rdv = service.create_rdv(**input, patient=patient)
-    return RendezVousDoctorOutput.serialize(rdv)
+    return RendezVousOutput.serialize(rdv)
 
 
-@router.put("/{rdv_id}", response_model=RendezVousDoctorOutput, dependencies=[Depends(AuthRoute(Doctor))],
+@router.put("/{rdv_id}", response_model=RendezVousOutput, dependencies=[Depends(AuthRoute(Doctor))],
             description="Update a rendez-vous. This endpoint is available for an <code>authenticated:doctor</code>.",
             responses={
                 400: {"description": "if the rendez-vous overlap another event"},
@@ -69,7 +70,7 @@ def update_rendez_vous(rdv_id: int, input: RendezVousUpdateInput, doctor: Doctor
     if not doctor.own_rendez_vous(rdv):
         raise Forbidden()
     service.update_rendez_vous(**input.dict(), rdv=rdv)
-    return RendezVousDoctorOutput.serialize(rdv)
+    return RendezVousOutput.serialize(rdv)
 
 
 @router.delete("/{rdv_id}", dependencies=[Depends(AuthRoute(Doctor))], status_code=204,

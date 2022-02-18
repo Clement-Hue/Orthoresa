@@ -13,6 +13,7 @@ from app.persistences.orm.factories import RdvFactory, PatientFactory, DoctorFac
 @pytest.fixture()
 def list_rdv_doctor():
     def inner(doctor):
+        RdvFactory()
         return [
             RdvFactory(period=Period(start=datetime(year=2021, month=1,
                                                     day=1, hour=10, minute=0),
@@ -61,6 +62,10 @@ def test_unauthenticated(client):
     res = client.get(fastapi.url_path_for("get_all_rendez_vous"))
     assert res.status_code == 401
 
+def test_not_doctor(auth_client):
+    patient = PatientFactory()
+    res = auth_client(patient).get(fastapi.url_path_for("get_all_rendez_vous"))
+    assert res.status_code == 403
 
 def test_get_all_rdv_of_doctor(auth_client, list_rdv_doctor):
     doctor = DoctorFactory()
@@ -93,7 +98,3 @@ def test_get_all_rdv_of_doctor_with_born(auth_client, list_rdv_doctor):
     assert len(res.json()) == 4
 
 
-def test_get_all_rdv_of_patient(auth_client):
-    patient = PatientFactory()
-    res = auth_client(patient).get(fastapi.url_path_for("get_all_rendez_vous"))
-    assert res.status_code == 200

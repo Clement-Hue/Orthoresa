@@ -19,12 +19,7 @@ class BaseRendezVous(BaseEvent):
                                            "Once the rendez-vous is confirmed, an email is sent to the patient")
 
 
-class RendezVousPatientOutput(BaseRendezVous):
-    id: int
-    take_by: UserType
-
-
-class RendezVousDoctorOutput(BaseRendezVous):
+class RendezVousOutput(BaseRendezVous):
     id: int
     patient: PatientDetailsOutput
     take_by: UserType
