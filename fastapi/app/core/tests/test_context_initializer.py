@@ -4,11 +4,9 @@ from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
 from app.core import event_bus
-from fastapi import Response
 
 from app.core.exceptions import ApplicationException
 from app.core.test_utils import custom_route
-from app.persistences.sqla import db
 
 
 def test_init_queue_on_request(client, mocker: MockerFixture):

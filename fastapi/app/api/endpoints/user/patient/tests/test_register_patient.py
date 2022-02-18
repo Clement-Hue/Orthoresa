@@ -1,6 +1,8 @@
 from datetime import timedelta, datetime
 
+from app.api.sockets import sio
 from freezegun import freeze_time
+from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
 from app.core.test_utils import has_type_error, DBTest
@@ -9,7 +11,7 @@ from app.persistences.orm.factories import DoctorFactory
 
 
 @freeze_time("2021-01-01")
-def test_register_patient(client, db: DBTest):
+def test_register_patient(client, db: DBTest, mocker: MockerFixture):
     doctor = DoctorFactory()
     res = client.post(fastapi.url_path_for("register_patient"), json={
         "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",
@@ -28,6 +30,24 @@ def test_register_patient(client, db: DBTest):
     assert pat.details.rdv_duration == timedelta(minutes=30)
     assert pat.details.pseudo == "Emmanuel Pierre"
     assert pat.is_active == False
+
+
+@freeze_time("2021-01-01")
+def test_notif_new_patient(client, db: DBTest, mocker: MockerFixture):
+    doctor = DoctorFactory()
+    emit = mocker.patch.object(sio, "emit")
+    res = client.post(fastapi.url_path_for("register_patient"), json={
+        "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",
+        "email": "pierre@hotmail.fr", "password": "Password123!",
+        "doctor": doctor.id
+    })
+    pat: Patient = db.get_last(Patient)
+    emit.assert_called_with("new_patient", {
+        "firstname": "Emmanuel", "lastname": "Pierre",
+        "phoneNumber": "", "email": "pierre@hotmail.fr", "isActive": False,
+        "id": pat.id, "rdvDuration": 1800, "pseudo": "Emmanuel Pierre"
+    }, room=doctor.id)
+    assert res.status_code == 201
 
 
 def test_register_patient_response(client, db: DBTest):

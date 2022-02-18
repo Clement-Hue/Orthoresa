@@ -1,6 +1,8 @@
+from app.api.endpoints.user.patient.schemas import PatientOutput
+from app.api.sockets import sio
 from app.core import event_bus
 from app.core.email import email_service
-from app.modules.user.patient.events import PatientActivated
+from app.modules.user.patient.events import PatientActivated, PatientRegistered
 from app.modules.user.patient.events import PatientCreated
 
 
@@ -35,3 +37,7 @@ def send_created_patient_email(e: PatientCreated):
         },
         "password": e.password
     })
+
+@event_bus.async_handler(events=PatientRegistered)
+async def notification_patient_registered(e: PatientRegistered):
+   await sio.emit("new_patient", PatientOutput.serialize(e.patient), room=e.doctor.id)

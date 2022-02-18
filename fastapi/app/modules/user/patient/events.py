@@ -17,3 +17,8 @@ class PatientCreated:
     patient: Patient
     doctor: Doctor
     password: str
+
+@event
+class PatientRegistered:
+    patient: Patient
+    doctor: Doctor

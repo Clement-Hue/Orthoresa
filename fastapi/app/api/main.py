@@ -1,5 +1,6 @@
-import socketio
 from fastapi import FastAPI
+import socketio
+from app.api.sockets import sio
 from fastapi.exceptions import RequestValidationError
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -40,8 +41,7 @@ def create_app():
     fastapi.add_exception_handler(RequestValidationError, request_validation_handler)
     fastapi.add_exception_handler(ApplicationException, application_exception_handler)
     fastapi.add_middleware(BaseHTTPMiddleware, dispatch=open_connexion)
-    fastapi.sio = socketio.AsyncServer(async_mode="asgi")
-    fastapi.mount("/sio", socketio.ASGIApp(fastapi.sio))
+    fastapi.mount("/sio", socketio.ASGIApp(sio))
     return fastapi
 
 

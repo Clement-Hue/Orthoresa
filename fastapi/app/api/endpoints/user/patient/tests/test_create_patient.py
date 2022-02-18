@@ -24,6 +24,7 @@ def test_create_patient(auth_client, db: DBTest, mocker: MockerFixture):
     assert pat.lastname == "Pierre"
     assert pat.firstname == "Emmanuel"
     assert pat.phone_number == ""
+    assert pat.is_active is True
     assert pat.email == "pierre@hotmail.fr"
     assert pat.details.pseudo == "Emmanuel Pierre"
     assert pat.details.rdv_duration == timedelta(minutes=30)
@@ -52,20 +53,20 @@ def test_semd_created_patient_mail(auth_client,db: DBTest, mocker: MockerFixture
     })
 
 
-def test_create_patient_response(auth_client):
+def test_create_patient_response(auth_client, db):
     doctor = DoctorFactory()
     res = auth_client(doctor).post(fastapi.url_path_for("create_patient"), json={
         "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",
         "email": "pierre@hotmail.fr"
     })
     data = res.json()
+    pat = db.get_last(Patient)
     assert res.status_code == 201
-    assert data['lastname'] == "Pierre"
-    assert data['firstname'] == "Emmanuel"
-    assert data['phoneNumber'] == ""
-    assert data['email'] == "pierre@hotmail.fr"
-    assert data['rdvDuration'] == 1800
-    assert data['pseudo'] == "Emmanuel Pierre"
+    assert data == {
+        "lastname": "Pierre", "firstname": "Emmanuel", "phoneNumber": "",
+        "email": "pierre@hotmail.fr", "rdvDuration": 1800,
+        "pseudo": "Emmanuel Pierre", "id": pat.id, "isActive": True
+    }
 
 
 def test_forbidden_endpoint_for_patient(auth_client):

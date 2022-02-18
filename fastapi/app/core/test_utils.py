@@ -8,7 +8,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.openapi.models import Response
 
-from app.api import fastapi
+from app.api.sockets import sio
 from app.api.main import fastapi
 
 
@@ -83,7 +83,7 @@ class UvicornTestServer(uvicorn.Server):
             port (int, optional): the port. Defaults to PORT.
         """
         self._startup_done = asyncio.Event()
-        app.sio.eio.start_service_task = False
+        sio.eio.start_service_task = False
         super().__init__(config=uvicorn.Config(app, host=host, port=port,
                                                log_level="warning"))
 
