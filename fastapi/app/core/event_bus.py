@@ -1,7 +1,9 @@
 from __future__ import annotations
 from contextvars import ContextVar
+import asyncio
 from dataclasses import dataclass
 from typing import Callable, Union, List, Any
+
 
 _queue: ContextVar = ContextVar("event_queue", default=[])
 events = {}
@@ -35,7 +37,8 @@ def unsubscribe(event, func: Callable):
 def async_handler(events: Union[Any, List[Any]]):
     """
     Decorator of function which add a handler to a specific event.
-    The handler is called when publish_event method is called
+    The handler is called when publish_event method is called.
+    The handler can be a coroutine
     :param events: The events to listen on
     """
     def decorate(fun: Callable):
@@ -47,7 +50,8 @@ def async_handler(events: Union[Any, List[Any]]):
 def handler(events: Union[Any, List[Any]]):
     """
     Decorator of function which add a handler to a specific event.
-    The handler is called once the event is emitted
+    The handler is called once the event is emitted.
+    The handler can't be a coroutine
     :param events: The events to listen on
     """
     def decorate(fun: Callable):
@@ -68,12 +72,21 @@ def emit(event):
                 queue = _queue.get()
                 queue.append(event)
             else:
-                handler['func'](event)
+                handler["func"](event)
 
-
-def publish_events():
+def _as_coroutine(func):
     """
-    WARNING: The queue has to initialized first
+    Convert routine to coroutine
+    """
+    async def to_async(*args, **kwargs):
+        return func(*args, **kwargs)
+    if asyncio.iscoroutinefunction(func):
+        return func
+    return to_async
+
+async def publish_events():
+    """
+    WARNING: The queue has to be initialized first
 
     Call all async handlers which are in the queue.
     This reset the queue of events.
@@ -81,7 +94,7 @@ def publish_events():
     for event in _queue.get():
         for name, handler in events[type(event)].items():
             if handler is not None and handler['on_publish']:
-                handler['func'](event)
+                await _as_coroutine(handler["func"])(event)
     clear_queue()
 
 

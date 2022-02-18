@@ -54,7 +54,8 @@ def test_handler_multiple_events(mocker: MockerFixture):
     event_bus.emit(event_2)
     handler.assert_called_with(event_2)
 
-def test_event_queue(mocker: MockerFixture):
+@pytest.mark.asyncio
+async def test_event_queue(mocker: MockerFixture):
     handler = mocker.Mock(__name__="handler", __annotations__={})
 
     @event_bus.event
@@ -68,12 +69,13 @@ def test_event_queue(mocker: MockerFixture):
     event_bus.emit(e1)
     event_bus.emit(e2)
     handler.assert_not_called()
-    event_bus.publish_events()
+    await event_bus.publish_events()
     assert handler.call_count == 2
     assert event_bus._queue.get() == []
 
 
-def test_event_handler_decorator():
+@pytest.mark.asyncio
+async def test_event_handler_decorator():
     @event_bus.event
     class CustomEvent:
         pass
@@ -86,7 +88,7 @@ def test_event_handler_decorator():
     e = CustomEvent()
     event_bus.emit(e)
     assert event_bus._queue.get() == [e]
-    event_bus.publish_events()
+    await event_bus.publish_events()
     assert event_bus._queue.get() == []
 
 def test_unsubscribe(mocker: MockerFixture):

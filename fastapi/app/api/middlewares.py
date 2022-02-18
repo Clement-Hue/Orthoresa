@@ -37,7 +37,7 @@ async def request_validation_handler(request, exc: RequestValidationError):
 
 
 async def open_connexion(request: Request, call_next: RequestResponseEndpoint):
-    with context_initializer():
+    async with context_initializer():
         response = await call_next(request)
         if response.status_code >= 400:
             raise RequestError()

@@ -1,4 +1,4 @@
-from contextlib import contextmanager
+from contextlib import asynccontextmanager
 from datetime import datetime
 from importlib import import_module
 
@@ -9,8 +9,8 @@ from app.core.exceptions import RequestError
 from app.persistences.sqla import db
 
 
-@contextmanager
-def context_initializer():
+@asynccontextmanager
+async def context_initializer():
     """
     Initialize the session and the queue of events and close them at the end
     """
@@ -19,7 +19,7 @@ def context_initializer():
         event_bus.init_queue()
         yield
         db.session.commit()
-        event_bus.publish_events()
+        await event_bus.publish_events()
     except RequestError:
         pass
     finally:

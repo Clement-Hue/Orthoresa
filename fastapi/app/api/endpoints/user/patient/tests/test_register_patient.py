@@ -44,8 +44,8 @@ def test_notif_new_patient(client, db: DBTest, mocker: MockerFixture):
     pat: Patient = db.get_last(Patient)
     emit.assert_called_with("new_patient", {
         "firstname": "Emmanuel", "lastname": "Pierre",
-        "phoneNumber": "", "email": "pierre@hotmail.fr", "isActive": False,
-        "id": pat.id, "rdvDuration": 1800, "pseudo": "Emmanuel Pierre"
+        "phone_number": "", "email": "pierre@hotmail.fr", "is_active": False,
+        "id": pat.id, "rdv_duration": timedelta(seconds=1800), "pseudo": "Emmanuel Pierre"
     }, room=doctor.id)
     assert res.status_code == 201
 
