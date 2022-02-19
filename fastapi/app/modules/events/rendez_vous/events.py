@@ -35,3 +35,10 @@ class ConfirmedRdvDeleted:
 class RdvTaken:
     rdv: RendezVous
     doctor: Doctor
+
+@event
+class RdvCancelled:
+    doctor: Doctor
+    patient: Patient
+    start: datetime
+    reason: str

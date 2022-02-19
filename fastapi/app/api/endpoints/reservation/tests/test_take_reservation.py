@@ -13,7 +13,7 @@ from app.persistences.orm.factories import PatientFactory, DoctorFactory, RdvFac
 def test_not_patient(auth_client):
     doctor = DoctorFactory()
     res = auth_client(doctor).post(fastapi.url_path_for("take_reservation"), json={
-        "start": datetime(2021, 1, 1, hour=10)
+        "start": str(datetime(2021, 1, 1, hour=10))
     })
     assert res.status_code == 403
 

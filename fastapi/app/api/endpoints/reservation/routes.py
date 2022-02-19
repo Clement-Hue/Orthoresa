@@ -4,7 +4,7 @@ from typing import List
 from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import AuthRoute, get_user
-from app.api.endpoints.reservation.schemas import ReservationOutput, ReservationInput
+from app.api.endpoints.reservation.schemas import ReservationOutput, ReservationInput, CancelReservationInput
 from app.core.unit_of_work import uow
 from app.modules.user.patient.models import Patient
 from app.modules.events.rendez_vous import service
@@ -25,8 +25,26 @@ def get_all_reservations(start: datetime = Query(None, description="Return absen
 @router.post("/", response_model=ReservationOutput, status_code=201,
             dependencies=[Depends(AuthRoute(Patient))],
             description="Take a reservation to the patient's doctor. This endpoint is available for an "
-                        "<code>authenticated:patient</code>"
-            )
+                        "<code>authenticated:patient</code>",
+            responses={
+                403: {"description": "If not a doctor"},
+                400: {"description": "If the reservation overlap another event"},
+            })
 def take_reservation(input: ReservationInput, patient: Patient = Depends(get_user)):
     rdv = service.take_rdv(patient=patient, start=input.start)
     return ReservationOutput.serialize(rdv)
+
+@router.delete("/{reservation_id}",  status_code=204,
+             dependencies=[Depends(AuthRoute(Patient))],
+             description="Cancel a reservation to the patient's doctor. A reservation can't be"
+                         "cancelled 48 hours before. This endpoint is available for an "
+                         "<code>authenticated:patient</code>",
+            responses={
+                403: {"description": "If not a doctor"},
+                400: {"description": "If it's too late to cancel the reservation"},
+                404: {"description": "If the reservation doesn't exist"},
+                }
+             )
+def cancel_reservation(reservation_id: int, input: CancelReservationInput, patient: Patient = Depends(get_user)):
+    rdv = uow.rendez_vous.get_by_pk(reservation_id)
+    service.cancel_rdv(rdv, reason=input.reason)

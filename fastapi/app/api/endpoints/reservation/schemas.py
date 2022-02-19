@@ -1,9 +1,12 @@
-from pydantic import Field
+from pydantic import Field, validator
 from datetime import datetime
 
 from app.api.endpoints.schemas import CamelCaseModel
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
+
+class CancelReservationInput(CamelCaseModel):
+    reason: str = Field(..., description="The reason of the cancellation, cannot be empty")
 
 class ReservationInput(CamelCaseModel):
     start: datetime = Field(..., description="The time selected in the time's endpoint list")

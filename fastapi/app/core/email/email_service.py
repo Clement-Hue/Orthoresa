@@ -1,5 +1,3 @@
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 from smtplib import SMTPException
 from typing import Union
 from html2text import html2text
@@ -16,7 +14,10 @@ env = Environment(loader=PackageLoader("app.core.email"), autoescape=select_auto
 
 def send(to: str, template: Union[str, Template], data: dict = None):
     """
-    Send a mail to the email pass as parameter
+    Send a mail MIME multipart to the email pass as parameter with a specific jinja2 template
+    which need a html_body and subject block.
+    The mail is sent by a worker and retry if there is an error during the
+    sending
 
     :param to: email of the recipient
     :param template: template's name or jinja2 template's object
@@ -44,7 +45,8 @@ def send(to: str, template: Union[str, Template], data: dict = None):
 
 def create_email_message(subject, html, to):
     """
-    Create a MIME multipart mail message
+    Create a MIME multipart mail message with a text/plain and
+    text/html parts
 
     :param subject: subject of the message
     :param html: the html part of the mail

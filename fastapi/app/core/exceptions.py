@@ -98,3 +98,8 @@ class UnconfirmedRdv(ApplicationException):
 
 class RequestError(Exception):
     pass
+
+class TooLateCancellation(ApplicationException):
+    def __init__(self):
+        super().__init__(message="Vous ne pouvez annuler un rendez-vous confirmé par votre orthophoniste moins de 48h avant.\
+            Veuillez contacter directement votre orthophoniste", type="cancel.too_late")
