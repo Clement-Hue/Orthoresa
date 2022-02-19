@@ -1,2 +1,3 @@
-from .main import *
-from .auth import *
+import app.api.sockets.auth
+from .main import sio
+

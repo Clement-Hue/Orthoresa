@@ -69,7 +69,7 @@ def update_rendez_vous(rdv_id: int, input: RendezVousUpdateInput, doctor: Doctor
     rdv = uow.rendez_vous.get_by_pk(rdv_id)
     if not doctor.own_rendez_vous(rdv):
         raise Forbidden()
-    service.update_rendez_vous(**input.dict(), rdv=rdv)
+    service.update_rdv(**input.dict(), rdv=rdv)
     return RendezVousOutput.serialize(rdv)
 
 

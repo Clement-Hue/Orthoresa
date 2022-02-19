@@ -5,6 +5,8 @@ from app.api.endpoints.schemas import CamelCaseModel
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
 
+class ReservationInput(CamelCaseModel):
+    start: datetime = Field(..., description="The time selected in the time's endpoint list")
 
 class ReservationOutput(CamelCaseModel):
     start: datetime

@@ -29,3 +29,9 @@ class ConfirmedRdvDeleted:
     patient: Patient
     start: datetime
     reason: str
+
+
+@event
+class RdvTaken:
+    rdv: RendezVous
+    doctor: Doctor

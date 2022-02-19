@@ -16,6 +16,11 @@ class Period:
     end: datetime
 
     def add(self, time: timedelta):
+        """
+        Add time to start and end of the period
+
+        :param time: The time to add
+        """
         return Period(start=self.start + time, end=self.end + time)
 
     def __composite_values__(self):

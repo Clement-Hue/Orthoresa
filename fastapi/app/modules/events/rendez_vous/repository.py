@@ -22,8 +22,8 @@ class RendezVousRepository(BaseRepository, EventRepository):
         :param end: return all which start before this date
         """
         query = db.session.query(self.entity).filter_by(patient=patient)
-        #if start is not None:
-        #    query = query.filter(self.entity.fin > start)
-        #if end is not None:
-        #    query = query.filter(self.entity.debut < end)
+        if start is not None:
+            query = query.filter(self.entity.fin > start)
+        if end is not None:
+            query = query.filter(self.entity.debut < end)
         return query.all()

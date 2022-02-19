@@ -1,6 +1,8 @@
+from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput
+from app.api.sockets import sio
 from app.core import event_bus
 from app.core.email import email_service
-from app.modules.events.rendez_vous.events import RdvConfirmed, StartConfirmedRdvChanged, ConfirmedRdvDeleted
+from app.modules.events.rendez_vous.events import RdvConfirmed, StartConfirmedRdvChanged, ConfirmedRdvDeleted, RdvTaken
 
 
 @event_bus.async_handler(events=RdvConfirmed)
@@ -45,3 +47,8 @@ def send_deleted_rdv_email(e: ConfirmedRdvDeleted):
         "rdv_start": e.start,
         "reason": e.reason
     })
+
+
+@event_bus.async_handler(events=RdvTaken)
+async def notification_rdv_taken(e: RdvTaken):
+    await sio.emit("new_rdv", RendezVousOutput.serialize(e.rdv).dict(), room=e.doctor.id)

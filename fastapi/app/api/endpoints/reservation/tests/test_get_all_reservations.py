@@ -63,3 +63,13 @@ def test_get_all_reservations(auth_client, list_reservations):
             "confirm": reservations[i].confirm,
             "takeBy": reservations[i].take_by
         }
+
+def test_get_all_reservations_between_date(auth_client, list_reservations):
+    patient = PatientFactory()
+    list_reservations(patient)
+    start = datetime(year=2021, month=1,day=1, hour=10, minute=0)
+    end = datetime(year=2021, month=1,day=10, hour=10, minute=0)
+    res = auth_client(patient).get(fastapi.url_path_for("get_all_reservations")
+                                  + f"?start={start.strftime('%Y-%m-%d %H:%M')}&end={end.strftime('%Y-%m-%d %H:%M')}")
+    assert res.status_code == 200
+    assert len(res.json()) == 2

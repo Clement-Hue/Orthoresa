@@ -1,0 +1,104 @@
+from datetime import timedelta, datetime
+
+from pytest_mock import MockerFixture
+
+from app.api.main import fastapi
+from app.api.sockets import sio
+from app.core.test_utils import DBTest, has_type_error
+from app.modules.events.rendez_vous.models import RendezVous
+from app.modules.user.models import UserType
+from app.persistences.orm.factories import PatientFactory, DoctorFactory, RdvFactory, AbsenceFactory
+
+
+def test_not_patient(auth_client):
+    doctor = DoctorFactory()
+    res = auth_client(doctor).post(fastapi.url_path_for("take_reservation"), json={
+        "start": datetime(2021, 1, 1, hour=10)
+    })
+    assert res.status_code == 403
+
+
+def test_take_reservation(auth_client, db: DBTest):
+    rdv_duration = timedelta(minutes=45)
+    patient = PatientFactory(details__rdv_duration=rdv_duration)
+    start = datetime(2021, 1, 1, hour=10)
+    res = auth_client(patient).post(fastapi.url_path_for("take_reservation"), json={
+        "start": str(start)
+    })
+    rdv: RendezVous = db.get_last(RendezVous)
+    assert res.status_code == 201
+    assert rdv.period.start == start
+    assert rdv.period.end == start + rdv_duration
+    assert rdv.comment == ""
+    assert rdv.confirm is False
+    assert rdv.take_by == UserType.Patient
+    assert rdv.doctor == patient.details.doctor
+
+
+def test_take_reservation_response(auth_client, db: DBTest):
+    rdv_duration = timedelta(minutes=15)
+    patient = PatientFactory(details__rdv_duration=rdv_duration)
+    start = datetime(2021, 1, 1, hour=10)
+    res = auth_client(patient).post(fastapi.url_path_for("take_reservation"), json={
+        "start": str(start)
+    })
+    rdv: RendezVous = db.get_last(RendezVous)
+    assert res.status_code == 201
+    assert res.json() == {
+        "id": rdv.id, "start": start.strftime("%Y-%m-%dT%H:%M:%S"),
+        "end": (start + rdv_duration).strftime("%Y-%m-%dT%H:%M:%S"),
+        "confirm": False, "takeBy": UserType.Patient
+    }
+
+def test_overlap_rdv(auth_client):
+    patient = PatientFactory()
+    RdvFactory(
+        period__start=datetime(year=2021, month=1,
+                       day=1, hour=10, minute=0),
+        period__end=datetime(year=2021, month=1,
+                     day=1, hour=10, minute=20),
+        patient__details__doctor=patient.details.doctor
+    )
+    res = auth_client(patient).post(fastapi.url_path_for("take_reservation"), json={
+        "start": str(datetime(year=2021, month=1, day=1, hour=10, minute=10))
+    })
+    assert res.status_code == 400
+    assert has_type_error(res, "overlap.rdv")
+
+
+def test_overlap_abs(auth_client):
+    patient = PatientFactory()
+    AbsenceFactory(
+        period__start=datetime(year=2021, month=1,
+                       day=1, hour=10, minute=0),
+        period__end=datetime(year=2021, month=1,
+                     day=1, hour=10, minute=20),
+        doctor=patient.details.doctor
+    )
+    res = auth_client(patient).post(fastapi.url_path_for("take_reservation"), json={
+        "start": str(datetime(year=2021, month=1, day=1, hour=10, minute=10)),
+    })
+    assert res.status_code == 400
+    assert has_type_error(res, "overlap.abs")
+
+
+def test_take_reservation_notification(auth_client, db: DBTest, mocker: MockerFixture):
+    patient = PatientFactory()
+    start = datetime(2021, 1, 1, hour=10)
+    emit = mocker.patch.object(sio, "emit")
+    res = auth_client(patient).post(fastapi.url_path_for("take_reservation"), json={
+        "start": str(start)
+    })
+    rdv: RendezVous = db.get_last(RendezVous)
+    assert res.status_code == 201
+    emit.assert_called_with("new_rdv", {
+        "id": rdv.id, "start": start,
+        "end": (start + patient.details.rdv_duration),
+        "confirm": False, "take_by": UserType.Patient,
+        "comment": "",
+        "patient": {
+            "id": patient.id,
+            "pseudo": patient.details.pseudo
+        }
+    }, room=patient.details.doctor.id)
+

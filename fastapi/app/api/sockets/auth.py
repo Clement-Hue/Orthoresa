@@ -21,7 +21,6 @@ def connect(sid, environ, auth):
         raise ConnectionRefusedError("invalid token") from e
     return True
 
-
 @sio.event
 async def custom(sid , data):
     print("received", data)
