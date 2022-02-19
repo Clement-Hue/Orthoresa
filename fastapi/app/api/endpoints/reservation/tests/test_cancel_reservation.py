@@ -111,7 +111,7 @@ def test_cancel_reservation_notification(auth_client, mocker: MockerFixture):
             "reason": reason
         })
     assert res.status_code == 204
-    emit.assert_called_with("delete_rdv", {
+    emit.assert_called_with("deleted_rdv", {
         "id": rdv.id, "start": rdv.period.start,
         "end": rdv.period.end,
         "confirm": False, "take_by": UserType.Doctor,

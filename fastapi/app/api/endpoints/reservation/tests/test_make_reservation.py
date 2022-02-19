@@ -12,17 +12,17 @@ from app.persistences.orm.factories import PatientFactory, DoctorFactory, RdvFac
 
 def test_not_patient(auth_client):
     doctor = DoctorFactory()
-    res = auth_client(doctor).post(fastapi.url_path_for("take_reservation"), json={
+    res = auth_client(doctor).post(fastapi.url_path_for("make_reservation"), json={
         "start": str(datetime(2021, 1, 1, hour=10))
     })
     assert res.status_code == 403
 
 
-def test_take_reservation(auth_client, db: DBTest):
+def test_make_reservation(auth_client, db: DBTest):
     rdv_duration = timedelta(minutes=45)
     patient = PatientFactory(details__rdv_duration=rdv_duration)
     start = datetime(2021, 1, 1, hour=10)
-    res = auth_client(patient).post(fastapi.url_path_for("take_reservation"), json={
+    res = auth_client(patient).post(fastapi.url_path_for("make_reservation"), json={
         "start": str(start)
     })
     rdv: RendezVous = db.get_last(RendezVous)
@@ -35,11 +35,11 @@ def test_take_reservation(auth_client, db: DBTest):
     assert rdv.doctor == patient.details.doctor
 
 
-def test_take_reservation_response(auth_client, db: DBTest):
+def test_make_reservation_response(auth_client, db: DBTest):
     rdv_duration = timedelta(minutes=15)
     patient = PatientFactory(details__rdv_duration=rdv_duration)
     start = datetime(2021, 1, 1, hour=10)
-    res = auth_client(patient).post(fastapi.url_path_for("take_reservation"), json={
+    res = auth_client(patient).post(fastapi.url_path_for("make_reservation"), json={
         "start": str(start)
     })
     rdv: RendezVous = db.get_last(RendezVous)
@@ -59,7 +59,7 @@ def test_overlap_rdv(auth_client):
                      day=1, hour=10, minute=20),
         patient__details__doctor=patient.details.doctor
     )
-    res = auth_client(patient).post(fastapi.url_path_for("take_reservation"), json={
+    res = auth_client(patient).post(fastapi.url_path_for("make_reservation"), json={
         "start": str(datetime(year=2021, month=1, day=1, hour=10, minute=10))
     })
     assert res.status_code == 400
@@ -75,18 +75,18 @@ def test_overlap_abs(auth_client):
                      day=1, hour=10, minute=20),
         doctor=patient.details.doctor
     )
-    res = auth_client(patient).post(fastapi.url_path_for("take_reservation"), json={
+    res = auth_client(patient).post(fastapi.url_path_for("make_reservation"), json={
         "start": str(datetime(year=2021, month=1, day=1, hour=10, minute=10)),
     })
     assert res.status_code == 400
     assert has_type_error(res, "overlap.abs")
 
 
-def test_take_reservation_notification(auth_client, db: DBTest, mocker: MockerFixture):
+def test_make_reservation_notification(auth_client, db: DBTest, mocker: MockerFixture):
     patient = PatientFactory()
     start = datetime(2021, 1, 1, hour=10)
     emit = mocker.patch.object(sio, "emit")
-    res = auth_client(patient).post(fastapi.url_path_for("take_reservation"), json={
+    res = auth_client(patient).post(fastapi.url_path_for("make_reservation"), json={
         "start": str(start)
     })
     rdv: RendezVous = db.get_last(RendezVous)

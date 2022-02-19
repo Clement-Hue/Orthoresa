@@ -24,13 +24,13 @@ def get_all_reservations(start: datetime = Query(None, description="Return absen
 
 @router.post("/", response_model=ReservationOutput, status_code=201,
             dependencies=[Depends(AuthRoute(Patient))],
-            description="Take a reservation to the patient's doctor. This endpoint is available for an "
+            description="Make a reservation to the patient's doctor. This endpoint is available for an "
                         "<code>authenticated:patient</code>",
             responses={
                 403: {"description": "If not a doctor"},
                 400: {"description": "If the reservation overlap another event"},
             })
-def take_reservation(input: ReservationInput, patient: Patient = Depends(get_user)):
+def make_reservation(input: ReservationInput, patient: Patient = Depends(get_user)):
     rdv = service.take_rdv(patient=patient, start=input.start)
     return ReservationOutput.serialize(rdv)
 
