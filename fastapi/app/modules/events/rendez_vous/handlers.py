@@ -2,7 +2,7 @@ from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput
 from app.api.sockets import sio
 from app.core import event_bus
 from app.core.email import email_service
-from app.modules.events.rendez_vous.events import RdvConfirmed, StartConfirmedRdvChanged, ConfirmedRdvDeleted, RdvTaken, \
+from app.modules.events.rendez_vous.events import RdvConfirmed, ConfirmedRdvChanged, RdvDeleted, RdvTaken, \
     RdvCancelled
 
 
@@ -18,11 +18,11 @@ def send_confirmed_rdv_mail(e: RdvConfirmed):
                        })
 
 
-@event_bus.async_handler(events=StartConfirmedRdvChanged)
-def send_start_changed_confirmed_rdv_mail(e: StartConfirmedRdvChanged):
+@event_bus.async_handler(events=ConfirmedRdvChanged)
+def send_start_changed_confirmed_rdv_mail(e: ConfirmedRdvChanged):
     patient = e.rdv.patient
     doctor = e.rdv.doctor
-    email_service.send(to=patient.email, template="start_confirmed_rdv_changed.html", data={
+    email_service.send(to=patient.email, template="confirmed_rdv_changed.html", data={
         "doctor": {
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },
@@ -35,23 +35,32 @@ def send_start_changed_confirmed_rdv_mail(e: StartConfirmedRdvChanged):
     })
 
 
-@event_bus.async_handler(events=ConfirmedRdvDeleted)
-def send_deleted_rdv_mail(e: ConfirmedRdvDeleted):
-    email_service.send(to=e.patient.email, template="deleted_confirmed_rdv_email.html", data={
-        "patient": {
-            "firstname": e.patient.firstname,
-            "lastname": e.patient.lastname
-        }, "doctor": {
-            "firstname": e.doctor.firstname,
-            "lastname": e.doctor.lastname
-        },
-        "rdv_start": e.start,
-        "reason": e.reason
-    })
+@event_bus.async_handler(events=RdvDeleted)
+def send_deleted_rdv_mail(e: RdvDeleted):
+    if e.rdv.confirm is True:
+        email_service.send(to=e.patient.email, template="deleted_rdv_email.html", data={
+            "patient": {
+                "firstname": e.patient.firstname,
+                "lastname": e.patient.lastname
+            }, "doctor": {
+                "firstname": e.doctor.firstname,
+                "lastname": e.doctor.lastname
+            },
+            "rdv_start": e.rdv.period.start,
+            "reason": e.reason
+        })
 
-@event_bus.async_handler(events=RdvTaken)
+@event_bus.async_handler(events=RdvCancelled)
 def send_rdv_cancelled_mail(e: RdvCancelled):
-    pass
+    if e.rdv.confirm is True:
+        email_service.send(to=e.doctor.email, template="cancelled_rdv_email.html", data={
+            "patient": {
+                "firstname": e.patient.firstname,
+                "lastname": e.patient.lastname
+            },
+            "rdv_start": e.rdv.period.start,
+            "reason": e.reason
+        })
 
 @event_bus.async_handler(events=RdvTaken)
 async def notification_rdv_taken(e: RdvTaken):
@@ -59,4 +68,4 @@ async def notification_rdv_taken(e: RdvTaken):
 
 @event_bus.async_handler(events=RdvCancelled)
 async def notification_rdv_cancelled(e: RdvCancelled):
-    pass
+    await sio.emit("delete_rdv", {**RendezVousOutput.serialize(e.rdv).dict(), "reason": e.reason}, room=e.doctor.id)

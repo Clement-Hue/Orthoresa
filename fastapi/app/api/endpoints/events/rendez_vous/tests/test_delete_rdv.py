@@ -40,7 +40,7 @@ def test_delete_rdv(auth_client, mocker: MockerFixture, db: DBTest):
     })
     assert db.get(RendezVous, rdv.id) is None
     assert res.status_code == 204
-    send.assert_called_with(to=patient.email, template="deleted_confirmed_rdv_email.html", data={
+    send.assert_called_with(to=patient.email, template="deleted_rdv_email.html", data={
         "patient": {
             "firstname": patient.firstname,
             "lastname": patient.lastname

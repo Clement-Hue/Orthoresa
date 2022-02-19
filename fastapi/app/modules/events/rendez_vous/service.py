@@ -4,7 +4,7 @@ from app.core import event_bus
 from app.core.exceptions import TooLateCancellation
 from app.core.unit_of_work import uow
 from app.modules.events.models import Period
-from app.modules.events.rendez_vous.events import StartConfirmedRdvChanged, ConfirmedRdvDeleted, RdvTaken, RdvCancelled
+from app.modules.events.rendez_vous.events import ConfirmedRdvChanged, RdvDeleted, RdvTaken, RdvCancelled
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
 from app.modules.user.patient.models import Patient
@@ -24,18 +24,20 @@ def create_rdv(patient:Patient, start: datetime, end: datetime, comment: str,
 def update_rdv(rdv: RendezVous, start: datetime, end: datetime, comment: str,
                confirm: bool, reason: str):
     if rdv.confirm and rdv.period.start != start:
-        event_bus.emit(StartConfirmedRdvChanged(rdv=rdv, reason=reason,
-                                                new_start=start,
-                                                old_start=rdv.period.start))
+        event_bus.emit(ConfirmedRdvChanged(rdv=rdv, reason=reason,
+                                           new_start=start,
+                                           old_start=rdv.period.start))
     rdv.period = Period(start=start, end=end)
     rdv.comment = comment
     rdv.confirm = confirm
 
 
 def delete_rdv(rdv: RendezVous, reason: str):
+    """
+    A doctor delete a rendez-vous
+    """
     uow.delete(rdv)
-    if rdv.confirm:
-        event_bus.emit(ConfirmedRdvDeleted(doctor=rdv.doctor, patient=rdv.patient, reason=reason, start=rdv.period.start))
+    event_bus.emit(RdvDeleted(doctor=rdv.doctor, patient=rdv.patient, reason=reason, rdv=rdv))
 
 
 def take_rdv(patient: Patient, start: datetime):
@@ -58,4 +60,4 @@ def cancel_rdv(rdv: RendezVous, reason: str):
         raise TooLateCancellation()
     uow.delete(rdv)
     event_bus.emit(RdvCancelled(patient=rdv.patient, doctor=rdv.doctor,
-                                start=rdv.period.start, reason=reason))
+                                rdv=rdv, reason=reason))

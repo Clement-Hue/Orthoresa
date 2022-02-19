@@ -1,10 +1,14 @@
 from datetime import datetime, timedelta
 
 from freezegun import freeze_time
+from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
+from app.api.sockets import sio
+from app.core.email import email_service
 from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.rendez_vous.models import RendezVous
+from app.modules.user.models import UserType
 from app.persistences.orm.factories import PatientFactory, RdvFactory, DoctorFactory
 
 
@@ -41,41 +45,39 @@ def test_cancel_rdv(auth_client, db: DBTest):
     assert db.get(RendezVous, rdv.id) is None
 
 
-#@pytest.mark.django_db
-#def test_cancel_email(patient1_ortho1_client, patient1_ortho1, ortho_1,
-#                      mocker: MockerFixture):
-#    rdv = RdvFactory(patient=patient1_ortho1, confirme=True,
-#                     debut=datetime.now(tz=pytz.UTC) + timedelta(weeks=1))
-#    send = mocker.patch.object(RendezVousCanceled, "send")
-#    email = mocker.patch.object(RendezVousCanceled, "__init__",
-#                                return_value=None)
-#    raison = "empéchement"
-#    res = patient1_ortho1_client.delete(
-#        reverse("reservation-detail", args=[rdv.id]), {
-#            "raison": raison
-#        })
-#    assert res.status_code == 204
-#    send.assert_called_with(to=[ortho_1.email])
-#    email.assert_called_with(context={
-#        "patient": rdv.patient,
-#        "date_rdv": rdv.debut,
-#        "raison": raison
-#    })
-#
-#
-#@pytest.mark.django_db
-#def test_cancel_email_non_send(patient1_ortho1_client, patient1_ortho1,
-#                               mocker: MockerFixture):
-#    rdv = RdvFactory(patient=patient1_ortho1, confirme=False,
-#                     debut=datetime.now(tz=pytz.UTC) + timedelta(weeks=1))
-#    send = mocker.patch.object(RendezVousCanceled, "send")
-#    res = patient1_ortho1_client.delete(
-#        reverse("reservation-detail", args=[rdv.id]), {
-#            "raison": ""
-#        })
-#    assert res.status_code == 204
-#    send.assert_not_called()
-#
+def test_cancel_mail(auth_client, mocker: MockerFixture):
+    patient = PatientFactory()
+    send = mocker.patch.object(email_service, "send")
+    rdv = RdvFactory(patient=patient, confirm=True,
+                     period__start=datetime.utcnow() + timedelta(weeks=1))
+    reason = "empéchement"
+    res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
+                                      ,json={
+            "reason": reason
+        })
+    assert res.status_code == 204
+    send.assert_called_with(to=rdv.doctor.email, template="cancelled_rdv_email.html",data={
+        "patient": {
+            "firstname": patient.firstname,
+            "lastname": patient.lastname
+        },
+        "rdv_start": rdv.period.start,
+        "reason": reason
+    })
+
+
+def test_not_send_mail_rdv_not_confirmed(auth_client, mocker: MockerFixture):
+    patient = PatientFactory()
+    send = mocker.patch.object(email_service, "send")
+    rdv = RdvFactory(patient=patient, confirm=False,
+                     period__start=datetime.utcnow() + timedelta(weeks=1))
+    res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
+                                      ,json={
+            "reason": "empéchement"
+        })
+    assert res.status_code == 204
+    send.assert_not_called()
+
 @freeze_time("2021-01-01")
 def test_too_late_cancel(auth_client):
     patient = PatientFactory()
@@ -98,26 +100,25 @@ def test_can_cancel_late_if_not_confirmed(auth_client):
         })
     assert res.status_code == 204
 
-#
-#@pytest.mark.django_db(transaction=True)
-#@pytest.mark.asyncio
-#async def test_cancel_rdv_socket(patient1_ortho1_client, patient1_ortho1,
-#                                 ortho_1_socket: WebsocketCommunicator,
-#                                 ortho_1):
-#    await ortho_1_socket.connect()
-#    rdv = await sync_to_async(RdvFactory)(patient=patient1_ortho1)
-#    raison = "empéchement"
-#    await sync_to_async(patient1_ortho1_client.delete)(
-#        reverse("reservation-detail", args=[rdv.id]), {
-#            "raison": raison
-#        })
-#    data = {}
-#    while data.get("event") != RDV_CANCELED:
-#        data = await ortho_1_socket.receive_json_from()
-#    assert data['id'] == rdv.id
-#    assert data["debut"] == rdv.debut.strftime("%Y-%m-%dT%H:%M:%SZ")
-#    assert data['confirme'] == rdv.confirme
-#    assert data['pseudo'] == patient1_ortho1.details.pseudo
-#    assert data['raison'] == raison
-#    await ortho_1_socket.disconnect()
-#
+
+def test_cancel_reservation_notification(auth_client, mocker: MockerFixture):
+    patient = PatientFactory()
+    rdv = RdvFactory(patient=patient)
+    emit = mocker.patch.object(sio, "emit")
+    reason = "empéchement"
+    res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
+                                      ,json={
+            "reason": reason
+        })
+    assert res.status_code == 204
+    emit.assert_called_with("delete_rdv", {
+        "id": rdv.id, "start": rdv.period.start,
+        "end": rdv.period.end,
+        "confirm": False, "take_by": UserType.Doctor,
+        "comment": "",
+        "patient": {
+            "id": patient.id,
+            "pseudo": patient.details.pseudo
+        },
+        "reason": reason
+    }, room=rdv.doctor.id)

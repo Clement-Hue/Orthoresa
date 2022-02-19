@@ -1,4 +1,5 @@
-
+import sys
+print(sys.argv[1])
 async def test():
     return 10
 

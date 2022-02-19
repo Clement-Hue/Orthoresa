@@ -16,7 +16,7 @@ class RdvConfirmed:
 
 
 @event
-class StartConfirmedRdvChanged:
+class ConfirmedRdvChanged:
     rdv: RendezVous
     reason: str
     new_start: datetime
@@ -24,10 +24,10 @@ class StartConfirmedRdvChanged:
 
 
 @event
-class ConfirmedRdvDeleted:
+class RdvDeleted:
     doctor: Doctor
     patient: Patient
-    start: datetime
+    rdv: RendezVous
     reason: str
 
 
@@ -38,7 +38,7 @@ class RdvTaken:
 
 @event
 class RdvCancelled:
+    rdv: RendezVous
     doctor: Doctor
     patient: Patient
-    start: datetime
     reason: str

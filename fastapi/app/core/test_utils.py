@@ -7,6 +7,7 @@ import asyncio
 import pytest
 from fastapi import FastAPI
 from fastapi.openapi.models import Response
+from sqlalchemy.orm import Session
 
 from app.api.sockets import sio
 from app.api.main import fastapi
@@ -38,7 +39,7 @@ def not_raises(exception):
 
 class DBTest:
     def __init__(self, sqla_session):
-        self.session = sqla_session
+        self.session: Session = sqla_session
 
     def commit(self):
         self.session.commit()
