@@ -68,4 +68,4 @@ async def notification_rdv_taken(e: RdvTaken):
 
 @event_bus.async_handler(events=RdvCancelled)
 async def notification_rdv_cancelled(e: RdvCancelled):
-    await sio.emit("deleted_rdv", {**RendezVousOutput.serialize(e.rdv).dict(), "reason": e.reason}, room=e.doctor.id)
+    await sio.emit("cancelled_rdv", {**RendezVousOutput.serialize(e.rdv).dict(), "reason": e.reason}, room=e.doctor.id)

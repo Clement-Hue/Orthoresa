@@ -14,7 +14,10 @@ router = APIRouter()
 @router.get("/", response_model=List[ReservationOutput],
             dependencies=[Depends(AuthRoute(Patient))],
             description="Get all reservations of a patient. This endpoint is available for an "
-                        "<code>authenticated:patient</code>"
+                        "<code>authenticated:patient</code>",
+            responses={
+                403: {"description": "If not a patient"},
+                }
             )
 def get_all_reservations(start: datetime = Query(None, description="Return absences ending after this date"),
                         end: datetime = Query(None, description="Return absences starting before this date"),
@@ -27,7 +30,7 @@ def get_all_reservations(start: datetime = Query(None, description="Return absen
             description="Make a reservation to the patient's doctor. This endpoint is available for an "
                         "<code>authenticated:patient</code>",
             responses={
-                403: {"description": "If not a doctor"},
+                403: {"description": "If not a patient"},
                 400: {"description": "If the reservation overlap another event"},
             })
 def make_reservation(input: ReservationInput, patient: Patient = Depends(get_user)):
@@ -40,7 +43,7 @@ def make_reservation(input: ReservationInput, patient: Patient = Depends(get_use
                          "cancelled 48 hours before. This endpoint is available for an "
                          "<code>authenticated:patient</code>",
             responses={
-                403: {"description": "If not a doctor"},
+                403: {"description": "If not a patient"},
                 400: {"description": "If it's too late to cancel the reservation"},
                 404: {"description": "If the reservation doesn't exist"},
                 }
