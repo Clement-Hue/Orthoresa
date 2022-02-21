@@ -51,3 +51,13 @@ def make_reservation(input: ReservationInput, patient: Patient = Depends(get_use
 def cancel_reservation(reservation_id: int, input: CancelReservationInput, patient: Patient = Depends(get_user)):
     rdv = uow.rendez_vous.get_by_pk(reservation_id)
     service.cancel_rdv(rdv, reason=input.reason)
+
+@router.get("/schedules", dependencies=[Depends(AuthRoute(Patient))],
+               description="Get list of schedule of the patient's doctor to be able to make "
+                           "reservation afterwards. This endpoint is available for an "
+                           "<code>authenticated:patient</code>",
+               responses={
+                   403: {"description": "If not a patient"},
+               })
+def get_schedules(patient: Patient = Depends(get_user)):
+    return service.get_schedules(patient=patient, doctor=patient.details.doctor)

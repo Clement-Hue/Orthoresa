@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import time
+from datetime import time, datetime
 from typing import List, TYPE_CHECKING
 
 from app.core.utils import Composite
@@ -44,6 +44,17 @@ class Schedule:
         self.start_break = start_break
         self.end_break = end_break
 
+    def start_date(self, date: datetime):
+        return date.replace(hour=self.start.hour, minute=self.start.minute)
+
+    def end_date(self, date: datetime):
+        return date.replace(hour=self.end.hour, minute=self.end.minute)
+
+    def start_break_date(self, date: datetime):
+        return date.replace(hour=self.start_break.hour, minute=self.start_break.minute)
+
+    def end_break_date(self, date: datetime):
+        return date.replace(hour=self.end_break.hour, minute=self.end_break.minute)
 
 @dataclass
 class DaysSetting(Composite):
@@ -53,12 +64,25 @@ class DaysSetting(Composite):
     thursday: Schedule
     friday: Schedule
     saturday: Schedule
-    doctor: Schedule = None
 
     def __composite_values__(self):
         return self.monday, self.tuesday, self.wednesday, self.thursday, self.friday, \
                self.saturday
 
+    def get_day_setting(self, weekday: int):
+        """
+        Retrieve the day's setting base on the weekday
+
+        :param weekday: The number of the weekday: monday: 0 - sunday: 6
+        """
+        match weekday:
+            case 0: return self.monday
+            case 1: return self.tuesday
+            case 2: return self.wednesday
+            case 3: return self.thursday
+            case 4: return self.friday
+            case 5: return self.saturday
+            case _: return None
 
 class Setting:
     def __init__(self, nb_open_week: int, days: DaysSetting, doctor: Doctor = None):

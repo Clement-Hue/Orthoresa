@@ -3,7 +3,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import InternalError
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy_utils import drop_database, create_database, database_exists
+from sqlalchemy_utils import drop_database, database_exists, create_database
 
 from starlette.testclient import TestClient
 
