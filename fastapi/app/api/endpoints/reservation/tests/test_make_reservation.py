@@ -1,4 +1,4 @@
-from datetime import timedelta, datetime
+from datetime import timedelta, datetime, timezone
 
 from pytest_mock import MockerFixture
 
@@ -21,7 +21,7 @@ def test_not_patient(auth_client):
 def test_make_reservation(auth_client, db: DBTest):
     rdv_duration = timedelta(minutes=45)
     patient = PatientFactory(details__rdv_duration=rdv_duration)
-    start = datetime(2021, 1, 1, hour=10)
+    start = datetime(2021, 1, 1, hour=10, tzinfo=timezone.utc)
     res = auth_client(patient).post(fastapi.url_path_for("make_reservation"), json={
         "start": str(start)
     })
@@ -84,7 +84,7 @@ def test_overlap_abs(auth_client):
 
 def test_make_reservation_notification(auth_client, db: DBTest, mocker: MockerFixture):
     patient = PatientFactory()
-    start = datetime(2021, 1, 1, hour=10)
+    start = datetime(2021, 1, 1, hour=10, tzinfo=timezone.utc)
     emit = mocker.patch.object(sio, "emit")
     res = auth_client(patient).post(fastapi.url_path_for("make_reservation"), json={
         "start": str(start)

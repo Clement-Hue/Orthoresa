@@ -72,6 +72,6 @@ def test_get_abs_with_limit(auth_client, list_abs):
     assert len(datas) == 3
     for data, abs in zip(datas, list_abs):
         assert data['id'] == abs.id
-        assert data['start'] == abs.period.start.strftime("%Y-%m-%dT%H:%M:%S")
-        assert data['end'] == abs.period.end.strftime("%Y-%m-%dT%H:%M:%S")
+        assert data['start'] == abs.period.start.isoformat()
+        assert data['end'] == abs.period.end.isoformat()
         assert data['reason'] == abs.reason

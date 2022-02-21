@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from pytest_mock import MockerFixture
 
@@ -18,8 +18,8 @@ def test_not_a_doctor(auth_client):
 def test_create_rdv(auth_client, db: DBTest):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    start = datetime(2021, 1, 1, hour=10)
-    end = datetime(2021, 1, 1, hour=10, minute=20)
+    start = datetime(2021, 1, 1, hour=10, tzinfo=timezone.utc)
+    end = datetime(2021, 1, 1, hour=10, minute=20, tzinfo=timezone.utc)
     res = auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(start), "end": str(end),
         "comment": "a comment", "patient": patient.id,
@@ -97,8 +97,8 @@ def test_send_confirmed_rdv_mail(auth_client, mocker: MockerFixture):
     send = mocker.patch.object(email_service, "send")
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    start = datetime(2021, 1, 1, hour=10, minute=0)
-    end = datetime(2021, 1, 1, hour=10, minute=20)
+    start = datetime(2021, 1, 1, hour=10, minute=0, tzinfo=timezone.utc)
+    end = datetime(2021, 1, 1, hour=10, minute=20, tzinfo=timezone.utc)
     auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(start), "end": str(end),
         "comment": "un commentaire", "patient": patient.id,

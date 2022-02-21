@@ -77,10 +77,8 @@ def test_get_all_rdv_of_doctor(auth_client, list_rdv_doctor):
     for i in range(len(data)):
         assert len(data[i]) == 7
         assert data[i]['id'] == list_rdv[i].id
-        assert data[i]['start'] == list_rdv[i].period.start.strftime(
-            "%Y-%m-%dT%H:%M:%S")
-        assert data[i]['end'] == list_rdv[i].period.end.strftime(
-            "%Y-%m-%dT%H:%M:%S")
+        assert data[i]['start'] == list_rdv[i].period.start.isoformat()
+        assert data[i]['end'] == list_rdv[i].period.end.isoformat()
         assert data[i]['comment'] == list_rdv[i].comment
         assert data[i]['confirm'] == list_rdv[i].confirm
         assert data[i]['takeBy'] == list_rdv[i].take_by

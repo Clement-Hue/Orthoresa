@@ -47,10 +47,8 @@ def test_renew_abs(auth_client, db: DBTest):
         assert absences[i].period.start == abs.period.start + timedelta(days=7 * (i + 1))
         assert absences[i].period.end == abs.period.end + timedelta(days=7 * (i + 1))
         assert absences[i].reason == abs.reason
-        assert datetime.strptime(data[i]['start'], "%Y-%m-%dT%H:%M:%S") \
-               == abs.period.start + timedelta(days=7 * (i + 1))
-        assert datetime.strptime(data[i]['end'], "%Y-%m-%dT%H:%M:%S") \
-               == abs.period.end + timedelta(days=7 * (i + 1))
+        assert data[i]['start'] == (abs.period.start + timedelta(days=7 * (i + 1))).isoformat()
+        assert data[i]['end'] == (abs.period.end + timedelta(days=7 * (i + 1))).isoformat()
         assert data[i]['reason'] == abs.reason
         assert data[i]['id']
 

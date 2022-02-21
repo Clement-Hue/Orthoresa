@@ -13,8 +13,9 @@ class Duration(types.TypeDecorator):
         return timedelta(microseconds=value)
 
 
-class DateTime(types.TypeDecorator):
+class TZDateTime(types.TypeDecorator):
     impl = types.DateTime
+    cache_ok = True
 
     def process_bind_param(self, value: datetime, dialect):
         """
@@ -29,6 +30,4 @@ class DateTime(types.TypeDecorator):
         """
         Retrieve datetime from db and add utc timezone
         """
-        if value is None:
-            return value
-        return value.replace(tzinfo=timezone.utc)
+        return value if value is None else value.replace(tzinfo=timezone.utc)

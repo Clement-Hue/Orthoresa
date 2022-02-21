@@ -56,10 +56,8 @@ def test_get_all_reservations(auth_client, list_reservations):
     for i in range(len(data)):
         assert data[i] == {
             "id": reservations[i].id,
-            "start": reservations[i].period.start.strftime(
-            "%Y-%m-%dT%H:%M:%S"),
-            "end": reservations[i].period.end.strftime(
-            "%Y-%m-%dT%H:%M:%S"),
+            "start": reservations[i].period.start.isoformat(),
+            "end": reservations[i].period.end.isoformat(),
             "confirm": reservations[i].confirm,
             "takeBy": reservations[i].take_by
         }

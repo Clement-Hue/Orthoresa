@@ -41,8 +41,8 @@ def test_get_rdv_as_doctor(auth_client):
     data = res.json()
     assert res.status_code == 200
     assert data['id']
-    assert datetime.strptime(data['start'], "%Y-%m-%dT%H:%M:%S") == rdv.period.start
-    assert datetime.strptime(data['end'], "%Y-%m-%dT%H:%M:%S") == rdv.period.end
+    assert data['start'] == rdv.period.start.isoformat()
+    assert data['end'] == rdv.period.end.isoformat()
     assert data["patient"]['id'] == rdv.patient.id
     assert data['patient']["pseudo"] == rdv.patient.details.pseudo
     assert data["takeBy"] == rdv.take_by.value

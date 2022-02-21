@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from pytest_mock import MockerFixture
 
@@ -42,8 +42,8 @@ def test_update_rdv(auth_client, db: DBTest):
                      period__start=datetime(year=2021, month=1, day=1, hour=10,
                                     minute=0),
                      period__end=datetime(year=2021, month=1, day=1, hour=10, minute=20))
-    start = datetime(year=2021, month=1, day=1, hour=9, minute=50)
-    end = datetime(year=2021, month=1, day=1, hour=10, minute=10)
+    start = datetime(year=2021, month=1, day=1, hour=9, minute=50, tzinfo=timezone.utc)
+    end = datetime(year=2021, month=1, day=1, hour=10, minute=10, tzinfo=timezone.utc)
     res = auth_client(doctor).put(fastapi.url_path_for("update_rendez_vous",rdv_id=rdv.id), json={
         "start": str(start), "end": str(end),
         "comment": "un commentaire", "confirm": True
@@ -132,8 +132,8 @@ def test_overlap_abs(auth_client):
 def test_mail_rdv_confirmed(auth_client, mocker: MockerFixture):
     send = mocker.patch.object(email_service, "send")
     doctor = DoctorFactory()
-    start = datetime(2021, 1, 1, 11, 0)
-    end = datetime(2021, 1, 1, 11, 20)
+    start = datetime(2021, 1, 1, 11, 0, tzinfo=timezone.utc)
+    end = datetime(2021, 1, 1, 11, 20, tzinfo=timezone.utc)
     patient = PatientFactory(details__doctor=doctor)
     rdv = RdvFactory( patient=patient, confirm=False)
     auth_client(doctor).put(fastapi.url_path_for("update_rendez_vous", rdv_id=rdv.id), json={
@@ -156,12 +156,12 @@ def test_mail_rdv_confirmed(auth_client, mocker: MockerFixture):
 def test_mail_change_rdv(auth_client, mocker: MockerFixture):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    old_start = datetime(2021, 1, 1, 10, 0)
+    old_start = datetime(2021, 1, 1, 10, 0, tzinfo=timezone.utc)
     rdv = RdvFactory(patient=patient, confirm=True,
                      period__start=old_start)
     send = mocker.patch.object(email_service, "send")
-    start = datetime(2021, 1, 1, 11, 0)
-    end = datetime(2021, 1, 1, 11, 20)
+    start = datetime(2021, 1, 1, 11, 0, tzinfo=timezone.utc)
+    end = datetime(2021, 1, 1, 11, 20, tzinfo=timezone.utc)
     auth_client(doctor).put(fastapi.url_path_for("update_rendez_vous", rdv_id=rdv.id), json={
         "start": str(start), "end": str(end),
         "comment": "un commentaire", "reason": "vacance",

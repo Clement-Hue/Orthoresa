@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from freezegun import freeze_time
 from pytest_mock import MockerFixture
@@ -49,7 +49,7 @@ def test_cancel_mail(auth_client, mocker: MockerFixture):
     patient = PatientFactory()
     send = mocker.patch.object(email_service, "send")
     rdv = RdvFactory(patient=patient, confirm=True,
-                     period__start=datetime.utcnow() + timedelta(weeks=1))
+                     period__start=datetime.now(tz=timezone.utc) + timedelta(weeks=1))
     reason = "empéchement"
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
                                       ,json={

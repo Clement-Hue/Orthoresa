@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytz
 
@@ -17,8 +17,8 @@ def test_forbidden_if_non_doctor(auth_client):
 
 def test_create_abs(auth_client, db: DBTest):
     doctor = DoctorFactory()
-    start = datetime(2021, 1, 1, hour=10)
-    end = datetime(2021, 1, 1, hour=10, minute=20)
+    start = datetime(2021, 1, 1, hour=10, tzinfo=timezone.utc)
+    end = datetime(2021, 1, 1, hour=10, minute=20, tzinfo=timezone.utc)
     res = auth_client(doctor).post(fastapi.url_path_for("create_absence"), json={
         "start": str(start), "end": str(end),
         "reason": "vacance", "doctor": doctor.id
@@ -31,8 +31,8 @@ def test_create_abs(auth_client, db: DBTest):
     assert abs.reason == "vacance"
     assert data == {
         "id": abs.id,
-        "start": abs.period.start.strftime("%Y-%m-%dT%H:%M:%S"),
-        "end": abs.period.end.strftime("%Y-%m-%dT%H:%M:%S"),
+        "start": abs.period.start.isoformat(),
+        "end": abs.period.end.isoformat(),
         "reason": abs.reason
     }
 

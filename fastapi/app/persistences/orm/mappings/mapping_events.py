@@ -1,4 +1,4 @@
-from sqlalchemy import Table, Column, Integer, DateTime, String, ForeignKey, \
+from sqlalchemy import Table, Column, Integer, String, ForeignKey, \
     Text, Boolean, Enum
 from sqlalchemy.orm import relationship, composite
 
@@ -10,13 +10,14 @@ from app.modules.user.models import UserType
 from app.modules.user.patient.models import Patient
 from app.persistences.orm.mappings.mapping_user import details_table
 from app.persistences.orm.registry import mapper_registry
+from app.persistences.orm.types import TZDateTime
 
 absence_table = Table(
     'absence',
     mapper_registry.metadata,
     Column('id', Integer, primary_key=True),
-    Column('debut', DateTime()),
-    Column('fin', DateTime()),
+    Column('debut', TZDateTime()),
+    Column('fin', TZDateTime()),
     Column('raison', String(50)),
     Column('doctor_id', ForeignKey('user.id'))
 )
@@ -24,8 +25,8 @@ rdv_table = Table(
     'rendez_vous',
     mapper_registry.metadata,
     Column('id', Integer, primary_key=True),
-    Column('debut', DateTime()),
-    Column('fin', DateTime()),
+    Column('debut', TZDateTime()),
+    Column('fin', TZDateTime()),
     Column('commentaire', Text()),
     Column('confirme', Boolean()),
     Column('pris_par', Enum(UserType)),

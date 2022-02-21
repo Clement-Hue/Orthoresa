@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import datetime, timezone
+
 
 from app.api.main import fastapi
 from app.core.test_utils import has_type_error, DBTest
@@ -40,8 +41,8 @@ def test_error_absence_not_belong_to_doctor(auth_client):
 def test_update_abs(auth_client, db: DBTest):
     doctor = DoctorFactory()
     abs: Absence = AbsenceFactory(doctor=doctor)
-    start = datetime(year=2021, month=1, day=1, hour=9, minute=50)
-    end = datetime(year=2021, month=1, day=1, hour=10, minute=10)
+    start = datetime(year=2021, month=1, day=1, hour=9, minute=50, tzinfo=timezone.utc)
+    end = datetime(year=2021, month=1, day=1, hour=10, minute=10, tzinfo=timezone.utc)
     res = auth_client(doctor).put(fastapi.url_path_for("update_absence", absence_id=abs.id), json={
         "start": str(start), "end": str(end),
         "reason": "vacance",
@@ -53,8 +54,8 @@ def test_update_abs(auth_client, db: DBTest):
     assert abs.reason == "vacance"
     assert res.json() == {
         "id": abs.id,
-        "start": abs.period.start.strftime("%Y-%m-%dT%H:%M:%S"),
-        "end": abs.period.end.strftime("%Y-%m-%dT%H:%M:%S"),
+        "start": abs.period.start.isoformat(),
+        "end": abs.period.end.isoformat(),
         "reason": abs.reason
     }
 

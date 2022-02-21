@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from app.core import event_bus
 from app.core.exceptions import TooLateCancellation
@@ -56,7 +56,7 @@ def cancel_rdv(rdv: RendezVous, reason: str):
     """
     A patient cancel a rendez-vous
     """
-    if rdv.confirm is True and (datetime.utcnow() + timedelta(days=2)) > rdv.period.start:
+    if rdv.confirm is True and (datetime.now(tz=timezone.utc) + timedelta(days=2)) > rdv.period.start:
         raise TooLateCancellation()
     uow.delete(rdv)
     event_bus.emit(RdvCancelled(patient=rdv.patient, doctor=rdv.doctor,

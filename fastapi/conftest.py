@@ -1,6 +1,7 @@
 import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import URL, make_url
+from sqlalchemy.exc import InternalError
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy_utils import drop_database, create_database, database_exists
 
@@ -75,10 +76,13 @@ def engine(request, db_url: URL):
 
 @pytest.fixture(scope="session")
 def create_db(engine):
-    #db_exists = database_exists(engine.url)
-    #if not db_exists:
-    create_database(engine.url)
-    metadata.create_all(bind=engine)
+    try:
+        db_exists = database_exists(engine.url)
+    except InternalError:
+        db_exists = False
+    if not db_exists:
+        create_database(engine.url)
+        metadata.create_all(bind=engine)
     yield
     drop_database(engine.url)
 
