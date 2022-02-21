@@ -5,19 +5,8 @@ from app.api import sockets
 from app.api.sockets.auth import connect
 from socketio.exceptions import ConnectionRefusedError
 
-from app.core.test_utils import has_received_data, UvicornTestServer
 from app.core.tokens import AccessToken
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
-
-
-
-@pytest.fixture()
-async def socket(db):
-    server = UvicornTestServer()
-    await server.up()
-    yield server.config
-    await server.down()
-
 
 @pytest.fixture()
 async def socket_client(socket):
@@ -55,8 +44,3 @@ def test_is_not_doctor(db):
         connect("sid", {}, auth={"token": str(token)})
     assert exc.value.error_args["message"] == "Must be a doctor"
 
-
-@pytest.mark.asyncio
-async def test_socket_io(socket_client):
-    await socket_client.emit("custom", data="test")
-    assert await has_received_data(socket_client, "custom") == "test"
