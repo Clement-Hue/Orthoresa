@@ -34,7 +34,7 @@ def test_rdv_not_exist(auth_client):
 def test_cancel_rdv(auth_client, db: DBTest):
     patient = PatientFactory()
     rdv = RdvFactory(confirm=True, patient=patient,
-                     period__start=datetime.utcnow() + timedelta(days=2,
+                     period__start=datetime.now(tz=timezone.utc) + timedelta(days=2,
                                                                  minutes=1))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation",
                                                            reservation_id=rdv.id),
@@ -70,7 +70,7 @@ def test_not_send_mail_rdv_not_confirmed(auth_client, mocker: MockerFixture):
     patient = PatientFactory()
     send = mocker.patch.object(email_service, "send")
     rdv = RdvFactory(patient=patient, confirm=False,
-                     period__start=datetime.utcnow() + timedelta(weeks=1))
+                     period__start=datetime.now(tz=timezone.utc) + timedelta(weeks=1))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
                                       ,json={
             "reason": "empéchement"
@@ -82,7 +82,7 @@ def test_not_send_mail_rdv_not_confirmed(auth_client, mocker: MockerFixture):
 def test_too_late_cancel(auth_client):
     patient = PatientFactory()
     rdv = RdvFactory(patient=patient, confirm=True,
-                     period__start=datetime.utcnow() + timedelta(days=1, hours=23))
+                     period__start=datetime.now(tz=timezone.utc) + timedelta(days=1, hours=23))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
         ,json={
             "reason": "empéchement"
@@ -93,7 +93,7 @@ def test_too_late_cancel(auth_client):
 def test_can_cancel_late_if_not_confirmed(auth_client):
     patient = PatientFactory()
     rdv = RdvFactory(patient=patient, confirm=False,
-                     period__start=datetime.utcnow() + timedelta(days=1, hours=23))
+                     period__start=datetime.now(tz=timezone.utc) + timedelta(days=1, hours=23))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
                                       ,json={
             "reason": "empéchement"
