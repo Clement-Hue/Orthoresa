@@ -1,6 +1,5 @@
-from datetime import timedelta, datetime, time
+from datetime import timedelta, datetime, time, timezone
 
-import pytz
 from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, lazy_attribute, PostGenerationMethodCall, Factory
 from factory.alchemy import SQLAlchemyModelFactory
 
@@ -97,7 +96,7 @@ class PeriodFactory(Factory):
     start = Faker(
         "date_time_between_dates",
         datetime_start=datetime(2020, 1, 1),
-        tzinfo=pytz.UTC
+        tzinfo=timezone.utc
     )
     end = lazy_attribute(
         lambda obj: obj.start + timedelta(minutes=obj.duration)

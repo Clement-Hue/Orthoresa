@@ -47,8 +47,6 @@ kombu==5.2.2
 Mako==1.1.6
 MarkupSafe==2.0.1
 multidict==6.0.2
-mysql-client==0.0.1
-mysqlclient==2.0.3
 packaging==21.2
 passlib==1.7.4
 pluggy==1.0.0

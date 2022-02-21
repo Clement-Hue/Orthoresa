@@ -3,10 +3,9 @@ from __future__ import annotations
 from enum import Enum
 from typing import TYPE_CHECKING
 
-import pytz
 from sqlalchemy.ext.hybrid import hybrid_property
 
-from datetime import datetime
+from datetime import datetime, timezone
 from app.core import event_bus
 from app.core.exceptions import AlreadyActivated
 from app.modules.user.password_service import pwd_context
@@ -19,7 +18,7 @@ if TYPE_CHECKING:
 
 
 class User:
-    def __init__(self, email, firstname, lastname, password=None, subscription_date=datetime.now(tz=pytz.UTC),
+    def __init__(self, email, firstname, lastname, password=None, subscription_date=datetime.now(tz=timezone.utc),
                  is_active=False, phone_number=''):
         self.subscription_date = subscription_date
         self.firstname = firstname

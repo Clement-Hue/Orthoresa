@@ -1,8 +1,7 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 
 import jwt
-import pytz
 from jwt import ExpiredSignatureError, InvalidTokenError
 
 from app.core.exceptions import AccountNotActivated, ExpiredToken, InvalidToken
@@ -65,11 +64,11 @@ class Token:
         return token
 
     def create_payload(self):
-        payload = {"iat": datetime.now(tz=pytz.UTC), "jti": uuid4().hex}
+        payload = {"iat": datetime.now(tz=timezone.utc), "jti": uuid4().hex}
         if self.token_type:
             payload['token_type'] = self.token_type
         if self.lifetime:
-            payload['exp'] = datetime.now(tz=pytz.UTC) + self.lifetime
+            payload['exp'] = datetime.now(tz=timezone.utc) + self.lifetime
         return payload
 
     def get_user(self):

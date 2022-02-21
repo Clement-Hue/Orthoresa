@@ -1,4 +1,4 @@
-from datetime import datetime, time
+from datetime import datetime, time, timezone
 from typing import List
 
 from freezegun import freeze_time
@@ -54,7 +54,7 @@ def test_register_doctor(client, db: DBTest):
         assert getattr(doctor.setting, day).start_break == time(12)
         assert getattr(doctor.setting, day).end_break == time(14)
         assert getattr(doctor.setting, day).end == time(17)
-    assert doctor.subscription_date == datetime(2021, 1, 1)
+    assert doctor.subscription_date == datetime(2021, 1, 1, tzinfo=timezone.utc)
 
 
 def test_register_doctor_response(client, db: DBTest):

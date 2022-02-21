@@ -1,6 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Table, ForeignKey
+import pytz
+from sqlalchemy import Column, Integer, String, Boolean, Table, ForeignKey
 from sqlalchemy.orm import relationship
 
 from app.modules.events.absence.models import Absence
@@ -9,7 +10,7 @@ from app.modules.user.doctor.models import Doctor, Setting
 from app.modules.user.models import User
 from app.modules.user.patient.models import Patient, Details
 from app.persistences.orm.registry import mapper_registry
-from app.persistences.orm.types import Duration
+from app.persistences.orm.types import Duration, DateTime
 
 user_table = Table(
     'user',
@@ -24,7 +25,7 @@ user_table = Table(
     Column('is_doctor', Boolean()),
     Column('is_admin', Boolean(), default=False),
     Column('reception_mail', Boolean(), default=True),
-    Column('date_inscription', DateTime(), default=datetime.now()),
+    Column('date_inscription', DateTime(), default=datetime.now(tz=pytz.UTC)),
     Column('last_login', DateTime()),
 )
 

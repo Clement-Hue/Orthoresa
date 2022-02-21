@@ -1,12 +1,14 @@
 from datetime import datetime
 
+import pytz
+
 from app.core.unit_of_work import uow
 from app.modules.user.doctor.models import Doctor, DaysSetting, Schedule, Setting
 
 
 def register_doctor(firstname: str, lastname: str, email: str, phone_number: str, password: str):
     doctor = Doctor(firstname=firstname, lastname=lastname, email=email,
-                    phone_number=phone_number, subscription_date=datetime.now(),
+                    phone_number=phone_number, subscription_date=datetime.now(tz=pytz.UTC),
                     setting=Setting(nb_open_week=3, days=DaysSetting(
                         monday=Schedule(), tuesday=Schedule(), wednesday=Schedule(),
                         thursday=Schedule(), friday=Schedule(), saturday=Schedule()))

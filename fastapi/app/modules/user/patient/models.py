@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import timedelta, datetime
+from datetime import timedelta, datetime, timezone
 from typing import List, TYPE_CHECKING
 
 from app.core import event_bus
@@ -28,7 +28,7 @@ class Patient(User):
     @classmethod
     def create(cls, firstname: str, lastname: str, email: str, phone_number: str, doctor:Doctor):
         patient = cls(firstname=firstname, lastname=lastname, email=email,
-                          phone_number=phone_number, subscription_date=datetime.now())
+                          phone_number=phone_number, subscription_date=datetime.now(tz=timezone.utc))
         patient.details = Details(doctor=doctor, pseudo=f"{patient.firstname} {patient.lastname}")
         return patient
 

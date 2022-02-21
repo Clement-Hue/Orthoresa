@@ -50,7 +50,7 @@ def auth_client(client):
 @pytest.fixture(scope="session")
 def db_url():
     return make_url(
-        f"mysql://{settings.MYSQL_USER}:{settings.MYSQL_PASSWORD}@{settings.MYSQL_HOST}/test_{settings.MYSQL_DATABASE}")
+        f"mariadb+pymysql://{settings.MYSQL_USER}:{settings.MYSQL_PASSWORD}@{settings.MYSQL_HOST}/test_{settings.MYSQL_DATABASE}")
 
 
 @pytest.fixture(scope="session")
@@ -75,10 +75,10 @@ def engine(request, db_url: URL):
 
 @pytest.fixture(scope="session")
 def create_db(engine):
-    db_exists = database_exists(engine.url)
-    if not db_exists:
-        create_database(engine.url)
-        metadata.create_all(bind=engine)
+    #db_exists = database_exists(engine.url)
+    #if not db_exists:
+    create_database(engine.url)
+    metadata.create_all(bind=engine)
     yield
     drop_database(engine.url)
 

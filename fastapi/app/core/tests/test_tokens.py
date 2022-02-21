@@ -1,9 +1,8 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import UUID
 
 import jwt
 import pytest
-import pytz
 from freezegun import freeze_time
 from pydantic.schema import timedelta
 
@@ -19,18 +18,18 @@ def test_encode_token(db):
     user = UserFactory()
     token = Token.for_user(user=user)
     assert token.payload['sub'] == user.id
-    assert token.payload['iat'] == datetime.now(tz=pytz.UTC)
+    assert token.payload['iat'] == datetime.now(tz=timezone.utc)
     assert UUID(token.payload['jti'])
 
 
 @freeze_time("2020-01-01")
 def test_decode_token(db):
     user = UserFactory()
-    payload = {"sub": user.id, "exp": datetime.now() + timedelta(minutes=30) }
+    payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30) }
     raw_token = jwt.encode(payload,
                            settings.SECRET_KEY, algorithm="HS256")
     token = token_factory(raw_token)
-    assert token.payload == {**payload, "exp": int((datetime.now(tz=pytz.UTC) + timedelta(minutes=30)).timestamp())}
+    assert token.payload == {**payload, "exp": int((datetime.now(tz=timezone.utc) + timedelta(minutes=30)).timestamp())}
     assert str(token) == raw_token
 
 
@@ -58,7 +57,7 @@ def test_create_access_token(db):
     user = UserFactory()
     token = AccessToken.for_user(user=user)
     assert token.payload['token_type'] == 'access'
-    assert token.payload['exp'] == datetime.now(tz=pytz.UTC) + settings.ACCESS_TOKEN_EXPIRE
+    assert token.payload['exp'] == datetime.now(tz=timezone.utc) + settings.ACCESS_TOKEN_EXPIRE
     assert isinstance(token, AccessToken)
 
 
@@ -67,13 +66,13 @@ def test_create_refresh_token(db):
     user = UserFactory()
     token = RefreshToken.for_user(user=user)
     assert token.payload['token_type'] == 'refresh'
-    assert token.payload['exp'] == datetime.now(tz=pytz.UTC) + settings.REFRESH_TOKEN_EXPIRE
+    assert token.payload['exp'] == datetime.now(tz=timezone.utc) + settings.REFRESH_TOKEN_EXPIRE
     assert isinstance(token, RefreshToken)
 
 
 def test_token_factory_access_token(db):
     user = UserFactory()
-    payload = {"sub": user.id, "exp": datetime.now(tz=pytz.UTC) + timedelta(minutes=30),
+    payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30),
                "token_type": 'access'}
     token = jwt.encode(payload, settings.SECRET_KEY, algorithm="HS256")
     access_token = token_factory(token)
@@ -82,7 +81,7 @@ def test_token_factory_access_token(db):
 
 def test_token_factory_refresh_token(db):
     user = UserFactory()
-    payload = {"sub": user.id, "exp": datetime.now(tz=pytz.UTC) + timedelta(minutes=30),
+    payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30),
                "token_type": 'refresh'}
     token = jwt.encode(payload,
                        settings.SECRET_KEY, algorithm="HS256")
@@ -97,20 +96,20 @@ def test_get_access_token_from_refresh(db):
     refresh.payload["iat"] = datetime(2021,1,1)
     access = refresh.access_token
     assert access.payload['sub'] == user.id
-    assert access.payload['iat'] == datetime.now(tz=pytz.UTC)
+    assert access.payload['iat'] == datetime.now(tz=timezone.utc)
     assert access.payload['token_type'] == 'access'
     assert access.payload['jti'] != refresh.payload['jti']
-    assert access.payload['exp'] == datetime.now(tz=pytz.UTC) + settings.ACCESS_TOKEN_EXPIRE
+    assert access.payload['exp'] == datetime.now(tz=timezone.utc) + settings.ACCESS_TOKEN_EXPIRE
     assert isinstance(access, AccessToken)
 
 @freeze_time("2020-01-01")
 def test_get_access_from_anonymous_refresh():
     refresh = RefreshToken()
     access = refresh.access_token
-    assert access.payload['iat'] == datetime.now(tz=pytz.UTC)
+    assert access.payload['iat'] == datetime.now(tz=timezone.utc)
     assert access.payload['token_type'] == 'access'
     assert access.payload['jti'] != refresh.payload['jti']
-    assert access.payload['exp'] == datetime.now(tz=pytz.UTC) + settings.ACCESS_TOKEN_EXPIRE
+    assert access.payload['exp'] == datetime.now(tz=timezone.utc) + settings.ACCESS_TOKEN_EXPIRE
     with pytest.raises(KeyError):
         assert access.payload["sub"]
 
