@@ -74,7 +74,15 @@ def get_schedules(patient: Patient, doctor: Doctor):
     date = now
     end = now + timedelta(weeks=doctor.setting.nb_open_week)
     events = uow.event.get_all(doctor=doctor, start=now, end=end)
+    events = sorted(events, key=lambda e: e.period.start)
     while date < end:
-        list_schedule += doctor.get_day_schedule(date, rdv_duration=patient.details.rdv_duration, events=events)
+        day_setting = doctor.setting.days.get_day_setting(date)
+        if day_setting and day_setting.activate is True:
+            list_schedule += doctor.get_schedule_period(start_date=day_setting.start_date(date),
+                                                        end_date=day_setting.start_break_date(date),
+                                                        rdv_duration=patient.details.rdv_duration, events=events)
+            list_schedule += doctor.get_schedule_period(start_date=day_setting.end_break_date(date),
+                                                        end_date=day_setting.end_date(date),
+                                                        rdv_duration=patient.details.rdv_duration, events=events)
         date += timedelta(days=1)
     return list_schedule

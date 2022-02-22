@@ -35,28 +35,20 @@ class Doctor(User):
     def own_rendez_vous(self, rdv: RendezVous):
         return rdv.doctor == self
 
-    def get_day_schedule(self, date: datetime, rdv_duration: timedelta, events: List[Event]):
+    def get_schedule_period(self, end_date: datetime, start_date: datetime,  events: List[Event],
+                             rdv_duration: timedelta):
         """
-        Get list of available schedule for a day bases on a rdv duration and a list of events
+        Get list of available schedule every 30 minutes of a period of time
         """
         list_schedule = []
-        day_setting = self.setting.days.get_day_setting(date)
-        events = sorted(events, key=lambda e: e.period.start)
-        if day_setting and day_setting.activate is True:
-            date = day_setting.start_date(date)
-            while date <= day_setting.end_date(date) - rdv_duration:
-                if day_setting.start_break_date(date) - rdv_duration < date < day_setting.end_break_date(date):
-                    date = day_setting.end_break_date(date)
-                for event in events:
-                    if event.period.start - rdv_duration < date < event.period.end:
-                        date = event.period.end.astimezone(tz=self.setting.tz)
-                if not day_setting.start_break_date(date) - rdv_duration < date < day_setting.end_break_date(date) \
-                        and date > datetime.now(tz=self.setting.tz) + timedelta(days=1):
-                    list_schedule.append(date.astimezone(tz=timezone.utc))
-                if date < day_setting.start_break_date(date) < date + timedelta(minutes=30):
-                    date = day_setting.end_break_date(date)
-                else:
-                    date += timedelta(minutes=30)
+        date = start_date
+        while date <= end_date - rdv_duration:
+            for event in events:
+                if event.period.start - rdv_duration < date < event.period.end:
+                    date = event.period.end.astimezone(tz=self.setting.tz)
+            if end_date - rdv_duration >= date > datetime.now(tz=self.setting.tz) + timedelta(days=1):
+                list_schedule.append(date.astimezone(tz=timezone.utc))
+            date += timedelta(minutes=30)
         return list_schedule
 
     def __str__(self):
