@@ -31,6 +31,10 @@ class Doctor(User):
     def own_rendez_vous(self, rdv: RendezVous):
         return rdv.doctor == self
 
+    @property
+    def events(self):
+        return self.absences + self.rdv
+
     def __str__(self):
         return "Doctor"
 
@@ -69,13 +73,13 @@ class DaysSetting(Composite):
         return self.monday, self.tuesday, self.wednesday, self.thursday, self.friday, \
                self.saturday
 
-    def get_day_setting(self, weekday: int):
+    def get_day_setting(self, date: datetime):
         """
-        Retrieve the day's setting base on the weekday
+        Retrieve the day's setting base on the weekday of the date
 
-        :param weekday: The number of the weekday: monday: 0 - sunday: 6
+        :param date: The date from the weekday is retrieved
         """
-        match weekday:
+        match date.weekday():
             case 0: return self.monday
             case 1: return self.tuesday
             case 2: return self.wednesday
