@@ -2,16 +2,18 @@ from __future__ import annotations
 
 from datetime import datetime
 from abc import ABC
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, List
 
 from app.persistences.sqla import db
 
 if TYPE_CHECKING:
+    from app.modules.events.absence.repository import AbsenceRepository
+    from app.modules.events.rendez_vous.repository import RendezVousRepository
     from app.modules.user.doctor.models import Doctor
     from app.modules.events import Event
 
 
-class EventRepository(ABC):
+class BaseEventRepository(ABC):
     def get_all(self, doctor:Doctor, start: datetime= None, end: datetime=None, event: Event=None):
         """
         Get all specific event of a doctor. Start and end restrict to a period of time.
@@ -30,3 +32,15 @@ class EventRepository(ABC):
         if isinstance(event, self.entity):
             query = query.filter(self.entity.id != event.id)
         return query.all()
+
+class EventRepository(BaseEventRepository):
+    def __init__(self, **kwargs):
+        self.absence: AbsenceRepository = kwargs.get('abs')
+        self.rendez_vous: RendezVousRepository = kwargs.get("rdv")
+        self._event_repos = kwargs.values()
+
+    def get_all(self, doctor:Doctor, start: datetime= None, end: datetime=None, event: Event=None):
+        list_event: List[Event] = []
+        for event_repo in self._event_repos:
+            list_event += event_repo.get_all(doctor=doctor, start=start, end=end, event=event)
+        return list_event

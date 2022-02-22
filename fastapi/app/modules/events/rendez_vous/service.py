@@ -66,23 +66,15 @@ def cancel_rdv(rdv: RendezVous, reason: str):
 
 
 def get_schedules(patient: Patient, doctor: Doctor):
+    """
+    Get list of available schedule of a doctor based on patient's rdv duration
+    """
     list_schedule = []
-    tz = ZoneInfo("Europe/Paris")
-    today = datetime.now(tz=tz)
-    date = today
-    while date < today + timedelta(weeks=doctor.setting.nb_open_week):
-        day_setting = doctor.setting.days.get_day_setting(date)
-        if day_setting is not None and day_setting.activate is True:
-            date = day_setting.start_date(date)
-            while date <= day_setting.end_date(date) - patient.details.rdv_duration:
-                for event in sorted(doctor.events, key=lambda e: e.period.start):
-                    if event.period.start - patient.details.rdv_duration < date < event.period.end:
-                        date = event.period.end.astimezone(tz=tz)
-                if not day_setting.start_break_date(date) - patient.details.rdv_duration < date < day_setting.end_break_date(date) \
-                        and date > today + timedelta(days=1):
-                    list_schedule.append(date.astimezone(tz=timezone.utc))
-                date += timedelta(minutes=30)
-                if day_setting.start_break_date(date) - patient.details.rdv_duration < date < day_setting.end_break_date(date):
-                    date = day_setting.end_break_date(date)
+    now = datetime.now(tz=doctor.tz)
+    date = now
+    end = now + timedelta(weeks=doctor.setting.nb_open_week)
+    events = uow.event.get_all(doctor=doctor, start=now, end=end)
+    while date < end:
+        list_schedule += doctor.get_day_schedule(date, rdv_duration=patient.details.rdv_duration, events=events)
         date += timedelta(days=1)
     return list_schedule

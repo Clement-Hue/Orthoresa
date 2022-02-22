@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+from zoneinfo import ZoneInfo
 from dataclasses import dataclass
-from datetime import time, datetime
+from datetime import time, datetime, timedelta, timezone
 from typing import List, TYPE_CHECKING
+
 
 from app.core.utils import Composite
 from app.modules.user.models import User
 
 if TYPE_CHECKING:
     from app.modules.events.absence.models import Absence
+    from app.modules.events.models import Event
     from app.modules.events.rendez_vous.models import RendezVous
     from app.modules.user.patient.models import Details, Patient
 
@@ -22,6 +25,10 @@ class Doctor(User):
         self.absences = [] if absences is None else absences
         self.setting = setting
 
+    @property
+    def tz(self):
+        return ZoneInfo("Europe/Paris")
+
     def own_absence(self, abs: Absence):
         return abs.doctor == self
 
@@ -31,9 +38,25 @@ class Doctor(User):
     def own_rendez_vous(self, rdv: RendezVous):
         return rdv.doctor == self
 
-    @property
-    def events(self):
-        return self.absences + self.rdv
+    def get_day_schedule(self, date: datetime, rdv_duration: timedelta, events: List[Event]):
+        """
+        Get list of available schedule for a day bases on a rdv duration and a list of events
+        """
+        list_schedule = []
+        day_setting = self.setting.days.get_day_setting(date)
+        if day_setting and day_setting.activate is True:
+            date = day_setting.start_date(date)
+            while date <= day_setting.end_date(date) - rdv_duration:
+                for event in sorted(events, key=lambda e: e.period.start):
+                    if event.period.start - rdv_duration < date < event.period.end:
+                        date = event.period.end.astimezone(tz=self.tz)
+                if not day_setting.start_break_date(date) - rdv_duration < date < day_setting.end_break_date(date) \
+                        and date > datetime.now(tz=self.tz) + timedelta(days=1):
+                    list_schedule.append(date.astimezone(tz=timezone.utc))
+                date += timedelta(minutes=30)
+                if day_setting.start_break_date(date) - rdv_duration < date < day_setting.end_break_date(date):
+                    date = day_setting.end_break_date(date)
+        return list_schedule
 
     def __str__(self):
         return "Doctor"

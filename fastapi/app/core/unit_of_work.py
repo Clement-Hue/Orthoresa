@@ -1,3 +1,4 @@
+from app.modules.events.repository import EventRepository
 from app.modules.events.absence.repository import AbsenceRepository
 from app.modules.events.rendez_vous.repository import RendezVousRepository
 from app.modules.user.doctor.repository import DoctorRepository
@@ -11,8 +12,7 @@ class UnitOfWork:
         self.doctor = DoctorRepository()
         self.user = UserRepository()
         self.patient = PatientRepository()
-        self.absence = AbsenceRepository()
-        self.rendez_vous = RendezVousRepository()
+        self.event = EventRepository(abs=AbsenceRepository(), rdv=RendezVousRepository())
 
     def add(self, entity):
         db.session.add(entity)

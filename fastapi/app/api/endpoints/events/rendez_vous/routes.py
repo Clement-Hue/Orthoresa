@@ -23,7 +23,7 @@ router = APIRouter()
 def get_all_rendez_vous(start: datetime = Query(None, description="Return absences ending after this date"),
                         end: datetime = Query(None, description="Return absences starting before this date"),
                         user: User = Depends(get_user)):
-    list_rdv = uow.rendez_vous.get_all(doctor=user, start=start, end=end)
+    list_rdv = uow.event.rendez_vous.get_all(doctor=user, start=start, end=end)
     return [RendezVousOutput.serialize(rdv) for rdv in list_rdv]
 
 
@@ -36,7 +36,7 @@ def get_all_rendez_vous(start: datetime = Query(None, description="Return absenc
                 404: {"description": "If the rendez-vous is not found"},
             })
 def get_rendez_vous(rdv_id: int, user: User = Depends(get_user)):
-    rdv = uow.rendez_vous.get_by_pk(rdv_id)
+    rdv = uow.event.rendez_vous.get_by_pk(rdv_id)
     if not user.own_rendez_vous(rdv):
         raise Forbidden()
     return RendezVousOutput.serialize(rdv)
@@ -66,7 +66,7 @@ def create_rendez_vous(input: RendezVousInput, doctor: Doctor = Depends(get_user
                 403: {"description": "if not a doctor or the rendez-vous doesn't belong to the doctor"},
             })
 def update_rendez_vous(rdv_id: int, input: RendezVousUpdateInput, doctor: Doctor = Depends(get_user)):
-    rdv = uow.rendez_vous.get_by_pk(rdv_id)
+    rdv = uow.event.rendez_vous.get_by_pk(rdv_id)
     if not doctor.own_rendez_vous(rdv):
         raise Forbidden()
     service.update_rdv(**input.dict(), rdv=rdv)
@@ -80,7 +80,7 @@ def update_rendez_vous(rdv_id: int, input: RendezVousUpdateInput, doctor: Doctor
                 403: {"description": "if not a doctor or the rendez-vous doesn't belong to the doctor"},
             })
 def delete_rendez_vous(rdv_id: int, input: RendezVousDeleteInput, doctor: Doctor = Depends(get_user) ):
-    rdv = uow.rendez_vous.get_by_pk(rdv_id)
+    rdv = uow.event.rendez_vous.get_by_pk(rdv_id)
     if not doctor.own_rendez_vous(rdv):
         raise Forbidden()
     service.delete_rdv(rdv, reason=input.reason)

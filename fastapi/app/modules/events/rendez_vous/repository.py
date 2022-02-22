@@ -3,13 +3,13 @@ from app.core.exceptions import NotFoundRendezVous
 from app.modules.repository import BaseRepository
 from app.persistences.sqla import db
 from .models import RendezVous
-from ..repository import EventRepository
+from ..repository import BaseEventRepository
 from datetime import datetime
 
 from ...user.patient.models import Patient
 
 
-class RendezVousRepository(BaseRepository, EventRepository):
+class RendezVousRepository(BaseRepository, BaseEventRepository):
     entity = RendezVous
     not_found_exception = NotFoundRendezVous
 

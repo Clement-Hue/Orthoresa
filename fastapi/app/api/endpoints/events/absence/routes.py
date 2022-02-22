@@ -25,7 +25,7 @@ router = APIRouter()
 def get_all_absences(start: datetime = Query(None, description="Return absences ending after this date"),
                      end: datetime = Query(None, description="Return absences starting before this date"),
                      doctor: Doctor = Depends(get_user)):
-    absences = uow.absence.get_all(doctor=doctor, start=start, end=end)
+    absences = uow.event.absence.get_all(doctor=doctor, start=start, end=end)
     return [AbsenceOutput.serialize(abs) for abs in absences]
 
 
@@ -51,7 +51,7 @@ def create_absence(input: AbsenceInput, doctor: Doctor = Depends(get_user)):
                 404: {"description": "The absence doesn't exist"}
             })
 def get_absence(absence_id: int, user: User = Depends(get_user)):
-    abs = uow.absence.get_by_pk(absence_id)
+    abs = uow.event.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
     return AbsenceOutput.serialize(abs)
@@ -67,7 +67,7 @@ def get_absence(absence_id: int, user: User = Depends(get_user)):
                 404: {"description": "The absence doesn't exist"}
             })
 def update_absence(absence_id: int, input: AbsenceInput, user: User = Depends(get_user)):
-    abs = uow.absence.get_by_pk(absence_id)
+    abs = uow.event.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
     service.change_absence(absence=abs, **input.dict())
@@ -82,7 +82,7 @@ def update_absence(absence_id: int, input: AbsenceInput, user: User = Depends(ge
                    404: {"description": "The absence doesn't exist"}
                })
 def delete_absence(absence_id: int, user: User = Depends(get_user)):
-    abs = uow.absence.get_by_pk(absence_id)
+    abs = uow.event.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
     service.delete_absence(absence=abs)
@@ -98,7 +98,7 @@ def delete_absence(absence_id: int, user: User = Depends(get_user)):
                  404: {"description": "The absence doesn't exist"}
              })
 def renew_absence(absence_id: int, input: RenewEventInput, user: User = Depends(get_user)):
-    abs = uow.absence.get_by_pk(absence_id)
+    abs = uow.event.absence.get_by_pk(absence_id)
     if not user.own_absence(abs):
         raise Forbidden()
     absences = service.renew_absence(absence=abs, **input.dict())
