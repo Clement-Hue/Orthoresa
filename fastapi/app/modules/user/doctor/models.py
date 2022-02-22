@@ -25,9 +25,6 @@ class Doctor(User):
         self.absences = [] if absences is None else absences
         self.setting = setting
 
-    @property
-    def tz(self):
-        return ZoneInfo("Europe/Paris")
 
     def own_absence(self, abs: Absence):
         return abs.doctor == self
@@ -44,18 +41,22 @@ class Doctor(User):
         """
         list_schedule = []
         day_setting = self.setting.days.get_day_setting(date)
+        events = sorted(events, key=lambda e: e.period.start)
         if day_setting and day_setting.activate is True:
             date = day_setting.start_date(date)
             while date <= day_setting.end_date(date) - rdv_duration:
-                for event in sorted(events, key=lambda e: e.period.start):
-                    if event.period.start - rdv_duration < date < event.period.end:
-                        date = event.period.end.astimezone(tz=self.tz)
-                if not day_setting.start_break_date(date) - rdv_duration < date < day_setting.end_break_date(date) \
-                        and date > datetime.now(tz=self.tz) + timedelta(days=1):
-                    list_schedule.append(date.astimezone(tz=timezone.utc))
-                date += timedelta(minutes=30)
                 if day_setting.start_break_date(date) - rdv_duration < date < day_setting.end_break_date(date):
                     date = day_setting.end_break_date(date)
+                for event in events:
+                    if event.period.start - rdv_duration < date < event.period.end:
+                        date = event.period.end.astimezone(tz=self.setting.tz)
+                if not day_setting.start_break_date(date) - rdv_duration < date < day_setting.end_break_date(date) \
+                        and date > datetime.now(tz=self.setting.tz) + timedelta(days=1):
+                    list_schedule.append(date.astimezone(tz=timezone.utc))
+                if date < day_setting.start_break_date(date) < date + timedelta(minutes=30):
+                    date = day_setting.end_break_date(date)
+                else:
+                    date += timedelta(minutes=30)
         return list_schedule
 
     def __str__(self):
@@ -116,3 +117,7 @@ class Setting:
         self.nb_open_week = nb_open_week
         self.days = days
         self.doctor = doctor
+
+    @property
+    def tz(self):
+        return ZoneInfo("Europe/Paris")

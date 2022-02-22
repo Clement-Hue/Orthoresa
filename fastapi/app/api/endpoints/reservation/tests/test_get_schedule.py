@@ -182,3 +182,23 @@ def test_with_event_around_break(auth_client):
                           chain(range(6), range(10, 18))]
         date += timedelta(days=1)
     assert res.json() == schedules
+
+@freeze_time(datetime(2022, 1, 5)) # mercredi
+def test_end_break(auth_client):
+    doctor = DoctorFactory(setting__nb_open_week=1, setting__days__monday__start_break=time(12,10),
+                           setting__days__monday__end_break=time(12,20))
+    patient = PatientFactory(details__doctor=doctor, details__rdv_duration=timedelta(minutes=10))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    schedules = []
+    date = datetime(2022, 1, 6, tzinfo=timezone.utc)
+    while date < datetime(2022, 1, 12, tzinfo=timezone.utc):
+        if date.weekday() == 0:
+            schedules += [(date.replace(hour=8) + timedelta(minutes=30 * i)).isoformat() for i in
+                          range(7)]
+            schedules += [(date.replace(hour=11, minute=20) + timedelta(minutes=30 * i)).isoformat() for i in
+                          range(12)]
+        elif date.weekday() != 6:
+            schedules += [(date.replace(hour=8) + timedelta(minutes=30 * i)).isoformat() for i in
+                          chain(range(6), range(10, 18))]
+        date += timedelta(days=1)
+    assert res.json() == schedules

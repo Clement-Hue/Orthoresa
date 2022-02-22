@@ -70,7 +70,7 @@ def get_schedules(patient: Patient, doctor: Doctor):
     Get list of available schedule of a doctor based on patient's rdv duration
     """
     list_schedule = []
-    now = datetime.now(tz=doctor.tz)
+    now = datetime.now(tz=doctor.setting.tz)
     date = now
     end = now + timedelta(weeks=doctor.setting.nb_open_week)
     events = uow.event.get_all(doctor=doctor, start=now, end=end)
