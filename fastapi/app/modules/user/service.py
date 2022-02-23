@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Tuple
 
 from app.core.exceptions import UnAuthorized, InvalidCurrentPassword
@@ -28,6 +29,7 @@ def get_access_and_refresh_token(email: str, password: str) -> Tuple[AccessToken
         raise UnAuthorized(message="Mot de passe incorrect", type="invalid.password")
     update_user_password(user=user, plain_password=password)
     refresh = RefreshToken.for_user(user)
+    user.last_login = datetime.now(tz=timezone.utc)
     return refresh, refresh.access_token
 
 

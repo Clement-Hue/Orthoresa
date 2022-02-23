@@ -27,6 +27,7 @@ class User:
         self.password = password
         self.is_active = is_active
         self.phone_number = phone_number
+        self.last_login = None
 
     def __eq__(self, other):
         return self.email == other.email
