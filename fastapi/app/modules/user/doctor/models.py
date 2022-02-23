@@ -35,21 +35,6 @@ class Doctor(User):
     def own_rendez_vous(self, rdv: RendezVous):
         return rdv.doctor == self
 
-    def get_schedule_period(self, end_date: datetime, start_date: datetime,  events: List[Event],
-                             rdv_duration: timedelta):
-        """
-        Get list of available schedule every 30 minutes of a period of time
-        """
-        list_schedule = []
-        date = start_date
-        while date <= end_date - rdv_duration:
-            for event in events:
-                if event.period.start - rdv_duration < date < event.period.end:
-                    date = event.period.end.astimezone(tz=self.setting.tz)
-            if end_date - rdv_duration >= date > datetime.now(tz=self.setting.tz) + timedelta(days=1):
-                list_schedule.append(date.astimezone(tz=timezone.utc))
-            date += timedelta(minutes=30)
-        return list_schedule
 
     def __str__(self):
         return "Doctor"
