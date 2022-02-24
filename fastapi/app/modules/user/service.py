@@ -1,11 +1,14 @@
 from datetime import datetime, timezone
 from typing import Tuple
 
-from app.core.exceptions import UnAuthorized, InvalidCurrentPassword
+from app.core.email import email_service
+from app.core.exceptions import UnAuthorized, InvalidCurrentPassword, InvalidToken, ExpiredToken
 from app.core.tokens import RefreshToken, token_factory, AccessToken
 from app.core.unit_of_work import uow
 from app.modules.user.models import User
 from app.modules.user.password_service import update_user_password
+from itsdangerous import URLSafeTimedSerializer
+from settings import settings
 
 
 def delete_account(user: User):
@@ -66,3 +69,28 @@ def verify_refresh_token(refresh: str) -> RefreshToken:
     """
     refresh = token_factory(refresh)
     return refresh.create_new_refresh()
+
+
+def forget_password(email: str):
+    """
+    Send the forgets password's mail if the email exists in the app.
+    Embed a unique token
+    """
+    user = uow.user.get_by_email(email=email)
+    if user is not None:
+        token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+        token = token_builder.dumps({"user": user.id, "password" : user.password})
+        email_service.send(to=email, template="forget_password_email.html", data={
+            "token": token
+        })
+
+
+def reset_password(token: str, password: str):
+    token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+    valid, data = token_builder.loads_unsafe(token, max_age=int(settings.RESET_TOKEN_EXPIRE.total_seconds()))
+    if not valid:
+        raise InvalidToken()
+    user = uow.user.get_by_pk(data.get("user"))
+    if user.password != data.get("password"):
+        raise ExpiredToken()
+    user.set_password(password)

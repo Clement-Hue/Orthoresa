@@ -9,24 +9,24 @@ schedule_table = Table(
     'horaire',
     mapper_registry.metadata,
     Column('id', Integer, primary_key=True),
-    Column('jour_on_off', Boolean()),
-    Column('debut_jour', Time()),
-    Column('fin_jour', Time()),
-    Column('debut_pause_midi', Time()),
-    Column('fin_pause_midi', Time()),
+    Column('jour_on_off', Boolean(), nullable=False),
+    Column('debut_jour', Time(), nullable=False),
+    Column('fin_jour', Time(), nullable=False),
+    Column('debut_pause_midi', Time(), nullable=False),
+    Column('fin_pause_midi', Time(), nullable=False),
 )
 
 setting_table = Table(
     'parametre',
     mapper_registry.metadata,
-    Column('nb_semaine_ouverte_rdv', Integer()),
+    Column('nb_semaine_ouverte_rdv', Integer(), nullable=False),
     Column('doctor_id', ForeignKey(user_table.c.id), primary_key=True),
-    Column('lundi_id', ForeignKey(schedule_table.c.id)),
-    Column('mardi_id', ForeignKey(schedule_table.c.id)),
-    Column('mercredi_id', ForeignKey(schedule_table.c.id)),
-    Column('jeudi_id', ForeignKey(schedule_table.c.id)),
-    Column('vendredi_id', ForeignKey(schedule_table.c.id)),
-    Column('samedi_id', ForeignKey(schedule_table.c.id)),
+    Column('lundi_id', ForeignKey(schedule_table.c.id), nullable=False),
+    Column('mardi_id', ForeignKey(schedule_table.c.id), nullable=False),
+    Column('mercredi_id', ForeignKey(schedule_table.c.id), nullable=False),
+    Column('jeudi_id', ForeignKey(schedule_table.c.id), nullable=False),
+    Column('vendredi_id', ForeignKey(schedule_table.c.id), nullable=False),
+    Column('samedi_id', ForeignKey(schedule_table.c.id), nullable=False),
 )
 
 mapper_registry.map_imperatively(Schedule, schedule_table, properties={

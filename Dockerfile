@@ -1,10 +1,14 @@
-FROM python:3.9 as base
+FROM python:3.10 as base
 ENV PYTHONUNBUFFERED=1
 
 WORKDIR /code
 
-COPY backend/requirements.txt .
+COPY fastapi/requirements.txt .
 RUN pip install -r requirements.txt
+
+FROM base as test
+
+ENTRYPOINT ptw
 
 FROM node:14 as react 
 
@@ -18,6 +22,6 @@ FROM base as prod
 
 WORKDIR /code
 
-COPY ./backend .
+COPY ./fastapi .
 COPY --from=react /code/build ./frontend/build
 

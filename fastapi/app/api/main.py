@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 import socketio
+from starlette.middleware.cors import CORSMiddleware
+
 from app.api.sockets import sio
 from fastapi.exceptions import RequestValidationError
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -41,6 +43,8 @@ def create_app():
     fastapi.add_exception_handler(RequestValidationError, request_validation_handler)
     fastapi.add_exception_handler(ApplicationException, application_exception_handler)
     fastapi.add_middleware(BaseHTTPMiddleware, dispatch=open_connexion)
+    fastapi.add_middleware(CORSMiddleware,allow_origins=settings.CORS_ORIGIN,
+                           allow_credentials=True, allow_methods=["*"], allow_headers=["*"] )
     fastapi.mount("/sio", socketio.ASGIApp(sio))
     return fastapi
 

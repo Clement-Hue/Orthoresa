@@ -58,8 +58,8 @@ class User:
     def lastname(self, value: str):
         self._lastname = value.title()
 
-    def set_password(self, value: str):
-        self.password = pwd_context.hash(value)
+    def set_password(self, raw_password: str):
+        self.password = pwd_context.hash(raw_password)
 
     def verify_password(self, plain_password: str) -> bool:
         return pwd_context.verify(plain_password, self.password)

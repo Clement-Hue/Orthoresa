@@ -16,20 +16,20 @@ absence_table = Table(
     'absence',
     mapper_registry.metadata,
     Column('id', Integer, primary_key=True),
-    Column('debut', TZDateTime()),
-    Column('fin', TZDateTime()),
+    Column('debut', TZDateTime(), nullable=False, index=True),
+    Column('fin', TZDateTime(), nullable=False, index=True),
     Column('raison', String(50)),
-    Column('doctor_id', ForeignKey('user.id'))
+    Column('doctor_id', ForeignKey('user.id'), nullable=False)
 )
 rdv_table = Table(
     'rendez_vous',
     mapper_registry.metadata,
     Column('id', Integer, primary_key=True),
-    Column('debut', TZDateTime()),
-    Column('fin', TZDateTime()),
+    Column('debut', TZDateTime(), nullable=False, index=True),
+    Column('fin', TZDateTime(), nullable=False, index=True),
     Column('commentaire', Text()),
-    Column('confirme', Boolean()),
-    Column('pris_par', Enum(UserType)),
+    Column('confirme', Boolean(), nullable=False),
+    Column('pris_par', Enum(UserType), nullable=False),
     Column('patient_id', ForeignKey('user.id'))
 )
 

@@ -1,9 +1,8 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-import string
-import secrets
 
 from passlib.context import CryptContext
+from passlib import pwd
 if TYPE_CHECKING:
     from app.modules.user.models import User
 
@@ -20,8 +19,7 @@ def generate_password(passlen=6):
     :param passlen: the length of the password
     :return: random password
     """
-    s = string.ascii_letters + string.digits + string.punctuation
-    return "".join(secrets.choice(s) for _ in range(passlen))
+    return pwd.genword(charset="ascii_72", length=passlen)
 
 
 pwd_context = CryptContext(schemes=["pbkdf2_sha256", "django_pbkdf2_sha256"], deprecated="auto")

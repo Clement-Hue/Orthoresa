@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.modules.user import service
-from .schemas import Tokens, LoginInput, RefreshToken, AccessToken
+from .schemas import Tokens, LoginInput, RefreshToken, AccessToken, ForgetPasswordInput, ResetPasswordInput
 
 router = APIRouter()
 
@@ -38,3 +38,16 @@ def get_access_token(input: RefreshToken):
 def verify(input: RefreshToken):
     refresh = service.verify_refresh_token(input.refresh)
     return {"refresh": str(refresh)}
+
+@router.post('/forget-password', status_code=204,
+             description="Send a reset password email to the email if this one belong to a user"
+                         "in the application",
+             )
+def forget_password(input: ForgetPasswordInput):
+    service.forget_password(email=input.email)
+
+@router.post('/reset-password', status_code=204,
+             description="Change the user's password authenticated by a token sent by mail",
+             )
+def reset_password(input: ResetPasswordInput):
+    service.reset_password(token=input.token, password=input.password)

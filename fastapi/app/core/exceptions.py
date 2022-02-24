@@ -29,7 +29,6 @@ class UnAuthorized(ApplicationException):
     def __init__(self, message: str, type: str):
         super().__init__(message=message, type=type)
 
-
 class InvalidToken(UnAuthorized):
     def __init__(self, message="Token invalide", type="invalid.token"):
         super().__init__(message=message, type=type)

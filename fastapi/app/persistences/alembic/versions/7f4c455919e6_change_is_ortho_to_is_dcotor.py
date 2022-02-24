@@ -6,25 +6,24 @@ Create Date: 2022-01-27 14:31:13.422303
 
 """
 from alembic import op
-import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
 revision = '7f4c455919e6'
-down_revision = '322cab1ec627'
+down_revision = 'f5e98e086b1e'
 branch_labels = None
 depends_on = None
 
 
 def upgrade():
-    op.execute("ALTER TABLE parametre RENAME COLUMN ortho_id TO doctor_id;")
-    op.execute("ALTER TABLE patient_details RENAME COLUMN ortho_id TO doctor_id;")
-    op.execute("ALTER TABLE absence RENAME COLUMN ortho_id TO doctor_id;")
-    op.execute("ALTER TABLE user RENAME COLUMN is_ortho TO is_doctor;")
+    op.execute("ALTER TABLE parametre CHANGE COLUMN IF EXISTS ortho_id  doctor_id int(11) not NULL;")
+    op.execute("ALTER TABLE patient_details CHANGE COLUMN IF EXISTS ortho_id  doctor_id int(11) not NULL;")
+    op.execute("ALTER TABLE absence CHANGE COLUMN IF EXISTS ortho_id  doctor_id int(11) not NULL;")
+    op.execute("ALTER TABLE user CHANGE COLUMN IF EXISTS is_ortho  is_doctor int(11) not NULL;")
 
 
 def downgrade():
-    op.execute("ALTER TABLE parametre RENAME COLUMN doctor_id TO ortho_id;")
-    op.execute("ALTER TABLE patient_details RENAME COLUMN doctor_id TO ortho_id;")
-    op.execute("ALTER TABLE absence RENAME COLUMN doctor_id TO ortho_id;")
-    op.execute("ALTER TABLE user RENAME COLUMN is_doctor TO is_ortho;")
+    op.execute("ALTER TABLE parametre CHANGE COLUMN IF EXISTS doctor_id  ortho_id int(11) not NULL;")
+    op.execute("ALTER TABLE patient_details CHANGE COLUMN IF EXISTS doctor_id  ortho_id int(11) not NULL;")
+    op.execute("ALTER TABLE absence CHANGE COLUMN IF EXISTS doctor_id  ortho_id int(11) not NULL;")
+    op.execute("ALTER TABLE user CHANGE COLUMN IF EXISTS is_doctor  is_ortho int(11) not NULL;")

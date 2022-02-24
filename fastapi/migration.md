@@ -1,2 +1,0 @@
-- change numero tel length
-- change pris par 'Ortho' -> 'Doctor'

@@ -1,12 +1,12 @@
 version: "3.9"
 
-x-backend_volume: &backend_volume ./backend:/code
+x-backend_volume: &backend_volume ./fastapi:/code
 x-db: &db db
 
 x-env: &env
-           PROD: "False"
+           MODE: "dev"
            SECRET_KEY: secret_key
-           EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+           EMAIL_BACKEND: app.core.email.backend.ConsoleBackend
            REDIS_SERVER: redis://redis:6379
            MYSQL_DATABASE: *db
            MYSQL_USER: root
@@ -17,7 +17,7 @@ x-env: &env
 
 services:
         mysql:
-                image: "mysql:5.7"
+                image: "mariadb:10.7"
                 environment: 
                    MYSQL_DATABASE: *db
                    MYSQL_ROOT_PASSWORD: root
@@ -39,10 +39,11 @@ services:
                         - "-ecx"
                         - |
                           while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
-                          python manage.py migrate; 
-                          python manage.py runserver 0.0.0.0:8000;
+                          alembic upgrade head;
+                          uvicorn app.api.main:fastapi  --host 0.0.0.0 --reload --port=8000;
                 depends_on:
                         - mysql
+                        - redis
 
 
         redis:
@@ -57,7 +58,7 @@ services:
                       - "-ecx"
                       - | 
                         while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
-                        celery -A orthoresa worker --pidfile= --concurrency=1  -l INFO
+                        celery -A app worker --pidfile= --concurrency=1  -l INFO
                 volumes:
                         - *backend_volume
                 depends_on:
@@ -71,7 +72,7 @@ services:
                       - "-ecx" 
                       - | 
                         while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
-                        celery -A orthoresa beat --pidfile= -l INFO
+                        celery -A app beat --pidfile= -l INFO
                 volumes:
                         - *backend_volume
                 depends_on:
