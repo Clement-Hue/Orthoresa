@@ -28,3 +28,7 @@ class RendezVous(Event):
         if not self.confirm and confirm:
             event_bus.emit(RdvConfirmed(rdv=self))
         self._confirm = confirm
+
+    def __copy__(self):
+        return RendezVous(doctor=self.doctor, take_by=UserType.Doctor, patient=self.patient,
+                          confirm=False,comment="")

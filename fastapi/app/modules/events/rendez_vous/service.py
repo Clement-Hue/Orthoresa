@@ -105,3 +105,9 @@ def get_schedules(patient: Patient, doctor: Doctor):
                                                   tz=doctor.setting.tz)
         date += timedelta(days=1)
     return list_schedule
+
+
+def renew_rdv(rdv: RendezVous, times: int):
+    rdv_list = rdv.renew(times)
+    uow.add(rdv_list)
+    return rdv_list
