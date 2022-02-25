@@ -47,6 +47,5 @@ class Event(ABC):
         for i in range(1, times + 1):
             renewed_event = copy(self)
             renewed_event.period = self.period.add(time=timedelta(weeks=i))
-            self.doctor.absences.append(renewed_event)
             renewed_event_list.append(renewed_event)
         return renewed_event_list

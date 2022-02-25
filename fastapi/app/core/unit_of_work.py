@@ -15,7 +15,10 @@ class UnitOfWork:
         self.event = EventRepository(abs=AbsenceRepository(), rdv=RendezVousRepository())
 
     def add(self, entity):
-        db.session.add(entity)
+        if isinstance(entity, list):
+            db.session.add_all(entity)
+        else:
+            db.session.add(entity)
         db.session.flush()
 
     def delete(self, entity):

@@ -26,6 +26,7 @@ def test_create_abs(auth_client, db: DBTest):
     abs: Absence = db.get_last(Absence)
     data = res.json()
     assert res.status_code == 201
+    assert len(db.get_all(Absence)) == 1
     assert abs.period.start == start
     assert abs.period.end == end
     assert abs.reason == "vacance"

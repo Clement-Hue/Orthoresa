@@ -9,8 +9,8 @@ from app.modules.user.doctor.models import Doctor
 
 
 def create_absence(doctor: Doctor, start: datetime, end: datetime, reason: str):
-    abs = Absence(period=Period(start=start, end=end),
-                  reason=reason, doctor=doctor)
+    abs = Absence(period=Period(start=start, end=end),doctor=doctor,
+                  reason=reason )
     uow.add(abs)
     return abs
 
@@ -25,4 +25,6 @@ def delete_absence(absence: Absence):
 
 
 def renew_absence(absence: Absence, times: int):
-    return absence.renew(times)
+    list_abs = absence.renew(times)
+    uow.add(list_abs)
+    return list_abs

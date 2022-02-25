@@ -108,7 +108,7 @@ def reset_app_session():
 
 @pytest.fixture()
 def sqla_session(request, connection, transaction, factories):
-    sqla.db.session_factory = sessionmaker(bind=connection)
+    sqla.db.session_factory = sessionmaker(bind=connection, autoflush=False)
     session = sqla.db.session_factory()
     for factory in factories:
         factory._meta.sqlalchemy_session = session

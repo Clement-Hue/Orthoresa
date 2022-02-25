@@ -17,7 +17,7 @@ class DBSession:
         self.url = URL.create(drivername="mariadb+pymysql", username=settings.MYSQL_USER, password=settings.MYSQL_PASSWORD,
                               host=settings.MYSQL_HOST, database=settings.MYSQL_DATABASE)
         self.engine = create_engine(self.url, echo=False, future=True)
-        self.session_factory = sessionmaker(bind=self.engine)
+        self.session_factory = sessionmaker(bind=self.engine, autoflush=False)
 
     @property
     def session(self) -> Session:

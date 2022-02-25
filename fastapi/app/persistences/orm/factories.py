@@ -1,7 +1,8 @@
 from datetime import timedelta, datetime, time, timezone
 
-from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, lazy_attribute, PostGenerationMethodCall, Factory
+from factory import Faker, RelatedFactory, SubFactory, LazyAttribute,  Factory, PostGenerationMethodCall
 from factory.alchemy import SQLAlchemyModelFactory
+from factory.declarations import BaseDeclaration
 
 from app.modules.events.absence.models import Absence
 from app.modules.events.models import Period
@@ -98,7 +99,7 @@ class PeriodFactory(Factory):
         datetime_start=datetime(2020, 1, 1),
         tzinfo=timezone.utc
     )
-    end = lazy_attribute(
+    end = LazyAttribute(
         lambda obj: obj.start + timedelta(minutes=obj.duration)
     )
 
