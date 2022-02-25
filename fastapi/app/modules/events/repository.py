@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 
 class BaseEventRepository(ABC):
-    def get_all(self, doctor:Doctor, start: datetime= None, end: datetime=None, event: Event=None):
+    def get_all(self, doctor:Doctor= None, start: datetime= None, end: datetime=None, event: Event=None, **filter):
         """
         Get all specific event of a doctor. Start and end restrict to a period of time.
         You can specify an event to exclude from the result.
@@ -24,7 +24,9 @@ class BaseEventRepository(ABC):
         :param end: return all which start before this date
         :param event: specific event to exclude from the result
         """
-        query = db.session.query(self.entity).filter_by(doctor=doctor)
+        query = db.session.query(self.entity).filter_by(**filter)
+        if doctor is not None:
+            query = query.filter_by(doctor=doctor)
         if start is not None:
             query = query.filter(self.entity.fin > start)
         if end is not None:

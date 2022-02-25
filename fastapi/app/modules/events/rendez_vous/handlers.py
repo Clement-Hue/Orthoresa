@@ -1,9 +1,15 @@
+from datetime import datetime, timezone, timedelta
+from typing import List
+
 from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput
 from app.api.sockets import sio
 from app.core import event_bus
 from app.core.email import email_service
+from app.core.unit_of_work import uow
 from app.modules.events.rendez_vous.events import RdvConfirmed, ConfirmedRdvChanged, RdvDeleted, RdvTaken, \
     RdvCancelled
+from app.celery import app as celery
+from app.modules.events.rendez_vous.models import RendezVous
 
 
 @event_bus.async_handler(events=RdvConfirmed)
@@ -69,3 +75,21 @@ async def notification_rdv_taken(e: RdvTaken):
 @event_bus.async_handler(events=RdvCancelled)
 async def notification_rdv_cancelled(e: RdvCancelled):
     await sio.emit("cancelled_rdv", {**RendezVousOutput.serialize(e.rdv).dict(), "reason": e.reason}, room=e.doctor.id)
+
+
+@celery.task()
+def send_reminder_email():
+    tomorrow = datetime.now(tz=timezone.utc) + timedelta(days=1)
+    rdv_list: List[RendezVous] = uow.event.rendez_vous.get_all(start=tomorrow, end=tomorrow + timedelta(days=1), confirm=True)
+    for rdv in rdv_list:
+        email_service.send(to=rdv.patient.email, template="reminder_rdv_email.html", data={
+            "patient": {
+                "firstname": rdv.patient.firstname,
+                "lastname": rdv.patient.lastname,
+            },
+            "doctor": {
+                "firstname": rdv.doctor.firstname,
+                "lastname": rdv.doctor.lastname,
+            },
+            "rdv_start": rdv.period.start
+        })
