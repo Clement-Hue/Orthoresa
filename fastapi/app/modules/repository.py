@@ -8,11 +8,8 @@ class BaseRepository(ABC):
     entity = None
     not_found_exception = NotFound
 
-    def get_all(self, order_by=None, **filter):
-        query = db.session.query(self.entity).filter_by(**filter)
-        if order_by:
-            query = query.order_by(order_by)
-        return query.all()
+    def get_all(self,  **filter):
+        return db.session.query(self.entity).filter_by(**filter)
 
     def get_by_pk(self, pk):
         entity = db.session.query(self.entity).get(pk)

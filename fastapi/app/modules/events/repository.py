@@ -4,7 +4,6 @@ from datetime import datetime
 from typing import TYPE_CHECKING, List
 
 from app.modules.repository import BaseRepository
-from app.persistences.sqla import db
 
 if TYPE_CHECKING:
     from app.modules.events.absence.repository import AbsenceRepository
@@ -13,7 +12,7 @@ if TYPE_CHECKING:
 
 
 class BaseEventRepository(BaseRepository):
-    def get_all(self, start: datetime= None, end: datetime=None, event: Event=None, order_by=None, **filter):
+    def get_all(self, start: datetime= None, end: datetime=None, event: Event=None, **filter):
         """
         Get all specific event of a doctor. Start and end restrict to a period of time.
         You can specify an event to exclude from the result.
@@ -22,16 +21,14 @@ class BaseEventRepository(BaseRepository):
         :param end: return all which start before this date
         :param event: specific event to exclude from the result
         """
-        query = db.session.query(self.entity).filter_by(**filter)
+        query = super().get_all(**filter)
         if start is not None:
             query = query.filter(self.entity.fin > start)
         if end is not None:
             query = query.filter(self.entity.debut < end)
         if isinstance(event, self.entity):
             query = query.filter(self.entity.id != event.id)
-        if order_by:
-            query = query.order_by(order_by)
-        return query.all()
+        return query
 
 class EventRepository(BaseEventRepository):
     def __init__(self, **kwargs):
@@ -46,5 +43,5 @@ class EventRepository(BaseEventRepository):
     def get_all(self, start: datetime= None, end: datetime=None, event: Event=None, **filter):
         list_event: List[Event] = []
         for event_repo in self._event_repos:
-            list_event += event_repo.get_all(start=start, end=end, event=event, **filter)
+            list_event += event_repo.get_all(start=start, end=end, event=event, **filter).all()
         return list_event
