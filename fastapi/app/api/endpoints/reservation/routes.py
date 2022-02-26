@@ -22,7 +22,7 @@ router = APIRouter()
 def get_all_reservations(start: datetime = Query(None, description="Return absences ending after this date"),
                         end: datetime = Query(None, description="Return absences starting before this date"),
                         patient: Patient = Depends(get_user)):
-    list_rdv = uow.event.rendez_vous.get_all_of_patient(patient=patient, start=start, end=end)
+    list_rdv = uow.event.rendez_vous.get_all(patient=patient, start=start, end=end)
     return [ReservationOutput.serialize(rdv) for rdv in list_rdv]
 
 @router.post("/", response_model=ReservationOutput, status_code=201,

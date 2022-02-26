@@ -11,6 +11,7 @@ from app.persistences.orm.factories import DoctorFactory, AbsenceFactory, Patien
 @pytest.fixture()
 def list_abs():
     def inner(doctor):
+        AbsenceFactory()
         return [AbsenceFactory(period=Period(
             start=datetime(year=2020, month=12,
                            day=31, hour=10, minute=0, tzinfo=pytz.UTC),

@@ -101,6 +101,7 @@ def test_with_events(auth_client):
     patient = PatientFactory(details__doctor=doctor)
     RdvFactory(patient=patient, period__start=datetime(2022, 1, 7, hour=9, minute=15, tzinfo=timezone.utc))
     AbsenceFactory(doctor=doctor, period__start=datetime(2022, 1, 7, hour=13, tzinfo=timezone.utc))
+    AbsenceFactory(period__start=datetime(2022, 1, 7, hour=15, tzinfo=timezone.utc))
     res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
