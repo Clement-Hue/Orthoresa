@@ -5,7 +5,7 @@ import {
 } from '@material-ui/core';
 import { Close } from '@material-ui/icons';
 import StepperContainer from './PrendreRdv';
-import { RdvPatient } from '#types';
+import { Reservation } from '#types';
 
 const styles = () => ({
     paperDialog: {
@@ -60,7 +60,7 @@ const PrendreRdvContainer: React.FC<Props> = ({
 
 interface Props {
     handleClose: () => void,
-    handleSubmit: (newRdv: RdvPatient) => void,
+    handleSubmit: (newRdv: Reservation) => void,
     classes: { [key:string]: string},
     show: boolean,
 }

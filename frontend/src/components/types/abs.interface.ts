@@ -1,3 +1,9 @@
+interface Event {
+    id?: number
+    start: Date
+    end: Date
+}
+
 export interface AbsData {
     dateDebut: string,
     dateFin: string,
@@ -6,11 +12,9 @@ export interface AbsData {
     raison?: string
 }
 
-export interface ValidatedAbsData {
-    debut: Date,
-    fin: Date,
-    raison: string,
-    id?: number,
+
+export interface ValidatedAbsData extends Event {
+    reason: string,
 }
 
 export interface ErrorAbs {

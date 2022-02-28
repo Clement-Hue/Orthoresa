@@ -1,10 +1,10 @@
 interface BaseRdv {
-    raison?: string // raison d'un changement d'horaire
-    commentaire: string,
-    confirme: boolean,
+    reason?: string // raison d'un changement d'horaire
+    comment: string,
+    confirm: boolean,
     patient?: number,
     pseudo?: string,
-    prisPar?: 'Ortho' | 'Patient',
+    takeBy?: 'Doctor' | 'Patient',
 }
 
 export interface RdvData extends BaseRdv {
@@ -13,16 +13,33 @@ export interface RdvData extends BaseRdv {
     heureFin: string,
 }
 
-export interface ValidatedRdvData extends BaseRdv{
-    debut: Date,
-    fin: Date,
-    id?: number,
+export interface RendezVous {
+    start: Date
+    end: Date
+    confirm: boolean
+    id: number
+    patient: {
+        id: number
+        pseudo: string
+    }
+    takeBy: 'Doctor' | 'Patient'
+    comment: string
 }
 
-export interface RdvPatient {
+export interface ValidatedRdvData extends BaseRdv{
+    start: Date
+    end: Date
+    confirm: boolean
+    comment: string
+    reason?: string
+}
+
+export interface Reservation {
     id: number,
-    debut: Date,
-    confirme: boolean,
+    start: Date
+    end: Date
+    confirm: boolean,
+    takeBy: 'Doctor' | 'Patient'
 }
 
 export interface ErrorRdv {

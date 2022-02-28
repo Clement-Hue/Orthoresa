@@ -5,7 +5,7 @@ import {
 } from '@material-ui/core';
 import moment from 'moment';
 import { ButtonDelete } from '#components/share/Buttons';
-import { RdvPatient } from '#types';
+import { Reservation } from '#types';
 
 const styles = () => ({
     tableRow: {
@@ -40,10 +40,10 @@ const ListRdv: React.FC<Props> = ({
                     {listRdv?.map((rdv) => (
                         <TableRow className={classes.tableRow} key={rdv.id}>
                             <TableCell>
-                                {moment(rdv.debut).format('dddd DD MMMM à HH:mm')}
+                                {moment(rdv.start).format('dddd DD MMMM à HH:mm')}
                             </TableCell>
                             <TableCell>
-                                {rdv.confirme
+                                {rdv.confirm
                                     ? (
                                         <Typography className={classes.textConfirmed}>
                                             Confirmé
@@ -57,7 +57,7 @@ const ListRdv: React.FC<Props> = ({
                             </TableCell>
                             <TableCell>
                                 <ButtonDelete
-                                    onClick={() => handleDeleteRdv(rdv.id, rdv.confirme)}
+                                    onClick={() => handleDeleteRdv(rdv.id, rdv.confirm)}
                                 >
                                     Annuler
                                 </ButtonDelete>
@@ -73,7 +73,7 @@ const ListRdv: React.FC<Props> = ({
 interface Props {
     handleDeleteRdv: (rdvId: number, confirme: boolean) => void
     classes: { [key:string]: string },
-    listRdv?: RdvPatient[],
+    listRdv?: Reservation[],
 }
 
 export default withStyles(styles)(ListRdv);

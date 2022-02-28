@@ -1,7 +1,7 @@
 import moment from 'moment';
 import {
     ValidatedAbsData, ValidatedRdvData, ErrorRdv, ErrorAbs,
-    RdvData, AbsData, Mode, UserData, ErrorUser,
+    RdvData, AbsData, Mode, RegistrationData, ErrorUser,
 } from '#types';
 
 export function validateAbs({
@@ -14,7 +14,7 @@ export function validateAbs({
         err.date = 'Veuillez saisir des dates correctes';
     }
     if (Object.keys(err).length > 0) return { err, data: null };
-    const data: ValidatedAbsData = { debut: startDateTime, fin: endDateTime, raison };
+    const data: ValidatedAbsData = { debut: startDateTime, fin: endDateTime, reason: raison };
     return { err: null, data };
 }
 
@@ -24,7 +24,7 @@ export function validateAbs({
  */
 export function validateRdv({ mode } : { mode: Mode}) {
     return ({
-        date, heureDebut, heureFin, patient = undefined, commentaire, confirme, raison = '',
+        date, heureDebut, heureFin, patient = undefined, comment, confirm, reason = '',
     }: RdvData): { err: ErrorRdv | null, data: ValidatedRdvData | null} => {
         const err: ErrorRdv = {};
         const startDateTime = moment(`${date} ${heureDebut}`).toDate();
@@ -33,24 +33,24 @@ export function validateRdv({ mode } : { mode: Mode}) {
         if (startDateTime >= endDateTime) err.date = 'Veuillez saisir des heures correctes';
         if (Object.keys(err).length > 0) return { err, data: null };
         const data: ValidatedRdvData = {
-            debut: startDateTime,
-            fin: endDateTime,
+            start: startDateTime,
+            end: endDateTime,
             patient,
-            commentaire,
-            confirme,
-            raison,
+            comment: commentaire,
+            confirm: confirme,
+            reason: raison,
         };
         return { err: null, data };
     };
 }
 
 export function validateUser({
-    nom, prenom, email, numeroTel, orthoId, password, confirmPassword, oldPassword,
-}: UserData): { err: ErrorUser | null, data: UserData | null } {
+    lastname, firstname, email, phoneNumber, doctorId, password, confirmPassword, oldPassword,
+}: RegistrationData): { err: ErrorUser | null, data: RegistrationData | null } {
     const err: any = {};
-    if (nom === '') err.nom = 'Ce champ est obligatoire';
+    if (lastname === '') err.nom = 'Ce champ est obligatoire';
     if (email === '') err.email = 'Ce champ est obligatoire';
-    if (prenom === '') err.prenom = 'Ce champ est obligatoire';
+    if (firstname === '') err.prenom = 'Ce champ est obligatoire';
     if (password === '') err.password = 'Ce champ est obligatoire';
     if (oldPassword === '') err.oldPassword = 'Ce champ est obligatoire';
     if (confirmPassword === '') err.confirmPassword = 'Ce champ est obligatoire';
@@ -59,8 +59,8 @@ export function validateUser({
         err.confirmPassword = 'Les mots de passe ne correspondent pas';
     }
     if (Object.keys(err).length > 0) return { err, data: null };
-    const data: UserData = {
-        email, nom, numeroTel, prenom, orthoId, password, oldPassword,
+    const data: RegistrationData = {
+        email, lastname: lastname, phoneNumber: phoneNumber, firstname: firstname, doctorId: doctorId, password, oldPassword,
     };
     return { err: null, data };
 }

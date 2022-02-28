@@ -17,9 +17,9 @@ const EditRdvContainer: React.FC<Props> = ({
         heureDebut: moment(rdvData.start).format('HH:mm'),
         heureFin: moment(rdvData.end).format('HH:mm'),
         pseudo: rdvData.title, // le title c'est le prénom et nom du patient pour un rdv
-        commentaire: rdvData.extendedProps.commentaire,
-        confirme: rdvData.extendedProps.confirme,
-        prisPar: rdvData.extendedProps.prisPar,
+        comment: rdvData.extendedProps.commentaire,
+        confirm: rdvData.extendedProps.confirme,
+        takeBy: rdvData.extendedProps.prisPar,
     };
     const rdvId = Number(rdvData.id.split('-')[0]);
     const [modal, setModal] = useState<Mode>(Mode.detail);

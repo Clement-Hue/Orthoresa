@@ -5,7 +5,7 @@ import {
 import { HighlightOff } from '@material-ui/icons';
 import { useHistory } from 'react-router-dom';
 import { ConfirmDialog } from '#share';
-import { UserData } from '#types';
+import { RegistrationData } from '#types';
 import InfoUserTable from '#components/users/account/tabs/info-perso/info-user-table';
 import * as api from '#api';
 import routes from '#components/Routes';
@@ -24,7 +24,7 @@ const InfoPerso: React.FC<Props> = ({
     const logout = () => dispatch(actionsAuth.logout());
 
     const handleDeleteAccount = async () => {
-        await api.deleteCompte();
+        await api.deleteAccount();
         logout();
         history.push(routes.home);
     };
@@ -37,7 +37,7 @@ const InfoPerso: React.FC<Props> = ({
      * @param fieldname
      */
     const updateUserData = async (value: string, fieldname: string) => {
-        const data: UserData = { ...user, [fieldname]: value };
+        const data: RegistrationData = { ...user, [fieldname]: value };
         try {
             const userData = await api.updateUser(data);
             alertMessage('success');
@@ -77,8 +77,8 @@ const InfoPerso: React.FC<Props> = ({
 };
 
 interface Props {
-    user?: UserData
-    handleUserDataChange: (u: UserData) => void
+    user?: RegistrationData
+    handleUserDataChange: (u: RegistrationData) => void
 }
 
 export default InfoPerso;

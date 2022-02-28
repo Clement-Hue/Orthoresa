@@ -11,16 +11,16 @@ import {
 
 const EditRdv: React.FC<Props> = ({
     initValues: {
-        date, heureDebut, heureFin, commentaire, confirme,
+        date, heureDebut, heureFin, comment, confirm,
     }, rdvId, closeModal, updateEvent,
 }) => {
     const [values, setValues] = useState<RdvData>({
         date: moment(date).format('YYYY-MM-DD'),
         heureDebut,
         heureFin,
-        commentaire,
-        confirme,
-        raison: '',
+        comment: commentaire,
+        confirm: confirme,
+        reason: '',
     });
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState<ErrorRdv>({});
@@ -33,13 +33,13 @@ const EditRdv: React.FC<Props> = ({
      * @param  {} e
      */
     useEffect(() => {
-        if (!confirme) return; // ne concerne que les rendze-vous déjà confirmé
+        if (!confirm) return; // ne concerne que les rendze-vous déjà confirmé
         // met sous format pour pouvoir comparé avec date
         const dateDebutInit = moment(date).format('YYYY-MM-DD');
         if (dateDebutInit !== values.date || heureDebut !== values.heureDebut) {
             setAlertMail(true);
         } else if (alertMail) setAlertMail(false);
-    }, [values.date, values.heureDebut, alertMail, date, confirme, heureDebut]);
+    }, [values.date, values.heureDebut, alertMail, date, confirm, heureDebut]);
 
     /**
      * Envoie les modifications du rendez-vous à la Base de donnée, et met à jour
@@ -69,7 +69,7 @@ const EditRdv: React.FC<Props> = ({
         const { err, data } = validateRdv({ mode: Mode.edit })(values);
         if (err) setErrors(err);
         else if (data) {
-            if (confirme && alertMail && !showRaisonDialog) setRaisonDialog(true);
+            if (confirm && alertMail && !showRaisonDialog) setRaisonDialog(true);
             else modifRdv(data);
         }
     };
@@ -90,7 +90,7 @@ const EditRdv: React.FC<Props> = ({
     return (
         <>
             <RaisonDialog
-                raison={values.raison!}
+                raison={values.reason!}
                 show={showRaisonDialog}
                 title="Vous avez changé la date du rendez-vous, veuillez indiquer une raison pour le patient (Optionnel)"
                 buttonText="Modifier"
@@ -105,7 +105,7 @@ const EditRdv: React.FC<Props> = ({
             </DialogTitle>
             <RendezVousForm
                 buttonText="Enregistrer"
-                showSwitch={!confirme}
+                showSwitch={!confirm}
                 handleSubmit={handleSubmit}
                 handleSwitch={handleSwitch}
                 handleInputChange={handleInputChange}

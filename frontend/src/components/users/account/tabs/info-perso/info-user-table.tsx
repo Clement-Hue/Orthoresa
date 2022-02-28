@@ -4,7 +4,7 @@ import {
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import { EditField } from '#share';
-import { UserData } from '#types';
+import { RegistrationData } from '#types';
 
 const styles = () => ({
     tableHead: {
@@ -34,7 +34,7 @@ const InfoUserTable: React.FC<Props> = ({
             <TableBody>
                 <TableRow className={classes.tableRow}>
                     <EditField
-                        initValue={user?.nom}
+                        initValue={user?.lastname}
                         name="Nom"
                         fieldName="nom"
                         handleSubmit={handleSubmit}
@@ -42,7 +42,7 @@ const InfoUserTable: React.FC<Props> = ({
                 </TableRow>
                 <TableRow className={classes.tableRow}>
                     <EditField
-                        initValue={user?.prenom}
+                        initValue={user?.firstname}
                         name="Prénom"
                         fieldName="prenom"
                         handleSubmit={handleSubmit}
@@ -58,7 +58,7 @@ const InfoUserTable: React.FC<Props> = ({
                 </TableRow>
                 <TableRow className={classes.tableRow}>
                     <EditField
-                        initValue={user?.numeroTel}
+                        initValue={user?.phoneNumber}
                         name="Numéro de téléphone"
                         fieldName="numeroTel"
                         handleSubmit={handleSubmit}
@@ -72,7 +72,7 @@ const InfoUserTable: React.FC<Props> = ({
 interface Props {
     handleSubmit: (value: string, fieldName: string) => void,
     classes: { [key:string]: string},
-    user?: UserData,
+    user?: RegistrationData,
 }
 
 export default withStyles(styles)(InfoUserTable);

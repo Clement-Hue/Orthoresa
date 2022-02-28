@@ -1,12 +1,12 @@
 import axiosAuth from '#components/Axios';
 import {
-    ValidatedDetailsPatientData, PatientData, UserData,
+    ValidatedDetailsPatientData, Patient, RegistrationData, CreatePatientData,
 } from '#types';
 
 export async function updatePatient(id: number, data: ValidatedDetailsPatientData,
     options = { partial: false }) {
     const method = options.partial ? 'patch' : 'put';
-    return axiosAuth[method](`/api/patients/${id}/`, { details: data });
+    return axiosAuth[method](`/api/patients/${id}/`, data);
 }
 
 export async function deletePatient(id: number) {
@@ -14,17 +14,17 @@ export async function deletePatient(id: number) {
 }
 
 export async function activePatient(id: number) {
-    return axiosAuth.post(`/api/patients/${id}/activation/`);
+    return axiosAuth.post(`/api/patients/${id}/activate/`);
 }
 
-export async function getPatients(): Promise<PatientData[]> {
+export async function getPatients(): Promise<Patient[]> {
     return axiosAuth.get('/api/patients/').then((res) => res.data);
 }
 
-export async function createPatient(data: UserData): Promise<PatientData> {
-    return axiosAuth.post('/api/patients/', data).then((res) => res.data);
+export async function createPatient(data: CreatePatientData): Promise<Patient> {
+    return axiosAuth.post('/api/patients/create', data).then((res) => res.data);
 }
 
-export async function getPatientsActive(): Promise<PatientData[]> {
-    return axiosAuth.get('/api/patients/active/').then((res) => res.data);
+export async function getActivatePatient(): Promise<Patient[]> {
+    return axiosAuth.get('/api/patients?is_active=true/').then((res) => res.data);
 }

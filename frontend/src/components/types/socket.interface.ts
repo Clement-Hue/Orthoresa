@@ -1,4 +1,4 @@
-import { PatientData } from './patient.interface';
+import { Patient } from './patient.interface';
 
 export interface Socket {
     event?: SocketEvent,
@@ -15,7 +15,7 @@ export interface SocketRdvData extends Socket{
 }
 
 export interface SocketPatientData extends Socket {
-    patient: PatientData,
+    patient: Patient,
 }
 
 export enum SocketEvent {

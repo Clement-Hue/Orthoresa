@@ -1,39 +1,37 @@
 import moment from 'moment';
 import axiosAuth from '#components/Axios';
-import { ParamOrthoData, Jour } from '#types';
+import { DoctorSetting, Day } from '#types';
 
-export async function getParamOrtho(): Promise<ParamOrthoData> {
-    return axiosAuth.get('/api/parametres/me/').then((response) => {
+export async function getDoctorSetting(): Promise<DoctorSetting> {
+    return axiosAuth.get('/api/settings/').then((response) => {
         const { data } = response;
-        const jours: Jour[] = [];
+        const jours: Day[] = [];
         Object.entries(data).forEach(([key, value] : [string, any]) => {
-            if (key === 'nbSemaineOuverteRdv') return;
-            jours.push({
-                name: key, ...value,
-            });
+            if (key === 'days') {
+                value.forEach((day: string, dayValue: any) => {
+                    jours.push({
+                        name: day, ...dayValue,
+                    });
+                });
+            }
         });
-        return { nbOpenWeek: data.nbSemaineOuverteRdv, jours };
+        return { nbOpenWeek: data.nbOpenWeek, jours };
     });
 }
 
-export async function updateParamOrtho(data: ParamOrthoData) {
+export async function updateDoctorSetting(data: DoctorSetting) {
     const res: any = {};
     const { nbOpenWeek, jours } = data;
-    res.nbSemaineOuverteRdv = nbOpenWeek;
-    jours.forEach((jour) => {
-        res[jour.name] = {
-            jourOnOff: jour.jourOnOff,
-            debutJour: jour.debutJour,
-            finJour: jour.finJour,
-            debutPauseMidi: jour.debutPauseMidi,
-            finPauseMidi: jour.finPauseMidi,
-        };
+    res.nbOpenWeek = nbOpenWeek;
+    res.days = {};
+    jours.forEach((day) => {
+        res.days[day.name] = day;
     });
-    return axiosAuth.put('/api/parametres/me/', res);
+    return axiosAuth.put('/api/settings/', res);
 }
 
 export async function getOpenDays(): Promise<{ [key:string]:any, nbOpenWeek: number,
-    lundi: Jour, mardi: Jour, mercredi: Jour, jeudi: Jour, vendredi: Jour, samedi: Jour,
+    lundi: Day, mardi: Day, mercredi: Day, jeudi: Day, vendredi: Day, samedi: Day,
 }> {
     return axiosAuth.get('/api/reservations/days_available/').then((res) => ({
         ...res.data, nbOpenWeek: res.data.nbSemaineOuverteRdv,

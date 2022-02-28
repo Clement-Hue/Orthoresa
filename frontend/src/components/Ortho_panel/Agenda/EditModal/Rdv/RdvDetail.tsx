@@ -82,15 +82,15 @@ const RdvDetail: React.FC<Props> = ({
                         <ListItemIcon>
                             <HowToReg />
                         </ListItemIcon>
-                        <ListItemText primary="Pris par" secondary={values.prisPar === 'Ortho' ? 'Vous' : 'Le patient'} />
+                        <ListItemText primary="Pris par" secondary={values.takeBy === 'Ortho' ? 'Vous' : 'Le patient'} />
                     </ListItem>
-                    <ListItem hidden={!values.commentaire}>
+                    <ListItem hidden={!values.comment}>
                         <ListItemIcon>
                             <Comment />
                         </ListItemIcon>
-                        <ListItemText primary="Commentaire" secondary={values.commentaire} />
+                        <ListItemText primary="Commentaire" secondary={values.comment} />
                     </ListItem>
-                    <ListItem hidden={values.confirme}>
+                    <ListItem hidden={values.confirm}>
                         <ListItemIcon>
                             <WarningIcon scale={40} />
                         </ListItemIcon>
@@ -106,10 +106,10 @@ const RdvDetail: React.FC<Props> = ({
             </DialogContent>
             <DialogActions>
                 <FooterDialog
-                    handleDelete={values.confirme || values.prisPar === 'Patient' ? () => setConfirmDelete(true) : () => handleDelete()}
+                    handleDelete={values.confirm || values.takeBy === 'Patient' ? () => setConfirmDelete(true) : () => handleDelete()}
                     handleMainButton={handleModif}
                     handleExtraButton={handleExtraButton}
-                    tooltips={(values.confirme || values.prisPar === 'Patient') ? [EMAIL_ALERTE, RENEW_MESSAGE.RDV] : ['', RENEW_MESSAGE.RDV]}
+                    tooltips={(values.confirm || values.takeBy === 'Patient') ? [EMAIL_ALERTE, RENEW_MESSAGE.RDV] : ['', RENEW_MESSAGE.RDV]}
                     buttonText={['Supprimer', 'Renouveler', 'Modifier']}
                 />
             </DialogActions>

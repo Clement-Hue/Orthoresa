@@ -7,7 +7,7 @@ import {
 import { withStyles } from '@material-ui/core/styles';
 import { ButtonNormal } from '#components/share/Buttons';
 import {
-    Jour, ErrorParams, ChangeEvent, Horaire,
+    Day, ErrorParams, ChangeEvent, Horaire,
 } from '#types';
 
 const styles = (theme: any) => ({
@@ -79,7 +79,7 @@ const Param: React.FC<Props> = ({
                         {jours.map((jour) => (
                             <TableCell key={jour.id}>
                                 <Switch
-                                    checked={jour.jourOnOff}
+                                    checked={jour.activate}
                                     onChange={(e) => handleInputSwitch(jour.id, e)}
                                     value="jourOnOff"
                                     classes={{
@@ -98,11 +98,11 @@ const Param: React.FC<Props> = ({
                                 <TextField
                                     error={!!(errors?.[jour.name]
                                         || errors?.[`${jour.name}.debutJour`])}
-                                    disabled={!jour.jourOnOff}
+                                    disabled={!jour.activate}
                                     id="time"
                                     label="Début de la journée"
                                     type="time"
-                                    defaultValue={jour.debutJour}
+                                    defaultValue={jour.start}
                                     className={classes.timePicker}
                                     InputLabelProps={{
                                         variant: 'outlined',
@@ -120,11 +120,11 @@ const Param: React.FC<Props> = ({
                                 <TextField
                                     error={!!(errors?.[jour.name]
                                         || errors?.[`${jour.name}.debutPauseMidi`])}
-                                    disabled={!jour.jourOnOff}
+                                    disabled={!jour.activate}
                                     id="time"
                                     label="Début de la pause du midi"
                                     type="time"
-                                    defaultValue={jour.debutPauseMidi}
+                                    defaultValue={jour.startBreak}
                                     className={classes.timePicker}
                                     InputLabelProps={{
                                         variant: 'outlined',
@@ -144,11 +144,11 @@ const Param: React.FC<Props> = ({
                                 <TextField
                                     error={!!(errors?.[jour.name]
                                         || errors?.[`${jour.name}.finPauseMidi`])}
-                                    disabled={!jour.jourOnOff}
+                                    disabled={!jour.activate}
                                     id="time"
                                     label="Fin de la pause du midi"
                                     type="time"
-                                    defaultValue={jour.finPauseMidi}
+                                    defaultValue={jour.endBreak}
                                     className={classes.timePicker}
                                     InputLabelProps={{
                                         variant: 'outlined',
@@ -167,11 +167,11 @@ const Param: React.FC<Props> = ({
                             <TableCell key={jour.id}>
                                 <TextField
                                     error={!!(errors?.[jour.name] || errors?.[`${jour.name}.finJour`])}
-                                    disabled={!jour.jourOnOff}
+                                    disabled={!jour.activate}
                                     id="time"
                                     label="Fin de la journée"
                                     type="time"
-                                    defaultValue={jour.finJour}
+                                    defaultValue={jour.end}
                                     className={classes.timePicker}
                                     InputLabelProps={{
                                         variant: 'outlined',
@@ -201,7 +201,7 @@ interface Props {
     handleInputSwitch: (jourId: number, e: React.ChangeEvent<HTMLInputElement>) => void,
     handleSubmit: () => void,
     classes: { [key:string]: string },
-    jours: Array<Jour>,
+    jours: Array<Day>,
     disabled?: boolean
     nbOpenWeek: number
     errors?: ErrorParams,

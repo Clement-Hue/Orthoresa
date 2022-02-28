@@ -6,7 +6,7 @@ import {
 import { withStyles } from '@material-ui/core/styles';
 import { EMAIL_ALERTE } from '#helpers';
 import { ShowErrors, ButtonNormal } from '#share';
-import { ErrorRdv, RdvData, PatientData } from '#types';
+import { ErrorRdv, RdvData, Patient } from '#types';
 
 const styles = () => ({
     input: {
@@ -88,14 +88,14 @@ const RendezVousForm: React.FC<Props> = ({
                         id="commentaire-input"
                         multiline
                         rows={4}
-                        value={values.commentaire}
+                        value={values.comment}
                         onChange={handleInputChange}
                     />
                 </FormControl>
                 <FormGroup row hidden={!showSwitch}>
                     <FormControlLabel
                         control={
-                            <Switch name="confirme" checked={values.confirme} onChange={handleSwitch} />
+                            <Switch name="confirme" checked={values.confirm} onChange={handleSwitch} />
                         }
                         label="Confirmer le rendez-vous"
                     />
@@ -121,7 +121,7 @@ interface Props {
     alertMail: boolean,
     buttonText: string,
     errors: ErrorRdv,
-    listPatient?: Array<PatientData>,
+    listPatient?: Array<Patient>,
     values: RdvData,
     showSwitch?: boolean,
     loading?: boolean

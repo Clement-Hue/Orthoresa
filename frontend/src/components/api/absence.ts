@@ -4,7 +4,7 @@ import axiosAuth from '#components/Axios';
 
 export async function getAbsences(start: Date, end: Date): Promise<ValidatedAbsData[]> {
     return axiosAuth.get('/api/absences/',
-        { params: { debut: moment(start).format('YYYY-MM-DD'), fin: moment(end).format('YYYY-MM-DD') } })
+        { params: { start: moment(start).format('YYYY-MM-DD'), end: moment(end).format('YYYY-MM-DD') } })
         .then((res) => res.data);
 }
 
@@ -13,7 +13,7 @@ export async function updateAbs(id: number, data: ValidatedAbsData): Promise<Val
 }
 
 export async function renewAbs(id: number, nbRenew: number): Promise<ValidatedAbsData[]> {
-    return axiosAuth.post(`/api/absences/${id}/renew/`, { nbRenew }).then((res) => res.data);
+    return axiosAuth.post(`/api/absences/${id}/renew/`, { times: nbRenew }).then((res) => res.data);
 }
 
 export async function deleteAbs(id: number) {

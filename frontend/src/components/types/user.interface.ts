@@ -1,23 +1,42 @@
-export interface UserData {
-    nom?: string,
-    prenom?: string,
+export interface RegistrationData {
+    lastname?: string,
+    firstname?: string,
     email?: string,
-    numeroTel?: string,
+    phoneNumber?: string,
     oldPassword? :string
     password?: string,
     confirmPassword?: string,
-    orthoId?: number,
+    doctorId?: number,
 }
 
-export interface OrthoData {
-    id: number,
-    nom: string,
-    prenom: string,
+export interface User {
+    firstname: string
+    lastname: string
+    email: string
+    phoneNumber: string
+    isActive: boolean
+    id: number
+}
+
+export interface UpdateUserData {
+    firstname: string
+    lastname: string
+    email: string
+    phoneNumber: string
+}
+
+export interface CreatePatientData {
+    firstname: string
+    lastname: string
+    email: string
+    phoneNumber: string
+}
+
+export interface Doctor extends User {
 }
 
 export interface ResetPasswordData {
     password: string,
-    uid: string,
     token: string,
 }
 

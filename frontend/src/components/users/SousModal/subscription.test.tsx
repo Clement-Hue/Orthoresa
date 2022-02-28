@@ -29,7 +29,7 @@ describe('subscription', () => {
 
     const loadingListOrtho = async () => {
         await waitFor(() => {
-            expect(mockApi.getListOrtho).toHaveBeenCalled();
+            expect(mockApi.getDoctors).toHaveBeenCalled();
         });
     };
 
@@ -38,7 +38,7 @@ describe('subscription', () => {
             { id: 1, nom: 'Rol', prenom: 'Pierre' },
             { id: 2, nom: 'Fala', prenom: 'Rose' },
         ];
-        mockApi.getListOrtho.mockResolvedValue(data);
+        mockApi.getDoctors.mockResolvedValue(data);
         fixture = renderWithStore(
             <ConnexionContainer />,
         );
@@ -114,7 +114,7 @@ describe('subscription', () => {
         );
         await waitFor(() => {
             const { confirmPassword, ...data } = values;
-            expect(mockApi.inscription).toHaveBeenCalledWith(data, true);
+            expect(mockApi.registration).toHaveBeenCalledWith(data, true);
             expect(queryByRole('tablist', { name: /connexion tab/i })).not.toBeInTheDocument();
             expect(queryByText(/un email vous sera envoyé/i)).toBeInTheDocument();
         });
@@ -151,7 +151,7 @@ describe('subscription', () => {
         );
         await waitFor(() => {
             const { confirmPassword, ...data } = values;
-            expect(mockApi.inscription).toHaveBeenCalledWith({
+            expect(mockApi.registration).toHaveBeenCalledWith({
                 ...data,
                 orthoId: 2,
             }, false);
@@ -161,7 +161,7 @@ describe('subscription', () => {
 
     it('should show server error', async () => {
         const { getByRole, getByText, getByLabelText } = fixture;
-        mockApi.inscription.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }));
+        mockApi.registration.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }));
         fireEvent.click(getByLabelText(/vous êtes orthophoniste \?/i));
         const values = {
             nom: 'Amoni',

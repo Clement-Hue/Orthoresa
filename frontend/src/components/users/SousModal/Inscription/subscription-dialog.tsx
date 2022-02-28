@@ -12,7 +12,7 @@ import { Form } from 'formik';
 import { ButtonNormal, TextField } from '#share';
 import routes from '#components/Routes';
 import {
-    OrthoData, UserData, UserType,
+    Doctor, RegistrationData, UserType,
 } from '#types';
 import { FormHandler, messages, Yup } from '#utils';
 import * as api from '#api';
@@ -62,9 +62,9 @@ const SubscriptionDialog: React.FC<Props> = ({
     };
 
     const onSubmit = async ({ confirmPassword, ortho, ...values }: typeof initValues) => {
-        const data: UserData = values;
-        if (userType === 'patient') data.orthoId = Number(ortho);
-        await api.inscription(data, userType === 'ortho');
+        const data: RegistrationData = values;
+        if (userType === 'patient') data.doctorId = Number(ortho);
+        await api.registration(data, userType === 'ortho');
         success?.();
     };
     return (
@@ -225,7 +225,7 @@ const SubscriptionDialog: React.FC<Props> = ({
 interface Props {
     userType: UserType
     classes: { [key:string]: string },
-    listOrtho: OrthoData[],
+    listOrtho: Doctor[],
     success?: () => void
     setUserType: (u: UserType) => void
 }

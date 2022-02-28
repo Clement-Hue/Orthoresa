@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import * as api from '#api';
 import RendezVousForm from '../share/RendezVousForm';
 import {
-    RdvData, ValidatedRdvData, Type, Mode, ErrorRdv, PatientData,
+    RdvData, ValidatedRdvData, Type, Mode, ErrorRdv, Patient,
 } from '#types';
 import { validateRdv, useFormValidation } from '#helpers';
 
@@ -10,9 +10,9 @@ const AddRdvContainer: React.FC<Props> = ({
     date, heureDebut, heureFin, newEvent, closeModal,
 }: Props) => {
     const [errors, setErrors] = useState<ErrorRdv>({});
-    const [listPatient, setListPatient] = useState<PatientData[]>([]);
+    const [listPatient, setListPatient] = useState<Patient[]>([]);
     const initValues: RdvData = {
-        date, heureDebut, heureFin, patient: 0, commentaire: '', confirme: true,
+        date, heureDebut, heureFin, patient: 0, comment: '', confirm: true,
     };
     const {
         handleSubmit, handleInputChange, handleSwitch, values, loading,
@@ -25,7 +25,7 @@ const AddRdvContainer: React.FC<Props> = ({
 
     useEffect(() => {
         (async () => {
-            const listPatientActived = await api.getPatientsActive();
+            const listPatientActived = await api.getActivatePatient();
             setListPatient(listPatientActived);
         })();
     }, []);
@@ -39,7 +39,7 @@ const AddRdvContainer: React.FC<Props> = ({
             listPatient={listPatient}
             errors={errors}
             loading={loading}
-            alertMail={values.confirme}
+            alertMail={values.confirm}
             values={values}
         />
     );

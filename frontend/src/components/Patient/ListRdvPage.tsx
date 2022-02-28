@@ -4,7 +4,7 @@ import * as api from '#api';
 import ListRdv from './ListRdv';
 import { ConfirmDialog, RaisonDialog, ButtonNormal } from '#share';
 import PrendreRdvContainer from './PrendreRdvContainer';
-import { RdvPatient, ChangeEvent } from '#types';
+import { Reservation, ChangeEvent } from '#types';
 import { formatServError } from '#helpers';
 
 class ListeRdvPage extends Component<{}, State> {
@@ -38,7 +38,7 @@ class ListeRdvPage extends Component<{}, State> {
      * viennent
      */
     async getListRdv() {
-        const listRdv = await api.getRdvsPatient();
+        const listRdv = await api.getReservations();
         this.setState({ listRdv });
     }
 
@@ -63,7 +63,7 @@ class ListeRdvPage extends Component<{}, State> {
      * Ajoute le nouveau rendez-vous juste pris à la liste
      * @param {object} newRdv: nouveau rendez-vous juste pris dans le modal
      */
-    handleNewRdv(newRdv: RdvPatient) {
+    handleNewRdv(newRdv: Reservation) {
         this.setState((state) => {
             const listRdv = [...state.listRdv, newRdv];
             return { listRdv };
@@ -92,7 +92,7 @@ class ListeRdvPage extends Component<{}, State> {
         const { rdvId, raison } = this.state;
         this.setState({ loading: true });
         try {
-            await api.cancelRdv(rdvId, raison);
+            await api.cancelReservation(rdvId, raison);
             // Suppression du rendez-vous de la liste
             this.setState((state) => {
                 const index = state.listRdv.findIndex((rdv) => rdv.id === rdvId);
@@ -159,7 +159,7 @@ class ListeRdvPage extends Component<{}, State> {
 }
 
 interface State {
-    listRdv: RdvPatient[],
+    listRdv: Reservation[],
     loading: boolean,
     openModal: boolean,
     showConfirmeDialog: boolean,

@@ -8,7 +8,7 @@ import AddPatientContainer from './AddPatient';
 import { Feedback, ConfirmDialog } from '#components/share';
 import { ListPatientActive, ListPatientNonActive } from './Liste';
 import {
-    SocketPatientData, SocketEvent, ValidatedDetailsPatientData, PatientData, SocketRdvData,
+    SocketPatientData, SocketEvent, ValidatedDetailsPatientData, Patient, SocketRdvData,
 } from '#types';
 import { formatServError } from '#helpers';
 import { AppState } from '#components/store/store';
@@ -81,7 +81,7 @@ class ListPatientPage extends Component<Props, State> {
      * Ajoute un patient à la liste
      * @param {object} newPatient: information du patient dans un object
      */
-    addPatient({ patient } : {patient: PatientData}) {
+    addPatient({ patient } : {patient: Patient}) {
         this.setState((state) => {
             const listPatient = [...state.listPatient, patient];
             return { listPatient };
@@ -238,7 +238,7 @@ interface Props {
 }
 
 interface State {
-    listPatient: PatientData[],
+    listPatient: Patient[],
     activatedPatientId: number,
     loading: boolean,
     successChange: boolean,

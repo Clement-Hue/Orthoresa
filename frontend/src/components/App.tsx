@@ -18,7 +18,7 @@ import * as actionsAlerte from '#actions/alerte';
 import { AppState } from './store/store';
 import { AppActions } from './store/types/actions';
 import {
-    SocketRdvData, SocketPatientData, SocketEvent, PatientData, ValidatedRdvData,
+    SocketRdvData, SocketPatientData, SocketEvent, Patient, ValidatedRdvData,
 } from '#types';
 
 // importe les modules dynamiquements (split de bundel)
@@ -126,7 +126,7 @@ class App extends Component<Props, {}> {
         }
     }
 
-    NewPatientNotif({ patient }: { patient: PatientData}) {
+    NewPatientNotif({ patient }: { patient: Patient}) {
         const { enqueueSnackbar } = this.props;
         enqueueSnackbar(`Votre patient ${patient.pseudo} s'est inscrit`, {
             variant: 'info',
@@ -145,12 +145,12 @@ class App extends Component<Props, {}> {
     }
 
     RdvCancelNotif({
-        debut, pseudo, confirme, raison,
+        start, pseudo, confirm, reason,
     }: ValidatedRdvData) {
         const { enqueueSnackbar } = this.props;
-        const date = moment(debut).format('dddd DD MMMM à HH:mm');
+        const date = moment(start).format('dddd DD MMMM à HH:mm');
         enqueueSnackbar(`Vous patient ${pseudo} a annulé le rendez-vous
-        ${confirme ? '' : 'non'} confirmé du ${date}. ${raison && `Raison: "${raison}"`}`, {
+        ${confirm ? '' : 'non'} confirmé du ${date}. ${reason && `Raison: "${reason}"`}`, {
             variant: 'warning',
             persist: true,
         });

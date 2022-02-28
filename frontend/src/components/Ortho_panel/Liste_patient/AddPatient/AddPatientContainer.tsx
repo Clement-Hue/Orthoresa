@@ -7,7 +7,7 @@ import AddPatient from './AddPatient';
 import * as api from '#api';
 import { validateUser, formatServError } from '#helpers';
 import {
-    PatientData, ErrorUser, UserData, ChangeEvent,
+    Patient, ErrorUser, RegistrationData, ChangeEvent,
 } from '#types';
 
 const styles = () => ({
@@ -43,7 +43,7 @@ class AddPatientContainer extends Component<Props, State> {
             nom, prenom, email, numeroTel,
         } = this.state;
         const { err, data } = validateUser({
-            nom, prenom, email, numeroTel,
+            lastname: nom, firstname: prenom, email, phoneNumber: numeroTel,
         });
         if (err) this.setState({ errors: err });
         else if (data) this.addPatient(data);
@@ -76,7 +76,7 @@ class AddPatientContainer extends Component<Props, State> {
      *  un erreur en cas d'adresse mail déjà utilisé
      * @param data: donnée de l'utilisateur
      */
-    async addPatient(data: UserData) {
+    async addPatient(data: RegistrationData) {
         const { addPatient } = this.props;
         this.setState({ loading: true });
         try {
@@ -125,7 +125,7 @@ interface State {
 
 interface Props {
     classes: { [key:string]: string},
-    addPatient: ({ patient }: { patient: PatientData; }) => void,
+    addPatient: ({ patient }: { patient: Patient; }) => void,
 }
 
 export default withStyles(styles)(AddPatientContainer);

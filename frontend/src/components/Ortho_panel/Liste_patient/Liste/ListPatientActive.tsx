@@ -5,7 +5,7 @@ import {
 import { withStyles } from '@material-ui/core/styles';
 import moment from 'moment';
 import { EditField, ButtonDelete } from '#share';
-import { PatientData, ChangeEvent } from '#types';
+import { Patient, ChangeEvent } from '#types';
 
 const styles = () => ({
     rowTitle: {
@@ -58,7 +58,7 @@ const ListPatientActive: React.FC<Props> = ({
                                         <div>
                                             {patient.email}
                                             <br />
-                                            {patient.numeroTel}
+                                            {patient.phoneNumber}
                                         </div>
                                     )}
                                     fieldName={`${patient.id}`}
@@ -108,7 +108,7 @@ const ListPatientActive: React.FC<Props> = ({
 
 interface Props {
     classes : {[key:string] : string },
-    listPatient: PatientData[],
+    listPatient: Patient[],
     changePatientRdvDuration: (
         patientId: number, e: React.ChangeEvent<{}>, value: number) => void,
     handleDeletePatient: (patientId: number, refused: boolean) => void,

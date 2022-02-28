@@ -25,7 +25,7 @@ function createAbsObject(data: ValidatedAbsData): EventInput {
         id: `${data.id}-abs`,
         start: data.debut,
         end: data.fin,
-        title: data.raison,
+        title: data.reason,
         backgroundColor: COLOR_ABSENCE,
         extendedProps: {
             type: 'abs',
@@ -40,15 +40,15 @@ function createAbsObject(data: ValidatedAbsData): EventInput {
 function createRdvObject(data: ValidatedRdvData): EventInput {
     return {
         id: `${data.id}-rdv`,
-        start: data.debut,
-        end: data.fin,
+        start: data.start,
+        end: data.end,
         title: data.pseudo,
-        backgroundColor: data.confirme ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME,
+        backgroundColor: data.confirm ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME,
         extendedProps: {
             type: 'rdv',
-            confirme: data.confirme,
-            commentaire: data.commentaire,
-            prisPar: data.prisPar,
+            confirme: data.confirm,
+            commentaire: data.comment,
+            prisPar: data.takeBy,
         },
     };
 }
@@ -91,8 +91,8 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
         if (!calendarRef.current) return;
         const calendarApi = calendarRef.current.getApi();
         let newEvent;
-        if (type === Type.rdv && isOfType<ValidatedRdvData>(newEventData, 'confirme')) newEvent = createRdvObject(newEventData);
-        else if (type === Type.abs && isOfType<ValidatedAbsData>(newEventData, 'raison')) newEvent = createAbsObject(newEventData);
+        if (type === Type.rdv && isOfType<ValidatedRdvData>(newEventData, 'confirm')) newEvent = createRdvObject(newEventData);
+        else if (type === Type.abs && isOfType<ValidatedAbsData>(newEventData, 'reason')) newEvent = createAbsObject(newEventData);
         else throw new Error('invalide type (abs ou rdv)');
         calendarApi.addEvent(newEvent, type);
     };
@@ -108,11 +108,11 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
         const event = calendarApi.getEventById(`${eventInfo.id}-${type}`);
         if (!event) throw new Error('l\'event n\'existe pas');
         event.setDates(eventInfo.debut, eventInfo.fin);
-        if (type === Type.rdv && isOfType<ValidatedRdvData>(eventInfo, 'confirme')) {
-            event.setProp('backgroundColor', eventInfo.confirme ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME);
-            event.setExtendedProp('confirme', eventInfo.confirme);
-            event.setExtendedProp('commentaire', eventInfo.commentaire);
-        } else if (type === Type.abs && isOfType<ValidatedAbsData>(eventInfo, 'raison')) event.setProp('title', eventInfo.raison);
+        if (type === Type.rdv && isOfType<ValidatedRdvData>(eventInfo, 'confirm')) {
+            event.setProp('backgroundColor', eventInfo.confirm ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME);
+            event.setExtendedProp('confirme', eventInfo.confirm);
+            event.setExtendedProp('commentaire', eventInfo.comment);
+        } else if (type === Type.abs && isOfType<ValidatedAbsData>(eventInfo, 'reason')) event.setProp('title', eventInfo.reason);
     };
 
     /**
@@ -172,19 +172,19 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
     useEffect(() => {
         (async () => {
             const busHours: BusinessHoursInput = [];
-            const { jours, nbOpenWeek: openWeek } = await api.getParamOrtho();
+            const { jours, nbOpenWeek: openWeek } = await api.getDoctorSetting();
             jours.forEach((jour, index) => {
-                if (jour.jourOnOff === false) return;
+                if (jour.activate === false) return;
                 busHours.push(
                     {
                         daysOfWeek: [index + 1],
-                        startTime: jour.debutJour,
-                        endTime: jour.debutPauseMidi,
+                        startTime: jour.start,
+                        endTime: jour.startBreak,
                     },
                     {
                         daysOfWeek: [index + 1],
-                        startTime: jour.finPauseMidi,
-                        endTime: jour.finJour,
+                        startTime: jour.endBreak,
+                        endTime: jour.end,
                     },
                 );
             });

@@ -116,16 +116,16 @@ class AgendaContainer extends Component<Props, State> {
             const data: ValidatedAbsData = {
                 debut: event.start,
                 fin: event.end,
-                raison: event.title, // motif de l'absence
+                reason: event.title, // motif de l'absence
             };
             updateAbs(data, id);
         } else if (type === Type.rdv) {
             const data: ValidatedRdvData = {
-                debut: event.start,
-                fin: event.end,
-                commentaire: event.extendedProps.commentaire,
-                confirme: event.extendedProps.confirme,
-                raison, // raison de la modification du rendez-vous
+                start: event.start,
+                end: event.end,
+                comment: event.extendedProps.commentaire,
+                confirm: event.extendedProps.confirme,
+                reason: raison, // raison de la modification du rendez-vous
             };
             updateRdv(data, id);
         }

@@ -6,7 +6,7 @@ import {
 import moment from 'moment';
 import * as api from '#api';
 import StepSwitch from './StepSwitch';
-import { RdvPatient } from '#types';
+import { Reservation } from '#types';
 import { formatServError } from '#helpers';
 import { Feedback } from '#share';
 
@@ -157,7 +157,7 @@ class StepperContainer extends Component<Props, State> {
         this.setState({ loading: true });
         try {
             // Met à jour la liste des futurs rendez-vous
-            const newRdvData = await api.prendreRdv(dataRdv);
+            const newRdvData = await api.makeReservation(dataRdv);
             this.setState({ loading: false });
             this.handleSuivant();
             newRdv(newRdvData);
@@ -243,7 +243,7 @@ interface State {
 
 interface Props {
     handleClose: () => void,
-    newRdv: (newRdv: RdvPatient) => void,
+    newRdv: (newRdv: Reservation) => void,
     classes: { [key:string]: string },
 }
 

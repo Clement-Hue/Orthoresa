@@ -102,7 +102,7 @@
     "test": "node scripts/test.js",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
-	"coverage": "npm test -- --coverage --watchAll=false"
+    "coverage": "npm test -- --coverage --watchAll=false"
   },
   "eslintConfig": {
     "env": {
@@ -120,7 +120,9 @@
       "react/require-default-props": "off",
       "react/jsx-props-no-spreading": "off",
       "no-useless-constructor": "off",
-      "@typescript-eslint/no-useless-constructor": ["error"],
+      "@typescript-eslint/no-useless-constructor": [
+        "error"
+      ],
       "no-unused-vars": "off",
       "@typescript-eslint/no-unused-vars": [
         "error"

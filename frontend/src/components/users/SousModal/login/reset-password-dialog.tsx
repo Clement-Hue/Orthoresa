@@ -22,7 +22,7 @@ const ResetPasswordForm: React.FC<{setItem: (i: Item) => void}> = ({ setItem }) 
      * @param {*} data: adresse mail a envoyé au serveur
      */
     const onSubmit = async ({ email } : {email: string}) => {
-        await api.initResetPassword({ email });
+        await api.forgetPassword({ email });
         setItem(Item.SUCCESS_MESSAGE);
     };
     return (

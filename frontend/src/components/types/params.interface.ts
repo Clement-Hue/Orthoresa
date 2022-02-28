@@ -1,16 +1,16 @@
-export interface ParamOrthoData {
-    jours: Jour[],
+export interface DoctorSetting {
+    jours: Day[],
     nbOpenWeek: number,
 }
 
-export interface Jour {
+export interface Day {
     id: number,
     name: string,
-    jourOnOff: boolean,
-    debutJour: string,
-    finJour: string,
-    debutPauseMidi: string,
-    finPauseMidi: string,
+    activate: boolean,
+    start: string,
+    end: string,
+    startBreak: string,
+    endBreak: string,
 }
 
 export interface ErrorParams {

@@ -9,7 +9,7 @@ import { createMemoryHistory, MemoryHistory } from 'history';
 import exp from 'constants';
 import ComptePage from './account-page';
 import * as api from '#api';
-import { UserData } from '#types';
+import { RegistrationData } from '#types';
 import routes from '#components/Routes';
 import { messages } from '#utils/validations';
 import { AlertSnackbarProvder } from '#components/share/alert-snackbar';
@@ -18,15 +18,15 @@ jest.mock('#api');
 const mockApi = mocked(api);
 
 describe('test account page', () => {
-    let data: UserData;
+    let data: RegistrationData;
     let fixture: RenderResult;
     let history!: MemoryHistory<unknown>;
 
     const loadingUserData = () => waitFor(() => {
-        expect(fixture.queryByText(data.nom!)).toBeInTheDocument();
-        expect(fixture.queryByText(data.prenom!)).toBeInTheDocument();
+        expect(fixture.queryByText(data.lastname!)).toBeInTheDocument();
+        expect(fixture.queryByText(data.firstname!)).toBeInTheDocument();
         expect(fixture.queryByText(data.email!)).toBeInTheDocument();
-        expect(fixture.queryByText(data.numeroTel!)).toBeInTheDocument();
+        expect(fixture.queryByText(data.phoneNumber!)).toBeInTheDocument();
     });
 
     afterEach(() => {
@@ -35,13 +35,13 @@ describe('test account page', () => {
 
     beforeEach(async () => {
         data = {
-            nom: 'Houl',
+            lastname: 'Houl',
             email: 'pierre@hotmail.fr',
-            prenom: 'Pierre',
-            numeroTel: '0647524585',
+            firstname: 'Pierre',
+            phoneNumber: '0647524585',
         };
         history = createMemoryHistory({ initialEntries: [routes.account] });
-        mockApi.getUserData.mockResolvedValue(data);
+        mockApi.getUserInfo.mockResolvedValue(data);
         mockApi.updateUser.mockImplementation((args) => Promise.resolve(args));
         fixture = renderWithStore(
             <Router history={history}>
@@ -73,7 +73,7 @@ describe('test account page', () => {
             ['adresse email', 'email', 'paul@hotmail.fr'],
             ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should edit the %s', async (label, attr, value) => {
-            const dataAttr = attr as keyof UserData;
+            const dataAttr = attr as keyof RegistrationData;
             const row = await editField(label, dataAttr, value);
             const validateButton = within(row).getByRole('button', {
                 name: /validate/i,
@@ -98,7 +98,7 @@ describe('test account page', () => {
             ['adresse email', 'email', 'paul@hotmail.fr'],
             ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should validate when pressing enter', async (label, attr, value) => {
-            const dataAttr = attr as keyof UserData;
+            const dataAttr = attr as keyof RegistrationData;
             const row = await editField(label, dataAttr, value);
             const textbox = within(row).getByRole('textbox');
             fireEvent.keyPress(textbox, { key: 'Enter', code: 'Enter', charCode: 13 });
@@ -117,7 +117,7 @@ describe('test account page', () => {
             ['adresse email', 'email', 'paul@hotmail.fr'],
             ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should show serveur error of %s', async (label, attr, value) => {
-            const dataAttr = attr as keyof UserData;
+            const dataAttr = attr as keyof RegistrationData;
             const row = await editField(label, dataAttr, value);
             mockApi.updateUser.mockRejectedValueOnce(mockServError({ msg: `${label} invalid`, field: attr }));
             const validateButton = within(row).getByRole('button', {
@@ -144,7 +144,7 @@ describe('test account page', () => {
             ['adresse email', 'email'],
             ['numéro de téléphone', 'numeroTel'],
         ])('should reset the value if the field %s is validated empty', async (label, attr) => {
-            const dataAttr = attr as keyof UserData;
+            const dataAttr = attr as keyof RegistrationData;
             const row = editField(label, dataAttr, '');
             const validateButton = within(row).getByRole('button', {
                 name: /validate/i,
@@ -161,7 +161,7 @@ describe('test account page', () => {
             ['adresse email', 'email', 'paul@hotmail.fr'],
             ['numéro de téléphone', 'numeroTel', '0647852162'],
         ])('should cancel the edition of %s and reset the textbox', (label, attr, value) => {
-            const dataAttr = attr as keyof UserData;
+            const dataAttr = attr as keyof RegistrationData;
             const row = editField(label, dataAttr, value);
             const cancelButton = within(row).getByRole('button', {
                 name: /cancel/i,
@@ -199,7 +199,7 @@ describe('test account page', () => {
                 name: /supprimer mon compte/i,
             });
             fireEvent.click(validateButton);
-            expect(mockApi.deleteCompte).toHaveBeenCalled();
+            expect(mockApi.deleteAccount).toHaveBeenCalled();
             await waitFor(() => {
                 expect(history.location.pathname).toEqual(routes.home);
                 expect(localStorage.clear).toHaveBeenCalled();
@@ -211,7 +211,7 @@ describe('test account page', () => {
                 name: /annuler/i,
             });
             fireEvent.click(cancelButton);
-            expect(mockApi.deleteCompte).not.toHaveBeenCalled();
+            expect(mockApi.deleteAccount).not.toHaveBeenCalled();
             await waitFor(() => {
                 expect(confirmDialog()).not.toBeInTheDocument();
             });

@@ -4,7 +4,7 @@ import * as api from '#api';
 import { Feedback } from '#share';
 import { formatServError } from '#helpers';
 import {
-    Jour, ErrorParams, ChangeEvent, Horaire,
+    Day, ErrorParams, ChangeEvent, Horaire,
 } from '#types';
 
 class ParamPage extends Component<{}, State> {
@@ -33,7 +33,7 @@ class ParamPage extends Component<{}, State> {
      * Fetch du serveur les paramètres courant de l'ortho connecté
      */
     async getParametre() {
-        const { jours, nbOpenWeek } = await api.getParamOrtho();
+        const { jours, nbOpenWeek } = await api.getDoctorSetting();
         this.setState({ jours, nbOpenWeek });
     }
 
@@ -65,10 +65,10 @@ class ParamPage extends Component<{}, State> {
         const { jours } = this.state;
         const jour = jours.find((j) => j.id === jourId);
         if (!jour) throw new Error('Jour invalide');
-        if (horaire === Horaire.DEBUT_JOUR) jour.debutJour = e.target.value;
-        else if (horaire === Horaire.DEBUT_PAUSE_MIDI) jour.debutPauseMidi = e.target.value;
-        else if (horaire === Horaire.FIN_PAUSE_MIDI) jour.finPauseMidi = e.target.value;
-        else if (horaire === Horaire.FIN_JOUR) jour.finJour = e.target.value;
+        if (horaire === Horaire.DEBUT_JOUR) jour.start = e.target.value;
+        else if (horaire === Horaire.DEBUT_PAUSE_MIDI) jour.startBreak = e.target.value;
+        else if (horaire === Horaire.FIN_PAUSE_MIDI) jour.endBreak = e.target.value;
+        else if (horaire === Horaire.FIN_JOUR) jour.end = e.target.value;
         this.setState({ jours, changement: true });
     }
 
@@ -80,7 +80,7 @@ class ParamPage extends Component<{}, State> {
     handleInputSwitch(jourId: number, e: React.ChangeEvent<HTMLInputElement>) {
         const { jours } = this.state;
         const jour = jours.find((day) => day.id === jourId);
-        if (jour) jour.jourOnOff = e.target.checked;
+        if (jour) jour.activate = e.target.checked;
         this.setState({ jours, changement: true });
     }
 
@@ -91,7 +91,7 @@ class ParamPage extends Component<{}, State> {
     async updateParams() {
         try {
             const { jours, nbOpenWeek } = this.state;
-            await api.updateParamOrtho({ jours, nbOpenWeek });
+            await api.updateDoctorSetting({ jours, nbOpenWeek });
             this.setState({ errors: undefined, successMessage: true, changement: false });
         } catch (err) {
             this.setState({ errors: formatServError(err) });
@@ -125,7 +125,7 @@ class ParamPage extends Component<{}, State> {
 }
 
 interface State {
-    jours: Jour[],
+    jours: Day[],
     changement: boolean,
     errors?: ErrorParams,
     successMessage: boolean,

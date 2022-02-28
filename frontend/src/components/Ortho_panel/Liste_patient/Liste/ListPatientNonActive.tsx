@@ -3,7 +3,7 @@ import {
     Button, Table, TableBody, TableCell, TableContainer, CircularProgress, TableHead, TableRow,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
-import { PatientData } from '#types';
+import { Patient } from '#types';
 
 const styles = () => ({
     activeButton: {
@@ -81,7 +81,7 @@ const ListPatientNonActive: React.FC<Props> = ({
 );
 interface Props {
     classes: { [key:string]: string },
-    listPatient: PatientData[],
+    listPatient: Patient[],
     activePatient: (patientId: number) => Promise<void>,
     handleDeletePatient: (patientId: number, refused: boolean) => void,
     activatedPatientId: number,
