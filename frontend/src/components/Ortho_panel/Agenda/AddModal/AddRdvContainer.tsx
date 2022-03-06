@@ -19,7 +19,7 @@ const AddRdvContainer: React.FC<Props> = ({
     } = useFormValidation(initValues, setErrors, validateRdv({ mode: Mode.add }), async (data) => {
         if (!data) return;
         const newRdv = await api.createRdv(data);
-        newEvent(newRdv, Type.rdv);
+        newEvent({ ...newRdv, patient: newRdv.patient.id }, Type.rdv);
         closeModal();
     });
 

@@ -13,6 +13,7 @@ import * as actionsAuth from '#actions/auth';
 import { FormHandler, Yup } from '#utils';
 import { useAppDispatch } from '#components/store/store';
 import { LoginDialogType } from '#components/users/SousModal/login-dialog-container';
+import ErrorMessage from '#components/share/error-message';
 
 const styles = () => ({
     dialogActions: {
@@ -60,6 +61,7 @@ const LoginDialog: React.FC<Props> = ({
             >
                 <Form>
                     <DialogContent dividers>
+                        <ErrorMessage />
                         <TextField
                             fullWidth
                             required

@@ -82,7 +82,7 @@ const RdvDetail: React.FC<Props> = ({
                         <ListItemIcon>
                             <HowToReg />
                         </ListItemIcon>
-                        <ListItemText primary="Pris par" secondary={values.takeBy === 'Ortho' ? 'Vous' : 'Le patient'} />
+                        <ListItemText primary="Pris par" secondary={values.takeBy === 'Doctor' ? 'Vous' : 'Le patient'} />
                     </ListItem>
                     <ListItem hidden={!values.comment}>
                         <ListItemIcon>

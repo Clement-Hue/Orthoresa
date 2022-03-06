@@ -29,7 +29,7 @@ const EditRdvContainer: React.FC<Props> = ({
         try {
             const listRdv = await api.renewRdv(rdvId, nbRenew);
             listRdv.forEach((newRdv) => {
-                newEvent(newRdv, Type.rdv);
+                newEvent({ ...newRdv, patient: newRdv.patient.id }, Type.rdv);
             });
             closeModal();
         } catch (err) { setErrors(formatServError(err)); }

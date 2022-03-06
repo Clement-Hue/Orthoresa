@@ -25,7 +25,7 @@ function AccountPage() {
             tab1={(
                 <InfoPerso
                     handleUserDataChange={(data) => setUser(data)}
-                    user={user}
+                    user={user!}
                 />
             )}
         />

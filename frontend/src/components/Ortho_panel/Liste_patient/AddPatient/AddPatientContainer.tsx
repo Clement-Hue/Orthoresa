@@ -27,9 +27,9 @@ class AddPatientContainer extends Component<Props, State> {
             loading: false,
             errors: undefined,
             email: '',
-            nom: '',
-            prenom: '',
-            numeroTel: '',
+            lastname: '',
+            firstname: '',
+            phoneNumber: '',
         };
     }
 
@@ -40,10 +40,10 @@ class AddPatientContainer extends Component<Props, State> {
     handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const {
-            nom, prenom, email, numeroTel,
+            lastname, firstname, email, phoneNumber,
         } = this.state;
         const { err, data } = validateUser({
-            lastname: nom, firstname: prenom, email, phoneNumber: numeroTel,
+            lastname, firstname, email, phoneNumber,
         });
         if (err) this.setState({ errors: err });
         else if (data) this.addPatient(data);
@@ -67,7 +67,7 @@ class AddPatientContainer extends Component<Props, State> {
      */
     handleClose = () => {
         this.setState({
-            show: false, errors: undefined, email: '', nom: '', prenom: '', numeroTel: '',
+            show: false, errors: undefined, email: '', lastname: '', firstname: '', phoneNumber: '',
         });
     };
 
@@ -118,9 +118,9 @@ interface State {
     loading: boolean,
     errors?: ErrorUser,
     email: string,
-    nom: string,
-    prenom: string,
-    numeroTel?: string,
+    lastname: string,
+    firstname: string,
+    phoneNumber?: string,
 }
 
 interface Props {

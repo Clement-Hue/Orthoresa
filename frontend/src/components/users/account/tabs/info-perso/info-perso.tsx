@@ -37,7 +37,7 @@ const InfoPerso: React.FC<Props> = ({
      * @param fieldname
      */
     const updateUserData = async (value: string, fieldname: string) => {
-        const data: RegistrationData = { ...user, [fieldname]: value };
+        const data = { ...user, [fieldname]: value };
         try {
             const userData = await api.updateUser(data);
             alertMessage('success');
@@ -77,7 +77,7 @@ const InfoPerso: React.FC<Props> = ({
 };
 
 interface Props {
-    user?: RegistrationData
+    user: RegistrationData
     handleUserDataChange: (u: RegistrationData) => void
 }
 

@@ -12,7 +12,6 @@ export interface AbsData {
     raison?: string
 }
 
-
 export interface ValidatedAbsData extends Event {
     reason: string,
 }

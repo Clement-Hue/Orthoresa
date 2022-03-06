@@ -174,7 +174,7 @@ class StepperContainer extends Component<Props, State> {
         const { date } = this.state;
         if (!date) return;
         const horaireFormated = moment(`${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${horaire}`).toDate();
-        const dataRdv = { debut: horaireFormated };
+        const dataRdv = { start: horaireFormated };
         this.setState({ dataRdv });
         this.handleSuivant();
     }
@@ -185,7 +185,7 @@ class StepperContainer extends Component<Props, State> {
             etapeActive, loading, listDate, listHoraire, dataRdv, errors,
         } = this.state;
         const etapes = this.getEtape();
-        const date = moment(dataRdv?.debut).format('dddd DD MMMM à HH:mm');
+        const date = moment(dataRdv?.start).format('dddd DD MMMM à HH:mm');
         return (
             <Container maxWidth="md">
                 <Feedback
@@ -232,7 +232,7 @@ interface State {
     date?: Date,
     listHoraire: Array<string>, // format HH:mm:ss
     listDate: Array<moment.Moment>,
-    dataRdv?: { debut: Date },
+    dataRdv?: { start: Date },
     dayOff: Array<number>,
     loading: boolean
     minDate: Date,

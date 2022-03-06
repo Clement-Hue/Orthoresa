@@ -27,21 +27,21 @@ const styles = () => ({
 });
 
 const initValues = {
-    ortho: '',
+    doctorId: '',
     email: '',
-    prenom: '',
-    nom: '',
-    numeroTel: '',
+    firstname: '',
+    lastname: '',
+    phoneNumber: '',
     password: '',
     confirmPassword: '',
 };
 
 const schema = Yup.object().shape({
-    ortho: Yup.string(),
+    doctorId: Yup.string(),
     email: Yup.string().required().email(),
-    prenom: Yup.string().required(),
-    nom: Yup.string().required(),
-    numeroTel: Yup.string(),
+    firstname: Yup.string().required(),
+    lastname: Yup.string().required(),
+    phoneNumber: Yup.string(),
     password: Yup.string().required(),
     confirmPassword: Yup.string().required().match('password', messages.PASSWORD_MISMATCH),
 });
@@ -55,15 +55,15 @@ const SubscriptionDialog: React.FC<Props> = ({
         event: React.ChangeEvent<HTMLInputElement>, checked: boolean,
     ) => setCgu(checked);
 
-    const validate = ({ ortho }: typeof initValues) => {
+    const validate = ({ doctorId }: typeof initValues) => {
         const err : any = {};
-        if (!ortho && userType === 'patient') err.ortho = messages.REQUIRED;
+        if (!doctorId && userType === 'patient') err.ortho = messages.REQUIRED;
         return err;
     };
 
-    const onSubmit = async ({ confirmPassword, ortho, ...values }: typeof initValues) => {
+    const onSubmit = async ({ confirmPassword, doctorId, ...values }: typeof initValues) => {
         const data: RegistrationData = values;
-        if (userType === 'patient') data.doctorId = Number(ortho);
+        if (userType === 'patient') data.doctorId = Number(doctorId);
         await api.registration(data, userType === 'ortho');
         success?.();
     };

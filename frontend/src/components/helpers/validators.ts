@@ -14,7 +14,7 @@ export function validateAbs({
         err.date = 'Veuillez saisir des dates correctes';
     }
     if (Object.keys(err).length > 0) return { err, data: null };
-    const data: ValidatedAbsData = { debut: startDateTime, fin: endDateTime, reason: raison };
+    const data: ValidatedAbsData = { start: startDateTime, end: endDateTime, reason: raison };
     return { err: null, data };
 }
 
@@ -36,9 +36,9 @@ export function validateRdv({ mode } : { mode: Mode}) {
             start: startDateTime,
             end: endDateTime,
             patient,
-            comment: commentaire,
-            confirm: confirme,
-            reason: raison,
+            comment,
+            confirm,
+            reason,
         };
         return { err: null, data };
     };
@@ -60,7 +60,7 @@ export function validateUser({
     }
     if (Object.keys(err).length > 0) return { err, data: null };
     const data: RegistrationData = {
-        email, lastname: lastname, phoneNumber: phoneNumber, firstname: firstname, doctorId: doctorId, password, oldPassword,
+        email, lastname, phoneNumber, firstname, doctorId, password, oldPassword,
     };
     return { err: null, data };
 }

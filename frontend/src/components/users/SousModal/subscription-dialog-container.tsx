@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import * as api from '#api';
 import { Doctor, UserType } from '#types';
-import { SubscriptionDialog, SuccessMessageDialog } from './Inscription';
+import { SubscriptionDialog, SuccessMessageDialog } from './subscription';
 
 const SubscriptionDialogContainer: React.FC<Props> = ({ handleClose, hiddenTab }) => {
     const [listOrtho, setListOrtho] = useState<Doctor[]>([]);

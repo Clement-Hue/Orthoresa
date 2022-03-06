@@ -4,14 +4,15 @@ export interface Socket {
     event?: SocketEvent,
     counters?: {rdv: number, patient: number}
 }
+
 export interface SocketRdvData extends Socket{
     id: number,
-    debut: Date,
-    fin: Date,
-    commentaire: string,
-    confirme: boolean,
-    patient: string,
-    raison: string,
+    start: Date,
+    end: Date,
+    comment: string,
+    confirm: boolean,
+    patient: { id: number, pseudo: string }
+    reason: string,
 }
 
 export interface SocketPatientData extends Socket {

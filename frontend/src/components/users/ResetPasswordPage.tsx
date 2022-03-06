@@ -41,11 +41,11 @@ class ResetPasswordPage extends Component<Props, State> {
         const { password, confirmPassword } = this.state;
         const { match } = this.props;
         const { err, data } = validateUser({
-            password, confirmPassword,
+            password, confirmPassword, firstname: '', lastname: '', email: '',
         });
         if (err) this.setState({ errors: err });
         else if (data) {
-            this.sendNewPassword({ password, uid: match.params.uid, token: match.params.token });
+            this.sendNewPassword({ password, token: match.params.token });
         }
     }
 

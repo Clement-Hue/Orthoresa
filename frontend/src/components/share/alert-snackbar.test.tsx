@@ -8,6 +8,7 @@ describe('alert snackbar', () => {
             const { alertMessage } = useAlertSnackbar();
             return (
                 <button
+                    aria-label="close-notification"
                     type="button"
                     onClick={() => alertMessage('success', 'mon message')}
                 />
@@ -32,6 +33,7 @@ describe('alert snackbar', () => {
             const { alertMessage } = useAlertSnackbar();
             return (
                 <button
+                    aria-label="close-notification"
                     type="button"
                     onClick={() => alertMessage('success', {
                         msg: 'mon message 1',
@@ -59,6 +61,7 @@ describe('alert snackbar', () => {
             const { alertMessage } = useAlertSnackbar();
             return (
                 <button
+                    aria-label="close-notification"
                     type="button"
                     onClick={() => alertMessage('success')}
                 />

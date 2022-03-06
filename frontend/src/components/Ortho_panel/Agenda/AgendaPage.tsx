@@ -23,8 +23,8 @@ const COLOR_ABSENCE = '#9df0c7';
 function createAbsObject(data: ValidatedAbsData): EventInput {
     return {
         id: `${data.id}-abs`,
-        start: data.debut,
-        end: data.fin,
+        start: data.start,
+        end: data.end,
         title: data.reason,
         backgroundColor: COLOR_ABSENCE,
         extendedProps: {
@@ -72,7 +72,7 @@ function getAbsences(info: any, successCallback: (list: EventInput[]) => void) {
  */
 function getRdvs(info: any, successCallback: (list: EventInput[]) => void) {
     api.getRdvs(info.start, info.end).then((rdvData) => {
-        const listRdv = rdvData.map((rdv) => createRdvObject(rdv));
+        const listRdv = rdvData.map((rdv) => createRdvObject({ ...rdv, patient: rdv.patient.id }));
         successCallback(listRdv);
     });
 }
@@ -107,7 +107,7 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
         const calendarApi = calendarRef.current.getApi();
         const event = calendarApi.getEventById(`${eventInfo.id}-${type}`);
         if (!event) throw new Error('l\'event n\'existe pas');
-        event.setDates(eventInfo.debut, eventInfo.fin);
+        event.setDates(eventInfo.start, eventInfo.end);
         if (type === Type.rdv && isOfType<ValidatedRdvData>(eventInfo, 'confirm')) {
             event.setProp('backgroundColor', eventInfo.confirm ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME);
             event.setExtendedProp('confirme', eventInfo.confirm);
@@ -132,7 +132,7 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
      */
     const updateRdv = async (data: ValidatedRdvData, id: number) => {
         const updatedRdv = await api.updateRdv(id, data);
-        updateEvent(updatedRdv, Type.rdv);
+        updateEvent({ ...updatedRdv, patient: updatedRdv.patient.id }, Type.rdv);
     };
 
     /**
@@ -174,7 +174,7 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
             const busHours: BusinessHoursInput = [];
             const { jours, nbOpenWeek: openWeek } = await api.getDoctorSetting();
             jours.forEach((jour, index) => {
-                if (jour.activate === false) return;
+                if (!jour.activate) return;
                 busHours.push(
                     {
                         daysOfWeek: [index + 1],

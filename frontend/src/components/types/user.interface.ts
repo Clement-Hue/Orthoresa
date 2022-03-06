@@ -1,19 +1,19 @@
 export interface RegistrationData {
-    lastname?: string,
-    firstname?: string,
-    email?: string,
-    phoneNumber?: string,
+    lastname: string
+    firstname: string
+    email: string
+    phoneNumber?: string
     oldPassword? :string
-    password?: string,
-    confirmPassword?: string,
-    doctorId?: number,
+    password?: string
+    confirmPassword?: string
+    doctorId?: number
 }
 
 export interface User {
     firstname: string
     lastname: string
     email: string
-    phoneNumber: string
+    phoneNumber?: string
     isActive: boolean
     id: number
 }
@@ -22,14 +22,14 @@ export interface UpdateUserData {
     firstname: string
     lastname: string
     email: string
-    phoneNumber: string
+    phoneNumber?: string
 }
 
 export interface CreatePatientData {
     firstname: string
     lastname: string
     email: string
-    phoneNumber: string
+    phoneNumber?: string
 }
 
 export interface Doctor extends User {

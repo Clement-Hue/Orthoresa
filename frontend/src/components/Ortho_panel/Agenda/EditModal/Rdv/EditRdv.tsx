@@ -18,8 +18,8 @@ const EditRdv: React.FC<Props> = ({
         date: moment(date).format('YYYY-MM-DD'),
         heureDebut,
         heureFin,
-        comment: commentaire,
-        confirm: confirme,
+        comment,
+        confirm,
         reason: '',
     });
     const [loading, setLoading] = useState(false);
@@ -50,7 +50,7 @@ const EditRdv: React.FC<Props> = ({
         setLoading(true);
         try {
             const updatedRdv = await api.updateRdv(rdvId, data);
-            updateEvent(updatedRdv, Type.rdv);
+            updateEvent({ ...updatedRdv, patient: updatedRdv.patient.id }, Type.rdv);
             closeModal();
         } catch (err) {
             setErrors(formatServError(err));

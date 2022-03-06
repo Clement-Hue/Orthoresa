@@ -114,8 +114,8 @@ class AgendaContainer extends Component<Props, State> {
         const { type } = event.extendedProps;
         if (type === Type.abs) {
             const data: ValidatedAbsData = {
-                debut: event.start,
-                fin: event.end,
+                start: event.start,
+                end: event.end,
                 reason: event.title, // motif de l'absence
             };
             updateAbs(data, id);

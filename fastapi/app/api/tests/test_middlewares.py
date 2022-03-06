@@ -18,7 +18,6 @@ async def test_validation_error(mocker: MockFixture):
         {"message": "An error happened", "type": "unknown"}
     ]}
 
-
 @pytest.mark.asyncio
 async def test_request_validation_error(mocker: MockFixture):
     request_excpetion = mocker.MagicMock()

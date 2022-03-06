@@ -43,5 +43,5 @@ export async function getDoctors(): Promise<Doctor[]> {
 
 export async function login(data: LoginData): Promise<{isOrtho: boolean,
 access: string, refresh: string}> {
-    return axios.post('/api/auth/', data).then((res) => res.data);
+    return axios.post('/api/auth/tokens', data).then((res) => res.data);
 }

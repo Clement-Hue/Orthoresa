@@ -1,12 +1,11 @@
 import React from 'react';
 import {
-    within, RenderResult, screen, waitFor, fireEvent, waitForElementToBeRemoved,
+    within, RenderResult, screen, waitFor, fireEvent,
 } from '@testing-library/react';
 import { Router } from 'react-router-dom';
 import { mockServError, renderWithStore } from 'test-utils';
 import { mocked } from 'ts-jest/utils';
 import { createMemoryHistory, MemoryHistory } from 'history';
-import exp from 'constants';
 import ComptePage from './account-page';
 import * as api from '#api';
 import { RegistrationData } from '#types';
@@ -41,8 +40,10 @@ describe('test account page', () => {
             phoneNumber: '0647524585',
         };
         history = createMemoryHistory({ initialEntries: [routes.account] });
-        mockApi.getUserInfo.mockResolvedValue(data);
-        mockApi.updateUser.mockImplementation((args) => Promise.resolve(args));
+        mockApi.getUserInfo.mockResolvedValue({ ...data, isActive: true, id: 1 });
+        mockApi.updateUser.mockImplementation((args) => Promise.resolve(
+            { ...args, isActive: true, id: 1 },
+        ));
         fixture = renderWithStore(
             <Router history={history}>
                 <AlertSnackbarProvder>

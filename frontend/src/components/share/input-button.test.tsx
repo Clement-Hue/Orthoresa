@@ -7,10 +7,12 @@ import { FormHandler } from '#utils';
 import TextField from './text-field';
 import { messages, Yup } from '#utils/validations';
 import { ButtonNormal } from '#components/share/Buttons';
+import ErrorMessage from '#components/share/error-message';
 
 describe('test input field', () => {
     let fixture!: RenderResult;
     let disabled: boolean;
+    const onSubmit = jest.fn();
 
     beforeEach(() => {
         const schema = Yup.object().shape({ test: Yup.string().required() });
@@ -18,9 +20,10 @@ describe('test input field', () => {
             <FormHandler
                 initialValues={{ test: '' }}
                 validationSchema={schema}
-                onSubmit={async () => {}}
+                onSubmit={onSubmit}
             >
                 <Form>
+                    <ErrorMessage />
                     <TextField
                         label="label"
                         name="test"
@@ -52,6 +55,27 @@ describe('test input field', () => {
         fireEvent.click(getByRole('button'));
         await waitFor(() => {
             expect(queryByText(messages.REQUIRED)).toBeInTheDocument();
+        });
+    });
+
+    it('should display global error message', async () => {
+        const { getByRole, queryByText, getByLabelText } = fixture;
+        onSubmit.mockRejectedValue({
+            response: {
+                data: {
+                    errors: [
+                        { message: 'An error occurred' },
+                    ],
+                },
+            },
+        });
+        fireEvent.change(
+            getByLabelText('label'),
+            { target: { value: 'texte' } },
+        );
+        fireEvent.click(getByRole('button'));
+        await waitFor(() => {
+            expect(queryByText('An error occurred')).toBeInTheDocument();
         });
     });
 });

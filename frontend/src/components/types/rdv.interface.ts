@@ -1,4 +1,5 @@
 interface BaseRdv {
+    id?: number
     reason?: string // raison d'un changement d'horaire
     comment: string,
     confirm: boolean,

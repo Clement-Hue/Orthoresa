@@ -9,7 +9,7 @@ from pydantic.schema import timedelta
 class Settings(BaseSettings):
     PROJECT_NAME: str = 'Orthoresa'
     DOMAIN: str = "orthoresa.fr"
-    CORS_ORIGIN: List[str] = ["localhost:8000"]
+    CORS_ORIGIN: List[str] = ["http://localhost:3000"]
     SECRET_KEY: str
     LOCAL = 'fr_FR'
     MODE: Literal['test', 'dev', 'prod'] = "test" if "pytest" in sys.modules else 'dev'

@@ -35,8 +35,8 @@ describe('subscription', () => {
 
     beforeEach(async () => {
         const data = [
-            { id: 1, nom: 'Rol', prenom: 'Pierre' },
-            { id: 2, nom: 'Fala', prenom: 'Rose' },
+            { id: 1, lastname: 'Rol', firstname: 'Pierre' },
+            { id: 2, lastname: 'Fala', firstname: 'Rose' },
         ];
         mockApi.getDoctors.mockResolvedValue(data);
         fixture = renderWithStore(
