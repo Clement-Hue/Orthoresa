@@ -36,7 +36,7 @@ const InfoUserTable: React.FC<Props> = ({
                     <EditField
                         initValue={user?.lastname}
                         name="Nom"
-                        fieldName="nom"
+                        fieldName="lastname"
                         handleSubmit={handleSubmit}
                     />
                 </TableRow>
@@ -44,7 +44,7 @@ const InfoUserTable: React.FC<Props> = ({
                     <EditField
                         initValue={user?.firstname}
                         name="Prénom"
-                        fieldName="prenom"
+                        fieldName="firstname"
                         handleSubmit={handleSubmit}
                     />
                 </TableRow>
@@ -60,7 +60,7 @@ const InfoUserTable: React.FC<Props> = ({
                     <EditField
                         initValue={user?.phoneNumber}
                         name="Numéro de téléphone"
-                        fieldName="numeroTel"
+                        fieldName="phoneNumber"
                         handleSubmit={handleSubmit}
                     />
                 </TableRow>

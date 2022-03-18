@@ -69,10 +69,10 @@ describe('test account page', () => {
         }
 
         it.each([
-            ['nom', 'nom', 'Riou'],
-            ['prénom', 'prenom', 'Paul'],
+            ['nom', 'lastname', 'Riou'],
+            ['prénom', 'firstname', 'Paul'],
             ['adresse email', 'email', 'paul@hotmail.fr'],
-            ['numéro de téléphone', 'numeroTel', '0647852162'],
+            ['numéro de téléphone', 'phoneNumber', '0647852162'],
         ])('should edit the %s', async (label, attr, value) => {
             const dataAttr = attr as keyof RegistrationData;
             const row = await editField(label, dataAttr, value);
@@ -89,15 +89,15 @@ describe('test account page', () => {
             });
             expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
             expect(mockApi.updateUser).toHaveBeenCalledWith({
-                ...data, [dataAttr]: value,
+                ...data, [dataAttr]: value, isActive: true, id: 1,
             });
         });
 
         it.each([
-            ['nom', 'nom', 'Riou'],
-            ['prénom', 'prenom', 'Paul'],
+            ['nom', 'lastname', 'Riou'],
+            ['prénom', 'firstname', 'Paul'],
             ['adresse email', 'email', 'paul@hotmail.fr'],
-            ['numéro de téléphone', 'numeroTel', '0647852162'],
+            ['numéro de téléphone', 'phoneNumber', '0647852162'],
         ])('should validate when pressing enter', async (label, attr, value) => {
             const dataAttr = attr as keyof RegistrationData;
             const row = await editField(label, dataAttr, value);
@@ -108,16 +108,16 @@ describe('test account page', () => {
                 expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
             });
             expect(mockApi.updateUser).toHaveBeenCalledWith({
-                ...data, [dataAttr]: value,
+                ...data, [dataAttr]: value, isActive: true, id: 1,
             });
         });
 
         it.each([
-            ['nom', 'nom', 'Riou'],
-            ['prénom', 'prenom', 'Paul'],
+            ['nom', 'lastname', 'Riou'],
+            ['prénom', 'firstname', 'Paul'],
             ['adresse email', 'email', 'paul@hotmail.fr'],
-            ['numéro de téléphone', 'numeroTel', '0647852162'],
-        ])('should show serveur error of %s', async (label, attr, value) => {
+            ['numéro de téléphone', 'phoneNumber', '0647852162'],
+        ])('should show server error of %s', async (label, attr, value) => {
             const dataAttr = attr as keyof RegistrationData;
             const row = await editField(label, dataAttr, value);
             mockApi.updateUser.mockRejectedValueOnce(mockServError({ msg: `${label} invalid`, field: attr }));
@@ -135,15 +135,15 @@ describe('test account page', () => {
             });
             expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
             expect(mockApi.updateUser).toHaveBeenCalledWith({
-                ...data, [dataAttr]: value,
+                ...data, [dataAttr]: value, isActive: true, id: 1,
             });
         });
 
         it.each([
-            ['nom', 'nom'],
-            ['prénom', 'prenom'],
+            ['nom', 'lastname'],
+            ['prénom', 'firstname'],
             ['adresse email', 'email'],
-            ['numéro de téléphone', 'numeroTel'],
+            ['numéro de téléphone', 'phoneNumber'],
         ])('should reset the value if the field %s is validated empty', async (label, attr) => {
             const dataAttr = attr as keyof RegistrationData;
             const row = editField(label, dataAttr, '');
@@ -157,10 +157,10 @@ describe('test account page', () => {
         });
 
         it.each([
-            ['nom', 'nom', 'Riou'],
-            ['prénom', 'prenom', 'Paul'],
+            ['nom', 'lastname', 'Riou'],
+            ['prénom', 'firstname', 'Paul'],
             ['adresse email', 'email', 'paul@hotmail.fr'],
-            ['numéro de téléphone', 'numeroTel', '0647852162'],
+            ['numéro de téléphone', 'phoneNumber', '0647852162'],
         ])('should cancel the edition of %s and reset the textbox', (label, attr, value) => {
             const dataAttr = attr as keyof RegistrationData;
             const row = editField(label, dataAttr, value);

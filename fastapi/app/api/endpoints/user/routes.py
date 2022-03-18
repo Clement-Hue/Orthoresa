@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from fastapi.params import Depends
 
 from app.api.deps import get_user, AuthRoute
-from app.api.endpoints.user.schemas import UserInput, UserOutput, ChangePasswordInput
+from app.api.endpoints.user.schemas import UserInput, UserOutput, ChangePasswordInput, RoleOutput
 from app.modules.user import service
 from app.modules.user.models import User
 
@@ -37,3 +37,8 @@ def delete_account(user: User = Depends(get_user)):
              })
 def change_password(input: ChangePasswordInput, user: User = Depends(get_user)):
     service.change_password(user=user, **input.dict())
+
+@router.get("/me/role", response_model=RoleOutput, dependencies=[Depends(AuthRoute())],
+            description="Get role of the user")
+def get_role(user: User = Depends(get_user)):
+    return {"role" : str(user) }
