@@ -7,4 +7,4 @@ export * from './agenda.interface';
 export * from './socket.interface';
 
 export type ChangeEvent = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;
-export type UserType = 'patient' | 'ortho';
+export type UserType = 'patient' | 'doctor';

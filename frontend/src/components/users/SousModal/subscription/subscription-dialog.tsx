@@ -64,21 +64,21 @@ const SubscriptionDialog: React.FC<Props> = ({
     const onSubmit = async ({ confirmPassword, doctorId, ...values }: typeof initValues) => {
         const data: RegistrationData = values;
         if (userType === 'patient') data.doctorId = Number(doctorId);
-        await api.registration(data, userType === 'ortho');
+        await api.registration(data, userType === 'doctor');
         success?.();
     };
     return (
         <>
             <DialogTitle>
                 Inscrivez-vous
-                {userType !== 'ortho' && (
+                {userType !== 'doctor' && (
                     <div className="small-text text-muted ">
                         <span id="ortho-subscribe">
                             Vous êtes orthophoniste ?
                         </span>
                         <Button
                             aria-labelledby="ortho-subscribe"
-                            onClick={() => setUserType('ortho')}
+                            onClick={() => setUserType('doctor')}
                         >
                             cliquez ici
                         </Button>
@@ -93,17 +93,17 @@ const SubscriptionDialog: React.FC<Props> = ({
             >
                 <Form>
                     <DialogContent>
-                        {userType !== 'ortho' && (
+                        {userType !== 'doctor' && (
                             <TextField
                                 fullWidth
                                 required
                                 select
-                                name="ortho"
+                                name="doctorId"
                                 label="Selectionnez votre orthophoniste:"
                             >
-                                {listOrtho && listOrtho.map((orth: any) => (
-                                    <MenuItem value={orth.id} key={orth.id}>
-                                        {`${orth.prenom} ${orth.nom}`}
+                                {listOrtho && listOrtho.map((doc: any) => (
+                                    <MenuItem value={doc.id} key={doc.id}>
+                                        {`${doc.firstname} ${doc.lastname}`}
                                     </MenuItem>
                                 ))}
                             </TextField>
@@ -111,7 +111,7 @@ const SubscriptionDialog: React.FC<Props> = ({
                         <TextField
                             required
                             label="Nom"
-                            name="nom"
+                            name="lastname"
                             className={classes.input}
                             placeholder="Entrez votre nom"
                             InputProps={{
@@ -125,7 +125,7 @@ const SubscriptionDialog: React.FC<Props> = ({
                         <TextField
                             required
                             label="Prénom"
-                            name="prenom"
+                            name="firstname"
                             className={classes.input}
                             placeholder="Entrez votre prénom"
                             InputProps={{
@@ -154,7 +154,7 @@ const SubscriptionDialog: React.FC<Props> = ({
                         <TextField
                             fullWidth
                             label="Numéro de téléphone (Optionnel)"
-                            name="numeroTel"
+                            name="phoneNumber"
                             placeholder="Entrez votre numéro de téléphone"
                             InputProps={{
                                 startAdornment: (

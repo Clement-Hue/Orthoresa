@@ -20,6 +20,7 @@ const CGU_LABEL = /j'accepte les conditions/i;
 const SUBSCRIPTION_BUTTON_LABEL = /s'enregistrer/i;
 const NUMERO_TEL_LABEL = /numéro de tél/i;
 const LASSTNAME_LABEL = /^nom \*$/i;
+
 describe('subscription', () => {
     let fixture: RenderResult;
 
@@ -35,8 +36,12 @@ describe('subscription', () => {
 
     beforeEach(async () => {
         const data = [
-            { id: 1, lastname: 'Rol', firstname: 'Pierre' },
-            { id: 2, lastname: 'Fala', firstname: 'Rose' },
+            {
+                id: 1, lastname: 'Rol', firstname: 'Pierre', email: 'pierre@hotmail.fr', isActive: true,
+            },
+            {
+                id: 2, lastname: 'Fala', firstname: 'Rose', email: 'rose@hotmail.fr', isActive: false,
+            },
         ];
         mockApi.getDoctors.mockResolvedValue(data);
         fixture = renderWithStore(
@@ -48,21 +53,21 @@ describe('subscription', () => {
     });
 
     const fillForm = ({
-        nom = '', prenom = '', password = '',
-        email = '', confirmPassword = '', numeroTel = '',
+        lastname = '', firstname = '', password = '',
+        email = '', confirmPassword = '', phoneNumber = '',
     }) => {
         const { getByLabelText } = fixture;
         fireEvent.change(
-            getByLabelText(LASSTNAME_LABEL), { target: { value: nom } },
+            getByLabelText(LASSTNAME_LABEL), { target: { value: lastname } },
         );
         fireEvent.change(
-            getByLabelText(FIRSTNAME_LABEL), { target: { value: prenom } },
+            getByLabelText(FIRSTNAME_LABEL), { target: { value: firstname } },
         );
         fireEvent.change(
             getByLabelText(EMAIL_LABEL), { target: { value: email } },
         );
         fireEvent.change(
-            getByLabelText(NUMERO_TEL_LABEL), { target: { value: numeroTel } },
+            getByLabelText(NUMERO_TEL_LABEL), { target: { value: phoneNumber } },
         );
         fireEvent.change(
             getByLabelText(PASSWORD_LABEL), { target: { value: password } },
@@ -90,18 +95,18 @@ describe('subscription', () => {
         expect(queryByRole('tabpanel', { name: /inscription/i })).toBeInTheDocument();
     });
 
-    it('should subscribe the ortho', async () => {
+    it('should subscribe the doctor', async () => {
         const {
             getByRole, queryByText, getByLabelText, queryByRole,
         } = fixture;
         fireEvent.click(getByLabelText(/vous êtes orthophoniste \?/i));
         const values = {
-            nom: 'Amoni',
-            prenom: 'Paul',
+            lastname: 'Amoni',
+            firstname: 'Paul',
             email: 'paul@hotmail.fr',
             password: 'password',
             confirmPassword: 'password',
-            numeroTel: '',
+            phoneNumber: '',
         };
         fillForm(values);
         fireEvent.click(
@@ -133,12 +138,12 @@ describe('subscription', () => {
             getByRole('option', { name: /rose/i }),
         );
         const values = {
-            nom: 'Amoni',
-            prenom: 'Paul',
+            lastname: 'Amoni',
+            firstname: 'Paul',
             email: 'paul@hotmail.fr',
             password: 'password',
             confirmPassword: 'password',
-            numeroTel: '',
+            phoneNumber: '',
         };
         fillForm(values);
         fireEvent.click(
@@ -153,7 +158,7 @@ describe('subscription', () => {
             const { confirmPassword, ...data } = values;
             expect(mockApi.registration).toHaveBeenCalledWith({
                 ...data,
-                orthoId: 2,
+                doctorId: 2,
             }, false);
             expect(queryByText(/un email vous sera envoyé/i)).toBeInTheDocument();
         });
@@ -164,12 +169,12 @@ describe('subscription', () => {
         mockApi.registration.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }));
         fireEvent.click(getByLabelText(/vous êtes orthophoniste \?/i));
         const values = {
-            nom: 'Amoni',
-            prenom: 'Paul',
+            lastname: 'Amoni',
+            firstname: 'Paul',
             email: 'paul@hotmail.fr',
             password: 'password',
             confirmPassword: 'password',
-            numeroTel: '',
+            phoneNumber: '',
         };
         fillForm(values);
         fireEvent.click(
@@ -205,7 +210,7 @@ describe('subscription', () => {
             expect(getByLabelText(EMAIL_LABEL)).toBeInvalid();
             expect(getByLabelText(PASSWORD_LABEL)).toBeInvalid();
             expect(getByLabelText(CONFIRM_PASSWORD_LABEL)).toBeInvalid();
-            expect(getAllByText(messages.REQUIRED)).toHaveLength(6);
+            expect(getAllByText(messages.REQUIRED)).toHaveLength(5);
         });
     });
 
