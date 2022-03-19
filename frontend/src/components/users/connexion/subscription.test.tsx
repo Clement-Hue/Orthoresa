@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, RenderResult, waitFor } from '@testing-library/react';
 import { mockServError, renderWithStore } from 'test-utils';
-import { mocked } from 'ts-jest/utils';
+import { mocked } from 'jest-mock';
 import * as api from '#api';
 import { ConnexionContainer } from '#components/users';
 import { messages } from '#utils';
@@ -23,15 +23,14 @@ describe('subscription', () => {
     let fixture: RenderResult;
 
     beforeEach(async () => {
-        const data = [
+        mockApi.getDoctors.mockResolvedValue([
             {
                 id: 1, lastname: 'Rol', firstname: 'Pierre', email: 'pierre@hotmail.fr', isActive: true,
             },
             {
                 id: 2, lastname: 'Fala', firstname: 'Rose', email: 'rose@hotmail.fr', isActive: false,
             },
-        ];
-        mockApi.getDoctors.mockResolvedValue(data);
+        ]);
         fixture = renderWithStore(
             <ConnexionContainer />,
         );
@@ -156,7 +155,7 @@ describe('subscription', () => {
 
     it('should show server error', async () => {
         const { getByRole, getByText, getByLabelText } = fixture;
-        mockApi.registration.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }));
+        mockApi.registration.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }, { msg: 'global error' }));
         fireEvent.click(getByLabelText(/vous êtes orthophoniste \?/i));
         const values = {
             lastname: 'Amoni',
@@ -178,6 +177,7 @@ describe('subscription', () => {
         await waitFor(() => {
             expect(getByLabelText(EMAIL_LABEL)).toBeInvalid();
             expect(getByText('invalid email')).toBeInTheDocument();
+            expect(getByText('global error')).toBeInTheDocument();
         });
     });
 
@@ -200,7 +200,7 @@ describe('subscription', () => {
             expect(getByLabelText(EMAIL_LABEL)).toBeInvalid();
             expect(getByLabelText(PASSWORD_LABEL)).toBeInvalid();
             expect(getByLabelText(CONFIRM_PASSWORD_LABEL)).toBeInvalid();
-            expect(getAllByText(messages.REQUIRED)).toHaveLength(5);
+            expect(getAllByText(messages.REQUIRED)).toHaveLength(6);
         });
     });
 

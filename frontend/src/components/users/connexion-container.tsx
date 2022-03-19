@@ -4,7 +4,7 @@ import {
 } from '@material-ui/core';
 import { Person, PersonAdd } from '@material-ui/icons';
 import { TabContext, TabPanel, TabList } from '@material-ui/lab';
-import { SubscriptionDialogContainer, LoginDialogContainer } from './SousModal';
+import { SubscriptionDialogContainer, LoginDialogContainer } from './connexion';
 
 const ConnexionContainer: React.FC<{}> = () => {
     const [show, setShow] = useState(false);

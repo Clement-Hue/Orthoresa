@@ -16,6 +16,7 @@ import {
 } from '#types';
 import { FormHandler, messages, Yup } from '#utils';
 import * as api from '#api';
+import FormGlobalError from '#components/share/form-global-error';
 
 const styles = () => ({
     input: {
@@ -57,7 +58,7 @@ const SubscriptionDialog: React.FC<Props> = ({
 
     const validate = ({ doctorId }: typeof initValues) => {
         const err : any = {};
-        if (!doctorId && userType === 'patient') err.ortho = messages.REQUIRED;
+        if (!doctorId && userType === 'patient') err.doctorId = messages.REQUIRED;
         return err;
     };
 
@@ -93,6 +94,7 @@ const SubscriptionDialog: React.FC<Props> = ({
             >
                 <Form>
                     <DialogContent>
+                        <FormGlobalError />
                         {userType !== 'doctor' && (
                             <TextField
                                 fullWidth

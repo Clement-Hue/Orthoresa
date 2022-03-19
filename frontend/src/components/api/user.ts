@@ -34,7 +34,7 @@ export async function registration(data: RegistrationData, doctor = false) {
     if (doctor) {
         url = '/api/doctors/';
     }
-    return axios.post(url, { ...data, doctor: data.doctorId });
+    return axios.post(url, { ...data, doctor: data?.doctorId });
 }
 
 export async function getDoctors(): Promise<Doctor[]> {

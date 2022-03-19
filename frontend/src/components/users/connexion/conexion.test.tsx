@@ -1,11 +1,11 @@
 import React from 'react';
 import {
-    fireEvent, RenderResult, waitFor, screen, act,
+    fireEvent, RenderResult, waitFor,
 } from '@testing-library/react';
 import { Router } from 'react-router-dom';
 import { mockServError, renderWithStore } from 'test-utils';
 import { createMemoryHistory, MemoryHistory } from 'history';
-import { mocked } from 'ts-jest/utils';
+import { mocked } from 'jest-mock';
 import * as api from '#api';
 import routes from '#components/Routes';
 import { messages } from '#utils';
@@ -94,7 +94,7 @@ describe('connexion', () => {
 
     it('should show server error', async () => {
         const { getByLabelText, getByRole, queryByText } = fixture;
-        mockApi.login.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }));
+        mockApi.login.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }, { msg: 'Account unable' }));
         fireEvent.change(getByLabelText(EMAIL_LABEL),
             { target: { value: 'pierre@hotmail.fr' } });
         fireEvent.change(getByLabelText(PASSWORD_LABEL),
@@ -105,6 +105,7 @@ describe('connexion', () => {
         await waitFor(() => {
             expect(getByLabelText(EMAIL_LABEL)).toBeInvalid();
             expect(queryByText('invalid email')).toBeInTheDocument();
+            expect(queryByText('Account unable')).toBeInTheDocument();
         });
     });
 

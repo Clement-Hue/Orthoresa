@@ -4,8 +4,8 @@ import {
 } from '@testing-library/react';
 import { Router } from 'react-router-dom';
 import { mockServError, renderWithStore } from 'test-utils';
-import { mocked } from 'ts-jest/utils';
 import { createMemoryHistory, MemoryHistory } from 'history';
+import { mocked } from 'jest-mock';
 import ComptePage from './account-page';
 import * as api from '#api';
 import { RegistrationData } from '#types';

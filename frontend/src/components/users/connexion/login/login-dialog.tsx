@@ -12,8 +12,8 @@ import routes from '#components/Routes';
 import * as actionsAuth from '#actions/auth';
 import { FormHandler, Yup } from '#utils';
 import { useAppDispatch } from '#components/store/store';
-import { LoginDialogType } from '#components/users/SousModal/login-dialog-container';
-import ErrorMessage from '#components/share/error-message';
+import { LoginDialogType } from '#components/users/connexion/login-dialog-container';
+import FormGlobalError from '#components/share/form-global-error';
 
 const styles = () => ({
     dialogActions: {
@@ -61,7 +61,7 @@ const LoginDialog: React.FC<Props> = ({
             >
                 <Form>
                     <DialogContent dividers>
-                        <ErrorMessage />
+                        <FormGlobalError />
                         <TextField
                             fullWidth
                             required

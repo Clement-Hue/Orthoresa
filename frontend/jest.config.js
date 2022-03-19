@@ -21,7 +21,6 @@ module.exports = {
         '<rootDir>/src/**/__tests__/**/*.{js,jsx,ts,tsx}',
         '<rootDir>/src/**/*.{spec,test}.{js,jsx,ts,tsx}',
     ],
-    modulePaths: [],
     moduleNameMapper: {
         '^react-native$': 'react-native-web',
         '^.+\\.module\\.(css|sass|scss)$': 'identity-obj-proxy',
@@ -39,9 +38,5 @@ module.exports = {
         'web.jsx',
         'jsx',
         'node',
-    ],
-    watchPlugins: [
-        'jest-watch-typeahead/filename',
-        'jest-watch-typeahead/testname',
     ],
 };

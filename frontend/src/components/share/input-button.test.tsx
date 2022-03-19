@@ -7,7 +7,7 @@ import { FormHandler } from '#utils';
 import TextField from './text-field';
 import { messages, Yup } from '#utils/validations';
 import { ButtonNormal } from '#components/share/Buttons';
-import ErrorMessage from '#components/share/error-message';
+import FormGlobalError from '#components/share/form-global-error';
 
 describe('test input field', () => {
     let fixture!: RenderResult;
@@ -23,7 +23,7 @@ describe('test input field', () => {
                 onSubmit={onSubmit}
             >
                 <Form>
-                    <ErrorMessage />
+                    <FormGlobalError />
                     <TextField
                         label="label"
                         name="test"
