@@ -4,13 +4,13 @@ import { Doctor, UserType } from '#types';
 import { SubscriptionDialog, SuccessMessageDialog } from './subscription';
 
 const SubscriptionDialogContainer: React.FC<Props> = ({ handleClose, hiddenTab }) => {
-    const [listOrtho, setListOrtho] = useState<Doctor[]>([]);
+    const [doctorList, setDoctorList] = useState<Doctor[]>([]);
     const [success, setSuccess] = useState(false);
     const [userType, setUserType] = useState<UserType>('patient');
 
     useEffect(() => {
         (async function fetch() {
-            setListOrtho(await api.getDoctors());
+            setDoctorList(await api.getDoctors());
         }());
     }, []);
 
@@ -29,7 +29,7 @@ const SubscriptionDialogContainer: React.FC<Props> = ({ handleClose, hiddenTab }
             )
                 : (
                     <SubscriptionDialog
-                        listOrtho={listOrtho}
+                        doctorList={doctorList}
                         userType={userType}
                         setUserType={(u) => setUserType(u)}
                         success={subscriptionSucceed}

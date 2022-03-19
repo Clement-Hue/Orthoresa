@@ -43,11 +43,11 @@
             "#share": [
                 "components/share"
             ],
-            "#helpers": [
-                "components/helpers"
+            "#helper": [
+                "components/helper"
             ],
             "#types": [
-                "components/types"
+                "types"
             ]
         }
     },

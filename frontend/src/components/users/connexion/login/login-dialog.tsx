@@ -1,11 +1,11 @@
 import React from 'react';
 import { useHistory } from 'react-router-dom';
 import {
-    Button, DialogActions, DialogContent, DialogContentText, DialogTitle, InputAdornment,
+    Button, DialogActions, DialogContent, DialogContentText, DialogTitle,
+    InputAdornment, makeStyles,
 } from '@material-ui/core';
 import { AccountCircle, Mail } from '@material-ui/icons';
 import { Form } from 'formik';
-import { withStyles } from '@material-ui/core/styles';
 import { TextField } from '#share';
 import { ButtonNormal } from '#components/share/Buttons';
 import routes from '#components/Routes';
@@ -15,14 +15,14 @@ import { useAppDispatch } from '#components/store/store';
 import { LoginDialogType } from '#components/users/connexion/login-dialog-container';
 import FormGlobalError from '#components/share/form-global-error';
 
-const styles = () => ({
+const useStyles = makeStyles(() => ({
     dialogActions: {
         justifyContent: 'center',
     },
     accountIcon: {
         fontSize: 40,
     },
-});
+}));
 
 const initValues = {
     email: '', password: '',
@@ -34,8 +34,9 @@ const schema = Yup.object().shape({
 });
 
 const LoginDialog: React.FC<Props> = ({
-    classes, changeDialog,
+    changeDialog,
 }) => {
+    const classes = useStyles();
     const history = useHistory();
     const dispatch = useAppDispatch();
     const authLogin = (email: string, password: string) => dispatch(
@@ -117,8 +118,7 @@ const LoginDialog: React.FC<Props> = ({
 };
 
 interface Props {
-    classes: {[key: string]: string}
     changeDialog: (d: LoginDialogType) => void
 }
 
-export default withStyles(styles)(LoginDialog);
+export default LoginDialog;

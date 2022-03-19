@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { withStyles } from '@material-ui/core/styles';
 import {
     Button, Checkbox, DialogActions,
     DialogContent, DialogTitle, FormControlLabel,
-    InputAdornment, MenuItem,
+    InputAdornment, makeStyles, MenuItem,
 } from '@material-ui/core';
 import {
     Lock, Mail, Person, Phone,
@@ -18,14 +17,14 @@ import { FormHandler, messages, Yup } from '#utils';
 import * as api from '#api';
 import FormGlobalError from '#components/share/form-global-error';
 
-const styles = () => ({
+const useStyles = makeStyles(() => ({
     input: {
         width: '50%',
     },
     dialogActions: {
         justifyContent: 'center',
     },
-});
+}));
 
 const initValues = {
     doctorId: '',
@@ -48,9 +47,10 @@ const schema = Yup.object().shape({
 });
 
 const SubscriptionDialog: React.FC<Props> = ({
-    listOrtho, classes, userType, success,
+    doctorList, userType, success,
     setUserType,
 }) => {
+    const classes = useStyles();
     const [cgu, setCgu] = useState(false);
     const accpetCgu = (
         event: React.ChangeEvent<HTMLInputElement>, checked: boolean,
@@ -103,7 +103,7 @@ const SubscriptionDialog: React.FC<Props> = ({
                                 name="doctorId"
                                 label="Selectionnez votre orthophoniste:"
                             >
-                                {listOrtho && listOrtho.map((doc: any) => (
+                                {doctorList && doctorList.map((doc: any) => (
                                     <MenuItem value={doc.id} key={doc.id}>
                                         {`${doc.firstname} ${doc.lastname}`}
                                     </MenuItem>
@@ -226,10 +226,9 @@ const SubscriptionDialog: React.FC<Props> = ({
 
 interface Props {
     userType: UserType
-    classes: { [key:string]: string },
-    listOrtho: Doctor[],
+    doctorList: Doctor[],
     success?: () => void
     setUserType: (u: UserType) => void
 }
 
-export default withStyles(styles)(SubscriptionDialog);
+export default SubscriptionDialog;

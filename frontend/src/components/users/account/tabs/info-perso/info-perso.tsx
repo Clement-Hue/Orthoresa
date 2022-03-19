@@ -9,7 +9,7 @@ import { RegistrationData } from '#types';
 import InfoUserTable from '#components/users/account/tabs/info-perso/info-user-table';
 import * as api from '#api';
 import routes from '#components/Routes';
-import { formatServError } from '#helpers';
+import { formatServError } from '#helper';
 import * as actionsAuth from '#actions/auth';
 import { useAlertSnackbar } from '#components/share/alert-snackbar';
 import { useAppDispatch } from '#components/store/store';

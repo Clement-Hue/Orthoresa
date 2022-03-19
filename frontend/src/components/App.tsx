@@ -6,11 +6,11 @@ import { connect } from 'react-redux';
 import moment from 'moment';
 import { ThunkDispatch } from 'redux-thunk';
 import { bindActionCreators } from 'redux';
-import NavDrawer from '#components/Header';
-import Footer from '#components/Footer';
+import NavDrawer from '#components/menu';
+import Footer from '#components/footer';
 import {
     HomePage, NotFoundPage, CguPage, ConfidentialitePage, MentionLegalPage,
-} from './Autres';
+} from './other';
 import { ResetPasswordPage } from '#components/users';
 import routes from '#components/Routes';
 import * as actionsAuth from '#actions/auth';
@@ -22,10 +22,10 @@ import {
 } from '#types';
 
 // importe les modules dynamiquements (split de bundel)
-const AgendaPage = lazy(() => import('./Ortho_panel/Agenda/AgendaPage'));
-const listePatientPage = lazy(() => import('./Ortho_panel/Liste_patient/ListPatientPage'));
-const ParametrePage = lazy(() => import('./Ortho_panel/Parametre/ParamPage'));
-const ListeRdvPage = lazy(() => import('./Patient/ListRdvPage'));
+const AgendaPage = lazy(() => import('./doctor-panel/Agenda/AgendaPage'));
+const listePatientPage = lazy(() => import('./doctor-panel/Liste_patient/ListPatientPage'));
+const ParametrePage = lazy(() => import('./doctor-panel/Parametre/ParamPage'));
+const ListeRdvPage = lazy(() => import('./patient-panel/ListRdvPage'));
 const AccountPage = lazy(() => import('./users/account/account-page'));
 
 class App extends Component<Props, {}> {

@@ -8,7 +8,7 @@ import { PasswordForm, ButtonNormal } from '#share';
 import {
     ChangeEvent, ErrorUser, ResetPasswordData, PasswordField,
 } from '#types';
-import { validateUser, formatServError } from '#helpers';
+import { validateUser, formatServError } from '#helper';
 
 class ResetPasswordPage extends Component<Props, State> {
     constructor(props: Props) {
