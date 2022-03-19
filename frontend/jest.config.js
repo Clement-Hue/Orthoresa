@@ -15,7 +15,7 @@ module.exports = {
     clearMocks: true,
     setupFiles: ['jest-localstorage-mock'],
     setupFilesAfterEnv: [
-        '<rootDir>/src/setupTests.js',
+        '<rootDir>/src/setupTests.ts',
     ],
     testMatch: [
         '<rootDir>/src/**/__tests__/**/*.{js,jsx,ts,tsx}',
