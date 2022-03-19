@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-    within, RenderResult, screen, waitFor, fireEvent,
+    fireEvent, RenderResult, screen, waitFor, within,
 } from '@testing-library/react';
 import { Router } from 'react-router-dom';
 import { mockServError, renderWithStore } from 'test-utils';
@@ -21,17 +21,6 @@ describe('test account page', () => {
     let fixture: RenderResult;
     let history!: MemoryHistory<unknown>;
 
-    const loadingUserData = () => waitFor(() => {
-        expect(fixture.queryByText(data.lastname!)).toBeInTheDocument();
-        expect(fixture.queryByText(data.firstname!)).toBeInTheDocument();
-        expect(fixture.queryByText(data.email!)).toBeInTheDocument();
-        expect(fixture.queryByText(data.phoneNumber!)).toBeInTheDocument();
-    });
-
-    afterEach(() => {
-        jest.clearAllMocks();
-    });
-
     beforeEach(async () => {
         data = {
             lastname: 'Houl',
@@ -51,7 +40,12 @@ describe('test account page', () => {
                 </AlertSnackbarProvder>
             </Router>,
         );
-        await loadingUserData();
+        await waitFor(() => {
+            expect(fixture.queryByText(data.lastname!)).toBeInTheDocument();
+            expect(fixture.queryByText(data.firstname!)).toBeInTheDocument();
+            expect(fixture.queryByText(data.email!)).toBeInTheDocument();
+            expect(fixture.queryByText(data.phoneNumber!)).toBeInTheDocument();
+        });
     });
 
     describe('Personal information', () => {

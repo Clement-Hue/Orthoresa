@@ -10,6 +10,10 @@ FROM base as test
 
 ENTRYPOINT ptw
 
+FROM base as coverage
+
+ENTRYPOINT pytest --cov=. --cov-report=html
+
 FROM node:14 as react 
 
 WORKDIR /code

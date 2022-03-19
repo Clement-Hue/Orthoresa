@@ -12,8 +12,8 @@ module.exports = {
         'src/**/*.{js,jsx,ts,tsx}',
         '!src/**/*.d.ts',
     ],
-    resetMocks: false,
-    setupFiles: ['react-app-polyfill/jsdom', 'jest-localstorage-mock'],
+    clearMocks: true,
+    setupFiles: ['jest-localstorage-mock'],
     setupFilesAfterEnv: [
         '<rootDir>/src/setupTests.js',
     ],

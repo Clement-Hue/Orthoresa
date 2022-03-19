@@ -1,7 +1,5 @@
 import React from 'react';
-import {
-    fireEvent, RenderResult, waitFor,
-} from '@testing-library/react';
+import { fireEvent, RenderResult, waitFor } from '@testing-library/react';
 import { mockServError, renderWithStore } from 'test-utils';
 import { mocked } from 'ts-jest/utils';
 import * as api from '#api';
@@ -18,21 +16,11 @@ const PASSWORD_LABEL = /^mot de passe \*$/i;
 const CONFIRM_PASSWORD_LABEL = /^confirmez votre mot de passe/i;
 const CGU_LABEL = /j'accepte les conditions/i;
 const SUBSCRIPTION_BUTTON_LABEL = /s'enregistrer/i;
-const NUMERO_TEL_LABEL = /numéro de tél/i;
+const PHONE_LABEL = /numéro de tél/i;
 const LASSTNAME_LABEL = /^nom \*$/i;
 
 describe('subscription', () => {
     let fixture: RenderResult;
-
-    afterEach(() => {
-        jest.clearAllMocks();
-    });
-
-    const loadingListOrtho = async () => {
-        await waitFor(() => {
-            expect(mockApi.getDoctors).toHaveBeenCalled();
-        });
-    };
 
     beforeEach(async () => {
         const data = [
@@ -49,7 +37,9 @@ describe('subscription', () => {
         );
         fireEvent.click(fixture.getByRole('button', { name: /connexion/i }));
         fireEvent.click(fixture.getByRole('tab', { name: /inscription/i }));
-        await loadingListOrtho();
+        await waitFor(() => {
+            expect(mockApi.getDoctors).toHaveBeenCalled();
+        });
     });
 
     const fillForm = ({
@@ -67,7 +57,7 @@ describe('subscription', () => {
             getByLabelText(EMAIL_LABEL), { target: { value: email } },
         );
         fireEvent.change(
-            getByLabelText(NUMERO_TEL_LABEL), { target: { value: phoneNumber } },
+            getByLabelText(PHONE_LABEL), { target: { value: phoneNumber } },
         );
         fireEvent.change(
             getByLabelText(PASSWORD_LABEL), { target: { value: password } },
