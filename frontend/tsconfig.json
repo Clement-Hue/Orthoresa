@@ -35,10 +35,10 @@
                 "components/store/actions/*"
             ],
             "#api/*": [
-                "components/api/*"
+                "api/*"
             ],
             "#api": [
-                "components/api"
+                "api"
             ],
             "#share": [
                 "components/share"

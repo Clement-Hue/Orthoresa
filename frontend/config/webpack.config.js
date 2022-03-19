@@ -293,7 +293,7 @@ module.exports = function(webpackEnv) {
         "#actions": path.resolve(paths.appSrc, "components/store/actions"),
         "#image": path.resolve(paths.appSrc, "img"),
         "#root": path.resolve(paths.appSrc),
-        "#api": path.resolve(paths.appSrc, "components/api"),
+        "#api": path.resolve(paths.appSrc, "api"),
         "#helpers": path.resolve(paths.appSrc, "components/helpers"),
         "#share": path.resolve(paths.appSrc, "components/share"),
         "#types": path.resolve(paths.appSrc, "components/types"),
