@@ -3,12 +3,12 @@ import {
     Container, Typography,
 } from '@material-ui/core';
 import { RouteComponentProps } from 'react-router-dom';
-import * as api from '#api';
-import { PasswordForm, ButtonNormal } from '#share';
 import {
     ChangeEvent, ErrorUser, ResetPasswordData, PasswordField,
-} from '#types';
-import { validateUser, formatServError } from '#helper';
+} from 'types';
+import * as api from 'api';
+import { validateUser, formatServError } from 'helper';
+import { PasswordForm, ButtonNormal } from '#share';
 
 class ResetPasswordPage extends Component<Props, State> {
     constructor(props: Props) {

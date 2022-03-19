@@ -1,8 +1,8 @@
 /* eslint-disable no-param-reassign */
 import axios, { AxiosError } from 'axios';
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
-import store from './store/store';
-import TokenStorage from './store/tokenStorage';
+import store from 'store';
+import TokenStorage from 'store/tokenStorage';
 import * as actions from '#actions/auth';
 
 const axiosAuth = axios.create({

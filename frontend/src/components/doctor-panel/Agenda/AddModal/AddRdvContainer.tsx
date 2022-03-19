@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import * as api from '#api';
-import RendezVousForm from '../share/RendezVousForm';
+import * as api from 'api';
 import {
     RdvData, ValidatedRdvData, Type, Mode, ErrorRdv, Patient,
-} from '#types';
-import { validateRdv, useFormValidation } from '#helper';
+} from 'types';
+import { validateRdv, useFormValidation } from 'helper';
+import RendezVousForm from '../share/RendezVousForm';
 
 const AddRdvContainer: React.FC<Props> = ({
     date, heureDebut, heureFin, newEvent, closeModal,

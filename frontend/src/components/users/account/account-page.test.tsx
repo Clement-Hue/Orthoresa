@@ -6,14 +6,14 @@ import { Router } from 'react-router-dom';
 import { mockServError, renderWithStore } from 'test-utils';
 import { createMemoryHistory, MemoryHistory } from 'history';
 import { mocked } from 'jest-mock';
+import { RegistrationData } from 'types';
+import * as api from 'api';
+import routes from 'routes';
+import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
+import { messages } from 'utils/validations';
 import ComptePage from './account-page';
-import * as api from '#api';
-import { RegistrationData } from '#types';
-import routes from '#components/Routes';
-import { messages } from '#utils/validations';
-import { AlertSnackbarProvder } from '#components/share/alert-snackbar';
 
-jest.mock('#api');
+jest.mock('api');
 const mockApi = mocked(api);
 
 describe('test account page', () => {

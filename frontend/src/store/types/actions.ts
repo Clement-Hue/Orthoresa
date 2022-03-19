@@ -1,5 +1,5 @@
-import { SocketRdvData, SocketPatientData } from '#types';
-import WebSocket from '#utils/websocket';
+import { SocketRdvData, SocketPatientData } from 'types';
+import WebSocket from 'utils/websocket';
 
 export enum AuthAction {
     AUTH_START = 'AUTH_START',

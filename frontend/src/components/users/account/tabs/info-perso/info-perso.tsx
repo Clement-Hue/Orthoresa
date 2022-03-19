@@ -4,15 +4,15 @@ import {
 } from '@material-ui/core';
 import { HighlightOff } from '@material-ui/icons';
 import { useHistory } from 'react-router-dom';
+import { useAppDispatch } from 'store';
+import { RegistrationData } from 'types';
+import * as api from 'api';
+import InfoUserTable from 'components/users/account/tabs/info-perso/info-user-table';
+import routes from 'routes';
+import { useAlertSnackbar } from 'components/share/alert-snackbar';
+import { formatServError } from 'helper';
 import { ConfirmDialog } from '#share';
-import { RegistrationData } from '#types';
-import InfoUserTable from '#components/users/account/tabs/info-perso/info-user-table';
-import * as api from '#api';
-import routes from '#components/Routes';
-import { formatServError } from '#helper';
 import * as actionsAuth from '#actions/auth';
-import { useAlertSnackbar } from '#components/share/alert-snackbar';
-import { useAppDispatch } from '#components/store/store';
 
 const InfoPerso: React.FC<Props> = ({
     user, handleUserDataChange,

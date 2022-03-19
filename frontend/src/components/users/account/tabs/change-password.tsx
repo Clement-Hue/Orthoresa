@@ -2,12 +2,12 @@ import React from 'react';
 import { InputAdornment, withStyles } from '@material-ui/core';
 import { Form, FormikHelpers } from 'formik';
 import { Lock } from '@material-ui/icons';
-import { FormHandler, messages } from '#utils';
+import * as api from 'api';
+import { TextField } from 'components/share';
+import { useAlertSnackbar } from 'components/share/alert-snackbar';
+import { FormHandler, messages } from 'utils';
+import { Yup } from 'utils/validations';
 import { ButtonNormal } from '#share';
-import * as api from '#api';
-import { Yup } from '#utils/validations';
-import { TextField } from '#components/share';
-import { useAlertSnackbar } from '#components/share/alert-snackbar';
 
 const styles = () => ({
     form: {

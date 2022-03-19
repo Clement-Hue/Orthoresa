@@ -1,11 +1,11 @@
 import React, { Component } from 'react';
 import { Container } from '@material-ui/core';
-import * as api from '#api';
+import { Reservation, ChangeEvent } from 'types';
+import * as api from 'api';
+import { formatServError } from 'helper';
 import ListRdv from './ListRdv';
 import { ConfirmDialog, RaisonDialog, ButtonNormal } from '#share';
 import PrendreRdvContainer from './PrendreRdvContainer';
-import { Reservation, ChangeEvent } from '#types';
-import { formatServError } from '#helper';
 
 class ListeRdvPage extends Component<{}, State> {
     constructor(props: {}) {

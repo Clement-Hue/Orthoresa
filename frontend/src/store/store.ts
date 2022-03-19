@@ -21,5 +21,4 @@ const store = createStore(rootReducer, composeWithDevTools(
 
 type AppDispatch = typeof store.dispatch
 export const useAppDispatch = () => useDispatch<AppDispatch>();
-
 export default store;

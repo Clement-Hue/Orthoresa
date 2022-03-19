@@ -3,7 +3,7 @@ import {
     Button, Table, TableBody, TableCell, TableContainer, CircularProgress, TableHead, TableRow,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
-import { Patient } from '#types';
+import { Patient } from 'types';
 
 const styles = () => ({
     activeButton: {
@@ -37,7 +37,7 @@ const ListPatientNonActive: React.FC<Props> = ({
     activePatient,
 }) => (
     <TableContainer className={classes.tableNonActive}>
-        <Table size="small" aria-label="liste-patient-nonActive">
+        <Table size="small" aria-label="liste-Patient-nonActive">
             <TableHead>
                 <TableRow className={classes.rowTitle}>
                     <TitleCell colSpan={3}>Liste des patients non activés</TitleCell>

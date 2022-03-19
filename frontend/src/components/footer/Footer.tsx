@@ -4,7 +4,7 @@ import {
     AppBar, Toolbar,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
-import routes from '#components/Routes';
+import routes from 'routes';
 
 const styles = () => ({
     appBar: {

@@ -2,7 +2,7 @@ import moment from 'moment';
 import {
     ValidatedAbsData, ValidatedRdvData, ErrorRdv, ErrorAbs,
     RdvData, AbsData, Mode, RegistrationData, ErrorUser,
-} from '#types';
+} from 'types';
 
 export function validateAbs({
     dateDebut, dateFin, heureDebut, heureFin, raison = '',

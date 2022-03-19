@@ -8,6 +8,7 @@ module.exports = {
     roots: [
         '<rootDir>/src',
     ],
+    moduleDirectories: ['node_modules', 'src'],
     collectCoverageFrom: [
         'src/**/*.{js,jsx,ts,tsx}',
         '!src/**/*.d.ts',

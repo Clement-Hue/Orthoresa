@@ -6,11 +6,11 @@ import { Provider } from 'react-redux';
 import axios from 'axios';
 import { SnackbarProvider } from 'notistack';
 import { Button } from '@material-ui/core';
-import * as serviceWorker from './serviceWorker';
-import store from '#components/store';
-import App from '#components/App';
+import store from 'store';
+import App from 'components/App';
 import 'moment/locale/fr';
-import { AlertSnackbarProvder } from '#components/share/alert-snackbar';
+import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
+import * as serviceWorker from './serviceWorker';
 
 // Permet de se connecter à l'api en development
 /* eslint-disable global-require */

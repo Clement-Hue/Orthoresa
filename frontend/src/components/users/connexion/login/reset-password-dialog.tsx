@@ -3,9 +3,9 @@ import {
     DialogActions, DialogContent, DialogTitle,
 } from '@material-ui/core';
 import { Form } from 'formik';
-import * as api from '#api';
+import * as api from 'api';
+import { FormHandler, Yup } from 'utils';
 import { ButtonNormal, TextField } from '#share';
-import { FormHandler, Yup } from '#utils';
 
 enum Item {
     FORM = 'form',

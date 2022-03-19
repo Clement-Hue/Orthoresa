@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { DialogTitle } from '@material-ui/core';
 import moment from 'moment';
 import { EventApi } from '@fullcalendar/core';
-import * as api from '#api';
-import AbsenceForm from '../share/AbsenceForm';
-import { validateAbs, formatServError, useFormValidation } from '#helper';
 import
 {
     AbsData, ValidatedAbsData, Mode, Type,
-} from '#types';
+} from 'types';
+import * as api from 'api';
+import { validateAbs, formatServError, useFormValidation } from 'helper';
+import AbsenceForm from '../share/AbsenceForm';
 
 const EditAbsContainer: React.FC<Props> = ({
     absData, newEvent, closeModal, deleteEvent, updateEvent,

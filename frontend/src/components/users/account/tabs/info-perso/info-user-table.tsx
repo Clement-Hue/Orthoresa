@@ -3,8 +3,8 @@ import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
+import { RegistrationData } from 'types';
 import { EditField } from '#share';
-import { RegistrationData } from '#types';
 
 const styles = () => ({
     tableHead: {

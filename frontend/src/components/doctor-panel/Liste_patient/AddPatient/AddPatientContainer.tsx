@@ -3,12 +3,12 @@ import { withStyles } from '@material-ui/core/styles';
 import { Fab } from '@material-ui/core'; import {
     PersonAdd,
 } from '@material-ui/icons';
-import AddPatient from './AddPatient';
-import * as api from '#api';
-import { validateUser, formatServError } from '#helper';
 import {
     Patient, ErrorUser, RegistrationData, ChangeEvent,
-} from '#types';
+} from 'types';
+import * as api from 'api';
+import { validateUser, formatServError } from 'helper';
+import AddPatient from './AddPatient';
 
 const styles = () => ({
     iconAdd: {
@@ -97,7 +97,7 @@ class AddPatientContainer extends Component<Props, State> {
         const { classes } = this.props;
         return (
             <>
-                <Fab variant="extended" className={classes.iconAdd} onClick={this.handleOpen} aria-label="add-patient">
+                <Fab variant="extended" className={classes.iconAdd} onClick={this.handleOpen} aria-label="add-Patient">
                     <PersonAdd />
                 </Fab>
                 <AddPatient

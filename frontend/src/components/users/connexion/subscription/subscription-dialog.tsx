@@ -8,14 +8,14 @@ import {
     Lock, Mail, Person, Phone,
 } from '@material-ui/icons';
 import { Form } from 'formik';
-import { ButtonNormal, TextField } from '#share';
-import routes from '#components/Routes';
 import {
     Doctor, RegistrationData, UserType,
-} from '#types';
-import { FormHandler, messages, Yup } from '#utils';
-import * as api from '#api';
-import FormGlobalError from '#components/share/form-global-error';
+} from 'types';
+import * as api from 'api';
+import routes from 'routes';
+import FormGlobalError from 'components/share/form-global-error';
+import { FormHandler, messages, Yup } from 'utils';
+import { ButtonNormal, TextField } from '#share';
 
 const useStyles = makeStyles(() => ({
     input: {
@@ -58,28 +58,28 @@ const SubscriptionDialog: React.FC<Props> = ({
 
     const validate = ({ doctorId }: typeof initValues) => {
         const err : any = {};
-        if (!doctorId && userType === 'patient') err.doctorId = messages.REQUIRED;
+        if (!doctorId && userType === 'Patient') err.doctorId = messages.REQUIRED;
         return err;
     };
 
     const onSubmit = async ({ confirmPassword, doctorId, ...values }: typeof initValues) => {
         const data: RegistrationData = values;
-        if (userType === 'patient') data.doctorId = Number(doctorId);
-        await api.registration(data, userType === 'doctor');
+        if (userType === 'Patient') data.doctorId = Number(doctorId);
+        await api.registration(data, userType === 'Doctor');
         success?.();
     };
     return (
         <>
             <DialogTitle>
                 Inscrivez-vous
-                {userType !== 'doctor' && (
+                {userType !== 'Doctor' && (
                     <div className="small-text text-muted ">
                         <span id="ortho-subscribe">
                             Vous êtes orthophoniste ?
                         </span>
                         <Button
                             aria-labelledby="ortho-subscribe"
-                            onClick={() => setUserType('doctor')}
+                            onClick={() => setUserType('Doctor')}
                         >
                             cliquez ici
                         </Button>
@@ -95,7 +95,7 @@ const SubscriptionDialog: React.FC<Props> = ({
                 <Form>
                     <DialogContent>
                         <FormGlobalError />
-                        {userType !== 'doctor' && (
+                        {userType !== 'Doctor' && (
                             <TextField
                                 fullWidth
                                 required

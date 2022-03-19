@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import moment from 'moment';
 import { EventApi } from '@fullcalendar/core';
-import { EditRdv, RdvDetail } from './Rdv';
-import * as api from '#api';
-import { formatServError } from '#helper';
 import {
     ValidatedRdvData, RdvData, Mode, Type,
-} from '#types';
+} from 'types';
+import * as api from 'api';
+import { formatServError } from 'helper';
+import { EditRdv, RdvDetail } from './Rdv';
 
 const EditRdvContainer: React.FC<Props> = ({
     closeModal, deleteEvent, newEvent, updateEvent,

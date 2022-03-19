@@ -5,10 +5,10 @@ import {
     Container, Typography,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
-import { ButtonNormal } from '#components/share/Buttons';
 import {
     Day, ErrorParams, ChangeEvent, Horaire,
-} from '#types';
+} from 'types';
+import { ButtonNormal } from 'components/share/Buttons';
 
 const styles = (theme: any) => ({
     formControl: {

@@ -4,10 +4,10 @@ import {
 } from '@testing-library/react';
 import { Form } from 'formik';
 import { mockServError } from 'test-utils';
-import { FormHandler } from '#utils/index';
-import { TextField } from '#components/share';
+import { TextField } from 'components/share';
+import { FormHandler } from 'utils/index';
+import { messages, Yup } from 'utils/validations';
 import { ButtonNormal } from '#share';
-import { messages, Yup } from '#utils/validations';
 import Mock = jest.Mock;
 
 describe('form handler component', () => {

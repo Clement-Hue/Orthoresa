@@ -1,6 +1,6 @@
 import moment from 'moment';
-import { ValidatedRdvData, Reservation, RendezVous } from '#types';
-import axiosAuth from '#components/Axios';
+import { ValidatedRdvData, Reservation, RendezVous } from 'types';
+import axiosAuth from 'components/Axios';
 
 export async function getRdvs(start: Date, end: Date): Promise<RendezVous[]> {
     return axiosAuth.get('/api/rendez-vous/',

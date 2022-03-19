@@ -3,11 +3,11 @@ import {
     fireEvent, render, RenderResult, waitFor,
 } from '@testing-library/react';
 import { Form } from 'formik';
-import { FormHandler } from '#utils';
+import { ButtonNormal } from 'components/share/Buttons';
+import FormGlobalError from 'components/share/form-global-error';
+import { FormHandler } from 'utils';
+import { messages, Yup } from 'utils/validations';
 import TextField from './text-field';
-import { messages, Yup } from '#utils/validations';
-import { ButtonNormal } from '#components/share/Buttons';
-import FormGlobalError from '#components/share/form-global-error';
 
 describe('test input field', () => {
     let fixture!: RenderResult;

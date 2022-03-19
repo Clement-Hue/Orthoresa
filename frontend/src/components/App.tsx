@@ -6,20 +6,19 @@ import { connect } from 'react-redux';
 import moment from 'moment';
 import { ThunkDispatch } from 'redux-thunk';
 import { bindActionCreators } from 'redux';
-import NavDrawer from '#components/menu';
-import Footer from '#components/footer';
+import { AppState, AppActions } from 'store';
+import NavDrawer from 'components/menu';
+import Footer from 'components/footer';
+import { ResetPasswordPage } from 'components/users';
+import routes from 'routes';
+import {
+    SocketRdvData, SocketPatientData, SocketEvent, Patient, ValidatedRdvData,
+} from 'types';
 import {
     HomePage, NotFoundPage, CguPage, ConfidentialitePage, MentionLegalPage,
 } from './other';
-import { ResetPasswordPage } from '#components/users';
-import routes from '#components/Routes';
 import * as actionsAuth from '#actions/auth';
 import * as actionsAlerte from '#actions/alerte';
-import { AppState } from './store/store';
-import { AppActions } from './store/types/actions';
-import {
-    SocketRdvData, SocketPatientData, SocketEvent, Patient, ValidatedRdvData,
-} from '#types';
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./doctor-panel/Agenda/AgendaPage'));

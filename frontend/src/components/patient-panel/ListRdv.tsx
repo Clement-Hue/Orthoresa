@@ -4,8 +4,8 @@ import {
     Table, TableBody, TableContainer, TableHead, TableRow, TableCell, Typography,
 } from '@material-ui/core';
 import moment from 'moment';
-import { ButtonDelete } from '#components/share/Buttons';
-import { Reservation } from '#types';
+import { Reservation } from 'types';
+import { ButtonDelete } from 'components/share/Buttons';
 
 const styles = () => ({
     tableRow: {

@@ -1,7 +1,7 @@
-import axiosAuth from '#components/Axios';
+import axiosAuth from 'components/Axios';
 import {
     ValidatedDetailsPatientData, Patient, CreatePatientData,
-} from '#types';
+} from 'types';
 
 export async function updatePatient(id: number, data: ValidatedDetailsPatientData,
     options = { partial: false }) {

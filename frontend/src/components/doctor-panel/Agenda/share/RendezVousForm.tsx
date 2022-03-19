@@ -4,9 +4,9 @@ import {
     InputLabel, MenuItem, Switch, TextField,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
-import { EMAIL_ALERTE } from '#helper';
+import { ErrorRdv, RdvData, Patient } from 'types';
+import { EMAIL_ALERTE } from 'helper';
 import { ShowErrors, ButtonNormal } from '#share';
-import { ErrorRdv, RdvData, Patient } from '#types';
 
 const styles = () => ({
     input: {
@@ -29,7 +29,7 @@ const RendezVousForm: React.FC<Props> = ({
                             id="select-patient"
                             select
                             name="patient"
-                            label="Choix du patient"
+                            label="Choix du Patient"
                             value={values.patient}
                             onChange={handleInputChange}
                             error={!!errors.patient}

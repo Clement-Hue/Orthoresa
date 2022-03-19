@@ -4,8 +4,8 @@ import {
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import moment from 'moment';
+import { Patient, ChangeEvent } from 'types';
 import { EditField, ButtonDelete } from '#share';
-import { Patient, ChangeEvent } from '#types';
 
 const styles = () => ({
     rowTitle: {
@@ -42,7 +42,7 @@ const ListPatientActive: React.FC<Props> = ({
     ];
     return (
         <TableContainer>
-            <Table size="small" aria-label="liste-patient-active">
+            <Table size="small" aria-label="liste-Patient-active">
                 <TableHead>
                     <TableRow className={classes.rowTitle}>
                         <TitleCell colSpan={2}>Liste des patients</TitleCell>

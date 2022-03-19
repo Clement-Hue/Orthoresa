@@ -1,5 +1,5 @@
-import { SocketRdvData, SocketPatientData } from '#types';
-import WebSocket from '#utils/websocket';
+import { SocketRdvData, SocketPatientData } from 'types';
+import WebSocket from 'utils/websocket';
 
 export interface AlerteState {
     newPatient: number,

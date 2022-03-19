@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import * as api from '#api';
-import { AbsenceForm } from '../share';
+import * as api from 'api';
 import {
     AbsData, ErrorAbs, ValidatedAbsData, Type, Mode,
-} from '#types';
-import { validateAbs, useFormValidation } from '#helper';
+} from 'types';
+import { validateAbs, useFormValidation } from 'helper';
+import { AbsenceForm } from '../share';
 
 const AddAbsContainer: React.FC<Props> = ({
     dateDebut, dateFin, heureDebut, heureFin, newEvent, closeModal,

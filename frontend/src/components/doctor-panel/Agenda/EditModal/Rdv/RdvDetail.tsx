@@ -8,10 +8,10 @@ import {
 } from '@material-ui/icons';
 import moment from 'moment';
 import { withStyles } from '@material-ui/core/styles';
+import { ErrorRdv, RdvData } from 'types';
+import { RENEW_MESSAGE, EMAIL_ALERTE } from 'helper';
 import FooterDialog from '../../share/FooterDialog';
 import { RaisonDialog, ShowErrors } from '#share';
-import { RENEW_MESSAGE, EMAIL_ALERTE } from '#helper';
-import { ErrorRdv, RdvData } from '#types';
 
 const WarningMessage = withStyles({
     root: {
@@ -40,7 +40,7 @@ const RdvDetail: React.FC<Props> = ({
         <>
             <RaisonDialog
                 show={confirmDelete}
-                title="Veuillez indiquer une raison pour le patient"
+                title="Veuillez indiquer une raison pour le Patient"
                 buttonText="Supprimer"
                 raison={raison}
                 disabled={!raison}
@@ -59,7 +59,7 @@ const RdvDetail: React.FC<Props> = ({
                             <Person />
                         </ListItemIcon>
                         <ListItemText
-                            primary="Nom du patient"
+                            primary="Nom du Patient"
                             secondary={values.pseudo}
                         />
                     </ListItem>

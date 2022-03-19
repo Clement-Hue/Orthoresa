@@ -1,11 +1,11 @@
 import React, { Component } from 'react';
-import Param from './Param';
-import * as api from '#api';
-import { Feedback } from '#share';
-import { formatServError } from '#helper';
 import {
     Day, ErrorParams, ChangeEvent, Horaire,
-} from '#types';
+} from 'types';
+import * as api from 'api';
+import { formatServError } from 'helper';
+import Param from './Param';
+import { Feedback } from '#share';
 
 class ParamPage extends Component<{}, State> {
     constructor(props: {}) {

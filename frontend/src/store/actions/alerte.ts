@@ -1,6 +1,6 @@
+import { SocketRdvData, SocketPatientData } from 'types';
+import WebSocket from 'utils/websocket';
 import { AppActions, AlerteAction } from '../types/actions';
-import { SocketRdvData, SocketPatientData } from '#types';
-import WebSocket from '#utils/websocket';
 
 /**
  * Emet les messages du socket

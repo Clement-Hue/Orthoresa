@@ -4,8 +4,8 @@ import {
     Button, Dialog, Toolbar, Typography, AppBar,
 } from '@material-ui/core';
 import { Close } from '@material-ui/icons';
+import { Reservation } from 'types';
 import StepperContainer from './PrendreRdv';
-import { Reservation } from '#types';
 
 const styles = () => ({
     paperDialog: {

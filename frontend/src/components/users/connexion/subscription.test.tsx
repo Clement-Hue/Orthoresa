@@ -2,11 +2,11 @@ import React from 'react';
 import { fireEvent, RenderResult, waitFor } from '@testing-library/react';
 import { mockServError, renderWithStore } from 'test-utils';
 import { mocked } from 'jest-mock';
-import * as api from '#api';
-import { ConnexionContainer } from '#components/users';
-import { messages } from '#utils';
+import * as api from 'api';
+import { ConnexionContainer } from 'components/users';
+import { messages } from 'utils';
 
-jest.mock('#api');
+jest.mock('api');
 const mockApi = mocked(api);
 
 const SELECT_ORTHO_LABEL = /selectionnez votre ortho/i;

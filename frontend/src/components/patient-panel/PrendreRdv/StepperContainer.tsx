@@ -4,10 +4,10 @@ import {
     Button, Container, Grid, Step, StepLabel, Stepper,
 } from '@material-ui/core';
 import moment from 'moment';
-import * as api from '#api';
+import { Reservation } from 'types';
+import * as api from 'api';
+import { formatServError } from 'helper';
 import StepSwitch from './StepSwitch';
-import { Reservation } from '#types';
-import { formatServError } from '#helper';
 import { Feedback } from '#share';
 
 const styles = (theme: Theme) => ({

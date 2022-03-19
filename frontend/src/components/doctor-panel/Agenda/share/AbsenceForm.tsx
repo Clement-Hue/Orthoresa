@@ -3,10 +3,10 @@ import {
     DialogActions, DialogContent, FormControl, Input, InputLabel,
 } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
+import { AbsData, ErrorAbs, Mode } from 'types';
+import { RENEW_MESSAGE } from 'helper';
 import FooterDialog from './FooterDialog';
 import { ShowErrors } from '#share';
-import { AbsData, ErrorAbs, Mode } from '#types';
-import { RENEW_MESSAGE } from '#helper';
 
 const styles = () => ({
     input: {

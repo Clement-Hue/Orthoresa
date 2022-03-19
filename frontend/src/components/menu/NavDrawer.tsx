@@ -14,13 +14,12 @@ import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 import { ThunkDispatch } from 'redux-thunk';
 import { bindActionCreators } from 'redux';
+import { AppState, AppActions } from 'store';
+import routes from 'routes';
+import { ConnexionContainer } from 'components/users';
 import * as actionsAuth from '#actions/auth';
-import routes from '#components/Routes';
-import { ConnexionContainer } from '#components/users';
 import OrthoMenu from './OrthoMenu';
 import PatientMenu from './PatientMenu';
-import { AppState } from '#components/store/store';
-import { AppActions } from '#components/store/types/actions';
 
 const DRAWER_WIDTH = 240;
 

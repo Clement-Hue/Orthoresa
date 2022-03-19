@@ -2,9 +2,9 @@ import React from 'react';
 import {
     Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, Input,
 } from '@material-ui/core';
+import { ChangeEvent } from 'types';
 import { ButtonDelete, ButtonNormal } from './Buttons';
 import ShowErrors from './ShowErrors';
-import { ChangeEvent } from '#types';
 
 const RaisonDialog: React.FC<Props> = ({
     show, handleClose, handleConfirm, title, buttonText,

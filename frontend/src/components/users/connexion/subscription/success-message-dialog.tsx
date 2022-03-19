@@ -1,7 +1,7 @@
 import React from 'react';
 import { DialogActions, DialogContent, DialogTitle } from '@material-ui/core';
+import { UserType } from 'types';
 import { ButtonNormal } from '#share';
-import { UserType } from '#types';
 
 const SuccessMessageDialog: React.FC<Props> = ({ handleClose, userType }) => (
     <>
@@ -11,7 +11,7 @@ const SuccessMessageDialog: React.FC<Props> = ({ handleClose, userType }) => (
         <DialogContent>
             Un email vous sera envoyé lorsque
             {' '}
-            {userType !== 'patient' ? "l'administrateur " : 'votre orthophoniste '}
+            {userType !== 'Patient' ? "l'administrateur " : 'votre orthophoniste '}
             aura validé votre inscription
         </DialogContent>
         <DialogActions>

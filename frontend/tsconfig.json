@@ -23,31 +23,11 @@
         "baseUrl": "src",
         "paths": {
             "test-utils": ["utils/test-utils"],
-            "#utils/*": ["utils/*"],
-            "#utils": ["utils"],
-            "#components/*": [
-                "components/*"
-            ],
-            "#image/*": [
-                "img/*"
-            ],
             "#actions/*": [
-                "components/store/actions/*"
-            ],
-            "#api/*": [
-                "api/*"
-            ],
-            "#api": [
-                "api"
+                "store/actions/*"
             ],
             "#share": [
                 "components/share"
-            ],
-            "#helper": [
-                "components/helper"
-            ],
-            "#types": [
-                "types"
             ]
         }
     },

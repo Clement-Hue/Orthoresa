@@ -81,7 +81,7 @@ interface Props {
     handleClose: (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => void
 }
 
-export const useAlertSnackbar = (): Context => useContext(AlertSnackBarContext) as Context;
+export const useAlertSnackbar = () => useContext(AlertSnackBarContext) as Context;
 
 type AlertMessage = (type: MessageSeverity, message?: Message) => void
 

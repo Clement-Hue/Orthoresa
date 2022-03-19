@@ -6,14 +6,14 @@ import {
 } from '@material-ui/core';
 import { AccountCircle, Mail } from '@material-ui/icons';
 import { Form } from 'formik';
-import { TextField } from '#share';
-import { ButtonNormal } from '#components/share/Buttons';
-import routes from '#components/Routes';
+import { useAppDispatch } from 'store';
+import { ButtonNormal } from 'components/share/Buttons';
+import routes from 'routes';
+import { LoginDialogType } from 'components/users/connexion/login-dialog-container';
+import FormGlobalError from 'components/share/form-global-error';
+import { FormHandler, Yup } from 'utils';
 import * as actionsAuth from '#actions/auth';
-import { FormHandler, Yup } from '#utils';
-import { useAppDispatch } from '#components/store/store';
-import { LoginDialogType } from '#components/users/connexion/login-dialog-container';
-import FormGlobalError from '#components/share/form-global-error';
+import { TextField } from '#share';
 
 const useStyles = makeStyles(() => ({
     dialogActions: {

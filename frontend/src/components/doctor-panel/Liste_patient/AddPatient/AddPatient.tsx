@@ -4,10 +4,10 @@ import {
     Dialog, DialogActions, DialogContent, DialogTitle,
 } from '@material-ui/core';
 import { Face } from '@material-ui/icons';
-import { UserForm } from '#components/share';
-import { ButtonNormal } from '#components/share/Buttons';
-import { EMAIL_ALERTE } from '#helper';
-import { ErrorUser, UserField, ChangeEvent } from '#types';
+import { ErrorUser, UserField, ChangeEvent } from 'types';
+import { UserForm } from 'components/share';
+import { ButtonNormal } from 'components/share/Buttons';
+import { EMAIL_ALERTE } from 'helper';
 
 const styles = () => ({
     dialogPaper: {
@@ -39,7 +39,7 @@ const AddPatient: React.FC<Props> = ({
         >
             <DialogTitle className={classes.title}>
                 <Face className={classes.iconTitle} />
-                Ajouter un patient
+                Ajouter un Patient
             </DialogTitle>
             <form noValidate onSubmit={handleSubmit}>
                 <DialogContent>
@@ -55,7 +55,7 @@ const AddPatient: React.FC<Props> = ({
                     <div className="col text-muted">{EMAIL_ALERTE}</div>
                     <ButtonNormal
                         loading={loading}
-                        tooltip="Le patient recevra un mot de passe aléatoire"
+                        tooltip="Le Patient recevra un mot de passe aléatoire"
                     >
                         Ajouter
                     </ButtonNormal>

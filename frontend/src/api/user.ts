@@ -1,8 +1,8 @@
 import axios from 'axios';
-import axiosAuth from '#components/Axios';
+import axiosAuth from 'components/Axios';
 import {
-    RegistrationData, ResetPasswordData, Doctor, LoginData, UpdateUserData, User,
-} from '#types';
+    RegistrationData, ResetPasswordData, Doctor, LoginData, UpdateUserData, User, UserType,
+} from 'types';
 
 export async function updateUser(data: UpdateUserData): Promise<User> {
     return axiosAuth.put('/api/users/me/', data).then((res) => res.data);
@@ -41,7 +41,10 @@ export async function getDoctors(): Promise<Doctor[]> {
     return axios.get('/api/doctors/').then((res) => res.data);
 }
 
-export async function login(data: LoginData): Promise<{isOrtho: boolean,
-access: string, refresh: string}> {
+export async function login(data: LoginData): Promise<{ access: string, refresh: string}> {
     return axios.post('/api/auth/tokens', data).then((res) => res.data);
+}
+
+export async function getRole(): Promise<{role: UserType}> {
+    return axiosAuth.get('/api/users/me/role').then((res) => res.data);
 }

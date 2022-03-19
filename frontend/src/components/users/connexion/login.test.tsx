@@ -6,18 +6,19 @@ import { Router } from 'react-router-dom';
 import { mockServError, renderWithStore } from 'test-utils';
 import { createMemoryHistory, MemoryHistory } from 'history';
 import { mocked } from 'jest-mock';
-import * as api from '#api';
-import routes from '#components/Routes';
-import { messages } from '#utils';
-import { ConnexionContainer } from '#components/users';
+import * as api from 'api';
+import routes from 'routes';
+import { ConnexionContainer } from 'components/users';
+import { messages } from 'utils';
+import { UserType } from '../../../types';
 
 const EMAIL_LABEL = /adresse email/i;
 const PASSWORD_LABEL = /^mot de passe \*$/i;
 const CONNEXION = /connexion/i;
 const RESET_EMAIL_LABEL = /veuillez saisir votre adresse email/i;
 
-jest.mock('#api');
-jest.mock('#utils/websocket');
+jest.mock('api');
+jest.mock('utils/websocket');
 const mockApi = mocked(api);
 
 describe('connexion', () => {
@@ -51,11 +52,12 @@ describe('connexion', () => {
     });
 
     it.each([
-        ['patient', routes.rendezVous, false],
-        ['ortho', routes.orthoPanel.agenda, true],
-    ])('should connect the %s', async (user, route, isOrtho) => {
+        ['patient', routes.rendezVous, 'Patient' as UserType],
+        ['doctor', routes.orthoPanel.agenda, 'Doctor' as UserType],
+    ])('should connect the %s', async (user, route, role: UserType) => {
         const { getByLabelText, getByRole } = fixture;
-        mockApi.login.mockResolvedValue({ isOrtho, access: 'access', refresh: 'refresh' });
+        mockApi.login.mockResolvedValue({ access: 'access', refresh: 'refresh' });
+        mockApi.getRole.mockResolvedValue({ role });
         fireEvent.change(
             getByLabelText(EMAIL_LABEL),
             { target: { value: 'pierre@hotmail.fr' } },

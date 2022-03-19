@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import * as api from '#api';
-import { Doctor, UserType } from '#types';
+import { Doctor, UserType } from 'types';
+import * as api from 'api';
 import { SubscriptionDialog, SuccessMessageDialog } from './subscription';
 
 const SubscriptionDialogContainer: React.FC<Props> = ({ handleClose, hiddenTab }) => {
     const [doctorList, setDoctorList] = useState<Doctor[]>([]);
     const [success, setSuccess] = useState(false);
-    const [userType, setUserType] = useState<UserType>('patient');
+    const [userType, setUserType] = useState<UserType>('Patient');
 
     useEffect(() => {
         (async function fetch() {

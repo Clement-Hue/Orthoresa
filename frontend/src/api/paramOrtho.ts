@@ -1,6 +1,6 @@
 import moment from 'moment';
-import axiosAuth from '#components/Axios';
-import { DoctorSetting, Day } from '#types';
+import axiosAuth from 'components/Axios';
+import { DoctorSetting, Day } from 'types';
 
 export async function getDoctorSetting(): Promise<DoctorSetting> {
     return axiosAuth.get('/api/settings/').then((response) => {

@@ -3,7 +3,7 @@ import {
     InputAdornment, TextField,
 } from '@material-ui/core';
 import { Lock } from '@material-ui/icons';
-import { ChangeEvent, PasswordField, ErrorUser } from '#types';
+import { ChangeEvent, PasswordField, ErrorUser } from 'types';
 
 const PasswordForm: React.FC<Props> = ({
     values = { oldPassword: '', password: '', confirmPassword: '' }, handleInputChange, fields, errors, classes,

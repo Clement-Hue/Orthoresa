@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { DialogTitle } from '@material-ui/core';
 import moment from 'moment';
-import * as api from '#api';
-import RendezVousForm from '../../share/RendezVousForm';
-import { RaisonDialog } from '#share';
-import { validateRdv, formatServError } from '#helper';
 import {
     ValidatedRdvData, Type, RdvData, Mode, ErrorRdv,
-} from '#types';
+} from 'types';
+import * as api from 'api';
+import { validateRdv, formatServError } from 'helper';
+import RendezVousForm from '../../share/RendezVousForm';
+import { RaisonDialog } from '#share';
 
 const EditRdv: React.FC<Props> = ({
     initValues: {
@@ -92,10 +92,10 @@ const EditRdv: React.FC<Props> = ({
             <RaisonDialog
                 raison={values.reason!}
                 show={showRaisonDialog}
-                title="Vous avez changé la date du rendez-vous, veuillez indiquer une raison pour le patient (Optionnel)"
+                title="Vous avez changé la date du rendez-vous, veuillez indiquer une raison pour le Patient (Optionnel)"
                 buttonText="Modifier"
                 buttonType="normal"
-                tooltip="Un email sera envoyé au patient"
+                tooltip="Un email sera envoyé au Patient"
                 handleConfirm={handleSubmit}
                 handleClose={() => setRaisonDialog(false)}
                 handleInputChange={handleInputChange}

@@ -3,15 +3,15 @@ import { Container } from '@material-ui/core';
 import { connect } from 'react-redux';
 import moment from 'moment';
 import 'moment-duration-format';
-import * as api from '#api';
-import AddPatientContainer from './AddPatient';
-import { Feedback, ConfirmDialog } from '#components/share';
-import { ListPatientActive, ListPatientNonActive } from './Liste';
+import { AppState } from 'store';
 import {
     SocketPatientData, SocketEvent, ValidatedDetailsPatientData, Patient, SocketRdvData,
-} from '#types';
-import { formatServError } from '#helper';
-import { AppState } from '#components/store/store';
+} from 'types';
+import * as api from 'api';
+import { Feedback, ConfirmDialog } from 'components/share';
+import { formatServError } from 'helper';
+import AddPatientContainer from './AddPatient';
+import { ListPatientActive, ListPatientNonActive } from './Liste';
 
 class ListPatientPage extends Component<Props, State> {
     constructor(props: Props) {

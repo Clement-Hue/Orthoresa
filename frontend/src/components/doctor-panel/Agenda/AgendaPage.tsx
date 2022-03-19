@@ -4,13 +4,13 @@ import React, {
 import { connect } from 'react-redux';
 import FullCalendar from '@fullcalendar/react';
 import { EventInput, BusinessHoursInput } from '@fullcalendar/core';
-import Agenda from './Agenda';
-import * as api from '#api';
-import { isOfType } from '#helper';
+import { AppState } from 'store';
+import * as api from 'api';
 import {
     ValidatedAbsData, ValidatedRdvData, Type, SocketRdvData, SocketEvent, SocketPatientData,
-} from '#types';
-import { AppState } from '#components/store/store';
+} from 'types';
+import { isOfType } from 'helper';
+import Agenda from './Agenda';
 
 const COLOR_RDV_CONFIRME = '#7fdae6';
 const COLOR_RDV_NON_CONFIRME = '#2737d6';

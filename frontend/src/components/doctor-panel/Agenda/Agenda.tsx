@@ -11,13 +11,13 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import frLocale from '@fullcalendar/core/locales/fr';
 import './fullcalendar.scss'; // webpack must be configured to do this
 import interactionPlugin from '@fullcalendar/interaction';
-import AddContainer from './AddContainer';
-import EditContainer from './EditContainer';
-import { RaisonDialog } from '#share';
 import {
     Type, Mode, ValidatedAbsData, ValidatedRdvData, SelectedCell,
     EventDropInfo, EventClick, EventResizeInfo,
-} from '#types';
+} from 'types';
+import AddContainer from './AddContainer';
+import EditContainer from './EditContainer';
+import { RaisonDialog } from '#share';
 
 class AgendaContainer extends Component<Props, State> {
     constructor(props: Props) {
@@ -186,10 +186,10 @@ class AgendaContainer extends Component<Props, State> {
                 <RaisonDialog
                     raison={raison}
                     show={showRaisonDialog}
-                    title="Vous avez changé la date du rendez-vous, veuillez indiquer une raison pour le patient (Optionnel)"
+                    title="Vous avez changé la date du rendez-vous, veuillez indiquer une raison pour le Patient (Optionnel)"
                     buttonText="Modifier"
                     buttonType="normal"
-                    tooltip="Un email sera envoyé au patient"
+                    tooltip="Un email sera envoyé au Patient"
                     handleConfirm={this.confirmRdvDrop}
                     handleClose={this.cancelRdvDrop}
                     handleInputChange={this.handleInputChange}

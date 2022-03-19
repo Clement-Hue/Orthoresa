@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Tab, Tabs } from '@material-ui/core';
 import { withStyles } from '@material-ui/core/styles';
 import moment from 'moment';
-import { AddAbsContainer, AddRdvContainer } from './AddModal';
 import {
     ValidatedAbsData, ValidatedRdvData, Type, SelectedCell,
-} from '#types';
+} from 'types';
+import { AddAbsContainer, AddRdvContainer } from './AddModal';
 
 const styles = () => ({});
 

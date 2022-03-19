@@ -1,13 +1,13 @@
 import axios from 'axios';
 import { Dispatch } from 'redux';
+import * as api from 'api';
+import WebSocket from 'utils/websocket';
 import TokenStorage from '../tokenStorage';
 import {
     AppActions, AuthAction,
 } from '../types/actions';
 import * as actionsAlerte from '#actions/alerte';
-import * as api from '#api';
 import store, { AppState } from '../store';
-import WebSocket from '#utils/websocket';
 
 // on set le endpoint
 const loc = window.location;
@@ -84,16 +84,16 @@ export const authLogin = (email: string, password: string) => (
     api.login({
         email,
         password,
-    }).then((data) => {
-        const { isOrtho } : { isOrtho: boolean} = data;
-        // on store les tokens et le role
+    }).then(async (data) => {
+        // on store les tokens
         TokenStorage.storeToken(data.access);
         TokenStorage.storeRefreshToken(data.refresh);
-        if (isOrtho) {
+        const { role } = await api.getRole();
+        if (role === 'Doctor') {
             store.dispatch(connectWebsocket()); // connection websocket si l'user est ortho
         }
-        dispatch(authSuccess(isOrtho));
-        resolve(isOrtho);
+        dispatch(authSuccess(role === 'Doctor'));
+        resolve(role === 'Doctor');
     })
         .catch((error) => {
             reject(error);

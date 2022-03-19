@@ -6,7 +6,7 @@ import {
 import DateRangeIcon from '@material-ui/icons/DateRange';
 import PeopleIcon from '@material-ui/icons/People';
 import SettingsIcon from '@material-ui/icons/Settings';
-import routes from '#components/Routes';
+import routes from 'routes';
 
 const OrthoMenu: React.FC<Props> = ({
     classes, newRdv, newPatient, pathname, handleDrawerClose,

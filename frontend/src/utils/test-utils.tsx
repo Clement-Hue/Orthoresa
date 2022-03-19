@@ -1,7 +1,7 @@
 import React, { ReactElement, ReactNode } from 'react';
 import { render as rtlRender } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import myStore from '#components/store';
+import myStore from 'store';
 
 function renderWithStore(
     ui: ReactElement,
