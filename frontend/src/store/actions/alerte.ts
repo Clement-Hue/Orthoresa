@@ -5,9 +5,8 @@ import { AppActions, AlerteAction } from '../types/actions';
 /**
  * Emet les messages du socket
  */
-export const socketMessage = (
-    socket: WebSocket, message?: SocketRdvData | SocketPatientData,
-): AppActions => ({
+export const socketMessage = (socket: WebSocket, message?:
+    SocketRdvData | SocketPatientData): AppActions => ({
     type: AlerteAction.SOCKET_MESSAGE,
     message,
     socket,

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import moment from 'moment';
 import { EventApi } from '@fullcalendar/core';
 import {
-    ValidatedRdvData, RdvData, Mode, Type,
+    Mode, RdvData, Type, ValidatedRdvData,
 } from 'types';
 import * as api from 'api';
 import { formatServError } from 'helper';
@@ -46,30 +46,29 @@ const EditRdvContainer: React.FC<Props> = ({
         } catch (err) { setErrors(formatServError(err)); }
     };
 
-    return (
-        <>
-            {{
-                [Mode.edit]: (
-                    <EditRdv
-                        updateEvent={updateEvent}
-                        closeModal={closeModal}
-                        initValues={initValues}
-                        rdvId={rdvId}
-                    />
-                ),
-                [Mode.detail]: (
-                    <RdvDetail
-                        handleDelete={handleDelete}
-                        handleModif={() => setModal(Mode.edit)}
-                        handleExtraButton={renewRdv}
-                        errors={errors}
-                        values={initValues}
-                    />
-                ),
-                [Mode.add]: (<div>Erreur</div>),
-            }[modal]}
-        </>
-    );
+    switch (modal) {
+    case Mode.edit:
+        return (
+            <EditRdv
+                updateEvent={updateEvent}
+                closeModal={closeModal}
+                initValues={initValues}
+                rdvId={rdvId}
+            />
+        );
+    case Mode.detail:
+        return (
+            <RdvDetail
+                handleDelete={handleDelete}
+                handleModif={() => setModal(Mode.edit)}
+                handleExtraButton={renewRdv}
+                errors={errors}
+                values={initValues}
+            />
+        );
+    default:
+        return <div>Erreur</div>;
+    }
 };
 
 interface Props {

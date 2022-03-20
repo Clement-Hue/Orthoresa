@@ -1,6 +1,6 @@
 import React, { Component, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Route, Switch } from 'react-router-dom';
-import { CircularProgress } from '@material-ui/core';
+import { CircularProgress } from '@mui/material';
 import { withSnackbar, ProviderContext } from 'notistack';
 import { connect } from 'react-redux';
 import moment from 'moment';
@@ -22,10 +22,17 @@ import * as actionsAlerte from '#actions/alerte';
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./doctor-panel/Agenda/AgendaPage'));
-const listePatientPage = lazy(() => import('./doctor-panel/Liste_patient/ListPatientPage'));
+const listePatientPage = lazy(() => import('./doctor-panel/patient-list/ListPatientPage'));
 const ParametrePage = lazy(() => import('./doctor-panel/Parametre/ParamPage'));
 const ListeRdvPage = lazy(() => import('./patient-panel/ListRdvPage'));
 const AccountPage = lazy(() => import('./users/account/account-page'));
+
+/**
+ * Spinner de chargement des pages
+ */
+const LoadingPage: React.FC = () => (
+    <div className="d-flex py-5 justify-content-center"><CircularProgress /></div>
+);
 
 class App extends Component<Props, {}> {
     constructor(props: Props) {
@@ -61,13 +68,6 @@ class App extends Component<Props, {}> {
         if (event === SocketEvent.NEW_PATIENT) return this.NewPatientNotif;
         return null;
     }
-
-    /**
-     * Spinner de chargement des pages
-     */
-    loadingPage = () => (
-        <div className="d-flex py-5 justify-content-center"><CircularProgress /></div>
-    );
 
     /**
      * Route pour les utilisateurs authentifié et orthophoniste
@@ -157,11 +157,11 @@ class App extends Component<Props, {}> {
 
     render() {
         const { isRefreshing } = this.props;
-        if (isRefreshing) return <this.loadingPage />;
+        if (isRefreshing) return <LoadingPage />;
         return (
             <Router>
                 <NavDrawer />
-                <Suspense fallback={<this.loadingPage />}>
+                <Suspense fallback={<LoadingPage />}>
                     <Switch>
                         <Route path={routes.home} exact component={HomePage} />
                         <this.OrthoRoute path={routes.orthoPanel.agenda} component={AgendaPage} />

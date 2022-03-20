@@ -1,4 +1,4 @@
-import { EventApi, Duration, View } from '@fullcalendar/core';
+import { EventApi, Duration, ViewApi } from '@fullcalendar/core';
 
 export interface EventDropInfo {
     el: HTMLElement;
@@ -7,7 +7,7 @@ export interface EventDropInfo {
     delta: Duration;
     revert: () => void;
     jsEvent: globalThis.Event;
-    view: View;
+    view: ViewApi;
 }
 
 export interface SelectedCell {
@@ -18,14 +18,14 @@ export interface SelectedCell {
     allDay: boolean;
     resource?: any;
     jsEvent: MouseEvent;
-    view: View;
+    view: ViewApi;
 }
 
 export interface EventClick {
     el: HTMLElement;
     event: EventApi;
     jsEvent: MouseEvent;
-    view: View;
+    view: ViewApi;
 }
 
 export interface EventResizeInfo {
@@ -36,7 +36,7 @@ export interface EventResizeInfo {
     event: EventApi;
     revert: () => void;
     jsEvent: globalThis.Event;
-    view: View;
+    view: ViewApi;
 }
 
 export enum Type {

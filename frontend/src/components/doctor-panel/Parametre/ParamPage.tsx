@@ -4,6 +4,7 @@ import {
 } from 'types';
 import * as api from 'api';
 import { formatServError } from 'helper';
+import { SnackbarCloseReason } from '@mui/material';
 import Param from './Param';
 import { Feedback } from '#share';
 
@@ -43,16 +44,19 @@ class ParamPage extends Component<{}, State> {
      */
     handleNbOpenWeek = (event: ChangeEvent) => {
         this.setState({ nbOpenWeek: Number(event.target.value), changement: true });
-    }
+    };
 
     /**
      * Permet de fermer le snackbar qui pop quand les modifications ont été
      * effectuées
      */
-    handleCloseAlert = (event: React.SyntheticEvent<any, Event>, reason?:string) => {
+    handleCloseAlert = (
+        event: Event | React.SyntheticEvent<any, Event>,
+        reason:SnackbarCloseReason,
+    ) => {
         if (reason === 'clickaway') return;
         this.setState({ successMessage: false, errors: undefined });
-    }
+    };
 
     /**
      * Met à jour les states du formulaire en cas d'événemnt onChange

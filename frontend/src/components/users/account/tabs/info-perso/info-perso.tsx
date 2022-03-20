@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
     List, ListItem, ListItemIcon, ListItemText, Divider,
-} from '@material-ui/core';
-import { HighlightOff } from '@material-ui/icons';
+} from '@mui/material';
+import { HighlightOff } from '@mui/icons-material';
 import { useHistory } from 'react-router-dom';
 import { useAppDispatch } from 'store';
 import { RegistrationData } from 'types';

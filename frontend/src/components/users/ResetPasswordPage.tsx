@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import {
     Container, Typography,
-} from '@material-ui/core';
+} from '@mui/material';
 import { RouteComponentProps } from 'react-router-dom';
 import {
     ChangeEvent, ErrorUser, ResetPasswordData, PasswordField,

@@ -97,10 +97,14 @@ describe('connexion', () => {
     it('should show server error', async () => {
         const { getByLabelText, getByRole, queryByText } = fixture;
         mockApi.login.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }, { msg: 'Account unable' }));
-        fireEvent.change(getByLabelText(EMAIL_LABEL),
-            { target: { value: 'pierre@hotmail.fr' } });
-        fireEvent.change(getByLabelText(PASSWORD_LABEL),
-            { target: { value: 'password' } });
+        fireEvent.change(
+            getByLabelText(EMAIL_LABEL),
+            { target: { value: 'pierre@hotmail.fr' } },
+        );
+        fireEvent.change(
+            getByLabelText(PASSWORD_LABEL),
+            { target: { value: 'password' } },
+        );
         fireEvent.click(
             getByRole('button', { name: CONNEXION }),
         );
@@ -113,10 +117,14 @@ describe('connexion', () => {
 
     it('should warn invalid email', async () => {
         const { getByLabelText, getByRole, queryByText } = fixture;
-        fireEvent.change(getByLabelText(EMAIL_LABEL),
-            { target: { value: 'pierreil.fr' } });
-        fireEvent.change(getByLabelText(PASSWORD_LABEL),
-            { target: { value: 'password' } });
+        fireEvent.change(
+            getByLabelText(EMAIL_LABEL),
+            { target: { value: 'pierreil.fr' } },
+        );
+        fireEvent.change(
+            getByLabelText(PASSWORD_LABEL),
+            { target: { value: 'password' } },
+        );
         fireEvent.click(
             getByRole('button', { name: CONNEXION }),
         );
@@ -193,14 +201,17 @@ describe('connexion', () => {
         });
     });
 
-    it('should show login dialog after closing', async () => {
-        const { getByLabelText, queryByRole, getByRole } = fixture;
+    it('should show login dialog after closing by clicking outside', async () => {
+        const {
+            getByLabelText, queryByRole, getByRole,
+        } = fixture;
         fireEvent.click(
             getByLabelText(/mot de passe oublié/i),
         );
-        const element = getByRole('none');
+        const element = getByRole('dialog').parentElement as HTMLElement;
         fireEvent.mouseDown(element);
         fireEvent.mouseUp(element);
+        fireEvent.click(element);
         await waitFor(() => {
             expect(queryByRole('dialog')).not.toBeInTheDocument();
         });

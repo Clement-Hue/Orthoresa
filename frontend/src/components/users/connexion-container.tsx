@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import {
     Button, Dialog, Tab,
-} from '@material-ui/core';
-import { Person, PersonAdd } from '@material-ui/icons';
-import { TabContext, TabPanel, TabList } from '@material-ui/lab';
+} from '@mui/material';
+import { Person, PersonAdd } from '@mui/icons-material';
+import { TabContext, TabPanel, TabList } from '@mui/lab';
 import { SubscriptionDialogContainer, LoginDialogContainer } from './connexion';
 
 const ConnexionContainer: React.FC<{}> = () => {

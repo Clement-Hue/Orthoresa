@@ -2,8 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
     ListItemIcon, MenuItem,
-} from '@material-ui/core';
-import DateRangeIcon from '@material-ui/icons/DateRange';
+} from '@mui/material';
+import { DateRange } from '@mui/icons-material';
 import routes from 'routes';
 
 const OrthoMenu: React.FC<Props> = ({
@@ -17,7 +17,7 @@ const OrthoMenu: React.FC<Props> = ({
         selected={routes.rendezVous === pathname}
     >
         <ListItemIcon>
-            <DateRangeIcon />
+            <DateRange />
         </ListItemIcon>
         Mes rendez-vous
     </MenuItem>

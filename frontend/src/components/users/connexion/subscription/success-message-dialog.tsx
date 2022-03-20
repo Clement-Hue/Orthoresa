@@ -1,5 +1,5 @@
 import React from 'react';
-import { DialogActions, DialogContent, DialogTitle } from '@material-ui/core';
+import { DialogActions, DialogContent, DialogTitle } from '@mui/material';
 import { UserType } from 'types';
 import { ButtonNormal } from '#share';
 

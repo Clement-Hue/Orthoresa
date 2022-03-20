@@ -149,13 +149,11 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
      * Renvoie la fonction qui gére l'évnément du websocket
      * @param {*} event: événement du websocket
      */
-    const getEventHandler = useCallback(
-        (event: SocketEvent) => {
-            if (event === SocketEvent.RDV_CANCELED) return deleteEvent;
-            if (event === SocketEvent.RDV_CREATED) return addEvent;
-            return null;
-        }, [],
-    );
+    const getEventHandler = useCallback((event: SocketEvent) => {
+        if (event === SocketEvent.RDV_CANCELED) return deleteEvent;
+        if (event === SocketEvent.RDV_CREATED) return addEvent;
+        return null;
+    }, []);
 
     useEffect(() => {
         if (!socketMessage) return;

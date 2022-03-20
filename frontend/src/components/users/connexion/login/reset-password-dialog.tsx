@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
     DialogActions, DialogContent, DialogTitle,
-} from '@material-ui/core';
+} from '@mui/material';
 import { Form } from 'formik';
 import * as api from 'api';
 import { FormHandler, Yup } from 'utils';

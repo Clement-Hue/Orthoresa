@@ -1,14 +1,20 @@
 import React, { Component } from 'react';
-import { withStyles, Theme } from '@material-ui/core/styles';
+import { withStyles } from '@mui/styles';
 import {
-    Button, Container, Grid, Step, StepLabel, Stepper,
-} from '@material-ui/core';
+    Button, Container, Grid, SnackbarCloseReason, Step, StepLabel, Stepper,
+} from '@mui/material';
 import moment from 'moment';
 import { Reservation } from 'types';
 import * as api from 'api';
 import { formatServError } from 'helper';
+import { Theme } from '@mui/material/styles';
 import StepSwitch from './StepSwitch';
 import { Feedback } from '#share';
+
+/**
+ * Liste des étapes
+ */
+const stepList = ['Sélectionnez une date', 'Sélectionnez une heure', 'Validation'];
 
 const styles = (theme: Theme) => ({
     center: {
@@ -82,11 +88,6 @@ class StepperContainer extends Component<Props, State> {
     }
 
     /**
-     * Liste des étapes
-     */
-    getEtape = () => ['Sélectionnez une date', 'Sélectionnez une heure', 'Validation'];
-
-    /**
      * Charge la liste des horaires disponbile pour un jour donnée et met à jour
      * le state date (date choisit) et passe à l'étape 2 du stepper
      * @param {Date} date: jour sur lequel l'utilisateur à cliqué
@@ -94,7 +95,9 @@ class StepperContainer extends Component<Props, State> {
     async getListHoraire(date: Date) {
         try {
             const listHoraire = await api.getListHoraire(
-                date.getFullYear(), date.getMonth() + 1, date.getDate(),
+                date.getFullYear(),
+                date.getMonth() + 1,
+                date.getDate(),
             );
             this.setState({ listHoraire, date });
             this.handleSuivant();
@@ -118,7 +121,7 @@ class StepperContainer extends Component<Props, State> {
         this.setState({ listDate });
     }
 
-    handleCloseAlert(event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') {
+    handleCloseAlert(event: Event | React.SyntheticEvent<any, Event>, reason: SnackbarCloseReason) {
         if (reason === 'clickaway') return;
         this.setState({ errors: undefined });
     }
@@ -184,7 +187,6 @@ class StepperContainer extends Component<Props, State> {
         const {
             etapeActive, loading, listDate, listHoraire, dataRdv, errors,
         } = this.state;
-        const etapes = this.getEtape();
         const date = moment(dataRdv?.start).format('dddd DD MMMM à HH:mm');
         return (
             <Container maxWidth="md">
@@ -193,13 +195,13 @@ class StepperContainer extends Component<Props, State> {
                     handleClose={this.handleCloseAlert}
                 />
                 <Stepper className={classes.stepper} activeStep={etapeActive} alternativeLabel>
-                    {etapes.map((label) => (
+                    {stepList.map((label) => (
                         <Step key={label}>
                             <StepLabel>{label}</StepLabel>
                         </Step>
                     ))}
                 </Stepper>
-                <Grid justify="center" container>
+                <Grid justifyContent="center" container>
                     <Grid item>
                         <StepSwitch
                             etape={etapeActive}

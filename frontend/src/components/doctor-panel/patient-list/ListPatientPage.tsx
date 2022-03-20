@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Container } from '@material-ui/core';
+import { Container, SnackbarCloseReason } from '@mui/material';
 import { connect } from 'react-redux';
 import moment from 'moment';
 import 'moment-duration-format';
@@ -65,7 +65,10 @@ class ListPatientPage extends Component<Props, State> {
         this.setState({ listPatient });
     }
 
-    handleCloseAlert = (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => {
+    handleCloseAlert = (
+        event: Event | React.SyntheticEvent<any, Event>,
+        reason: SnackbarCloseReason,
+    ) => {
         if (reason === 'clickaway') return;
         this.setState({ successChange: false, errors: undefined });
     };

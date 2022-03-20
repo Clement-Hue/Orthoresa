@@ -8,19 +8,21 @@ export enum LoginDialogType {
 
 const LoginDialogContainer: React.FC<Props> = ({ hiddenTab, handleClose }) => {
     const [dialog, setDialog] = useState(LoginDialogType.LOGIN);
-    return (
-        <>
-            {{
-                [LoginDialogType.LOGIN]: <LoginDialog
-                    changeDialog={(d) => setDialog(d)}
-                />,
-                [LoginDialogType.RESET_PASSWORD]: <ResetPasswordDialog
-                    hiddenTab={hiddenTab}
-                    handleClose={handleClose}
-                />,
-            }[dialog] }
-        </>
-    );
+    switch (dialog) {
+    case LoginDialogType.RESET_PASSWORD:
+        return (
+            <ResetPasswordDialog
+                hiddenTab={hiddenTab}
+                handleClose={handleClose}
+            />
+        );
+    default:
+        return (
+            <LoginDialog
+                changeDialog={(d) => setDialog(d)}
+            />
+        );
+    }
 };
 
 interface Props {

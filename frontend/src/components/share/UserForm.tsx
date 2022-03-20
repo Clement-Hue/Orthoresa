@@ -1,9 +1,9 @@
 import React from 'react';
-import { InputAdornment, TextField, MenuItem } from '@material-ui/core';
+import { InputAdornment, TextField, MenuItem } from '@mui/material';
 import {
     Mail, Person, Phone, Lock,
-} from '@material-ui/icons';
-import { withStyles } from '@material-ui/core/styles';
+} from '@mui/icons-material';
+import { withStyles } from '@mui/styles';
 import { ErrorUser, ChangeEvent, UserField } from 'types';
 
 const styles = () => ({

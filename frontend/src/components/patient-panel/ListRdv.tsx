@@ -1,8 +1,8 @@
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from '@mui/styles';
 import {
     Table, TableBody, TableContainer, TableHead, TableRow, TableCell, Typography,
-} from '@material-ui/core';
+} from '@mui/material';
 import moment from 'moment';
 import { Reservation } from 'types';
 import { ButtonDelete } from 'components/share/Buttons';

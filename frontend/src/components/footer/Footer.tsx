@@ -2,9 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
     AppBar, Toolbar,
-} from '@material-ui/core';
-import { withStyles } from '@material-ui/core/styles';
+} from '@mui/material';
 import routes from 'routes';
+import { withStyles } from '@mui/styles';
 
 const styles = () => ({
     appBar: {

@@ -3,8 +3,11 @@ import {
     ValidatedDetailsPatientData, Patient, CreatePatientData,
 } from 'types';
 
-export async function updatePatient(id: number, data: ValidatedDetailsPatientData,
-    options = { partial: false }) {
+export async function updatePatient(
+    id: number,
+    data: ValidatedDetailsPatientData,
+    options = { partial: false },
+) {
     const method = options.partial ? 'patch' : 'put';
     return axiosAuth[method](`/api/patients/${id}/`, data);
 }

@@ -1,9 +1,9 @@
 import React, { Component } from 'react';
-import { Dialog } from '@material-ui/core';
+import { Dialog } from '@mui/material';
 import {
-    EventInput, BusinessHoursInput, View, EventApi,
+    EventInput, BusinessHoursInput, EventApi, ViewApi,
 } from '@fullcalendar/core';
-import FullCalendar from '@fullcalendar/react';
+import FullCalendar, { DateSelectArg } from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -12,8 +12,8 @@ import frLocale from '@fullcalendar/core/locales/fr';
 import './fullcalendar.scss'; // webpack must be configured to do this
 import interactionPlugin from '@fullcalendar/interaction';
 import {
-    Type, Mode, ValidatedAbsData, ValidatedRdvData, SelectedCell,
-    EventDropInfo, EventClick, EventResizeInfo,
+    Type, Mode, ValidatedAbsData, ValidatedRdvData,
+    EventDropInfo, EventClick,
 } from 'types';
 import AddContainer from './AddContainer';
 import EditContainer from './EditContainer';
@@ -52,7 +52,7 @@ class AgendaContainer extends Component<Props, State> {
     /**
      * Récupére les dates selectionné dans le calendrier et ouvre le modal d'ajout
      */
-    handleDateSelect = (info: SelectedCell) => {
+    handleDateSelect = (info: DateSelectArg) => {
         this.setState({
             showModal: true,
             mode: Mode.add,
@@ -69,7 +69,7 @@ class AgendaContainer extends Component<Props, State> {
 
     handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         this.setState({ raison: e.currentTarget.value });
-    }
+    };
 
     /**
      * L'ortho a annulé le déplacement du rendez-vous, par conséquent, on ferme le raison
@@ -87,7 +87,7 @@ class AgendaContainer extends Component<Props, State> {
      */
     confirmRdvDrop() {
         const { eventDropInfo } = this.state;
-        if (eventDropInfo) this.handleEventDropResize(eventDropInfo);
+        if (eventDropInfo) this.handleEventDropResize(eventDropInfo.event);
         this.setState({ showRaisonDialog: false, raison: '' });
     }
 
@@ -99,15 +99,14 @@ class AgendaContainer extends Component<Props, State> {
         const { event } = eventDropInfo;
         const { type, confirme } = event.extendedProps;
         if (type === 'rdv' && confirme) this.setState({ showRaisonDialog: true });
-        else this.handleEventDropResize(eventDropInfo);
+        else this.handleEventDropResize(event);
     }
 
     /**
      * Met à jour l'event lorsque l'utilisateur le déplace ou le resize sur le calendrier
      */
-    handleEventDropResize(eventDropInfo : EventDropInfo | EventResizeInfo) {
+    handleEventDropResize(event : EventApi) {
         const { raison } = this.state;
-        const { event } = eventDropInfo;
         const { updateAbs, updateRdv } = this.props;
         if (!event.start || !event.end) return;
         const id = Number(event.id.split('-')[0]);
@@ -131,7 +130,8 @@ class AgendaContainer extends Component<Props, State> {
         }
     }
 
-    openWeek(dayInfo: {view: View; date: Date; allDay?: boolean | undefined; el: HTMLElement}) {
+    /* TODO replace with hook for dayRender prop */
+    openWeek(dayInfo: {view: ViewApi; date: Date; allDay?: boolean | undefined; el: HTMLElement}) {
         const { nbOpenWeek } = this.props;
         const limitDay = new Date();
         limitDay.setDate(limitDay.getDate() + nbOpenWeek * 7 - 1);
@@ -150,7 +150,7 @@ class AgendaContainer extends Component<Props, State> {
                 {businessHours && (
                     <FullCalendar
                         ref={calendarRef}
-                        header={{
+                        headerToolbar={{
                             left: 'prev,next today  ',
                             center: 'title',
                             right: ' dayGridMonth, timeGridWeek, timeGridDay, listWeek',
@@ -161,8 +161,8 @@ class AgendaContainer extends Component<Props, State> {
                         selectOverlap
                         weekNumbers
                         hiddenDays={[0]}
-                        minTime="07:00:00"
-                        maxTime="20:00:00"
+                        slotMinTime="07:00:00"
+                        slotMaxTime="20:00:00"
                         slotDuration="00:15:00"
                         businessHours={businessHours}
                         nowIndicator
@@ -172,9 +172,8 @@ class AgendaContainer extends Component<Props, State> {
                         select={this.handleDateSelect}
                         eventClick={this.handleEventClick}
                         eventDrop={this.handleDrop}
-                        eventResize={this.handleEventDropResize}
-                        dayRender={this.openWeek}
-                        defaultView="timeGridWeek"
+                        eventResize={({ event }) => this.handleEventDropResize(event)}
+                        initialView="timeGridWeek"
                         fixedWeekCount={false}
                         plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]}
                         eventSources={[
@@ -250,7 +249,7 @@ interface State {
     raison: string
     type: Type,
     eventData?: EventApi,
-    selectedCell?: SelectedCell,
+    selectedCell?: DateSelectArg,
 }
 
 export default AgendaContainer;

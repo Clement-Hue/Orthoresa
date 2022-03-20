@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { DialogTitle } from '@material-ui/core';
+import { DialogTitle } from '@mui/material';
 import moment from 'moment';
 import {
     ValidatedRdvData, Type, RdvData, Mode, ErrorRdv,

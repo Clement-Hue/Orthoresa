@@ -5,11 +5,12 @@ import './css/base.css';
 import { Provider } from 'react-redux';
 import axios from 'axios';
 import { SnackbarProvider } from 'notistack';
-import { Button } from '@material-ui/core';
+import { Button, createTheme } from '@mui/material';
 import store from 'store';
 import App from 'components/App';
 import 'moment/locale/fr';
 import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
+import { ThemeProvider } from '@mui/styles';
 import * as serviceWorker from './serviceWorker';
 
 // Permet de se connecter à l'api en development
@@ -24,23 +25,25 @@ const closeNotifications = (key: any) => () => {
     notistackRef.current.closeSnackbar(key);
 };
 
+const theme = createTheme();
+
 ReactDOM.render(
     <Provider store={store}>
-        <SnackbarProvider
-            maxSnack={5}
-            ref={notistackRef}
-            action={(key) => (
-                <Button
-                    onClick={closeNotifications(key)}
-                >
-                    Ok
-                </Button>
-            )}
-        >
-            <AlertSnackbarProvder>
-                <App />
-            </AlertSnackbarProvder>
-        </SnackbarProvider>
+        <ThemeProvider theme={theme}>
+            <SnackbarProvider
+                maxSnack={5}
+                ref={notistackRef}
+                action={(key) => (
+                    <Button onClick={closeNotifications(key)}>
+                        Ok
+                    </Button>
+                )}
+            >
+                <AlertSnackbarProvder>
+                    <App />
+                </AlertSnackbarProvder>
+            </SnackbarProvider>
+        </ThemeProvider>
     </Provider>,
     document.getElementById('root'),
 );

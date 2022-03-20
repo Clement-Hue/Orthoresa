@@ -1,11 +1,11 @@
 import React, { ReactNode, useState } from 'react';
 import {
     Grid, Tabs, Typography, Box, Tab,
-} from '@material-ui/core';
+} from '@mui/material';
 import {
     Info, Lock,
-} from '@material-ui/icons';
-import { withStyles } from '@material-ui/core/styles';
+} from '@mui/icons-material';
+import { withStyles } from '@mui/styles';
 
 const Mytab = withStyles({
     root: {

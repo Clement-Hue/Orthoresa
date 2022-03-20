@@ -1,10 +1,10 @@
 import React from 'react';
-import { TextField as MuiTextField, TextFieldProps } from '@material-ui/core';
+import { TextField as MuiTextField, TextFieldProps } from '@mui/material';
 import { useField, FieldHookConfig, useFormikContext } from 'formik';
 
-const TextField = ({
+function TextField({
     disabled, helperText, children, ...props
-}: TextFieldProps & FieldHookConfig<any>) => {
+}: TextFieldProps & FieldHookConfig<any>) {
     const [field, meta] = useField(props);
     const { isSubmitting } = useFormikContext();
     const showError = meta?.touched && !!meta?.error;
@@ -21,6 +21,6 @@ const TextField = ({
             {children}
         </MuiTextField>
     );
-};
+}
 
 export default TextField;

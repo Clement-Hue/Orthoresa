@@ -4,7 +4,7 @@ import { AlertSnackbarProvder, useAlertSnackbar } from './alert-snackbar';
 
 describe('alert snackbar', () => {
     it('should open the snackbar', async () => {
-        const ChildComponent = () => {
+        function ChildComponent() {
             const { alertMessage } = useAlertSnackbar();
             return (
                 <button
@@ -13,7 +13,7 @@ describe('alert snackbar', () => {
                     onClick={() => alertMessage('success', 'mon message')}
                 />
             );
-        };
+        }
         const { queryByRole, getByRole, queryByText } = render(
             <AlertSnackbarProvder duration={1}>
                 <ChildComponent />
@@ -29,7 +29,7 @@ describe('alert snackbar', () => {
     });
 
     it('should show multiple message', () => {
-        const ChildComponent = () => {
+        function ChildComponent() {
             const { alertMessage } = useAlertSnackbar();
             return (
                 <button
@@ -41,7 +41,7 @@ describe('alert snackbar', () => {
                     })}
                 />
             );
-        };
+        }
         const {
             queryByRole, getByRole, queryAllByRole, queryByText,
         } = render(
@@ -57,7 +57,7 @@ describe('alert snackbar', () => {
     });
 
     it('should show default message', () => {
-        const ChildComponent = () => {
+        function ChildComponent() {
             const { alertMessage } = useAlertSnackbar();
             return (
                 <button
@@ -66,7 +66,7 @@ describe('alert snackbar', () => {
                     onClick={() => alertMessage('success')}
                 />
             );
-        };
+        }
         const { queryByRole, getByRole, queryByText } = render(
             <AlertSnackbarProvder>
                 <ChildComponent />

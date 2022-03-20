@@ -1,8 +1,8 @@
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from '@mui/styles';
 import {
     Tooltip,
-} from '@material-ui/core';
+} from '@mui/material';
 
 const styles = () => ({
     tooltip: {

@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import { Fab } from '@material-ui/core'; import {
+import { withStyles } from '@mui/styles';
+import { Fab } from '@mui/material'; import {
     PersonAdd,
-} from '@material-ui/icons';
+} from '@mui/icons-material';
 import {
     Patient, ErrorUser, RegistrationData, ChangeEvent,
 } from 'types';

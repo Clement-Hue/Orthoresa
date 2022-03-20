@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Grid, TextField } from '@material-ui/core';
+import { Grid, TextField } from '@mui/material';
 import { ButtonNormal, ButtonDelete, ButtonLight } from '#share';
 
 const FooterDialog: React.FC<Props> = ({
@@ -20,7 +20,7 @@ const FooterDialog: React.FC<Props> = ({
     }
     if (buttonText.length === 2) {
         return (
-            <Grid container justify="space-between">
+            <Grid container justifyContent="space-between">
                 <ButtonDelete
                     tooltip={tooltips[0]}
                     onClick={handleDelete}
@@ -41,7 +41,7 @@ const FooterDialog: React.FC<Props> = ({
     }
     if (buttonText.length === 3) {
         return (
-            <Grid container justify="space-between">
+            <Grid container justifyContent="space-between">
                 <ButtonDelete
                     tooltip={tooltips[0]}
                     onClick={handleDelete}

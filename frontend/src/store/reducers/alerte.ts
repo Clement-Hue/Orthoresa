@@ -42,6 +42,7 @@ const nbNewRdv = (state: AlerteState, action: NbNewRdvAction) => ({
  * @param {*} state: Etat du store
  * @param {*} action: action envoyé au reducer, celà permet de mettre à jour le store
  */
+// eslint-disable-next-line default-param-last
 const alerteReducer = (state = initialState, action: AlerteActionType): AlerteState => {
     switch (action.type) {
     case AlerteAction.NB_NEW_PATIENT:

@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import {
     DialogActions, DialogContent, List, ListItem, ListItemIcon,
     ListItemText, Typography, DialogTitle,
-} from '@material-ui/core';
+} from '@mui/material';
 import {
     Comment, Event, Person, Schedule, Warning, HowToReg,
-} from '@material-ui/icons';
+} from '@mui/icons-material';
 import moment from 'moment';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from '@mui/styles';
 import { ErrorRdv, RdvData } from 'types';
 import { RENEW_MESSAGE, EMAIL_ALERTE } from 'helper';
 import FooterDialog from '../../share/FooterDialog';

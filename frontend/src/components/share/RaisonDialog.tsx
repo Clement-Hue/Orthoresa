@@ -1,7 +1,7 @@
 import React from 'react';
 import {
     Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, Input,
-} from '@material-ui/core';
+} from '@mui/material';
 import { ChangeEvent } from 'types';
 import { ButtonDelete, ButtonNormal } from './Buttons';
 import ShowErrors from './ShowErrors';

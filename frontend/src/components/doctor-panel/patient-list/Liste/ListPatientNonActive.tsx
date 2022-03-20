@@ -1,8 +1,8 @@
 import React from 'react';
 import {
     Button, Table, TableBody, TableCell, TableContainer, CircularProgress, TableHead, TableRow,
-} from '@material-ui/core';
-import { withStyles } from '@material-ui/core/styles';
+} from '@mui/material';
+import { withStyles } from '@mui/styles';
 import { Patient } from 'types';
 
 const styles = () => ({

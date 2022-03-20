@@ -2,10 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
     Badge, ListItemIcon, MenuItem,
-} from '@material-ui/core';
-import DateRangeIcon from '@material-ui/icons/DateRange';
-import PeopleIcon from '@material-ui/icons/People';
-import SettingsIcon from '@material-ui/icons/Settings';
+} from '@mui/material';
+import { DateRange, People, Settings } from '@mui/icons-material';
 import routes from 'routes';
 
 const OrthoMenu: React.FC<Props> = ({
@@ -21,7 +19,7 @@ const OrthoMenu: React.FC<Props> = ({
         >
             <ListItemIcon>
                 <Badge badgeContent={newRdv} color="primary">
-                    <DateRangeIcon />
+                    <DateRange />
                 </Badge>
             </ListItemIcon>
             Agenda
@@ -35,7 +33,7 @@ const OrthoMenu: React.FC<Props> = ({
         >
             <ListItemIcon>
                 <Badge badgeContent={newPatient} color="secondary">
-                    <PeopleIcon />
+                    <People />
                 </Badge>
             </ListItemIcon>
             Liste des patients
@@ -48,7 +46,7 @@ const OrthoMenu: React.FC<Props> = ({
             selected={routes.orthoPanel.parametre === pathname}
         >
             <ListItemIcon>
-                <SettingsIcon />
+                <Settings />
             </ListItemIcon>
             Paramètres
         </MenuItem>

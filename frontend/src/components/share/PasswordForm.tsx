@@ -1,8 +1,8 @@
 import React from 'react';
 import {
     InputAdornment, TextField,
-} from '@material-ui/core';
-import { Lock } from '@material-ui/icons';
+} from '@mui/material';
+import { Lock } from '@mui/icons-material';
 import { ChangeEvent, PasswordField, ErrorUser } from 'types';
 
 const PasswordForm: React.FC<Props> = ({

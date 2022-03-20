@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Container } from '@material-ui/core';
+import { Container } from '@mui/material';
 import { Reservation, ChangeEvent } from 'types';
 import * as api from 'api';
 import { formatServError } from 'helper';

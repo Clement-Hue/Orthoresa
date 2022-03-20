@@ -17,15 +17,13 @@ if (process.env.NODE_ENV === 'development') {
 /**
  * Intercepte les requếte pour y mettre le token
  */
-axiosAuth.interceptors.request.use(
-    (config) => {
-        const token = TokenStorage.getToken();
-        config.headers.Authorization = `Bearer ${token}`;
-        return config;
-    }, (error) => {
-        Promise.reject(error);
-    },
-);
+axiosAuth.interceptors.request.use((config) => {
+    const token = TokenStorage.getToken();
+    config.headers!.Authorization = `Bearer ${token}`;
+    return config;
+}, (error) => {
+    Promise.reject(error);
+});
 
 /**
  * Essaye d'obtenir le nouveau token gràce au refresh token
@@ -37,7 +35,7 @@ const refreshAuthLogic = (failedRequest: AxiosError) => axios.post('/api/auth/re
 }).then((response) => {
     const { access } = response.data;
     TokenStorage.storeToken(access);
-    failedRequest.response!.config.headers.Authorization = `Bearer ${TokenStorage.getToken()}`;
+    failedRequest.response!.config.headers!.Authorization = `Bearer ${TokenStorage.getToken()}`;
     return Promise.resolve();
 }).catch(() => {
     store.dispatch(actions.logout());

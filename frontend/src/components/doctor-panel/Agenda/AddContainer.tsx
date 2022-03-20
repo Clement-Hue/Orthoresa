@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Tab, Tabs } from '@material-ui/core';
-import { withStyles } from '@material-ui/core/styles';
+import { Tab, Tabs } from '@mui/material';
+import { withStyles } from '@mui/styles';
 import moment from 'moment';
 import {
-    ValidatedAbsData, ValidatedRdvData, Type, SelectedCell,
+    ValidatedAbsData, ValidatedRdvData, Type,
 } from 'types';
+import { DateSelectArg } from '@fullcalendar/react';
 import { AddAbsContainer, AddRdvContainer } from './AddModal';
 
 const styles = () => ({});
@@ -55,25 +56,23 @@ const AddContainer: React.FC<Props> = ({
                 <MyTab value={Type.rdv} label={<div> Ajouter un rendez-vous</div>} />
                 <MyTab value={Type.abs} label={<div> Ajouter une absence </div>} />
             </MyTabs>
-            <>
-                {{
-                    [Type.rdv]: <AddRdvContainer
-                        newEvent={newEvent}
-                        closeModal={closeModal}
-                        date={values.dateDebut}
-                        heureDebut={values.heureDebut}
-                        heureFin={values.heureFin}
-                    />,
-                    [Type.abs]: <AddAbsContainer
-                        newEvent={newEvent}
-                        closeModal={closeModal}
-                        dateDebut={values.dateDebut}
-                        dateFin={values.dateFin}
-                        heureDebut={values.heureDebut}
-                        heureFin={values.heureFin}
-                    />,
-                }[tab]}
-            </>
+            {{
+                [Type.rdv]: <AddRdvContainer
+                    newEvent={newEvent}
+                    closeModal={closeModal}
+                    date={values.dateDebut}
+                    heureDebut={values.heureDebut}
+                    heureFin={values.heureFin}
+                />,
+                [Type.abs]: <AddAbsContainer
+                    newEvent={newEvent}
+                    closeModal={closeModal}
+                    dateDebut={values.dateDebut}
+                    dateFin={values.dateFin}
+                    heureDebut={values.heureDebut}
+                    heureFin={values.heureFin}
+                />,
+            }[tab]}
         </>
     );
 };
@@ -82,7 +81,7 @@ interface Props {
     newEvent: (data: ValidatedAbsData | ValidatedRdvData, type: Type) => void,
     closeModal: () => void,
     classes: { [key: string] : string},
-    selectedCell: SelectedCell,
+    selectedCell: DateSelectArg,
 }
 
 export default withStyles(styles)(AddContainer);

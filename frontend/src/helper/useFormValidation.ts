@@ -2,8 +2,10 @@ import { useState } from 'react';
 import formatServError from './formatServError';
 
 function useFormValidation<I, V, E>(
-    initialValues: I, setErrors: React.Dispatch<React.SetStateAction<{}>>,
-    validator: (data: I) => {err:E, data:V}, apiCall: (data: V) => Promise<void>,
+    initialValues: I,
+    setErrors: React.Dispatch<React.SetStateAction<{}>>,
+    validator: (data: I) => {err:E, data:V},
+    apiCall: (data: V) => Promise<void>,
 ) {
     const [values, setValues] = useState<I>(initialValues);
     const [loading, setLoading] = useState(false);

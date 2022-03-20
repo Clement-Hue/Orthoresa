@@ -3,8 +3,10 @@ import { ValidatedAbsData } from 'types';
 import axiosAuth from 'components/Axios';
 
 export async function getAbsences(start: Date, end: Date): Promise<ValidatedAbsData[]> {
-    return axiosAuth.get('/api/absences/',
-        { params: { start: moment(start).format('YYYY-MM-DD'), end: moment(end).format('YYYY-MM-DD') } })
+    return axiosAuth.get(
+        '/api/absences/',
+        { params: { start: moment(start).format('YYYY-MM-DD'), end: moment(end).format('YYYY-MM-DD') } },
+    )
         .then((res) => res.data);
 }
 

@@ -1,14 +1,16 @@
 import React from 'react';
-import { Container } from '@material-ui/core';
+import { Container } from '@mui/material';
 
-const HomePage = () => (
-    <Container maxWidth="sm">
-        <p>
-            Bienvenue sur Orthoresa !
-            Plateforme en ligne pour prendre rendez-vous avec votre orthophoniste.
-            Connectez-vous pour prendre rendez-vous !
-        </p>
-    </Container>
-);
+function HomePage() {
+    return (
+        <Container maxWidth="sm">
+            <p>
+                Bienvenue sur Orthoresa !
+                Plateforme en ligne pour prendre rendez-vous avec votre orthophoniste.
+                Connectez-vous pour prendre rendez-vous !
+            </p>
+        </Container>
+    );
+}
 
 export default HomePage;

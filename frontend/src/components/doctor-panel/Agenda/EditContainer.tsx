@@ -8,26 +8,30 @@ import { EditAbsContainer, EditRdvContainer } from './EditModal';
 const EditContainer: React.FC<Props> = ({
     updateEvent, deleteEvent, closeModal, eventData, type,
     newEvent,
-}) => (
-    <>
-        {{
-            [Type.rdv]: <EditRdvContainer
+}) => {
+    switch (type) {
+    case Type.rdv:
+        return (
+            <EditRdvContainer
                 updateEvent={updateEvent}
                 deleteEvent={deleteEvent}
                 newEvent={newEvent}
                 closeModal={closeModal}
                 rdvData={eventData}
-            />,
-            [Type.abs]: <EditAbsContainer
+            />
+        );
+    default:
+        return (
+            <EditAbsContainer
                 updateEvent={updateEvent}
                 deleteEvent={deleteEvent}
                 newEvent={newEvent}
                 closeModal={closeModal}
                 absData={eventData}
-            />,
-        }[type]}
-    </>
-);
+            />
+        );
+    }
+};
 
 interface Props {
     updateEvent: (data: ValidatedAbsData | ValidatedRdvData, type: Type) => void,

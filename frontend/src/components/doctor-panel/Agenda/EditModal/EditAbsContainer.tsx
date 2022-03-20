@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DialogTitle } from '@material-ui/core';
+import { DialogTitle } from '@mui/material';
 import moment from 'moment';
 import { EventApi } from '@fullcalendar/core';
 import
@@ -22,13 +22,17 @@ const EditAbsContainer: React.FC<Props> = ({
         heureFin: moment(absData.end).format('HH:mm'),
         raison: absData.title, // le title c'est la raison pour une absence
     };
-    const { values, handleInputChange, handleSubmit } = useFormValidation(initValues,
-        setErrors, validateAbs, async (data) => {
+    const { values, handleInputChange, handleSubmit } = useFormValidation(
+        initValues,
+        setErrors,
+        validateAbs,
+        async (data) => {
             if (!data) return;
             const updatedAbs = await api.updateAbs(absId, data);
             updateEvent(updatedAbs, Type.abs);
             closeModal();
-        });
+        },
+    );
 
     /**
      * Supprime l'absence

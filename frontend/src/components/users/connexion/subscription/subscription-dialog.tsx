@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import {
     Button, Checkbox, DialogActions,
     DialogContent, DialogTitle, FormControlLabel,
-    InputAdornment, makeStyles, MenuItem,
-} from '@material-ui/core';
+    InputAdornment, MenuItem,
+} from '@mui/material';
 import {
     Lock, Mail, Person, Phone,
-} from '@material-ui/icons';
+} from '@mui/icons-material';
 import { Form } from 'formik';
 import {
     Doctor, RegistrationData, UserType,
@@ -15,6 +15,7 @@ import * as api from 'api';
 import routes from 'routes';
 import FormGlobalError from 'components/share/form-global-error';
 import { FormHandler, messages, Yup } from 'utils';
+import { makeStyles } from '@mui/styles';
 import { ButtonNormal, TextField } from '#share';
 
 const useStyles = makeStyles(() => ({
@@ -53,7 +54,8 @@ const SubscriptionDialog: React.FC<Props> = ({
     const classes = useStyles();
     const [cgu, setCgu] = useState(false);
     const accpetCgu = (
-        event: React.ChangeEvent<HTMLInputElement>, checked: boolean,
+        event: React.ChangeEvent<HTMLInputElement>,
+        checked: boolean,
     ) => setCgu(checked);
 
     const validate = ({ doctorId }: typeof initValues) => {
@@ -74,11 +76,11 @@ const SubscriptionDialog: React.FC<Props> = ({
                 Inscrivez-vous
                 {userType !== 'Doctor' && (
                     <div className="small-text text-muted ">
-                        <span id="ortho-subscribe">
+                        <span id="doctor-subscribe">
                             Vous êtes orthophoniste ?
                         </span>
                         <Button
-                            aria-labelledby="ortho-subscribe"
+                            aria-labelledby="doctor-subscribe"
                             onClick={() => setUserType('Doctor')}
                         >
                             cliquez ici

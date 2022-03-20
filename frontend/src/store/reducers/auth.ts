@@ -50,6 +50,7 @@ const authLogout = (state: AuthState): AuthState => ({
  * @param {*} state: Etat du store (token, error, loading)
  * @param {*} action: action envoyé au reducer, celà permet de mettre à jour le store
  */
+// eslint-disable-next-line default-param-last
 const authReducer = (state = initialState, action: AuthActionType): AuthState => {
     switch (action.type) {
     case AuthAction.AUTH_START:

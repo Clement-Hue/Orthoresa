@@ -1,8 +1,8 @@
 import React from 'react';
 import {
     Snackbar, SnackbarCloseReason,
-} from '@material-ui/core';
-import Alert from '@material-ui/lab/Alert';
+} from '@mui/material';
+import { Alert } from '@mui/lab';
 
 const Feedback: React.FC<Props> = ({
     errors, handleClose, show = false,
@@ -14,7 +14,7 @@ const Feedback: React.FC<Props> = ({
             autoHideDuration={1500}
             onClose={handleClose}
         >
-            <Alert aria-label="valider" onClose={handleClose} variant="filled" severity="success">
+            <Alert aria-label="valider" variant="filled" severity="success">
                 Modification effectuée !
             </Alert>
         </Snackbar>
@@ -31,7 +31,6 @@ const Feedback: React.FC<Props> = ({
                     variant="filled"
                     severity="error"
                     key={error}
-                    onClose={handleClose}
                 >
                     {error}
                 </Alert>
@@ -43,7 +42,8 @@ const Feedback: React.FC<Props> = ({
 interface Props {
     errors?: {[key:string]: string | undefined} | null,
     show?: boolean,
-    handleClose?: (event: React.SyntheticEvent<any, Event>, reason?: SnackbarCloseReason) => void,
+    handleClose?: (event: Event | React.SyntheticEvent<any, Event>,
+                   reason: SnackbarCloseReason) => void,
 }
 
 export default Feedback;

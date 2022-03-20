@@ -3,8 +3,10 @@ import { ValidatedRdvData, Reservation, RendezVous } from 'types';
 import axiosAuth from 'components/Axios';
 
 export async function getRdvs(start: Date, end: Date): Promise<RendezVous[]> {
-    return axiosAuth.get('/api/rendez-vous/',
-        { params: { start: moment(start).format('YYYY-MM-DD'), fin: moment(end).format('YYYY-MM-DD') } })
+    return axiosAuth.get(
+        '/api/rendez-vous/',
+        { params: { start: moment(start).format('YYYY-MM-DD'), fin: moment(end).format('YYYY-MM-DD') } },
+    )
         .then((res) => res.data);
 }
 

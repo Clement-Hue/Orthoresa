@@ -1,37 +1,38 @@
-import React, { ReactNode, useContext, useState } from 'react';
-import { Snackbar } from '@material-ui/core';
-import Alert from '@material-ui/lab/Alert';
+import React, {
+    ReactNode, useContext, useState, useMemo, useCallback,
+} from 'react';
+import { Snackbar, SnackbarCloseReason, Alert } from '@mui/material';
 
 const AlertSnackBarContext = React.createContext<Context | null>(null);
 
 const AlertSnackbar: React.FC<Props> = ({
     message, severity, handleClose, duration = 3000,
 }) => (
-    <>
-        <Snackbar
-            anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-            open
-            autoHideDuration={duration}
-            onClose={handleClose}
+    <Snackbar
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        open
+        autoHideDuration={duration}
+        onClose={handleClose}
+    >
+        <Alert
+            aria-label={severity}
+            variant="filled"
+            severity={severity}
         >
-            <Alert
-                aria-label={severity}
-                variant="filled"
-                severity={severity}
-                onClose={handleClose}
-            >
-                {message}
-            </Alert>
-        </Snackbar>
-    </>
+            {message}
+        </Alert>
+    </Snackbar>
 );
 
-export const AlertSnackbarProvder = ({ children, duration = 3000 }:
-                                         { children: ReactNode, duration?: number}) => {
+export function AlertSnackbarProvder({ children, duration = 3000 }:
+                                         { children: ReactNode, duration?: number}) {
     const [messages, setMessages] = useState<string[]>([]);
     const [messageSeverity, setMessageSeverity] = useState<MessageSeverity>('success');
 
-    const handleClose = (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => {
+    const handleClose = (
+        event: Event | React.SyntheticEvent<any, Event>,
+        reason: SnackbarCloseReason,
+    ) => {
         if (reason === 'clickaway') return;
         setMessages([]);
     };
@@ -42,19 +43,23 @@ export const AlertSnackbarProvder = ({ children, duration = 3000 }:
         return '';
     };
 
-    const alertMessage: AlertMessage = (severity: MessageSeverity,
-        msg: Message = setDefaultMessage(severity)) => {
+    const alertMessage: AlertMessage = useCallback((
+        severity: MessageSeverity,
+        msg: Message = setDefaultMessage(severity),
+    ) => {
         if (typeof msg === 'string') {
             setMessages([msg]);
         } else if (typeof msg === 'object') {
             setMessages(Object.values(msg));
         }
         setMessageSeverity(severity);
-    };
+    }, []);
+
+    const value = useMemo(() => ({ alertMessage }), [alertMessage]);
 
     return (
         <>
-            <AlertSnackBarContext.Provider value={{ alertMessage }}>
+            <AlertSnackBarContext.Provider value={value}>
                 {children}
             </AlertSnackBarContext.Provider>
             {messages && messages.map((message) => (
@@ -68,7 +73,7 @@ export const AlertSnackbarProvder = ({ children, duration = 3000 }:
             ))}
         </>
     );
-};
+}
 
 type Message = string | {[key: string]: string} | string[]
 
@@ -78,7 +83,8 @@ interface Props {
     message?: string
     duration?: number
     severity: MessageSeverity
-    handleClose: (event: React.SyntheticEvent<any, Event>, reason?: 'timeout' | 'clickaway') => void
+    handleClose: (event: Event | React.SyntheticEvent<any, Event>,
+                  reason: SnackbarCloseReason) => void
 }
 
 export const useAlertSnackbar = () => useContext(AlertSnackBarContext) as Context;

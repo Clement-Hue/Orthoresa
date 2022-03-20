@@ -19,24 +19,21 @@ const SubscriptionDialogContainer: React.FC<Props> = ({ handleClose, hiddenTab }
         hiddenTab();
     };
 
-    return (
-        <>
-            {success ? (
-                <SuccessMessageDialog
-                    handleClose={handleClose}
-                    userType={userType}
-                />
-            )
-                : (
-                    <SubscriptionDialog
-                        doctorList={doctorList}
-                        userType={userType}
-                        setUserType={(u) => setUserType(u)}
-                        success={subscriptionSucceed}
-                    />
-                ) }
-        </>
-    );
+    return success
+        ? (
+            <SuccessMessageDialog
+                handleClose={handleClose}
+                userType={userType}
+            />
+        )
+        : (
+            <SubscriptionDialog
+                doctorList={doctorList}
+                userType={userType}
+                setUserType={(u) => setUserType(u)}
+                success={subscriptionSucceed}
+            />
+        );
 };
 
 interface Props {

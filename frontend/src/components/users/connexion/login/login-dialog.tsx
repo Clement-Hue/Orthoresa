@@ -2,9 +2,9 @@ import React from 'react';
 import { useHistory } from 'react-router-dom';
 import {
     Button, DialogActions, DialogContent, DialogContentText, DialogTitle,
-    InputAdornment, makeStyles,
-} from '@material-ui/core';
-import { AccountCircle, Mail } from '@material-ui/icons';
+    InputAdornment,
+} from '@mui/material';
+import { AccountCircle, Mail } from '@mui/icons-material';
 import { Form } from 'formik';
 import { useAppDispatch } from 'store';
 import { ButtonNormal } from 'components/share/Buttons';
@@ -12,6 +12,7 @@ import routes from 'routes';
 import { LoginDialogType } from 'components/users/connexion/login-dialog-container';
 import FormGlobalError from 'components/share/form-global-error';
 import { FormHandler, Yup } from 'utils';
+import { makeStyles } from '@mui/styles';
 import * as actionsAuth from '#actions/auth';
 import { TextField } from '#share';
 

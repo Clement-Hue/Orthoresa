@@ -1,8 +1,8 @@
 import React from 'react';
-import { withStyles } from '@material-ui/core/styles';
+import { withStyles } from '@mui/styles';
 import {
     Chip, Typography,
-} from '@material-ui/core';
+} from '@mui/material';
 import moment from 'moment';
 
 const ChipHeure = withStyles((theme) => ({

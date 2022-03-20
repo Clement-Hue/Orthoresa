@@ -3,8 +3,8 @@ import {
     MenuItem, Table, TableBody,
     TableCell, TableContainer, TableHead, TableRow, Switch, TextField,
     Container, Typography,
-} from '@material-ui/core';
-import { withStyles } from '@material-ui/core/styles';
+} from '@mui/material';
+import { withStyles } from '@mui/styles';
 import {
     Day, ErrorParams, ChangeEvent, Horaire,
 } from 'types';
@@ -131,7 +131,9 @@ const Param: React.FC<Props> = ({
                                     }}
                                     onChange={
                                         (e) => handleInputHoraire(
-                                            jour.id, Horaire.DEBUT_PAUSE_MIDI, e,
+                                            jour.id,
+                                            Horaire.DEBUT_PAUSE_MIDI,
+                                            e,
                                         )
                                     }
                                 />
@@ -155,7 +157,9 @@ const Param: React.FC<Props> = ({
                                     }}
                                     onChange={
                                         (e) => handleInputHoraire(
-                                            jour.id, Horaire.FIN_PAUSE_MIDI, e,
+                                            jour.id,
+                                            Horaire.FIN_PAUSE_MIDI,
+                                            e,
                                         )
                                     }
                                 />

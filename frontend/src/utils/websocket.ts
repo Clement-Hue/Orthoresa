@@ -1,9 +1,9 @@
 import ReconnectingWebSocket, { ErrorEvent, Event } from 'reconnecting-websocket';
 
 export default class WebSocket {
-    observers: Function[]
+    observers: Function[];
 
-    socket?: ReconnectingWebSocket
+    socket?: ReconnectingWebSocket;
 
     constructor(private endpoint: string, private token:string | null, private options: Options) {
         this.observers = [];

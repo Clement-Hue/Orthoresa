@@ -46,23 +46,14 @@ describe('subscription', () => {
         email = '', confirmPassword = '', phoneNumber = '',
     }) => {
         const { getByLabelText } = fixture;
+        fireEvent.change(getByLabelText(LASSTNAME_LABEL), { target: { value: lastname } });
+        fireEvent.change(getByLabelText(FIRSTNAME_LABEL), { target: { value: firstname } });
+        fireEvent.change(getByLabelText(EMAIL_LABEL), { target: { value: email } });
+        fireEvent.change(getByLabelText(PHONE_LABEL), { target: { value: phoneNumber } });
+        fireEvent.change(getByLabelText(PASSWORD_LABEL), { target: { value: password } });
         fireEvent.change(
-            getByLabelText(LASSTNAME_LABEL), { target: { value: lastname } },
-        );
-        fireEvent.change(
-            getByLabelText(FIRSTNAME_LABEL), { target: { value: firstname } },
-        );
-        fireEvent.change(
-            getByLabelText(EMAIL_LABEL), { target: { value: email } },
-        );
-        fireEvent.change(
-            getByLabelText(PHONE_LABEL), { target: { value: phoneNumber } },
-        );
-        fireEvent.change(
-            getByLabelText(PASSWORD_LABEL), { target: { value: password } },
-        );
-        fireEvent.change(
-            getByLabelText(CONFIRM_PASSWORD_LABEL), { target: { value: confirmPassword } },
+            getByLabelText(CONFIRM_PASSWORD_LABEL),
+            { target: { value: confirmPassword } },
         );
     };
 
@@ -86,9 +77,9 @@ describe('subscription', () => {
 
     it('should subscribe the doctor', async () => {
         const {
-            getByRole, queryByText, getByLabelText, queryByRole,
+            getByRole, queryByText, queryByRole,
         } = fixture;
-        fireEvent.click(getByLabelText(/vous êtes orthophoniste \?/i));
+        fireEvent.click(getByRole('button', { name: /vous êtes orthophoniste \?/i }));
         const values = {
             lastname: 'Amoni',
             firstname: 'Paul',
@@ -156,7 +147,7 @@ describe('subscription', () => {
     it('should show server error', async () => {
         const { getByRole, getByText, getByLabelText } = fixture;
         mockApi.registration.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }, { msg: 'global error' }));
-        fireEvent.click(getByLabelText(/vous êtes orthophoniste \?/i));
+        fireEvent.click(getByRole('button', { name: /vous êtes orthophoniste \?/i }));
         const values = {
             lastname: 'Amoni',
             firstname: 'Paul',

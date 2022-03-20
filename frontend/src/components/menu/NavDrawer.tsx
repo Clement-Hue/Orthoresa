@@ -1,29 +1,28 @@
 import React, { useState } from 'react';
-import { connect } from 'react-redux';
-import { Link, withRouter, RouteComponentProps } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import {
+    Link, useHistory, useLocation,
+} from 'react-router-dom';
 import clsx from 'clsx';
 import {
     AppBar, Button, CssBaseline, Divider, Drawer, IconButton,
-    ListItemIcon, MenuItem, MenuList, Toolbar, Typography,
-} from '@material-ui/core';
-import { withStyles, Theme } from '@material-ui/core/styles';
-import HomeIcon from '@material-ui/icons/Home';
-import AccountCircleIcon from '@material-ui/icons/AccountCircle';
-import MenuIcon from '@material-ui/icons/Menu';
-import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
-import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import { ThunkDispatch } from 'redux-thunk';
-import { bindActionCreators } from 'redux';
-import { AppState, AppActions } from 'store';
+    ListItemIcon, MenuItem, MenuList, Toolbar, Typography, useTheme,
+} from '@mui/material';
+import { makeStyles } from '@mui/styles';
+import {
+    Home, AccountCircle, Menu, ChevronLeft, ChevronRight,
+} from '@mui/icons-material';
+import { AppState, useAppDispatch } from 'store';
 import routes from 'routes';
 import { ConnexionContainer } from 'components/users';
+import { Theme } from '@mui/material/styles';
 import * as actionsAuth from '#actions/auth';
 import OrthoMenu from './OrthoMenu';
 import PatientMenu from './PatientMenu';
 
 const DRAWER_WIDTH = 240;
 
-const styles = (theme: Theme) => ({
+const useStyles = makeStyles((theme: Theme) => ({
     root: {
         display: 'flex',
     },
@@ -98,12 +97,19 @@ const styles = (theme: Theme) => ({
         marginRight: theme.spacing(3),
         fontSize: 30,
     },
-});
+}));
 
-const NavDrawer: React.FC<Props> = ({
-    classes, location: { pathname }, theme, isAuthenticated, isOrtho,
-    newPatient, newRdv, logout, history,
-}) => {
+const NavDrawer: React.FC<{}> = () => {
+    const history = useHistory();
+    const theme = useTheme();
+    const { pathname } = useLocation();
+    const isAuthenticated = useSelector((state: AppState) => state.authReducer.isAuthenticated);
+    const isOrtho = useSelector((state: AppState) => state.authReducer.isOrtho);
+    const newPatient = useSelector((state: AppState) => state.alerteReducer.newPatient);
+    const newRdv = useSelector((state: AppState) => state.alerteReducer.newRdv);
+    const classes = useStyles();
+    const dispatch = useAppDispatch();
+    const logout = () => dispatch(actionsAuth.logout());
     const [open, setOpen] = useState(false);
 
     const openDrawer = () => setOpen(true);
@@ -131,7 +137,7 @@ const NavDrawer: React.FC<Props> = ({
                         edge="start"
                         className={clsx(classes.menuButton, open && classes.hide)}
                     >
-                        <MenuIcon />
+                        <Menu />
                     </IconButton>
                     <Typography className={classes.orthoresa} noWrap>
                         Orthoresa
@@ -160,7 +166,7 @@ const NavDrawer: React.FC<Props> = ({
             >
                 <div className={classes.drawerHeader}>
                     <IconButton onClick={closeDrawer}>
-                        {theme.direction === 'ltr' ? <ChevronLeftIcon /> : <ChevronRightIcon />}
+                        {theme.direction === 'ltr' ? <ChevronLeft /> : <ChevronRight />}
                     </IconButton>
                 </div>
                 <MenuList>
@@ -173,7 +179,7 @@ const NavDrawer: React.FC<Props> = ({
                             selected={routes.home === pathname}
                         >
                             <ListItemIcon>
-                                <HomeIcon />
+                                <Home />
                             </ListItemIcon>
                             Accueil
                         </MenuItem>
@@ -207,7 +213,7 @@ const NavDrawer: React.FC<Props> = ({
                                     selected={routes.account === pathname}
                                 >
                                     <ListItemIcon>
-                                        <AccountCircleIcon />
+                                        <AccountCircle />
                                     </ListItemIcon>
                                     Compte
                                 </MenuItem>
@@ -226,27 +232,4 @@ const NavDrawer: React.FC<Props> = ({
     );
 };
 
-const mapStateToProps = (state: AppState) => ({
-    isAuthenticated: state.authReducer.isAuthenticated,
-    isOrtho: state.authReducer.isOrtho,
-    newPatient: state.alerteReducer.newPatient,
-    newRdv: state.alerteReducer.newRdv,
-});
-
-const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, AppActions>) => ({
-    logout: bindActionCreators(actionsAuth.logout, dispatch),
-});
-
-interface Props extends RouteComponentProps {
-    logout: () => void,
-    classes : {[key:string] : string},
-    newPatient: number,
-    newRdv: number,
-    isAuthenticated: boolean,
-    isOrtho: boolean
-    theme: Theme,
-}
-
-// withRouter pour l'history
-export default withRouter(connect(mapStateToProps, mapDispatchToProps)(withStyles(styles,
-    { withTheme: true })(NavDrawer)));
+export default NavDrawer;

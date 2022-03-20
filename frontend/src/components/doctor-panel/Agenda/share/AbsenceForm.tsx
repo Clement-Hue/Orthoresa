@@ -1,8 +1,8 @@
 import React from 'react';
 import {
     DialogActions, DialogContent, FormControl, Input, InputLabel,
-} from '@material-ui/core';
-import { withStyles } from '@material-ui/core/styles';
+} from '@mui/material';
+import { withStyles } from '@mui/styles';
 import { AbsData, ErrorAbs, Mode } from 'types';
 import { RENEW_MESSAGE } from 'helper';
 import FooterDialog from './FooterDialog';
@@ -20,76 +20,74 @@ const AbsenceForm: React.FC<Props> = (props: Props) => {
         handleSubmit, values, mode, handleDelete, handleExtraButton,
     } = props;
     return (
-        <>
-            <form noValidate onSubmit={handleSubmit}>
-                <DialogContent>
-                    <ShowErrors errors={errors} />
-                    <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.debut}>
-                        <InputLabel htmlFor="date-debut-input">Date de début</InputLabel>
-                        <Input
-                            name="dateDebut"
-                            type="date"
-                            id="date-debut-input"
-                            value={values.dateDebut}
-                            onChange={handleInputChange}
-                        />
-                    </FormControl>
-
-                    <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.fin}>
-                        <InputLabel htmlFor="date-fin-input">Date de fin</InputLabel>
-                        <Input
-                            name="dateFin"
-                            type="date"
-                            id="date-fin-input"
-                            value={values.dateFin}
-                            onChange={handleInputChange}
-                        />
-                    </FormControl>
-
-                    <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.debut}>
-                        <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
-                        <Input
-                            name="heureDebut"
-                            type="time"
-                            id="heureDebut-input"
-                            value={values.heureDebut}
-                            onChange={handleInputChange}
-                        />
-                    </FormControl>
-
-                    <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.fin}>
-                        <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
-                        <Input
-                            name="heureFin"
-                            type="time"
-                            id="heureFin-input"
-                            value={values.heureFin}
-                            onChange={handleInputChange}
-                        />
-                    </FormControl>
-
-                    <FormControl margin="normal" fullWidth error={!!errors.raison}>
-                        <InputLabel htmlFor="raison-input">Raison (Optionnel</InputLabel>
-                        <Input
-                            name="raison"
-                            type="text"
-                            id="raison-input"
-                            value={values.raison}
-                            onChange={handleInputChange}
-                        />
-                    </FormControl>
-
-                </DialogContent>
-                <DialogActions>
-                    <FooterDialog
-                        handleDelete={handleDelete}
-                        handleExtraButton={handleExtraButton}
-                        buttonText={mode === Mode.edit ? ['Supprimer', 'Renouveler', 'Modifier'] : ['Ajouter']}
-                        tooltips={['', RENEW_MESSAGE.ABS]}
+        <form noValidate onSubmit={handleSubmit}>
+            <DialogContent>
+                <ShowErrors errors={errors} />
+                <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.debut}>
+                    <InputLabel htmlFor="date-debut-input">Date de début</InputLabel>
+                    <Input
+                        name="dateDebut"
+                        type="date"
+                        id="date-debut-input"
+                        value={values.dateDebut}
+                        onChange={handleInputChange}
                     />
-                </DialogActions>
-            </form>
-        </>
+                </FormControl>
+
+                <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.fin}>
+                    <InputLabel htmlFor="date-fin-input">Date de fin</InputLabel>
+                    <Input
+                        name="dateFin"
+                        type="date"
+                        id="date-fin-input"
+                        value={values.dateFin}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+
+                <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.debut}>
+                    <InputLabel htmlFor="heureDebut-input">Heure de début</InputLabel>
+                    <Input
+                        name="heureDebut"
+                        type="time"
+                        id="heureDebut-input"
+                        value={values.heureDebut}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+
+                <FormControl margin="dense" className={classes.input} error={!!errors.date || !!errors.fin}>
+                    <InputLabel htmlFor="heureFin-input">Heure de fin</InputLabel>
+                    <Input
+                        name="heureFin"
+                        type="time"
+                        id="heureFin-input"
+                        value={values.heureFin}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+
+                <FormControl margin="normal" fullWidth error={!!errors.raison}>
+                    <InputLabel htmlFor="raison-input">Raison (Optionnel</InputLabel>
+                    <Input
+                        name="raison"
+                        type="text"
+                        id="raison-input"
+                        value={values.raison}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+
+            </DialogContent>
+            <DialogActions>
+                <FooterDialog
+                    handleDelete={handleDelete}
+                    handleExtraButton={handleExtraButton}
+                    buttonText={mode === Mode.edit ? ['Supprimer', 'Renouveler', 'Modifier'] : ['Ajouter']}
+                    tooltips={['', RENEW_MESSAGE.ABS]}
+                />
+            </DialogActions>
+        </form>
     );
 };
 

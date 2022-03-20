@@ -1,10 +1,10 @@
 import React from 'react';
 import {
     Slider, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-} from '@material-ui/core';
-import { withStyles } from '@material-ui/core/styles';
+} from '@mui/material';
+import { withStyles } from '@mui/styles';
 import moment from 'moment';
-import { Patient, ChangeEvent } from 'types';
+import { Patient } from 'types';
 import { EditField, ButtonDelete } from '#share';
 
 const styles = () => ({
@@ -74,10 +74,8 @@ const ListPatientActive: React.FC<Props> = ({
                                         getAriaValueText={valuetext}
                                         aria-labelledby="slider-patient-rdvDuration"
                                         onChangeCommitted={
-                                            (e, value) => !Array.isArray(value)
-                                            && changePatientRdvDuration(
-                                                patient.id, e, value,
-                                            )
+                                            (e: any, value) => !Array.isArray(value)
+                                            && changePatientRdvDuration(patient.id, e, value)
                                         }
                                         step={15}
                                         marks={marks}

@@ -2,7 +2,7 @@ import React from 'react';
 import {
     CircularProgress,
     Typography,
-} from '@material-ui/core';
+} from '@mui/material';
 import { ButtonNormal } from 'components/share/Buttons';
 
 const Validation: React.FC<Props> = ({

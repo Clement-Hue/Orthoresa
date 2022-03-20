@@ -2,11 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
     IconButton,
     Input, TableCell,
-} from '@material-ui/core';
-import { withStyles } from '@material-ui/core/styles';
+} from '@mui/material';
+import { withStyles } from '@mui/styles';
 import {
     Cancel, CheckCircle, Edit,
-} from '@material-ui/icons';
+} from '@mui/icons-material';
 import { Tooltip } from '#share';
 
 const styles = () => ({
