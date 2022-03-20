@@ -1,5 +1,5 @@
 export interface DoctorSetting {
-    jours: Day[],
+    days: Day[],
     nbOpenWeek: number,
 }
 

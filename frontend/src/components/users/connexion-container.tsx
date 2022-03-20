@@ -10,8 +10,9 @@ const ConnexionContainer: React.FC<{}> = () => {
     const [show, setShow] = useState(false);
     const [hiddenTab, setHiddenTab] = useState(false);
     const [tab, setTab] = useState('0');
+
     /**
-     * Permet de basculer du modal connexion et inscription lors du clique sur le tab
+     * Switch between login and subscription tabs
      */
     const handleChangeTab = (event: React.ChangeEvent<{}>, t: string) => {
         setTab(t);
@@ -39,7 +40,7 @@ const ConnexionContainer: React.FC<{}> = () => {
             <Dialog
                 open={show}
                 fullWidth
-                maxWidth="xs"
+                maxWidth="sm"
                 onClose={() => setShow(false)}
             >
                 <TabContext value={tab}>

@@ -170,8 +170,8 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
     useEffect(() => {
         (async () => {
             const busHours: BusinessHoursInput = [];
-            const { jours, nbOpenWeek: openWeek } = await api.getDoctorSetting();
-            jours.forEach((jour, index) => {
+            const { days, nbOpenWeek: openWeek } = await api.getDoctorSetting();
+            days.forEach((jour, index) => {
                 if (!jour.activate) return;
                 busHours.push(
                     {

@@ -5,26 +5,22 @@ import { DoctorSetting, Day } from 'types';
 export async function getDoctorSetting(): Promise<DoctorSetting> {
     return axiosAuth.get('/api/settings/').then((response) => {
         const { data } = response;
-        const jours: Day[] = [];
-        Object.entries(data).forEach(([key, value] : [string, any]) => {
-            if (key === 'days') {
-                value.forEach((day: string, dayValue: any) => {
-                    jours.push({
-                        name: day, ...dayValue,
-                    });
-                });
-            }
+        const days: Day[] = [];
+        Object.entries(data.days).forEach(([key, value] : [string, any]) => {
+            days.push({
+                name: key, ...value,
+            });
         });
-        return { nbOpenWeek: data.nbOpenWeek, jours };
+        return { nbOpenWeek: data.nbOpenWeek, days };
     });
 }
 
 export async function updateDoctorSetting(data: DoctorSetting) {
     const res: any = {};
-    const { nbOpenWeek, jours } = data;
+    const { nbOpenWeek, days } = data;
     res.nbOpenWeek = nbOpenWeek;
     res.days = {};
-    jours.forEach((day) => {
+    days.forEach((day) => {
         res.days[day.name] = day;
     });
     return axiosAuth.put('/api/settings/', res);

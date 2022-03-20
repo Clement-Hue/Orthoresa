@@ -44,7 +44,7 @@ class DaysListOutput(CamelCaseModel):
 
 
 class BaseSetting(CamelCaseModel):
-    nb_open_week: int = Field(..., gt=0, lt=13, description="Number of week to open the agenda for rendez-vous")
+    nb_open_week: int = Field(..., gte=0, lt=13, description="Number of week to open the agenda for rendez-vous")
 
 
 class SettingOutput(BaseSetting):
