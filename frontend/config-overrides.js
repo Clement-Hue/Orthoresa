@@ -1,12 +1,10 @@
-const path = require('path');
+// eslint-disable-next-line import/no-extraneous-dependencies
+const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 
 module.exports = function override(config) {
-    // do stuff with the webpack config...
     // eslint-disable-next-line no-param-reassign
-    config.resolve.alias = {
-        ...config.resolve.alias,
-        '#actions': path.resolve('src', 'store/actions'),
-        '#share': path.resolve('src', 'components/share'),
-    };
+    config.resolve.plugins = [
+        ...config.resolve.plugins, new TsconfigPathsPlugin(),
+    ];
     return config;
 };
