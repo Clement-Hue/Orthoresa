@@ -7,10 +7,12 @@ import { FormikContext } from 'formik';
 import Tooltip from './Tooltip';
 
 const MyButton: React.FC<Props> = ({
-    classes, onClick, tooltip = '', loading = undefined, disabled = false, children,
+    classes, onClick, tooltip = '', loading, disabled, children,
 }) => {
     const formikContext = useContext(FormikContext);
-    const isLoading = loading === undefined ? formikContext?.isSubmitting : loading;
+    const isLoading = loading === undefined && formikContext ? formikContext.isSubmitting : loading;
+    const disabling = disabled === undefined && formikContext ? !(formikContext.dirty
+        && formikContext.isValid) : disabled;
     return (isLoading) ? (
         <Button classes={classes} variant="contained" disabled>
             <CircularProgress size={24} />
@@ -22,7 +24,13 @@ const MyButton: React.FC<Props> = ({
             title={tooltip}
             placement="top"
         >
-            <Button type={onClick ? 'button' : 'submit'} classes={classes} disabled={disabled} variant="contained" onClick={onClick}>
+            <Button
+                type={onClick ? 'button' : 'submit'}
+                classes={classes}
+                disabled={disabling}
+                variant="contained"
+                onClick={onClick}
+            >
                 {children}
             </Button>
         </Tooltip>

@@ -1,8 +1,8 @@
 import React from 'react';
 import {
     Snackbar, SnackbarCloseReason,
+    Alert,
 } from '@mui/material';
-import { Alert } from '@mui/lab';
 
 const Feedback: React.FC<Props> = ({
     errors, handleClose, show = false,
@@ -14,7 +14,7 @@ const Feedback: React.FC<Props> = ({
             autoHideDuration={1500}
             onClose={handleClose}
         >
-            <Alert aria-label="valider" variant="filled" severity="success">
+            <Alert aria-label="success" variant="filled" severity="success">
                 Modification effectuée !
             </Alert>
         </Snackbar>
@@ -27,7 +27,7 @@ const Feedback: React.FC<Props> = ({
                 onClose={handleClose}
             >
                 <Alert
-                    aria-label="erreur"
+                    aria-label="error"
                     variant="filled"
                     severity="error"
                     key={error}

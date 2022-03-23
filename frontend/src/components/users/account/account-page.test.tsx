@@ -260,25 +260,19 @@ describe('test account page', () => {
         });
 
         it('should warn field are required', async () => {
-            const {
-                getByRole, getByLabelText, getAllByText, findAllByText,
-            } = fixture;
+            const { getByLabelText, getAllByText } = fixture;
             expect(getByLabelText(CURRENT_PASSWORD_LABEL)).toBeRequired();
             expect(getByLabelText(NEW_PASSWORD_LABEL)).toBeRequired();
             expect(getByLabelText(CONFIRM_PASSWORD_LABEL)).toBeRequired();
-            getByLabelText(CURRENT_PASSWORD_LABEL).focus();
-            getByLabelText(NEW_PASSWORD_LABEL).focus();
-            expect(await findAllByText(messages.REQUIRED)).toHaveLength(1);
-            fireEvent.click(getByRole('button', { name: /enregistrer/i }));
+            fireEvent.blur(getByLabelText(CURRENT_PASSWORD_LABEL));
+            fireEvent.blur(getByLabelText(NEW_PASSWORD_LABEL));
+            fireEvent.blur(getByLabelText(CONFIRM_PASSWORD_LABEL));
             await waitFor(() => {
-                expect(getByLabelText(CURRENT_PASSWORD_LABEL)).toBeInvalid();
-                expect(getByLabelText(NEW_PASSWORD_LABEL)).toBeInvalid();
-                expect(getByLabelText(CONFIRM_PASSWORD_LABEL)).toBeInvalid();
                 expect(getAllByText(messages.REQUIRED)).toHaveLength(3);
             });
         });
 
-        it("should warn confirm password and password don't match ", async () => {
+        it("should warn confirm password and password doesn't match ", async () => {
             const { getByLabelText, queryByText, getByRole } = fixture;
             expect(queryByText(messages.PASSWORD_MISMATCH)).not.toBeInTheDocument();
             fireEvent.change(
@@ -300,7 +294,7 @@ describe('test account page', () => {
             const {
                 getByLabelText, queryByRole, queryByText, getByRole,
             } = fixture;
-            mockApi.changePassword.mockRejectedValueOnce(mockServError({ msg: 'invalid password', field: 'password' }));
+            mockApi.changePassword.mockRejectedValueOnce(mockServError({ msg: 'invalid password' }));
             const oldPassword = 'mypassword';
             const newPassword = 'new-password';
             fireEvent.change(
@@ -318,7 +312,6 @@ describe('test account page', () => {
             fireEvent.click(getByRole('button', { name: /enregistrer/i }));
             await waitFor(() => {
                 expect(queryByRole('alert', { name: 'success' })).not.toBeInTheDocument();
-                expect(getByLabelText(NEW_PASSWORD_LABEL)).toBeInvalid();
                 expect(queryByText(/invalid password/i)).toBeInTheDocument();
             });
         });

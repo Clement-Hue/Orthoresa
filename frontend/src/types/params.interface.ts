@@ -13,11 +13,6 @@ export interface Day {
     endBreak: string,
 }
 
-export interface ErrorParams {
-    [key:string] : any
-    nbOpenWeek?: string,
-}
-
 export enum Horaire {
     DEBUT_JOUR = 'debutJour',
     DEBUT_PAUSE_MIDI = 'debutPauseMidi',

@@ -11,11 +11,10 @@ import TextField from './text-field';
 
 describe('test input field', () => {
     let fixture!: RenderResult;
-    let disabled: boolean;
     const onSubmit = jest.fn();
 
     beforeEach(() => {
-        const schema = Yup.object().shape({ test: Yup.string().required() });
+        const schema = Yup.object().shape({ test: Yup.string().required().max(6) });
         fixture = render(
             <FormHandler
                 initialValues={{ test: '' }}
@@ -29,14 +28,17 @@ describe('test input field', () => {
                         name="test"
                         helperText="helper-text"
                     />
-                    <ButtonNormal disabled={disabled}> save </ButtonNormal>
+                    <ButtonNormal> save </ButtonNormal>
                 </Form>
             </FormHandler>,
         );
     });
 
     it('should disable on submit', async () => {
-        const { queryByLabelText, getByRole, queryByRole } = fixture;
+        const {
+            queryByLabelText, getByRole, queryByRole, getByLabelText,
+        } = fixture;
+        fireEvent.change(getByLabelText('label'), { target: { value: 'texte' } });
         fireEvent.click(getByRole('button'));
         expect(queryByLabelText('label')).toBeDisabled();
         expect(queryByRole('button', { name: /chargement/i })).toBeInTheDocument();
@@ -52,7 +54,9 @@ describe('test input field', () => {
     it('should show required field emssage', async () => {
         const { queryByText, getByRole } = fixture;
         expect(queryByText('helper-text')).toBeInTheDocument();
-        fireEvent.click(getByRole('button'));
+        const button = getByRole('button') as HTMLButtonElement;
+        button.disabled = false;
+        fireEvent.click(button);
         await waitFor(() => {
             expect(queryByText(messages.REQUIRED)).toBeInTheDocument();
         });
@@ -76,6 +80,18 @@ describe('test input field', () => {
         fireEvent.click(getByRole('button'));
         await waitFor(() => {
             expect(queryByText('An error occurred')).toBeInTheDocument();
+        });
+    });
+
+    it('should disable button when dirty and not valid', async () => {
+        const { getByRole, getByLabelText } = fixture;
+        expect(getByRole('button')).toBeDisabled();
+        fireEvent.change(getByLabelText('label'), { target: { value: 'texte' } });
+        expect(getByRole('button', { name: 'save' })).toBeEnabled();
+        fireEvent.change(getByLabelText('label'), { target: { value: 'aaaaaaaa' } });
+        fireEvent.blur(getByLabelText('label'));
+        await waitFor(() => {
+            expect(getByRole('button', { name: 'save' })).toBeDisabled();
         });
     });
 });

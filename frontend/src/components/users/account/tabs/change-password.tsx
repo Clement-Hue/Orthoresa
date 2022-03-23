@@ -7,7 +7,7 @@ import { useAlertSnackbar } from 'components/share/alert-snackbar';
 import { FormHandler, messages } from 'utils';
 import { Yup } from 'utils/validations';
 import { withStyles } from '@mui/styles';
-import { ButtonNormal, TextField } from '#share';
+import { ButtonNormal, TextField, FormGlobalError } from '#share';
 
 const styles = () => ({
     form: {
@@ -47,6 +47,7 @@ const ChangePassword: React.FC<Props> = ({
             onSubmit={onSubmit}
         >
             <Form>
+                <FormGlobalError />
                 <TextField
                     fullWidth
                     className={classes.form}

@@ -186,11 +186,6 @@ describe('subscription', () => {
             getByRole('button', { name: SUBSCRIPTION_BUTTON_LABEL }),
         );
         await waitFor(() => {
-            expect(getByLabelText(LASSTNAME_LABEL)).toBeInvalid();
-            expect(getByLabelText(FIRSTNAME_LABEL)).toBeInvalid();
-            expect(getByLabelText(EMAIL_LABEL)).toBeInvalid();
-            expect(getByLabelText(PASSWORD_LABEL)).toBeInvalid();
-            expect(getByLabelText(CONFIRM_PASSWORD_LABEL)).toBeInvalid();
             expect(getAllByText(messages.REQUIRED)).toHaveLength(6);
         });
     });

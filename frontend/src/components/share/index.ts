@@ -8,3 +8,4 @@ export { default as PasswordForm } from './PasswordForm';
 export { default as EditField } from '../users/account/tabs/info-perso/edit-field';
 export { default as ShowErrors } from './ShowErrors';
 export { default as Tooltip } from './Tooltip';
+export { default as FormGlobalError } from './form-global-error';

@@ -81,15 +81,14 @@ describe('connexion', () => {
     });
 
     it('should warn required fields', async () => {
-        const { getByRole, getByLabelText, getAllByText } = fixture;
+        const {
+            getByLabelText, getAllByText,
+        } = fixture;
         expect(getByLabelText(EMAIL_LABEL)).toBeRequired();
         expect(getByLabelText(PASSWORD_LABEL)).toBeRequired();
-        fireEvent.click(
-            getByRole('button', { name: CONNEXION }),
-        );
+        fireEvent.blur(getByLabelText(PASSWORD_LABEL));
+        fireEvent.blur(getByLabelText(EMAIL_LABEL));
         await waitFor(() => {
-            expect(getByLabelText(EMAIL_LABEL)).toBeInvalid();
-            expect(getByLabelText(PASSWORD_LABEL)).toBeInvalid();
             expect(getAllByText(messages.REQUIRED)).toHaveLength(2);
         });
     });
@@ -116,18 +115,12 @@ describe('connexion', () => {
     });
 
     it('should warn invalid email', async () => {
-        const { getByLabelText, getByRole, queryByText } = fixture;
+        const { getByLabelText, queryByText } = fixture;
         fireEvent.change(
             getByLabelText(EMAIL_LABEL),
             { target: { value: 'pierreil.fr' } },
         );
-        fireEvent.change(
-            getByLabelText(PASSWORD_LABEL),
-            { target: { value: 'password' } },
-        );
-        fireEvent.click(
-            getByRole('button', { name: CONNEXION }),
-        );
+        fireEvent.blur(getByLabelText(EMAIL_LABEL));
         await waitFor(() => {
             expect(getByLabelText(EMAIL_LABEL)).toBeInvalid();
             expect(queryByText(messages.EMAIL)).toBeInTheDocument();
@@ -170,13 +163,9 @@ describe('connexion', () => {
         });
 
         it('should warn required email', async () => {
-            const {
-                getByRole, queryByText, getByLabelText,
-            } = fixture;
+            const { queryByText, getByLabelText } = fixture;
             expect(getByLabelText(RESET_EMAIL_LABEL)).toBeRequired();
-            fireEvent.click(
-                getByRole('button', { name: /envoyer/i }),
-            );
+            fireEvent.blur(getByLabelText(RESET_EMAIL_LABEL));
             await waitFor(() => {
                 expect(getByLabelText(RESET_EMAIL_LABEL)).toBeInvalid();
                 expect(queryByText(messages.REQUIRED)).toBeInTheDocument();
@@ -184,16 +173,12 @@ describe('connexion', () => {
         });
 
         it('should warn invalid email', async () => {
-            const {
-                getByLabelText, getByRole, queryByText,
-            } = fixture;
+            const { getByLabelText, queryByText } = fixture;
             fireEvent.change(
                 getByLabelText(RESET_EMAIL_LABEL),
                 { target: { value: 'pierreail.fr' } },
             );
-            fireEvent.click(
-                getByRole('button', { name: /envoyer/i }),
-            );
+            fireEvent.blur(getByLabelText(RESET_EMAIL_LABEL));
             await waitFor(() => {
                 expect(getByLabelText(RESET_EMAIL_LABEL)).toBeInvalid();
                 expect(queryByText(messages.EMAIL)).toBeInTheDocument();
