@@ -163,6 +163,8 @@ describe('doctor setting page', () => {
                 },
             );
             expect(screen.queryByRole('alert', { name: 'success' })).toBeInTheDocument();
+            expect(getByRole('button', { name: /enregistrer/i })).toBeDisabled();
+            expect(getAllByLabelText(/activer la journée/i)[0]).not.toBeChecked();
         });
     });
 
@@ -181,5 +183,20 @@ describe('doctor setting page', () => {
             expect(alert).toBeInTheDocument();
             expect(alert).toHaveTextContent(/invalid setting/i);
         });
+    });
+
+    it('should disable time inputs when day is deactivated', () => {
+        const { getAllByLabelText, getByRole } = fixture;
+        expect(getAllByLabelText(/début de la journée/i)[1]).toBeEnabled();
+        expect(getAllByLabelText(/fin de la journée/i)[1]).toBeEnabled();
+        expect(getAllByLabelText(/début de la pause/i)[1]).toBeEnabled();
+        expect(getAllByLabelText(/fin de la pause/i)[1]).toBeEnabled();
+        fireEvent.click(getAllByLabelText(/activer la journée/i)[1]);
+        expect(getAllByLabelText(/activer la journée/i)[1]).not.toBeChecked();
+        expect(getAllByLabelText(/début de la journée/i)[1]).toBeDisabled();
+        expect(getAllByLabelText(/fin de la journée/i)[1]).toBeDisabled();
+        expect(getAllByLabelText(/début de la pause/i)[1]).toBeDisabled();
+        expect(getAllByLabelText(/fin de la pause/i)[1]).toBeDisabled();
+        expect(getByRole('button', { name: /enregistrer/i })).toBeEnabled();
     });
 });

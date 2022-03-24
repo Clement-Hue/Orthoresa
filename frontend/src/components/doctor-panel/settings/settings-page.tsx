@@ -4,15 +4,13 @@ import {
     TableCell, TableContainer, TableHead, TableRow, Switch, TextField,
     Container, Typography,
 } from '@mui/material';
-import {
-    DoctorSetting,
-} from 'types';
+import { DoctorSetting } from 'types';
 import * as api from 'api';
 import { ButtonNormal } from 'components/share/Buttons';
 import { Theme } from '@mui/material/styles';
 import { makeStyles } from '@mui/styles';
 import { FormHandler } from 'utils';
-import { Form } from 'formik';
+import { Form, FormikHelpers } from 'formik';
 import { useAlertSnackbar } from 'components/share/alert-snackbar';
 import { formatServError } from 'helper';
 
@@ -51,10 +49,11 @@ const SettingsPage: React.FC<{}> = () => {
         })();
     }, []);
 
-    const onSubmit = async (data: DoctorSetting) => {
+    const onSubmit = async (data: DoctorSetting, helper: FormikHelpers<DoctorSetting>) => {
         try {
             await api.updateDoctorSetting(data);
             alertMessage('success');
+            helper.resetForm({ values: data });
         } catch (err) {
             alertMessage('error', formatServError(err));
         }
@@ -67,7 +66,9 @@ const SettingsPage: React.FC<{}> = () => {
             </Typography>
             {values && (
                 <FormHandler initialValues={values} onSubmit={onSubmit}>
-                    {({ getFieldProps, values: formValues }) => (
+                    {({
+                        getFieldProps, values: formValues,
+                    }) => (
                         <Form>
                             <TextField
                                 id="select-openWeek"
@@ -100,7 +101,7 @@ const SettingsPage: React.FC<{}> = () => {
                                     </TableHead>
                                     <TableBody>
                                         <TableRow>
-                                            {values?.days.map((day, index) => (
+                                            {formValues?.days.map((day, index) => (
                                                 <TableCell key={day.id}>
                                                     <Switch
                                                         id={`activate-${day.id}`}
@@ -117,7 +118,7 @@ const SettingsPage: React.FC<{}> = () => {
                                             ))}
                                         </TableRow>
                                         <TableRow>
-                                            {values?.days.map((day, index) => (
+                                            {formValues?.days.map((day, index) => (
                                                 <TableCell key={day.id}>
                                                     <TextField
                                                         disabled={!day.activate}
@@ -134,7 +135,7 @@ const SettingsPage: React.FC<{}> = () => {
                                             ))}
                                         </TableRow>
                                         <TableRow>
-                                            {values?.days.map((day, index) => (
+                                            {formValues?.days.map((day, index) => (
                                                 <TableCell key={day.id}>
                                                     <TextField
                                                         disabled={!day.activate}
@@ -150,7 +151,7 @@ const SettingsPage: React.FC<{}> = () => {
                                             ))}
                                         </TableRow>
                                         <TableRow>
-                                            {values?.days.map((day, index) => (
+                                            {formValues?.days.map((day, index) => (
                                                 <TableCell key={day.id}>
                                                     <TextField
                                                         disabled={!day.activate}
@@ -166,7 +167,7 @@ const SettingsPage: React.FC<{}> = () => {
                                             ))}
                                         </TableRow>
                                         <TableRow>
-                                            {values?.days.map((day, index) => (
+                                            {formValues?.days.map((day, index) => (
                                                 <TableCell key={day.id}>
                                                     <TextField
                                                         disabled={!day.activate}
