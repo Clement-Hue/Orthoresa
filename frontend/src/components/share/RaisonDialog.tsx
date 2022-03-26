@@ -3,7 +3,7 @@ import {
     Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, Input,
 } from '@mui/material';
 import { ChangeEvent } from 'types';
-import { ButtonDelete, ButtonNormal } from './Buttons';
+import { ButtonDelete, ButtonNormal } from 'components/share/button';
 import ShowErrors from './ShowErrors';
 
 const RaisonDialog: React.FC<Props> = ({

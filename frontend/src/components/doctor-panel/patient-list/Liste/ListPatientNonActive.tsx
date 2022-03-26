@@ -2,10 +2,10 @@ import React from 'react';
 import {
     Button, Table, TableBody, TableCell, TableContainer, CircularProgress, TableHead, TableRow,
 } from '@mui/material';
-import { withStyles } from '@mui/styles';
+import { makeStyles, withStyles } from '@mui/styles';
 import { Patient } from 'types';
 
-const styles = () => ({
+const useStyles = makeStyles(() => ({
     activeButton: {
         color: '#006600',
     },
@@ -24,7 +24,7 @@ const styles = () => ({
         marginTop: 10,
         marginBottom: 10,
     },
-});
+}));
 
 const TitleCell = withStyles(() => ({
     root: {
@@ -33,54 +33,56 @@ const TitleCell = withStyles(() => ({
 }))(TableCell);
 
 const ListPatientNonActive: React.FC<Props> = ({
-    classes, listPatient, activatedPatientId, loading, handleDeletePatient,
+    listPatient, activatedPatientId, loading, handleDeletePatient,
     activePatient,
-}) => (
-    <TableContainer className={classes.tableNonActive}>
-        <Table size="small" aria-label="liste-Patient-nonActive">
-            <TableHead>
-                <TableRow className={classes.rowTitle}>
-                    <TitleCell colSpan={3}>Liste des patients non activés</TitleCell>
-                </TableRow>
-            </TableHead>
-            <TableBody>
-                {listPatient.map((patient) => (
-                    !patient.isActive && (
-                        <TableRow className={classes.tableRow} key={patient.id}>
-                            <TableCell style={{ width: '60%' }}>
-                                {patient.pseudo}
-                            </TableCell>
-                            <TableCell style={{ textAlign: 'center' }}>
-                                {(activatedPatientId === patient.id && loading)
-                                    ? <CircularProgress size={20} />
-                                    : (
-                                        <Button
-                                            className={classes.activeButton}
-                                            onClick={() => activePatient(patient.id)}
-                                        >
-                                            Accepter
-                                        </Button>
-                                    )}
-                            </TableCell>
-                            <TableCell>
-                                <Button
-                                    color="secondary"
-                                    onClick={
-                                        () => handleDeletePatient(patient.id, true)
-                                    }
-                                >
-                                    Refuser
-                                </Button>
-                            </TableCell>
-                        </TableRow>
-                    )
-                ))}
-            </TableBody>
-        </Table>
-    </TableContainer>
-);
+}) => {
+    const classes = useStyles();
+    return (
+        <TableContainer className={classes.tableNonActive}>
+            <Table size="small" aria-label="liste-Patient-nonActive">
+                <TableHead>
+                    <TableRow className={classes.rowTitle}>
+                        <TitleCell colSpan={3}>Liste des patients non activés</TitleCell>
+                    </TableRow>
+                </TableHead>
+                <TableBody>
+                    {listPatient.map((patient) => (
+                        !patient.isActive && (
+                            <TableRow className={classes.tableRow} key={patient.id}>
+                                <TableCell style={{ width: '60%' }}>
+                                    {patient.pseudo}
+                                </TableCell>
+                                <TableCell style={{ textAlign: 'center' }}>
+                                    {(activatedPatientId === patient.id && loading)
+                                        ? <CircularProgress size={20} />
+                                        : (
+                                            <Button
+                                                className={classes.activeButton}
+                                                onClick={() => activePatient(patient.id)}
+                                            >
+                                                Accepter
+                                            </Button>
+                                        )}
+                                </TableCell>
+                                <TableCell>
+                                    <Button
+                                        color="secondary"
+                                        onClick={
+                                            () => handleDeletePatient(patient.id, true)
+                                        }
+                                    >
+                                        Refuser
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                        )
+                    ))}
+                </TableBody>
+            </Table>
+        </TableContainer>
+    );
+};
 interface Props {
-    classes: { [key:string]: string },
     listPatient: Patient[],
     activePatient: (patientId: number) => Promise<void>,
     handleDeletePatient: (patientId: number, refused: boolean) => void,
@@ -88,4 +90,4 @@ interface Props {
     loading?: boolean
 }
 
-export default withStyles(styles)(ListPatientNonActive);
+export default ListPatientNonActive;

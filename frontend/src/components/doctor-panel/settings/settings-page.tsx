@@ -6,7 +6,7 @@ import {
 } from '@mui/material';
 import { DoctorSetting } from 'types';
 import * as api from 'api';
-import { ButtonNormal } from 'components/share/Buttons';
+import { Button } from 'components/share/button';
 import { Theme } from '@mui/material/styles';
 import { makeStyles } from '@mui/styles';
 import { FormHandler } from 'utils';
@@ -186,10 +186,9 @@ const SettingsPage: React.FC<{}> = () => {
                                     </TableBody>
                                 </Table>
                             </TableContainer>
-                            <ButtonNormal>
+                            <Button color="primary">
                                 Enregistrer
-                            </ButtonNormal>
-
+                            </Button>
                         </Form>
                     )}
                 </FormHandler>

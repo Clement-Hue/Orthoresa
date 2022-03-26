@@ -10,8 +10,8 @@ import {
 import * as api from 'api';
 import { Feedback, ConfirmDialog } from 'components/share';
 import { formatServError } from 'helper';
-import AddPatientContainer from './AddPatient';
-import { ListPatientActive, ListPatientNonActive } from './Liste';
+import AddPatientContainer from 'components/doctor-panel/patient-list/AddPatient';
+import { ListPatientActive, ListPatientNonActive } from 'components/doctor-panel/patient-list/Liste';
 
 class ListPatientPage extends Component<Props, State> {
     constructor(props: Props) {

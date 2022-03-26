@@ -32,7 +32,6 @@ const useStyles = makeStyles((theme: Theme) => ({
             duration: theme.transitions.duration.leavingScreen,
         }),
         zIndex: 1000,
-        backgroundColor: '#FF7F50',
     },
     appBarShift: {
         width: `calc(100% - ${DRAWER_WIDTH}px)`,
@@ -60,7 +59,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     },
     drawerPaper: {
         width: DRAWER_WIDTH,
-        backgroundColor: '#984141',
+        backgroundColor: theme.palette.secondary.main,
         color: 'white',
     },
     drawerHeader: {

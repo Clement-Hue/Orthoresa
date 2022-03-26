@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
-    Button, Checkbox, DialogActions,
+    Checkbox, DialogActions,
     DialogContent, DialogTitle, FormControlLabel,
-    InputAdornment, MenuItem,
+    InputAdornment, MenuItem, Button as MuiButton,
 } from '@mui/material';
 import {
     Lock, Mail, Person, Phone,
@@ -16,7 +16,7 @@ import routes from 'routes';
 import FormGlobalError from 'components/share/form-global-error';
 import { FormHandler, messages, Yup } from 'utils';
 import { makeStyles } from '@mui/styles';
-import { ButtonNormal, TextField } from '#share';
+import { Button, TextField } from '#share';
 
 const useStyles = makeStyles(() => ({
     input: {
@@ -70,6 +70,7 @@ const SubscriptionDialog: React.FC<Props> = ({
         await api.registration(data, userType === 'Doctor');
         success?.();
     };
+
     return (
         <>
             <DialogTitle>
@@ -79,12 +80,13 @@ const SubscriptionDialog: React.FC<Props> = ({
                         <span id="doctor-subscribe">
                             Vous êtes orthophoniste ?
                         </span>
-                        <Button
+                        <MuiButton
                             aria-labelledby="doctor-subscribe"
                             onClick={() => setUserType('Doctor')}
+                            variant="text"
                         >
                             cliquez ici
-                        </Button>
+                        </MuiButton>
                     </div>
                 )}
             </DialogTitle>
@@ -216,9 +218,9 @@ const SubscriptionDialog: React.FC<Props> = ({
                         />
                     </DialogContent>
                     <DialogActions className={classes.dialogActions}>
-                        <ButtonNormal disabled={!cgu}>
+                        <Button disabled={!cgu}>
                             S'enregistrer
-                        </ButtonNormal>
+                        </Button>
                     </DialogActions>
                 </Form>
             </FormHandler>

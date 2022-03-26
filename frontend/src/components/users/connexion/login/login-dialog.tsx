@@ -1,13 +1,13 @@
 import React from 'react';
 import { useHistory } from 'react-router-dom';
 import {
-    Button, DialogActions, DialogContent, DialogContentText, DialogTitle,
-    InputAdornment,
+    DialogActions, DialogContent, DialogContentText, DialogTitle,
+    InputAdornment, Button as MuiButton,
 } from '@mui/material';
 import { AccountCircle, Mail } from '@mui/icons-material';
 import { Form } from 'formik';
 import { useAppDispatch } from 'store';
-import { ButtonNormal } from 'components/share/Buttons';
+import { Button } from 'components/share/button';
 import routes from 'routes';
 import { LoginDialogType } from 'components/users/connexion/login-dialog-container';
 import FormGlobalError from 'components/share/form-global-error';
@@ -98,19 +98,20 @@ const LoginDialog: React.FC<Props> = ({
                             <span id="reset-password">
                                 Mot de passe oublié ?
                             </span>
-                            <Button
+                            <MuiButton
                                 aria-labelledby="reset-password"
+                                variant="text"
                                 onClick={() => changeDialog(LoginDialogType.RESET_PASSWORD)}
                             >
                                 cliquez ici
-                            </Button>
+                            </MuiButton>
                         </DialogContentText>
                     </DialogContent>
 
                     <DialogActions className={classes.dialogActions}>
-                        <ButtonNormal>
+                        <Button>
                             Connexion
-                        </ButtonNormal>
+                        </Button>
                     </DialogActions>
                 </Form>
             </FormHandler>

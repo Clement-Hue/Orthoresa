@@ -1,45 +1,49 @@
 import React, { useContext } from 'react';
 import { withStyles } from '@mui/styles';
 import {
-    CircularProgress, Button,
+    CircularProgress, Button as MuiButton, ButtonProps,
 } from '@mui/material';
 import { FormikContext } from 'formik';
 import Tooltip from './Tooltip';
 
-const MyButton: React.FC<Props> = ({
+const Button: React.FC<Props> = ({
     classes, onClick, tooltip = '', loading, disabled, children,
+    ...props
 }) => {
     const formikContext = useContext(FormikContext);
     const isLoading = loading === undefined && formikContext ? formikContext.isSubmitting : loading;
     const disabling = disabled === undefined && formikContext ? !(formikContext.dirty
         && formikContext.isValid) : disabled;
+    const sx = { borderRadius: 15 };
     return (isLoading) ? (
-        <Button classes={classes} variant="contained" disabled>
+        <MuiButton sx={sx} classes={classes} variant="contained" disabled>
             <CircularProgress size={24} />
             Chargement...
-        </Button>
+        </MuiButton>
     ) : (
         <Tooltip
             arrow
             title={tooltip}
             placement="top"
         >
-            <Button
+            <MuiButton
                 type={onClick ? 'button' : 'submit'}
                 classes={classes}
                 disabled={disabling}
                 variant="contained"
                 onClick={onClick}
+                sx={sx}
+                {...props}
             >
                 {children}
-            </Button>
+            </MuiButton>
         </Tooltip>
     );
 };
 
-interface Props {
+interface Props extends ButtonProps {
     onClick?: ((event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void),
-    classes: { [key:string]: string }
+    classes?: { [key:string]: string }
     disabled?: boolean,
     loading?: boolean,
     tooltip?: string | React.ReactElement
@@ -48,7 +52,6 @@ interface Props {
 const ButtonNormal = withStyles({
     root: {
         backgroundColor: '#cc7000',
-        borderRadius: 15,
         '&:disabled': {
             backgroundColor: '#e8af64',
         },
@@ -56,12 +59,11 @@ const ButtonNormal = withStyles({
             backgroundColor: '#ffa333',
         },
     },
-})(MyButton);
+})(Button);
 
 const ButtonDelete = withStyles({
     root: {
         backgroundColor: '#ff4d4d',
-        borderRadius: 15,
         '&:disabled': {
             backgroundColor: '#ff9999',
         },
@@ -69,12 +71,11 @@ const ButtonDelete = withStyles({
             backgroundColor: '#ff9999',
         },
     },
-})(MyButton);
+})(Button);
 
 const ButtonLight = withStyles({
     root: {
         backgroundColor: '#ffb366',
-        borderRadius: 15,
         '&:disabled': {
             backgroundColor: '#ffd9b3',
         },
@@ -82,10 +83,11 @@ const ButtonLight = withStyles({
             backgroundColor: '#ffcc99',
         },
     },
-})(MyButton);
+})(Button);
 
 export {
     ButtonNormal,
     ButtonDelete,
     ButtonLight,
+    Button,
 };

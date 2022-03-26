@@ -1,4 +1,4 @@
-export * from './Buttons';
+export * from 'components/share/button';
 export { default as TextField } from './text-field';
 export { default as UserForm } from './UserForm';
 export { default as Feedback } from './Feedback';

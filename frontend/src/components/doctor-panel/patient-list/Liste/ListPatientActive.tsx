@@ -2,14 +2,15 @@ import React from 'react';
 import {
     Slider, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
 } from '@mui/material';
-import { withStyles } from '@mui/styles';
+import { makeStyles, withStyles } from '@mui/styles';
 import moment from 'moment';
 import { Patient } from 'types';
+import { Theme } from '@mui/material/styles';
 import { EditField, ButtonDelete } from '#share';
 
-const styles = () => ({
+const useStyles = makeStyles((theme: Theme) => ({
     rowTitle: {
-        backgroundColor: '#e99b63',
+        backgroundColor: theme.palette.primary.light,
     },
     tableRow: {
         '&:nth-of-type(odd)': {
@@ -23,7 +24,7 @@ const styles = () => ({
         minWidth: 150,
         color: '#a95747',
     },
-});
+}));
 
 const TitleCell = withStyles(() => ({
     root: {
@@ -34,9 +35,10 @@ const TitleCell = withStyles(() => ({
 const valuetext = (value: number) => `${value}m`;
 
 const ListPatientActive: React.FC<Props> = ({
-    classes, listPatient, handleDeletePatient, changePatientRdvDuration,
+    listPatient, handleDeletePatient, changePatientRdvDuration,
     changePatientPseudo,
 }) => {
+    const classes = useStyles();
     const marks = [{ value: 30, label: '30min' }, { value: 60, label: '1h' }, { value: 90, label: '1h30' },
         { value: 120, label: '2h' },
     ];
@@ -105,7 +107,6 @@ const ListPatientActive: React.FC<Props> = ({
 };
 
 interface Props {
-    classes : {[key:string] : string },
     listPatient: Patient[],
     changePatientRdvDuration: (
         patientId: number, e: React.ChangeEvent<{}>, value: number) => void,
@@ -113,4 +114,4 @@ interface Props {
     changePatientPseudo: (value: string, patientId: string) => void,
 }
 
-export default withStyles(styles)(ListPatientActive);
+export default ListPatientActive;

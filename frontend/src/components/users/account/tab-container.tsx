@@ -9,7 +9,6 @@ import { withStyles } from '@mui/styles';
 
 const Mytab = withStyles({
     root: {
-        maxWidth: 100,
         fontSize: 12,
     },
     selected: {
@@ -44,12 +43,11 @@ const TabContainer: React.FC<Props> = ({
                 value={tabValue}
                 onChange={(e, tab) => setTabValue(tab)}
                 aria-label="tab compte"
-                centered
             >
-                <Mytab icon={<Info fontSize="small" />} label="Informations personnelles" />
+                <Mytab icon={<Info fontSize="small" />} label="Information personnelles" />
                 <Mytab icon={<Lock fontSize="small" />} label="Changer de mot de passe" />
             </Tabs>
-            <Grid xs={7} item>
+            <Grid xs={6} item>
 
                 <TabPanel value={tabValue} index={0}>
                     {tab1}

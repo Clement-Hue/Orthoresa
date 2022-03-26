@@ -3,7 +3,7 @@ import {
     fireEvent, render, RenderResult, waitFor,
 } from '@testing-library/react';
 import { Form } from 'formik';
-import { ButtonNormal } from 'components/share/Buttons';
+import { ButtonNormal } from 'components/share/button';
 import FormGlobalError from 'components/share/form-global-error';
 import { FormHandler } from 'utils';
 import { messages, Yup } from 'utils/validations';

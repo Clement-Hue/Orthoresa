@@ -44,14 +44,14 @@ const EditField: React.FC<Props> = ({
         setEdit(false);
     }
 
-    const onClick = () => {
-        editing();
+    const onClick = async () => {
+        await editing();
     };
 
     const onKeyPress = async (e: React.KeyboardEvent<HTMLTableHeaderCellElement>) => {
         if (e.key === 'Enter') {
             e.preventDefault();
-            editing();
+            await editing();
         }
     };
 

@@ -10,7 +10,7 @@ import * as api from 'api';
 import routes from 'routes';
 import { ConnexionContainer } from 'components/users';
 import { messages } from 'utils';
-import { UserType } from '../../../types';
+import { UserType } from 'types';
 
 const EMAIL_LABEL = /adresse email/i;
 const PASSWORD_LABEL = /^mot de passe \*$/i;
@@ -128,10 +128,14 @@ describe('connexion', () => {
     });
 
     describe('reset password', () => {
-        beforeEach(() => {
+        beforeEach(async () => {
+            const { queryByLabelText, getByLabelText } = fixture;
             fireEvent.click(
-                fixture.getByLabelText(/mot de passe oublié/i),
+                getByLabelText(/mot de passe oublié/i),
             );
+            await waitFor(() => {
+                expect(queryByLabelText(RESET_EMAIL_LABEL)).toBeInTheDocument();
+            });
         });
 
         it('should not have connexion tab', () => {

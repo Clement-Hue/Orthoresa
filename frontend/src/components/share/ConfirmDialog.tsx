@@ -7,7 +7,7 @@ import {
     DialogContentText,
     DialogTitle,
 } from '@mui/material';
-import { ButtonDelete } from './Buttons';
+import { ButtonDelete } from 'components/share/button';
 
 const ConfirmDialog: React.FC<Props> = ({
     show, handleClose, handleConfirm, title, children, buttonText,

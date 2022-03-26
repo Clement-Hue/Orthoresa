@@ -6,14 +6,14 @@ import * as api from 'api';
 import { useAlertSnackbar } from 'components/share/alert-snackbar';
 import { FormHandler, messages } from 'utils';
 import { Yup } from 'utils/validations';
-import { withStyles } from '@mui/styles';
-import { ButtonNormal, TextField, FormGlobalError } from '#share';
+import { makeStyles } from '@mui/styles';
+import { Button, TextField, FormGlobalError } from '#share';
 
-const styles = () => ({
+const useStyles = makeStyles(() => ({
     form: {
         maxWidth: '60%',
     },
-});
+}));
 
 const initValues = {
     oldPassword: '',
@@ -27,10 +27,9 @@ const schema = Yup.object().shape({
     confirmPassword: Yup.string().required().match('password', messages.PASSWORD_MISMATCH),
 });
 
-const ChangePassword: React.FC<Props> = ({
-    classes,
-}) => {
+const ChangePassword: React.FC = () => {
     const { alertMessage } = useAlertSnackbar();
+    const classes = useStyles();
     const onSubmit = async (
         { oldPassword, password }: typeof initValues,
         formikHelpers: FormikHelpers<any>,
@@ -98,17 +97,13 @@ const ChangePassword: React.FC<Props> = ({
                 />
 
                 <div>
-                    <ButtonNormal>
+                    <Button>
                         Enregistrer
-                    </ButtonNormal>
+                    </Button>
                 </div>
             </Form>
         </FormHandler>
     );
 };
 
-interface Props {
-    classes: {[key:string]: string}
-}
-
-export default withStyles(styles)(ChangePassword);
+export default ChangePassword;

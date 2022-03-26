@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 import moment from 'moment';
 import { Reservation } from 'types';
-import { ButtonDelete } from 'components/share/Buttons';
+import { ButtonDelete } from 'components/share/button';
 
 const styles = () => ({
     tableRow: {

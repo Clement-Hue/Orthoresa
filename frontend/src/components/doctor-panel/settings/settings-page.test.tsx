@@ -185,18 +185,20 @@ describe('doctor setting page', () => {
         });
     });
 
-    it('should disable time inputs when day is deactivated', () => {
+    it('should disable time inputs when day is deactivated', async () => {
         const { getAllByLabelText, getByRole } = fixture;
         expect(getAllByLabelText(/début de la journée/i)[1]).toBeEnabled();
         expect(getAllByLabelText(/fin de la journée/i)[1]).toBeEnabled();
         expect(getAllByLabelText(/début de la pause/i)[1]).toBeEnabled();
         expect(getAllByLabelText(/fin de la pause/i)[1]).toBeEnabled();
         fireEvent.click(getAllByLabelText(/activer la journée/i)[1]);
-        expect(getAllByLabelText(/activer la journée/i)[1]).not.toBeChecked();
-        expect(getAllByLabelText(/début de la journée/i)[1]).toBeDisabled();
-        expect(getAllByLabelText(/fin de la journée/i)[1]).toBeDisabled();
-        expect(getAllByLabelText(/début de la pause/i)[1]).toBeDisabled();
-        expect(getAllByLabelText(/fin de la pause/i)[1]).toBeDisabled();
-        expect(getByRole('button', { name: /enregistrer/i })).toBeEnabled();
+        await waitFor(() => {
+            expect(getAllByLabelText(/activer la journée/i)[1]).not.toBeChecked();
+            expect(getAllByLabelText(/début de la journée/i)[1]).toBeDisabled();
+            expect(getAllByLabelText(/fin de la journée/i)[1]).toBeDisabled();
+            expect(getAllByLabelText(/début de la pause/i)[1]).toBeDisabled();
+            expect(getAllByLabelText(/fin de la pause/i)[1]).toBeDisabled();
+            expect(getByRole('button', { name: /enregistrer/i })).toBeEnabled();
+        });
     });
 });

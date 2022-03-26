@@ -1,6 +1,6 @@
 import React from 'react';
 import { Typography } from '@mui/material';
-import { ButtonNormal } from 'components/share/Buttons';
+import { ButtonNormal } from 'components/share/button';
 
 const SuccessMessage: React.FC<Props> = ({
     classes, handleClose,

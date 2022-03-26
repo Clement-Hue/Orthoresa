@@ -3,7 +3,7 @@ import {
     CircularProgress,
     Typography,
 } from '@mui/material';
-import { ButtonNormal } from 'components/share/Buttons';
+import { ButtonNormal } from 'components/share/button';
 
 const Validation: React.FC<Props> = ({
     classes, date, loading = false, handleValidation,
