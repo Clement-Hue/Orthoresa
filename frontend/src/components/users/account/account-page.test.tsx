@@ -3,7 +3,7 @@ import {
     fireEvent, RenderResult, screen, waitFor, within,
 } from '@testing-library/react';
 import { Router } from 'react-router-dom';
-import { mockServError, renderWithStore } from 'test-utils';
+import { mockServError, render } from 'test-utils';
 import { createMemoryHistory, MemoryHistory } from 'history';
 import { mocked } from 'jest-mock';
 import { RegistrationData } from 'types';
@@ -34,7 +34,7 @@ describe('test account page', () => {
         mockApi.updateUser.mockImplementation((args) => Promise.resolve(
             { ...args, isActive: true, id: 1 },
         ));
-        fixture = renderWithStore(
+        fixture = render(
             <ThemeProvider theme={createTheme()}>
                 <Router history={history}>
                     <AlertSnackbarProvder>

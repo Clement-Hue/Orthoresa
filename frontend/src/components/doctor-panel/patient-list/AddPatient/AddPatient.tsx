@@ -5,9 +5,8 @@ import {
 } from '@mui/material';
 import { Face } from '@mui/icons-material';
 import { ErrorUser, UserField, ChangeEvent } from 'types';
-import { UserForm } from 'components/share';
-import { Button } from 'components/share/button';
 import { EMAIL_ALERTE } from 'helper';
+import { Tooltip, UserForm, Button } from '#share';
 
 const useStyles = makeStyles(() => ({
     dialogPaper: {
@@ -54,12 +53,13 @@ const AddPatient: React.FC<Props> = ({
                 </DialogContent>
                 <DialogActions>
                     <div className="col text-muted">{EMAIL_ALERTE}</div>
-                    <Button
-                        loading={loading}
-                        tooltip="Le Patient recevra un mot de passe aléatoire"
-                    >
-                        Ajouter
-                    </Button>
+                    <Tooltip title="Le Patient recevra un mot de passe aléatoire">
+                        <Button
+                            loading={loading}
+                        >
+                            Ajouter
+                        </Button>
+                    </Tooltip>
                 </DialogActions>
             </form>
         </Dialog>

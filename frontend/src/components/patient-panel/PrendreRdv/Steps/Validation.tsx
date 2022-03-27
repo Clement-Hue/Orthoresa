@@ -3,7 +3,7 @@ import {
     CircularProgress,
     Typography,
 } from '@mui/material';
-import { ButtonNormal } from 'components/share/button';
+import { Button } from '#share';
 
 const Validation: React.FC<Props> = ({
     classes, date, loading = false, handleValidation,
@@ -21,11 +21,11 @@ const Validation: React.FC<Props> = ({
             </Typography>
         )}
         <div className={classes.center}>
-            <ButtonNormal
+            <Button
                 onClick={handleValidation}
             >
                 Valider
-            </ButtonNormal>
+            </Button>
         </div>
     </>
 );

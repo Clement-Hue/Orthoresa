@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 import moment from 'moment';
 import { Reservation } from 'types';
-import { ButtonDelete } from 'components/share/button';
+import { Button } from '#share';
 
 const styles = () => ({
     tableRow: {
@@ -56,11 +56,12 @@ const ListRdv: React.FC<Props> = ({
                                     ) }
                             </TableCell>
                             <TableCell>
-                                <ButtonDelete
+                                <Button
+                                    color="error"
                                     onClick={() => handleDeleteRdv(rdv.id, rdv.confirm)}
                                 >
                                     Annuler
-                                </ButtonDelete>
+                                </Button>
                             </TableCell>
                         </TableRow>
                     ))}

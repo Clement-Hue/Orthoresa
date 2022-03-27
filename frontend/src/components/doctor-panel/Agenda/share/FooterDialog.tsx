@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Grid, TextField } from '@mui/material';
-import { ButtonNormal, ButtonDelete, ButtonLight } from '#share';
+import {
+    Tooltip, Button,
+} from '#share';
 
 const FooterDialog: React.FC<Props> = ({
     handleMainButton, handleDelete, tooltips = [], loading, buttonText,
@@ -9,32 +11,36 @@ const FooterDialog: React.FC<Props> = ({
     const [nbRenew, setNbRenew] = useState(1);
     if (buttonText.length === 1) {
         return (
-            <ButtonNormal
-                loading={loading}
-                tooltip={tooltips[0]}
-                onClick={handleMainButton}
-            >
-                {buttonText[0]}
-            </ButtonNormal>
+            <Tooltip title={tooltips[0]}>
+                <Button
+                    loading={loading}
+                    onClick={handleMainButton}
+                >
+                    {buttonText[0]}
+                </Button>
+            </Tooltip>
         );
     }
     if (buttonText.length === 2) {
         return (
             <Grid container justifyContent="space-between">
-                <ButtonDelete
-                    tooltip={tooltips[0]}
-                    onClick={handleDelete}
-                >
-                    {buttonText[0]}
-                </ButtonDelete>
+                <Tooltip title={tooltips[0]}>
+                    <Button
+                        color="error"
+                        onClick={handleDelete}
+                    >
+                        {buttonText[0]}
+                    </Button>
+                </Tooltip>
 
-                <ButtonNormal
-                    loading={loading}
-                    tooltip={tooltips[1]}
-                    onClick={handleMainButton}
-                >
-                    {buttonText[1]}
-                </ButtonNormal>
+                <Tooltip title={tooltips[1]}>
+                    <Button
+                        loading={loading}
+                        onClick={handleMainButton}
+                    >
+                        {buttonText[1]}
+                    </Button>
+                </Tooltip>
 
             </Grid>
         );
@@ -42,22 +48,26 @@ const FooterDialog: React.FC<Props> = ({
     if (buttonText.length === 3) {
         return (
             <Grid container justifyContent="space-between">
-                <ButtonDelete
-                    tooltip={tooltips[0]}
-                    onClick={handleDelete}
-                >
-                    {buttonText[0]}
-                </ButtonDelete>
+                <Tooltip title={tooltips[0]}>
+                    <Button
+                        color="error"
+                        onClick={handleDelete}
+                    >
+                        {buttonText[0]}
+                    </Button>
+                </Tooltip>
 
                 {handleExtraButton
                    && (
                        <>
-                           <ButtonLight
-                               onClick={() => handleExtraButton(nbRenew)}
-                               tooltip={tooltips[1]}
-                           >
-                               {buttonText[1]}
-                           </ButtonLight>
+                           <Tooltip title={tooltips[1]}>
+                               <Button
+                                   color="secondary"
+                                   onClick={() => handleExtraButton(nbRenew)}
+                               >
+                                   {buttonText[1]}
+                               </Button>
+                           </Tooltip>
                            <TextField
                                type="number"
                                InputProps={{ inputProps: { min: 1, max: 12 } }}
@@ -68,13 +78,14 @@ const FooterDialog: React.FC<Props> = ({
                        </>
                    )}
 
-                <ButtonNormal
-                    loading={loading}
-                    tooltip={tooltips[2]}
-                    onClick={handleMainButton}
-                >
-                    {buttonText[2]}
-                </ButtonNormal>
+                <Tooltip title={tooltips[2]}>
+                    <Button
+                        loading={loading}
+                        onClick={handleMainButton}
+                    >
+                        {buttonText[2]}
+                    </Button>
+                </Tooltip>
             </Grid>
         );
     }

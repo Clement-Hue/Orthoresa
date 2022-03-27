@@ -6,7 +6,7 @@ import { makeStyles, withStyles } from '@mui/styles';
 import moment from 'moment';
 import { Patient } from 'types';
 import { Theme } from '@mui/material/styles';
-import { EditField, ButtonDelete } from '#share';
+import { EditField, Button } from '#share';
 
 const useStyles = makeStyles((theme: Theme) => ({
     tableRow: {
@@ -86,13 +86,14 @@ const ListPatientActive: React.FC<Props> = ({
                                     />
                                 </TableCell>
                                 <TableCell>
-                                    <ButtonDelete
+                                    <Button
+                                        color="error"
                                         onClick={
                                             () => handleDeletePatient(patient.id, false)
                                         }
                                     >
                                         Supprimer
-                                    </ButtonDelete>
+                                    </Button>
                                 </TableCell>
                             </TableRow>
                         )

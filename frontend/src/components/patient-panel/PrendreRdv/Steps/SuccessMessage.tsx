@@ -1,6 +1,6 @@
 import React from 'react';
 import { Typography } from '@mui/material';
-import { ButtonNormal } from 'components/share/button';
+import { Button } from '#share';
 
 const SuccessMessage: React.FC<Props> = ({
     classes, handleClose,
@@ -12,9 +12,9 @@ const SuccessMessage: React.FC<Props> = ({
             aura confirmé le rendez-vous
         </Typography>
         <div className={classes.center}>
-            <ButtonNormal onClick={handleClose}>
+            <Button onClick={handleClose}>
                 Fermer
-            </ButtonNormal>
+            </Button>
         </div>
     </>
 );

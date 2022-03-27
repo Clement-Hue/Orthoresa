@@ -7,23 +7,12 @@ import {
 import { AccountCircle, Mail } from '@mui/icons-material';
 import { Form } from 'formik';
 import { useAppDispatch } from 'store';
-import { Button } from 'components/share/button';
 import routes from 'routes';
 import { LoginDialogType } from 'components/users/connexion/login-dialog-container';
 import FormGlobalError from 'components/share/form-global-error';
 import { FormHandler, Yup } from 'utils';
-import { makeStyles } from '@mui/styles';
+import { Button, TextField } from '#share';
 import * as actionsAuth from '#actions/auth';
-import { TextField } from '#share';
-
-const useStyles = makeStyles(() => ({
-    dialogActions: {
-        justifyContent: 'center',
-    },
-    accountIcon: {
-        fontSize: 40,
-    },
-}));
 
 const initValues = {
     email: '', password: '',
@@ -37,7 +26,6 @@ const schema = Yup.object().shape({
 const LoginDialog: React.FC<Props> = ({
     changeDialog,
 }) => {
-    const classes = useStyles();
     const history = useHistory();
     const dispatch = useAppDispatch();
     const authLogin = (email: string, password: string) => dispatch(
@@ -53,7 +41,7 @@ const LoginDialog: React.FC<Props> = ({
     return (
         <>
             <DialogTitle>
-                <AccountCircle className={classes.accountIcon} />
+                <AccountCircle fontSize="large" />
                 Connexion
             </DialogTitle>
             <FormHandler
@@ -108,7 +96,7 @@ const LoginDialog: React.FC<Props> = ({
                         </DialogContentText>
                     </DialogContent>
 
-                    <DialogActions className={classes.dialogActions}>
+                    <DialogActions sx={{ justifyContent: 'center' }}>
                         <Button>
                             Connexion
                         </Button>

@@ -6,7 +6,7 @@ import {
 import { withStyles } from '@mui/styles';
 import { ErrorRdv, RdvData, Patient } from 'types';
 import { EMAIL_ALERTE } from 'helper';
-import { ShowErrors, ButtonNormal } from '#share';
+import { ShowErrors, Button } from '#share';
 
 const styles = () => ({
     input: {
@@ -100,11 +100,11 @@ const RendezVousForm: React.FC<Props> = ({
         </DialogContent>
         <DialogActions>
             {alertMail && <div className="col text-muted">{EMAIL_ALERTE}</div>}
-            <ButtonNormal
+            <Button
                 loading={loading}
             >
                 {buttonText}
-            </ButtonNormal>
+            </Button>
         </DialogActions>
     </form>
 );

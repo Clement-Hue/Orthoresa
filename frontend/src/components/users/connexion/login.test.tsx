@@ -3,7 +3,7 @@ import {
     fireEvent, RenderResult, waitFor,
 } from '@testing-library/react';
 import { Router } from 'react-router-dom';
-import { mockServError, renderWithStore } from 'test-utils';
+import { mockServError, render } from 'test-utils';
 import { createMemoryHistory, MemoryHistory } from 'history';
 import { mocked } from 'jest-mock';
 import * as api from 'api';
@@ -31,7 +31,7 @@ describe('connexion', () => {
 
     beforeEach(() => {
         history = createMemoryHistory();
-        fixture = renderWithStore(
+        fixture = render(
             <Router history={history}>
                 <ConnexionContainer />
             </Router>,

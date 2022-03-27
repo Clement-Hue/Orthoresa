@@ -5,7 +5,7 @@ import {
 import { Form } from 'formik';
 import * as api from 'api';
 import { FormHandler, Yup } from 'utils';
-import { ButtonNormal, TextField } from '#share';
+import { Button, TextField } from '#share';
 
 enum Item {
     FORM = 'form',
@@ -45,9 +45,9 @@ const ResetPasswordForm: React.FC<{setItem: (i: Item) => void}> = ({ setItem }) 
                     />
                 </DialogContent>
                 <DialogActions>
-                    <ButtonNormal>
+                    <Button>
                         Envoyer
-                    </ButtonNormal>
+                    </Button>
                 </DialogActions>
             </Form>
         </FormHandler>
@@ -63,9 +63,9 @@ const SuccessMessage: React.FC<{handleClose: () => void}> = ({ handleClose }) =>
             Un email a été envoyé à votre adresse mail pour rénitialiser votre mot de passe
         </DialogContent>
         <DialogActions>
-            <ButtonNormal onClick={handleClose}>
+            <Button onClick={handleClose}>
                 Fermer
-            </ButtonNormal>
+            </Button>
         </DialogActions>
     </>
 );

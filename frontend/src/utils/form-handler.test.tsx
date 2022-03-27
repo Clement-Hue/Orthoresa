@@ -1,13 +1,13 @@
 import React from 'react';
 import {
-    fireEvent, render, RenderResult, waitFor,
+    fireEvent, RenderResult, waitFor,
 } from '@testing-library/react';
 import { Form } from 'formik';
-import { mockServError } from 'test-utils';
+import { mockServError, render } from 'test-utils';
 import { TextField } from 'components/share';
 import { FormHandler } from 'utils/index';
 import { messages, Yup } from 'utils/validations';
-import { ButtonNormal } from '#share';
+import { Button } from '#share';
 import Mock = jest.Mock;
 
 describe('form handler component', () => {
@@ -36,7 +36,7 @@ describe('form handler component', () => {
                         label="field2"
                         name="field2"
                     />
-                    <ButtonNormal>save</ButtonNormal>
+                    <Button>save</Button>
                 </Form>
             </FormHandler>,
         );

@@ -7,7 +7,6 @@ import { withStyles } from '@mui/styles';
 import {
     Cancel, CheckCircle, Edit,
 } from '@mui/icons-material';
-import { Tooltip } from '#share';
 
 const styles = () => ({
     checkButton: {
@@ -92,9 +91,9 @@ const EditField: React.FC<Props> = ({
                         </>
                     )
                     : (
-                        <Tooltip title={tooltip}>
+                        <div>
                             {initValue}
-                        </Tooltip>
+                        </div>
                     )}
             </InputCell>
             <TableCell>

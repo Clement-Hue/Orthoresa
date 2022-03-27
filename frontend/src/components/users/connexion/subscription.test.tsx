@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, RenderResult, waitFor } from '@testing-library/react';
-import { mockServError, renderWithStore } from 'test-utils';
+import { mockServError, render } from 'test-utils';
 import { mocked } from 'jest-mock';
 import * as api from 'api';
 import { ConnexionContainer } from 'components/users';
@@ -31,7 +31,7 @@ describe('subscription', () => {
                 id: 2, lastname: 'Fala', firstname: 'Rose', email: 'rose@hotmail.fr', isActive: false,
             },
         ]);
-        fixture = renderWithStore(
+        fixture = render(
             <ConnexionContainer />,
         );
         fireEvent.click(fixture.getByRole('button', { name: /connexion/i }));

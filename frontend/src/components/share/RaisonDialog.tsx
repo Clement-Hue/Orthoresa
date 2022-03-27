@@ -1,14 +1,15 @@
 import React from 'react';
 import {
-    Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, Input,
+    Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, Input,
+    Button as MuiButton,
 } from '@mui/material';
 import { ChangeEvent } from 'types';
-import { ButtonDelete, ButtonNormal } from 'components/share/button';
 import ShowErrors from './ShowErrors';
+import { Tooltip, Button } from '#share';
 
 const RaisonDialog: React.FC<Props> = ({
     show, handleClose, handleConfirm, title, buttonText,
-    disabled = false, raison, handleInputChange, errors, tooltip,
+    disabled = false, raison, handleInputChange, errors, tooltip = '',
     buttonType = 'delete',
 }) => (
     <Dialog
@@ -39,26 +40,29 @@ const RaisonDialog: React.FC<Props> = ({
             )}
         </DialogContent>
         <DialogActions>
-            <Button onClick={handleClose} color="primary">
+            <MuiButton onClick={handleClose} color="primary">
                 Annuler
-            </Button>
+            </MuiButton>
             {!errors && buttonType === 'delete' && (
-                <ButtonDelete
-                    onClick={handleConfirm}
-                    disabled={disabled}
-                    tooltip={tooltip}
-                >
-                    {buttonText}
-                </ButtonDelete>
+                <Tooltip title={tooltip}>
+                    <Button
+                        color="error"
+                        onClick={handleConfirm}
+                        disabled={disabled}
+                    >
+                        {buttonText}
+                    </Button>
+                </Tooltip>
             )}
             {!errors && buttonType === 'normal' && (
-                <ButtonNormal
-                    onClick={handleConfirm}
-                    disabled={disabled}
-                    tooltip={tooltip}
-                >
-                    {buttonText}
-                </ButtonNormal>
+                <Tooltip title={tooltip}>
+                    <Button
+                        onClick={handleConfirm}
+                        disabled={disabled}
+                    >
+                        {buttonText}
+                    </Button>
+                </Tooltip>
             )}
         </DialogActions>
     </Dialog>
