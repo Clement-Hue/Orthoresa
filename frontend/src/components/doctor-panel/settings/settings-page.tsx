@@ -16,24 +16,8 @@ import { formatServError } from 'helper';
 
 const useStyles = makeStyles((theme: Theme) => ({
     formControl: {
-        margin: '40px',
+        margin: theme.spacing(3),
         minWidth: 300,
-    },
-    table: {
-        minWidth: 650,
-    },
-    switchBase: {
-        '&$checked': {
-            color: '#CC2900',
-        },
-        '&$checked + $track': {
-            backgroundColor: '#CC2900',
-        },
-    },
-    checked: {},
-    track: {},
-    timePicker: {
-        minWidth: 150,
     },
 }));
 
@@ -88,7 +72,7 @@ const SettingsPage: React.FC<{}> = () => {
                                 <MenuItem value={8}>8 semaines</MenuItem>
                             </TextField>
                             <TableContainer>
-                                <Table className={classes.table} aria-label="Paramètre des horaires">
+                                <Table aria-label="Paramètre des horaires">
                                     <TableHead>
                                         <TableRow>
                                             <TableCell>Lundi</TableCell>
@@ -106,11 +90,6 @@ const SettingsPage: React.FC<{}> = () => {
                                                     <Switch
                                                         id={`activate-${day.id}`}
                                                         checked={formValues?.days[index].activate}
-                                                        classes={{
-                                                            switchBase: classes.switchBase,
-                                                            track: classes.track,
-                                                            checked: classes.checked,
-                                                        }}
                                                         inputProps={{ 'aria-label': 'Activer la journée' }}
                                                         {...getFieldProps(`days.${index}.activate`)}
                                                     />
@@ -125,7 +104,6 @@ const SettingsPage: React.FC<{}> = () => {
                                                         id={`start-day-${day.id}`}
                                                         label="Début de la journée"
                                                         type="time"
-                                                        className={classes.timePicker}
                                                         InputLabelProps={{
                                                             variant: 'outlined',
                                                         }}
@@ -141,7 +119,6 @@ const SettingsPage: React.FC<{}> = () => {
                                                         disabled={!day.activate}
                                                         label="Début de la pause du midi"
                                                         type="time"
-                                                        className={classes.timePicker}
                                                         InputLabelProps={{
                                                             variant: 'outlined',
                                                         }}
@@ -157,7 +134,6 @@ const SettingsPage: React.FC<{}> = () => {
                                                         disabled={!day.activate}
                                                         label="Fin de la pause du midi"
                                                         type="time"
-                                                        className={classes.timePicker}
                                                         InputLabelProps={{
                                                             variant: 'outlined',
                                                         }}
@@ -174,7 +150,6 @@ const SettingsPage: React.FC<{}> = () => {
                                                         id={`end-day-${day.id}`}
                                                         label="Fin de la journée"
                                                         type="time"
-                                                        className={classes.timePicker}
                                                         InputLabelProps={{
                                                             variant: 'outlined',
                                                         }}

@@ -6,6 +6,7 @@ import {
 } from '@testing-library/react';
 import { mockServError } from 'test-utils';
 import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
+import { createTheme, ThemeProvider } from '@mui/material';
 import SettingsPage from './settings-page';
 
 jest.mock('api');
@@ -77,9 +78,12 @@ describe('doctor setting page', () => {
             },
         );
         fixture = render(
-            <AlertSnackbarProvder>
-                <SettingsPage />
-            </AlertSnackbarProvder>,
+            <ThemeProvider theme={createTheme()}>
+                <AlertSnackbarProvder>
+                    <SettingsPage />
+                </AlertSnackbarProvder>
+                ,
+            </ThemeProvider>,
         );
         await waitFor(() => {
             expect(fixture.queryByLabelText(/ouverture de la plage/i)).toBeInTheDocument();

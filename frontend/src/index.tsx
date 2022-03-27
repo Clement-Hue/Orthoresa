@@ -10,12 +10,17 @@ import store from 'store';
 import App from 'components/App';
 import 'moment/locale/fr';
 import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
+import { Theme } from '@mui/material/styles';
 import * as serviceWorker from './serviceWorker';
 
 // Permet de se connecter à l'api en development
 /* eslint-disable global-require */
 if (process.env.NODE_ENV === 'development') {
     axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
+}
+
+declare module '@mui/styles/defaultTheme' {
+    interface DefaultTheme extends Theme {}
 }
 
 // Notifications

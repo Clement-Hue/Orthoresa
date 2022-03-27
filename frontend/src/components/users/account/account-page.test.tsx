@@ -11,6 +11,7 @@ import * as api from 'api';
 import routes from 'routes';
 import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
 import { messages } from 'utils/validations';
+import { createTheme, ThemeProvider } from '@mui/material';
 import ComptePage from './account-page';
 
 jest.mock('api');
@@ -34,11 +35,13 @@ describe('test account page', () => {
             { ...args, isActive: true, id: 1 },
         ));
         fixture = renderWithStore(
-            <Router history={history}>
-                <AlertSnackbarProvder>
-                    <ComptePage />
-                </AlertSnackbarProvder>
-            </Router>,
+            <ThemeProvider theme={createTheme()}>
+                <Router history={history}>
+                    <AlertSnackbarProvder>
+                        <ComptePage />
+                    </AlertSnackbarProvder>
+                </Router>
+            </ThemeProvider>,
         );
         await waitFor(() => {
             expect(fixture.queryByText(data.lastname!)).toBeInTheDocument();
@@ -138,16 +141,20 @@ describe('test account page', () => {
             ['prénom', 'firstname'],
             ['adresse email', 'email'],
             ['numéro de téléphone', 'phoneNumber'],
-        ])('should reset the value if the field %s is validated empty', async (label, attr) => {
+        ])('should call the api even if the field %s is validated empty', async (label, attr) => {
             const dataAttr = attr as keyof RegistrationData;
             const row = editField(label, dataAttr, '');
             const validateButton = within(row).getByRole('button', {
                 name: /validate/i,
             });
             fireEvent.click(validateButton);
-            expect(within(row).queryByText(data[dataAttr]!)).toBeInTheDocument();
-            expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
-            expect(mockApi.updateUser).not.toHaveBeenCalled();
+            await waitFor(() => {
+                expect(within(row).queryByText(data[dataAttr]!)).not.toBeInTheDocument();
+                expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
+                expect(mockApi.updateUser).toHaveBeenCalledWith({
+                    ...data, [dataAttr]: '', isActive: true, id: 1,
+                });
+            });
         });
 
         it.each([

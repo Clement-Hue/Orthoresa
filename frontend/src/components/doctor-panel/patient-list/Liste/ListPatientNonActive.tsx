@@ -9,9 +9,6 @@ const useStyles = makeStyles(() => ({
     activeButton: {
         color: '#006600',
     },
-    rowTitle: {
-        backgroundColor: '#e99b63',
-    },
     tableRow: {
         '&:nth-of-type(odd)': {
             backgroundColor: '#f9e2d2',
@@ -41,7 +38,7 @@ const ListPatientNonActive: React.FC<Props> = ({
         <TableContainer className={classes.tableNonActive}>
             <Table size="small" aria-label="liste-Patient-nonActive">
                 <TableHead>
-                    <TableRow className={classes.rowTitle}>
+                    <TableRow sx={{ backgroundColor: 'primary.light' }}>
                         <TitleCell colSpan={3}>Liste des patients non activés</TitleCell>
                     </TableRow>
                 </TableHead>

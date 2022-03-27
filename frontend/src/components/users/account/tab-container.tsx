@@ -5,17 +5,6 @@ import {
 import {
     Info, Lock,
 } from '@mui/icons-material';
-import { withStyles } from '@mui/styles';
-
-const Mytab = withStyles({
-    root: {
-        fontSize: 12,
-    },
-    selected: {
-        backgroundColor: '#007bff',
-        color: 'white',
-    },
-})(Tab);
 
 const TabPanel: React.FC<{value:number, index:number}> = ({
     value, index, children,
@@ -37,17 +26,18 @@ const TabContainer: React.FC<Props> = ({
     const [tabValue, setTabValue] = useState(0);
 
     return (
-        <Grid justifyContent="center" container>
-            <Tabs
-                orientation="vertical"
-                value={tabValue}
-                onChange={(e, tab) => setTabValue(tab)}
-                aria-label="tab compte"
-            >
-                <Mytab icon={<Info fontSize="small" />} label="Information personnelles" />
-                <Mytab icon={<Lock fontSize="small" />} label="Changer de mot de passe" />
-            </Tabs>
-            <Grid xs={6} item>
+        <Grid marginLeft="auto" marginRight="auto" justifyContent="center" maxWidth="md" container spacing={2}>
+            <Grid md={12} item>
+                <Tabs
+                    value={tabValue}
+                    onChange={(e, tab) => setTabValue(tab)}
+                    aria-label="tab compte"
+                >
+                    <Tab iconPosition="start" icon={<Info fontSize="small" />} label="Information personnelles" />
+                    <Tab iconPosition="start" icon={<Lock fontSize="small" />} label="Changer de mot de passe" />
+                </Tabs>
+            </Grid>
+            <Grid md={12} item>
 
                 <TabPanel value={tabValue} index={0}>
                     {tab1}

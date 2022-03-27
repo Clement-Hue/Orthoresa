@@ -1,13 +1,13 @@
 import React from 'react';
 import {
-    Button,
+    Button as MuiButton,
     Dialog,
     DialogActions,
     DialogContent,
     DialogContentText,
     DialogTitle,
 } from '@mui/material';
-import { ButtonDelete } from 'components/share/button';
+import { Button } from 'components/share/button';
 
 const ConfirmDialog: React.FC<Props> = ({
     show, handleClose, handleConfirm, title, children, buttonText,
@@ -28,16 +28,17 @@ const ConfirmDialog: React.FC<Props> = ({
             </DialogContentText>
         </DialogContent>
         <DialogActions>
-            <Button onClick={handleClose} color="primary">
+            <MuiButton onClick={handleClose} color="primary">
                 Annuler
-            </Button>
-            <ButtonDelete
+            </MuiButton>
+            <Button
                 onClick={handleConfirm}
                 loading={loading}
                 disabled={disabled}
+                color="error"
             >
                 {buttonText}
-            </ButtonDelete>
+            </Button>
         </DialogActions>
     </Dialog>
 );

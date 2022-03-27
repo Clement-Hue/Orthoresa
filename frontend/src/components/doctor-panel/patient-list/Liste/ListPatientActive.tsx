@@ -9,9 +9,6 @@ import { Theme } from '@mui/material/styles';
 import { EditField, ButtonDelete } from '#share';
 
 const useStyles = makeStyles((theme: Theme) => ({
-    rowTitle: {
-        backgroundColor: theme.palette.primary.light,
-    },
     tableRow: {
         '&:nth-of-type(odd)': {
             backgroundColor: '#f9e2d2',
@@ -46,7 +43,7 @@ const ListPatientActive: React.FC<Props> = ({
         <TableContainer>
             <Table size="small" aria-label="liste-Patient-active">
                 <TableHead>
-                    <TableRow className={classes.rowTitle}>
+                    <TableRow sx={{ backgroundColor: 'primary.light' }}>
                         <TitleCell colSpan={2}>Liste des patients</TitleCell>
                         <TitleCell colSpan={2}>Durée des rendez-vous</TitleCell>
                     </TableRow>

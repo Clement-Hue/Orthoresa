@@ -36,7 +36,7 @@ const EditField: React.FC<Props> = ({
     }, [initValue, edit]);
 
     async function editing() {
-        if (value && fieldName) {
+        if (value !== undefined && fieldName) {
             setIsSubmitting(true);
             await handleSubmit(value, fieldName);
             setIsSubmitting(false);
