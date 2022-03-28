@@ -2,7 +2,7 @@ import React from 'react';
 import {
     Slider, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
 } from '@mui/material';
-import { makeStyles, withStyles } from '@mui/styles';
+import { makeStyles, styled } from '@mui/styles';
 import moment from 'moment';
 import { Patient } from 'types';
 import { Theme } from '@mui/material/styles';
@@ -23,11 +23,9 @@ const useStyles = makeStyles((theme: Theme) => ({
     },
 }));
 
-const TitleCell = withStyles(() => ({
-    root: {
-        fontWeight: 'bold',
-    },
-}))(TableCell);
+const TitleCell = styled(TableCell)({
+    fontWeight: 'bold',
+});
 
 const valuetext = (value: number) => `${value}m`;
 
@@ -49,7 +47,7 @@ const ListPatientActive: React.FC<Props> = ({
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {listPatient.map((patient) => (
+                    {listPatient?.map((patient) => (
                         patient.isActive && (
                             <TableRow className={classes.tableRow} key={patient.id}>
                                 <EditField

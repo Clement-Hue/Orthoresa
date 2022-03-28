@@ -1,3 +1,3 @@
-import NavDrawer from './NavDrawer';
+import DrawerMenu from 'components/menu/drawer-menu';
 
-export default NavDrawer;
+export default DrawerMenu;

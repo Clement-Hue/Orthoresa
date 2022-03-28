@@ -6,7 +6,7 @@ import {
 import { DateRange, People, Settings } from '@mui/icons-material';
 import routes from 'routes';
 
-const OrthoMenu: React.FC<Props> = ({
+const DoctorMenu: React.FC<Props> = ({
     classes, newRdv, newPatient, pathname, handleDrawerClose,
 }) => (
     <div>
@@ -61,4 +61,4 @@ interface Props {
     pathname: string
 }
 
-export default OrthoMenu;
+export default DoctorMenu;

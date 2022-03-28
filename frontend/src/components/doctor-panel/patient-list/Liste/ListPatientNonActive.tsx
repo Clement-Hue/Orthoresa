@@ -2,7 +2,7 @@ import React from 'react';
 import {
     Button, Table, TableBody, TableCell, TableContainer, CircularProgress, TableHead, TableRow,
 } from '@mui/material';
-import { makeStyles, withStyles } from '@mui/styles';
+import { makeStyles, styled } from '@mui/styles';
 import { Patient } from 'types';
 
 const useStyles = makeStyles(() => ({
@@ -23,11 +23,9 @@ const useStyles = makeStyles(() => ({
     },
 }));
 
-const TitleCell = withStyles(() => ({
-    root: {
-        fontWeight: 'bold',
-    },
-}))(TableCell);
+const TitleCell = styled(TableCell)({
+    fontWeight: 'bold',
+});
 
 const ListPatientNonActive: React.FC<Props> = ({
     listPatient, activatedPatientId, loading, handleDeletePatient,
@@ -43,7 +41,7 @@ const ListPatientNonActive: React.FC<Props> = ({
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {listPatient.map((patient) => (
+                    {listPatient?.map((patient) => (
                         !patient.isActive && (
                             <TableRow className={classes.tableRow} key={patient.id}>
                                 <TableCell style={{ width: '60%' }}>

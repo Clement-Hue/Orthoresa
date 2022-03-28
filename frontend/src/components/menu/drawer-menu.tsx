@@ -16,9 +16,9 @@ import { AppState, useAppDispatch } from 'store';
 import routes from 'routes';
 import { ConnexionContainer } from 'components/users';
 import { Theme } from '@mui/material/styles';
+import DoctorMenu from 'components/menu/doctor-menu';
+import PatientMenu from 'components/menu/patient-menu';
 import * as actionsAuth from '#actions/auth';
-import OrthoMenu from './OrthoMenu';
-import PatientMenu from './PatientMenu';
 
 const DRAWER_WIDTH = 240;
 
@@ -98,7 +98,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     },
 }));
 
-const NavDrawer: React.FC<{}> = () => {
+const DrawerMenu: React.FC<{}> = () => {
     const history = useHistory();
     const theme = useTheme();
     const { pathname } = useLocation();
@@ -188,7 +188,7 @@ const NavDrawer: React.FC<{}> = () => {
                                 <Divider />
                                 {isOrtho
                                     ? (
-                                        <OrthoMenu
+                                        <DoctorMenu
                                             pathname={pathname}
                                             newPatient={newPatient}
                                             newRdv={newRdv}
@@ -231,4 +231,4 @@ const NavDrawer: React.FC<{}> = () => {
     );
 };
 
-export default NavDrawer;
+export default DrawerMenu;

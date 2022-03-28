@@ -159,7 +159,7 @@ const SubscriptionDialog: React.FC<Props> = ({
                         />
                         <TextField
                             fullWidth
-                            label="Numéro de téléphone (Optionnel)"
+                            label="Numéro de téléphone"
                             name="phoneNumber"
                             placeholder="Entrez votre numéro de téléphone"
                             InputProps={{

@@ -10,7 +10,7 @@ import {
 import * as api from 'api';
 import { Feedback, ConfirmDialog } from 'components/share';
 import { formatServError } from 'helper';
-import AddPatientContainer from 'components/doctor-panel/patient-list/AddPatient';
+import CreatePatientContainer from 'components/doctor-panel/patient-list/create-patient';
 import { ListPatientActive, ListPatientNonActive } from 'components/doctor-panel/patient-list/Liste';
 
 class ListPatientPage extends Component<Props, State> {
@@ -61,7 +61,7 @@ class ListPatientPage extends Component<Props, State> {
      * Liste de tous les patient (actif ou non) que possède l'orthophoniste
      */
     async getListPatient() {
-        const listPatient = await api.getPatients();
+        const listPatient = await api.getPatients() ?? [];
         this.setState({ listPatient });
     }
 
@@ -82,9 +82,9 @@ class ListPatientPage extends Component<Props, State> {
 
     /**
      * Ajoute un patient à la liste
-     * @param {object} newPatient: information du patient dans un object
+     * @param patient: information du patient dans un object
      */
-    addPatient({ patient } : {patient: Patient}) {
+    addPatient(patient: Patient) {
         this.setState((state) => {
             const listPatient = [...state.listPatient, patient];
             return { listPatient };
@@ -183,10 +183,10 @@ class ListPatientPage extends Component<Props, State> {
      * @param {object} socketMessage
      */
     socketListener(socketMessage: SocketPatientData) {
-        const { event } = socketMessage;
+        const { event, patient } = socketMessage;
         if (event) {
             const handler = this.getEventHandler(event);
-            if (handler) handler(socketMessage);
+            if (handler) handler(patient);
         }
     }
 
@@ -211,8 +211,8 @@ class ListPatientPage extends Component<Props, State> {
                 >
                     Ce patient sera définitivement supprimé
                 </ConfirmDialog>
-                <Container maxWidth="sm">
-                    <AddPatientContainer addPatient={this.addPatient} />
+                <Container maxWidth="md">
+                    <CreatePatientContainer onCreatedPatient={this.addPatient} />
                     <ListPatientNonActive
                         listPatient={listPatient}
                         handleDeletePatient={this.handleDeletePatient}

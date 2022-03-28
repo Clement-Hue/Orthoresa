@@ -7,7 +7,7 @@ import moment from 'moment';
 import { ThunkDispatch } from 'redux-thunk';
 import { bindActionCreators } from 'redux';
 import { AppState, AppActions } from 'store';
-import NavDrawer from 'components/menu';
+import DrawerMenu from 'components/menu';
 import Footer from 'components/footer';
 import { ResetPasswordPage } from 'components/users';
 import routes from 'routes';
@@ -160,7 +160,7 @@ class App extends Component<Props, {}> {
         if (isRefreshing) return <LoadingPage />;
         return (
             <Router>
-                <NavDrawer />
+                <DrawerMenu />
                 <Suspense fallback={<LoadingPage />}>
                     <Switch>
                         <Route path={routes.home} exact component={HomePage} />

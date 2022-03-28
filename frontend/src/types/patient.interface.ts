@@ -8,8 +8,8 @@ export interface Patient {
     firstname: string
     lastname: string
     pseudo: string
-    rdvDuration: string
+    rdvDuration: number
     isActive: boolean
     email: string
-    phoneNumber: number
+    phoneNumber?: string
 }
