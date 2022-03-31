@@ -11,13 +11,6 @@ const ConnexionContainer: React.FC<{}> = () => {
     const [hiddenTab, setHiddenTab] = useState(false);
     const [tab, setTab] = useState('0');
 
-    /**
-     * Switch between login and subscription tabs
-     */
-    const handleChangeTab = (event: React.ChangeEvent<{}>, t: string) => {
-        setTab(t);
-    };
-
     const closeModal = () => setShow(false);
     const hideTab = () => setHiddenTab(true);
     const showModal = () => {
@@ -45,7 +38,7 @@ const ConnexionContainer: React.FC<{}> = () => {
             >
                 <TabContext value={tab}>
                     <TabList
-                        onChange={handleChangeTab}
+                        onChange={(e, t) => setTab(t)}
                         hidden={hiddenTab}
                         variant="fullWidth"
                         indicatorColor="secondary"

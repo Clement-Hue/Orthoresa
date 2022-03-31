@@ -12,8 +12,14 @@ export async function updatePatient(
     return axiosAuth[method](`/api/patients/${id}/`, data);
 }
 
-export async function deletePatient(id: number) {
-    return axiosAuth.delete(`/api/patients/${id}/`);
+/* TODO implémenté la fonction archiver en backend */
+export async function archivedPatient(id: number) {
+    // return axiosAuth.delete(`/api/patients/${id}/`);
+    return Promise.resolve();
+}
+
+export async function refusedPatient(id: number) {
+    return Promise.resolve();
 }
 
 export async function activePatient(id: number) {

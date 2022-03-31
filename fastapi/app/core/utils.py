@@ -14,8 +14,9 @@ async def context_initializer():
     """
     Initialize the session and the queue of events and close them at the end
     """
+    token = None
     try:
-        db.init_session()
+        token = db.init_session()
         event_bus.init_queue()
         yield
         db.session.commit()
@@ -23,7 +24,7 @@ async def context_initializer():
     except RequestError:
         pass
     finally:
-        db.close_session()
+        db.close_session(token)
         event_bus.clear_queue() # optional but to be sure
 
 def dyanmic_loader(module_path):

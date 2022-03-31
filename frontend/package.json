@@ -5,7 +5,6 @@
   "dependencies": {
     "@babel/core": "7.17.8",
     "@emotion/react": "^11.8.2",
-    "@emotion/styled": "^11.8.1",
     "@fullcalendar/core": "^5.10.1",
     "@fullcalendar/daygrid": "^5.10.1",
     "@fullcalendar/interaction": "^5.10.1",
@@ -16,6 +15,7 @@
     "@mui/lab": "^5.0.0-alpha.73",
     "@mui/material": "^5.5.1",
     "@mui/styles": "^5.5.1",
+    "@storybook/preset-create-react-app": "^4.1.0",
     "@svgr/webpack": "6.2.1",
     "@testing-library/user-event": "^13.5.0",
     "@types/moment-duration-format": "^2.2.3",
@@ -95,7 +95,9 @@
     "eject": "react-scripts  eject",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
-    "coverage": "npm test -- --coverage --watchAll=false"
+    "coverage": "npm test -- --coverage --watchAll=false",
+    "storybook": "start-storybook -p 6006 -s public",
+    "build-storybook": "build-storybook -s public"
   },
   "eslintConfig": {
     "parser": "@typescript-eslint/parser",
@@ -145,7 +147,8 @@
             "**/*.spec.ts",
             "**/*.test.tsx",
             "**/*.spec.tsx",
-            "**/test-utils.ts*"
+            "**/test-utils.ts*",
+            "**/stories/**"
           ]
         }
       ],
@@ -167,7 +170,17 @@
           ]
         }
       ]
-    }
+    },
+    "overrides": [
+      {
+        "files": [
+          "**/*.stories.*"
+        ],
+        "rules": {
+          "import/no-anonymous-default-export": "off"
+        }
+      }
+    ]
   },
   "browserslist": {
     "production": [
@@ -187,6 +200,15 @@
     ]
   },
   "devDependencies": {
+    "@storybook/addon-actions": "^6.4.19",
+    "@storybook/addon-essentials": "^6.4.19",
+    "@storybook/addon-interactions": "^6.4.19",
+    "@storybook/addon-links": "^6.4.19",
+    "@storybook/builder-webpack5": "^6.4.19",
+    "@storybook/manager-webpack5": "^6.4.19",
+    "@storybook/node-logger": "^6.4.19",
+    "@storybook/react": "^6.4.19",
+    "@storybook/testing-library": "^0.0.9",
     "@testing-library/jest-dom": "^5.16.2",
     "@testing-library/react": "^12.1.4",
     "@types/jest": "^27.4.1",

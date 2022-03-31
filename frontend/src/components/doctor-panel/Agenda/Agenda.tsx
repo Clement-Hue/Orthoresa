@@ -9,7 +9,6 @@ import listPlugin from '@fullcalendar/list';
 import dayGridPlugin from '@fullcalendar/daygrid';
 // @ts-ignore
 import frLocale from '@fullcalendar/core/locales/fr';
-import './fullcalendar.scss'; // webpack must be configured to do this
 import interactionPlugin from '@fullcalendar/interaction';
 import {
     Type, Mode, ValidatedAbsData, ValidatedRdvData,

@@ -31,7 +31,7 @@ const TabContainer: React.FC<Props> = ({
                 <Tabs
                     value={tabValue}
                     onChange={(e, tab) => setTabValue(tab)}
-                    aria-label="tab compte"
+                    aria-label="Choisissez les paramètres à modifier"
                 >
                     <Tab iconPosition="start" icon={<Info fontSize="small" />} label="Information personnelles" />
                     <Tab iconPosition="start" icon={<Lock fontSize="small" />} label="Changer de mot de passe" />

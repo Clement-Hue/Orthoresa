@@ -12,7 +12,6 @@ _session: ContextVar[Optional[Session]] = ContextVar("session", default=None)
 
 class DBSession:
     def __init__(self, session_args: Dict = None):
-        self._token = None
         self.session_args = session_args or {}
         self.url = URL.create(drivername="mariadb+pymysql", username=settings.MYSQL_USER, password=settings.MYSQL_PASSWORD,
                               host=settings.MYSQL_HOST, database=settings.MYSQL_DATABASE)
@@ -29,12 +28,12 @@ class DBSession:
         return session
 
     def init_session(self):
-        self._token = _session.set(self.session_factory())
+        return _session.set(self.session_factory())
 
-    def close_session(self):
+    def close_session(self, token):
         session = _session.get()
         session.close()
-        _session.reset(self._token)
+        _session.reset(token)
 
 
 db = DBSession()

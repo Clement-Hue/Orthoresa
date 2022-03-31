@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
     MenuItem, Table, TableBody,
-    TableCell, TableContainer, TableHead, TableRow, Switch, TextField,
+    TableCell, TableContainer, TableHead, TableRow, Switch,
     Container, Typography,
 } from '@mui/material';
 import { DoctorSetting } from 'types';
@@ -12,7 +12,7 @@ import { FormHandler } from 'utils';
 import { Form, FormikHelpers } from 'formik';
 import { useAlertSnackbar } from 'components/share/alert-snackbar';
 import { formatServError } from 'helper';
-import { Button } from '#share';
+import { Button, TextField } from '#share';
 
 const useStyles = makeStyles((theme: Theme) => ({
     formControl: {
@@ -59,7 +59,7 @@ const SettingsPage: React.FC<{}> = () => {
                                 select
                                 label="Ouverture de la plage de rendez-vous:"
                                 className={classes.formControl}
-                                {...getFieldProps('nbOpenWeek')}
+                                name="nbOpenWeek"
                             >
                                 <MenuItem value={0}>Fermé</MenuItem>
                                 <MenuItem value={1}>1 semaine</MenuItem>
@@ -107,7 +107,7 @@ const SettingsPage: React.FC<{}> = () => {
                                                         InputLabelProps={{
                                                             variant: 'outlined',
                                                         }}
-                                                        {...getFieldProps(`days.${index}.start`)}
+                                                        name={`days.${index}.start`}
                                                     />
                                                 </TableCell>
                                             ))}
@@ -122,7 +122,7 @@ const SettingsPage: React.FC<{}> = () => {
                                                         InputLabelProps={{
                                                             variant: 'outlined',
                                                         }}
-                                                        {...getFieldProps(`days.${index}.startBreak`)}
+                                                        name={`days.${index}.startBreak`}
                                                     />
                                                 </TableCell>
                                             ))}
@@ -137,7 +137,7 @@ const SettingsPage: React.FC<{}> = () => {
                                                         InputLabelProps={{
                                                             variant: 'outlined',
                                                         }}
-                                                        {...getFieldProps(`days.${index}.endBreak`)}
+                                                        name={`days.${index}.endBreak`}
                                                     />
                                                 </TableCell>
                                             ))}
@@ -153,7 +153,7 @@ const SettingsPage: React.FC<{}> = () => {
                                                         InputLabelProps={{
                                                             variant: 'outlined',
                                                         }}
-                                                        {...getFieldProps(`days.${index}.end`)}
+                                                        name={`days.${index}.end`}
                                                     />
                                                 </TableCell>
                                             ))}
