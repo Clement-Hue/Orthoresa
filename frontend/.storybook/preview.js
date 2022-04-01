@@ -1,5 +1,6 @@
 import theme from '../src/theme';
 import { ThemeProvider } from "@mui/material";
+import withMock from "storybook-addon-mock";
 
 export const parameters = {
   actions: { argTypesRegex: "^on[A-Z].*" },
@@ -17,5 +18,6 @@ export const decorators = [
       <ThemeProvider theme={theme}>
         {Story()}
       </ThemeProvider>
-  )
+  ),
+    withMock
 ];

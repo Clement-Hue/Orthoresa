@@ -1,5 +1,7 @@
 import moment from 'moment';
-import { ValidatedRdvData, Reservation, RendezVous } from 'types';
+import {
+    ValidatedRdvData, Reservation, RendezVous, AddRdvData,
+} from 'types';
 import axiosAuth from 'components/Axios';
 
 export async function getRdvs(start: Date, end: Date): Promise<RendezVous[]> {
@@ -35,7 +37,7 @@ export async function deleteRdv(id: number, reason: string) {
     return axiosAuth.delete(`/api/rendez-vous/${id}/`, { data: { reason } });
 }
 
-export async function createRdv(data: ValidatedRdvData):Promise<RendezVous> {
+export async function createRdv(data: AddRdvData):Promise<RendezVous> {
     return axiosAuth.post('/api/rendez-vous/', data).then((res) => res.data);
 }
 

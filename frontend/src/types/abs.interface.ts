@@ -4,12 +4,24 @@ interface Event {
     end: Date
 }
 
+export interface Absence {
+    id: number
+    start: string
+    end: string
+    reason?: string
+}
+
 export interface AbsData {
-    dateDebut: string,
+    start: string,
     dateFin: string,
     heureDebut: string,
     heureFin: string,
     raison?: string
+}
+export interface AddAbsData {
+    start: string
+    end: string
+    reason?: string
 }
 
 export interface ValidatedAbsData extends Event {

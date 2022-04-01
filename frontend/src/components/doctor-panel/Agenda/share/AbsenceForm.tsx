@@ -29,7 +29,7 @@ const AbsenceForm: React.FC<Props> = (props: Props) => {
                         name="dateDebut"
                         type="date"
                         id="date-debut-input"
-                        value={values.dateDebut}
+                        value={values.start}
                         onChange={handleInputChange}
                     />
                 </FormControl>

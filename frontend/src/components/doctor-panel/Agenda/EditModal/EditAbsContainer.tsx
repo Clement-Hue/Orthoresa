@@ -16,7 +16,7 @@ const EditAbsContainer: React.FC<Props> = ({
     const [errors, setErrors] = useState({});
     const absId = Number(absData.id.split('-')[0]);
     const initValues: AbsData = {
-        dateDebut: moment(absData.start).format('YYYY-MM-DD'),
+        start: moment(absData.start).format('YYYY-MM-DD'),
         dateFin: moment(absData.end).format('YYYY-MM-DD'),
         heureDebut: moment(absData.start).format('HH:mm'),
         heureFin: moment(absData.end).format('HH:mm'),

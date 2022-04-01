@@ -5,10 +5,10 @@ import {
 } from 'types';
 
 export function validateAbs({
-    dateDebut, dateFin, heureDebut, heureFin, raison = '',
+    start, dateFin, heureDebut, heureFin, raison = '',
 }: AbsData): { err: ErrorAbs | null, data: ValidatedAbsData | null} {
     const err: ErrorAbs = {};
-    const startDateTime = moment(`${dateDebut} ${heureDebut}`).toDate();
+    const startDateTime = moment(`${start} ${heureDebut}`).toDate();
     const endDateTime = moment(`${dateFin} ${heureFin}`).toDate();
     if (startDateTime >= endDateTime) {
         err.date = 'Veuillez saisir des dates correctes';

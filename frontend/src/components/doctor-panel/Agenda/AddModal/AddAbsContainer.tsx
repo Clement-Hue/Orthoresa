@@ -11,7 +11,7 @@ const AddAbsContainer: React.FC<Props> = ({
 }: Props) => {
     const [errors, setErrors] = useState<ErrorAbs>({});
     const initValues: AbsData = {
-        dateDebut, dateFin, heureFin, heureDebut, raison: '',
+        start: dateDebut, dateFin, heureFin, heureDebut, raison: '',
     };
     const {
         values, handleInputChange, handleSubmit,
