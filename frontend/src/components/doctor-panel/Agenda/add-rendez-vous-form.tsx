@@ -9,6 +9,7 @@ import React, { useEffect, useState } from 'react';
 import { RendezVous } from 'types';
 import RenewField from 'components/doctor-panel/Agenda/fields/renew-field';
 import PeriodField from 'components/doctor-panel/Agenda/fields/period-field';
+import { CancelButton } from 'components/share/button';
 import { Button, FormGlobalError, TextField } from '#share';
 
 const schema = Yup.object().shape({
@@ -20,7 +21,10 @@ const schema = Yup.object().shape({
     renew: Yup.number(),
 });
 
-const AddRendezVousForm: React.FC<Props> = ({ start, end, onSubmit }) => {
+const AddRendezVousForm: React.FC<Props> = ({
+    start, end, onSubmit,
+    onCancel,
+}) => {
     const [patientList, setPatientList] = useState<{ label: string, id: number}[]>([]);
 
     useEffect(() => {
@@ -34,8 +38,8 @@ const AddRendezVousForm: React.FC<Props> = ({ start, end, onSubmit }) => {
 
     const initValues = {
         patient: null,
-        start,
-        end,
+        start: start ?? '',
+        end: end ?? '',
         comment: '',
         confirm: false,
         renew: '',
@@ -44,18 +48,17 @@ const AddRendezVousForm: React.FC<Props> = ({ start, end, onSubmit }) => {
     const handleSubmit = async ({
         renew, start: strStart, end: strEnd, patient, ...data
     }: typeof initValues) => {
-        let listRdv: RendezVous[];
+        let listRenewedRdv: RendezVous[] = [];
         const rdvData = await api.createRdv({
-            start: new Date(strStart ?? ''),
-            end: new Date(strEnd ?? ''),
+            start: strStart,
+            end: strEnd,
             patient: (patient as any).id,
             ...data,
         });
-        listRdv = [rdvData];
         if (renew) {
-            listRdv = await api.renewRdv(rdvData.id, Number(renew));
+            listRenewedRdv = await api.renewRdv(rdvData.id, Number(renew));
         }
-        onSubmit?.(listRdv);
+        onSubmit?.([rdvData, ...listRenewedRdv]);
     };
 
     return (
@@ -88,7 +91,7 @@ const AddRendezVousForm: React.FC<Props> = ({ start, end, onSubmit }) => {
                                 />
                             )}
                         />
-                        <PeriodField nameStart="start" nameEnd="end" />
+                        <PeriodField startProps={{ name: 'start' }} endProps={{ name: 'end' }} />
                         <RenewField name="renew" disabled={isSubmitting} />
                         <TextField
                             name="comment"
@@ -108,6 +111,7 @@ const AddRendezVousForm: React.FC<Props> = ({ start, end, onSubmit }) => {
                         />
                     </DialogContent>
                     <DialogActions>
+                        <CancelButton onClick={onCancel} />
                         <Button>
                             Ajouter
                         </Button>
@@ -122,6 +126,7 @@ interface Props {
     start?: string
     end?: string
     onSubmit?: (rdv: RendezVous[]) => void
+    onCancel?: () => void
 }
 
 export default AddRendezVousForm;

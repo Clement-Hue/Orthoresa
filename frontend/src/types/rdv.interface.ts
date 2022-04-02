@@ -28,11 +28,18 @@ export interface RendezVous {
 }
 
 export interface AddRdvData {
-    start: Date
-    end: Date
+    start: string
+    end: string
     confirm: boolean
     comment: string
     patient: number
+}
+export interface UpdateRdvData {
+    start: string
+    end: string
+    confirm: boolean,
+    comment?: string
+    reason?: string
 }
 
 export interface ValidatedRdvData extends BaseRdv{

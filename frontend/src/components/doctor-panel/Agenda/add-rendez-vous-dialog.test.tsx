@@ -72,11 +72,19 @@ describe('Add rendez-vous dialog', () => {
         expect(getByLabelText(/date et heure de fin/i)).toHaveValue('2017-05-24T11:45');
     });
 
+    it('should close the dialog when clicking cancel', async () => {
+        const { getByRole } = await renderDialog();
+        fireEvent.click(getByRole('button', { name: /annuler/i }));
+        expect(handleClose).toHaveBeenCalled();
+    });
+
     it('should enable renew input', async () => {
         const { getByLabelText } = await renderDialog();
+        expect(getByLabelText(/nombre de semaine/i)).toHaveValue(null);
         expect(getByLabelText(/nombre de semaine/i)).not.toBeEnabled();
         fireEvent.click(getByLabelText(/renouveler/i));
         expect(getByLabelText(/nombre de semaine/i)).toBeEnabled();
+        expect(getByLabelText(/nombre de semaine/i)).toHaveValue(1);
         fireEvent.change(getByLabelText(/nombre de semaine/i), { target: { value: 4 } });
         fireEvent.click(getByLabelText(/renouveler/i));
         await waitFor(() => {
@@ -104,8 +112,8 @@ describe('Add rendez-vous dialog', () => {
         fireEvent.click(getByRole('button', { name: /ajouter/i }));
         await waitFor(() => {
             expect(mockApi.createRdv).toHaveBeenCalledWith({
-                start: new Date(rdvData.start),
-                end: new Date(rdvData.end),
+                start: rdvData.start,
+                end: rdvData.end,
                 confirm: true,
                 comment: rdvData.comment,
                 patient: 1,
@@ -117,7 +125,7 @@ describe('Add rendez-vous dialog', () => {
 
     it('should add a rendez-vous with renew', async () => {
         const { getByLabelText, getByRole } = await renderDialog();
-        const listAddedRdv = [rdvData, {
+        const listAddedRdv = [{
             ...rdvData,
             start: moment(rdvData.start).add(1, 'weeks').toISOString(),
             end: moment(rdvData.end).add(1, 'weeks').toISOString(),
@@ -142,19 +150,19 @@ describe('Add rendez-vous dialog', () => {
         );
         fireEvent.change(getByLabelText(/commentaire/i), { target: { value: rdvData.comment } });
         fireEvent.click(getByLabelText(/renouveler toute les semaines/i));
-        fireEvent.change(getByLabelText(/nombre de semaine/i), { target: { value: 3 } });
+        fireEvent.change(getByLabelText(/nombre de semaine/i), { target: { value: 2 } });
         fireEvent.click(getByLabelText(/confirmer le rendez-vous/i));
         fireEvent.click(getByRole('button', { name: /ajouter/i }));
         await waitFor(() => {
             expect(mockApi.createRdv).toHaveBeenCalledWith({
-                start: new Date(rdvData.start),
-                end: new Date(rdvData.end),
+                start: rdvData.start,
+                end: rdvData.end,
                 confirm: true,
                 comment: rdvData.comment,
                 patient: 1,
             });
-            expect(mockApi.renewRdv).toHaveBeenCalledWith(1, 3);
-            expect(handleAddedRdv).toHaveBeenCalledWith(listAddedRdv);
+            expect(mockApi.renewRdv).toHaveBeenCalledWith(rdvData.id, 2);
+            expect(handleAddedRdv).toHaveBeenCalledWith([rdvData, ...listAddedRdv]);
         });
     });
 

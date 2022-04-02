@@ -10,6 +10,8 @@ const RenewField: React.FC<Props> = ({ disabled, name }) => {
         setEnableRenew(e.target.checked);
         if (!e.target.checked) {
             setFieldValue(name, '');
+        } else {
+            setFieldValue(name, 1);
         }
     };
     return (

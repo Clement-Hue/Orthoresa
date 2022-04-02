@@ -1,6 +1,6 @@
 import moment from 'moment';
 import {
-    ValidatedRdvData, Reservation, RendezVous, AddRdvData,
+    Reservation, RendezVous, AddRdvData, UpdateRdvData,
 } from 'types';
 import axiosAuth from 'components/Axios';
 
@@ -12,7 +12,7 @@ export async function getRdvs(start: Date, end: Date): Promise<RendezVous[]> {
         .then((res) => res.data);
 }
 
-export async function updateRdv(id: number, data: ValidatedRdvData): Promise<RendezVous> {
+export async function updateRdv(id: number, data: UpdateRdvData): Promise<RendezVous> {
     return axiosAuth.put(`/api/rendez-vous/${id}/`, data).then((res) => res.data);
 }
 

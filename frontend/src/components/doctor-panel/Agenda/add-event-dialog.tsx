@@ -1,4 +1,6 @@
-import { Dialog, Tab } from '@mui/material';
+import {
+    Dialog, Tab,
+} from '@mui/material';
 import React, { useState } from 'react';
 import AddRendezVousForm from 'components/doctor-panel/Agenda/add-rendez-vous-form';
 import { TabContext, TabPanel, TabList } from '@mui/lab';
@@ -7,6 +9,7 @@ import AddAbsenceForm from 'components/doctor-panel/Agenda/add-absence-form';
 
 const AddEventDialog: React.FC<Props> = ({
     open, onClose, start, end, onAddedRdv,
+    onAddedAbs,
 }) => {
     const [tabValue, setTabValue] = useState('1');
     return (
@@ -25,11 +28,21 @@ const AddEventDialog: React.FC<Props> = ({
                     <Tab value="1" label="Ajouter un rendez-vous" />
                     <Tab value="2" label="Ajouter une absence" />
                 </TabList>
-                <TabPanel value="1">
-                    <AddRendezVousForm start={start} end={end} onSubmit={onAddedRdv} />
+                <TabPanel value="1" sx={{ p: 0 }}>
+                    <AddRendezVousForm
+                        start={start}
+                        end={end}
+                        onSubmit={onAddedRdv}
+                        onCancel={onClose}
+                    />
                 </TabPanel>
-                <TabPanel value="2">
-                    <AddAbsenceForm start={start} end={end} />
+                <TabPanel value="2" sx={{ p: 0 }}>
+                    <AddAbsenceForm
+                        start={start}
+                        end={end}
+                        onSubmit={onAddedAbs}
+                        onCancel={onClose}
+                    />
                 </TabPanel>
             </TabContext>
         </Dialog>

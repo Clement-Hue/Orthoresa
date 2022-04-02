@@ -40,7 +40,7 @@ const Template: ComponentStory<typeof AddEventDialog> = (args) => <AddEventDialo
 export const Default = Template.bind({});
 // More on args: https://storybook.js.org/docs/react/writing-stories/args
 Default.args = {
-    open: false,
+    open: true,
     start: '2017-05-24T10:30',
     end: '2017-05-24T11:45',
 };

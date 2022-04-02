@@ -1,14 +1,23 @@
 import { mocked } from 'jest-mock';
 import * as api from 'api';
-import { render } from 'test-utils';
+import { mockServError, render } from 'test-utils';
 import AddEventDialog from 'components/doctor-panel/Agenda/add-event-dialog';
 import { fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
+import { Absence } from 'types';
+import moment from 'moment';
+import { messages } from 'utils';
 
 jest.mock('api');
 const mockApi = mocked(api);
 const handleClose = jest.fn();
 const handleAddedAbs = jest.fn();
+const absData: Absence = {
+    start: '2022-01-20T10:30',
+    end: '2022-01-20T11:40',
+    id: 1,
+    reason: 'vacance',
+};
 async function renderDialog({ start = '2017-05-24T10:30', end = '2017-05-24T11:45' } = {}) {
     const fixture = render(
         <AddEventDialog
@@ -35,5 +44,97 @@ describe('Add absence dialog', () => {
     it('Add bouton should be enable', async () => {
         const { getByRole } = await renderDialog();
         expect(getByRole('button', { name: /ajouter/i })).toBeEnabled();
+    });
+
+    it('should close the dialog when clicking cancel', async () => {
+        const { getByRole } = await renderDialog();
+        fireEvent.click(getByRole('button', { name: /annuler/i }));
+        expect(handleClose).toHaveBeenCalled();
+    });
+
+    it('should add an absence', async () => {
+        const { getByLabelText, getByRole } = await renderDialog();
+        mockApi.createAbs.mockResolvedValue(absData);
+        fireEvent.change(
+            getByLabelText(/date et heure de début/i),
+            { target: { value: absData.start } },
+        );
+        fireEvent.change(
+            getByLabelText(/date et heure de fin/i),
+            { target: { value: absData.end } },
+        );
+        fireEvent.change(getByLabelText(/raison/i), { target: { value: absData.reason } });
+        fireEvent.click(getByRole('button', { name: /ajouter/i }));
+        await waitFor(() => {
+            expect(mockApi.createAbs).toHaveBeenCalledWith({
+                start: absData.start,
+                end: absData.end,
+                reason: absData.reason,
+            });
+            expect(mockApi.renewAbs).not.toHaveBeenCalled();
+            expect(handleAddedAbs).toHaveBeenCalledWith([absData]);
+        });
+    });
+
+    it('should add a abs with renew', async () => {
+        const { getByLabelText, getByRole } = await renderDialog();
+        const listAddedAbs = [{
+            ...absData,
+            start: moment(absData.start).add(1, 'weeks').toISOString(),
+            end: moment(absData.end).add(1, 'weeks').toISOString(),
+        }, {
+            ...absData,
+            start: moment(absData.start).add(2, 'weeks').toISOString(),
+            end: moment(absData.end).add(2, 'weeks').toISOString(),
+        }];
+        mockApi.createAbs.mockResolvedValue(absData);
+        mockApi.renewAbs.mockResolvedValue(listAddedAbs);
+        fireEvent.change(
+            getByLabelText(/date et heure de début/i),
+            { target: { value: absData.start } },
+        );
+        fireEvent.change(
+            getByLabelText(/date et heure de fin/i),
+            { target: { value: absData.end } },
+        );
+        fireEvent.change(getByLabelText(/raison/i), { target: { value: absData.reason } });
+        fireEvent.click(getByLabelText(/renouveler toute les semaines/i));
+        fireEvent.change(getByLabelText(/nombre de semaine/i), { target: { value: 2 } });
+        fireEvent.click(getByRole('button', { name: /ajouter/i }));
+        await waitFor(() => {
+            expect(mockApi.createAbs).toHaveBeenCalledWith({
+                start: absData.start,
+                end: absData.end,
+                reason: absData.reason,
+            });
+            expect(mockApi.renewAbs).toHaveBeenCalledWith(absData.id, 2);
+            expect(handleAddedAbs).toHaveBeenCalledWith([absData, ...listAddedAbs]);
+        });
+    });
+
+    it('should warn required fields', async () => {
+        const { getByLabelText, getAllByText } = await renderDialog({ start: '', end: '' });
+        fireEvent.blur(getByLabelText(/date et heure de début/i));
+        fireEvent.blur(getByLabelText(/date et heure de fin/i));
+        await waitFor(() => {
+            expect(getAllByText(messages.REQUIRED)).toHaveLength(2);
+        });
+    });
+
+    it('should show server error', async () => {
+        const { getByLabelText, getByRole, getByText } = await renderDialog();
+        mockApi.createAbs.mockRejectedValue(mockServError({ msg: 'server error' }));
+        fireEvent.change(
+            getByLabelText(/date et heure de début/i),
+            { target: { value: '2022-01-20T10:30' } },
+        );
+        fireEvent.change(
+            getByLabelText(/date et heure de fin/i),
+            { target: { value: '2022-01-20T11:40' } },
+        );
+        fireEvent.click(getByRole('button', { name: /ajouter/i }));
+        await waitFor(() => {
+            expect(getByText('server error')).toBeInTheDocument();
+        });
     });
 });

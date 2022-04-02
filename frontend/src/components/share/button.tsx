@@ -34,6 +34,12 @@ const Button = React.forwardRef(({
     );
 });
 
+export const CancelButton = (props: ButtonProps) => (
+    <MuiButton variant="text" color="error" {...props}>
+        Annuler
+    </MuiButton>
+);
+
 interface Props extends ButtonProps {
     onClick?: ((event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void),
     classes?: { [key:string]: string }
