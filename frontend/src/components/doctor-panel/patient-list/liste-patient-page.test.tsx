@@ -144,7 +144,15 @@ describe('List patient page', () => {
             }));
             fireEvent.click(getByLabelText(/ajouter un patient/i));
             await waitFor(() => {
-                queryByRole('dialog', { name: /ajouter un patient/i });
+                expect(queryByRole('dialog', { name: /ajouter un patient/i })).toBeInTheDocument();
+            });
+        });
+
+        it('should cancel adding patient', async () => {
+            const { getByRole, queryByRole } = fixture;
+            fireEvent.click(getByRole('button', { name: /annuler/i }));
+            await waitFor(() => {
+                expect(queryByRole('dialog', { name: /ajouter un patient/i })).not.toBeInTheDocument();
             });
         });
 

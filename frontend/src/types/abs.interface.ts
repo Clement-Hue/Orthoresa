@@ -24,6 +24,12 @@ export interface AddAbsData {
     reason?: string
 }
 
+export interface UpdateAbsData {
+    start: string
+    end: string
+    reason?: string
+}
+
 export interface ValidatedAbsData extends Event {
     reason: string,
 }

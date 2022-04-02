@@ -72,8 +72,8 @@ const EditRendezVousDialog: React.FC<Props> = ({
                 }) => (
                     <Form>
                         <DialogContent>
-                            <MuiTextField fullWidth defaultValue={rdv.patient.pseudo} label="Choix du patient" disabled />
                             <FormGlobalError />
+                            <MuiTextField fullWidth defaultValue={rdv.patient.pseudo} label="Choix du patient" disabled />
                             <PeriodField
                                 startProps={{
                                     name: 'start',

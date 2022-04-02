@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { Absence, AddAbsData, ValidatedAbsData } from 'types';
+import { Absence, AddAbsData, UpdateAbsData } from 'types';
 import axiosAuth from 'components/Axios';
 
 export async function getAbsences(start: Date, end: Date): Promise<Absence[]> {
@@ -10,7 +10,7 @@ export async function getAbsences(start: Date, end: Date): Promise<Absence[]> {
         .then((res) => res.data);
 }
 
-export async function updateAbs(id: number, data: ValidatedAbsData): Promise<Absence> {
+export async function updateAbs(id: number, data: UpdateAbsData): Promise<Absence> {
     return axiosAuth.put(`/api/absences/${id}/`, data).then((res) => res.data);
 }
 

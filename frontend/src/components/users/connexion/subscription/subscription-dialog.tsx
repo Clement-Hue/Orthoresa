@@ -161,6 +161,7 @@ const SubscriptionDialog: React.FC<Props> = ({
                             fullWidth
                             label="Numéro de téléphone"
                             name="phoneNumber"
+                            type="tel"
                             placeholder="Entrez votre numéro de téléphone"
                             InputProps={{
                                 startAdornment: (
