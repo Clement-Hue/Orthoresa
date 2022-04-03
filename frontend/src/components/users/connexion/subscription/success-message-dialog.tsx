@@ -1,7 +1,7 @@
 import React from 'react';
 import { DialogActions, DialogContent, DialogTitle } from '@mui/material';
 import { UserType } from 'types';
-import { Button } from '#share';
+import { FormButton } from '#share';
 
 const SuccessMessageDialog: React.FC<Props> = ({ handleClose, userType }) => (
     <>
@@ -15,9 +15,9 @@ const SuccessMessageDialog: React.FC<Props> = ({ handleClose, userType }) => (
             aura validé votre inscription
         </DialogContent>
         <DialogActions>
-            <Button onClick={handleClose}>
+            <FormButton onClick={handleClose}>
                 Fermer
-            </Button>
+            </FormButton>
         </DialogActions>
     </>
 );

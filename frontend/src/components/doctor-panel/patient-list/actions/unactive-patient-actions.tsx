@@ -1,6 +1,6 @@
 import { Patient } from 'types';
 import React, { useState } from 'react';
-import { Button, ConfirmDialog } from '#share';
+import { FormButton, ConfirmDialog } from '#share';
 
 const UnactivePatientActions: React.FC<Props> = (
     { patient, onRefused, onAccepted },
@@ -21,19 +21,19 @@ const UnactivePatientActions: React.FC<Props> = (
             >
                 Ce patient sera refusé
             </ConfirmDialog>
-            <Button
+            <FormButton
                 variant="text"
                 color="success"
                 onClick={() => onAccepted(patient.id)}
             >
                 Accepter
-            </Button>
-            <Button
+            </FormButton>
+            <FormButton
                 color="error"
                 onClick={() => setShowConfirm(true)}
             >
                 Refuser
-            </Button>
+            </FormButton>
         </>
     );
 };

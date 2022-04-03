@@ -1,7 +1,7 @@
 import { mocked } from 'jest-mock';
 import * as api from 'api';
 import { mockServError, render } from 'test-utils';
-import AddEventDialog from 'components/doctor-panel/Agenda/add-event-dialog';
+import AddEventDialog from 'components/doctor-panel/Agenda/dialogs/add-event-dialog';
 import { fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { Absence } from 'types';
@@ -41,6 +41,15 @@ describe('Add absence dialog', () => {
         expect(getByLabelText(/date et heure de fin/i)).toHaveValue('2017-05-24T11:45');
     });
 
+    it('should display dates with dates iso string pass as props', async () => {
+        const { getByLabelText } = await renderDialog({
+            start: new Date(absData.start).toISOString(),
+            end: new Date(absData.end).toISOString(),
+        });
+        expect(getByLabelText(/date et heure de début/i)).toHaveValue(absData.start);
+        expect(getByLabelText(/date et heure de fin/i)).toHaveValue(absData.end);
+    });
+
     it('Add bouton should be enable', async () => {
         const { getByRole } = await renderDialog();
         expect(getByRole('button', { name: /ajouter/i })).toBeEnabled();
@@ -73,6 +82,7 @@ describe('Add absence dialog', () => {
             });
             expect(mockApi.renewAbs).not.toHaveBeenCalled();
             expect(handleAddedAbs).toHaveBeenCalledWith([absData]);
+            expect(handleClose).toHaveBeenCalled();
         });
     });
 
@@ -135,6 +145,31 @@ describe('Add absence dialog', () => {
         fireEvent.click(getByRole('button', { name: /ajouter/i }));
         await waitFor(() => {
             expect(getByText('server error')).toBeInTheDocument();
+        });
+    });
+
+    it('should re-open on add rendez-vous tab', async () => {
+        const { rerender, getByRole } = await renderDialog();
+        rerender(
+            <AddEventDialog
+                open={false}
+                onClose={handleClose}
+                start={new Date(2022, 1, 1)}
+                end={new Date(2022, 1, 2)}
+                onAddedAbs={handleAddedAbs}
+            />,
+        );
+        rerender(
+            <AddEventDialog
+                open
+                onClose={handleClose}
+                start={new Date(2022, 1, 1)}
+                end={new Date(2022, 1, 2)}
+                onAddedAbs={handleAddedAbs}
+            />,
+        );
+        await waitFor(() => {
+            expect(getByRole('tab', { name: /ajouter un rendez-vous/i })).toHaveAttribute('aria-selected', 'true');
         });
     });
 });

@@ -7,10 +7,11 @@ import {
 import * as api from 'api';
 import React, { useEffect, useState } from 'react';
 import { RendezVous } from 'types';
-import RenewField from 'components/doctor-panel/Agenda/fields/renew-field';
-import PeriodField from 'components/doctor-panel/Agenda/fields/period-field';
-import { CancelButton } from 'components/share/button';
-import { Button, FormGlobalError, TextField } from '#share';
+import RenewField from 'components/doctor-panel/Agenda/dialogs/fields/renew-field';
+import PeriodField from 'components/doctor-panel/Agenda/dialogs/fields/period-field';
+import {
+    FormButton, FormGlobalError, TextField, CancelButton,
+} from '#share';
 
 const schema = Yup.object().shape({
     patient: Yup.object().shape({ label: Yup.string(), id: Yup.number() }).nullable().required(),
@@ -23,7 +24,7 @@ const schema = Yup.object().shape({
 
 const AddRendezVousForm: React.FC<Props> = ({
     start, end, onSubmit,
-    onCancel,
+    onClose,
 }) => {
     const [patientList, setPatientList] = useState<{ label: string, id: number}[]>([]);
 
@@ -59,6 +60,7 @@ const AddRendezVousForm: React.FC<Props> = ({
             listRenewedRdv = await api.renewRdv(rdvData.id, Number(renew));
         }
         onSubmit?.([rdvData, ...listRenewedRdv]);
+        onClose?.();
     };
 
     return (
@@ -111,10 +113,10 @@ const AddRendezVousForm: React.FC<Props> = ({
                         />
                     </DialogContent>
                     <DialogActions>
-                        <CancelButton onClick={onCancel} />
-                        <Button>
+                        <CancelButton disabled={isSubmitting} onClick={onClose} />
+                        <FormButton>
                             Ajouter
-                        </Button>
+                        </FormButton>
                     </DialogActions>
                 </Form>
             )}
@@ -126,7 +128,7 @@ interface Props {
     start?: string
     end?: string
     onSubmit?: (rdv: RendezVous[]) => void
-    onCancel?: () => void
+    onClose?: () => void
 }
 
 export default AddRendezVousForm;

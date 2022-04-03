@@ -7,7 +7,7 @@ import FormGlobalError from 'components/share/form-global-error';
 import { FormHandler } from 'utils';
 import { messages, Yup } from 'utils/validations';
 import { render } from 'test-utils';
-import { Button } from '#share';
+import { FormButton } from '#share';
 import TextField from './text-field';
 
 describe('test input field', () => {
@@ -29,7 +29,7 @@ describe('test input field', () => {
                         name="test"
                         helperText="helper-text"
                     />
-                    <Button> save </Button>
+                    <FormButton> save </FormButton>
                 </Form>
             </FormHandler>,
         );

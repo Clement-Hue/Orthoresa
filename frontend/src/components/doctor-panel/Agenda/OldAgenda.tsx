@@ -1,9 +1,8 @@
 import React, { Component } from 'react';
-import { Dialog } from '@mui/material';
 import {
     EventInput, BusinessHoursInput, EventApi, ViewApi,
 } from '@fullcalendar/core';
-import FullCalendar, { DateSelectArg } from '@fullcalendar/react';
+import FullCalendar, { DateSelectArg, EventClickArg } from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -11,23 +10,24 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import frLocale from '@fullcalendar/core/locales/fr';
 import interactionPlugin from '@fullcalendar/interaction';
 import {
-    Type, Mode, ValidatedAbsData, ValidatedRdvData,
-    EventDropInfo, EventClick,
+    Type,
+    EventDropInfo, Absence, RendezVous, UpdateAbsData, UpdateRdvData,
 } from 'types';
-import AddContainer from './AddContainer';
-import EditContainer from './EditContainer';
+import AddEventDialog from 'components/doctor-panel/Agenda/dialogs/add-event-dialog';
+import EditRendezVousDialog from 'components/doctor-panel/Agenda/dialogs/edit-rendez-vous-dialog';
+import EditAbsenceDialog from 'components/doctor-panel/Agenda/dialogs/edit-absence-dialog';
+import moment from 'moment';
 import { RaisonDialog } from '#share';
 
 class AgendaContainer extends Component<Props, State> {
     constructor(props: Props) {
         super(props);
         this.state = {
-            mode: Mode.add,
-            showModal: false,
             showRaisonDialog: false,
+            showEditDialog: { rdv: false, abs: false },
             eventDropInfo: undefined,
+            showAddDialog: false,
             raison: '',
-            type: Type.rdv,
             eventData: undefined,
             selectedCell: undefined,
         };
@@ -41,7 +41,7 @@ class AgendaContainer extends Component<Props, State> {
     /**
      * Ouvre le modal d'absence ou de rendez-vous lors d'un clic sur un événement
      */
-    handleEventClick = (info: EventClick) => {
+    handleEventClick = (info: EventClickArg) => {
         const { type } = info.event.extendedProps;
         this.setState({ eventData: info.event });
         if (type === Type.abs) this.openEditModal(Type.abs);
@@ -53,17 +53,18 @@ class AgendaContainer extends Component<Props, State> {
      */
     handleDateSelect = (info: DateSelectArg) => {
         this.setState({
-            showModal: true,
-            mode: Mode.add,
+            showAddDialog: true,
             selectedCell: { ...info },
         });
     };
 
-    closeModal = () => { this.setState({ showModal: false }); };
-
     /* Control l'affichage du modal d'edition d'un rdv */
     openEditModal = (type: Type) => {
-        this.setState({ showModal: true, mode: Mode.edit, type });
+        if (type === Type.rdv) {
+            this.setState({ showEditDialog: { abs: false, rdv: true } });
+        } else {
+            this.setState({ showEditDialog: { abs: true, rdv: false } });
+        }
     };
 
     handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -111,16 +112,16 @@ class AgendaContainer extends Component<Props, State> {
         const id = Number(event.id.split('-')[0]);
         const { type } = event.extendedProps;
         if (type === Type.abs) {
-            const data: ValidatedAbsData = {
-                start: event.start,
-                end: event.end,
+            const data: UpdateAbsData = {
+                start: event.start.toISOString(),
+                end: event.end.toISOString(),
                 reason: event.title, // motif de l'absence
             };
             updateAbs(data, id);
         } else if (type === Type.rdv) {
-            const data: ValidatedRdvData = {
-                start: event.start,
-                end: event.end,
+            const data: UpdateRdvData = {
+                start: event.start.toISOString(),
+                end: event.end.toISOString(),
                 comment: event.extendedProps.commentaire,
                 confirm: event.extendedProps.confirme,
                 reason: raison, // raison de la modification du rendez-vous
@@ -139,10 +140,11 @@ class AgendaContainer extends Component<Props, State> {
 
     render() {
         const {
-            selectedCell, mode, showModal, type, showRaisonDialog, raison, eventData,
+            selectedCell, showAddDialog, showRaisonDialog, raison, eventData,
+            showEditDialog,
         } = this.state;
         const {
-            calendarRef, businessHours, getAbsences, getRdvs, addEvent, deleteEvent, updateEvent,
+            calendarRef, businessHours, getAbsences, getRdvs,
         } = this.props;
         return (
             <>
@@ -192,36 +194,30 @@ class AgendaContainer extends Component<Props, State> {
                     handleClose={this.cancelRdvDrop}
                     handleInputChange={this.handleInputChange}
                 />
-
-                <Dialog
-                    open={showModal}
-                    fullWidth
-                    maxWidth="xs"
-                    onClose={this.closeModal}
-                    aria-labelledby="form-add-event"
-                >
-                    {{
-                        [Mode.add]: selectedCell && (
-                            <AddContainer
-                                newEvent={addEvent}
-                                selectedCell={selectedCell}
-                                closeModal={this.closeModal}
-                            />
-                        ),
-                        [Mode.edit]: eventData && (
-                            <EditContainer
-                                type={type}
-                                newEvent={addEvent}
-                                updateEvent={updateEvent}
-                                deleteEvent={deleteEvent}
-                                closeModal={this.closeModal}
-                                eventData={eventData}
-                            />
-                        ),
-                        [Mode.detail]: <div>Erreur</div>,
-                    }[mode]}
-
-                </Dialog>
+                <AddEventDialog
+                    open={showAddDialog}
+                    onClose={() => this.setState({ showAddDialog: false })}
+                    start={moment(selectedCell?.start).format('YYYY-MM-DD HH:mm')}
+                    end={moment(selectedCell?.start).format('YYYY-MM-DD HH:mm')}
+                />
+                {eventData && (
+                    <EditRendezVousDialog
+                        open={showEditDialog.rdv}
+                        onClose={() => this.setState(
+                            { showEditDialog: { abs: false, rdv: false } },
+                        )}
+                        rdv={eventData as unknown as RendezVous}
+                    />
+                )}
+                {eventData && (
+                    <EditAbsenceDialog
+                        open={showEditDialog.abs}
+                        onClose={() => this.setState(
+                            { showEditDialog: { abs: false, rdv: false } },
+                        )}
+                        abs={eventData as unknown as Absence}
+                    />
+                )}
             </>
         );
     }
@@ -230,25 +226,21 @@ class AgendaContainer extends Component<Props, State> {
 interface Props {
     getRdvs: (info: any, successCallback: (list: EventInput[]) => void) => void,
     getAbsences: (info: any, successCallback: (list: EventInput[]) => void) => void,
-    addEvent: (newEventData: ValidatedAbsData | ValidatedRdvData, type: Type) => void,
-    updateEvent: (eventInfo: ValidatedAbsData | ValidatedRdvData, type: Type) => void,
-    deleteEvent: ({ id }: { id: number; }, type: Type) => void,
-    updateRdv: (data: ValidatedRdvData, id: number) => Promise<void>,
-    updateAbs: (data: ValidatedAbsData, id: number) => Promise<void>,
+    updateRdv: (data: UpdateRdvData, id: number) => Promise<void>,
+    updateAbs: (data: UpdateAbsData, id: number) => Promise<void>,
     calendarRef: React.MutableRefObject<FullCalendar | null>,
     businessHours:BusinessHoursInput,
     nbOpenWeek: number,
 }
 
 interface State {
-    mode: Mode,
-    showModal: boolean
-    showRaisonDialog: boolean,
-    eventDropInfo?: EventDropInfo,
+    showAddDialog: boolean
+    showEditDialog: {rdv: boolean, abs: boolean}
+    showRaisonDialog: boolean
+    eventDropInfo?: EventDropInfo
     raison: string
-    type: Type,
-    eventData?: EventApi,
-    selectedCell?: DateSelectArg,
+    eventData?: EventApi
+    selectedCell?: DateSelectArg
 }
 
 export default AgendaContainer;

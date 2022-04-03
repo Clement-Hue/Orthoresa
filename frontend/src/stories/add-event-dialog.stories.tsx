@@ -1,5 +1,5 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
-import AddEventDialog from 'components/doctor-panel/Agenda/add-event-dialog';
+import AddEventDialog from 'components/doctor-panel/Agenda/dialogs/add-event-dialog';
 import React from 'react';
 
 export default {

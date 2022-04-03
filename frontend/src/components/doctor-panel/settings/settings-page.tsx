@@ -12,7 +12,7 @@ import { FormHandler } from 'utils';
 import { Form, FormikHelpers } from 'formik';
 import { useAlertSnackbar } from 'components/share/alert-snackbar';
 import { formatServError } from 'helper';
-import { Button, TextField } from '#share';
+import { FormButton, TextField } from '#share';
 
 const useStyles = makeStyles((theme: Theme) => ({
     formControl: {
@@ -161,9 +161,9 @@ const SettingsPage: React.FC<{}> = () => {
                                     </TableBody>
                                 </Table>
                             </TableContainer>
-                            <Button color="primary">
+                            <FormButton color="primary">
                                 Enregistrer
-                            </Button>
+                            </FormButton>
                         </Form>
                     )}
                 </FormHandler>

@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 import { ChangeEvent } from 'types';
 import ShowErrors from './ShowErrors';
-import { Tooltip, Button } from '#share';
+import { Tooltip, FormButton } from '#share';
 
 const RaisonDialog: React.FC<Props> = ({
     show, handleClose, handleConfirm, title, buttonText,
@@ -45,23 +45,23 @@ const RaisonDialog: React.FC<Props> = ({
             </MuiButton>
             {!errors && buttonType === 'delete' && (
                 <Tooltip title={tooltip}>
-                    <Button
+                    <FormButton
                         color="error"
                         onClick={handleConfirm}
                         disabled={disabled}
                     >
                         {buttonText}
-                    </Button>
+                    </FormButton>
                 </Tooltip>
             )}
             {!errors && buttonType === 'normal' && (
                 <Tooltip title={tooltip}>
-                    <Button
+                    <FormButton
                         onClick={handleConfirm}
                         disabled={disabled}
                     >
                         {buttonText}
-                    </Button>
+                    </FormButton>
                 </Tooltip>
             )}
         </DialogActions>

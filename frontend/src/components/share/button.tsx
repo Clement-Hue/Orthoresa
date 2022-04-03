@@ -3,41 +3,44 @@ import {
     CircularProgress, Button as MuiButton, ButtonProps,
 } from '@mui/material';
 import { FormikContext } from 'formik';
+import { styled } from '@mui/styles';
 
-const Button = React.forwardRef(({
-    classes, onClick, loading, disabled, children,
+export const Button = styled(MuiButton)({
+    borderRadius: 15,
+});
+
+export const FormButton = React.forwardRef(({
+    classes, onClick, loading, disabled, children, variant = 'contained',
     ...props
 }: Props, ref: ForwardedRef<HTMLButtonElement>) => {
     const formikContext = useContext(FormikContext);
     const isLoading = loading === undefined && formikContext ? formikContext.isSubmitting : loading;
     const disabling = disabled === undefined && formikContext ? !(formikContext.dirty
         && formikContext.isValid) : disabled;
-    const sx = { borderRadius: 15 };
     return (isLoading) ? (
-        <MuiButton ref={ref} sx={sx} classes={classes} variant="contained" disabled>
+        <Button ref={ref} classes={classes} variant={variant} disabled>
             <CircularProgress size={24} />
             Chargement...
-        </MuiButton>
+        </Button>
     ) : (
-        <MuiButton
+        <Button
             type={onClick ? 'button' : 'submit'}
             classes={classes}
             ref={ref}
             disabled={disabling}
-            variant="contained"
+            variant={variant}
             onClick={onClick}
-            sx={sx}
             {...props}
         >
             {children}
-        </MuiButton>
+        </Button>
     );
 });
 
 export const CancelButton = (props: ButtonProps) => (
-    <MuiButton variant="text" color="error" {...props}>
+    <Button variant="text" color="error" {...props}>
         Annuler
-    </MuiButton>
+    </Button>
 );
 
 interface Props extends ButtonProps {
@@ -46,5 +49,3 @@ interface Props extends ButtonProps {
     disabled?: boolean,
     loading?: boolean,
 }
-
-export default Button;

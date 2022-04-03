@@ -8,7 +8,7 @@ import {
 } from 'types';
 import * as api from 'api';
 import { validateUser, formatServError } from 'helper';
-import { PasswordForm, Button } from '#share';
+import { PasswordForm, FormButton } from '#share';
 
 class ResetPasswordPage extends Component<Props, State> {
     constructor(props: Props) {
@@ -79,9 +79,9 @@ class ResetPasswordPage extends Component<Props, State> {
                             errors={errors}
                             fields={[PasswordField.PASSWORD, PasswordField.CONFIRM_PASSWORD]}
                         />
-                        <Button>
+                        <FormButton>
                             Enregistrer
-                        </Button>
+                        </FormButton>
                     </form>
                 </Container>
             )

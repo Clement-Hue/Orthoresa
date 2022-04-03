@@ -1,8 +1,8 @@
 import React from 'react';
 import { mockServError, render } from 'test-utils';
-import EditRendezVousDialog from 'components/doctor-panel/Agenda/edit-rendez-vous-dialog';
+import EditRendezVousDialog from 'components/doctor-panel/Agenda/dialogs/edit-rendez-vous-dialog';
 import { RendezVous } from 'types';
-import { fireEvent, waitFor } from '@testing-library/react';
+import { fireEvent, waitFor, within } from '@testing-library/react';
 import { mocked } from 'jest-mock';
 import * as api from 'api';
 import { messages } from 'utils';
@@ -13,6 +13,7 @@ const mockApi = mocked(api);
 
 const handleClose = jest.fn();
 const handleModifiedRdv = jest.fn();
+const handleDeletedRdv = jest.fn();
 
 const rdvData: RendezVous = {
     start: '2021-05-24T10:30',
@@ -30,6 +31,7 @@ function renderDialog({ rdv = rdvData } = {}) {
         onClose={handleClose}
         rdv={rdv}
         onRdvModified={handleModifiedRdv}
+        onRdvDeleted={handleDeletedRdv}
     />);
 }
 
@@ -42,6 +44,18 @@ describe('Edit rendez-vous dialog', () => {
         expect(getByLabelText(/date et heure de fin/i)).toHaveValue(rdvData.end);
         expect(queryByLabelText(/confirmer le rendez-vous/i)).toBeInTheDocument();
         expect(getByLabelText(/commentaire/i)).toHaveValue(rdvData.comment);
+    });
+
+    it('should display dates with dates iso string pass as props', () => {
+        const { getByLabelText } = renderDialog({
+            rdv: {
+                ...rdvData,
+                start: new Date(rdvData.start).toISOString(),
+                end: new Date(rdvData.end).toISOString(),
+            },
+        });
+        expect(getByLabelText(/date et heure de début/i)).toHaveValue(rdvData.start);
+        expect(getByLabelText(/date et heure de fin/i)).toHaveValue(rdvData.end);
     });
 
     it('should hide confirm checkbox', () => {
@@ -81,25 +95,6 @@ describe('Edit rendez-vous dialog', () => {
         });
     });
 
-    it('should warn change start reason is required', async () => {
-        const { getByLabelText, queryByText } = renderDialog({
-            rdv: { ...rdvData, confirm: true },
-        });
-        fireEvent.change(
-            getByLabelText(/date et heure de début/i),
-            { target: { value: '2021-05-24T09:00' } },
-        );
-        fireEvent.blur(getByLabelText(/raison du changement de date/i));
-        await waitFor(() => {
-            expect(queryByText(messages.REQUIRED)).toBeInTheDocument();
-        });
-        fireEvent.change(getByLabelText(/raison du changement de date/i), { target: { value: 'reason' } });
-        fireEvent.blur(getByLabelText(/raison du changement de date/i));
-        await waitFor(() => {
-            expect(queryByText(messages.REQUIRED)).not.toBeInTheDocument();
-        });
-    });
-
     it('should modify the rdv', async () => {
         const { getByLabelText, getByRole } = renderDialog();
         const start = '2021-05-24T09:00';
@@ -129,6 +124,7 @@ describe('Edit rendez-vous dialog', () => {
             expect(handleModifiedRdv).toHaveBeenCalledWith([{
                 ...rdvData, start, comment, confirm: true,
             }]);
+            expect(handleClose).toHaveBeenCalled();
         });
     });
 
@@ -190,6 +186,42 @@ describe('Edit rendez-vous dialog', () => {
             expect(handleModifiedRdv).toHaveBeenCalledWith([
                 rdvData, ...listRenewedRdv,
             ]);
+        });
+    });
+
+    it('should delete the unconfirmed rendez-vous', async () => {
+        const { getByRole } = renderDialog();
+        fireEvent.click(getByRole('button', { name: /supprimer/i }));
+        await waitFor(() => {
+            expect(api.deleteRdv).toHaveBeenCalledWith(rdvData.id, '');
+            expect(handleDeletedRdv).toHaveBeenCalledWith(rdvData.id);
+            expect(handleClose).toHaveBeenCalled();
+        });
+    });
+
+    it('should delete the confirmed rendez-vous', async () => {
+        const { getByRole, queryByRole } = renderDialog({ rdv: { ...rdvData, confirm: true } });
+        fireEvent.click(getByRole('button', { name: /supprimer/i }));
+        expect(queryByRole('dialog', { name: /Ëtes-vous sûr de vouloir/i })).toBeInTheDocument();
+        expect(handleDeletedRdv).not.toHaveBeenCalled();
+        const confirmDialog = within(getByRole('dialog', { name: /Ëtes-vous sûr de vouloir/i }));
+        fireEvent.change(confirmDialog.getByLabelText(/raison/i), { target: { value: 'empêchement' } });
+        fireEvent.click(confirmDialog.getByRole('button', { name: /supprimer/i }));
+        await waitFor(() => {
+            expect(api.deleteRdv).toHaveBeenCalledWith(rdvData.id, 'empêchement');
+            expect(handleDeletedRdv).toHaveBeenCalledWith(rdvData.id);
+            expect(queryByRole('dialog', { name: /Ëtes-vous sûr de vouloir/i })).not.toBeInTheDocument();
+            expect(handleClose).toHaveBeenCalled();
+        });
+    });
+
+    it('should close the confirm dialog when clicking on cancel', async () => {
+        const { getByRole, queryByRole } = renderDialog({ rdv: { ...rdvData, confirm: true } });
+        fireEvent.click(getByRole('button', { name: /supprimer/i }));
+        const confirmDialog = within(getByRole('dialog', { name: /Ëtes-vous sûr de vouloir/i }));
+        fireEvent.click(confirmDialog.getByRole('button', { name: /annuler/i }));
+        await waitFor(() => {
+            expect(queryByRole('dialog', { name: /Ëtes-vous sûr de vouloir/i })).not.toBeInTheDocument();
         });
     });
 });

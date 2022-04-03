@@ -9,9 +9,8 @@ import { FormHandler, Yup } from 'utils';
 import { Form } from 'formik';
 import * as api from 'api';
 import { Patient } from 'types';
-import { CancelButton } from 'components/share/button';
 import {
-    Tooltip, Button, TextField, FormGlobalError,
+    Tooltip, FormButton, TextField, FormGlobalError, CancelButton,
 } from '#share';
 
 const schema = Yup.object().shape({
@@ -68,78 +67,80 @@ const CreatePatientDialog: React.FC<Props> = ({
                     onSubmit={onSubmit}
                     validationSchema={schema}
                 >
-                    <Form>
-                        <DialogContent>
-                            <FormGlobalError />
-                            <TextField
-                                required
-                                sx={{ width: '50%' }}
-                                label="Nom"
-                                name="lastname"
-                                placeholder="Entrez le nom du patient"
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <Person />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                            <TextField
-                                required
-                                sx={{ width: '50%' }}
-                                label="Prénom"
-                                name="firstname"
-                                placeholder="Entrez le prénom du patient"
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <Person />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                            <TextField
-                                fullWidth
-                                required
-                                label="Adresse email"
-                                name="email"
-                                type="email"
-                                placeholder="Entrez l'adresse email du patient"
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <Mail />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                            <TextField
-                                fullWidth
-                                label="Numéro de téléphone"
-                                type="tel"
-                                name="phoneNumber"
-                                placeholder="Entrez le numéro de téléphone du patient"
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <Phone />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </DialogContent>
-                        <DialogActions>
-                            <CancelButton onClick={handleClose} />
-                            <Tooltip title="Le Patient recevra un mot de passe aléatoire par mail">
-                                <span>
-                                    <Button>
-                                        Ajouter
-                                    </Button>
-                                </span>
-                            </Tooltip>
-                        </DialogActions>
-                    </Form>
+                    {({ isSubmitting }) => (
+                        <Form>
+                            <DialogContent>
+                                <FormGlobalError />
+                                <TextField
+                                    required
+                                    sx={{ width: '50%' }}
+                                    label="Nom"
+                                    name="lastname"
+                                    placeholder="Entrez le nom du patient"
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <Person />
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+                                <TextField
+                                    required
+                                    sx={{ width: '50%' }}
+                                    label="Prénom"
+                                    name="firstname"
+                                    placeholder="Entrez le prénom du patient"
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <Person />
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+                                <TextField
+                                    fullWidth
+                                    required
+                                    label="Adresse email"
+                                    name="email"
+                                    type="email"
+                                    placeholder="Entrez l'adresse email du patient"
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <Mail />
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+                                <TextField
+                                    fullWidth
+                                    label="Numéro de téléphone"
+                                    type="tel"
+                                    name="phoneNumber"
+                                    placeholder="Entrez le numéro de téléphone du patient"
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <Phone />
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+                            </DialogContent>
+                            <DialogActions>
+                                <CancelButton disabled={isSubmitting} onClick={handleClose} />
+                                <Tooltip title="Le Patient recevra un mot de passe aléatoire par mail">
+                                    <span>
+                                        <FormButton>
+                                            Ajouter
+                                        </FormButton>
+                                    </span>
+                                </Tooltip>
+                            </DialogActions>
+                        </Form>
+                    )}
                 </FormHandler>
             </Dialog>
         </>

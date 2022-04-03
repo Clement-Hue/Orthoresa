@@ -6,7 +6,7 @@ import * as api from 'api';
 import { useAlertSnackbar } from 'components/share/alert-snackbar';
 import { FormHandler, messages } from 'utils';
 import { Yup } from 'utils/validations';
-import { Button, TextField, FormGlobalError } from '#share';
+import { FormButton, TextField, FormGlobalError } from '#share';
 
 const initValues = {
     oldPassword: '',
@@ -86,9 +86,9 @@ const ChangePassword: React.FC = () => {
                 />
 
                 <div>
-                    <Button>
+                    <FormButton>
                         Enregistrer
-                    </Button>
+                    </FormButton>
                 </div>
             </Form>
         </FormHandler>

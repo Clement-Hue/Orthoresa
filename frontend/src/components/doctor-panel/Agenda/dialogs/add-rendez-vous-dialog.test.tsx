@@ -3,7 +3,7 @@ import {
     fireEvent, waitFor, screen,
 } from '@testing-library/react';
 import { mockServError, render } from 'test-utils';
-import AddEventDialog from 'components/doctor-panel/Agenda/add-event-dialog';
+import AddEventDialog from 'components/doctor-panel/Agenda/dialogs/add-event-dialog';
 import { mocked } from 'jest-mock';
 import * as api from 'api';
 import { messages } from 'utils';
@@ -120,7 +120,17 @@ describe('Add rendez-vous dialog', () => {
             });
             expect(mockApi.renewRdv).not.toHaveBeenCalled();
             expect(handleAddedRdv).toHaveBeenCalledWith([rdvData]);
+            expect(handleClose).toHaveBeenCalled();
         });
+    });
+
+    it('should display dates with dates iso string pass as props', async () => {
+        const { getByLabelText } = await renderDialog({
+            start: new Date(rdvData.start).toISOString(),
+            end: new Date(rdvData.end).toISOString(),
+        });
+        expect(getByLabelText(/date et heure de début/i)).toHaveValue(rdvData.start);
+        expect(getByLabelText(/date et heure de fin/i)).toHaveValue(rdvData.end);
     });
 
     it('should add a rendez-vous with renew', async () => {

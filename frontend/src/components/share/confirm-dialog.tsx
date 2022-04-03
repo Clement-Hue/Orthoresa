@@ -1,17 +1,15 @@
 import React from 'react';
 import {
-    Button as MuiButton,
     Dialog,
     DialogActions,
     DialogContent,
-    DialogContentText,
     DialogTitle,
 } from '@mui/material';
-import { Button } from '#share';
+import { CancelButton, Button } from '#share';
 
 const ConfirmDialog: React.FC<Props> = ({
     show, handleClose, handleConfirm, title, children, buttonText,
-    loading = false, disabled = false,
+    disabled = false,
 }) => (
     <Dialog
         open={show}
@@ -23,18 +21,14 @@ const ConfirmDialog: React.FC<Props> = ({
             {title}
         </DialogTitle>
         <DialogContent>
-            <DialogContentText id="alert-confirmation">
-                {children}
-            </DialogContentText>
+            {children}
         </DialogContent>
         <DialogActions>
-            <MuiButton onClick={handleClose} color="primary">
-                Annuler
-            </MuiButton>
+            <CancelButton onClick={handleClose} color="primary" />
             <Button
                 onClick={handleConfirm}
-                loading={loading}
                 disabled={disabled}
+                variant="contained"
                 color="error"
             >
                 {buttonText}
@@ -46,7 +40,6 @@ const ConfirmDialog: React.FC<Props> = ({
 interface Props {
     show: boolean,
     disabled?: boolean,
-    loading?: boolean,
     title: string,
     buttonText: string,
     handleConfirm: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void,

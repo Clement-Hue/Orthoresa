@@ -4,12 +4,13 @@ import { Form } from 'formik';
 import {
     DialogActions, DialogContent,
 } from '@mui/material';
-import PeriodField from 'components/doctor-panel/Agenda/fields/period-field';
-import RenewField from 'components/doctor-panel/Agenda/fields/renew-field';
+import PeriodField from 'components/doctor-panel/Agenda/dialogs/fields/period-field';
+import RenewField from 'components/doctor-panel/Agenda/dialogs/fields/renew-field';
 import { Absence } from 'types';
 import * as api from 'api';
-import { CancelButton } from 'components/share/button';
-import { Button, FormGlobalError, TextField } from '#share';
+import {
+    CancelButton, FormButton, FormGlobalError, TextField,
+} from '#share';
 
 const schema = Yup.object().shape({
     start: Yup.string().required(),
@@ -20,7 +21,7 @@ const schema = Yup.object().shape({
 
 const AddAbsenceForm: React.FC<Props> = ({
     start, end, onSubmit,
-    onCancel,
+    onClose,
 }) => {
     const initValues = {
         start: start ?? '',
@@ -42,6 +43,7 @@ const AddAbsenceForm: React.FC<Props> = ({
             listRenewedAbs = await api.renewAbs(absData.id, Number(renew));
         }
         onSubmit?.([absData, ...listRenewedAbs]);
+        onClose?.();
     };
 
     return (
@@ -63,10 +65,10 @@ const AddAbsenceForm: React.FC<Props> = ({
                         />
                     </DialogContent>
                     <DialogActions>
-                        <CancelButton onClick={onCancel} />
-                        <Button disabled={!isValid}>
+                        <CancelButton disabled={isSubmitting} onClick={onClose} />
+                        <FormButton disabled={!isValid}>
                             Ajouter
-                        </Button>
+                        </FormButton>
                     </DialogActions>
                 </Form>
             )}
@@ -78,7 +80,7 @@ interface Props {
     start?: string
     end?: string
     onSubmit?: (abs: Absence[]) => void
-    onCancel?: () => void
+    onClose?: () => void
 }
 
 export default AddAbsenceForm;

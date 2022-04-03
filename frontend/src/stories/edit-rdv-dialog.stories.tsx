@@ -1,6 +1,6 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 import React from 'react';
-import EditRendezVousDialog from 'components/doctor-panel/Agenda/edit-rendez-vous-dialog';
+import EditRendezVousDialog from 'components/doctor-panel/Agenda/dialogs/edit-rendez-vous-dialog';
 
 export default {
     title: 'EditRendezVousDialog',

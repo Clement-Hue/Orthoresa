@@ -1,6 +1,6 @@
 import { Patient } from 'types';
 import React, { useState } from 'react';
-import { Button, ConfirmDialog } from '#share';
+import { FormButton, ConfirmDialog } from '#share';
 
 const ActivePatientActions: React.FC<Props> = (
     { patient, onArchived },
@@ -21,12 +21,12 @@ const ActivePatientActions: React.FC<Props> = (
             >
                 Ce patient sera archivé
             </ConfirmDialog>
-            <Button
+            <FormButton
                 color="error"
                 onClick={() => setShowConfirm(true)}
             >
                 Archiver
-            </Button>
+            </FormButton>
         </>
     );
 };

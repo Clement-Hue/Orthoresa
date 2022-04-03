@@ -35,5 +35,5 @@ export async function createPatient(data: CreatePatientData): Promise<Patient> {
 }
 
 export async function getActivatePatient(): Promise<Patient[]> {
-    return axiosAuth.get('/api/patients?is_active=true/').then((res) => res.data);
+    return axiosAuth.get('/api/patients/?is_active=true').then((res) => res.data);
 }

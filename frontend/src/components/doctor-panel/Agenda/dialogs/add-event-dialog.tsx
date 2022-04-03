@@ -1,17 +1,25 @@
 import {
     Dialog, Tab,
 } from '@mui/material';
-import React, { useState } from 'react';
-import AddRendezVousForm from 'components/doctor-panel/Agenda/add-rendez-vous-form';
+import React, { useEffect, useState } from 'react';
+import AddRendezVousForm from 'components/doctor-panel/Agenda/dialogs/add-rendez-vous-form';
 import { TabContext, TabPanel, TabList } from '@mui/lab';
 import { RendezVous, Absence } from 'types';
-import AddAbsenceForm from 'components/doctor-panel/Agenda/add-absence-form';
+import AddAbsenceForm from 'components/doctor-panel/Agenda/dialogs/add-absence-form';
+import moment from 'moment';
 
 const AddEventDialog: React.FC<Props> = ({
-    open, onClose, start, end, onAddedRdv,
+    open, onClose, start: startProp, end: endProps, onAddedRdv,
     onAddedAbs,
 }) => {
     const [tabValue, setTabValue] = useState('1');
+    const start = startProp ? moment(startProp).format('YYYY-MM-DDTHH:mm') : '';
+    const end = endProps ? moment(endProps).format('YYYY-MM-DDTHH:mm') : '';
+
+    useEffect(() => {
+        if (open) setTabValue('1');
+    }, [open]);
+
     return (
         <Dialog
             open={open}
@@ -33,7 +41,7 @@ const AddEventDialog: React.FC<Props> = ({
                         start={start}
                         end={end}
                         onSubmit={onAddedRdv}
-                        onCancel={onClose}
+                        onClose={onClose}
                     />
                 </TabPanel>
                 <TabPanel value="2" sx={{ p: 0 }}>
@@ -41,7 +49,7 @@ const AddEventDialog: React.FC<Props> = ({
                         start={start}
                         end={end}
                         onSubmit={onAddedAbs}
-                        onCancel={onClose}
+                        onClose={onClose}
                     />
                 </TabPanel>
             </TabContext>
@@ -52,8 +60,8 @@ const AddEventDialog: React.FC<Props> = ({
 interface Props {
     open: boolean
     onClose: () => void
-    start?: string
-    end?: string
+    start?: string | Date
+    end?: string | Date
     onAddedRdv?: (rdv: RendezVous[]) => void
     onAddedAbs?: (abs: Absence[]) => void
 }

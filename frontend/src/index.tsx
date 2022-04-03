@@ -5,7 +5,7 @@ import './css/base.css';
 import { Provider } from 'react-redux';
 import axios from 'axios';
 import { SnackbarProvider } from 'notistack';
-import { Button, ThemeProvider } from '@mui/material';
+import { Button, PaletteOptions, ThemeProvider } from '@mui/material';
 import store from 'store';
 import App from 'components/App';
 import 'moment/locale/fr';
@@ -18,10 +18,6 @@ import * as serviceWorker from './serviceWorker';
 /* eslint-disable global-require */
 if (process.env.NODE_ENV === 'development') {
     axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
-}
-
-declare module '@mui/styles/defaultTheme' {
-    interface DefaultTheme extends Theme {}
 }
 
 // Notifications

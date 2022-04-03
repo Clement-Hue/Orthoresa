@@ -4,14 +4,13 @@ import { Reservation, ChangeEvent } from 'types';
 import * as api from 'api';
 import { formatServError } from 'helper';
 import ListRdv from './ListRdv';
-import { ConfirmDialog, RaisonDialog, Button } from '#share';
+import { ConfirmDialog, RaisonDialog, FormButton } from '#share';
 import PrendreRdvContainer from './PrendreRdvContainer';
 
 class ListeRdvPage extends Component<{}, State> {
     constructor(props: {}) {
         super(props);
         this.state = {
-            loading: false,
             listRdv: [],
             openModal: false,
             showConfirmeDialog: false,
@@ -90,7 +89,6 @@ class ListeRdvPage extends Component<{}, State> {
      */
     async cancelRdv() {
         const { rdvId, raison } = this.state;
-        this.setState({ loading: true });
         try {
             await api.cancelReservation(rdvId, raison);
             // Suppression du rendez-vous de la liste
@@ -98,11 +96,11 @@ class ListeRdvPage extends Component<{}, State> {
                 const index = state.listRdv.findIndex((rdv) => rdv.id === rdvId);
                 const listRdv = [...state.listRdv];
                 listRdv.splice(index, 1);
-                return { listRdv, loading: false };
+                return { listRdv };
             });
             this.closeDialog();
         } catch (err) {
-            this.setState({ errors: formatServError(err), loading: false });
+            this.setState({ errors: formatServError(err) });
         }
     }
 
@@ -113,7 +111,7 @@ class ListeRdvPage extends Component<{}, State> {
 
     render() {
         const {
-            openModal, listRdv, showConfirmeDialog, errors, loading, raison,
+            openModal, listRdv, showConfirmeDialog, errors, raison,
             showRaisonDialog,
         } = this.state;
         return (
@@ -131,7 +129,6 @@ class ListeRdvPage extends Component<{}, State> {
                 />
                 <ConfirmDialog
                     show={showConfirmeDialog}
-                    loading={loading}
                     title="Êtes-vous sûr de vouloir annuler ce rendez-vous ?"
                     buttonText="Annuler le rendez-vous"
                     handleConfirm={this.cancelRdv}
@@ -149,9 +146,9 @@ class ListeRdvPage extends Component<{}, State> {
                         handleDeleteRdv={this.handleDeleteRdv}
                         listRdv={listRdv}
                     />
-                    <Button onClick={this.handleOpenModal}>
+                    <FormButton onClick={this.handleOpenModal}>
                         Prendre rendez-vous
-                    </Button>
+                    </FormButton>
                 </Container>
             </>
         );
@@ -160,7 +157,6 @@ class ListeRdvPage extends Component<{}, State> {
 
 interface State {
     listRdv: Reservation[],
-    loading: boolean,
     openModal: boolean,
     showConfirmeDialog: boolean,
     showRaisonDialog: boolean,

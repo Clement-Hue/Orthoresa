@@ -33,7 +33,7 @@ export async function renewRdv(id: number, nbRenew: number): Promise<RendezVous[
 }
 
 /* l'orhto supprime un rendez-vous */
-export async function deleteRdv(id: number, reason: string) {
+export async function deleteRdv(id: number, reason: string = '') {
     return axiosAuth.delete(`/api/rendez-vous/${id}/`, { data: { reason } });
 }
 

@@ -16,7 +16,7 @@ import routes from 'routes';
 import FormGlobalError from 'components/share/form-global-error';
 import { FormHandler, messages, Yup } from 'utils';
 import { makeStyles } from '@mui/styles';
-import { Button, TextField } from '#share';
+import { FormButton, TextField } from '#share';
 
 const useStyles = makeStyles(() => ({
     input: {
@@ -219,9 +219,9 @@ const SubscriptionDialog: React.FC<Props> = ({
                         />
                     </DialogContent>
                     <DialogActions className={classes.dialogActions}>
-                        <Button disabled={!cgu}>
+                        <FormButton disabled={!cgu}>
                             S'enregistrer
-                        </Button>
+                        </FormButton>
                     </DialogActions>
                 </Form>
             </FormHandler>

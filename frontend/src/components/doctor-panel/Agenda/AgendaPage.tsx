@@ -1,16 +1,14 @@
 import React, {
-    useState, useEffect, useRef, useCallback,
+    useState, useEffect, useRef,
 } from 'react';
-import { connect } from 'react-redux';
 import FullCalendar from '@fullcalendar/react';
 import { EventInput, BusinessHoursInput } from '@fullcalendar/core';
-import { AppState } from 'store';
 import * as api from 'api';
 import {
-    ValidatedAbsData, ValidatedRdvData, Type, SocketRdvData, SocketEvent, SocketPatientData,
+    Type, Absence, RendezVous, UpdateAbsData, UpdateRdvData,
 } from 'types';
 import { isOfType } from 'helper';
-import Agenda from './Agenda';
+import Agenda from './OldAgenda';
 
 const COLOR_RDV_CONFIRME = '#7fdae6';
 const COLOR_RDV_NON_CONFIRME = '#2737d6';
@@ -20,7 +18,7 @@ const COLOR_ABSENCE = '#9df0c7';
  *  Créer un event object pour fullcalendar à partir des donnée fetch
  * @param {object} data : data d'une absence fetch au serveur
  */
-function createAbsObject(data: ValidatedAbsData): EventInput {
+function createAbsObject(data: Absence): EventInput {
     return {
         id: `${data.id}-abs`,
         start: data.start,
@@ -37,12 +35,12 @@ function createAbsObject(data: ValidatedAbsData): EventInput {
  *  Créer un event object pour fullcalendar à partir des donnée fetch
  * @param {object} data : data d'un rendez-vous fetch au serveur
  */
-function createRdvObject(data: ValidatedRdvData): EventInput {
+function createRdvObject(data: RendezVous): EventInput {
     return {
         id: `${data.id}-rdv`,
         start: data.start,
         end: data.end,
-        title: data.pseudo,
+        title: data.patient.pseudo,
         backgroundColor: data.confirm ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME,
         extendedProps: {
             type: 'rdv',
@@ -72,57 +70,32 @@ function getAbsences(info: any, successCallback: (list: EventInput[]) => void) {
  */
 function getRdvs(info: any, successCallback: (list: EventInput[]) => void) {
     api.getRdvs(info.start, info.end).then((rdvData) => {
-        const listRdv = rdvData.map((rdv) => createRdvObject({ ...rdv, patient: rdv.patient.id }));
+        const listRdv = rdvData.map((rdv) => createRdvObject(rdv));
         successCallback(listRdv);
     });
 }
 
-const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
+const AgendaPage: React.FC<{}> = () => {
     const [businessHours, setBusinessHours] = useState<BusinessHoursInput>(false);
     const [nbOpenWeek, setNbOpenWeek] = useState(0);
     const calendarRef = useRef<FullCalendar>(null);
-
-    /**
-     * Ajoute un événement quand celui-ci vient juste d'être créé ou modifié sur le serveur
-     * @param {object} newEventData: info du nouvel événement
-     * @param {str} type: type d'événement (absence "abs" ou rendez-vous "rdv")
-     */
-    const addEvent = (newEventData: ValidatedAbsData | ValidatedRdvData, type: Type) => {
-        if (!calendarRef.current) return;
-        const calendarApi = calendarRef.current.getApi();
-        let newEvent;
-        if (type === Type.rdv && isOfType<ValidatedRdvData>(newEventData, 'confirm')) newEvent = createRdvObject(newEventData);
-        else if (type === Type.abs && isOfType<ValidatedAbsData>(newEventData, 'reason')) newEvent = createAbsObject(newEventData);
-        else throw new Error('invalide type (abs ou rdv)');
-        calendarApi.addEvent(newEvent, type);
-    };
 
     /**
      * Met à jour l'affichage d'un event quand celui-ci a été modifié sur le serveur
      * @param eventInfo: data de l'event modifié
      * @param type: "abs" ou "rdv"
      */
-    const updateEvent = (eventInfo: ValidatedRdvData | ValidatedAbsData, type: Type) => {
+    const updateEvent = (eventInfo: RendezVous | Absence, type: Type) => {
         if (!calendarRef.current) return;
         const calendarApi = calendarRef.current.getApi();
         const event = calendarApi.getEventById(`${eventInfo.id}-${type}`);
         if (!event) throw new Error('l\'event n\'existe pas');
         event.setDates(eventInfo.start, eventInfo.end);
-        if (type === Type.rdv && isOfType<ValidatedRdvData>(eventInfo, 'confirm')) {
+        if (type === Type.rdv && isOfType<RendezVous>(eventInfo, 'confirm')) {
             event.setProp('backgroundColor', eventInfo.confirm ? COLOR_RDV_CONFIRME : COLOR_RDV_NON_CONFIRME);
             event.setExtendedProp('confirme', eventInfo.confirm);
             event.setExtendedProp('commentaire', eventInfo.comment);
-        } else if (type === Type.abs && isOfType<ValidatedAbsData>(eventInfo, 'reason')) event.setProp('title', eventInfo.reason);
-    };
-
-    /**
-     * Supprime un event de l'affichage quand celui-ci a été supprimé sur le serveur
-     */
-    const deleteEvent = ({ id }: {id: number}, type: Type) => {
-        if (!calendarRef.current) return;
-        const calendarApi = calendarRef.current.getApi();
-        const event = calendarApi.getEventById(`${id}-${type}`);
-        if (event) event.remove();
+        } else if (type === Type.abs && isOfType<Absence>(eventInfo, 'reason')) event.setProp('title', eventInfo.reason);
     };
 
     /**
@@ -130,9 +103,9 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
      * @param  {} data: data à envoyer à la Base de donnée
      * @param  {int} id: id du rendez-vous
      */
-    const updateRdv = async (data: ValidatedRdvData, id: number) => {
+    const updateRdv = async (data: UpdateRdvData, id: number) => {
         const updatedRdv = await api.updateRdv(id, data);
-        updateEvent({ ...updatedRdv, patient: updatedRdv.patient.id }, Type.rdv);
+        updateEvent(updatedRdv, Type.rdv);
     };
 
     /**
@@ -140,29 +113,10 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
      * @param  {obj} data: data à envoyer à la Base de donnée
      * @param {int} id: id de l'absence
      */
-    const updateAbs = async (data: ValidatedAbsData, id: number) => {
+    const updateAbs = async (data: UpdateAbsData, id: number) => {
         const updatedAbs = await api.updateAbs(id, data);
         updateEvent(updatedAbs, Type.abs);
     };
-
-    /**
-     * Renvoie la fonction qui gére l'évnément du websocket
-     * @param {*} event: événement du websocket
-     */
-    const getEventHandler = useCallback((event: SocketEvent) => {
-        if (event === SocketEvent.RDV_CANCELED) return deleteEvent;
-        if (event === SocketEvent.RDV_CREATED) return addEvent;
-        return null;
-    }, []);
-
-    useEffect(() => {
-        if (!socketMessage) return;
-        const { event } = socketMessage;
-        if (event) {
-            const handler = getEventHandler(event);
-            if (handler) handler(socketMessage as SocketRdvData, Type.rdv);
-        }
-    }, [getEventHandler, socketMessage]);
 
     /**
      * Charge du serveur les horaire des jours de travail
@@ -195,11 +149,8 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
         <Agenda
             getAbsences={getAbsences}
             getRdvs={getRdvs}
-            addEvent={addEvent}
-            deleteEvent={deleteEvent}
             updateAbs={updateAbs}
             updateRdv={updateRdv}
-            updateEvent={updateEvent}
             businessHours={businessHours}
             calendarRef={calendarRef}
             nbOpenWeek={nbOpenWeek}
@@ -207,12 +158,4 @@ const AgendaPage: React.FC<Props> = ({ socketMessage }) => {
     );
 };
 
-const mapStateToProps = (state: AppState) => ({
-    socketMessage: state.alerteReducer.socketMessage,
-});
-
-interface Props {
-    socketMessage?: SocketRdvData | SocketPatientData,
-}
-
-export default connect(mapStateToProps)(AgendaPage);
+export default AgendaPage;

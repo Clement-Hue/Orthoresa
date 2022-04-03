@@ -11,7 +11,7 @@ import routes from 'routes';
 import { LoginDialogType } from 'components/users/connexion/login-dialog-container';
 import FormGlobalError from 'components/share/form-global-error';
 import { FormHandler, Yup } from 'utils';
-import { Button, TextField } from '#share';
+import { FormButton, TextField } from '#share';
 import * as actionsAuth from '#actions/auth';
 
 const initValues = {
@@ -97,9 +97,9 @@ const LoginDialog: React.FC<Props> = ({
                     </DialogContent>
 
                     <DialogActions sx={{ justifyContent: 'center' }}>
-                        <Button>
+                        <FormButton>
                             Connexion
-                        </Button>
+                        </FormButton>
                     </DialogActions>
                 </Form>
             </FormHandler>

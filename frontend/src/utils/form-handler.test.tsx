@@ -7,7 +7,7 @@ import { mockServError, render } from 'test-utils';
 import { TextField } from 'components/share';
 import { FormHandler } from 'utils/index';
 import { messages, Yup } from 'utils/validations';
-import { Button } from '#share';
+import { FormButton } from '#share';
 import Mock = jest.Mock;
 
 describe('form handler component', () => {
@@ -36,7 +36,7 @@ describe('form handler component', () => {
                         label="field2"
                         name="field2"
                     />
-                    <Button>save</Button>
+                    <FormButton>save</FormButton>
                 </Form>
             </FormHandler>,
         );

@@ -6,13 +6,14 @@ import { mocked } from 'jest-mock';
 import * as api from 'api';
 import { messages } from 'utils';
 import moment from 'moment';
-import EditAbsenceDialog from 'components/doctor-panel/Agenda/edit-absence-dialog';
+import EditAbsenceDialog from 'components/doctor-panel/Agenda/dialogs/edit-absence-dialog';
 
 jest.mock('api');
 const mockApi = mocked(api);
 
 const handleClose = jest.fn();
 const handleModifiedAbs = jest.fn();
+const handleDeletedAbs = jest.fn();
 
 const absData: Absence = {
     start: '2021-05-24T10:30',
@@ -27,6 +28,7 @@ function renderDialog({ abs = absData } = {}) {
         onClose={handleClose}
         abs={abs}
         onAbsModified={handleModifiedAbs}
+        onAbsDeleted={handleDeletedAbs}
     />);
 }
 
@@ -36,6 +38,18 @@ describe('Edit absence dialog', () => {
         expect(getByLabelText(/date et heure de début/i)).toHaveValue(absData.start);
         expect(getByLabelText(/date et heure de fin/i)).toHaveValue(absData.end);
         expect(getByLabelText(/raison/i)).toHaveValue(absData.reason);
+    });
+
+    it('should display dates with dates iso string pass as props', () => {
+        const { getByLabelText } = renderDialog({
+            abs: {
+                ...absData,
+                start: new Date(absData.start).toISOString(),
+                end: new Date(absData.end).toISOString(),
+            },
+        });
+        expect(getByLabelText(/date et heure de début/i)).toHaveValue(absData.start);
+        expect(getByLabelText(/date et heure de fin/i)).toHaveValue(absData.end);
     });
 
     it('should close the dialog when clicking cancel', () => {
@@ -70,6 +84,7 @@ describe('Edit absence dialog', () => {
             expect(handleModifiedAbs).toHaveBeenCalledWith([{
                 ...absData, start, reason,
             }]);
+            expect(handleClose).toHaveBeenCalled();
         });
     });
 
@@ -129,6 +144,16 @@ describe('Edit absence dialog', () => {
             expect(handleModifiedAbs).toHaveBeenCalledWith([
                 absData, ...listRenewedAbs,
             ]);
+        });
+    });
+
+    it('should delete the unconfirmed rendez-vous', async () => {
+        const { getByRole } = renderDialog();
+        fireEvent.click(getByRole('button', { name: /supprimer/i }));
+        await waitFor(() => {
+            expect(api.deleteAbs).toHaveBeenCalledWith(absData.id);
+            expect(handleDeletedAbs).toHaveBeenCalledWith(absData.id);
+            expect(handleClose).toHaveBeenCalled();
         });
     });
 });
