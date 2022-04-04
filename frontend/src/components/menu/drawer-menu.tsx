@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
-    Link, useHistory, useLocation,
+    Link, useNavigate, useLocation,
 } from 'react-router-dom';
 import clsx from 'clsx';
 import {
@@ -99,7 +99,7 @@ const useStyles = makeStyles((theme: Theme) => ({
 }));
 
 const DrawerMenu: React.FC<{}> = () => {
-    const history = useHistory();
+    const navigate = useNavigate();
     const theme = useTheme();
     const { pathname } = useLocation();
     const isAuthenticated = useSelector((state: AppState) => state.authReducer.isAuthenticated);
@@ -116,13 +116,14 @@ const DrawerMenu: React.FC<{}> = () => {
 
     const deconnexion = () => {
         logout();
-        history.push(routes.home);
+        navigate(routes.home);
     };
 
     return (
         <div className={classes.root}>
             <CssBaseline />
             <AppBar
+                color="primary"
                 position="fixed"
                 className={clsx(classes.appBar, {
                     [classes.appBarShift]: open,

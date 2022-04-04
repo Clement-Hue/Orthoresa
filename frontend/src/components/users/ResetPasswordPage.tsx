@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import {
     Container, Typography,
 } from '@mui/material';
-import { RouteComponentProps } from 'react-router-dom';
 import {
     ChangeEvent, ErrorUser, ResetPasswordData, PasswordField,
 } from 'types';
@@ -39,13 +38,12 @@ class ResetPasswordPage extends Component<Props, State> {
     handleNewPassword(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         const { password, confirmPassword } = this.state;
-        const { match } = this.props;
         const { err, data } = validateUser({
             password, confirmPassword, firstname: '', lastname: '', email: '',
         });
         if (err) this.setState({ errors: err });
         else if (data) {
-            this.sendNewPassword({ password, token: match.params.token });
+            this.sendNewPassword({ password, token: '' });
         }
     }
 
@@ -96,6 +94,8 @@ interface State {
     confirmPassword: string,
 }
 
-interface Props extends RouteComponentProps<{uid: string, token: string}>{ }
+interface Props {
+
+}
 
 export default ResetPasswordPage;

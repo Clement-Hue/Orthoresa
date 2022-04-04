@@ -3,7 +3,7 @@ import {
     List, ListItem, ListItemIcon, ListItemText, Divider,
 } from '@mui/material';
 import { HighlightOff } from '@mui/icons-material';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAppDispatch } from 'store';
 import { RegistrationData } from 'types';
 import * as api from 'api';
@@ -18,7 +18,7 @@ const InfoPerso: React.FC<Props> = ({
     user, handleUserDataChange,
 }) => {
     const [confirmDelete, setConfirmDelete] = useState(false);
-    const history = useHistory();
+    const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const { alertMessage } = useAlertSnackbar();
     const logout = () => dispatch(actionsAuth.logout());
@@ -26,7 +26,7 @@ const InfoPerso: React.FC<Props> = ({
     const handleDeleteAccount = async () => {
         await api.deleteAccount();
         logout();
-        history.push(routes.home);
+        navigate(routes.home);
     };
 
     /**

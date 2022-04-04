@@ -32,7 +32,6 @@ dump.sql
 *.so
 
 # Distribution / packaging
-package-lock.json
 venv/
 .Python
 develop-eggs/

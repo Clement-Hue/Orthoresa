@@ -1,5 +1,5 @@
 const orthoPanel = {
-    listePatient: '/panel/listePatient',
+    listePatient: '/panel/liste-patient',
     agenda: '/panel/agenda',
     parametre: '/panel/parametre',
 };
@@ -7,10 +7,10 @@ const orthoPanel = {
 const routes = {
     orthoPanel,
     home: '/',
-    rendezVous: '/Rendez_vous',
-    account: '/user/compte/',
-    resetPassword: '/user/reset_password/:uid/:token',
-    cgu: '/Condition-general-utilisation',
+    rendezVous: '/rendez-vous',
+    account: '/compte/',
+    resetPassword: '/reset_password/:uid/:token',
+    cgu: '/condition-general-utilisation',
     mentionLegal: '/mention-legal',
     confidentialite: '/politique-confidentialité',
 };

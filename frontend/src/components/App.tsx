@@ -1,5 +1,5 @@
 import React, { Component, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Route, Switch } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { CircularProgress } from '@mui/material';
 import { withSnackbar, ProviderContext } from 'notistack';
 import { connect } from 'react-redux';
@@ -14,6 +14,7 @@ import routes from 'routes';
 import {
     SocketRdvData, SocketPatientData, SocketEvent, Patient, ValidatedRdvData,
 } from 'types';
+import RestrictedRoute from 'components/routes/restricted-route';
 import {
     HomePage, NotFoundPage, CguPage, ConfidentialitePage, MentionLegalPage,
 } from './other';
@@ -21,8 +22,8 @@ import * as actionsAuth from '#actions/auth';
 import * as actionsAlerte from '#actions/alerte';
 
 // importe les modules dynamiquements (split de bundel)
-const AgendaPage = lazy(() => import('./doctor-panel/Agenda/AgendaPage'));
-const listePatientPage = lazy(() => import('components/doctor-panel/patient-list/patient-list-page'));
+const AgendaPage = lazy(() => import('./doctor-panel/Agenda/agenda'));
+const PatientListPage = lazy(() => import('components/doctor-panel/patient-list/patient-list-page'));
 const ParametrePage = lazy(() => import('./doctor-panel/settings/settings-page'));
 const ListeRdvPage = lazy(() => import('./patient-panel/ListRdvPage'));
 const AccountPage = lazy(() => import('./users/account/account-page'));
@@ -40,8 +41,6 @@ class App extends Component<Props, {}> {
         this.RdvCreateNotif = this.RdvCreateNotif.bind(this);
         this.RdvCancelNotif = this.RdvCancelNotif.bind(this);
         this.NewPatientNotif = this.NewPatientNotif.bind(this);
-        this.OrthoRoute = this.OrthoRoute.bind(this);
-        this.AuthenticateRoute = this.AuthenticateRoute.bind(this);
     }
 
     /**
@@ -67,45 +66,6 @@ class App extends Component<Props, {}> {
         if (event === SocketEvent.RDV_CREATED) return this.RdvCreateNotif;
         if (event === SocketEvent.NEW_PATIENT) return this.NewPatientNotif;
         return null;
-    }
-
-    /**
-     * Route pour les utilisateurs authentifié et orthophoniste
-     */
-    OrthoRoute(
-        { component: Componenent, path }: {component: React.LazyExoticComponent<any>, path: string},
-    ) {
-        const { isAuthenticated, isOrtho } = this.props;
-        return (
-            <Route
-                path={path}
-                render={() => (
-                    (isAuthenticated && isOrtho)
-                        ? <Componenent />
-                        : <NotFoundPage />
-                )}
-            />
-        );
-    }
-
-    /**
-     * Route pour les utilisateurs authentifié
-     */
-    AuthenticateRoute(
-        { component: Componenent, path }:
-        { component: React.LazyExoticComponent<any>, path: string},
-    ) {
-        const { isAuthenticated } = this.props;
-        return (
-            <Route
-                path={path}
-                render={() => (
-                    isAuthenticated
-                        ? <Componenent />
-                        : <NotFoundPage />
-                )}
-            />
-        );
     }
 
     /**
@@ -156,31 +116,37 @@ class App extends Component<Props, {}> {
     }
 
     render() {
-        const { isRefreshing } = this.props;
+        const { isRefreshing, isAuthenticated, isDoctor } = this.props;
         if (isRefreshing) return <LoadingPage />;
         return (
             <Router>
                 <DrawerMenu />
                 <Suspense fallback={<LoadingPage />}>
-                    <Switch>
-                        <Route path={routes.home} exact component={HomePage} />
-                        <this.OrthoRoute path={routes.orthoPanel.agenda} component={AgendaPage} />
-                        <this.OrthoRoute
-                            path={routes.orthoPanel.listePatient}
-                            component={listePatientPage}
-                        />
-                        <this.OrthoRoute
-                            path={routes.orthoPanel.parametre}
-                            component={ParametrePage}
-                        />
-                        <this.AuthenticateRoute path={routes.rendezVous} component={ListeRdvPage} />
-                        <this.AuthenticateRoute path={routes.account} component={AccountPage} />
-                        <Route path={routes.resetPassword} component={ResetPasswordPage} />
-                        <Route path={routes.cgu} component={CguPage} />
-                        <Route path={routes.mentionLegal} component={MentionLegalPage} />
-                        <Route path={routes.confidentialite} component={ConfidentialitePage} />
-                        <Route component={NotFoundPage} />
-                    </Switch>
+                    <Routes>
+                        <Route path={routes.home} element={<HomePage />} />
+                        <Route
+                            element={<RestrictedRoute condition={isAuthenticated && isDoctor} />}
+                        >
+                            <Route path={routes.orthoPanel.agenda} element={<AgendaPage />} />
+                            <Route
+                                path={routes.orthoPanel.listePatient}
+                                element={<PatientListPage />}
+                            />
+                            <Route path={routes.orthoPanel.parametre} element={<ParametrePage />} />
+                        </Route>
+                        <Route
+                            element={<RestrictedRoute condition={isAuthenticated} />}
+                        >
+                            <Route path={routes.rendezVous} element={<ListeRdvPage />} />
+                            <Route path={routes.account} element={<AccountPage />} />
+                        </Route>
+
+                        <Route path={routes.resetPassword} element={<ResetPasswordPage />} />
+                        <Route path={routes.cgu} element={<CguPage />} />
+                        <Route path={routes.mentionLegal} element={<MentionLegalPage />} />
+                        <Route path={routes.confidentialite} element={<ConfidentialitePage />} />
+                        <Route element={<NotFoundPage />} />
+                    </Routes>
                 </Suspense>
                 <Footer />
             </Router>
@@ -190,7 +156,7 @@ class App extends Component<Props, {}> {
 
 const mapStateToProps = (state: AppState) => ({
     isAuthenticated: state.authReducer.isAuthenticated,
-    isOrtho: state.authReducer.isOrtho,
+    isDoctor: state.authReducer.isOrtho,
     isRefreshing: state.authReducer.isRefreshing,
     newPatient: state.alerteReducer.newPatient,
     newRdv: state.alerteReducer.newRdv,
@@ -209,7 +175,7 @@ interface Props extends ProviderContext {
     autoLogin: () => void,
     socketMessage?: SocketRdvData | SocketPatientData,
     isAuthenticated: boolean,
-    isOrtho: boolean,
+    isDoctor: boolean,
     isRefreshing: boolean,
 }
 

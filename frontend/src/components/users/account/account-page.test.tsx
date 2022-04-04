@@ -20,7 +20,7 @@ const mockApi = mocked(api);
 describe('test account page', () => {
     let data: RegistrationData;
     let fixture: RenderResult;
-    let history!: MemoryHistory<unknown>;
+    let history!: MemoryHistory;
 
     beforeEach(async () => {
         data = {
@@ -36,7 +36,7 @@ describe('test account page', () => {
         ));
         fixture = render(
             <ThemeProvider theme={createTheme()}>
-                <Router history={history}>
+                <Router location={routes.account} navigator={history}>
                     <AlertSnackbarProvder>
                         <ComptePage />
                     </AlertSnackbarProvder>

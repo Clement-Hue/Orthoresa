@@ -5,13 +5,13 @@ import './css/base.css';
 import { Provider } from 'react-redux';
 import axios from 'axios';
 import { SnackbarProvider } from 'notistack';
-import { Button, PaletteOptions, ThemeProvider } from '@mui/material';
+import { ThemeProvider } from '@mui/material/styles';
 import store from 'store';
 import App from 'components/App';
 import 'moment/locale/fr';
 import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
-import { Theme } from '@mui/material/styles';
 import theme from 'theme';
+import { Button } from '@mui/material';
 import * as serviceWorker from './serviceWorker';
 
 // Permet de se connecter à l'api en development

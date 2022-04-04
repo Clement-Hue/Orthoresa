@@ -32,7 +32,7 @@ describe('connexion', () => {
     beforeEach(() => {
         history = createMemoryHistory();
         fixture = render(
-            <Router history={history}>
+            <Router location="/" navigator={history}>
                 <ConnexionContainer />
             </Router>,
         );

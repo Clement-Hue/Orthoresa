@@ -1,5 +1,5 @@
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
     DialogActions, DialogContent, DialogContentText, DialogTitle,
     InputAdornment, Button as MuiButton,
@@ -26,7 +26,7 @@ const schema = Yup.object().shape({
 const LoginDialog: React.FC<Props> = ({
     changeDialog,
 }) => {
-    const history = useHistory();
+    const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const authLogin = (email: string, password: string) => dispatch(
         actionsAuth.authLogin(email, password),
@@ -34,8 +34,8 @@ const LoginDialog: React.FC<Props> = ({
 
     const onSubmit = async ({ email, password }: typeof initValues) => {
         const isOrtho = await authLogin(email, password);
-        if (isOrtho) history.push(routes.orthoPanel.agenda);
-        else history.push(routes.rendezVous);
+        if (isOrtho) navigate(routes.orthoPanel.agenda);
+        else navigate(routes.rendezVous);
     };
 
     return (
