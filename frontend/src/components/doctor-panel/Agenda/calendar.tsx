@@ -1,5 +1,5 @@
-import React, { useCallback } from 'react';
-import FullCalendar, { DateSelectArg, EventClickArg } from '@fullcalendar/react';
+import React from 'react';
+import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -23,15 +23,6 @@ const Calendar = React.forwardRef<FullCalendar, Props>(
         ref,
     ) => {
         const theme = useTheme();
-        const absEvents = useCallback((i: {start: Date, end: Date}) => (
-            getAbsences?.(i.start, i.end)), [getAbsences]);
-        const rdvEvents = useCallback((i: {start: Date, end: Date}) => (
-            getRendezVous?.(i.start, i.end)), [getRendezVous]);
-        const selectDates = useCallback((arg: DateSelectArg) => (
-            setSelectedDates?.(arg)), [setSelectedDates]);
-        const eventClick = useCallback(({ event } : EventClickArg) => (
-            setEventClicked?.(event)
-        ), [setEventClicked]);
         return (
             <FullCalendar
                 ref={ref}
@@ -46,18 +37,18 @@ const Calendar = React.forwardRef<FullCalendar, Props>(
                 editable
                 selectable
                 selectMirror
-                select={selectDates}
-                eventClick={eventClick}
+                select={setSelectedDates}
+                eventClick={({ event }) => setEventClicked?.(event)}
                 eventContent={eventContent}
                 eventSources={[{
                     id: 'rdv',
                     backgroundColor: theme.palette.events.rdv,
-                    events: rdvEvents,
+                    events: ({ start, end }) => getRendezVous?.(start, end),
                 },
                 {
                     id: 'abs',
                     backgroundColor: theme.palette.events.abs,
-                    events: absEvents,
+                    events: ({ start, end }) => getAbsences?.(start, end),
                 },
                 ]}
                 nowIndicator
@@ -82,4 +73,4 @@ interface Props {
     getRendezVous?: (start: Date, end: Date) => Promise<EventInput[]>
 }
 
-export default Calendar;
+export default React.memo(Calendar);

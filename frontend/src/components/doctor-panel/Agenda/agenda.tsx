@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Calendar from 'components/doctor-panel/Agenda/calendar';
 import AddEventDialog from 'components/doctor-panel/Agenda/dialogs/add-event-dialog';
 import EditRendezVousDialog from 'components/doctor-panel/Agenda/dialogs/edit-rendez-vous-dialog';
@@ -51,26 +51,11 @@ const Agenda: React.FC<Props> = () => {
     const [eventClicked, setEventClicked] = useState<EventApi | null>();
     const [selectedDates, setSelectedDates] = useState<{start: Date, end: Date} | null >(null);
     const handleCloseEditDialog = () => setEventClicked(null);
-    const selectDate = useCallback((dates: ({start: Date, end: Date} | null)) => {
-        setSelectedDates(dates);
-    }, [setSelectedDates]);
-    const eventClick = useCallback((e: EventApi) => {
-        setEventClicked(e);
-    }, [setEventClicked]);
-    const onAddedAbs = useCallback((abs: Absence[]) => {
-        handleAddedAbs(abs, calendarRef.current!.getApi());
-    }, []);
-    const onAddedRdv = useCallback((rdv: RendezVous[]) => {
-        handleAddedRdv(rdv, calendarRef.current!.getApi());
-    }, []);
-    const handleCloseAddDialog = useCallback(() => {
-        setSelectedDates(null);
-    }, []);
     return (
         <>
             <Calendar
-                setSelectedDates={selectDate}
-                setEventClicked={eventClick}
+                setSelectedDates={setSelectedDates}
+                setEventClicked={setEventClicked}
                 getAbsences={getAbsences}
                 getRendezVous={getRendezVous}
                 ref={calendarRef}
@@ -79,9 +64,9 @@ const Agenda: React.FC<Props> = () => {
                 open={!!selectedDates}
                 start={selectedDates?.start}
                 end={selectedDates?.end}
-                onAddedAbs={onAddedAbs}
-                onAddedRdv={onAddedRdv}
-                onClose={handleCloseAddDialog}
+                onAddedAbs={(abs) => handleAddedAbs(abs, calendarRef.current!.getApi())}
+                onAddedRdv={(rdv) => handleAddedRdv(rdv, calendarRef.current!.getApi())}
+                onClose={() => setSelectedDates(null)}
             />
             {eventClicked?.extendedProps.type === 'rdv' && (
                 <EditRendezVousDialog
