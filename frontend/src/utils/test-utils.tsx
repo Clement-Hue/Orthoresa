@@ -3,6 +3,7 @@ import { render as rtlRender } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import myStore from 'store';
 import { createTheme, ThemeProvider } from '@mui/material';
+import theme from 'theme';
 
 function render(
     ui: ReactElement,
@@ -14,7 +15,7 @@ function render(
     function Wrapper({ children }: {children?: ReactNode}) {
         return (
             <Provider store={store}>
-                <ThemeProvider theme={createTheme()}>
+                <ThemeProvider theme={createTheme(theme)}>
                     {children}
                 </ThemeProvider>
             </Provider>

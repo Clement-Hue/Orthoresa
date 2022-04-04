@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, RenderResult, waitFor } from '@testing-library/react';
 import { mockServError, render } from 'test-utils';
+import { MemoryRouter } from 'react-router-dom';
 import { mocked } from 'jest-mock';
 import * as api from 'api';
 import { ConnexionContainer } from 'components/users';
@@ -32,7 +33,9 @@ describe('subscription', () => {
             },
         ]);
         fixture = render(
-            <ConnexionContainer />,
+            <MemoryRouter>
+                <ConnexionContainer />
+            </MemoryRouter>,
         );
         fireEvent.click(fixture.getByRole('button', { name: /connexion/i }));
         fireEvent.click(fixture.getByRole('tab', { name: /inscription/i }));
