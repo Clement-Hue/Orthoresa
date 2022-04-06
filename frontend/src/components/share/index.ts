@@ -1,4 +1,5 @@
 export * from 'components/share/button';
+export { default as LoadingSpinner } from './loading-spinner';
 export { default as TextField } from './text-field';
 export { default as Feedback } from './Feedback';
 export { default as ConfirmDialog } from 'components/share/confirm-dialog';

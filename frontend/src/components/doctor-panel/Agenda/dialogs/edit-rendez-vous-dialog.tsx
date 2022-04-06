@@ -26,7 +26,7 @@ const schema = Yup.object().shape({
 
 const EditRendezVousDialog: React.FC<Props> = ({
     onClose, open, rdv,
-    onRdvModified, onRdvDeleted,
+    onRdvUpdated, onRdvDeleted,
 }) => {
     const [showConfirmDeletion, setShowConfirmDeletion] = useState(false);
     const [deletionReason, setDeletionReason] = useState('');
@@ -45,7 +45,7 @@ const EditRendezVousDialog: React.FC<Props> = ({
         if (renew) {
             listRenewedRdv = await api.renewRdv(rdvChanged.id, Number(renew));
         }
-        onRdvModified?.([rdvChanged, ...listRenewedRdv]);
+        onRdvUpdated?.(rdvChanged, listRenewedRdv);
         onClose?.();
     };
 
@@ -171,7 +171,7 @@ interface Props {
     open: boolean
     onClose: () => void
     rdv: RendezVous
-    onRdvModified?: (rdv: RendezVous[]) => void
+    onRdvUpdated?: (updatedRdv: RendezVous, renewedRdv: RendezVous[]) => void
     onRdvDeleted?: (id: number) => void
 }
 

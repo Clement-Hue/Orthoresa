@@ -1,64 +1,53 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 import React from 'react';
 import Agenda from 'components/doctor-panel/Agenda/agenda';
-
-const absEvents = [
-    {
-        title: 'Vacance',
-        start: '2022-04-04T08:00:00+00:00',
-        end: '2022-04-04T08:30:00+00:00',
-        extendedProps: {
-            data: {
-                start: '2022-04-04T08:00:00+00:00',
-                end: '2022-04-04T08:30:00+00:00',
-                id: 1,
-                reason: 'Vacance',
-            },
-            type: 'abs',
-        },
-    },
-];
-
-const rdvEvents = [
-    {
-        title: 'Pierre Ninet',
-        start: '2022-04-04T09:15:00+00:00',
-        end: '2022-04-04T09:45:00+00:00',
-        extendedProps: {
-            data: {
-                start: '2022-04-04T09:15:00+00:00',
-                end: '2022-04-04T09:45:00+00:00',
-                id: 1,
-                comment: 'Patient récurrent',
-                patient: { pseudo: 'Pierre Ninet', id: 1 },
-                confirm: false,
-                takeBy: 'Doctor',
-            },
-            type: 'rdv',
-        },
-    },
-    {
-        title: 'Michel Drucker',
-        start: '2022-04-04T08:45:00+00:00',
-        end: '2022-04-04T09:15:00+00:00',
-        extendedProps: {
-            data: {
-                start: '2022-04-04T08:45:00+00:00',
-                end: '2022-04-04T09:15:00+00:00',
-                id: 2,
-                comment: '',
-                patient: { pseudo: 'Michel Drucker', id: 2 },
-                confirm: true,
-                takeBy: 'Patient',
-            },
-            type: 'rdv',
-        },
-    },
-];
+import moment from 'moment';
 
 export default {
     title: 'Agenda',
     component: Agenda,
+    parameters: {
+        mockData: [
+            {
+                url: `http://localhost:8000/api/rendez-vous/?start=${moment().weekday(1)}&fin=${moment().weekday(7)}`,
+                method: 'GET',
+                status: 200,
+                response: [
+                    {
+                        start: moment().set({ hour: 8, minute: 45 }).toISOString(),
+                        end: moment().set({ hour: 9, minute: 15 }).toISOString(),
+                        id: 2,
+                        comment: '',
+                        patient: { pseudo: 'Michel Drucker', id: 2 },
+                        confirm: true,
+                        takeBy: 'Patient',
+                    },
+                    {
+                        start: moment().set({ hour: 9, minute: 45 }).toISOString(),
+                        end: moment().set({ hour: 10, minute: 15 }).toISOString(),
+                        id: 1,
+                        comment: 'Patient récurrent',
+                        patient: { pseudo: 'Pierre Ninet', id: 1 },
+                        confirm: false,
+                        takeBy: 'Doctor',
+                    },
+                ],
+            },
+            {
+                url: `http://localhost:8000/api/absences/?start=${moment().weekday(1)}&end=${moment().weekday(7)}`,
+                method: 'GET',
+                status: 200,
+                response: [
+                    {
+                        start: moment().set({ hour: 10, minute: 15 }).toISOString(),
+                        end: moment().set({ hour: 11 }).toISOString(),
+                        reason: 'test',
+                        id: 5,
+                    },
+                ],
+            },
+        ],
+    },
 } as ComponentMeta<typeof Agenda>;
 
 const Template: ComponentStory<typeof Agenda> = (args) => (

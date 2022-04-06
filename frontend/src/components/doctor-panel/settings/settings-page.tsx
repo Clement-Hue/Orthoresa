@@ -12,7 +12,7 @@ import { FormHandler } from 'utils';
 import { Form, FormikHelpers } from 'formik';
 import { useAlertSnackbar } from 'components/share/alert-snackbar';
 import { formatServError } from 'helper';
-import { FormButton, TextField } from '#share';
+import { FormButton, LoadingSpinner, TextField } from '#share';
 
 const useStyles = makeStyles((theme: Theme) => ({
     formControl: {
@@ -48,7 +48,8 @@ const SettingsPage: React.FC<{}> = () => {
             <Typography variant="h4">
                 Paramètres
             </Typography>
-            {values && (
+
+            {!values ? <LoadingSpinner /> : (
                 <FormHandler initialValues={values} onSubmit={onSubmit}>
                     {({
                         getFieldProps, values: formValues,
@@ -89,7 +90,9 @@ const SettingsPage: React.FC<{}> = () => {
                                                 <TableCell key={day.id}>
                                                     <Switch
                                                         id={`activate-${day.id}`}
-                                                        checked={formValues?.days[index].activate}
+                                                        checked={
+                                                            formValues?.days[index].activate
+                                                        }
                                                         inputProps={{ 'aria-label': 'Activer la journée' }}
                                                         {...getFieldProps(`days.${index}.activate`)}
                                                     />

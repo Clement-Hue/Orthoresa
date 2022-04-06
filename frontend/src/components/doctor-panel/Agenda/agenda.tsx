@@ -8,41 +8,55 @@ import FullCalendar from '@fullcalendar/react';
 import * as api from 'api';
 import { Absence, RendezVous } from 'types';
 
-const getAbsEventInput = (abs: Absence): EventInput => ({
+const makeAbsEventInput = (abs: Absence): EventInput => ({
     title: abs.reason,
     start: abs.start,
     end: abs.end,
     extendedProps: {
-        data: abs, type: 'abs',
+        data: abs,
     },
 });
 
-const getRdvEventInput = (rdv: RendezVous): EventInput => ({
+const makeRdvEventInput = (rdv: RendezVous): EventInput => ({
     title: rdv.patient.pseudo,
     start: rdv.start,
     end: rdv.end,
     extendedProps: {
-        data: rdv, type: 'rdv',
+        data: rdv,
     },
 });
 
 export const getAbsences = (start: Date, end: Date) => api.getAbsences(start, end).then(
-    (absList) => absList.map((abs) => getAbsEventInput(abs)),
+    (absList) => absList.map((abs) => makeAbsEventInput(abs)),
 );
 
 export const getRendezVous = (start: Date, end: Date) => api.getRdvs(start, end).then(
-    (rdvList) => rdvList.map((rdv) => getRdvEventInput(rdv)),
+    (rdvList) => rdvList.map((rdv) => makeRdvEventInput(rdv)),
 );
 
-export const handleAddedAbs = (absList: Absence[], calendarApi: CalendarApi) => {
+export const handleAddedAbs = (calendarApi?: CalendarApi) => (absList: Absence[]) => {
     absList.forEach((abs) => {
-        calendarApi.addEvent(getAbsEventInput(abs), 'abs');
+        calendarApi?.addEvent(makeAbsEventInput(abs), 'abs');
     });
 };
 
-export const handleAddedRdv = (rdvList: RendezVous[], calendarApi: CalendarApi) => {
+export const handleAddedRdv = (calendarApi?: CalendarApi) => (rdvList: RendezVous[]) => {
     rdvList.forEach((rdv) => {
-        calendarApi.addEvent(getRdvEventInput(rdv), 'rdv');
+        calendarApi?.addEvent(makeRdvEventInput(rdv), 'rdv');
+    });
+};
+
+export const handleUpdatedAbs = (calendarApi?: CalendarApi) => (
+    updatedAbs: Absence,
+    renewedAbs: Absence[],
+) => {
+    const absEvent = calendarApi?.getEvents().find((e) => e.extendedProps.data?.id === updatedAbs.id
+    && e.source?.id === 'abs');
+    absEvent?.setDates(updatedAbs.start, updatedAbs.end);
+    absEvent?.setExtendedProp('data', updatedAbs);
+    absEvent?.setProp('title', updatedAbs.reason);
+    renewedAbs.forEach((abs) => {
+        calendarApi?.addEvent(makeAbsEventInput(abs), 'abs');
     });
 };
 
@@ -64,22 +78,23 @@ const Agenda: React.FC<Props> = () => {
                 open={!!selectedDates}
                 start={selectedDates?.start}
                 end={selectedDates?.end}
-                onAddedAbs={(abs) => handleAddedAbs(abs, calendarRef.current!.getApi())}
-                onAddedRdv={(rdv) => handleAddedRdv(rdv, calendarRef.current!.getApi())}
+                onAddedAbs={handleAddedAbs(calendarRef.current?.getApi())}
+                onAddedRdv={handleAddedRdv(calendarRef.current?.getApi())}
                 onClose={() => setSelectedDates(null)}
             />
-            {eventClicked?.extendedProps.type === 'rdv' && (
+            {eventClicked?.source?.id === 'rdv' && (
                 <EditRendezVousDialog
                     open
                     onClose={handleCloseEditDialog}
                     rdv={eventClicked.extendedProps.data}
                 />
             )}
-            {eventClicked?.extendedProps.type === 'abs' && (
+            {eventClicked?.source?.id === 'abs' && (
                 <EditAbsenceDialog
                     open
                     onClose={handleCloseEditDialog}
                     abs={eventClicked.extendedProps.data}
+                    onAbsUpdated={handleUpdatedAbs(calendarRef.current?.getApi())}
                 />
             )}
         </>

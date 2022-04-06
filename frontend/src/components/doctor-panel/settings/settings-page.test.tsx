@@ -85,6 +85,7 @@ describe('doctor setting page', () => {
                 ,
             </ThemeProvider>,
         );
+        expect(fixture.queryByRole('progressbar')).toBeInTheDocument();
         await waitFor(() => {
             expect(fixture.queryByLabelText(/ouverture de la plage/i)).toBeInTheDocument();
         });

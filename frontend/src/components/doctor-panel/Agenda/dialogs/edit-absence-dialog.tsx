@@ -21,7 +21,7 @@ const schema = Yup.object().shape({
 });
 
 const EditAbsenceDialog: React.FC<Props> = ({
-    open, onClose, abs, onAbsModified, onAbsDeleted,
+    open, onClose, abs, onAbsUpdated, onAbsDeleted,
 }) => {
     const initValues = {
         start: moment(abs.start).format('YYYY-MM-DDTHH:mm'),
@@ -42,7 +42,7 @@ const EditAbsenceDialog: React.FC<Props> = ({
         if (renew) {
             listRenewedAbs = await api.renewAbs(abs.id, Number(renew));
         }
-        onAbsModified?.([absChanged, ...listRenewedAbs]);
+        onAbsUpdated?.(absChanged, listRenewedAbs);
         onClose?.();
     };
 
@@ -87,7 +87,7 @@ interface Props {
     open: boolean
     onClose: () => void
     abs: Absence
-    onAbsModified?: (abs: Absence[]) => void
+    onAbsUpdated?: (updatedAbs: Absence, renewedAbs: Absence[]) => void
     onAbsDeleted?: (id: number) => void
 }
 

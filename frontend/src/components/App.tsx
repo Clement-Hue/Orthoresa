@@ -1,6 +1,5 @@
 import React, { Component, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { CircularProgress } from '@mui/material';
 import { withSnackbar, ProviderContext } from 'notistack';
 import { connect } from 'react-redux';
 import moment from 'moment';
@@ -20,6 +19,7 @@ import {
 } from './other';
 import * as actionsAuth from '#actions/auth';
 import * as actionsAlerte from '#actions/alerte';
+import { LoadingSpinner } from '#share';
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./doctor-panel/Agenda/agenda'));
@@ -27,13 +27,6 @@ const PatientListPage = lazy(() => import('components/doctor-panel/patient-list/
 const ParametrePage = lazy(() => import('./doctor-panel/settings/settings-page'));
 const ListeRdvPage = lazy(() => import('./patient-panel/ListRdvPage'));
 const AccountPage = lazy(() => import('./users/account/account-page'));
-
-/**
- * Spinner de chargement des pages
- */
-const LoadingPage: React.FC = () => (
-    <div className="d-flex py-5 justify-content-center"><CircularProgress /></div>
-);
 
 class App extends Component<Props, {}> {
     constructor(props: Props) {
@@ -117,11 +110,11 @@ class App extends Component<Props, {}> {
 
     render() {
         const { isRefreshing, isAuthenticated, isDoctor } = this.props;
-        if (isRefreshing) return <LoadingPage />;
+        if (isRefreshing) return <LoadingSpinner />;
         return (
             <Router>
                 <DrawerMenu />
-                <Suspense fallback={<LoadingPage />}>
+                <Suspense fallback={<LoadingSpinner />}>
                     <Routes>
                         <Route path={routes.home} element={<HomePage />} />
                         <Route

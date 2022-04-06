@@ -27,7 +27,7 @@ function renderDialog({ abs = absData } = {}) {
         open
         onClose={handleClose}
         abs={abs}
-        onAbsModified={handleModifiedAbs}
+        onAbsUpdated={handleModifiedAbs}
         onAbsDeleted={handleDeletedAbs}
     />);
 }
@@ -81,9 +81,9 @@ describe('Edit absence dialog', () => {
                 reason,
             });
             expect(mockApi.renewAbs).not.toHaveBeenCalled();
-            expect(handleModifiedAbs).toHaveBeenCalledWith([{
+            expect(handleModifiedAbs).toHaveBeenCalledWith({
                 ...absData, start, reason,
-            }]);
+            }, []);
             expect(handleClose).toHaveBeenCalled();
         });
     });
@@ -141,13 +141,11 @@ describe('Edit absence dialog', () => {
                 reason: absData.reason,
             });
             expect(mockApi.renewAbs).toHaveBeenCalledWith(absData.id, 2);
-            expect(handleModifiedAbs).toHaveBeenCalledWith([
-                absData, ...listRenewedAbs,
-            ]);
+            expect(handleModifiedAbs).toHaveBeenCalledWith(absData, listRenewedAbs);
         });
     });
 
-    it('should delete the unconfirmed rendez-vous', async () => {
+    it('should delete the absence', async () => {
         const { getByRole } = renderDialog();
         fireEvent.click(getByRole('button', { name: /supprimer/i }));
         await waitFor(() => {

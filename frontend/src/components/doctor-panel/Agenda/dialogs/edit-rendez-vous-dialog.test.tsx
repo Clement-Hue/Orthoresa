@@ -30,7 +30,7 @@ function renderDialog({ rdv = rdvData } = {}) {
         open
         onClose={handleClose}
         rdv={rdv}
-        onRdvModified={handleModifiedRdv}
+        onRdvUpdated={handleModifiedRdv}
         onRdvDeleted={handleDeletedRdv}
     />);
 }
@@ -121,9 +121,9 @@ describe('Edit rendez-vous dialog', () => {
                 reason: '',
             });
             expect(mockApi.renewRdv).not.toHaveBeenCalled();
-            expect(handleModifiedRdv).toHaveBeenCalledWith([{
+            expect(handleModifiedRdv).toHaveBeenCalledWith({
                 ...rdvData, start, comment, confirm: true,
-            }]);
+            }, []);
             expect(handleClose).toHaveBeenCalled();
         });
     });
@@ -183,9 +183,7 @@ describe('Edit rendez-vous dialog', () => {
                 reason: '',
             });
             expect(mockApi.renewRdv).toHaveBeenCalledWith(rdvData.id, 2);
-            expect(handleModifiedRdv).toHaveBeenCalledWith([
-                rdvData, ...listRenewedRdv,
-            ]);
+            expect(handleModifiedRdv).toHaveBeenCalledWith(rdvData, listRenewedRdv);
         });
     });
 

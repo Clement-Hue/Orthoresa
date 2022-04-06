@@ -6,7 +6,7 @@ import Agenda, {
     getAbsences,
     getRendezVous,
     handleAddedAbs,
-    handleAddedRdv,
+    handleAddedRdv, handleUpdatedAbs,
 } from 'components/doctor-panel/Agenda/agenda';
 import { Absence, RendezVous } from 'types';
 import { CalendarApi, EventInput } from '@fullcalendar/core';
@@ -15,6 +15,7 @@ jest.mock('api');
 const mockApi = mocked(api);
 const calendarApi = {
     addEvent: jest.fn(),
+    getEvents: jest.fn(),
 } as unknown as CalendarApi;
 
 const rdvList: RendezVous[] = [
@@ -45,12 +46,13 @@ const absList: Absence[] = [
         end: new Date(2022, 1, 1, 15).toISOString(),
     },
     {
-        id: 1,
+        id: 2,
         start: new Date(2022, 1, 2, 11).toISOString(),
         end: new Date(2022, 1, 2, 14).toISOString(),
         reason: 'vacance',
     },
 ];
+
 describe('Agenda page', () => {
     beforeEach(() => {
         mockApi.getDoctorSetting.mockResolvedValue(
@@ -130,13 +132,13 @@ describe('Agenda page', () => {
                 title: absList[0].reason,
                 start: absList[0].start,
                 end: absList[0].end,
-                extendedProps: { data: absList[0], type: 'abs' },
+                extendedProps: { data: absList[0] },
             },
             {
                 title: absList[1].reason,
                 start: absList[1].start,
                 end: absList[1].end,
-                extendedProps: { data: absList[1], type: 'abs' },
+                extendedProps: { data: absList[1] },
             },
         ]);
     });
@@ -151,7 +153,6 @@ describe('Agenda page', () => {
                 end: rdvList[0].end,
                 extendedProps: {
                     data: rdvList[0],
-                    type: 'rdv',
                 },
             },
             {
@@ -160,37 +161,35 @@ describe('Agenda page', () => {
                 end: rdvList[1].end,
                 extendedProps: {
                     data: rdvList[1],
-                    type: 'rdv',
                 },
             },
         ]);
     });
 
     it('should add the added absence to the calendar', () => {
-        handleAddedAbs(absList, calendarApi);
+        handleAddedAbs(calendarApi)(absList);
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
             title: absList[0].reason,
             start: absList[0].start,
             end: absList[0].end,
-            extendedProps: { data: absList[0], type: 'abs' },
+            extendedProps: { data: absList[0] },
         } as EventInput, 'abs');
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
             title: absList[1].reason,
             start: absList[1].start,
             end: absList[1].end,
-            extendedProps: { data: absList[1], type: 'abs' },
+            extendedProps: { data: absList[1] },
         } as EventInput, 'abs');
     });
 
     it('should add the added rendez-vous to the calendar', () => {
-        handleAddedRdv(rdvList, calendarApi);
+        handleAddedRdv(calendarApi)(rdvList);
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
             title: rdvList[0].patient.pseudo,
             start: rdvList[0].start,
             end: rdvList[0].end,
             extendedProps: {
                 data: rdvList[0],
-                type: 'rdv',
             },
         } as EventInput, 'rdv');
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
@@ -199,8 +198,38 @@ describe('Agenda page', () => {
             end: rdvList[1].end,
             extendedProps: {
                 data: rdvList[1],
-                type: 'rdv',
             },
         } as EventInput, 'rdv');
+    });
+
+    it('should update absence and add renewed ones', () => {
+        const absEvent = {
+            extendedProps: {
+                data: { id: 1 },
+            },
+            source: { id: 'abs' },
+            setDates: jest.fn(),
+            setExtendedProp: jest.fn(),
+            setProp: jest.fn(),
+        };
+        (calendarApi.getEvents as unknown as jest.Mock).mockReturnValue([
+            absEvent, {
+                extendedProps: {
+                    data: { id: 1 },
+                },
+                source: { id: 'rdv' },
+            },
+        ]);
+        const [updatedAbs, ...renewedAbs] = absList;
+        handleUpdatedAbs(calendarApi)(updatedAbs, renewedAbs);
+        expect(absEvent.setDates).toHaveBeenCalledWith(updatedAbs.start, updatedAbs.end);
+        expect(absEvent.setProp).toHaveBeenCalledWith('title', updatedAbs.reason);
+        expect(absEvent.setExtendedProp).toHaveBeenCalledWith('data', updatedAbs);
+        expect(calendarApi.addEvent).toHaveBeenCalledWith({
+            title: absList[1].reason,
+            start: absList[1].start,
+            end: absList[1].end,
+            extendedProps: { data: absList[1] },
+        } as EventInput, 'abs');
     });
 });
