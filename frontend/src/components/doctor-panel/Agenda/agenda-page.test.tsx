@@ -16,6 +16,7 @@ const mockApi = mocked(api);
 const calendarApi = {
     addEvent: jest.fn(),
     getEvents: jest.fn(),
+    getEventById: jest.fn(),
 } as unknown as CalendarApi;
 
 const rdvList: RendezVous[] = [
@@ -129,12 +130,14 @@ describe('Agenda page', () => {
         const events = await getAbsences(new Date(2022, 1, 1), new Date(2022, 2, 1));
         expect(events).toEqual([
             {
+                id: `abs_${absList[0].id}`,
                 title: absList[0].reason,
                 start: absList[0].start,
                 end: absList[0].end,
                 extendedProps: { data: absList[0] },
             },
             {
+                id: `abs_${absList[1].id}`,
                 title: absList[1].reason,
                 start: absList[1].start,
                 end: absList[1].end,
@@ -148,6 +151,7 @@ describe('Agenda page', () => {
         const events = await getRendezVous(new Date(2022, 1, 1), new Date(2022, 2, 1));
         expect(events).toEqual([
             {
+                id: `rdv_${rdvList[0].id}`,
                 title: rdvList[0].patient.pseudo,
                 start: rdvList[0].start,
                 end: rdvList[0].end,
@@ -156,6 +160,7 @@ describe('Agenda page', () => {
                 },
             },
             {
+                id: `rdv_${rdvList[1].id}`,
                 title: rdvList[1].patient.pseudo,
                 start: rdvList[1].start,
                 end: rdvList[1].end,
@@ -169,12 +174,14 @@ describe('Agenda page', () => {
     it('should add the added absence to the calendar', () => {
         handleAddedAbs(calendarApi)(absList);
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
+            id: `abs_${absList[0].id}`,
             title: absList[0].reason,
             start: absList[0].start,
             end: absList[0].end,
             extendedProps: { data: absList[0] },
         } as EventInput, 'abs');
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
+            id: `abs_${absList[1].id}`,
             title: absList[1].reason,
             start: absList[1].start,
             end: absList[1].end,
@@ -185,6 +192,7 @@ describe('Agenda page', () => {
     it('should add the added rendez-vous to the calendar', () => {
         handleAddedRdv(calendarApi)(rdvList);
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
+            id: `rdv_${rdvList[0].id}`,
             title: rdvList[0].patient.pseudo,
             start: rdvList[0].start,
             end: rdvList[0].end,
@@ -193,6 +201,7 @@ describe('Agenda page', () => {
             },
         } as EventInput, 'rdv');
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
+            id: `rdv_${rdvList[1].id}`,
             title: rdvList[1].patient.pseudo,
             start: rdvList[1].start,
             end: rdvList[1].end,
@@ -203,29 +212,24 @@ describe('Agenda page', () => {
     });
 
     it('should update absence and add renewed ones', () => {
+        const [updatedAbs, ...renewedAbs] = absList;
         const absEvent = {
             extendedProps: {
-                data: { id: 1 },
+                data: { id: updatedAbs.id },
             },
             source: { id: 'abs' },
             setDates: jest.fn(),
             setExtendedProp: jest.fn(),
             setProp: jest.fn(),
         };
-        (calendarApi.getEvents as unknown as jest.Mock).mockReturnValue([
-            absEvent, {
-                extendedProps: {
-                    data: { id: 1 },
-                },
-                source: { id: 'rdv' },
-            },
-        ]);
-        const [updatedAbs, ...renewedAbs] = absList;
+        (calendarApi.getEventById as unknown as jest.Mock).mockImplementation((id) => (
+            `abs_${updatedAbs.id}` === id ? absEvent : null));
         handleUpdatedAbs(calendarApi)(updatedAbs, renewedAbs);
         expect(absEvent.setDates).toHaveBeenCalledWith(updatedAbs.start, updatedAbs.end);
         expect(absEvent.setProp).toHaveBeenCalledWith('title', updatedAbs.reason);
         expect(absEvent.setExtendedProp).toHaveBeenCalledWith('data', updatedAbs);
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
+            id: `abs_${absList[1].id}`,
             title: absList[1].reason,
             start: absList[1].start,
             end: absList[1].end,

@@ -120,8 +120,8 @@ class AgendaContainer extends Component<Props, State> {
             updateAbs(data, id);
         } else if (type === Type.rdv) {
             const data: UpdateRdvData = {
-                start: event.start.toISOString(),
-                end: event.end.toISOString(),
+                start: new Date(event.start),
+                end: new Date(event.end),
                 comment: event.extendedProps.commentaire,
                 confirm: event.extendedProps.confirme,
                 reason: raison, // raison de la modification du rendez-vous

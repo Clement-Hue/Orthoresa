@@ -9,6 +9,7 @@ import * as api from 'api';
 import { Absence, RendezVous } from 'types';
 
 const makeAbsEventInput = (abs: Absence): EventInput => ({
+    id: `abs_${abs.id}`,
     title: abs.reason,
     start: abs.start,
     end: abs.end,
@@ -18,6 +19,7 @@ const makeAbsEventInput = (abs: Absence): EventInput => ({
 });
 
 const makeRdvEventInput = (rdv: RendezVous): EventInput => ({
+    id: `rdv_${rdv.id}`,
     title: rdv.patient.pseudo,
     start: rdv.start,
     end: rdv.end,
@@ -50,8 +52,7 @@ export const handleUpdatedAbs = (calendarApi?: CalendarApi) => (
     updatedAbs: Absence,
     renewedAbs: Absence[],
 ) => {
-    const absEvent = calendarApi?.getEvents().find((e) => e.extendedProps.data?.id === updatedAbs.id
-    && e.source?.id === 'abs');
+    const absEvent = calendarApi?.getEventById(`abs_${updatedAbs.id}`);
     absEvent?.setDates(updatedAbs.start, updatedAbs.end);
     absEvent?.setExtendedProp('data', updatedAbs);
     absEvent?.setProp('title', updatedAbs.reason);
