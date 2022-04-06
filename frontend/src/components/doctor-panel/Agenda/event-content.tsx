@@ -1,50 +1,76 @@
 import { EventApi } from '@fullcalendar/core';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
-    Card, CardContent, lighten, Typography,
+    Card, CardContent, lighten, styled, Typography,
 } from '@mui/material';
 import ReactDOM from 'react-dom';
 import { RendezVous } from 'types';
 import { Face } from '@mui/icons-material';
 
+export const NewChip = styled('div')(({ theme }) => ({
+    padding: 2,
+    color: 'white',
+    backgroundColor: theme.palette.secondary.main,
+    position: 'absolute',
+    fontSize: 6,
+    borderRadius: 10,
+    top: '-10px',
+    right: 0,
+}));
+
 const Popover: React.FC<PopoverProps> = ({
     data, title, timeText, pos,
+    onClick,
 }) => ReactDOM.createPortal(
     (
-        <Card sx={(theme) => ({
-            position: 'absolute',
-            'z-index': 999,
-            left: pos.pageX,
-            top: pos.pageY,
-            borderRadius: 10,
-            borderWidth: 5,
-            backgroundColor: lighten(theme.palette.primary.main, 0.8),
-            borderColor: theme.palette.primary.light,
-            borderStyle: 'solid',
-        })}
+        <Card
+            role="dialog"
+            aria-labelledby="card-title"
+            onClick={onClick}
+            sx={(theme) => ({
+                cursor: 'pointer',
+                width: 250,
+                position: 'absolute',
+                'z-index': 999,
+                left: pos.pageX,
+                top: pos.pageY,
+                borderRadius: 10,
+                borderWidth: 5,
+                backgroundColor: lighten(theme.palette.primary.main, 0.8),
+                borderColor: theme.palette.primary.light,
+                borderStyle: 'solid',
+            })}
         >
-            <CardContent sx={{ width: 200 }}>
-                <Typography variant="h6">
+            <CardContent>
+                <Typography id="card-title" variant="h6" sx={{ fontWeight: 'bold' }}>
                     <Face sx={{ mr: 1 }} fontSize="large" />
                     {title}
                 </Typography>
-                <Typography gutterBottom>
+                <Typography sx={{ fontWeight: 'bold' }}>
                     {timeText}
                 </Typography>
-                <Typography>
-                    {data.comment && (
-                        <span>
-                            Commentaire:
-                            {' '}
-                            {data.comment}
-                        </span>
-                    )}
+                <Typography variant="caption">
+                    Pris par
+                    {' '}
+                    {data.takeBy === 'Doctor' ? 'vous' : 'le patient'}
                 </Typography>
+                {data.comment && (
+                    <>
+                        <Typography sx={{ mt: 2 }} style={{ fontWeight: 'bold' }}>
+                            Commentaire:
+                        </Typography>
+                        <Typography variant="body2">
+                            {data.comment}
+                        </Typography>
+                    </>
+                )}
             </CardContent>
         </Card>
     ), document.body,
 );
 const EventContent: React.FC<Props> = ({ event, timeText }) => {
+    const contentRef = useRef<HTMLDivElement>(null);
+    const data = event.extendedProps?.data;
     const [showCard, setShowCard] = useState(false);
     const [pageX, setPageX] = useState<number>();
     const [pageY, setPageY] = useState<number>();
@@ -55,21 +81,26 @@ const EventContent: React.FC<Props> = ({ event, timeText }) => {
     };
     return (
         <div
-            style={{ height: '100%' }}
+            ref={contentRef}
+            style={{ height: '100%', cursor: 'pointer' }}
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={() => setShowCard(false)}
         >
-            { showCard && event.extendedProps.data && (
+            { showCard && data && event.source?.id === 'rdv' && (
                 <Popover
                     title={event.title}
+                    onClick={() => contentRef.current?.click()}
                     timeText={timeText}
                     pos={{ pageX: pageX!, pageY: pageY! }}
-                    data={event.extendedProps?.data}
+                    data={data}
                 />
             ) }
-            <div
-                className="fc-event-main-frame"
-                onMouseEnter={onMouseEnter}
-                onMouseLeave={() => setShowCard(false)}
-            >
+            {!data?.confirm && data?.takeBy === 'Patient' && (
+                <NewChip>
+                    Nouveau
+                </NewChip>
+            )}
+            <div className="fc-event-main-frame">
                 <div className="fc-event-time">{timeText}</div>
                 <div className="fc-event-title-container">
                     <div className="fc-event-title fc-sticky">{event.title}</div>
@@ -83,6 +114,7 @@ interface PopoverProps {
     data: RendezVous
     title: string
     timeText: string
+    onClick?: () => void
     pos: {pageX: number, pageY:number}
 }
 

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import Calendar from 'components/doctor-panel/Agenda/calendar';
 import AddEventDialog from 'components/doctor-panel/Agenda/dialogs/add-event-dialog';
 import EditRendezVousDialog from 'components/doctor-panel/Agenda/dialogs/edit-rendez-vous-dialog';
@@ -7,6 +7,8 @@ import { CalendarApi, EventApi, EventInput } from '@fullcalendar/core';
 import FullCalendar from '@fullcalendar/react';
 import * as api from 'api';
 import { Absence, RendezVous } from 'types';
+import { useTheme } from '@mui/material';
+import { Theme } from '@mui/material/styles';
 
 const makeAbsEventInput = (abs: Absence): EventInput => ({
     id: `abs_${abs.id}`,
@@ -18,23 +20,28 @@ const makeAbsEventInput = (abs: Absence): EventInput => ({
     },
 });
 
-const makeRdvEventInput = (rdv: RendezVous): EventInput => ({
-    id: `rdv_${rdv.id}`,
-    title: rdv.patient.pseudo,
-    start: rdv.start,
-    end: rdv.end,
-    extendedProps: {
-        data: rdv,
-    },
-});
+const makeRdvEventInput = (rdv: RendezVous, theme?: Theme): EventInput => {
+    const eventInput: EventInput = {
+        id: `rdv_${rdv.id}`,
+        title: rdv.patient.pseudo,
+        start: rdv.start,
+        end: rdv.end,
+        extendedProps: {
+            data: rdv,
+        },
+    };
+    if (rdv.confirm) eventInput.backgroundColor = theme?.palette.events.confirmedRdv;
+    return eventInput;
+};
 
 export const getAbsences = (start: Date, end: Date) => api.getAbsences(start, end).then(
     (absList) => absList.map((abs) => makeAbsEventInput(abs)),
 );
 
-export const getRendezVous = (start: Date, end: Date) => api.getRdvs(start, end).then(
-    (rdvList) => rdvList.map((rdv) => makeRdvEventInput(rdv)),
-);
+export const getRendezVous = (theme: Theme) => (start: Date, end: Date) => (
+    api.getRdvs(start, end).then(
+        (rdvList) => rdvList.map((rdv) => makeRdvEventInput(rdv, theme)),
+    ));
 
 export const handleAddedAbs = (calendarApi?: CalendarApi) => (absList: Absence[]) => {
     absList.forEach((abs) => {
@@ -42,9 +49,12 @@ export const handleAddedAbs = (calendarApi?: CalendarApi) => (absList: Absence[]
     });
 };
 
-export const handleAddedRdv = (calendarApi?: CalendarApi) => (rdvList: RendezVous[]) => {
+export const handleAddedRdv = (
+    calendarApi?: CalendarApi,
+    theme?: Theme,
+) => (rdvList: RendezVous[]) => {
     rdvList.forEach((rdv) => {
-        calendarApi?.addEvent(makeRdvEventInput(rdv), 'rdv');
+        calendarApi?.addEvent(makeRdvEventInput(rdv, theme), 'rdv');
     });
 };
 
@@ -61,18 +71,45 @@ export const handleUpdatedAbs = (calendarApi?: CalendarApi) => (
     });
 };
 
+export const handleUpdatedRdv = (calendarApi?: CalendarApi, theme?: Theme) => (
+    updatedRdv: RendezVous,
+    renewedRdv: RendezVous[],
+) => {
+    const rdvEvent = calendarApi?.getEventById(`rdv_${updatedRdv.id}`);
+    rdvEvent?.setDates(updatedRdv.start, updatedRdv.end);
+    rdvEvent?.setExtendedProp('data', updatedRdv);
+    rdvEvent?.setProp('title', updatedRdv.patient.pseudo);
+    if (updatedRdv.confirm) rdvEvent?.setProp('backgroundColor', theme?.palette.events.confirmedRdv);
+    renewedRdv.forEach((rdv) => {
+        calendarApi?.addEvent(makeRdvEventInput(rdv, theme), 'rdv');
+    });
+};
+
+export const handleDeletedRdv = (calendarApi?: CalendarApi) => (
+    rdvId: number,
+) => calendarApi?.getEventById(`rdv_${rdvId}`)?.remove();
+
+export const handleDeletedAbs = (calendarApi?: CalendarApi) => (
+    absId: number,
+) => calendarApi?.getEventById(`abs_${absId}`)?.remove();
+
 const Agenda: React.FC<Props> = () => {
     const calendarRef = useRef<FullCalendar>(null);
+    const theme = useTheme();
     const [eventClicked, setEventClicked] = useState<EventApi | null>();
     const [selectedDates, setSelectedDates] = useState<{start: Date, end: Date} | null >(null);
     const handleCloseEditDialog = () => setEventClicked(null);
+    const getRendezVousCb = useCallback(
+        (start: Date, end: Date) => getRendezVous(theme)(start, end),
+        [theme],
+    );
     return (
         <>
             <Calendar
                 setSelectedDates={setSelectedDates}
                 setEventClicked={setEventClicked}
                 getAbsences={getAbsences}
-                getRendezVous={getRendezVous}
+                getRendezVous={getRendezVousCb}
                 ref={calendarRef}
             />
             <AddEventDialog
@@ -80,7 +117,7 @@ const Agenda: React.FC<Props> = () => {
                 start={selectedDates?.start}
                 end={selectedDates?.end}
                 onAddedAbs={handleAddedAbs(calendarRef.current?.getApi())}
-                onAddedRdv={handleAddedRdv(calendarRef.current?.getApi())}
+                onAddedRdv={handleAddedRdv(calendarRef.current?.getApi(), theme)}
                 onClose={() => setSelectedDates(null)}
             />
             {eventClicked?.source?.id === 'rdv' && (
@@ -88,6 +125,8 @@ const Agenda: React.FC<Props> = () => {
                     open
                     onClose={handleCloseEditDialog}
                     rdv={eventClicked.extendedProps.data}
+                    onRdvUpdated={handleUpdatedRdv(calendarRef.current?.getApi(), theme)}
+                    onRdvDeleted={handleDeletedRdv(calendarRef.current?.getApi())}
                 />
             )}
             {eventClicked?.source?.id === 'abs' && (
@@ -96,6 +135,7 @@ const Agenda: React.FC<Props> = () => {
                     onClose={handleCloseEditDialog}
                     abs={eventClicked.extendedProps.data}
                     onAbsUpdated={handleUpdatedAbs(calendarRef.current?.getApi())}
+                    onAbsDeleted={handleDeletedAbs(calendarRef.current?.getApi())}
                 />
             )}
         </>

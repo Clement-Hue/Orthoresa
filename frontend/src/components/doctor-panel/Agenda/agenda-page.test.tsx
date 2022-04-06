@@ -6,10 +6,11 @@ import Agenda, {
     getAbsences,
     getRendezVous,
     handleAddedAbs,
-    handleAddedRdv, handleUpdatedAbs,
+    handleAddedRdv, handleDeletedAbs, handleDeletedRdv, handleUpdatedAbs, handleUpdatedRdv,
 } from 'components/doctor-panel/Agenda/agenda';
 import { Absence, RendezVous } from 'types';
 import { CalendarApi, EventInput } from '@fullcalendar/core';
+import theme from 'theme';
 
 jest.mock('api');
 const mockApi = mocked(api);
@@ -148,7 +149,10 @@ describe('Agenda page', () => {
 
     it('should get all rendez-vous', async () => {
         mockApi.getRdvs.mockResolvedValue(rdvList);
-        const events = await getRendezVous(new Date(2022, 1, 1), new Date(2022, 2, 1));
+        const events = await getRendezVous(theme)(
+            new Date(2022, 1, 1),
+            new Date(2022, 2, 1),
+        );
         expect(events).toEqual([
             {
                 id: `rdv_${rdvList[0].id}`,
@@ -164,6 +168,7 @@ describe('Agenda page', () => {
                 title: rdvList[1].patient.pseudo,
                 start: rdvList[1].start,
                 end: rdvList[1].end,
+                backgroundColor: theme.palette.events.confirmedRdv,
                 extendedProps: {
                     data: rdvList[1],
                 },
@@ -190,7 +195,7 @@ describe('Agenda page', () => {
     });
 
     it('should add the added rendez-vous to the calendar', () => {
-        handleAddedRdv(calendarApi)(rdvList);
+        handleAddedRdv(calendarApi, theme)(rdvList);
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
             id: `rdv_${rdvList[0].id}`,
             title: rdvList[0].patient.pseudo,
@@ -205,6 +210,7 @@ describe('Agenda page', () => {
             title: rdvList[1].patient.pseudo,
             start: rdvList[1].start,
             end: rdvList[1].end,
+            backgroundColor: theme.palette.events.confirmedRdv,
             extendedProps: {
                 data: rdvList[1],
             },
@@ -217,7 +223,6 @@ describe('Agenda page', () => {
             extendedProps: {
                 data: { id: updatedAbs.id },
             },
-            source: { id: 'abs' },
             setDates: jest.fn(),
             setExtendedProp: jest.fn(),
             setProp: jest.fn(),
@@ -235,5 +240,59 @@ describe('Agenda page', () => {
             end: absList[1].end,
             extendedProps: { data: absList[1] },
         } as EventInput, 'abs');
+    });
+
+    it('should update rendez-vous and add renewed ones', () => {
+        const [{ ...updatedRdv }, ...renewedRdv] = rdvList;
+        updatedRdv.confirm = true;
+        const rdvEvent = {
+            extendedProps: {
+                data: { id: updatedRdv.id },
+            },
+            setDates: jest.fn(),
+            setExtendedProp: jest.fn(),
+            setProp: jest.fn(),
+        };
+        (calendarApi.getEventById as unknown as jest.Mock).mockImplementation((id) => (
+            `rdv_${updatedRdv.id}` === id ? rdvEvent : null));
+        handleUpdatedRdv(calendarApi, theme)(updatedRdv, renewedRdv);
+        expect(rdvEvent.setDates).toHaveBeenCalledWith(updatedRdv.start, updatedRdv.end);
+        expect(rdvEvent.setProp).toHaveBeenCalledWith('title', updatedRdv.patient.pseudo);
+        expect(rdvEvent.setProp).toHaveBeenCalledWith('backgroundColor', theme.palette.events.confirmedRdv);
+        expect(rdvEvent.setExtendedProp).toHaveBeenCalledWith('data', updatedRdv);
+        expect(calendarApi.addEvent).toHaveBeenCalledWith({
+            id: `rdv_${rdvList[1].id}`,
+            title: rdvList[1].patient.pseudo,
+            start: rdvList[1].start,
+            end: rdvList[1].end,
+            backgroundColor: theme.palette.events.confirmedRdv,
+            extendedProps: { data: rdvList[1] },
+        } as EventInput, 'rdv');
+    });
+
+    it('should remove a deleted rdv', () => {
+        const rdvEvent = {
+            extendedProps: {
+                data: { id: rdvList[0].id },
+            },
+            remove: jest.fn(),
+        };
+        (calendarApi.getEventById as unknown as jest.Mock).mockImplementation((id) => (
+            `rdv_${rdvList[0].id}` === id ? rdvEvent : null));
+        handleDeletedRdv(calendarApi)(rdvList[0].id);
+        expect(rdvEvent.remove).toHaveBeenCalled();
+    });
+
+    it('should remove a deleted abs', () => {
+        const absEvent = {
+            extendedProps: {
+                data: { id: absList[0].id },
+            },
+            remove: jest.fn(),
+        };
+        (calendarApi.getEventById as unknown as jest.Mock).mockImplementation((id) => (
+            `abs_${absList[0].id}` === id ? absEvent : null));
+        handleDeletedAbs(calendarApi)(absList[0].id);
+        expect(absEvent.remove).toHaveBeenCalled();
     });
 });

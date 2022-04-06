@@ -34,7 +34,6 @@ const Calendar = React.forwardRef<FullCalendar, Props>(
                     right: 'dayGridMonth timeGridWeek timeGridDay listWeek',
                 }}
                 weekNumbers
-                editable
                 selectable
                 selectMirror
                 select={setSelectedDates}

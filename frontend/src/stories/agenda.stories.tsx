@@ -19,7 +19,7 @@ export default {
                         id: 2,
                         comment: '',
                         patient: { pseudo: 'Michel Drucker', id: 2 },
-                        confirm: true,
+                        confirm: false,
                         takeBy: 'Patient',
                     },
                     {
@@ -28,7 +28,7 @@ export default {
                         id: 1,
                         comment: 'Patient récurrent',
                         patient: { pseudo: 'Pierre Ninet', id: 1 },
-                        confirm: false,
+                        confirm: true,
                         takeBy: 'Doctor',
                     },
                 ],
