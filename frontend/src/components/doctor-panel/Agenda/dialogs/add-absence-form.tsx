@@ -35,8 +35,8 @@ const AddAbsenceForm: React.FC<Props> = ({
     }: typeof initValues) => {
         let listRenewedAbs: Absence[] = [];
         const absData = await api.createAbs({
-            start: strStart,
-            end: strEnd,
+            start: new Date(strStart),
+            end: new Date(strEnd),
             reason,
         });
         if (renew) {

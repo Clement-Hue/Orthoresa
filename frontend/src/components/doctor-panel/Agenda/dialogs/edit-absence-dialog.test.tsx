@@ -76,8 +76,8 @@ describe('Edit absence dialog', () => {
         fireEvent.click(getByRole('button', { name: /valider/i }));
         await waitFor(() => {
             expect(mockApi.updateAbs).toHaveBeenCalledWith(absData.id, {
-                start,
-                end: absData.end,
+                start: new Date(start),
+                end: new Date(absData.end),
                 reason,
             });
             expect(mockApi.renewAbs).not.toHaveBeenCalled();
@@ -136,8 +136,8 @@ describe('Edit absence dialog', () => {
         fireEvent.click(getByRole('button', { name: /valider/i }));
         await waitFor(() => {
             expect(mockApi.updateAbs).toHaveBeenCalledWith(absData.id, {
-                start: absData.start,
-                end: absData.end,
+                start: new Date(absData.start),
+                end: new Date(absData.end),
                 reason: absData.reason,
             });
             expect(mockApi.renewAbs).toHaveBeenCalledWith(absData.id, 2);

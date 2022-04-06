@@ -113,8 +113,8 @@ class AgendaContainer extends Component<Props, State> {
         const { type } = event.extendedProps;
         if (type === Type.abs) {
             const data: UpdateAbsData = {
-                start: event.start.toISOString(),
-                end: event.end.toISOString(),
+                start: new Date(event.start),
+                end: new Date(event.end),
                 reason: event.title, // motif de l'absence
             };
             updateAbs(data, id);

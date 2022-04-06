@@ -51,8 +51,8 @@ const AddRendezVousForm: React.FC<Props> = ({
     }: typeof initValues) => {
         let listRenewedRdv: RendezVous[] = [];
         const rdvData = await api.createRdv({
-            start: strStart,
-            end: strEnd,
+            start: new Date(strStart),
+            end: new Date(strEnd),
             patient: (patient as any).id,
             ...data,
         });

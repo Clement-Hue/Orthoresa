@@ -19,14 +19,14 @@ export interface AbsData {
     raison?: string
 }
 export interface AddAbsData {
-    start: string
-    end: string
+    start: Date
+    end: Date
     reason?: string
 }
 
 export interface UpdateAbsData {
-    start: string
-    end: string
+    start: Date
+    end: Date
     reason?: string
 }
 

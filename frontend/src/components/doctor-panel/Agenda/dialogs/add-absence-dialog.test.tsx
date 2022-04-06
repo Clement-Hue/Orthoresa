@@ -76,8 +76,8 @@ describe('Add absence dialog', () => {
         fireEvent.click(getByRole('button', { name: /ajouter/i }));
         await waitFor(() => {
             expect(mockApi.createAbs).toHaveBeenCalledWith({
-                start: absData.start,
-                end: absData.end,
+                start: new Date(absData.start),
+                end: new Date(absData.end),
                 reason: absData.reason,
             });
             expect(mockApi.renewAbs).not.toHaveBeenCalled();
@@ -113,8 +113,8 @@ describe('Add absence dialog', () => {
         fireEvent.click(getByRole('button', { name: /ajouter/i }));
         await waitFor(() => {
             expect(mockApi.createAbs).toHaveBeenCalledWith({
-                start: absData.start,
-                end: absData.end,
+                start: new Date(absData.start),
+                end: new Date(absData.end),
                 reason: absData.reason,
             });
             expect(mockApi.renewAbs).toHaveBeenCalledWith(absData.id, 2);

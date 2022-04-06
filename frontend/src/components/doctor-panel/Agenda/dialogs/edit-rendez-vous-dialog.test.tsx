@@ -114,8 +114,8 @@ describe('Edit rendez-vous dialog', () => {
         fireEvent.click(getByRole('button', { name: /valider/i }));
         await waitFor(() => {
             expect(mockApi.updateRdv).toHaveBeenCalledWith(rdvData.id, {
-                start,
-                end: rdvData.end,
+                start: new Date(start),
+                end: new Date(rdvData.end),
                 comment,
                 confirm: true,
                 reason: '',
@@ -176,8 +176,8 @@ describe('Edit rendez-vous dialog', () => {
         fireEvent.click(getByRole('button', { name: /valider/i }));
         await waitFor(() => {
             expect(mockApi.updateRdv).toHaveBeenCalledWith(rdvData.id, {
-                start: rdvData.start,
-                end: rdvData.end,
+                start: new Date(rdvData.start),
+                end: new Date(rdvData.end),
                 comment: rdvData.comment,
                 confirm: rdvData.confirm,
                 reason: '',

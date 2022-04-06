@@ -39,9 +39,15 @@ const EditRendezVousDialog: React.FC<Props> = ({
         reason: '',
     };
 
-    const handleSubmit = async ({ renew, ...data }: typeof initValues) => {
+    const handleSubmit = async ({
+        renew, start, end, ...data
+    }: typeof initValues) => {
         let listRenewedRdv: RendezVous[] = [];
-        const rdvChanged = await api.updateRdv(rdv.id, data);
+        const rdvChanged = await api.updateRdv(rdv.id, {
+            start: new Date(start),
+            end: new Date(end),
+            ...data,
+        });
         if (renew) {
             listRenewedRdv = await api.renewRdv(rdvChanged.id, Number(renew));
         }

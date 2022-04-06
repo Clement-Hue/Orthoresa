@@ -112,8 +112,8 @@ describe('Add rendez-vous dialog', () => {
         fireEvent.click(getByRole('button', { name: /ajouter/i }));
         await waitFor(() => {
             expect(mockApi.createRdv).toHaveBeenCalledWith({
-                start: rdvData.start,
-                end: rdvData.end,
+                start: new Date(rdvData.start),
+                end: new Date(rdvData.end),
                 confirm: true,
                 comment: rdvData.comment,
                 patient: 1,
@@ -165,8 +165,8 @@ describe('Add rendez-vous dialog', () => {
         fireEvent.click(getByRole('button', { name: /ajouter/i }));
         await waitFor(() => {
             expect(mockApi.createRdv).toHaveBeenCalledWith({
-                start: rdvData.start,
-                end: rdvData.end,
+                start: new Date(rdvData.start),
+                end: new Date(rdvData.end),
                 confirm: true,
                 comment: rdvData.comment,
                 patient: 1,

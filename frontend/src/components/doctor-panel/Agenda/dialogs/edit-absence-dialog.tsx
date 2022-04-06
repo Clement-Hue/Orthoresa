@@ -36,9 +36,13 @@ const EditAbsenceDialog: React.FC<Props> = ({
         onClose?.();
     };
 
-    const handleSubmit = async ({ renew, ...data }: typeof initValues) => {
+    const handleSubmit = async ({
+        renew, end, start, reason,
+    }: typeof initValues) => {
         let listRenewedAbs: Absence[] = [];
-        const absChanged = await api.updateAbs(abs.id, data);
+        const absChanged = await api.updateAbs(abs.id, {
+            start: new Date(start), end: new Date(end), reason,
+        });
         if (renew) {
             listRenewedAbs = await api.renewAbs(abs.id, Number(renew));
         }
