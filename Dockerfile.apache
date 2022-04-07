@@ -1,0 +1,16 @@
+FROM node:16 as react
+
+WORKDIR /code
+COPY ./frontend/package.json .
+COPY ./frontend/package-lock.json .
+RUN npm install
+COPY ./frontend .
+RUN npm run build
+
+FROM httpd
+
+COPY apache/httpd.conf /usr/local/apache2/conf/
+COPY apache/conf/. /usr/local/apache2/conf/
+COPY apache/server.conf /usr/local/apache2/vhosts/
+COPY --from=react /code/build /code/staticfiles
+

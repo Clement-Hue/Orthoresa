@@ -24,7 +24,6 @@ __pycache__
 
 # Node and Webpack files
 **/node_modules/
-**/package-lock.json
 npm-debug.log
 webpack-stats*
 

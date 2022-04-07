@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-import uvicorn.workers.UvicornWorker
 import socketio
 from starlette.middleware.cors import CORSMiddleware
 

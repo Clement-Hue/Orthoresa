@@ -14,18 +14,9 @@ FROM base as coverage
 
 ENTRYPOINT pytest --cov=. --cov-report=html
 
-FROM node:16 as react 
-
-WORKDIR /code
-COPY ./frontend/package.json .
-RUN npm install --force
-COPY ./frontend .
-RUN npm run build
-
 FROM base as prod
 
 WORKDIR /code
 
 COPY ./fastapi .
-COPY --from=react /code/build ./frontend/build
 

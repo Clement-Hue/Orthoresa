@@ -24,7 +24,7 @@ x-env: &env
 
 services:
         mysql:
-                image: "mysql:5.7"
+                image: "mariadb:10.7"
                 <<: *config
                 environment: *env
                 container_name: mysql
@@ -39,8 +39,6 @@ services:
                     context: .
                     target: prod
                 container_name: application
-                volumes:
-                        - ./volumes/staticfiles:/code/frontend/build
                 entrypoint: ["./init.sh"]
                 depends_on:
                         - mysql
@@ -80,7 +78,9 @@ services:
                 depends_on:
                        - redis
         apache:
-                build: ./apache
+                build: 
+                    context: .
+                    dockerfile: Dockerfile.apache
                 <<: *config
                 environment: *env
                 container_name: apache
@@ -91,7 +91,6 @@ services:
                      while :; do sleep 6h & wait $${!};
                      httpd -k graceful; done & httpd-foreground;
                 volumes:
-                      - ./volumes/staticfiles:/code/staticfiles
                       - ./volumes/certs/conf:/etc/letsencrypt
                       - ./volumes/certs/www:/var/www/certbot
                 ports:
