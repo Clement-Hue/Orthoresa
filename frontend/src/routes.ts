@@ -9,7 +9,7 @@ const routes = {
     home: '/',
     rendezVous: '/rendez-vous',
     account: '/compte/',
-    resetPassword: '/reset_password/:uid/:token',
+    resetPassword: '/reset-password/:token',
     cgu: '/condition-general-utilisation',
     mentionLegal: '/mention-legal',
     confidentialite: '/politique-confidentialité',

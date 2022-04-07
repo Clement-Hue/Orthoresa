@@ -47,6 +47,16 @@ def test_reset_password(client, db: DBTest):
     assert res.status_code == 204
     assert user.verify_password("NewPass123!") is True
 
+def test_new_password_weak(client):
+    user = PatientFactory()
+    token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+    token = token_builder.dumps({"user": user.id, "password": user.password})
+    res = client.post(fastapi.url_path_for("reset_password"), json={
+        "password": "pass", "token": token
+    })
+    assert res.status_code == 422
+    assert has_type_error(res, "value_error.password", "password")
+
 def test_reset_password_expired(client, db: DBTest):
     user = PatientFactory()
     init_datetime =  datetime(2022,1,2, hour=10)

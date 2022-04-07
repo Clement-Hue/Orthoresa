@@ -9,6 +9,7 @@ from pydantic.schema import timedelta
 class Settings(BaseSettings):
     PROJECT_NAME: str = 'Orthoresa'
     DOMAIN: str = "orthoresa.fr"
+    PROTOCOL: str = "https"
     CORS_ORIGIN: List[str] = ["http://localhost:3000"]
     SECRET_KEY: str
     LOCAL = 'fr_FR'

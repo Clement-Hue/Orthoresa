@@ -4,7 +4,7 @@ ENV PYTHONUNBUFFERED=1
 WORKDIR /code
 
 COPY fastapi/requirements.txt .
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir --upgrade  -r requirements.txt
 
 FROM base as test
 
@@ -14,7 +14,7 @@ FROM base as coverage
 
 ENTRYPOINT pytest --cov=. --cov-report=html
 
-FROM node:14 as react 
+FROM node:16 as react 
 
 WORKDIR /code
 COPY ./frontend/package.json .

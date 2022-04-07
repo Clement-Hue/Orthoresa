@@ -1,6 +1,8 @@
 from pydantic import EmailStr
 
 from app.api.endpoints.schemas import CamelCaseModel
+from app.api.validators import Password
+
 
 class AccessToken(CamelCaseModel):
     access: str
@@ -16,7 +18,7 @@ class ForgetPasswordInput(CamelCaseModel):
 
 class ResetPasswordInput(CamelCaseModel):
     token: str
-    password: str
+    password: Password
 
 class LoginInput(CamelCaseModel):
     email: EmailStr

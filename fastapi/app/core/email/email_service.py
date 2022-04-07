@@ -25,7 +25,7 @@ def send(to: str, template: Union[str, Template], data: dict = None):
     """
     if data is None:
         data = {}
-    context = {"protocol": "https", "domain": settings.DOMAIN,
+    context = {"protocol": settings.PROTOCOL, "domain": settings.DOMAIN,
                "site_name": settings.PROJECT_NAME}
     context.update(data)
     Backend = dyanmic_loader(settings.EMAIL_BACKEND)
