@@ -4,7 +4,7 @@ import { Reservation, ChangeEvent } from 'types';
 import * as api from 'api';
 import { formatServError } from 'helper';
 import ListRdv from './ListRdv';
-import { ConfirmDialog, RaisonDialog, FormButton } from '#share';
+import { ConfirmDialog, RaisonDialog, Button } from '#share';
 import PrendreRdvContainer from './PrendreRdvContainer';
 
 class ListeRdvPage extends Component<{}, State> {
@@ -146,9 +146,9 @@ class ListeRdvPage extends Component<{}, State> {
                         handleDeleteRdv={this.handleDeleteRdv}
                         listRdv={listRdv}
                     />
-                    <FormButton onClick={this.handleOpenModal}>
+                    <Button variant="contained" onClick={this.handleOpenModal}>
                         Prendre rendez-vous
-                    </FormButton>
+                    </Button>
                 </Container>
             </>
         );

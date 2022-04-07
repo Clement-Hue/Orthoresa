@@ -29,6 +29,9 @@ def test_send_forget_password_mail(client, mocker: MockerFixture):
     token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
     assert send_mail.call_args.kwargs["to"] == user.email
     assert send_mail.call_args.kwargs["template"] == "forget_password_email.html"
+    assert send_mail.call_args.kwargs["data"]["user"] == {
+        "firstname": user.firstname, "lastname": user.lastname
+    }
     token = send_mail.call_args.kwargs["data"]["token"]
     assert token_builder.loads(token) == {"user": user.id, "password": user.password}
 

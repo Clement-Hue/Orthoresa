@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import { Close } from '@mui/icons-material';
 import { Reservation } from 'types';
+import { Theme } from '@mui/material/styles';
 import StepperContainer from './PrendreRdv';
 
 const styles = () => ({
@@ -21,11 +22,11 @@ const OrthoresaTitle = withStyles({
     },
 })(Typography);
 
-const TopBar = withStyles((theme) => ({
+const TopBar = withStyles((theme: Theme) => ({
     root: {
         position: 'relative',
         marginBottom: theme.spacing(4),
-        backgroundColor: '#ff7f50',
+        backgroundColor: theme.palette.primary.main,
     },
 }))(AppBar);
 
@@ -45,7 +46,7 @@ const PrendreRdvContainer: React.FC<Props> = ({
                 <OrthoresaTitle noWrap>
                     Orthoresa
                 </OrthoresaTitle>
-                <Button onClick={handleClose} startIcon={<Close />}>
+                <Button color="secondary" onClick={handleClose} startIcon={<Close />}>
                     Annuler
                 </Button>
             </Toolbar>
