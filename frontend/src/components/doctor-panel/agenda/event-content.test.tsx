@@ -76,4 +76,13 @@ describe('Event content dialog', () => {
         const { queryByText } = render(<EventContent event={rdvEvent} timeText="11:00 - 11:30" />);
         expect(queryByText(/nouveau/i)).toBeInTheDocument();
     });
+
+    it('should trigger click on event when clicking on popover', () => {
+        const { getByText, getByRole, container } = render(<EventContent event={rdvEvent} timeText="11:00 - 11:30" />);
+        const eventClick = jest.fn();
+        container.onclick = eventClick;
+        fireEvent.mouseEnter(getByText(/11:00 - 11:30/i));
+        fireEvent.click(getByRole('dialog'));
+        expect(eventClick).toHaveBeenCalled();
+    });
 });

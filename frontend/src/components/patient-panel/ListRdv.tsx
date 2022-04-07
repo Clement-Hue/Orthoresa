@@ -1,16 +1,17 @@
 import React from 'react';
 import { withStyles } from '@mui/styles';
 import {
-    Table, TableBody, TableContainer, TableHead, TableRow, TableCell, Typography,
+    Table, TableBody, TableContainer, TableHead, TableRow, TableCell, Typography, lighten,
 } from '@mui/material';
 import moment from 'moment';
 import { Reservation } from 'types';
+import { Theme } from '@mui/material/styles';
 import { FormButton } from '#share';
 
-const styles = () => ({
+const styles = (theme: Theme) => ({
     tableRow: {
         '&:hover': {
-            backgroundColor: '#f9e2d2',
+            backgroundColor: lighten(theme.palette.primary.light, 0.7),
         },
     },
     textConfirmed: {

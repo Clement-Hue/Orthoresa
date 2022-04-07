@@ -50,7 +50,7 @@ interface Props {
     handleValidation: () => void,
     classes: { [key:string]: string },
     listHoraire: string[],
-    listDate: moment.Moment[],
+    listDate: string[],
     loading?: boolean,
     date?: string,
     etape: number

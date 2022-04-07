@@ -24,7 +24,7 @@ export async function cancelReservation(id: number, reason: string) {
 /* liste des rendez-vous du patient */
 export async function getReservations(): Promise<Reservation[]> {
     return axiosAuth.get('/api/reservations/', {
-        params: { start: moment().format('YYYY-MM-DD') },
+        params: { start: moment().format('YYYY-MM-DD HH:mm') },
     }).then((res) => res.data);
 }
 

@@ -30,3 +30,4 @@ class ReservationOutput(CamelCaseModel):
             "take_by": rdv.take_by,
         })
 
+

@@ -40,85 +40,41 @@ class StepperContainer extends Component<Props, State> {
         this.state = {
             errors: undefined,
             date: undefined,
-            listHoraire: [],
-            listDate: [],
             dataRdv: undefined,
-            dayOff: [],
             loading: false,
-            minDate: new Date(),
-            maxDate: undefined,
             etapeActive: 0,
+            horaires: [],
+            dates: {},
         };
         this.handleClickHeure = this.handleClickHeure.bind(this);
-        this.getListHoraire = this.getListHoraire.bind(this);
         this.createRdv = this.createRdv.bind(this);
         this.handleSuivant = this.handleSuivant.bind(this);
         this.handleRetour = this.handleRetour.bind(this);
         this.handleCloseAlert = this.handleCloseAlert.bind(this);
+        this.handleClickDate = this.handleClickDate.bind(this);
     }
 
     /**
      * Charge la liste des jours disponibles au chargement du composant
      */
     componentDidMount() {
-        this.getOpenDays();
+        this.getSchedules();
+    }
+
+    async getSchedules() {
+        const dates: {[key:string]: string[]} = {};
+        const data = await api.getSchedules();
+        data.forEach((datetime) => {
+            const date = moment(datetime).format('YYYY-MM-DD');
+            const time = moment(datetime).format('HH:mm');
+            dates[date] = [...(dates[date] ?? []), time];
+        });
+        this.setState({ dates });
     }
 
     static getDerivedStateFromProps(nextProps: Props, prevState: State) {
         if (prevState.loading) return { loading: false };
         return {};
-    }
-
-    /**
-     * Charge la plage horaire d'ouverture des rendez-vous et créer un tableau
-     * des jours off
-     */
-    async getOpenDays() {
-        const { minDate } = this.state;
-        const data = await api.getOpenDays();
-        const dayOff: number[] = [];
-        ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'].forEach((jour, index) => {
-            if (!data[jour]?.jourOnOff) dayOff.push(index);
-        });
-        const nbOpenWeeks = data.nbOpenWeek;
-        const maxDate = new Date(minDate);
-        // Assigne le nombre de semaine ouverte à maxDate
-        maxDate.setDate(maxDate.getDate() + 7 * nbOpenWeeks);
-        this.setState({ maxDate, dayOff }, () => { this.getListDate(); });
-    }
-
-    /**
-     * Charge la liste des horaires disponbile pour un jour donnée et met à jour
-     * le state date (date choisit) et passe à l'étape 2 du stepper
-     * @param {Date} date: jour sur lequel l'utilisateur à cliqué
-     */
-    async getListHoraire(date: Date) {
-        try {
-            const listHoraire = await api.getListHoraire(
-                date.getFullYear(),
-                date.getMonth() + 1,
-                date.getDate(),
-            );
-            this.setState({ listHoraire, date });
-            this.handleSuivant();
-        } catch (err) {
-            this.setState({ errors: formatServError(err) });
-        }
-    }
-
-    /**
-     * Créer la liste des dates disponibles en fonction des day-off et du
-     * l'ouverture de la plage de rendez-vous
-     */
-    getListDate() {
-        const { maxDate, dayOff } = this.state;
-        let day = moment().add(1, 'days');
-        const listDate = [];
-        for (let i = 1; day < moment(maxDate);) {
-            if (!(dayOff.includes(day.day()))) listDate.push(day);
-            day = moment(day).add(i, 'days');
-        }
-        this.setState({ listDate });
     }
 
     handleCloseAlert(event: Event | React.SyntheticEvent<any, Event>, reason: SnackbarCloseReason) {
@@ -176,16 +132,22 @@ class StepperContainer extends Component<Props, State> {
     handleClickHeure(horaire: string) {
         const { date } = this.state;
         if (!date) return;
-        const horaireFormated = moment(`${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${horaire}`).toDate();
+        const formatedDate = moment(date).format('YYYY-MM-DD');
+        const horaireFormated = moment(`${formatedDate} ${horaire}`).toDate();
         const dataRdv = { start: horaireFormated };
         this.setState({ dataRdv });
+        this.handleSuivant();
+    }
+
+    handleClickDate(date: Date) {
+        this.setState((state) => ({ horaires: state.dates[moment(date).format('YYYY-MM-DD')], date }));
         this.handleSuivant();
     }
 
     render() {
         const { classes, handleClose } = this.props;
         const {
-            etapeActive, loading, listDate, listHoraire, dataRdv, errors,
+            etapeActive, loading, dataRdv, errors, dates, horaires,
         } = this.state;
         const date = moment(dataRdv?.start).format('dddd DD MMMM à HH:mm');
         return (
@@ -207,11 +169,11 @@ class StepperContainer extends Component<Props, State> {
                             etape={etapeActive}
                             classes={classes}
                             loading={loading}
-                            listDate={listDate}
+                            listDate={Object.keys(dates)}
                             date={date}
-                            listHoraire={listHoraire}
+                            listHoraire={horaires}
                             handleClose={handleClose}
-                            handleSelectDate={this.getListHoraire}
+                            handleSelectDate={this.handleClickDate}
                             handleSelectHours={this.handleClickHeure}
                             handleValidation={this.createRdv}
                         />
@@ -232,13 +194,10 @@ class StepperContainer extends Component<Props, State> {
 
 interface State {
     date?: Date,
-    listHoraire: Array<string>, // format HH:mm:ss
-    listDate: Array<moment.Moment>,
+    dates: {[key:string]: string[]}
+    horaires: string[]
     dataRdv?: { start: Date },
-    dayOff: Array<number>,
     loading: boolean
-    minDate: Date,
-    maxDate?: Date,
     etapeActive: number,
     errors?: { [key:string]: string | undefined},
 }

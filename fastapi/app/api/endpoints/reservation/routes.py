@@ -52,7 +52,7 @@ def cancel_reservation(reservation_id: int, input: CancelReservationInput, patie
     rdv = uow.event.rendez_vous.get_by_pk(reservation_id)
     service.cancel_rdv(rdv, reason=input.reason)
 
-@router.get("/schedules", dependencies=[Depends(AuthRoute(Patient))],
+@router.get("/schedules", dependencies=[Depends(AuthRoute(Patient))], response_model=List[datetime],
                description="Get list of schedule of the patient's doctor to be able to make "
                            "reservation afterwards. This endpoint is available for an "
                            "<code>authenticated:patient</code>",

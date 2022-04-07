@@ -42,7 +42,7 @@ const SelectDate: React.FC<Props> = ({
             {listDate.slice(rangeInf, rangeSup).map((date) => (
                 <ChipDate
                     key={moment(date).format('dddd Do MMMM')}
-                    onClick={() => nextStep(date.toDate())}
+                    onClick={() => nextStep(new Date(date))}
                     label={moment(date).format('dddd Do MMMM')}
                 />
             ))}
@@ -56,7 +56,7 @@ const SelectDate: React.FC<Props> = ({
 interface Props {
     nextStep: (date: Date) => void,
     classes: {[key:string]: string },
-    listDate?: moment.Moment[],
+    listDate?: string[]
 }
 
 export default SelectDate;
