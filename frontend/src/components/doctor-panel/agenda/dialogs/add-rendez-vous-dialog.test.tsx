@@ -3,7 +3,7 @@ import {
     fireEvent, waitFor, screen,
 } from '@testing-library/react';
 import { mockServError, render } from 'test-utils';
-import AddEventDialog from 'components/doctor-panel/Agenda/dialogs/add-event-dialog';
+import AddEventDialog from 'components/doctor-panel/agenda/dialogs/add-event-dialog';
 import { mocked } from 'jest-mock';
 import * as api from 'api';
 import { messages } from 'utils';

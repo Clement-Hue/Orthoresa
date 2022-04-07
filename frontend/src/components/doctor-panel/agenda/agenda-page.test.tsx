@@ -3,14 +3,17 @@ import { render } from 'test-utils';
 import { mocked } from 'jest-mock';
 import * as api from 'api';
 import Agenda, {
-    getAbsences,
+    getAbsences, makeBusinessHours,
     getRendezVous,
     handleAddedAbs,
     handleAddedRdv, handleDeletedAbs, handleDeletedRdv, handleUpdatedAbs, handleUpdatedRdv,
-} from 'components/doctor-panel/Agenda/agenda';
-import { Absence, RendezVous } from 'types';
+} from 'components/doctor-panel/agenda/agenda';
+import {
+    Absence, Day, RendezVous,
+} from 'types';
 import { CalendarApi, EventInput } from '@fullcalendar/core';
 import theme from 'theme';
+import { waitFor } from '@testing-library/react';
 
 jest.mock('api');
 const mockApi = mocked(api);
@@ -55,75 +58,72 @@ const absList: Absence[] = [
     },
 ];
 
+const days: Day[] = [
+    {
+        name: 'mon',
+        activate: true,
+        start: '08:00:00',
+        end: '17:00:00',
+        startBreak: '12:00:00',
+        endBreak: '14:00:00',
+        id: 55,
+    },
+    {
+        name: 'tue',
+        activate: true,
+        start: '09:00:00',
+        end: '17:00:00',
+        startBreak: '12:00:00',
+        endBreak: '14:00:00',
+        id: 56,
+    },
+    {
+        name: 'wed',
+        activate: true,
+        start: '09:00:00',
+        end: '17:00:00',
+        startBreak: '12:00:00',
+        endBreak: '14:00:00',
+        id: 57,
+    },
+    {
+        name: 'thu',
+        activate: false,
+        start: '09:00:00',
+        end: '17:00:00',
+        startBreak: '12:00:00',
+        endBreak: '14:00:00',
+        id: 58,
+    },
+    {
+        name: 'fri',
+        activate: true,
+        start: '09:00:00',
+        end: '17:00:00',
+        startBreak: '12:00:00',
+        endBreak: '14:00:00',
+        id: 59,
+    },
+    {
+        name: 'sat',
+        activate: true,
+        start: '09:00:00',
+        end: '18:00:00',
+        startBreak: '12:00:00',
+        endBreak: '14:00:00',
+        id: 60,
+    },
+];
+
 describe('Agenda page', () => {
-    beforeEach(() => {
-        mockApi.getDoctorSetting.mockResolvedValue(
-            {
-                nbOpenWeek: 0,
-                days: [
-                    {
-                        name: 'mon',
-                        activate: true,
-                        start: '08:00:00',
-                        end: '17:00:00',
-                        startBreak: '12:00:00',
-                        endBreak: '14:00:00',
-                        id: 55,
-                    },
-                    {
-                        name: 'tue',
-                        activate: true,
-                        start: '09:00:00',
-                        end: '17:00:00',
-                        startBreak: '12:00:00',
-                        endBreak: '14:00:00',
-                        id: 56,
-                    },
-                    {
-                        name: 'wed',
-                        activate: true,
-                        start: '09:00:00',
-                        end: '17:00:00',
-                        startBreak: '12:00:00',
-                        endBreak: '14:00:00',
-                        id: 57,
-                    },
-                    {
-                        name: 'thu',
-                        activate: false,
-                        start: '09:00:00',
-                        end: '17:00:00',
-                        startBreak: '12:00:00',
-                        endBreak: '14:00:00',
-                        id: 58,
-                    },
-                    {
-                        name: 'fri',
-                        activate: true,
-                        start: '09:00:00',
-                        end: '17:00:00',
-                        startBreak: '12:00:00',
-                        endBreak: '14:00:00',
-                        id: 59,
-                    },
-                    {
-                        name: 'sat',
-                        activate: true,
-                        start: '09:00:00',
-                        end: '18:00:00',
-                        startBreak: '12:00:00',
-                        endBreak: '14:00:00',
-                        id: 60,
-                    },
-                ],
-            },
-        );
+    it('should render the agenda with spinner during business hours fetching', async () => {
+        mockApi.getDoctorSetting.mockResolvedValue({ nbOpenWeek: 1, days });
         mockApi.getRdvs.mockResolvedValue([]);
         mockApi.getAbsences.mockResolvedValue([]);
-    });
-
-    it('should render the agenda', () => {
-        render(<Agenda />);
+        const { queryByRole } = render(<Agenda />);
+        await waitFor(() => {
+            expect(queryByRole('progressbar')).toBeInTheDocument();
+        });
     });
 
     it('should get all absences', async () => {
@@ -294,5 +294,28 @@ describe('Agenda page', () => {
             `abs_${absList[0].id}` === id ? absEvent : null));
         handleDeletedAbs(calendarApi)(absList[0].id);
         expect(absEvent.remove).toHaveBeenCalled();
+    });
+
+    it('should get business hours', () => {
+        const getDayBusiness = (i:number) => ([
+            {
+                daysOfWeek: [i + 1],
+                startTime: days[i].start,
+                endTime: days[i].startBreak,
+            },
+            {
+                daysOfWeek: [i + 1],
+                startTime: days[i].endBreak,
+                endTime: days[i].end,
+            },
+        ]);
+        const hours = makeBusinessHours(days);
+        expect(hours).toEqual([
+            ...getDayBusiness(0),
+            ...getDayBusiness(1),
+            ...getDayBusiness(2),
+            ...getDayBusiness(4),
+            ...getDayBusiness(5),
+        ]);
     });
 });

@@ -1,6 +1,6 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 import React from 'react';
-import Agenda from 'components/doctor-panel/Agenda/agenda';
+import Agenda from 'components/doctor-panel/agenda/agenda';
 import moment from 'moment';
 
 export default {

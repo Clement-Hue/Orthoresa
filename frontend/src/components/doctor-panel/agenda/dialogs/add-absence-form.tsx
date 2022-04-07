@@ -4,8 +4,8 @@ import { Form } from 'formik';
 import {
     DialogActions, DialogContent,
 } from '@mui/material';
-import PeriodField from 'components/doctor-panel/Agenda/dialogs/fields/period-field';
-import RenewField from 'components/doctor-panel/Agenda/dialogs/fields/renew-field';
+import PeriodField from 'components/doctor-panel/agenda/dialogs/fields/period-field';
+import RenewField from 'components/doctor-panel/agenda/dialogs/fields/renew-field';
 import { Absence } from 'types';
 import * as api from 'api';
 import {

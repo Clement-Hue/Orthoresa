@@ -22,7 +22,7 @@ import * as actionsAlerte from '#actions/alerte';
 import { LoadingSpinner } from '#share';
 
 // importe les modules dynamiquements (split de bundel)
-const AgendaPage = lazy(() => import('./doctor-panel/Agenda/agenda'));
+const AgendaPage = lazy(() => import('./doctor-panel/agenda/agenda'));
 const PatientListPage = lazy(() => import('components/doctor-panel/patient-list/patient-list-page'));
 const ParametrePage = lazy(() => import('./doctor-panel/settings/settings-page'));
 const ListeRdvPage = lazy(() => import('./patient-panel/ListRdvPage'));

@@ -1,6 +1,6 @@
 import React from 'react';
 import { mockServError, render } from 'test-utils';
-import EditRendezVousDialog from 'components/doctor-panel/Agenda/dialogs/edit-rendez-vous-dialog';
+import EditRendezVousDialog from 'components/doctor-panel/agenda/dialogs/edit-rendez-vous-dialog';
 import { RendezVous } from 'types';
 import { fireEvent, waitFor, within } from '@testing-library/react';
 import { mocked } from 'jest-mock';

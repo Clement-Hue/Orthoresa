@@ -7,8 +7,8 @@ import {
 import * as api from 'api';
 import React, { useEffect, useState } from 'react';
 import { RendezVous } from 'types';
-import RenewField from 'components/doctor-panel/Agenda/dialogs/fields/renew-field';
-import PeriodField from 'components/doctor-panel/Agenda/dialogs/fields/period-field';
+import RenewField from 'components/doctor-panel/agenda/dialogs/fields/renew-field';
+import PeriodField from 'components/doctor-panel/agenda/dialogs/fields/period-field';
 import {
     FormButton, FormGlobalError, TextField, CancelButton,
 } from '#share';

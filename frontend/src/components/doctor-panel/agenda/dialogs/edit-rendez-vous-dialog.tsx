@@ -6,8 +6,8 @@ import {
 import { FormHandler, Yup } from 'utils';
 import { Form } from 'formik';
 import * as api from 'api';
-import PeriodField from 'components/doctor-panel/Agenda/dialogs/fields/period-field';
-import RenewField from 'components/doctor-panel/Agenda/dialogs/fields/renew-field';
+import PeriodField from 'components/doctor-panel/agenda/dialogs/fields/period-field';
+import RenewField from 'components/doctor-panel/agenda/dialogs/fields/renew-field';
 import { RendezVous } from 'types';
 import { Warning } from '@mui/icons-material';
 import moment from 'moment';

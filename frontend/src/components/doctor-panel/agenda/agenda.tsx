@@ -1,14 +1,21 @@
-import React, { useCallback, useRef, useState } from 'react';
-import Calendar from 'components/doctor-panel/Agenda/calendar';
-import AddEventDialog from 'components/doctor-panel/Agenda/dialogs/add-event-dialog';
-import EditRendezVousDialog from 'components/doctor-panel/Agenda/dialogs/edit-rendez-vous-dialog';
-import EditAbsenceDialog from 'components/doctor-panel/Agenda/dialogs/edit-absence-dialog';
-import { CalendarApi, EventApi, EventInput } from '@fullcalendar/core';
+import React, {
+    useCallback, useEffect, useMemo, useRef, useState,
+} from 'react';
+import Calendar from 'components/doctor-panel/agenda/calendar';
+import AddEventDialog from 'components/doctor-panel/agenda/dialogs/add-event-dialog';
+import EditRendezVousDialog from 'components/doctor-panel/agenda/dialogs/edit-rendez-vous-dialog';
+import EditAbsenceDialog from 'components/doctor-panel/agenda/dialogs/edit-absence-dialog';
+import {
+    BusinessHoursInput, CalendarApi, EventApi, EventInput,
+} from '@fullcalendar/core';
 import FullCalendar from '@fullcalendar/react';
 import * as api from 'api';
-import { Absence, RendezVous } from 'types';
+import {
+    Absence, Day, DoctorSetting, RendezVous,
+} from 'types';
 import { useTheme } from '@mui/material';
 import { Theme } from '@mui/material/styles';
+import { LoadingSpinner } from '#share';
 
 const makeAbsEventInput = (abs: Absence): EventInput => ({
     id: `abs_${abs.id}`,
@@ -93,9 +100,31 @@ export const handleDeletedAbs = (calendarApi?: CalendarApi) => (
     absId: number,
 ) => calendarApi?.getEventById(`abs_${absId}`)?.remove();
 
+export const makeBusinessHours = (days?: Day[]) => {
+    const businessHours: BusinessHoursInput = [];
+    days?.forEach((day, i) => {
+        if (day.activate) {
+            businessHours.push(
+                {
+                    daysOfWeek: [i + 1],
+                    startTime: day.start,
+                    endTime: day.startBreak,
+                },
+                {
+                    daysOfWeek: [i + 1],
+                    startTime: day.endBreak,
+                    endTime: day.end,
+                },
+            );
+        }
+    });
+    return businessHours;
+};
+
 const Agenda: React.FC<Props> = () => {
     const calendarRef = useRef<FullCalendar>(null);
     const theme = useTheme();
+    const [doctorSetting, setDoctorSetting] = useState<DoctorSetting>();
     const [eventClicked, setEventClicked] = useState<EventApi | null>();
     const [selectedDates, setSelectedDates] = useState<{start: Date, end: Date} | null >(null);
     const handleCloseEditDialog = () => setEventClicked(null);
@@ -103,15 +132,32 @@ const Agenda: React.FC<Props> = () => {
         (start: Date, end: Date) => getRendezVous(theme)(start, end),
         [theme],
     );
+
+    const getBusinessHours = useMemo(
+        () => makeBusinessHours(doctorSetting?.days),
+        [doctorSetting],
+    );
+
+    useEffect(() => {
+        (async function fetchBusinessHours() {
+            const data = await api.getDoctorSetting();
+            setDoctorSetting(data);
+        }());
+    }, []);
+
     return (
         <>
-            <Calendar
-                setSelectedDates={setSelectedDates}
-                setEventClicked={setEventClicked}
-                getAbsences={getAbsences}
-                getRendezVous={getRendezVousCb}
-                ref={calendarRef}
-            />
+            {!doctorSetting ? <LoadingSpinner /> : (
+                <Calendar
+                    setSelectedDates={setSelectedDates}
+                    setEventClicked={setEventClicked}
+                    getAbsences={getAbsences}
+                    getRendezVous={getRendezVousCb}
+                    businessHours={getBusinessHours}
+                    nbOpenWeek={doctorSetting.nbOpenWeek}
+                    ref={calendarRef}
+                />
+            )}
             <AddEventDialog
                 open={!!selectedDates}
                 start={selectedDates?.start}

@@ -7,7 +7,10 @@ import listPlugin from '@fullcalendar/list';
 import frLocale from '@fullcalendar/core/locales/fr';
 import './calendar.scss';
 import { useTheme } from '@mui/material';
-import { EventApi, EventContentArg, EventInput } from '@fullcalendar/core';
+import {
+    BusinessHoursInput, EventApi, EventContentArg, EventInput,
+} from '@fullcalendar/core';
+import moment from 'moment';
 import EventContent from './event-content';
 
 const eventContent = (arg: EventContentArg) => (
@@ -18,7 +21,7 @@ const Calendar = React.forwardRef<FullCalendar, Props>(
     (
         {
             setSelectedDates, setEventClicked, getAbsences,
-            getRendezVous,
+            getRendezVous, businessHours, nbOpenWeek,
         },
         ref,
     ) => {
@@ -27,12 +30,15 @@ const Calendar = React.forwardRef<FullCalendar, Props>(
             <FullCalendar
                 ref={ref}
                 eventTextColor="black"
+                dayCellClassNames={({ isPast, date }) => (isPast
+                || moment().add(nbOpenWeek, 'week').toDate() < date ? 'close-day' : '')}
                 eventClassNames="event"
                 headerToolbar={{
                     left: 'prev,next today',
                     center: 'title',
                     right: 'dayGridMonth timeGridWeek timeGridDay listWeek',
                 }}
+                businessHours={businessHours}
                 weekNumbers
                 selectable
                 selectMirror
@@ -70,6 +76,8 @@ interface Props {
     setEventClicked?: (e: EventApi) => void
     getAbsences?: (start: Date, end: Date) => Promise<EventInput[]>
     getRendezVous?: (start: Date, end: Date) => Promise<EventInput[]>
+    businessHours?: BusinessHoursInput
+    nbOpenWeek?: number
 }
 
 export default React.memo(Calendar);

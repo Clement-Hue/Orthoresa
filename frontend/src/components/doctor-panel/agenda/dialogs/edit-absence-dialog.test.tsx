@@ -6,7 +6,7 @@ import { mocked } from 'jest-mock';
 import * as api from 'api';
 import { messages } from 'utils';
 import moment from 'moment';
-import EditAbsenceDialog from 'components/doctor-panel/Agenda/dialogs/edit-absence-dialog';
+import EditAbsenceDialog from 'components/doctor-panel/agenda/dialogs/edit-absence-dialog';
 
 jest.mock('api');
 const mockApi = mocked(api);

@@ -1,6 +1,6 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 import React from 'react';
-import EditAbsenceDialog from 'components/doctor-panel/Agenda/dialogs/edit-absence-dialog';
+import EditAbsenceDialog from 'components/doctor-panel/agenda/dialogs/edit-absence-dialog';
 
 export default {
     title: 'EditAbsenceDialog',

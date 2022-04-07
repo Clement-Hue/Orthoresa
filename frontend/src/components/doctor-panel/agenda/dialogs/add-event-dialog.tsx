@@ -2,10 +2,10 @@ import {
     Dialog, Tab,
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import AddRendezVousForm from 'components/doctor-panel/Agenda/dialogs/add-rendez-vous-form';
+import AddRendezVousForm from 'components/doctor-panel/agenda/dialogs/add-rendez-vous-form';
 import { TabContext, TabPanel, TabList } from '@mui/lab';
 import { RendezVous, Absence } from 'types';
-import AddAbsenceForm from 'components/doctor-panel/Agenda/dialogs/add-absence-form';
+import AddAbsenceForm from 'components/doctor-panel/agenda/dialogs/add-absence-form';
 import moment from 'moment';
 
 const AddEventDialog: React.FC<Props> = ({
