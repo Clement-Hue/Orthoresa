@@ -28,18 +28,11 @@ def send(to: str, template: Union[str, Template], data: dict = None):
     context = {"protocol": settings.PROTOCOL, "domain": settings.DOMAIN,
                "site_name": settings.PROJECT_NAME}
     context.update(data)
-    Backend = dyanmic_loader(settings.EMAIL_BACKEND)
     template = env.get_template(template)
     context = template.new_context(context)
     html = "".join(template.blocks["html_body"](context))
     subject = "".join(template.blocks["subject"](context))
 
-    @celery.task(autoretry_for=(SMTPException,))
-    def send_mail(to: str, subject: str, html: str):
-        with Backend(host=settings.EMAIL_HOST, port=settings.EMAIL_PORT, user=settings.EMAIL_HOST_USER,
-                         password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS ) as server:
-            msg = create_email_message(subject=subject, html=html, to=to)
-            server.send_mail(message=msg)
     send_mail.delay(to=to, subject=subject, html=html)
 
 
@@ -60,3 +53,11 @@ def create_email_message(subject, html, to):
     msg.set_content(html2text(html))
     msg.add_alternative(html, subtype="html")
     return msg
+
+@celery.task(autoretry_for=(SMTPException,))
+def send_mail(to: str, subject: str, html: str):
+    Backend = dyanmic_loader(settings.EMAIL_BACKEND)
+    with Backend(host=settings.EMAIL_HOST, port=settings.EMAIL_PORT, user=settings.EMAIL_HOST_USER,
+                 password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS ) as server:
+        msg = create_email_message(subject=subject, html=html, to=to)
+        server.send_mail(message=msg)

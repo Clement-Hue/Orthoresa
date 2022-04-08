@@ -8,6 +8,6 @@ app.config_from_object(settings, namespace="CELERY")
 app.conf.beat_schedule = {
     'rappel_email_task': {
         'task': 'app.modules.events.rendez_vous.handlers.send_reminder_email',
-        'schedule': crontab(hour=6, minute=0),
+        'schedule': crontab(hour=7, minute=0),
     },
 }
