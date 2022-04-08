@@ -42,9 +42,9 @@ export async function getDoctors(): Promise<Doctor[]> {
 }
 
 export async function login(data: LoginData): Promise<{ access: string, refresh: string}> {
-    return axios.post('/api/auth/tokens', data).then((res) => res.data);
+    return axios.post('/api/auth/tokens/', data).then((res) => res.data);
 }
 
 export async function getRole(): Promise<{role: UserType}> {
-    return axiosAuth.get('/api/users/me/role').then((res) => res.data);
+    return axiosAuth.get('/api/users/me/role/').then((res) => res.data);
 }

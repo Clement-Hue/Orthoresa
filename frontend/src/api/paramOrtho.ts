@@ -25,14 +25,6 @@ export async function updateDoctorSetting(data: DoctorSetting) {
     return axiosAuth.put('/api/settings/', res);
 }
 
-export async function getOpenDays(): Promise<{ [key:string]:any, nbOpenWeek: number,
-    lundi: Day, mardi: Day, mercredi: Day, jeudi: Day, vendredi: Day, samedi: Day,
-}> {
-    return axiosAuth.get('/api/reservations/days_available/').then((res) => ({
-        ...res.data, nbOpenWeek: res.data.nbSemaineOuverteRdv,
-    }));
-}
-
 export async function getSchedules(): Promise<string[]> {
     return axiosAuth.get('/api/reservations/schedules/').then((res) => res.data);
 }
