@@ -39,7 +39,6 @@ def send(to: str, template: Union[str, Template], data: dict = None):
     context = template.new_context(context)
     html = "".join(template.blocks["html_body"](context))
     subject = "".join(template.blocks["subject"](context))
-
     send_mail.delay(to=to, subject=subject, html=html)
 
 

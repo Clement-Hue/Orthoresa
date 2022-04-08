@@ -208,7 +208,6 @@ describe('Edit rendez-vous dialog', () => {
         await waitFor(() => {
             expect(api.deleteRdv).toHaveBeenCalledWith(rdvData.id, 'empêchement');
             expect(handleDeletedRdv).toHaveBeenCalledWith(rdvData.id);
-            expect(queryByRole('dialog', { name: /Ëtes-vous sûr de vouloir/i })).not.toBeInTheDocument();
             expect(handleClose).toHaveBeenCalled();
         });
     });

@@ -63,7 +63,7 @@ class App extends Component<Props, {}> {
                         <Route path={routes.cgu} element={<CguPage />} />
                         <Route path={routes.mentionLegal} element={<MentionLegalPage />} />
                         <Route path={routes.confidentialite} element={<ConfidentialitePage />} />
-                        <Route element={<NotFoundPage />} />
+                        <Route path="*" element={<NotFoundPage />} />
                     </Routes>
                 </Suspense>
                 <Footer />

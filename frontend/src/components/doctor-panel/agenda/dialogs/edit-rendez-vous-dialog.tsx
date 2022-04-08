@@ -72,7 +72,6 @@ const EditRendezVousDialog: React.FC<Props> = ({
     const handleCloseConfirmDialog = () => setShowConfirmDeletion(false);
     const handleConfirmDeletion = async () => {
         await deleteRdv(deletionReason);
-        handleCloseConfirmDialog();
     };
 
     return (
