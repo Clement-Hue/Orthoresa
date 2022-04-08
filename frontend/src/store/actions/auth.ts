@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { Dispatch } from 'redux';
 import * as api from 'api';
 import TokenStorage from '../tokenStorage';
@@ -69,17 +68,13 @@ export const authLogin = (email: string, password: string) => (
  * Rafraichit le refresh token
  */
 export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise(
-    (resolve) => {
+    () => {
         dispatch(authStart(true));
-        axios.post('/api/auth/verify/', {
-            token: TokenStorage.getRefreshToken(),
-        })
-            .then((response) => {
-                const { data } = response;
-                const { isOrtho } = data;
+        api.refreshRefreshToken(TokenStorage.getRefreshToken()!)
+            .then(async (data) => {
                 TokenStorage.storeRefreshToken(data.refresh);
-                dispatch(authSuccess(isOrtho));
-                resolve(response);
+                const { role } = await api.getRole();
+                dispatch(authSuccess(role === 'Doctor'));
             })
             .catch((error) => {
                 dispatch(authFail(error));

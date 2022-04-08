@@ -48,3 +48,7 @@ export async function login(data: LoginData): Promise<{ access: string, refresh:
 export async function getRole(): Promise<{role: UserType}> {
     return axiosAuth.get('/api/users/me/role/').then((res) => res.data);
 }
+
+export async function refreshRefreshToken(refresh: string): Promise<{refresh: string}> {
+    return axios.post('/api/auth/verify/', { refresh }).then((res) => res.data);
+}
