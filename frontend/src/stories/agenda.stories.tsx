@@ -9,6 +9,15 @@ export default {
     parameters: {
         mockData: [
             {
+                url: 'http://localhost:8000/api/settings/',
+                method: 'GET',
+                status: 200,
+                response: {
+                    nbOpenWeek: 2,
+                    days: {},
+                },
+            },
+            {
                 url: `http://localhost:8000/api/rendez-vous/?start=${moment().weekday(1)}&fin=${moment().weekday(7)}`,
                 method: 'GET',
                 status: 200,

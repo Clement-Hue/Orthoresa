@@ -16,6 +16,7 @@ export const NewChip = styled('div')(({ theme }) => ({
     borderRadius: 10,
     top: '-10px',
     right: 0,
+    boxShadow: '0px 0px 3px 2px rgba(0,0,0,0.36)',
 }));
 
 const Popover: React.FC<PopoverProps> = ({
