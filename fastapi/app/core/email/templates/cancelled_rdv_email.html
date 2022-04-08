@@ -5,7 +5,7 @@
 Bonjour
 
 <p>Votre patient {{patient.firstname}} {{patient.lastname}} a annulé le rendez-vous
-    du {{rdv_start}}. <br>
+    du {{rdv_start | datetime }}. <br>
     {% if reason %}
     Raison: "{{reason}}" <br>
     {% endif %}

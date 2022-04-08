@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from zoneinfo import ZoneInfo
 from dataclasses import dataclass
-from datetime import time, datetime, timedelta, timezone
+from datetime import time, datetime
 from typing import List, TYPE_CHECKING
 
 
@@ -11,7 +11,6 @@ from app.modules.user.models import User
 
 if TYPE_CHECKING:
     from app.modules.events.absence.models import Absence
-    from app.modules.events.models import Event
     from app.modules.events.rendez_vous.models import RendezVous
     from app.modules.user.patient.models import Details, Patient
 

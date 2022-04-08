@@ -1,7 +1,8 @@
 from smtplib import SMTPException
 from typing import Union
 from html2text import html2text
-
+from zoneinfo import ZoneInfo
+from datetime import datetime
 from jinja2 import Environment, select_autoescape, PackageLoader, Template
 from app.celery import app as celery
 from app.core.utils import dyanmic_loader
@@ -9,7 +10,13 @@ from email.message import EmailMessage
 
 from settings import settings
 
+
+def datetime_format(value: datetime, format="%d/%m/%y à %H:%M"):
+    value = value.astimezone(ZoneInfo("Europe/Paris"))
+    return value.strftime(format)
+
 env = Environment(loader=PackageLoader("app.core.email"), autoescape=select_autoescape())
+env.filters["datetime"] = datetime_format
 
 
 def send(to: str, template: Union[str, Template], data: dict = None):

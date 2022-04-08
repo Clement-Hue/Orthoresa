@@ -29,7 +29,7 @@ services:
                 environment: *env
                 container_name: mysql
                 volumes:
-                        - ./volumes/mysql:/var/lib/mysql
+                        - prod-data:/var/lib/mysql
 
         application:
                 image: orthoresa
@@ -110,3 +110,6 @@ services:
                    - |
                      trap exit TERM; while :; 
                      do certbot renew; sleep 12h & wait $${!}; done;
+
+volumes:
+    prod-data:

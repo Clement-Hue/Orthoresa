@@ -6,8 +6,8 @@ Bonjour {{patient.firstname}} {{patient.lastname}}
 
 <p>Le rendez-vous avec votre orthophoniste {{doctor.firstname}} {{doctor.lastname}} prévu
     initialement
-    le {{old_start}} a été reporté à
-    la date suivante : {{new_start}}. <br>
+    le {{old_start | datetime }} a été reporté à
+    la date suivante : {{new_start | datetime }}. <br>
     {% if reason %}
     Raison: "{{reason}}" <br>
     {% endif %}
