@@ -8,12 +8,6 @@ interface BaseRdv {
     takeBy?: 'Doctor' | 'Patient',
 }
 
-export interface RdvData extends BaseRdv {
-    date: string,
-    heureDebut: string,
-    heureFin: string,
-}
-
 export interface RendezVous {
     start: string
     end: string
@@ -56,10 +50,4 @@ export interface Reservation {
     end: Date
     confirm: boolean,
     takeBy: 'Doctor' | 'Patient'
-}
-
-export interface ErrorRdv {
-    [key:string]: string | undefined,
-    date?: string,
-    patient?: string,
 }

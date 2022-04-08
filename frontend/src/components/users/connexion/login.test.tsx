@@ -18,7 +18,6 @@ const CONNEXION = /connexion/i;
 const RESET_EMAIL_LABEL = /veuillez saisir votre adresse email/i;
 
 jest.mock('api');
-jest.mock('utils/websocket');
 const mockApi = mocked(api);
 
 describe('connexion', () => {

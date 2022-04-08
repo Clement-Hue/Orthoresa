@@ -1,11 +1,11 @@
 import axiosAuth from 'components/Axios';
 import {
-    ValidatedDetailsPatientData, Patient, CreatePatientData,
+    UpdatePatientData, Patient, CreatePatientData,
 } from 'types';
 
 export async function updatePatient(
     id: number,
-    data: ValidatedDetailsPatientData,
+    data: UpdatePatientData,
     options = { partial: false },
 ) {
     const method = options.partial ? 'patch' : 'put';

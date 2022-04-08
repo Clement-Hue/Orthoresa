@@ -1,6 +1,3 @@
-import { SocketRdvData, SocketPatientData } from 'types';
-import WebSocket from 'utils/websocket';
-
 export enum AuthAction {
     AUTH_START = 'AUTH_START',
     AUTH_SUCCESS = 'AUTH_SUCCESS',
@@ -22,7 +19,7 @@ export interface AuthStartAction {
 
 export interface AuthSuccessAction {
     type: typeof AuthAction.AUTH_SUCCESS,
-    isOrtho: boolean,
+    isDoctor: boolean,
 }
 
 export interface AuthFailAction {
@@ -45,13 +42,7 @@ export interface NbNewRdvAction {
     newRdv: number,
 }
 
-export interface SocketMessageAction {
-    type: typeof AlerteAction.SOCKET_MESSAGE,
-    message?: SocketRdvData | SocketPatientData,
-    socket:WebSocket,
-}
-
 export type AuthActionType = AuthStartAction | AuthLogoutAction | AuthFailAction | AuthSuccessAction
-export type AlerteActionType = NbNewPatientAction | NbNewRdvAction | SocketMessageAction
+export type AlerteActionType = NbNewPatientAction | NbNewRdvAction
 
 export type AppActions = AuthActionType | AlerteActionType

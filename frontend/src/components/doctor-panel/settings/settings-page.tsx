@@ -8,10 +8,9 @@ import { DoctorSetting } from 'types';
 import * as api from 'api';
 import { Theme } from '@mui/material/styles';
 import { makeStyles } from '@mui/styles';
-import { FormHandler } from 'utils';
+import { FormHandler, formatServError } from 'utils';
 import { Form, FormikHelpers } from 'formik';
 import { useAlertSnackbar } from 'components/share/alert-snackbar';
-import { formatServError } from 'helper';
 import { FormButton, LoadingSpinner, TextField } from '#share';
 
 const useStyles = makeStyles((theme: Theme) => ({

@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { Container } from '@mui/material';
 import { Reservation, ChangeEvent } from 'types';
 import * as api from 'api';
-import { formatServError } from 'helper';
+import { formatServError } from 'utils';
 import ListRdv from './ListRdv';
 import { ConfirmDialog, RaisonDialog, Button } from '#share';
 import PrendreRdvContainer from './PrendreRdvContainer';

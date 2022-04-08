@@ -1,5 +1,5 @@
 import { Formik, FormikConfig, FormikErrors } from 'formik';
-import { formatServError } from 'helper';
+import formatServError from './formatServError';
 
 const FormHandler = <V>({ onSubmit, ...props }: FormikConfig<V>) => Formik({
     validateOnChange: true,

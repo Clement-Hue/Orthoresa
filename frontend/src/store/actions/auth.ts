@@ -1,54 +1,20 @@
 import axios from 'axios';
 import { Dispatch } from 'redux';
 import * as api from 'api';
-import WebSocket from 'utils/websocket';
 import TokenStorage from '../tokenStorage';
 import {
     AppActions, AuthAction,
 } from '../types/actions';
-import * as actionsAlerte from '#actions/alerte';
 import store, { AppState } from '../store';
-
-// on set le endpoint
-const loc = window.location;
-let wsStart = 'ws://';
-const { port } = loc;
-if (loc.protocol === 'https:') {
-    wsStart = 'wss://';
-}
-let endpoint = `${wsStart + loc.hostname}:${port}/`;
-if (process.env.NODE_ENV === 'development') { // connect le websocket au port 8000 en dev
-    endpoint = process.env.REACT_APP_WEBSOCKET!;
-}
-
-/*-------------------------------------*/
-
-/**
- * Connection au websocket quand on rafriachit ou on se connecte
- */
-const connectWebsocket = () => (dispatch: Dispatch<AppActions>) => {
-    // essaie de reconnecter le websocket en cas d'erreur
-    const options = {
-        connectionTimeout: 1000,
-        maxRetries: 10,
-    };
-    const token = TokenStorage.getRefreshToken();
-    const socket = new WebSocket(endpoint, token, options);
-    socket.connect();
-    dispatch(actionsAlerte.socketMessage(socket));
-    socket.onMessage((data) => {
-        dispatch(actionsAlerte.socketMessage(socket, data));
-    });
-};
 
 export const authStart = (isRefreshing = false): AppActions => ({
     type: AuthAction.AUTH_START,
     isRefreshing,
 });
 
-export const authSuccess = (isOrtho: boolean): AppActions => ({
+export const authSuccess = (isDoctor: boolean): AppActions => ({
     type: AuthAction.AUTH_SUCCESS,
-    isOrtho,
+    isDoctor,
 });
 
 export const authFail = (error: { [key:string]: string | undefined}): AppActions => ({
@@ -64,8 +30,6 @@ export const authLogout = ():AppActions => ({
  * Action de déconnection, retire du store le token et l'expirationDate
  */
 export const logout = () => (dispatch: Dispatch<AppActions>, getState: () => AppState) => {
-    const { socket } = getState().alerteReducer;
-    if (socket) socket.close();
     localStorage.clear();
     dispatch(authLogout());
 };
@@ -89,9 +53,6 @@ export const authLogin = (email: string, password: string) => (
         TokenStorage.storeToken(data.access);
         TokenStorage.storeRefreshToken(data.refresh);
         const { role } = await api.getRole();
-        if (role === 'Doctor') {
-            store.dispatch(connectWebsocket()); // connection websocket si l'user est ortho
-        }
         dispatch(authSuccess(role === 'Doctor'));
         resolve(role === 'Doctor');
     })
@@ -117,9 +78,6 @@ export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise(
                 const { data } = response;
                 const { isOrtho } = data;
                 TokenStorage.storeRefreshToken(data.refresh);
-                if (isOrtho) {
-                    store.dispatch(connectWebsocket()); // connection websocket si l'user est ortho
-                }
                 dispatch(authSuccess(isOrtho));
                 resolve(response);
             })

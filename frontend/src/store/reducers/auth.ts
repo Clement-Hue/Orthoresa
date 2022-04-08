@@ -6,7 +6,7 @@ import {
 const initialState: AuthState = {
     isAuthenticated: false,
     isRefreshing: false,
-    isOrtho: false,
+    isDoctor: false,
     error: undefined,
     loading: false,
 };
@@ -15,7 +15,7 @@ const authStart = (state: AuthState, action: AuthStartAction): AuthState => ({
     ...state,
     isAuthenticated: false,
     isRefreshing: action.isRefreshing,
-    isOrtho: false,
+    isDoctor: false,
     error: undefined,
     loading: true,
 });
@@ -24,7 +24,7 @@ const authSuccess = (state: AuthState, action: AuthSuccessAction): AuthState => 
     ...state,
     isAuthenticated: true,
     isRefreshing: false,
-    isOrtho: action.isOrtho,
+    isDoctor: action.isDoctor,
     error: undefined,
     loading: false,
 });
@@ -33,7 +33,7 @@ const authFail = (state: AuthState, action: AuthFailAction): AuthState => ({
     ...state,
     isRefreshing: false,
     isAuthenticated: false,
-    isOrtho: false,
+    isDoctor: false,
     error: action.error,
     loading: false,
 });
@@ -42,7 +42,7 @@ const authLogout = (state: AuthState): AuthState => ({
     ...state,
     isRefreshing: false,
     isAuthenticated: false,
-    isOrtho: false,
+    isDoctor: false,
 });
 
 /**

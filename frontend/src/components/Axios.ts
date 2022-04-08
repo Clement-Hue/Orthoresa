@@ -21,8 +21,6 @@ axiosAuth.interceptors.request.use((config) => {
     const token = TokenStorage.getToken();
     config.headers!.Authorization = `Bearer ${token}`;
     return config;
-}, (error) => {
-    Promise.reject(error);
 });
 
 /**

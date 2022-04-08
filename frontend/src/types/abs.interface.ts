@@ -1,9 +1,3 @@
-interface Event {
-    id?: number
-    start: Date
-    end: Date
-}
-
 export interface Absence {
     id: number
     start: string
@@ -11,13 +5,6 @@ export interface Absence {
     reason?: string
 }
 
-export interface AbsData {
-    start: string,
-    dateFin: string,
-    heureDebut: string,
-    heureFin: string,
-    raison?: string
-}
 export interface AddAbsData {
     start: Date
     end: Date
@@ -28,14 +15,4 @@ export interface UpdateAbsData {
     start: Date
     end: Date
     reason?: string
-}
-
-export interface ValidatedAbsData extends Event {
-    reason: string,
-}
-
-export interface ErrorAbs {
-    [key:string]: string | undefined,
-    date?: string,
-    raison?: string,
 }

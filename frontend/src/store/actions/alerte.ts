@@ -1,16 +1,4 @@
-import { SocketRdvData, SocketPatientData } from 'types';
-import WebSocket from 'utils/websocket';
 import { AppActions, AlerteAction } from '../types/actions';
-
-/**
- * Emet les messages du socket
- */
-export const socketMessage = (socket: WebSocket, message?:
-    SocketRdvData | SocketPatientData): AppActions => ({
-    type: AlerteAction.SOCKET_MESSAGE,
-    message,
-    socket,
-});
 
 /**
  * Action d'alert d'un nouveau patient non active, indique le nombre de patient

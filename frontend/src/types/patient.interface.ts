@@ -1,4 +1,4 @@
-export interface ValidatedDetailsPatientData {
+export interface UpdatePatientData {
     rdvDuration?: string
     pseudo?: string
 }
@@ -10,6 +10,13 @@ export interface Patient {
     pseudo: string
     rdvDuration: number
     isActive: boolean
+    email: string
+    phoneNumber?: string
+}
+
+export interface CreatePatientData {
+    firstname: string
+    lastname: string
     email: string
     phoneNumber?: string
 }

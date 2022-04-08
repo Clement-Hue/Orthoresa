@@ -10,8 +10,7 @@ import * as api from 'api';
 import InfoUserTable from 'components/users/account/tabs/info-perso/info-user-table';
 import routes from 'routes';
 import { useAlertSnackbar } from 'components/share/alert-snackbar';
-import { formatServError } from 'helper';
-import { ConfirmDialog } from '#share';
+import { formatServError } from 'utils'; import { ConfirmDialog } from '#share';
 import * as actionsAuth from '#actions/auth';
 
 const InfoPerso: React.FC<Props> = ({

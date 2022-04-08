@@ -103,7 +103,7 @@ const DrawerMenu: React.FC<{}> = () => {
     const theme = useTheme();
     const { pathname } = useLocation();
     const isAuthenticated = useSelector((state: AppState) => state.authReducer.isAuthenticated);
-    const isOrtho = useSelector((state: AppState) => state.authReducer.isOrtho);
+    const isDoctor = useSelector((state: AppState) => state.authReducer.isDoctor);
     const newPatient = useSelector((state: AppState) => state.alerteReducer.newPatient);
     const newRdv = useSelector((state: AppState) => state.alerteReducer.newRdv);
     const classes = useStyles();
@@ -187,7 +187,7 @@ const DrawerMenu: React.FC<{}> = () => {
                         : (
                             <div>
                                 <Divider />
-                                {isOrtho
+                                {isDoctor
                                     ? (
                                         <DoctorMenu
                                             pathname={pathname}

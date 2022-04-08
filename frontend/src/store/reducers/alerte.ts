@@ -1,20 +1,12 @@
 import { AlerteState } from '../types/alerte';
 import {
-    AlerteActionType, AlerteAction, SocketMessageAction, NbNewPatientAction, NbNewRdvAction,
+    AlerteActionType, AlerteAction, NbNewPatientAction, NbNewRdvAction,
 } from '../types/actions';
 
 const initialState: AlerteState = {
     newPatient: 0,
     newRdv: 0,
-    socket: undefined,
-    socketMessage: undefined,
 };
-
-const socketMessage = (state: AlerteState, action: SocketMessageAction) => ({
-    ...state,
-    socketMessage: action.message,
-    socket: action.socket,
-});
 
 /**
  * Met à jour le nombre de nouveau patient
@@ -49,8 +41,6 @@ const alerteReducer = (state = initialState, action: AlerteActionType): AlerteSt
         return nbNewPatient(state, action);
     case AlerteAction.NB_NEW_RDV:
         return nbNewRdv(state, action);
-    case AlerteAction.SOCKET_MESSAGE: // stocks les messages du socket
-        return socketMessage(state, action);
     default:
         return state;
     }
