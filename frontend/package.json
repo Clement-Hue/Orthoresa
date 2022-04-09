@@ -92,7 +92,7 @@
     "eject": "react-scripts  eject",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
-    "coverage": "npm test -- --coverage --watchAll=false",
+    "coverage": "jest --coverage --watchAll=false",
     "storybook": "start-storybook -p 6006 -s public",
     "build-storybook": "build-storybook -s public"
   },

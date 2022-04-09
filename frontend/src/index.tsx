@@ -4,14 +4,12 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './css/base.css';
 import { Provider } from 'react-redux';
 import axios from 'axios';
-import { SnackbarProvider } from 'notistack';
 import { ThemeProvider } from '@mui/material/styles';
 import store from 'store';
 import App from 'components/app';
 import 'moment/locale/fr';
 import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
 import theme from 'theme';
-import { Button } from '@mui/material';
 import * as serviceWorker from './serviceWorker';
 
 // Permet de se connecter à l'api en development
@@ -20,28 +18,12 @@ if (process.env.NODE_ENV === 'development') {
     axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
 }
 
-// Notifications
-const notistackRef: any = React.createRef();
-const closeNotifications = (key: any) => () => {
-    notistackRef.current.closeSnackbar(key);
-};
-
 ReactDOM.render(
     <Provider store={store}>
         <ThemeProvider theme={theme}>
-            <SnackbarProvider
-                maxSnack={5}
-                ref={notistackRef}
-                action={(key) => (
-                    <Button onClick={closeNotifications(key)}>
-                        Ok
-                    </Button>
-                )}
-            >
-                <AlertSnackbarProvder>
-                    <App />
-                </AlertSnackbarProvder>
-            </SnackbarProvider>
+            <AlertSnackbarProvder>
+                <App />
+            </AlertSnackbarProvder>
         </ThemeProvider>
     </Provider>,
     document.getElementById('root'),

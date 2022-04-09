@@ -15,7 +15,7 @@ import {
     HomePage, NotFoundPage, CguPage, ConfidentialitePage, MentionLegalPage,
 } from './other';
 import * as actionsAuth from '#actions/auth';
-import { LoadingSpinner } from '#share';
+import { EventNotification, LoadingSpinner } from '#share';
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./doctor-panel/agenda/agenda'));
@@ -40,37 +40,40 @@ const App = () => {
     }, [dispatch]);
 
     return isRefreshing ? <LoadingSpinner /> : (
-        <Router>
-            <DrawerMenu />
-            <Suspense fallback={<LoadingSpinner />}>
-                <Routes>
-                    <Route path={routes.home} element={<HomePage />} />
-                    <Route
-                        element={<RestrictedRoute condition={isAuthenticated && isDoctor} />}
-                    >
-                        <Route path={routes.orthoPanel.agenda} element={<AgendaPage />} />
+        <>
+            <EventNotification open />
+            <Router>
+                <DrawerMenu />
+                <Suspense fallback={<LoadingSpinner />}>
+                    <Routes>
+                        <Route path={routes.home} element={<HomePage />} />
                         <Route
-                            path={routes.orthoPanel.listePatient}
-                            element={<PatientListPage />}
-                        />
-                        <Route path={routes.orthoPanel.parametre} element={<ParametrePage />} />
-                    </Route>
-                    <Route
-                        element={<RestrictedRoute condition={isAuthenticated} />}
-                    >
-                        <Route path={routes.rendezVous} element={<ListeRdvPage />} />
-                        <Route path={routes.account} element={<AccountPage />} />
-                    </Route>
+                            element={<RestrictedRoute condition={isAuthenticated && isDoctor} />}
+                        >
+                            <Route path={routes.orthoPanel.agenda} element={<AgendaPage />} />
+                            <Route
+                                path={routes.orthoPanel.listePatient}
+                                element={<PatientListPage />}
+                            />
+                            <Route path={routes.orthoPanel.parametre} element={<ParametrePage />} />
+                        </Route>
+                        <Route
+                            element={<RestrictedRoute condition={isAuthenticated} />}
+                        >
+                            <Route path={routes.rendezVous} element={<ListeRdvPage />} />
+                            <Route path={routes.account} element={<AccountPage />} />
+                        </Route>
 
-                    <Route path={routes.resetPassword} element={<ResetPasswordPage />} />
-                    <Route path={routes.cgu} element={<CguPage />} />
-                    <Route path={routes.mentionLegal} element={<MentionLegalPage />} />
-                    <Route path={routes.confidentialite} element={<ConfidentialitePage />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-            </Suspense>
-            <Footer />
-        </Router>
+                        <Route path={routes.resetPassword} element={<ResetPasswordPage />} />
+                        <Route path={routes.cgu} element={<CguPage />} />
+                        <Route path={routes.mentionLegal} element={<MentionLegalPage />} />
+                        <Route path={routes.confidentialite} element={<ConfidentialitePage />} />
+                        <Route path="*" element={<NotFoundPage />} />
+                    </Routes>
+                </Suspense>
+                <Footer />
+            </Router>
+        </>
     );
 };
 
