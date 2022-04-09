@@ -4,9 +4,9 @@ x-config: &config
         restart: unless-stopped
 
 x-env: &env
-        PROD:
+        MODE: prod
         SECRET_KEY:
-        EMAIL_BACKEND:
+        EMAIL_BACKEND: app.core.email.backend.SMTPBackend
         EMAIL_HOST:
         EMAIL_PORT:
         EMAIL_HOST_USER:
@@ -24,12 +24,12 @@ x-env: &env
 
 services:
         mysql:
-                image: "mysql:5.7"
+                image: "mariadb:10.7"
                 <<: *config
                 environment: *env
                 container_name: mysql
                 volumes:
-                        - ./volumes/mysql:/var/lib/mysql
+                        - prod-data:/var/lib/mysql
 
         application:
                 image: orthoresa
@@ -39,8 +39,6 @@ services:
                     context: .
                     target: prod
                 container_name: application
-                volumes:
-                        - ./volumes/staticfiles:/code/staticfiles
                 entrypoint: ["./init.sh"]
                 depends_on:
                         - mysql
@@ -62,7 +60,7 @@ services:
                    - -ecx
                    - |
                      while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
-                     celery -A orthoresa worker --pidfile= --concurrency=1  -l INFO
+                     celery -A app worker --pidfile= --concurrency=1  -l INFO
                 depends_on:
                       - redis
 
@@ -76,11 +74,13 @@ services:
                    - -ecx
                    - |
                      while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
-                     celery -A orthoresa beat --pidfile=  -l INFO
+                     celery -A app beat --pidfile=  -l INFO
                 depends_on:
                        - redis
         apache:
-                build: ./apache
+                build: 
+                    context: .
+                    dockerfile: Dockerfile.apache
                 <<: *config
                 environment: *env
                 container_name: apache
@@ -91,19 +91,11 @@ services:
                      while :; do sleep 6h & wait $${!};
                      httpd -k graceful; done & httpd-foreground;
                 volumes:
-                      - ./volumes/staticfiles:/code/staticfiles
                       - ./volumes/certs/conf:/etc/letsencrypt
                       - ./volumes/certs/www:/var/www/certbot
                 ports:
                       - "80:80"
                       - "443:443"
-        daphne:
-                image: orthoresa
-                <<: *config
-                environment: *env
-                container_name: daphne
-                entrypoint: ["daphne", "-b", "0.0.0.0", "orthoresa.asgi:application" ]
-
         certbot:
                 image: certbot/certbot
                 <<: *config
@@ -118,3 +110,6 @@ services:
                    - |
                      trap exit TERM; while :; 
                      do certbot renew; sleep 12h & wait $${!}; done;
+
+volumes:
+    prod-data:

@@ -1,0 +1,44 @@
+/** @type {import('ts-jest/dist/types').InitialOptionsTsJest} */
+const { pathsToModuleNameMapper } = require('ts-jest');
+const { compilerOptions } = require('./tsconfig');
+
+module.exports = {
+    testEnvironment: 'jsdom',
+    roots: [
+        '<rootDir>/src',
+    ],
+    moduleDirectories: ['node_modules', 'src'],
+    collectCoverageFrom: [
+        'src/**/*.{js,jsx,ts,tsx}',
+        '!src/**/*.d.ts',
+    ],
+    clearMocks: true,
+    setupFiles: ['jest-localstorage-mock'],
+    setupFilesAfterEnv: [
+        '<rootDir>/src/setupTests.ts',
+    ],
+    testMatch: [
+        '<rootDir>/src/**/__tests__/**/*.{js,jsx,ts,tsx}',
+        '<rootDir>/src/**/*.{spec,test}.{js,jsx,ts,tsx}',
+    ],
+    moduleNameMapper: {
+        '^react-native$': 'react-native-web',
+        '\\.(css|sass|scss)$': 'identity-obj-proxy',
+        ...pathsToModuleNameMapper(
+            compilerOptions.paths,
+            { prefix: '<rootDir>/src/' },
+        ),
+    },
+    moduleFileExtensions: [
+        'web.js',
+        'js',
+        'web.ts',
+        'ts',
+        'web.tsx',
+        'tsx',
+        'json',
+        'web.jsx',
+        'jsx',
+        'node',
+    ],
+};

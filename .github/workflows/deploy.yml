@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       mysql:
-        image: mysql:5.7
+        image: mariadb:10.7
         env:
             MYSQL_ROOT_PASSWORD: root
         ports: ["3306:3306"]
@@ -22,23 +22,21 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v2
       with:
-        python-version: 3.9
+        python-version: 3.10
     - name: Install Dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r backend/requirements.txt
+        pip install -r fastapi/requirements.txt
     - name: Run Tests
       env:
          MYSQL_DATABASE: Test
          MYSQL_USER: root
          MYSQL_PASSWORD: root
          MYSQL_PORT: 3306
-         PROD: "False"
          SECRET_KEY: "secret_key"
-         EMAIL_BACKEND: "django.core.mail.backends.console.EmailBackend"
          MYSQL_HOST: 127.0.0.1
       run: |
-        pytest backend/
+        pytest fastapi -n auto
 
   Deployment:
     needs: Backend

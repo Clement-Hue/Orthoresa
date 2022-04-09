@@ -22,27 +22,13 @@
         "jsx": "react",
         "baseUrl": "src",
         "paths": {
-            "#components/*": [
-                "components/*"
-            ],
-            "#image/*": [
-                "img/*"
-            ],
+            "test-utils": ["utils/test-utils"],
             "#actions/*": [
-                "components/store/actions/*"
-            ],
-            "#api": [
-                "components/api"
+                "store/actions/*"
             ],
             "#share": [
                 "components/share"
-            ],
-            "#helpers": [
-                "components/helpers"
-            ],
-            "#types": [
-                "components/types"
-            ],
+            ]
         }
     },
     "include": [

@@ -1,0 +1,70 @@
+import React, { useState } from 'react';
+import {
+    Button, Dialog, Tab,
+} from '@mui/material';
+import { Person, PersonAdd } from '@mui/icons-material';
+import { TabContext, TabPanel, TabList } from '@mui/lab';
+import { SubscriptionDialogContainer, LoginDialogContainer } from './connexion';
+
+const ConnexionContainer: React.FC<{}> = () => {
+    const [show, setShow] = useState(false);
+    const [hiddenTab, setHiddenTab] = useState(false);
+    const [tab, setTab] = useState('0');
+
+    const closeModal = () => setShow(false);
+    const hideTab = () => setHiddenTab(true);
+    const showModal = () => {
+        setShow(true);
+        setTab('0');
+        setHiddenTab(false);
+    };
+
+    return (
+        <>
+            <Button
+                style={{ backgroundColor: '#ff4000' }}
+                variant="contained"
+                color="primary"
+                onClick={showModal}
+            >
+                Connexion
+            </Button>
+
+            <Dialog
+                open={show}
+                fullWidth
+                maxWidth="sm"
+                onClose={() => setShow(false)}
+            >
+                <TabContext value={tab}>
+                    <TabList
+                        onChange={(e, t) => setTab(t)}
+                        hidden={hiddenTab}
+                        variant="fullWidth"
+                        indicatorColor="secondary"
+                        style={{ minHeight: 75 }}
+                        textColor="secondary"
+                        aria-label="connexion tab"
+                    >
+                        <Tab icon={<Person />} label="Connexion" value="0" />
+                        <Tab icon={<PersonAdd />} label="Inscription" value="1" />
+                    </TabList>
+                    <TabPanel value="0">
+                        <LoginDialogContainer
+                            hiddenTab={hideTab}
+                            handleClose={closeModal}
+                        />
+                    </TabPanel>
+                    <TabPanel value="1">
+                        <SubscriptionDialogContainer
+                            hiddenTab={hideTab}
+                            handleClose={closeModal}
+                        />
+                    </TabPanel>
+                </TabContext>
+            </Dialog>
+        </>
+    );
+};
+
+export default ConnexionContainer;

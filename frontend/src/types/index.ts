@@ -1,0 +1,9 @@
+export * from './abs.interface';
+export * from './rdv.interface';
+export * from './user.interface';
+export * from 'types/doctor-setting.interface';
+export * from './patient.interface';
+export * from './socket.interface';
+
+export type ChangeEvent = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;
+export type UserType = 'Patient' | 'Doctor';

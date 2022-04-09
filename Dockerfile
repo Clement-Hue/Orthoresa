@@ -1,23 +1,22 @@
-FROM python:3.9 as base
+FROM python:3.10 as base
 ENV PYTHONUNBUFFERED=1
 
 WORKDIR /code
 
-COPY backend/requirements.txt .
-RUN pip install -r requirements.txt
+COPY fastapi/requirements.txt .
+RUN pip install --no-cache-dir --upgrade  -r requirements.txt
 
-FROM node:14 as react 
+FROM base as test
 
-WORKDIR /code
-COPY ./frontend/package.json .
-RUN npm install --force
-COPY ./frontend .
-RUN npm run build
+ENTRYPOINT ptw
+
+FROM base as coverage
+
+ENTRYPOINT pytest --cov=. --cov-report=html
 
 FROM base as prod
 
 WORKDIR /code
 
-COPY ./backend .
-COPY --from=react /code/build ./frontend/build
+COPY ./fastapi .
 

@@ -1,0 +1,47 @@
+version: "3.9"
+
+x-backend_volume: &backend_volume ./fastapi:/code
+x-db: &db db
+
+x-env: &env
+           MODE: "test"
+           SECRET_KEY: secret_key
+           REDIS_SERVER: redis://redis:6379
+           MYSQL_DATABASE: *db
+           MYSQL_USER: root
+           MYSQL_PASSWORD: root
+           MYSQL_HOST: mysql
+           MYSQL_PORT: 3306
+
+
+services:
+        mysql:
+                image: "mariadb:10.7"
+                environment: 
+                   MYSQL_DATABASE: *db
+                   MYSQL_ROOT_PASSWORD: root
+                volumes:
+                        - test-data:/var/lib/mysql
+
+        application:
+                image: dev 
+                environment: *env
+                build: 
+                    context: .
+                    target: test
+                volumes:
+                        - *backend_volume
+                ports: 
+                        - "8000:8000"
+                depends_on:
+                        - mysql
+                        - redis
+
+
+        redis:
+                image: "redis"
+                environment: *env
+
+
+volumes:
+   test-data:

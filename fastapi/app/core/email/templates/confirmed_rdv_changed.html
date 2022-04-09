@@ -1,0 +1,20 @@
+{% block subject %}Modification de votre rendez-vous avec votre orthophoniste {{doctor.firstname}} {{doctor.lastname}}{% endblock %}
+
+{% block html_body %}
+
+Bonjour {{patient.firstname}} {{patient.lastname}}
+
+<p>Le rendez-vous avec votre orthophoniste {{doctor.firstname}} {{doctor.lastname}} prévu
+    initialement
+    le {{old_start | datetime }} a été reporté à
+    la date suivante : {{new_start | datetime }}. <br>
+    {% if reason %}
+    Raison: "{{reason}}" <br>
+    {% endif %}
+    Merci de prévenir votre orthophoniste en cas d'empêchement. <br>
+    Cordialement </p>
+
+<p>À Bientôt </p>
+
+<p>{{site_name}} </p>
+{% endblock %}

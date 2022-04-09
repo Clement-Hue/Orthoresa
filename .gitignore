@@ -1,6 +1,5 @@
 ### Django ###
-coverage/
-app
+**/coverage/*
 *.log
 *.pot
 *.pyc
@@ -15,7 +14,7 @@ volumes/
 staticfiles/
 db.json
 dump.sql
-.idea
+**/.idea
 .vscode
 *.pem
 
@@ -33,7 +32,6 @@ dump.sql
 *.so
 
 # Distribution / packaging
-package-lock.json
 venv/
 .Python
 develop-eggs/
