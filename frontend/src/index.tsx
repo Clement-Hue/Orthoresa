@@ -7,7 +7,7 @@ import axios from 'axios';
 import { SnackbarProvider } from 'notistack';
 import { ThemeProvider } from '@mui/material/styles';
 import store from 'store';
-import App from 'components/App';
+import App from 'components/app';
 import 'moment/locale/fr';
 import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
 import theme from 'theme';

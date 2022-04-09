@@ -1,5 +1,6 @@
 import { Dispatch } from 'redux';
 import * as api from 'api';
+import { UserType } from 'types';
 import TokenStorage from '../tokenStorage';
 import {
     AppActions, AuthAction,
@@ -42,7 +43,7 @@ export const logout = () => (dispatch: Dispatch<AppActions>, getState: () => App
  */
 export const authLogin = (email: string, password: string) => (
     dispatch: Dispatch<AppActions>,
-) => new Promise((resolve, reject) => {
+) => new Promise<boolean>((resolve, reject) => {
     dispatch(authStart());
     api.login({
         email,
@@ -67,14 +68,15 @@ export const authLogin = (email: string, password: string) => (
  * Sinon le déconnecte
  * Rafraichit le refresh token
  */
-export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise(
-    () => {
+export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise<UserType>(
+    (resolve) => {
         dispatch(authStart(true));
         api.refreshRefreshToken(TokenStorage.getRefreshToken()!)
             .then(async (data) => {
                 TokenStorage.storeRefreshToken(data.refresh);
                 const { role } = await api.getRole();
                 dispatch(authSuccess(role === 'Doctor'));
+                resolve(role);
             })
             .catch((error) => {
                 dispatch(authFail(error));
