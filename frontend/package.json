@@ -73,6 +73,8 @@
     "sass-loader": "12.6.0",
     "save": "^2.4.0",
     "semver": "7.3.5",
+    "socket.io-client": "^4.4.1",
+    "socket.io-mock": "^1.3.2",
     "storybook-addon-mock": "^2.3.1",
     "style-loader": "3.3.1",
     "terser-webpack-plugin": "5.3.1",
@@ -92,7 +94,7 @@
     "eject": "react-scripts  eject",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
-    "coverage": "npm test -- --coverage --watchAll=false",
+    "coverage": "jest --coverage --watchAll=false",
     "storybook": "start-storybook -p 6006 -s public",
     "build-storybook": "build-storybook -s public"
   },

@@ -70,11 +70,15 @@ def send_rdv_cancelled_mail(e: RdvCancelled):
 
 @event_bus.async_handler(events=RdvTaken)
 async def notification_rdv_taken(e: RdvTaken):
-    await sio.emit("new_rdv", RendezVousOutput.serialize(e.rdv).dict(), room=e.doctor.id)
+    await sio.emit("new_rdv", {**RendezVousOutput.serialize(e.rdv).dict(),
+                               "start": e.rdv.period.start.isoformat(),
+                               "end": e.rdv.period.end.isoformat()} , room=e.doctor.id)
 
 @event_bus.async_handler(events=RdvCancelled)
 async def notification_rdv_cancelled(e: RdvCancelled):
-    await sio.emit("cancelled_rdv", {**RendezVousOutput.serialize(e.rdv).dict(), "reason": e.reason}, room=e.doctor.id)
+    await sio.emit("cancelled_rdv", {**RendezVousOutput.serialize(e.rdv).dict(), "reason": e.reason,
+                                     "start": e.rdv.period.start.isoformat(),
+                                     "end": e.rdv.period.end.isoformat()}, room=e.doctor.id)
 
 
 @celery.task()

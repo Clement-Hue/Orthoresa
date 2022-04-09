@@ -8,3 +8,4 @@ export { default as EditField } from '../users/account/tabs/info-perso/edit-fiel
 export { default as ShowErrors } from './ShowErrors';
 export { default as Tooltip } from 'components/share/tooltip';
 export { default as FormGlobalError } from './form-global-error';
+export * from './event-notification';

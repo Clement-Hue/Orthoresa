@@ -6,7 +6,10 @@ import { fireEvent } from '@testing-library/react';
 describe('Event content dialog', () => {
     let absEvent: any;
     let rdvEvent: any;
+
     beforeEach(() => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date(2021, 4, 1));
         absEvent = {
             title: '',
             extendedProps: {
@@ -34,6 +37,11 @@ describe('Event content dialog', () => {
             },
             source: { id: 'rdv' },
         };
+    });
+
+    afterEach(() => {
+        jest.runOnlyPendingTimers();
+        jest.useRealTimers();
     });
 
     it('should display popover on mouse over on rendez-vous', () => {
@@ -65,16 +73,25 @@ describe('Event content dialog', () => {
         expect(queryByText(/pris par le patient/i)).toBeInTheDocument();
     });
 
-    it('should not display new chip', () => {
+    it('should not display new chip if not taken by the patient and not confirmed', () => {
         const { queryByText } = render(<EventContent event={rdvEvent} timeText="11:00 - 11:30" />);
         expect(queryByText(/nouveau/i)).not.toBeInTheDocument();
     });
 
-    it('should display new chip', () => {
+    it('should display new chip if taken by the patient and not confirmed', () => {
         rdvEvent.extendedProps.data.takeBy = 'Patient';
         rdvEvent.extendedProps.data.confirm = false;
         const { queryByText } = render(<EventContent event={rdvEvent} timeText="11:00 - 11:30" />);
         expect(queryByText(/nouveau/i)).toBeInTheDocument();
+    });
+
+    it('should not display new chip if the rendez-vous is passed', () => {
+        rdvEvent.extendedProps.data.takeBy = 'Patient';
+        rdvEvent.extendedProps.data.confirm = false;
+        rdvEvent.extendedProps.data.start = '2021-03-24T11:00';
+        rdvEvent.extendedProps.data.end = '2021-03-24T11:45';
+        const { queryByText } = render(<EventContent event={rdvEvent} timeText="11:00 - 11:30" />);
+        expect(queryByText(/nouveau/i)).not.toBeInTheDocument();
     });
 
     it('should trigger click on event when clicking on popover', () => {

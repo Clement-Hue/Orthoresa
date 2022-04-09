@@ -41,4 +41,5 @@ def send_created_patient_mail(e: PatientCreated):
 
 @event_bus.async_handler(events=PatientRegistered)
 async def notification_patient_registered(e: PatientRegistered):
-    await sio.emit("new_patient", PatientOutput.serialize(e.patient).dict(), room=e.doctor.id)
+    await sio.emit("new_patient", {**PatientOutput.serialize(e.patient).dict(),
+                                   "rdv_duration": e.patient.details.rdv_duration.total_seconds()}, room=e.doctor.id)

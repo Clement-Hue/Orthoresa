@@ -61,8 +61,7 @@ def cancel_rdv(rdv: RendezVous, reason: str):
     if rdv.confirm is True and (datetime.now(tz=timezone.utc) + timedelta(days=2)) > rdv.period.start:
         raise TooLateCancellation()
     uow.delete(rdv)
-    event_bus.emit(RdvCancelled(patient=rdv.patient, doctor=rdv.doctor,
-                                rdv=rdv, reason=reason))
+    event_bus.emit(RdvCancelled(patient=rdv.patient, doctor=rdv.doctor, rdv=rdv, reason=reason))
 
 
 def _get_schedule_period(end_date: datetime, start_date: datetime, events: List[Event],

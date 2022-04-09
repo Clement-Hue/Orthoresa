@@ -11,6 +11,7 @@ module.exports = {
     collectCoverageFrom: [
         'src/**/*.{js,jsx,ts,tsx}',
         '!src/**/*.d.ts',
+        '!src/stories/*',
     ],
     clearMocks: true,
     setupFiles: ['jest-localstorage-mock'],

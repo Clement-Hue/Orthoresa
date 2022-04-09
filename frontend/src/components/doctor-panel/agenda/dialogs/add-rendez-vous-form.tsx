@@ -86,6 +86,7 @@ const AddRendezVousForm: React.FC<Props> = ({
                             renderInput={(params) => (
                                 <TextField
                                     margin="normal"
+                                    placeholder="Filtrez la liste"
                                     required
                                     name="patient"
                                     {...params}

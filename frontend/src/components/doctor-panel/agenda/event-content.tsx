@@ -6,6 +6,7 @@ import {
 import ReactDOM from 'react-dom';
 import { RendezVous } from 'types';
 import { Face } from '@mui/icons-material';
+import moment from 'moment';
 
 export const NewChip = styled('div')(({ theme }) => ({
     padding: 2,
@@ -71,7 +72,7 @@ const Popover: React.FC<PopoverProps> = ({
 );
 const EventContent: React.FC<Props> = ({ event, timeText }) => {
     const contentRef = useRef<HTMLDivElement>(null);
-    const data = event.extendedProps?.data;
+    const data: RendezVous = event.extendedProps?.data;
     const [showCard, setShowCard] = useState(false);
     const [pageX, setPageX] = useState<number>();
     const [pageY, setPageY] = useState<number>();
@@ -96,7 +97,7 @@ const EventContent: React.FC<Props> = ({ event, timeText }) => {
                     data={data}
                 />
             ) }
-            {!data?.confirm && data?.takeBy === 'Patient' && (
+            {!data?.confirm && data?.takeBy === 'Patient' && moment() < moment(data?.end) && (
                 <NewChip>
                     Nouveau
                 </NewChip>

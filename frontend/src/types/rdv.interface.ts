@@ -21,6 +21,10 @@ export interface RendezVous {
     comment: string
 }
 
+export interface RendezVousCancelledData extends RendezVous {
+    reason: string
+}
+
 export interface AddRdvData {
     start: Date
     end: Date
