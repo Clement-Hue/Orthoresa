@@ -1,4 +1,5 @@
 from datetime import timedelta, datetime, timezone
+import json
 
 from pytest_mock import MockerFixture
 
@@ -91,14 +92,16 @@ def test_make_reservation_notification(auth_client, db: DBTest, mocker: MockerFi
     })
     rdv: RendezVous = db.get_last(RendezVous)
     assert res.status_code == 201
-    emit.assert_called_with("new_rdv", {
-        "id": rdv.id, "start": start,
-        "end": (start + patient.details.rdv_duration),
+    assert emit.call_args.args[0] == "new_rdv"
+    assert emit.call_args.args[1] ==  {
+        "id": rdv.id, "start": start.isoformat(),
+        "end": (start + patient.details.rdv_duration).isoformat(),
         "confirm": False, "take_by": UserType.Patient,
         "comment": "",
         "patient": {
             "id": patient.id,
             "pseudo": patient.details.pseudo
         }
-    }, room=patient.details.doctor.id)
+    }
+    assert emit.call_args.kwargs["room"] == patient.details.doctor.id
 

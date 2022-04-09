@@ -1,0 +1,74 @@
+import React from 'react';
+import * as api from 'api';
+import { mocked } from 'jest-mock';
+import { render } from 'test-utils';
+import io from 'socket.io-client';
+// @ts-ignore
+import MockedSocket from 'socket.io-mock';
+import App from 'components/app';
+import { waitFor } from '@testing-library/react';
+import { RendezVous, RendezVousCancelledData } from 'types';
+
+jest.mock('api');
+jest.mock('socket.io-client');
+const mockApi = mocked(api);
+const mockIo = mocked(io);
+
+describe('Socket notifications', () => {
+    let socket: any;
+    beforeEach(() => {
+        mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
+        mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
+        socket = new MockedSocket();
+        mockIo.mockReturnValue(socket);
+    });
+
+    it('should not connect to socket if not a doctor', async () => {
+        mockApi.getRole.mockResolvedValue({ role: 'Patient' });
+        render(<App />);
+        await waitFor(() => {
+            expect(mockIo).not.toHaveBeenCalled();
+        });
+    });
+
+    it('should display new rendez-vous event notification', async () => {
+        const { queryByRole } = render(<App />);
+        await waitFor(() => {
+            expect(mockIo).toHaveBeenCalled();
+            socket.socketClient.emit(
+                'new_rdv',
+                {
+                    start: new Date(2022, 5, 24, 10, 30).toISOString(),
+                    end: new Date(2022, 5, 24, 11, 30).toISOString(),
+                    id: 1,
+                    comment: 'Patient récurrent',
+                    patient: { pseudo: 'Pierre Ninet', id: 1 },
+                    confirm: false,
+                    takeBy: 'Doctor',
+                } as RendezVous,
+            );
+            expect(queryByRole('alertdialog', { name: /nouvelle demande de/i })).toBeInTheDocument();
+        });
+    });
+
+    it('should display cancelled rendez-vous notification', async () => {
+        const { queryByRole } = render(<App />);
+        await waitFor(() => {
+            expect(mockIo).toHaveBeenCalled();
+            socket.socketClient.emit(
+                'cancelled_rdv',
+                {
+                    start: new Date(2022, 5, 24, 10, 30).toISOString(),
+                    end: new Date(2022, 5, 24, 11, 30).toISOString(),
+                    id: 1,
+                    comment: 'Patient récurrent',
+                    patient: { pseudo: 'Pierre Ninet', id: 1 },
+                    confirm: false,
+                    takeBy: 'Doctor',
+                    reason: 'Empéchement de dernière minute',
+                } as RendezVousCancelledData,
+            );
+            expect(queryByRole('alertdialog', { name: /annulation de rendez-vous/i })).toBeInTheDocument();
+        });
+    });
+});

@@ -73,15 +73,18 @@ async def test_event_queue(mocker: MockerFixture):
     assert handler.call_count == 2
     assert event_bus._queue.get() == []
 
-
 @pytest.mark.asyncio
-async def test_event_handler_decorator():
+async def test_multiple_event_handler_decorator():
     @event_bus.event
     class CustomEvent:
         pass
 
     @event_bus.async_handler(CustomEvent)
-    def handler(e):
+    def handler_1(e):
+        pass
+
+    @event_bus.async_handler(CustomEvent)
+    def handler_2(e):
         pass
 
     event_bus.init_queue()

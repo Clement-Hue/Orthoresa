@@ -111,9 +111,10 @@ def test_cancel_reservation_notification(auth_client, mocker: MockerFixture):
             "reason": reason
         })
     assert res.status_code == 204
-    emit.assert_called_with("cancelled_rdv", {
-        "id": rdv.id, "start": rdv.period.start,
-        "end": rdv.period.end,
+    assert emit.call_args.args[0] == "cancelled_rdv"
+    assert emit.call_args.args[1] ==  {
+        "id": rdv.id, "start": rdv.period.start.isoformat(),
+        "end": rdv.period.end.isoformat(),
         "confirm": False, "take_by": UserType.Doctor,
         "comment": "",
         "patient": {
@@ -121,4 +122,5 @@ def test_cancel_reservation_notification(auth_client, mocker: MockerFixture):
             "pseudo": patient.details.pseudo
         },
         "reason": reason
-    }, room=rdv.doctor.id)
+    }
+    assert emit.call_args.kwargs["room"] == rdv.doctor.id

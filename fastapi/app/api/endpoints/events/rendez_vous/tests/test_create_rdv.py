@@ -48,8 +48,8 @@ def test_patient_not_followed_by_doctor(auth_client):
 def test_response(auth_client, db: DBTest):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    start = datetime(2021, 1, 1, hour=10)
-    end = datetime(2021, 1, 1, hour=10, minute=20)
+    start = datetime(2021, 1, 1, hour=10, tzinfo=timezone.utc)
+    end = datetime(2021, 1, 1, hour=10, minute=20, tzinfo=timezone.utc)
     res = auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(start), "end": str(end),
         "comment": "a comment", "patient": patient.id,
@@ -59,8 +59,8 @@ def test_response(auth_client, db: DBTest):
     assert res.status_code == 201
     assert res.json() == {
         "id": rdv.id,
-        "start": rdv.period.start.strftime("%Y-%m-%dT%H:%M:%S"),
-        "end": rdv.period.end.strftime("%Y-%m-%dT%H:%M:%S"),
+        "start": rdv.period.start.isoformat(),
+        "end": rdv.period.end.isoformat(),
         "confirm": rdv.confirm,
         "comment": rdv.comment,
         "takeBy": rdv.take_by,

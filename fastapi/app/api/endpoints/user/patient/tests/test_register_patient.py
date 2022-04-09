@@ -1,4 +1,5 @@
 from datetime import timedelta, datetime, timezone
+import json
 
 from app.api.sockets import sio
 from freezegun import freeze_time
@@ -42,11 +43,13 @@ def test_notif_new_patient(client, db: DBTest, mocker: MockerFixture):
         "doctor": doctor.id
     })
     pat: Patient = db.get_last(Patient)
-    emit.assert_called_with("new_patient", {
+    assert emit.call_args.args[0] == 'new_patient'
+    assert emit.call_args.args[1] ==  {
         "firstname": "Emmanuel", "lastname": "Pierre",
         "phone_number": "", "email": "pierre@hotmail.fr", "is_active": False,
-        "id": pat.id, "rdv_duration": timedelta(seconds=1800), "pseudo": "Emmanuel Pierre"
-    }, room=doctor.id)
+        "id": pat.id, "rdv_duration": 1800, "pseudo": "Emmanuel Pierre"
+    }
+    assert emit.call_args.kwargs['room'] == doctor.id
     assert res.status_code == 201
 
 

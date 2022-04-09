@@ -63,16 +63,16 @@ def handler(events: Union[Any, List[Any]]):
 
 def emit(event):
     """
-    Emit a specific event
+    Emit a specific event. Call all sync handlers for this
+    specific event and add the event to queue so that async
+    handlers can be called when 'publish_event' function is called.
     :param event: Event object to emit
     """
+    queue = _queue.get()
+    queue.append(event)
     for name, handler in events.get(type(event), {}).items():
-        if handler is not None:
-            if handler['on_publish']:
-                queue = _queue.get()
-                queue.append(event)
-            else:
-                handler["func"](event)
+        if handler is not None and not handler["on_publish"]:
+            handler["func"](event)
 
 def _as_coroutine(func):
     """

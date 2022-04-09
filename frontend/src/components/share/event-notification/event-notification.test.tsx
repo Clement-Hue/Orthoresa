@@ -13,11 +13,11 @@ describe('Event notification', () => {
 
     it('should show if open is true', () => {
         const { queryByRole } = render(<EventNotification open />);
-        expect(queryByRole('alert')).toBeInTheDocument();
+        expect(queryByRole('alertdialog')).toBeInTheDocument();
     });
 
     it('should not show if open is not true', () => {
         const { queryByRole } = render(<EventNotification />);
-        expect(queryByRole('alert')).not.toBeInTheDocument();
+        expect(queryByRole('alertdialog')).not.toBeInTheDocument();
     });
 });
