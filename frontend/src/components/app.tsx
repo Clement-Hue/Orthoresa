@@ -1,5 +1,5 @@
 import React, {
-    lazy, Suspense, useEffect, useState,
+    lazy, Suspense, useEffect,
 } from 'react';
 import {
     BrowserRouter as Router, Route, Routes,
@@ -11,16 +11,12 @@ import Footer from 'components/footer';
 import { ResetPasswordPage } from 'components/users';
 import routes from 'routes';
 import RestrictedRoute from 'components/routes/restricted-route';
-import io from 'socket.io-client';
-import TokenStorage from 'store/tokenStorage';
-import { RendezVous, RendezVousCancelledData } from 'types';
-import { EventBody, EventTitle } from 'components/share/event-notification/event-notification';
-import moment from 'moment';
+import SocketNotification from 'components/socket-notification';
 import {
     HomePage, NotFoundPage, CguPage, ConfidentialitePage, MentionLegalPage,
 } from './other';
 import * as actionsAuth from '#actions/auth';
-import { EventNotification, EventNotificationStack, LoadingSpinner } from '#share';
+import { LoadingSpinner } from '#share';
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./doctor-panel/agenda/agenda'));
@@ -31,7 +27,6 @@ const AccountPage = lazy(() => import('./users/account/account-page'));
 
 const App = () => {
     const dispatch = useAppDispatch();
-    const [eventNotification, setEventNotification] = useState<Notifications[]>([]);
     const isAuthenticated = useSelector((state: AppState) => state.authReducer.isAuthenticated);
     const isDoctor = useSelector((state: AppState) => state.authReducer.isDoctor);
     const isRefreshing = useSelector((state: AppState) => state.authReducer.isRefreshing);
@@ -41,51 +36,13 @@ const App = () => {
     useEffect(() => {
         (async function connectOnRefresh() {
             const autoLogin = () => dispatch(actionsAuth.autoLogin());
-            const role = await autoLogin();
-            if (role === 'Doctor') {
-                const socket = io('localhost:8000', {
-                    path: '/sio/socket.io',
-                    auth: {
-                        token: TokenStorage.getToken(),
-                    },
-                });
-                socket.on('new_rdv', (data: RendezVous) => {
-                    setEventNotification((list) => [...list,
-                        {
-                            title: 'Nouvelle demande de rendez-vous',
-                            body: `Votre patient ${data.patient.pseudo} a demandé un rendez-vous le 
-                                ${moment(data.start).format('LL à HH:mm')}.`,
-                        },
-                    ]);
-                });
-                socket.on('cancelled_rdv', (data: RendezVousCancelledData) => {
-                    setEventNotification((list) => [...list,
-                        {
-                            title: 'Annulation de rendez-vous',
-                            body: `Votre patient ${data.patient.pseudo} a annulé le rendez-vous du 
-                                ${moment(data.start).format('LL à HH:mm')}.
-                                ${data.reason ? `Raison: ${data.reason}` : ''}.`,
-                        },
-                    ]);
-                });
-            }
+            await autoLogin();
         }());
     }, [dispatch]);
 
     return isRefreshing ? <LoadingSpinner /> : (
         <>
-            <EventNotificationStack>
-                {eventNotification.map((event) => (
-                    <EventNotification key={event.body} open aria-labelledby="event-title">
-                        <EventTitle id="event-title">
-                            {event.title}
-                        </EventTitle>
-                        <EventBody>
-                            {event.body}
-                        </EventBody>
-                    </EventNotification>
-                ))}
-            </EventNotificationStack>
+            <SocketNotification />
             <Router>
                 <DrawerMenu />
                 <Suspense fallback={<LoadingSpinner />}>
@@ -120,10 +77,5 @@ const App = () => {
         </>
     );
 };
-
-interface Notifications {
-    title: string
-    body: string
-}
 
 export default App;
