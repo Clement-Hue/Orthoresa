@@ -19,7 +19,7 @@ jobs:
         ports: ["3306:3306"]
  
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v3
     - name: Set up Python
       uses: actions/setup-python@v3
       with:
@@ -28,7 +28,7 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install -r fastapi/requirements.txt
-    - name: Run Tests
+    - name: Run tests
       env:
          MYSQL_DATABASE: Test
          MYSQL_USER: root
@@ -39,13 +39,26 @@ jobs:
       run: |
         pytest fastapi -n auto
 
+  Frontend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up Node
+    - uses: actions/setup-node@v3
+      with:
+        node_version: "16"
+    - name: Install dependencies
+      run: npm install --prefix frontend
+    - name: Run tests
+      run: npm test --prefix frontend
+
   Deployment:
-    needs: Backend
+    needs: [Backend, Frontend]
 
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v1
+    - uses: actions/checkout@v3
 
     - name: Deployement
       uses: appleboy/ssh-action@master
