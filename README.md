@@ -64,5 +64,26 @@ Avec __--cov-repot=html__ pour obtenir un rapport sous format html
 
 ## Dumpdata
 
-Commande pour récupérer les données de la base de donnée de production en json
+Commande pour récupérer les données de la base de donnée de production en sql
+
+```bash
+docker exec mysql mysqldump -u root --password="PASSWORD" Ortho > backup.sql
+```
+
+Puis copier le fichier backup en local
+```bash
+scp clement@orthoresa.fr:~/Ortho_website/backup.sql .
+```
+
+Enfin restaurer la base de donnée
+```bash
+cat backup.sql | docker exec -i mysql mysql -u root --password="PASSWORD" Orthoresa
+```
+
+### Management des migrations
+
+Pour marquer une migration comme étant faite par exemple la migration de création des tables sans l'éxécuter
+```bash
+alembic stamp MIGRATION_VERSION
+```
 

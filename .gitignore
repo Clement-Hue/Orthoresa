@@ -17,6 +17,7 @@ dump.sql
 **/.idea
 .vscode
 *.pem
+*.sql
 
 
 # If your build process includes running collectstatic, then you probably don't need or want to include staticfiles/
