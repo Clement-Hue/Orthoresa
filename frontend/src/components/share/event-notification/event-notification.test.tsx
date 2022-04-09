@@ -1,6 +1,6 @@
 import React from 'react';
 import { render } from 'test-utils';
-import EventNotification from 'components/share/event-notification';
+import EventNotification from 'components/share/event-notification/event-notification';
 import { fireEvent } from '@testing-library/react';
 
 describe('Event notification', () => {

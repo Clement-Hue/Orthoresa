@@ -15,7 +15,7 @@ import {
     HomePage, NotFoundPage, CguPage, ConfidentialitePage, MentionLegalPage,
 } from './other';
 import * as actionsAuth from '#actions/auth';
-import { EventNotification, LoadingSpinner } from '#share';
+import { EventNotificationStack, LoadingSpinner } from '#share';
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./doctor-panel/agenda/agenda'));
@@ -41,7 +41,7 @@ const App = () => {
 
     return isRefreshing ? <LoadingSpinner /> : (
         <>
-            <EventNotification open />
+            <EventNotificationStack />
             <Router>
                 <DrawerMenu />
                 <Suspense fallback={<LoadingSpinner />}>
