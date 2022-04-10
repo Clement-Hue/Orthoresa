@@ -48,7 +48,13 @@ const SocketNotification = () => {
                     },
                 ]);
             });
+            return () => {
+                socket.off('new_rdv');
+                socket.off('new_patient');
+                socket.off('cancelled_rdv');
+            };
         }
+        return undefined;
     }, [isDoctor]);
 
     return (
