@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     DEFAULT_FROM_EMAIL: str = None
     EMAIL_HOST_PASSWORD: str = None
     EMAIL_USE_TLS: bool = True
+    REDIS_SERVER: str = None
 
     CELERY_BROKER_URL: str = Field("memory://", env="REDIS_SERVER")
     CELERY_TASK_ALWAYS_EAGER = False

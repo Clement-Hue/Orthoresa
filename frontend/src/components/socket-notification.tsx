@@ -14,7 +14,7 @@ const SocketNotification = () => {
 
     useEffect(() => {
         if (isDoctor) {
-            const socket = io('localhost:8000', {
+            const socket = io(process.env.REACT_APP_BASE_URL!, {
                 path: '/sio/socket.io',
                 auth: {
                     token: TokenStorage.getToken(),

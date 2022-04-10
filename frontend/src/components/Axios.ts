@@ -7,12 +7,8 @@ import * as actions from '#actions/auth';
 
 const axiosAuth = axios.create({
     withCredentials: true,
+    baseURL: process.env.REACT_APP_BASE_URL,
 });
-
-// Permet de se connecter à l'api en development
-if (process.env.NODE_ENV === 'development') {
-    axiosAuth.defaults.baseURL = process.env.REACT_APP_BASE_URL;
-}
 
 /**
  * Intercepte les requếte pour y mettre le token
