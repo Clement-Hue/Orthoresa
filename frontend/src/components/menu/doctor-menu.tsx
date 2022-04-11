@@ -18,7 +18,7 @@ const DoctorMenu: React.FC<Props> = ({
             selected={routes.orthoPanel.agenda === pathname}
         >
             <ListItemIcon>
-                <Badge badgeContent={newRdv} color="primary">
+                <Badge badgeContent={newRdv} color="info">
                     <DateRange />
                 </Badge>
             </ListItemIcon>
@@ -32,7 +32,7 @@ const DoctorMenu: React.FC<Props> = ({
             selected={routes.orthoPanel.listePatient === pathname}
         >
             <ListItemIcon>
-                <Badge badgeContent={newPatient} color="secondary">
+                <Badge badgeContent={newPatient} color="success">
                     <People />
                 </Badge>
             </ListItemIcon>

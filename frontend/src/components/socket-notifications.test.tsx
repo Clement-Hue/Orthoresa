@@ -14,6 +14,12 @@ jest.mock('socket.io-client');
 const mockApi = mocked(api);
 const mockIo = mocked(io);
 
+function renderApp() {
+    return render(
+        <App />,
+    );
+}
+
 describe('Socket notifications', () => {
     let socket: any;
     beforeEach(() => {
@@ -25,28 +31,30 @@ describe('Socket notifications', () => {
 
     it('should not connect to socket if not a doctor', async () => {
         mockApi.getRole.mockResolvedValue({ role: 'Patient' });
-        render(<App />);
+        renderApp();
         await waitFor(() => {
             expect(mockIo).not.toHaveBeenCalled();
         });
     });
 
     it('should display new rendez-vous event notification', async () => {
-        const { queryByRole, getByRole } = render(<App />);
+        const { queryByRole, getByRole } = renderApp();
         await waitFor(() => {
             expect(mockIo).toHaveBeenCalled();
-            socket.socketClient.emit(
-                'new_rdv',
-                {
-                    start: new Date(2022, 5, 24, 10, 30).toISOString(),
-                    end: new Date(2022, 5, 24, 11, 30).toISOString(),
-                    id: 1,
-                    comment: 'Patient récurrent',
-                    patient: { pseudo: 'Pierre Ninet', id: 1 },
-                    confirm: false,
-                    takeBy: 'Doctor',
-                } as RendezVous,
-            );
+        });
+        socket.socketClient.emit(
+            'new_rdv',
+            {
+                start: new Date(2022, 5, 24, 10, 30).toISOString(),
+                end: new Date(2022, 5, 24, 11, 30).toISOString(),
+                id: 1,
+                comment: 'Patient récurrent',
+                patient: { pseudo: 'Pierre Ninet', id: 1 },
+                confirm: false,
+                takeBy: 'Doctor',
+            } as RendezVous,
+        );
+        await waitFor(() => {
             expect(queryByRole('alertdialog', { name: /nouvelle demande de/i })).toBeInTheDocument();
         });
         fireEvent.click(getByRole('button', { name: /ok/i }));
@@ -56,22 +64,24 @@ describe('Socket notifications', () => {
     });
 
     it('should display cancelled rendez-vous notification', async () => {
-        const { queryByRole, getByRole } = render(<App />);
+        const { queryByRole, getByRole } = renderApp();
         await waitFor(() => {
             expect(mockIo).toHaveBeenCalled();
-            socket.socketClient.emit(
-                'cancelled_rdv',
-                {
-                    start: new Date(2022, 5, 24, 10, 30).toISOString(),
-                    end: new Date(2022, 5, 24, 11, 30).toISOString(),
-                    id: 1,
-                    comment: 'Patient récurrent',
-                    patient: { pseudo: 'Pierre Ninet', id: 1 },
-                    confirm: false,
-                    takeBy: 'Doctor',
-                    reason: 'Empéchement de dernière minute',
-                } as CancelledRdvData,
-            );
+        });
+        socket.socketClient.emit(
+            'cancelled_rdv',
+            {
+                start: new Date(2022, 5, 24, 10, 30).toISOString(),
+                end: new Date(2022, 5, 24, 11, 30).toISOString(),
+                id: 1,
+                comment: 'Patient récurrent',
+                patient: { pseudo: 'Pierre Ninet', id: 1 },
+                confirm: false,
+                takeBy: 'Doctor',
+                reason: 'Empéchement de dernière minute',
+            } as CancelledRdvData,
+        );
+        await waitFor(() => {
             expect(queryByRole('alertdialog', { name: /annulation de rendez-vous/i })).toBeInTheDocument();
         });
         fireEvent.click(getByRole('button', { name: /ok/i }));
@@ -81,22 +91,24 @@ describe('Socket notifications', () => {
     });
 
     it('should display newed patient registered', async () => {
-        const { queryByRole, getByRole } = render(<App />);
+        const { queryByRole, getByRole } = renderApp();
         await waitFor(() => {
             expect(mockIo).toHaveBeenCalled();
-            socket.socketClient.emit(
-                'new_patient',
-                {
-                    id: 1,
-                    pseudo: 'Pierre ninet',
-                    email: 'pierre@hotmail.fr',
-                    isActive: false,
-                    lastname: 'Ninet',
-                    firstname: 'Pierre',
-                    phoneNumber: '',
-                    rdvDuration: 1800,
-                } as Patient,
-            );
+        });
+        socket.socketClient.emit(
+            'new_patient',
+            {
+                id: 1,
+                pseudo: 'Pierre ninet',
+                email: 'pierre@hotmail.fr',
+                isActive: false,
+                lastname: 'Ninet',
+                firstname: 'Pierre',
+                phoneNumber: '',
+                rdvDuration: 1800,
+            } as Patient,
+        );
+        await waitFor(() => {
             expect(queryByRole('alertdialog', { name: /nouveau patient/i })).toBeInTheDocument();
         });
         fireEvent.click(getByRole('button', { name: /ok/i }));

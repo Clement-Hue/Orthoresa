@@ -1,40 +1,35 @@
 import { AuthState } from 'store/types/states';
 import {
-    AuthActionType, AuthSuccessAction, AuthAction, AuthStartAction,
+    AuthActionType, AuthSuccessAction, AuthAction,
 } from '../types/actions';
 
 const initialState: AuthState = {
-    isAuthenticated: false,
-    isRefreshing: false,
     role: null,
+    isRefreshing: false,
 };
 
-const authStart = (state: AuthState, action: AuthStartAction): AuthState => ({
+const authStart = (state: AuthState): AuthState => ({
     ...state,
-    isAuthenticated: false,
-    isRefreshing: action.payload.isRefreshing,
     role: null,
+    isRefreshing: true,
 });
 
 const authSuccess = (state: AuthState, action: AuthSuccessAction): AuthState => ({
     ...state,
-    isAuthenticated: true,
-    isRefreshing: false,
     role: action.payload.role,
+    isRefreshing: false,
 });
 
 const authFail = (state: AuthState): AuthState => ({
     ...state,
-    isRefreshing: false,
-    isAuthenticated: false,
     role: null,
+    isRefreshing: false,
 });
 
 const authLogout = (state: AuthState): AuthState => ({
     ...state,
-    isRefreshing: false,
-    isAuthenticated: false,
     role: null,
+    isRefreshing: false,
 });
 
 /**
@@ -46,7 +41,7 @@ const authLogout = (state: AuthState): AuthState => ({
 const authReducer = (state = initialState, action: AuthActionType): AuthState => {
     switch (action.type) {
     case AuthAction.AUTH_START:
-        return authStart(state, action);
+        return authStart(state);
     case AuthAction.AUTH_SUCCESS:
         return authSuccess(state, action);
     case AuthAction.AUTH_FAIL:

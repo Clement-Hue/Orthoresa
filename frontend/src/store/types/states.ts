@@ -3,9 +3,8 @@ import {
 } from 'types';
 
 export interface AuthState {
-    isAuthenticated: boolean,
     role: UserType | null,
-    isRefreshing: boolean,
+    isRefreshing: boolean
 }
 
 export interface RealTimeState {

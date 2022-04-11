@@ -8,16 +8,16 @@ import realTimeReducer from 'store/reducers/realTime';
 import authReducer from './reducers/auth';
 import { AppActions } from './types/actions';
 
-const rootReducer = combineReducers({
+export const rootReducer = combineReducers({
     auth: authReducer,
     realTime: realTimeReducer,
 });
 
+export const storeMiddlewares = applyMiddleware(thunk as ThunkMiddleware<AppState, AppActions>);
+
 export type AppState = ReturnType<typeof rootReducer>
 
-const store = createStore(rootReducer, composeWithDevTools(
-    applyMiddleware(thunk as ThunkMiddleware<AppState, AppActions>),
-));
+const store = createStore(rootReducer, composeWithDevTools(storeMiddlewares));
 
 type AppDispatch = typeof store.dispatch
 export const useAppDispatch = () => useDispatch<AppDispatch>();
