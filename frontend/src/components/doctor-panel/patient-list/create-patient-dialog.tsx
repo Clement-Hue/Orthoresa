@@ -39,7 +39,13 @@ const CreatePatientDialog: React.FC<Props> = ({
     };
     return (
         <>
-            <Fab sx={{ mb: 2 }} color="secondary" variant="extended" onClick={() => setShow(true)} aria-label="Ajouter un patient">
+            <Fab
+                sx={{ mb: 2, zIndex: 0 }}
+                color="secondary"
+                variant="extended"
+                onClick={() => setShow(true)}
+                aria-label="Ajouter un patient"
+            >
                 <PersonAdd />
             </Fab>
             <Dialog

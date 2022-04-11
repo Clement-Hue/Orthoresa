@@ -102,10 +102,8 @@ const DrawerMenu: React.FC<{}> = () => {
     const navigate = useNavigate();
     const theme = useTheme();
     const { pathname } = useLocation();
-    const isAuthenticated = useSelector((state: AppState) => state.authReducer.isAuthenticated);
-    const isDoctor = useSelector((state: AppState) => state.authReducer.isDoctor);
-    const newPatient = useSelector((state: AppState) => state.alerteReducer.newPatient);
-    const newRdv = useSelector((state: AppState) => state.alerteReducer.newRdv);
+    const isAuthenticated = useSelector((state: AppState) => state.auth.isAuthenticated);
+    const isDoctor = useSelector((state: AppState) => state.auth.role);
     const classes = useStyles();
     const dispatch = useAppDispatch();
     const logout = () => dispatch(actionsAuth.logout());
@@ -191,8 +189,8 @@ const DrawerMenu: React.FC<{}> = () => {
                                     ? (
                                         <DoctorMenu
                                             pathname={pathname}
-                                            newPatient={newPatient}
-                                            newRdv={newRdv}
+                                            newPatient={1}
+                                            newRdv={2}
                                             classes={classes}
                                             handleDrawerClose={closeDrawer}
                                         />

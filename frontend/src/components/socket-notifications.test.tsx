@@ -7,7 +7,7 @@ import io from 'socket.io-client';
 import MockedSocket from 'socket.io-mock';
 import App from 'components/app';
 import { fireEvent, waitFor } from '@testing-library/react';
-import { Patient, RendezVous, RendezVousCancelledData } from 'types';
+import { Patient, RendezVous, CancelledRdvData } from 'types';
 
 jest.mock('api');
 jest.mock('socket.io-client');
@@ -70,7 +70,7 @@ describe('Socket notifications', () => {
                     confirm: false,
                     takeBy: 'Doctor',
                     reason: 'Empéchement de dernière minute',
-                } as RendezVousCancelledData,
+                } as CancelledRdvData,
             );
             expect(queryByRole('alertdialog', { name: /annulation de rendez-vous/i })).toBeInTheDocument();
         });

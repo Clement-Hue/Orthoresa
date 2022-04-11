@@ -3,14 +3,14 @@ import { useSelector } from 'react-redux';
 import { AppState } from 'store';
 import io from 'socket.io-client';
 import TokenStorage from 'store/tokenStorage';
-import { Patient, RendezVous, RendezVousCancelledData } from 'types';
+import { Patient, RendezVous, CancelledRdvData } from 'types';
 import moment from 'moment';
 import { EventBody, EventTitle } from 'components/share/event-notification/event-notification';
 import { EventNotification, EventNotificationStack } from '#share';
 
 const SocketNotification = () => {
     const [eventNotification, setEventNotification] = useState<Notifications[]>([]);
-    const isDoctor = useSelector((state: AppState) => state.authReducer.isDoctor);
+    const isDoctor = useSelector((state: AppState) => state.auth.role);
 
     useEffect(() => {
         if (isDoctor) {
@@ -29,7 +29,7 @@ const SocketNotification = () => {
                     },
                 ]);
             });
-            socket.on('cancelled_rdv', (data: RendezVousCancelledData) => {
+            socket.on('cancelled_rdv', (data: CancelledRdvData) => {
                 setEventNotification((list) => [...list,
                     {
                         title: 'Annulation de rendez-vous',

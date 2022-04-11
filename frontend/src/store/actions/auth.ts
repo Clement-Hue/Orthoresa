@@ -3,35 +3,34 @@ import * as api from 'api';
 import { UserType } from 'types';
 import TokenStorage from '../tokenStorage';
 import {
-    AppActions, AuthAction,
+    AppActions, AuthAction, AuthFailAction, AuthLogoutAction, AuthStartAction, AuthSuccessAction,
 } from '../types/actions';
-import store, { AppState } from '../store';
+import store from '../store';
 
-export const authStart = (isRefreshing = false): AppActions => ({
+export const authStart = (isRefreshing = false): AuthStartAction => ({
     type: AuthAction.AUTH_START,
-    isRefreshing,
+    payload: { isRefreshing },
 });
 
-export const authSuccess = (isDoctor: boolean): AppActions => ({
+export const authSuccess = (role: UserType): AuthSuccessAction => ({
     type: AuthAction.AUTH_SUCCESS,
-    isDoctor,
+    payload: { role },
 });
 
-export const authFail = (error: { [key:string]: string | undefined}): AppActions => ({
+export const authFail: AuthFailAction = {
     type: AuthAction.AUTH_FAIL,
-    error,
-});
+};
 
-export const authLogout = ():AppActions => ({
+export const authLogout: AuthLogoutAction = {
     type: AuthAction.AUTH_LOGOUT,
-});
+};
 
 /**
  * Action de déconnection, retire du store le token et l'expirationDate
  */
-export const logout = () => (dispatch: Dispatch<AppActions>, getState: () => AppState) => {
+export const logout = () => (dispatch: Dispatch<AppActions>) => {
     localStorage.clear();
-    dispatch(authLogout());
+    dispatch(authLogout);
 };
 
 /**
@@ -43,7 +42,7 @@ export const logout = () => (dispatch: Dispatch<AppActions>, getState: () => App
  */
 export const authLogin = (email: string, password: string) => (
     dispatch: Dispatch<AppActions>,
-) => new Promise<boolean>((resolve, reject) => {
+) => new Promise<UserType>((resolve, reject) => {
     dispatch(authStart());
     api.login({
         email,
@@ -53,12 +52,12 @@ export const authLogin = (email: string, password: string) => (
         TokenStorage.storeToken(data.access);
         TokenStorage.storeRefreshToken(data.refresh);
         const { role } = await api.getRole();
-        dispatch(authSuccess(role === 'Doctor'));
-        resolve(role === 'Doctor');
+        dispatch(authSuccess(role));
+        resolve(role);
     })
         .catch((error) => {
             reject(error);
-            dispatch(authFail(error));
+            dispatch(authFail);
         });
 });
 
@@ -75,11 +74,11 @@ export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise<U
             .then(async (data) => {
                 TokenStorage.storeRefreshToken(data.refresh);
                 const { role } = await api.getRole();
-                dispatch(authSuccess(role === 'Doctor'));
+                dispatch(authSuccess(role));
                 resolve(role);
             })
             .catch((error) => {
-                dispatch(authFail(error));
+                dispatch(authFail);
                 store.dispatch(logout());
             });
     },

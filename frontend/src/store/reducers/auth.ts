@@ -1,48 +1,40 @@
-import { AuthState } from '../types/auth';
+import { AuthState } from 'store/types/states';
 import {
-    AuthActionType, AuthSuccessAction, AuthFailAction, AuthAction, AuthStartAction,
+    AuthActionType, AuthSuccessAction, AuthAction, AuthStartAction,
 } from '../types/actions';
 
 const initialState: AuthState = {
     isAuthenticated: false,
     isRefreshing: false,
-    isDoctor: false,
-    error: undefined,
-    loading: false,
+    role: null,
 };
 
 const authStart = (state: AuthState, action: AuthStartAction): AuthState => ({
     ...state,
     isAuthenticated: false,
-    isRefreshing: action.isRefreshing,
-    isDoctor: false,
-    error: undefined,
-    loading: true,
+    isRefreshing: action.payload.isRefreshing,
+    role: null,
 });
 
 const authSuccess = (state: AuthState, action: AuthSuccessAction): AuthState => ({
     ...state,
     isAuthenticated: true,
     isRefreshing: false,
-    isDoctor: action.isDoctor,
-    error: undefined,
-    loading: false,
+    role: action.payload.role,
 });
 
-const authFail = (state: AuthState, action: AuthFailAction): AuthState => ({
+const authFail = (state: AuthState): AuthState => ({
     ...state,
     isRefreshing: false,
     isAuthenticated: false,
-    isDoctor: false,
-    error: action.error,
-    loading: false,
+    role: null,
 });
 
 const authLogout = (state: AuthState): AuthState => ({
     ...state,
     isRefreshing: false,
     isAuthenticated: false,
-    isDoctor: false,
+    role: null,
 });
 
 /**
@@ -58,7 +50,7 @@ const authReducer = (state = initialState, action: AuthActionType): AuthState =>
     case AuthAction.AUTH_SUCCESS:
         return authSuccess(state, action);
     case AuthAction.AUTH_FAIL:
-        return authFail(state, action);
+        return authFail(state);
     case AuthAction.AUTH_LOGOUT:
         return authLogout(state);
     default:

@@ -27,9 +27,9 @@ const AccountPage = lazy(() => import('./users/account/account-page'));
 
 const App = () => {
     const dispatch = useAppDispatch();
-    const isAuthenticated = useSelector((state: AppState) => state.authReducer.isAuthenticated);
-    const isDoctor = useSelector((state: AppState) => state.authReducer.isDoctor);
-    const isRefreshing = useSelector((state: AppState) => state.authReducer.isRefreshing);
+    const isAuthenticated = useSelector((state: AppState) => state.auth.isAuthenticated);
+    const role = useSelector((state: AppState) => state.auth.role);
+    const isRefreshing = useSelector((state: AppState) => state.auth.isRefreshing);
     /**
      * Auto-connect au rafraichissement de page.
      */
@@ -49,7 +49,7 @@ const App = () => {
                     <Routes>
                         <Route path={routes.home} element={<HomePage />} />
                         <Route
-                            element={<RestrictedRoute condition={isAuthenticated && isDoctor} />}
+                            element={<RestrictedRoute condition={isAuthenticated && role === 'Doctor'} />}
                         >
                             <Route path={routes.orthoPanel.agenda} element={<AgendaPage />} />
                             <Route

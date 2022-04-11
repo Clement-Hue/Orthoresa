@@ -4,13 +4,13 @@ import {
 import { composeWithDevTools } from 'redux-devtools-extension';
 import thunk, { ThunkMiddleware } from 'redux-thunk';
 import { useDispatch } from 'react-redux';
+import realTimeReducer from 'store/reducers/realTime';
 import authReducer from './reducers/auth';
-import alerteReducer from './reducers/alerte';
 import { AppActions } from './types/actions';
 
 const rootReducer = combineReducers({
-    authReducer,
-    alerteReducer,
+    auth: authReducer,
+    realTime: realTimeReducer,
 });
 
 export type AppState = ReturnType<typeof rootReducer>
