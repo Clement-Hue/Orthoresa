@@ -10,6 +10,7 @@ import App from 'components/app';
 import 'moment/locale/fr';
 import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
 import theme from 'theme';
+import { BrowserRouter as Router } from 'react-router-dom';
 import * as serviceWorker from './serviceWorker';
 
 axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
@@ -18,7 +19,9 @@ ReactDOM.render(
     <Provider store={store}>
         <ThemeProvider theme={theme}>
             <AlertSnackbarProvder>
-                <App />
+                <Router>
+                    <App />
+                </Router>
             </AlertSnackbarProvder>
         </ThemeProvider>
     </Provider>,

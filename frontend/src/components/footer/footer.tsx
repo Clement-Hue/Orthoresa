@@ -7,6 +7,7 @@ import { Theme } from '@mui/material/styles';
 const useStyles = makeStyles((theme: Theme) => ({
     footer: {
         position: 'fixed',
+        zIndex: 1100,
         display: 'flex',
         alignItems: 'center',
         bottom: 0,

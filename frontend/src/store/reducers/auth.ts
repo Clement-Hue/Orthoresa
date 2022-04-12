@@ -16,8 +16,8 @@ const authStart = (state: AuthState, action: AuthStartAction): AuthState => ({
 
 const authSuccess = (state: AuthState, action: AuthSuccessAction): AuthState => ({
     ...state,
-    isRefreshing: false,
     role: action.payload.role,
+    isRefreshing: false,
 });
 
 const authFail = (state: AuthState): AuthState => ({

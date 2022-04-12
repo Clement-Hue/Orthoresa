@@ -1,9 +1,7 @@
 import React, {
     lazy, Suspense, useEffect, useRef,
 } from 'react';
-import {
-    BrowserRouter as Router, Route, Routes,
-} from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { AppState, useAppDispatch } from 'store';
 import DrawerMenu from 'components/menu';
@@ -64,7 +62,7 @@ const App = () => {
     }, [dispatch]);
 
     return isRefreshing ? <LoadingSpinner /> : (
-        <Router>
+        <>
             <SocketNotification />
             <DrawerMenu />
             <Suspense fallback={<LoadingSpinner />}>
@@ -95,7 +93,7 @@ const App = () => {
                 </Routes>
             </Suspense>
             <Footer />
-        </Router>
+        </>
     );
 };
 

@@ -6,6 +6,7 @@ import io from 'socket.io-client';
 import App from 'components/app';
 import { fireEvent, waitFor } from '@testing-library/react';
 import { Patient, RendezVous, CancelledRdvData } from 'types';
+import { MemoryRouter } from 'react-router-dom';
 
 jest.mock('api');
 jest.mock('socket.io-client');
@@ -14,7 +15,9 @@ const mockIo = mocked(io);
 
 function renderApp() {
     return render(
-        <App />,
+        <MemoryRouter>
+            <App />
+        </MemoryRouter>,
     );
 }
 
