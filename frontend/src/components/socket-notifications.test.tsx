@@ -1,10 +1,8 @@
 import React from 'react';
 import * as api from 'api';
 import { mocked } from 'jest-mock';
-import { render } from 'test-utils';
+import { render, MockSocketIo } from 'test-utils';
 import io from 'socket.io-client';
-// @ts-ignore
-import MockedSocket from 'socket.io-mock';
 import App from 'components/app';
 import { fireEvent, waitFor } from '@testing-library/react';
 import { Patient, RendezVous, CancelledRdvData } from 'types';
@@ -21,12 +19,12 @@ function renderApp() {
 }
 
 describe('Socket notifications', () => {
-    let socket: any;
+    let socket: MockSocketIo;
     beforeEach(() => {
         mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
         mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
-        socket = new MockedSocket();
-        mockIo.mockReturnValue(socket);
+        socket = new MockSocketIo();
+        mockIo.mockReturnValue(socket as any);
     });
 
     it('should not connect to socket if not a doctor', async () => {
@@ -37,12 +35,20 @@ describe('Socket notifications', () => {
         });
     });
 
+    it('should disconnect the socket when disconnecting', async () => {
+        const { findByRole } = renderApp();
+        fireEvent.click(await findByRole('button', { name: /déconnexion/i }));
+        await waitFor(() => {
+            expect(socket.disconnect).toHaveBeenCalled();
+        });
+    });
+
     it('should display new rendez-vous event notification', async () => {
         const { queryByRole, getByRole } = renderApp();
         await waitFor(() => {
             expect(mockIo).toHaveBeenCalled();
         });
-        socket.socketClient.emit(
+        socket.socketServer.emit(
             'new_rdv',
             {
                 start: new Date(2022, 5, 24, 10, 30).toISOString(),
@@ -68,7 +74,7 @@ describe('Socket notifications', () => {
         await waitFor(() => {
             expect(mockIo).toHaveBeenCalled();
         });
-        socket.socketClient.emit(
+        socket.socketServer.emit(
             'cancelled_rdv',
             {
                 start: new Date(2022, 5, 24, 10, 30).toISOString(),
@@ -95,7 +101,7 @@ describe('Socket notifications', () => {
         await waitFor(() => {
             expect(mockIo).toHaveBeenCalled();
         });
-        socket.socketClient.emit(
+        socket.socketServer.emit(
             'new_patient',
             {
                 id: 1,

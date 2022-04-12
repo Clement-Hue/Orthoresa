@@ -1,12 +1,10 @@
 import React, { ReactElement, ReactNode } from 'react';
-import { render as rtlRender } from '@testing-library/react';
+import { createStore } from 'redux';
+import { rootReducer, storeMiddlewares } from 'store';
 import { Provider } from 'react-redux';
-import {
-    rootReducer, storeMiddlewares,
-} from 'store';
 import { createTheme, ThemeProvider } from '@mui/material';
 import theme from 'theme';
-import { createStore } from 'redux';
+import { render as rtlRender } from '@testing-library/react';
 
 function render(
     ui: ReactElement,
@@ -27,13 +25,4 @@ function render(
     return rtlRender(ui, { wrapper: Wrapper, ...renderOptions });
 }
 
-function mockServError(...err: {msg: string, field?: string}[]) {
-    return {
-        response: {
-            data: { errors: err.map((e) => ({ message: e.msg, field: e.field })) },
-        },
-    };
-}
-
-// override render method
-export { render, mockServError };
+export default render;

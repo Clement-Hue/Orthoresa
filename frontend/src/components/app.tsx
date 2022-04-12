@@ -1,5 +1,5 @@
 import React, {
-    lazy, Suspense, useEffect,
+    lazy, Suspense, useEffect, useRef,
 } from 'react';
 import {
     BrowserRouter as Router, Route, Routes,
@@ -12,7 +12,7 @@ import { ResetPasswordPage } from 'components/users';
 import routes from 'routes';
 import RestrictedRoute from 'components/routes/restricted-route';
 import SocketNotification from 'components/socket-notification';
-import io from 'socket.io-client';
+import io, { Socket } from 'socket.io-client';
 import TokenStorage from 'store/tokenStorage';
 import { CancelledRdvData, Patient, RendezVous } from 'types';
 import {
@@ -33,25 +33,25 @@ const App = () => {
     const dispatch = useAppDispatch();
     const role = useSelector((state: AppState) => state.auth.role);
     const isRefreshing = useSelector((state: AppState) => state.auth.isRefreshing);
+    const socket = useRef<Socket>();
 
     useEffect(() => {
         if (role === 'Doctor') {
-            const socket = io(process.env.REACT_APP_BASE_URL!, {
-                path: '/sio/socket.io',
-                auth: {
-                    token: TokenStorage.getToken(),
-                },
+            socket.current = io(process.env.REACT_APP_BASE_URL!, {
+                path: '/sio/socket.io', auth: { token: TokenStorage.getToken() },
             });
-            socket.on('new_rdv', (data: RendezVous) => dispatch(newRdv(data)));
-            socket.on('cancelled_rdv', (data: CancelledRdvData) => dispatch(cancelledRdv(data)));
-            socket.on('new_patient', (data: Patient) => dispatch(newPatient(data)));
-            return () => {
-                socket.off('new_rdv');
-                socket.off('new_patient');
-                socket.off('cancelled_rdv');
-            };
+            socket.current?.on('new_rdv', (data: RendezVous) => dispatch(newRdv(data)));
+            socket.current?.on('cancelled_rdv', (data: CancelledRdvData) => dispatch(cancelledRdv(data)));
+            socket.current?.on('new_patient', (data: Patient) => dispatch(newPatient(data)));
         }
-        return undefined;
+        if (role === null && socket) {
+            socket.current?.disconnect();
+        }
+        return () => {
+            socket.current?.off('new_rdv');
+            socket.current?.off('new_patient');
+            socket.current?.off('cancelled_rdv');
+        };
     }, [dispatch, role]);
     /**
      * Auto-connect au rafraichissement de page.

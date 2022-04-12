@@ -7,9 +7,10 @@ import {
 } from '../types/actions';
 import store from '../store';
 
-export const authStart: AuthStartAction = {
+export const authStart = (isRefreshing = false): AuthStartAction => ({
     type: AuthAction.AUTH_START,
-};
+    payload: { isRefreshing },
+});
 
 export const authSuccess = (role: UserType): AuthSuccessAction => ({
     type: AuthAction.AUTH_SUCCESS,
@@ -42,7 +43,7 @@ export const logout = () => (dispatch: Dispatch<AppActions>) => {
 export const authLogin = (email: string, password: string) => (
     dispatch: Dispatch<AppActions>,
 ) => new Promise<UserType>((resolve, reject) => {
-    dispatch(authStart);
+    dispatch(authStart());
     api.login({
         email,
         password,
@@ -68,7 +69,7 @@ export const authLogin = (email: string, password: string) => (
  */
 export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise<UserType>(
     (resolve) => {
-        dispatch(authStart);
+        dispatch(authStart(true));
         api.refreshRefreshToken(TokenStorage.getRefreshToken()!)
             .then(async (data) => {
                 TokenStorage.storeRefreshToken(data.refresh);

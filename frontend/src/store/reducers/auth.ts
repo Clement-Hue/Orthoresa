@@ -1,6 +1,6 @@
 import { AuthState } from 'store/types/states';
 import {
-    AuthActionType, AuthSuccessAction, AuthAction,
+    AuthActionType, AuthSuccessAction, AuthAction, AuthStartAction,
 } from '../types/actions';
 
 const initialState: AuthState = {
@@ -8,10 +8,10 @@ const initialState: AuthState = {
     isRefreshing: false,
 };
 
-const authStart = (state: AuthState): AuthState => ({
+const authStart = (state: AuthState, action: AuthStartAction): AuthState => ({
     ...state,
     role: null,
-    isRefreshing: true,
+    isRefreshing: action.payload.isRefreshing,
 });
 
 const authSuccess = (state: AuthState, action: AuthSuccessAction): AuthState => ({
@@ -41,7 +41,7 @@ const authLogout = (state: AuthState): AuthState => ({
 const authReducer = (state = initialState, action: AuthActionType): AuthState => {
     switch (action.type) {
     case AuthAction.AUTH_START:
-        return authStart(state);
+        return authStart(state, action);
     case AuthAction.AUTH_SUCCESS:
         return authSuccess(state, action);
     case AuthAction.AUTH_FAIL:
