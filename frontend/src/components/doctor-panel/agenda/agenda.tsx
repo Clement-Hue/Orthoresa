@@ -13,20 +13,19 @@ import { useTheme } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { AppState } from 'store';
 import {
-    getAbsences,
-    getRendezVous,
-    handleAddedAbs,
-    handleAddedRdv,
-    handleDeletedAbs,
-    handleDeletedRdv,
-    handleUpdatedAbs,
-    handleUpdatedRdv,
+    getAbsenceEvents,
+    getRendezVousEvents,
+    addAbsToCalendar,
+    addRdvToCalendar,
+    removeAbsFromCalendar,
+    removeRdvFromCalendar,
+    updateAbsOnCalendar,
+    updateRdvOnCalendar,
     makeBusinessHours,
-    makeRdvEventInput,
 } from 'components/doctor-panel/agenda/utils';
 import { LoadingSpinner } from '#share';
 
-const Agenda: React.FC<Props> = () => {
+const Agenda: React.FC<{}> = () => {
     const calendarRef = useRef<FullCalendar>(null);
     const theme = useTheme();
     const [doctorSetting, setDoctorSetting] = useState<DoctorSetting>();
@@ -36,7 +35,7 @@ const Agenda: React.FC<Props> = () => {
     const cancelledRdv = useSelector((state: AppState) => state.realTime.cancelledRdv);
     const handleCloseEditDialog = () => setEventClicked(null);
     const getRendezVousCb = useCallback(
-        (start: Date, end: Date) => getRendezVous(theme)(start, end),
+        (start: Date, end: Date) => getRendezVousEvents(theme)(start, end),
         [theme],
     );
 
@@ -44,15 +43,16 @@ const Agenda: React.FC<Props> = () => {
         () => makeBusinessHours(doctorSetting?.days),
         [doctorSetting],
     );
+
     useEffect(() => {
         if (newRdv) {
-            calendarRef.current?.getApi().addEvent(makeRdvEventInput(newRdv, theme), 'rdv');
+            addRdvToCalendar(calendarRef.current?.getApi())([newRdv]);
         }
-    }, [newRdv, theme]);
+    }, [newRdv]);
 
     useEffect(() => {
         if (cancelledRdv) {
-            handleDeletedRdv(calendarRef.current?.getApi())(cancelledRdv.id);
+            removeRdvFromCalendar(calendarRef.current?.getApi())(cancelledRdv.id);
         }
     }, [cancelledRdv]);
 
@@ -69,7 +69,7 @@ const Agenda: React.FC<Props> = () => {
                 <Calendar
                     setSelectedDates={setSelectedDates}
                     setEventClicked={setEventClicked}
-                    getAbsences={getAbsences}
+                    getAbsences={getAbsenceEvents}
                     getRendezVous={getRendezVousCb}
                     businessHours={getBusinessHours}
                     nbOpenWeek={doctorSetting.nbOpenWeek}
@@ -80,8 +80,8 @@ const Agenda: React.FC<Props> = () => {
                 open={!!selectedDates}
                 start={selectedDates?.start}
                 end={selectedDates?.end}
-                onAddedAbs={handleAddedAbs(calendarRef.current?.getApi())}
-                onAddedRdv={handleAddedRdv(calendarRef.current?.getApi(), theme)}
+                onAddedAbs={addAbsToCalendar(calendarRef.current?.getApi())}
+                onAddedRdv={addRdvToCalendar(calendarRef.current?.getApi(), theme)}
                 onClose={() => setSelectedDates(null)}
             />
             {eventClicked?.source?.id === 'rdv' && (
@@ -89,8 +89,8 @@ const Agenda: React.FC<Props> = () => {
                     open
                     onClose={handleCloseEditDialog}
                     rdv={eventClicked.extendedProps.data}
-                    onRdvUpdated={handleUpdatedRdv(calendarRef.current?.getApi(), theme)}
-                    onRdvDeleted={handleDeletedRdv(calendarRef.current?.getApi())}
+                    onRdvUpdated={updateRdvOnCalendar(calendarRef.current?.getApi(), theme)}
+                    onRdvDeleted={removeRdvFromCalendar(calendarRef.current?.getApi())}
                 />
             )}
             {eventClicked?.source?.id === 'abs' && (
@@ -98,16 +98,12 @@ const Agenda: React.FC<Props> = () => {
                     open
                     onClose={handleCloseEditDialog}
                     abs={eventClicked.extendedProps.data}
-                    onAbsUpdated={handleUpdatedAbs(calendarRef.current?.getApi())}
-                    onAbsDeleted={handleDeletedAbs(calendarRef.current?.getApi())}
+                    onAbsUpdated={updateAbsOnCalendar(calendarRef.current?.getApi())}
+                    onAbsDeleted={removeAbsFromCalendar(calendarRef.current?.getApi())}
                 />
             )}
         </>
     );
 };
-
-interface Props {
-
-}
 
 export default Agenda;

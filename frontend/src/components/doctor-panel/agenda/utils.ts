@@ -27,23 +27,23 @@ export const makeRdvEventInput = (rdv: RendezVous, theme?: Theme): EventInput =>
     return eventInput;
 };
 
-export const getAbsences = (start: Date, end: Date) => api.getAbsences(start, end).then(
+export const getAbsenceEvents = (start: Date, end: Date) => api.getAbsences(start, end).then(
     (absList) => absList.map((abs) => makeAbsEventInput(abs)),
 );
 
-export const getRendezVous = (theme: Theme) => (start: Date, end: Date) => (
+export const getRendezVousEvents = (theme: Theme) => (start: Date, end: Date) => (
     api.getRdvs(start, end).then(
         (rdvList) => rdvList.map((rdv) => makeRdvEventInput(rdv, theme)),
     )
 );
 
-export const handleAddedAbs = (calendarApi?: CalendarApi) => (absList: Absence[]) => {
+export const addAbsToCalendar = (calendarApi?: CalendarApi) => (absList: Absence[]) => {
     absList.forEach((abs) => {
         calendarApi?.addEvent(makeAbsEventInput(abs), 'abs');
     });
 };
 
-export const handleAddedRdv = (
+export const addRdvToCalendar = (
     calendarApi?: CalendarApi,
     theme?: Theme,
 ) => (rdvList: RendezVous[]) => {
@@ -52,7 +52,7 @@ export const handleAddedRdv = (
     });
 };
 
-export const handleUpdatedAbs = (calendarApi?: CalendarApi) => (
+export const updateAbsOnCalendar = (calendarApi?: CalendarApi) => (
     updatedAbs: Absence,
     renewedAbs: Absence[],
 ) => {
@@ -65,7 +65,7 @@ export const handleUpdatedAbs = (calendarApi?: CalendarApi) => (
     });
 };
 
-export const handleUpdatedRdv = (calendarApi?: CalendarApi, theme?: Theme) => (
+export const updateRdvOnCalendar = (calendarApi?: CalendarApi, theme?: Theme) => (
     updatedRdv: RendezVous,
     renewedRdv: RendezVous[],
 ) => {
@@ -79,11 +79,11 @@ export const handleUpdatedRdv = (calendarApi?: CalendarApi, theme?: Theme) => (
     });
 };
 
-export const handleDeletedRdv = (calendarApi?: CalendarApi) => (
+export const removeRdvFromCalendar = (calendarApi?: CalendarApi) => (
     rdvId: number,
 ) => calendarApi?.getEventById(`rdv_${rdvId}`)?.remove();
 
-export const handleDeletedAbs = (calendarApi?: CalendarApi) => (
+export const removeAbsFromCalendar = (calendarApi?: CalendarApi) => (
     absId: number,
 ) => calendarApi?.getEventById(`abs_${absId}`)?.remove();
 
