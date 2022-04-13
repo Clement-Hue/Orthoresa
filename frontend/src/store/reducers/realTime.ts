@@ -1,5 +1,5 @@
 import { RealTimeState } from 'store/types/states';
-import { RealTimeAction, RealTimeActionType } from 'store/types/actions';
+import { AppActions, RealTimeAction } from 'store/types/actions';
 
 const initialState: RealTimeState = {
     newPatient: null,
@@ -8,7 +8,7 @@ const initialState: RealTimeState = {
 };
 
 // eslint-disable-next-line default-param-last
-const realTimeReducer = (state = initialState, action: RealTimeActionType): RealTimeState => {
+const realTimeReducer = (state = initialState, action: AppActions): RealTimeState => {
     switch (action.type) {
     case RealTimeAction.NEW_RDV:
         return {

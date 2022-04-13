@@ -1,6 +1,6 @@
 import { AuthState } from 'store/types/states';
 import {
-    AuthActionType, AuthSuccessAction, AuthAction, AuthStartAction,
+    AuthSuccessAction, AuthAction, AuthStartAction, AppActions,
 } from '../types/actions';
 
 const initialState: AuthState = {
@@ -38,7 +38,7 @@ const authLogout = (state: AuthState): AuthState => ({
  * @param {*} action: action envoyé au reducer, celà permet de mettre à jour le store
  */
 // eslint-disable-next-line default-param-last
-const authReducer = (state = initialState, action: AuthActionType): AuthState => {
+const authReducer = (state = initialState, action: AppActions): AuthState => {
     switch (action.type) {
     case AuthAction.AUTH_START:
         return authStart(state, action);
