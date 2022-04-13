@@ -1,15 +1,19 @@
 import React, { ReactElement, ReactNode } from 'react';
 import { createStore } from 'redux';
-import { rootReducer, storeMiddlewares } from 'store';
+import { AppState, rootReducer, storeMiddlewares } from 'store';
 import { Provider } from 'react-redux';
 import { createTheme, ThemeProvider } from '@mui/material';
 import theme from 'theme';
 import { render as rtlRender } from '@testing-library/react';
 
-function render(
+export function createTestStore(state: Partial<AppState> = {}) {
+    return createStore(rootReducer, state, storeMiddlewares);
+}
+
+export function render(
     ui: ReactElement,
     {
-        store = createStore(rootReducer, storeMiddlewares),
+        store = createTestStore(),
         ...renderOptions
     } = {},
 ) {
@@ -24,5 +28,3 @@ function render(
     }
     return rtlRender(ui, { wrapper: Wrapper, ...renderOptions });
 }
-
-export default render;

@@ -115,7 +115,7 @@ def test_cancel_reservation_notification(auth_client, mocker: MockerFixture):
     assert emit.call_args.args[1] ==  {
         "id": rdv.id, "start": rdv.period.start.isoformat(),
         "end": rdv.period.end.isoformat(),
-        "confirm": False, "take_by": UserType.Doctor,
+        "confirm": False, "takeBy": UserType.Doctor,
         "comment": "",
         "patient": {
             "id": patient.id,

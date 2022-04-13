@@ -5,7 +5,9 @@ import { render, MockSocketIo } from 'test-utils';
 import io from 'socket.io-client';
 import App from 'components/app';
 import { fireEvent, waitFor } from '@testing-library/react';
-import { Patient, RendezVous, CancelledRdvData } from 'types';
+import {
+    Patient, RendezVous, CancelledRdvData, SocketEvent,
+} from 'types';
 import { MemoryRouter } from 'react-router-dom';
 
 jest.mock('api');
@@ -52,7 +54,7 @@ describe('Socket notifications', () => {
             expect(mockIo).toHaveBeenCalled();
         });
         socket.socketServer.emit(
-            'new_rdv',
+            SocketEvent.NEW_RDV,
             {
                 start: new Date(2022, 5, 24, 10, 30).toISOString(),
                 end: new Date(2022, 5, 24, 11, 30).toISOString(),
@@ -78,7 +80,7 @@ describe('Socket notifications', () => {
             expect(mockIo).toHaveBeenCalled();
         });
         socket.socketServer.emit(
-            'cancelled_rdv',
+            SocketEvent.CANCELLED_RDV,
             {
                 start: new Date(2022, 5, 24, 10, 30).toISOString(),
                 end: new Date(2022, 5, 24, 11, 30).toISOString(),
@@ -105,7 +107,7 @@ describe('Socket notifications', () => {
             expect(mockIo).toHaveBeenCalled();
         });
         socket.socketServer.emit(
-            'new_patient',
+            SocketEvent.NEW_PATIENT,
             {
                 id: 1,
                 pseudo: 'Pierre ninet',

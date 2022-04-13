@@ -1,4 +1,6 @@
 // eslint-disable-next-line max-classes-per-file
+import { SocketEvent } from 'types';
+
 interface Subscriber {
     [key:string]: Function[]
 }
@@ -10,8 +12,8 @@ class SocketServer {
         this.socketClient = socketClient;
     }
 
-    emit(event: string, data: any) {
-        this.socketClient.subscribers[event].forEach((fn) => fn(data));
+    emit(event: SocketEvent, data: any) {
+        this.socketClient.subscribers[event]?.forEach((fn) => fn(data));
     }
 }
 

@@ -12,7 +12,9 @@ import RestrictedRoute from 'components/routes/restricted-route';
 import SocketNotification from 'components/socket-notification';
 import io, { Socket } from 'socket.io-client';
 import TokenStorage from 'store/tokenStorage';
-import { CancelledRdvData, Patient, RendezVous } from 'types';
+import {
+    CancelledRdvData, Patient, RendezVous, SocketEvent,
+} from 'types';
 import {
     HomePage, NotFoundPage, CguPage, ConfidentialitePage, MentionLegalPage,
 } from './other';
@@ -38,17 +40,26 @@ const App = () => {
             socket.current = io(process.env.REACT_APP_BASE_URL!, {
                 path: '/sio/socket.io', auth: { token: TokenStorage.getToken() },
             });
-            socket.current?.on('new_rdv', (data: RendezVous) => dispatch(newRdv(data)));
-            socket.current?.on('cancelled_rdv', (data: CancelledRdvData) => dispatch(cancelledRdv(data)));
-            socket.current?.on('new_patient', (data: Patient) => dispatch(newPatient(data)));
+            socket.current?.on(
+                SocketEvent.NEW_RDV,
+                (data: RendezVous) => dispatch(newRdv(data)),
+            );
+            socket.current?.on(
+                SocketEvent.CANCELLED_RDV,
+                (data: CancelledRdvData) => dispatch(cancelledRdv(data)),
+            );
+            socket.current?.on(
+                SocketEvent.NEW_PATIENT,
+                (data: Patient) => dispatch(newPatient(data)),
+            );
         }
         if (role === null && socket) {
             socket.current?.disconnect();
         }
         return () => {
-            socket.current?.off('new_rdv');
-            socket.current?.off('new_patient');
-            socket.current?.off('cancelled_rdv');
+            socket.current?.off(SocketEvent.NEW_RDV);
+            socket.current?.off(SocketEvent.NEW_PATIENT);
+            socket.current?.off(SocketEvent.CANCELLED_RDV);
         };
     }, [dispatch, role]);
     /**

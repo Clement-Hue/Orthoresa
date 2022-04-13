@@ -40,6 +40,9 @@ class RendezVousOutput(BaseRendezVous):
             }
         })
 
+class CancelledRendezVousOutput(RendezVousOutput):
+    reason: Optional[str]
+
 
 class RendezVousInput(BaseRendezVous):
     comment: str = _comment
