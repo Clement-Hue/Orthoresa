@@ -28,9 +28,11 @@ export const EventTitle = styled('div')(({ theme }) => ({
 
 export const EventBody = styled('div')({
     fontSize: 9,
+    overflow: 'auto',
+    marginBottom: 10,
 });
 
-const EventNotification: React.FC<Props> = (
+export const EventNotification: React.FC<Props> = (
     {
         onClose, open, children,
         ...props
@@ -57,5 +59,3 @@ interface Props extends React.ComponentProps<'div'>{
     open?: boolean
     children?: ReactNode
 }
-
-export default EventNotification;

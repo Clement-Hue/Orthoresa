@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { AppState } from 'store';
 import moment from 'moment';
-import { EventBody, EventTitle } from 'components/share/event-notification/event-notification';
-import { EventNotification, EventNotificationStack } from '#share';
+import {
+    EventNotification, EventNotificationStack, EventTitle, EventBody,
+} from '#share';
 
 const SocketNotification = () => {
     const [eventNotification, setEventNotification] = useState<Notifications[]>([]);
@@ -47,13 +48,13 @@ const SocketNotification = () => {
 
     return (
         <EventNotificationStack>
-            {eventNotification.map((event, index) => (
+            {eventNotification.map((event, i1) => (
                 <EventNotification
                     key={event.body}
                     open
                     aria-labelledby="event-title"
                     onClose={() => setEventNotification(
-                        (list) => list.filter((e, i) => i !== index),
+                        (list) => list.filter((e, i2) => i1 !== i2),
                     )}
                 >
                     <EventTitle id="event-title">
