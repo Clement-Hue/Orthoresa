@@ -6,12 +6,15 @@ import * as api from 'api';
 import UnactivePatientActions from 'components/doctor-panel/patient-list/actions/unactive-patient-actions';
 import ActivePatientActions from 'components/doctor-panel/patient-list/actions/active-patient-actions';
 import { TabContext, TabList, TabPanel } from '@mui/lab';
+import { useSelector } from 'react-redux';
+import { AppState } from 'store';
 import PatientList from './patient-list';
 import CreatePatientDialog from './create-patient-dialog';
 
 const PatientListPage = () => {
     const [patientList, setPatientList] = useState<Patient[]>([]);
     const [tab, setTab] = useState('0');
+    const newPatient = useSelector((state: AppState) => state.realTime.newPatient);
 
     /**
      * Load la liste des patient et indique la page a été refresh
@@ -44,7 +47,7 @@ const PatientListPage = () => {
      * Refuse le patient de la liste des patients non activé
      * @param patientId
      */
-    const refusedPatient = async (patientId: number) => {
+    const refusePatient = async (patientId: number) => {
         await api.refusedPatient(patientId);
         setPatientList((list) => list.filter((p) => p.id !== patientId));
     };
@@ -59,6 +62,12 @@ const PatientListPage = () => {
         setPatientList((list) => list.map((p) => (p.id === patientId
             ? { ...p, isActive: true } : p)));
     };
+
+    useEffect(() => {
+        if (newPatient) {
+            addPatient(newPatient);
+        }
+    }, [newPatient]);
 
     return (
         <Container maxWidth="md">
@@ -86,7 +95,7 @@ const PatientListPage = () => {
                         renderActions={(patient) => (
                             <UnactivePatientActions
                                 patient={patient}
-                                onRefused={refusedPatient}
+                                onRefused={refusePatient}
                                 onAccepted={activePatient}
                             />
                         )}
