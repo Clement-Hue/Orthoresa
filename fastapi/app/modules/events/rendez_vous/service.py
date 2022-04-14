@@ -91,7 +91,7 @@ def get_schedules(patient: Patient, doctor: Doctor):
     events = sorted(uow.event.get_all(doctor=doctor, start=now, end=end),
                     key=lambda e: e.period.start)
     date = now
-    while date < end:
+    while date <= end:
         day_setting = doctor.setting.days.get_day_setting(date)
         if day_setting and day_setting.activate is True:
             list_schedule += _get_schedule_period(start_date=day_setting.start_date(date),
