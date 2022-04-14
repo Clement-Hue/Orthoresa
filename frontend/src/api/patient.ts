@@ -26,14 +26,10 @@ export async function activePatient(id: number) {
     return axiosAuth.post(`/api/patients/${id}/activate/`);
 }
 
-export async function getPatients(): Promise<Patient[]> {
-    return axiosAuth.get('/api/patients/').then((res) => res.data);
+export async function getPatients({ isActive }: {isActive?: boolean} = {}): Promise<Patient[]> {
+    return axiosAuth.get('/api/patients', { params: { is_active: isActive } }).then((res) => res.data);
 }
 
 export async function createPatient(data: CreatePatientData): Promise<Patient> {
     return axiosAuth.post('/api/patients/create', data).then((res) => res.data);
-}
-
-export async function getActivatePatient(): Promise<Patient[]> {
-    return axiosAuth.get('/api/patients/?is_active=true').then((res) => res.data);
 }

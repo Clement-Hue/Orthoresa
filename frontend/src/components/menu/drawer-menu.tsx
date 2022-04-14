@@ -188,8 +188,6 @@ const DrawerMenu: React.FC<{}> = () => {
                                     ? (
                                         <DoctorMenu
                                             pathname={pathname}
-                                            newPatient={1}
-                                            newRdv={2}
                                             classes={classes}
                                             handleDrawerClose={closeDrawer}
                                         />

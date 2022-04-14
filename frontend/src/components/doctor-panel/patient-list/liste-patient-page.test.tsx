@@ -1,5 +1,7 @@
 import React from 'react';
-import { mockServError, MockSocketIo, render } from 'test-utils';
+import {
+    createTestStore, mockServError, MockSocketIo, render,
+} from 'test-utils';
 import { fireEvent, waitFor, within } from '@testing-library/react';
 import * as api from 'api';
 import { mocked } from 'jest-mock';
@@ -174,6 +176,34 @@ describe('List patient page', () => {
         } as Patient);
         await waitFor(() => {
             expect(queryByRole('cell', { name: /philippe martin/i })).toBeInTheDocument();
+        });
+    });
+
+    it('should show new patient badge to unactive list', async () => {
+        mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
+        mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
+        mockApi.getPatients.mockResolvedValue(
+            [
+                {
+                    id: 1,
+                    firstname: 'Pierre',
+                    lastname: 'Olivier',
+                    email: 'pierre@hotmail.fr',
+                    pseudo: 'pierre olivier',
+                    isActive: false,
+                    rdvDuration: 1800,
+                },
+            ],
+        );
+        const { queryByRole } = render(
+            <MemoryRouter initialEntries={[routes.orthoPanel.listePatient]}>
+                <App />
+            </MemoryRouter>,
+        );
+        await waitFor(() => {
+            expect(queryByRole('tab', {
+                name: /liste des patients en attente 1/i,
+            })).toBeInTheDocument();
         });
     });
 });

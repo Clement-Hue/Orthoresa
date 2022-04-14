@@ -15,12 +15,14 @@ import TokenStorage from 'store/tokenStorage';
 import {
     CancelledRdvData, Patient, RendezVous, SocketEvent,
 } from 'types';
+import * as api from 'api';
 import {
     HomePage, NotFoundPage, CguPage, ConfidentialitePage, MentionLegalPage,
 } from './other';
 import * as actionsAuth from '#actions/auth';
 import { LoadingSpinner } from '#share';
 import { cancelledRdv, newPatient, newRdv } from '#actions/realTime';
+import { setNewPatientList } from '#actions/counter';
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./doctor-panel/agenda/agenda'));
@@ -34,6 +36,13 @@ const App = () => {
     const role = useSelector((state: AppState) => state.auth.role);
     const isRefreshing = useSelector((state: AppState) => state.auth.isRefreshing);
     const socket = useRef<Socket>();
+
+    useEffect(() => {
+        (async function fetchNewPatient() {
+            const data = await api.getPatients({ isActive: false });
+            dispatch(setNewPatientList(data));
+        }());
+    }, [dispatch]);
 
     useEffect(() => {
         if (role === 'Doctor') {

@@ -15,6 +15,11 @@ export enum RealTimeAction {
     CANCELLED_RDV = 'CANCELLED_RDV'
 }
 
+export enum CounterAction {
+    SET_NEW_PATIENT_LIST = 'SET_NEW_PATIENT_LIST',
+    SET_NEW_RDV_LIST = 'SET_NEW_RDV_LIST'
+}
+
 /* auth */
 export interface AuthStartAction {
     type: AuthAction.AUTH_START
@@ -53,4 +58,16 @@ export interface NewPatientAction {
 
 export type RealTimeActionType = NewRdvAction | CancelledRdvAction | NewPatientAction
 
-export type AppActions = AuthActionType | RealTimeActionType
+export interface SetNewPatientListAction {
+    type: CounterAction.SET_NEW_PATIENT_LIST,
+    payload: Patient[]
+}
+
+export interface SetNewRdvListAction {
+    type: CounterAction.SET_NEW_RDV_LIST,
+    payload: RendezVous[]
+}
+
+export type CounterActionType = SetNewRdvListAction | SetNewPatientListAction
+
+export type AppActions = AuthActionType | RealTimeActionType | CounterActionType

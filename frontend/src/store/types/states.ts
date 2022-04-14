@@ -12,3 +12,8 @@ export interface RealTimeState {
     newPatient: Patient | null,
     cancelledRdv: CancelledRdvData | null
 }
+
+export interface CounterState {
+    newRdvList: RendezVous[]
+    newPatientList: Patient[]
+}

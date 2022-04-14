@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Tab } from '@mui/material';
+import { Container, Tab, Badge } from '@mui/material';
 import 'moment-duration-format';
 import { Patient } from 'types';
 import * as api from 'api';
@@ -15,6 +15,7 @@ const PatientListPage = () => {
     const [patientList, setPatientList] = useState<Patient[]>([]);
     const [tab, setTab] = useState('0');
     const newPatient = useSelector((state: AppState) => state.realTime.newPatient);
+    const newPatientList = useSelector((state: AppState) => state.counter.newPatientList);
 
     /**
      * Load la liste des patient et indique la page a été refresh
@@ -79,7 +80,15 @@ const PatientListPage = () => {
                     aria-label="Selectionner la liste des patients"
                 >
                     <Tab label="Liste des patients" value="0" />
-                    <Tab label="Liste des patients en attente" value="1" />
+
+                    <Tab
+                        label={(
+                            <Badge badgeContent={newPatientList.length} color="success">
+                                Liste des patients en attente
+                            </Badge>
+                        )}
+                        value="1"
+                    />
                 </TabList>
                 <TabPanel value="0">
                     <PatientList
