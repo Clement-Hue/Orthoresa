@@ -1,5 +1,5 @@
 import { CounterState } from 'store/types/states';
-import { AppActions, CounterAction } from 'store/types/actions';
+import { AppActions, CounterAction, RealTimeAction } from 'store/types/actions';
 
 const initialState: CounterState = {
     newPatientList: [],
@@ -13,6 +13,18 @@ const counterReducer = (state = initialState, actions: AppActions): CounterState
     }
     if (actions.type === CounterAction.SET_NEW_PATIENT_LIST) {
         return { ...state, newPatientList: actions.payload };
+    }
+    if (actions.type === CounterAction.ACTIVATE_PATIENT) {
+        return {
+            ...state,
+            newPatientList: state.newPatientList
+                .filter((p) => p.id !== actions.payload.id),
+        };
+    }
+    if (actions.type === RealTimeAction.NEW_PATIENT) {
+        return {
+            ...state, newPatientList: [...state.newPatientList, actions.payload],
+        };
     }
     return state;
 };

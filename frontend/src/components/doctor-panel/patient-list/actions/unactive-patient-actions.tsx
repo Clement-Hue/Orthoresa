@@ -7,7 +7,7 @@ const UnactivePatientActions: React.FC<Props> = (
 ) => {
     const [showConfirm, setShowConfirm] = useState(false);
     const handleConfirm = () => {
-        onRefused(patient.id);
+        onRefused(patient);
         setShowConfirm(false);
     };
     return (
@@ -24,7 +24,7 @@ const UnactivePatientActions: React.FC<Props> = (
             <FormButton
                 variant="text"
                 color="success"
-                onClick={() => onAccepted(patient.id)}
+                onClick={() => onAccepted(patient)}
             >
                 Accepter
             </FormButton>
@@ -40,8 +40,8 @@ const UnactivePatientActions: React.FC<Props> = (
 
 interface Props {
     patient: Patient
-    onRefused: (id: number) => void
-    onAccepted: (id: number) => void
+    onRefused: (patient: Patient) => void
+    onAccepted: (patient: Patient) => void
 }
 
 export default UnactivePatientActions;

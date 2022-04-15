@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-    createTestStore, mockServError, MockSocketIo, render,
+    mockServError, MockSocketIo, render,
 } from 'test-utils';
 import { fireEvent, waitFor, within } from '@testing-library/react';
 import * as api from 'api';
@@ -153,7 +153,7 @@ describe('List patient page', () => {
         });
     });
 
-    it('should add patient who has just registered in real time', async () => {
+    it('should add patient who has just registered in real time and update badge', async () => {
         mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
         mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
         const socket = new MockSocketIo();
@@ -176,10 +176,13 @@ describe('List patient page', () => {
         } as Patient);
         await waitFor(() => {
             expect(queryByRole('cell', { name: /philippe martin/i })).toBeInTheDocument();
+            expect(queryByRole('tab', { name: /liste des patients en attente 4/i })).toBeInTheDocument();
         });
     });
+});
 
-    it('should show new patient badge to unactive list', async () => {
+describe('Patient list counter', () => {
+    it('should show new patient badge to unactive list and remove it when activating', async () => {
         mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
         mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
         mockApi.getPatients.mockResolvedValue(
@@ -193,17 +196,29 @@ describe('List patient page', () => {
                     isActive: false,
                     rdvDuration: 1800,
                 },
+                {
+                    id: 2,
+                    firstname: 'Marc',
+                    lastname: 'Olivier',
+                    email: 'pierre@hotmail.fr',
+                    pseudo: 'marc olivier',
+                    isActive: false,
+                    rdvDuration: 1800,
+                },
             ],
         );
-        const { queryByRole } = render(
+        const { queryByRole, getByRole, getAllByRole } = render(
             <MemoryRouter initialEntries={[routes.orthoPanel.listePatient]}>
                 <App />
             </MemoryRouter>,
         );
         await waitFor(() => {
-            expect(queryByRole('tab', {
-                name: /liste des patients en attente 1/i,
-            })).toBeInTheDocument();
+            expect(queryByRole('tab', { name: /liste des patients en attente 2/i })).toBeInTheDocument();
+        });
+        fireEvent.click(getByRole('tab', { name: /liste des patients en attente/i }));
+        fireEvent.click(getAllByRole('button', { name: /accepter/i })[0]);
+        await waitFor(() => {
+            expect(queryByRole('tab', { name: /liste des patients en attente 1/i })).toBeInTheDocument();
         });
     });
 });

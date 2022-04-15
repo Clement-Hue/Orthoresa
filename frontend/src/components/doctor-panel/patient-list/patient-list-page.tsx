@@ -7,13 +7,15 @@ import UnactivePatientActions from 'components/doctor-panel/patient-list/actions
 import ActivePatientActions from 'components/doctor-panel/patient-list/actions/active-patient-actions';
 import { TabContext, TabList, TabPanel } from '@mui/lab';
 import { useSelector } from 'react-redux';
-import { AppState } from 'store';
+import { AppState, useAppDispatch } from 'store';
 import PatientList from './patient-list';
 import CreatePatientDialog from './create-patient-dialog';
+import { activatePatient } from '#actions/counter';
 
 const PatientListPage = () => {
     const [patientList, setPatientList] = useState<Patient[]>([]);
     const [tab, setTab] = useState('0');
+    const dispatch = useAppDispatch();
     const newPatient = useSelector((state: AppState) => state.realTime.newPatient);
     const newPatientList = useSelector((state: AppState) => state.counter.newPatientList);
 
@@ -39,29 +41,30 @@ const PatientListPage = () => {
      * Archive un patient lorsqu'on a cliqué sur archiver, et met à jour la liste des patient
      * affiché.
      */
-    const archivePatient = async (patientId: number) => {
-        await api.archivedPatient(patientId);
-        setPatientList((list) => list.filter((p) => p.id !== patientId));
+    const archivePatient = async (patient: Patient) => {
+        await api.archivedPatient(patient.id);
+        setPatientList((list) => list.filter((p) => p.id !== patient.id));
     };
 
     /**
      * Refuse le patient de la liste des patients non activé
-     * @param patientId
+     * @param patient
      */
-    const refusePatient = async (patientId: number) => {
-        await api.refusedPatient(patientId);
-        setPatientList((list) => list.filter((p) => p.id !== patientId));
+    const refusePatient = async (patient: Patient) => {
+        await api.refusedPatient(patient.id);
+        setPatientList((list) => list.filter((p) => p.id !== patient.id));
     };
 
     /**
      * Active le patient lorsqu'on a cliqué sur le bouton accepté et met à jour la liste des
      * patient affiché
-     * @param patientId: id du patient à activer
+     * @param patient: patient à activer
      */
-    const activePatient = async (patientId: number) => {
-        await api.activePatient(patientId);
-        setPatientList((list) => list.map((p) => (p.id === patientId
+    const activePatient = async (patient: Patient) => {
+        await api.activePatient(patient.id);
+        setPatientList((list) => list.map((p) => (p.id === patient.id
             ? { ...p, isActive: true } : p)));
+        dispatch(activatePatient(patient));
     };
 
     useEffect(() => {

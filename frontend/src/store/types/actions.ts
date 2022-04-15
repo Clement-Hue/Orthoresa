@@ -17,7 +17,8 @@ export enum RealTimeAction {
 
 export enum CounterAction {
     SET_NEW_PATIENT_LIST = 'SET_NEW_PATIENT_LIST',
-    SET_NEW_RDV_LIST = 'SET_NEW_RDV_LIST'
+    SET_NEW_RDV_LIST = 'SET_NEW_RDV_LIST',
+    ACTIVATE_PATIENT = 'ACTIVATE_PATIENT'
 }
 
 /* auth */
@@ -68,6 +69,12 @@ export interface SetNewRdvListAction {
     payload: RendezVous[]
 }
 
+export interface ActivatePatientAction {
+    type: CounterAction.ACTIVATE_PATIENT
+    payload: Patient
+}
+
 export type CounterActionType = SetNewRdvListAction | SetNewPatientListAction
+    | ActivatePatientAction
 
 export type AppActions = AuthActionType | RealTimeActionType | CounterActionType
