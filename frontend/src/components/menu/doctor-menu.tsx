@@ -12,6 +12,7 @@ const DoctorMenu: React.FC<Props> = ({
     classes, pathname, handleDrawerClose,
 }) => {
     const newPatientList = useSelector((state: AppState) => state.counter.newPatientList);
+    const newRdvList = useSelector((state: AppState) => state.counter.newRdvList);
     return (
         <div>
             <MenuItem
@@ -22,7 +23,7 @@ const DoctorMenu: React.FC<Props> = ({
                 selected={routes.orthoPanel.agenda === pathname}
             >
                 <ListItemIcon>
-                    <Badge badgeContent={0} color="info">
+                    <Badge badgeContent={newRdvList.length} color="info">
                         <DateRange />
                     </Badge>
                 </ListItemIcon>

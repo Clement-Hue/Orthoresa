@@ -12,6 +12,7 @@ import App from 'components/app';
 import io from 'socket.io-client';
 import routes from 'routes';
 import { Patient, SocketEvent } from 'types';
+import { when } from 'jest-when';
 
 jest.mock('api');
 jest.mock('socket.io-client');
@@ -37,6 +38,28 @@ async function renderAddPatientDialog() {
 
 describe('List patient page', () => {
     beforeEach(async () => {
+        const unactivePatient = [
+            {
+                id: 3,
+                firstname: 'Fabrice',
+                lastname: 'Guillet',
+                isActive: false,
+                pseudo: 'Fabrice Guillet',
+                rdvDuration: 1800,
+                email: 'fabrice@hotmail.fr',
+                phoneNumber: '0645851287',
+            },
+            {
+                id: 4,
+                firstname: 'Olivier',
+                lastname: 'Pierre',
+                isActive: false,
+                pseudo: 'Pierre Olivier',
+                rdvDuration: 1800,
+                email: 'olivier@hotmail.fr',
+                phoneNumber: '',
+            },
+        ];
         mockApi.getPatients.mockResolvedValue([
             {
                 id: 1,
@@ -57,17 +80,9 @@ describe('List patient page', () => {
                 rdvDuration: 3200,
                 email: 'valjean@hotmail.fr',
             },
-            {
-                id: 3,
-                firstname: 'Fabrice',
-                lastname: 'Guillet',
-                isActive: false,
-                pseudo: 'Fabrice Guillet',
-                rdvDuration: 1800,
-                email: 'fabrice@hotmail.fr',
-                phoneNumber: '0645851287',
-            },
+            ...unactivePatient,
         ]);
+        when(mockApi.getPatients).calledWith({ isActive: false }).mockReturnValue(unactivePatient);
     });
 
     it('should display patients within lists', async () => {
@@ -165,7 +180,7 @@ describe('List patient page', () => {
         );
         fireEvent.click(await findByRole('tab', { name: /liste des patients en attente/i }));
         socket.socketServer.emit(SocketEvent.NEW_PATIENT, {
-            id: 1,
+            id: 10,
             firstname: 'Philippe',
             lastname: 'Martin',
             isActive: false,
@@ -176,37 +191,13 @@ describe('List patient page', () => {
         } as Patient);
         await waitFor(() => {
             expect(queryByRole('cell', { name: /philippe martin/i })).toBeInTheDocument();
-            expect(queryByRole('tab', { name: /liste des patients en attente 4/i })).toBeInTheDocument();
+            expect(queryByRole('tab', { name: /liste des patients en attente 3/i })).toBeInTheDocument();
         });
     });
-});
 
-describe('Patient list counter', () => {
     it('should show new patient badge to unactive list and remove it when activating', async () => {
         mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
         mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
-        mockApi.getPatients.mockResolvedValue(
-            [
-                {
-                    id: 1,
-                    firstname: 'Pierre',
-                    lastname: 'Olivier',
-                    email: 'pierre@hotmail.fr',
-                    pseudo: 'pierre olivier',
-                    isActive: false,
-                    rdvDuration: 1800,
-                },
-                {
-                    id: 2,
-                    firstname: 'Marc',
-                    lastname: 'Olivier',
-                    email: 'pierre@hotmail.fr',
-                    pseudo: 'marc olivier',
-                    isActive: false,
-                    rdvDuration: 1800,
-                },
-            ],
-        );
         const { queryByRole, getByRole, getAllByRole } = render(
             <MemoryRouter initialEntries={[routes.orthoPanel.listePatient]}>
                 <App />

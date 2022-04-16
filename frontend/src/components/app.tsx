@@ -22,7 +22,7 @@ import {
 import * as actionsAuth from '#actions/auth';
 import { LoadingSpinner } from '#share';
 import { cancelledRdv, newPatient, newRdv } from '#actions/realTime';
-import { setNewPatientList } from '#actions/counter';
+import { setNewPatientList, setNewRdvList } from '#actions/counter';
 
 // importe les modules dynamiquements (split de bundel)
 const AgendaPage = lazy(() => import('./doctor-panel/agenda/agenda'));
@@ -38,9 +38,18 @@ const App = () => {
     const socket = useRef<Socket>();
 
     useEffect(() => {
-        (async function fetchNewPatient() {
+        (async function fetchNewPatientList() {
             const data = await api.getPatients({ isActive: false });
             dispatch(setNewPatientList(data));
+        }());
+    }, [dispatch]);
+
+    useEffect(() => {
+        (async function fetchNewRdvList() {
+            const data = await api.getRdvs(new Date());
+            dispatch(setNewRdvList((data ?? []).filter((rdv) => (
+                !rdv.confirm && rdv.takeBy === 'Patient'
+            ))));
         }());
     }, [dispatch]);
 
@@ -71,6 +80,7 @@ const App = () => {
             socket.current?.off(SocketEvent.CANCELLED_RDV);
         };
     }, [dispatch, role]);
+
     /**
      * Auto-connect au rafraichissement de page.
      */

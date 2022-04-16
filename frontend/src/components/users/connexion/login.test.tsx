@@ -55,7 +55,7 @@ describe('connexion', () => {
         ['doctor', routes.orthoPanel.agenda, 'Doctor' as UserType],
     ])('should connect the %s', async (user, route, role: UserType) => {
         const { getByLabelText, getByRole } = fixture;
-        mockApi.login.mockResolvedValue({ access: 'access', refresh: 'refresh' });
+        mockApi.getTokens.mockResolvedValue({ access: 'access', refresh: 'refresh' });
         mockApi.getRole.mockResolvedValue({ role });
         fireEvent.change(
             getByLabelText(EMAIL_LABEL),
@@ -74,7 +74,7 @@ describe('connexion', () => {
             getByRole('button', { name: CONNEXION }),
         );
         await waitFor(() => {
-            expect(mockApi.login).toHaveBeenCalled();
+            expect(mockApi.getTokens).toHaveBeenCalled();
             expect(history.location.pathname).toEqual(route);
         });
     });
@@ -94,7 +94,7 @@ describe('connexion', () => {
 
     it('should show server error', async () => {
         const { getByLabelText, getByRole, queryByText } = fixture;
-        mockApi.login.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }, { msg: 'Account unable' }));
+        mockApi.getTokens.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }, { msg: 'Account unable' }));
         fireEvent.change(
             getByLabelText(EMAIL_LABEL),
             { target: { value: 'pierre@hotmail.fr' } },

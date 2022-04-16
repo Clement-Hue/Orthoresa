@@ -4,24 +4,24 @@ import axiosAuth from 'components/Axios';
 
 export async function getAbsences(start: Date, end: Date): Promise<Absence[]> {
     return axiosAuth.get(
-        '/api/absences/',
+        '/absences/',
         { params: { start: moment(start).format('YYYY-MM-DD HH:mm'), end: moment(end).format('YYYY-MM-DD HH:mm') } },
     )
         .then((res) => res.data);
 }
 
 export async function updateAbs(id: number, data: UpdateAbsData): Promise<Absence> {
-    return axiosAuth.put(`/api/absences/${id}/`, data).then((res) => res.data);
+    return axiosAuth.put(`/absences/${id}/`, data).then((res) => res.data);
 }
 
 export async function renewAbs(id: number, nbRenew: number): Promise<Absence[]> {
-    return axiosAuth.post(`/api/absences/${id}/renew/`, { times: nbRenew }).then((res) => res.data);
+    return axiosAuth.post(`/absences/${id}/renew/`, { times: nbRenew }).then((res) => res.data);
 }
 
 export async function deleteAbs(id: number) {
-    return axiosAuth.delete(`/api/absences/${id}/`);
+    return axiosAuth.delete(`/absences/${id}/`);
 }
 
 export async function createAbs(data: AddAbsData): Promise<Absence> {
-    return axiosAuth.post('/api/absences/', data).then((res) => res.data);
+    return axiosAuth.post('/absences/', data).then((res) => res.data);
 }

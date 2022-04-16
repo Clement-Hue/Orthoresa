@@ -13,7 +13,7 @@ module.exports = {
         '!src/**/*.d.ts',
         '!src/stories/*',
     ],
-    clearMocks: true,
+    resetMocks: true,
     setupFiles: ['jest-localstorage-mock'],
     setupFilesAfterEnv: [
         '<rootDir>/src/setupTests.ts',

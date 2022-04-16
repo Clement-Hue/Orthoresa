@@ -326,7 +326,7 @@ describe('Agenda rendering and realtime events', () => {
         });
     });
 
-    it('should display the rendez-vous taken by the patient in real time', async () => {
+    it('should add the rendez-vous taken by the patient in real time', async () => {
         const socket = new MockSocketIo();
         mockIo.mockReturnValue(socket as any);
         const addToCalendar = jest.fn();
@@ -352,7 +352,9 @@ describe('Agenda rendering and realtime events', () => {
         );
         await waitFor(() => expect(mockIo).toHaveBeenCalled());
         socket.socketServer.emit(SocketEvent.NEW_RDV, newRdv);
-        await waitFor(() => expect(addToCalendar).toHaveBeenCalledWith([newRdv]));
+        await waitFor(() => {
+            expect(addToCalendar).toHaveBeenCalledWith([newRdv]);
+        });
     });
 
     it('should remove the rendez-vous cancelled by the patient in real time', async () => {
@@ -369,9 +371,10 @@ describe('Agenda rendering and realtime events', () => {
             comment: 'Patient récurrent',
             patient: { pseudo: 'Pierre Ninet', id: 1 },
             confirm: false,
-            takeBy: 'Doctor',
+            takeBy: 'Patient',
             reason: 'empéchement',
         };
+        mockApi.getRdvs.mockResolvedValue([cancelledRdv]);
         render(
             <MemoryRouter
                 initialIndex={0}
@@ -382,6 +385,8 @@ describe('Agenda rendering and realtime events', () => {
         );
         await waitFor(() => expect(mockIo).toHaveBeenCalled());
         socket.socketServer.emit(SocketEvent.CANCELLED_RDV, cancelledRdv);
-        await waitFor(() => expect(removeRdvFromCalendar).toHaveBeenCalledWith(cancelledRdv.id));
+        await waitFor(() => {
+            expect(removeRdvFromCalendar).toHaveBeenCalledWith(cancelledRdv.id);
+        });
     });
 });

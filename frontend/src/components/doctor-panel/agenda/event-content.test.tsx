@@ -26,8 +26,8 @@ describe('Event content dialog', () => {
             title: 'Pierre Ninet',
             extendedProps: {
                 data: {
-                    start: '2021-05-24T10:30',
-                    end: '2021-05-24T11:45',
+                    start: new Date(2021, 4, 24, 10, 30).toISOString(),
+                    end: new Date(2021, 4, 24, 11, 45).toISOString(),
                     id: 1,
                     comment: 'Patient récurrent',
                     patient: { pseudo: 'Pierre Ninet', id: 1 },

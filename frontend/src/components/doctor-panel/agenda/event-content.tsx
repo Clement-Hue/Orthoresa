@@ -7,6 +7,7 @@ import ReactDOM from 'react-dom';
 import { RendezVous } from 'types';
 import { Face, Info } from '@mui/icons-material';
 import moment from 'moment';
+import { isNewRdv } from 'utils';
 
 export const NewChip = styled('div')(({ theme }) => ({
     padding: 2,
@@ -104,7 +105,7 @@ const EventContent: React.FC<Props> = ({ event, timeText }) => {
                     data={data}
                 />
             ) }
-            {!data?.confirm && data?.takeBy === 'Patient' && moment() < moment(data?.end) && (
+            {data && isNewRdv(data) && (
                 <NewChip>
                     Nouveau
                 </NewChip>

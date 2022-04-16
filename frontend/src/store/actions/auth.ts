@@ -44,7 +44,7 @@ export const authLogin = (email: string, password: string) => (
     dispatch: Dispatch<AppActions>,
 ) => new Promise<UserType>((resolve, reject) => {
     dispatch(authStart());
-    api.login({
+    api.getTokens({
         email,
         password,
     }).then(async (data) => {
