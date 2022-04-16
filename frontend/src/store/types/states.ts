@@ -14,6 +14,6 @@ export interface RealTimeState {
 }
 
 export interface CounterState {
-    newRdvList: RendezVous[]
-    newPatientList: Patient[]
+    newRdvList: number[]
+    newPatientList: number[]
 }
