@@ -2,6 +2,10 @@
     cursor: pointer;
 }
 
+body {
+    height: 100%;
+}
+
 .small-text {
   font-size: small;
 }

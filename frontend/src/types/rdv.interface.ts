@@ -21,7 +21,7 @@ export interface RendezVous {
     comment: string
 }
 
-export interface RendezVousCancelledData extends RendezVous {
+export interface CancelledRdvData extends RendezVous {
     reason: string
 }
 

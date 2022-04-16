@@ -26,8 +26,8 @@ describe('Event content dialog', () => {
             title: 'Pierre Ninet',
             extendedProps: {
                 data: {
-                    start: '2021-05-24T10:30',
-                    end: '2021-05-24T11:45',
+                    start: new Date(2021, 4, 24, 10, 30).toISOString(),
+                    end: new Date(2021, 4, 24, 11, 45).toISOString(),
                     id: 1,
                     comment: 'Patient récurrent',
                     patient: { pseudo: 'Pierre Ninet', id: 1 },
@@ -51,6 +51,20 @@ describe('Event content dialog', () => {
         expect(queryByRole('dialog', { name: /pierre ninet/i })).toBeInTheDocument();
         fireEvent.mouseLeave(getByRole('dialog'));
         expect(queryByRole('dialog', { name: /pierre ninet/i })).not.toBeInTheDocument();
+    });
+
+    it('should show the rendez-vous is not confirmed', () => {
+        rdvEvent.extendedProps.data.confirm = false;
+        const { getByText, queryByText } = render(<EventContent event={rdvEvent} timeText="11:00 - 11:30" />);
+        fireEvent.mouseEnter(getByText(/11:00 - 11:30/i));
+        expect(queryByText(/rendez-vous n'est pas confirmé/i)).toBeInTheDocument();
+    });
+
+    it('should not show the rendez-vous is not confirmed', () => {
+        rdvEvent.extendedProps.data.confirm = true;
+        const { getByText, queryByText } = render(<EventContent event={rdvEvent} timeText="11:00 - 11:30" />);
+        fireEvent.mouseEnter(getByText(/11:00 - 11:30/i));
+        expect(queryByText(/rendez-vous n'est pas confirmé/i)).not.toBeInTheDocument();
     });
 
     it('should not display popover on mouse over on absence', () => {

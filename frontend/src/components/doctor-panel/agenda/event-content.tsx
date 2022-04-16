@@ -5,8 +5,8 @@ import {
 } from '@mui/material';
 import ReactDOM from 'react-dom';
 import { RendezVous } from 'types';
-import { Face } from '@mui/icons-material';
-import moment from 'moment';
+import { Face, Info } from '@mui/icons-material';
+import { isNewRdv } from 'utils';
 
 export const NewChip = styled('div')(({ theme }) => ({
     padding: 2,
@@ -58,13 +58,20 @@ const Popover: React.FC<PopoverProps> = ({
                 </Typography>
                 {data.comment && (
                     <>
-                        <Typography sx={{ mt: 2 }} style={{ fontWeight: 'bold' }}>
+                        <Typography sx={{ mt: 1 }} style={{ fontWeight: 'bold' }}>
                             Commentaire:
                         </Typography>
                         <Typography variant="body2">
                             {data.comment}
                         </Typography>
                     </>
+                )}
+                {!data.confirm && (
+                    <Typography component="div" sx={{ mt: 1, fontSize: 10 }}>
+                        <Info fontSize="small" color="info" />
+                        {' '}
+                        Ce rendez-vous n'est pas confirmé
+                    </Typography>
                 )}
             </CardContent>
         </Card>
@@ -97,7 +104,7 @@ const EventContent: React.FC<Props> = ({ event, timeText }) => {
                     data={data}
                 />
             ) }
-            {!data?.confirm && data?.takeBy === 'Patient' && moment() < moment(data?.end) && (
+            {data && isNewRdv(data) && (
                 <NewChip>
                     Nouveau
                 </NewChip>

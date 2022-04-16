@@ -9,7 +9,7 @@ export async function updatePatient(
     options = { partial: false },
 ) {
     const method = options.partial ? 'patch' : 'put';
-    return axiosAuth[method](`/api/patients/${id}/`, data);
+    return axiosAuth[method](`/patients/${id}/`, data);
 }
 
 /* TODO implémenté la fonction archiver en backend */
@@ -23,17 +23,13 @@ export async function refusedPatient(id: number) {
 }
 
 export async function activePatient(id: number) {
-    return axiosAuth.post(`/api/patients/${id}/activate/`);
+    return axiosAuth.post(`/patients/${id}/activate/`);
 }
 
-export async function getPatients(): Promise<Patient[]> {
-    return axiosAuth.get('/api/patients/').then((res) => res.data);
+export async function getPatients({ isActive }: {isActive?: boolean} = {}): Promise<Patient[]> {
+    return axiosAuth.get('/patients', { params: { is_active: isActive } }).then((res) => res.data);
 }
 
 export async function createPatient(data: CreatePatientData): Promise<Patient> {
     return axiosAuth.post('/api/patients/create', data).then((res) => res.data);
-}
-
-export async function getActivatePatient(): Promise<Patient[]> {
-    return axiosAuth.get('/api/patients/?is_active=true').then((res) => res.data);
 }

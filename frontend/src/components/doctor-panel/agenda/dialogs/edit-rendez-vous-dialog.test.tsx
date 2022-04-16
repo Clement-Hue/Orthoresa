@@ -1,11 +1,11 @@
 import React from 'react';
-import { mockServError, render } from 'test-utils';
+import { createTestStore, mockServError, render } from 'test-utils';
 import EditRendezVousDialog from 'components/doctor-panel/agenda/dialogs/edit-rendez-vous-dialog';
 import { RendezVous } from 'types';
 import { fireEvent, waitFor, within } from '@testing-library/react';
 import { mocked } from 'jest-mock';
 import * as api from 'api';
-import { messages } from 'utils';
+import { isNewRdv, messages } from 'utils';
 import moment from 'moment';
 
 jest.mock('api');
@@ -25,14 +25,14 @@ const rdvData: RendezVous = {
     takeBy: 'Doctor',
 };
 
-function renderDialog({ rdv = rdvData } = {}) {
+function renderDialog({ rdv = rdvData, store = createTestStore() } = {}) {
     return render(<EditRendezVousDialog
         open
         onClose={handleClose}
         rdv={rdv}
         onRdvUpdated={handleModifiedRdv}
         onRdvDeleted={handleDeletedRdv}
-    />);
+    />, { store });
 }
 
 describe('Edit rendez-vous dialog', () => {
@@ -219,6 +219,82 @@ describe('Edit rendez-vous dialog', () => {
         fireEvent.click(confirmDialog.getByRole('button', { name: /annuler/i }));
         await waitFor(() => {
             expect(queryByRole('dialog', { name: /Ëtes-vous sûr de vouloir/i })).not.toBeInTheDocument();
+        });
+    });
+});
+
+describe('Update list new rdv', () => {
+    beforeEach(() => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date(2021, 3, 10));
+    });
+
+    afterEach(() => {
+        jest.runOnlyPendingTimers();
+        jest.useRealTimers();
+    });
+
+    it('should remove the rdv form the list of new rdv when confirming', async () => {
+        const rdv: RendezVous = { ...rdvData, confirm: false, takeBy: 'Patient' };
+        const store = createTestStore({
+            counter: { newPatientList: [], newRdvList: [rdv] },
+        });
+        mockApi.updateRdv.mockResolvedValue({ ...rdv, confirm: true });
+        const { getByLabelText, getByRole } = renderDialog({ rdv, store });
+        fireEvent.click(getByLabelText(/confirmer le rendez-vous/i));
+        fireEvent.click(getByRole('button', { name: /valider/i }));
+        await waitFor(() => expect(handleClose).toHaveBeenCalled());
+        expect(store.getState().counter.newRdvList).toEqual([]);
+    });
+
+    it('should remove the rdv form the list of new rdv when the date is before today', async () => {
+        const start = '2021-01-24T09:00';
+        const end = '2021-01-24T09:30';
+        const rdv: RendezVous = { ...rdvData, confirm: false, takeBy: 'Patient' };
+        const store = createTestStore({
+            counter: { newPatientList: [], newRdvList: [rdv] },
+        });
+        mockApi.updateRdv.mockResolvedValue({ ...rdv, start, end });
+        const { getByLabelText, getByRole } = renderDialog({ rdv, store });
+        fireEvent.change(
+            getByLabelText(/date et heure de début/i),
+            { target: { value: start } },
+        );
+        fireEvent.change(
+            getByLabelText(/date et heure de fin/i),
+            { target: { value: end } },
+        );
+        fireEvent.click(getByRole('button', { name: /valider/i }));
+        await waitFor(() => expect(handleClose).toHaveBeenCalled());
+        expect(store.getState().counter.newRdvList).toEqual([]);
+    });
+
+    it('should not remove the rdv form the list of new rdv if not confirming', async () => {
+        const rdv: RendezVous = { ...rdvData, confirm: false, takeBy: 'Patient' };
+        const comment = 'Patient intéressant';
+        const store = createTestStore({
+            counter: { newPatientList: [], newRdvList: [rdv] },
+        });
+        mockApi.updateRdv.mockResolvedValue({ ...rdv, comment });
+        const { getByLabelText, getByRole } = renderDialog({ rdv, store });
+        fireEvent.change(
+            getByLabelText(/commentaire/i),
+            { target: { value: comment } },
+        );
+        fireEvent.click(getByRole('button', { name: /valider/i }));
+        await waitFor(() => expect(handleClose).toHaveBeenCalled());
+        expect(store.getState().counter.newRdvList).toEqual([rdv]);
+    });
+
+    it('should remove the rdv from the list of new rdv if deleting', async () => {
+        const rdv: RendezVous = { ...rdvData, confirm: false, takeBy: 'Patient' };
+        const store = createTestStore({
+            counter: { newPatientList: [], newRdvList: [rdv] },
+        });
+        const { getByRole } = renderDialog({ rdv, store });
+        fireEvent.click(getByRole('button', { name: /supprimer/i }));
+        await waitFor(() => {
+            expect(store.getState().counter.newRdvList).toEqual([]);
         });
     });
 });

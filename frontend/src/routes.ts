@@ -12,7 +12,7 @@ const routes = {
     resetPassword: '/reset-password/:token',
     cgu: '/condition-general-utilisation',
     mentionLegal: '/mention-legal',
-    confidentialite: '/politique-confidentialité',
+    confidentialite: '/politique-confidentialite',
 };
 
 export default routes;

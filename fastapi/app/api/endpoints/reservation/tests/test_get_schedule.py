@@ -22,7 +22,7 @@ def test_get_basic_schedule_list(auth_client):
     assert res.status_code == 200
     schedules = []
     date = datetime(2022, 1, 2, tzinfo=timezone.utc)
-    while date < datetime(2022, 1, 8, tzinfo=timezone.utc):
+    while date <= datetime(2022, 1, 8, tzinfo=timezone.utc):
         if date.weekday() != 6:
             schedules += [(date.replace(hour=8) + timedelta(minutes=30 * i)).isoformat() for i in
                           chain(range(6), range(10, 18))]
@@ -38,7 +38,7 @@ def test_with_no_break(auth_client):
     assert res.status_code == 200
     schedules = []
     date = datetime(2022, 1, 2, tzinfo=timezone.utc)
-    while date < datetime(2022, 1, 8, tzinfo=timezone.utc):
+    while date <= datetime(2022, 1, 8, tzinfo=timezone.utc):
         if date.weekday() not in [0, 6]:
             schedules += [(date.replace(hour=8) + timedelta(minutes=30 * i)).isoformat() for i in
                           chain(range(6), range(10, 18))]
@@ -60,7 +60,7 @@ def test_get_schedule_with_deactivate_day(auth_client):
     assert res.status_code == 200
     schedules = []
     date = datetime(2022, 2, 2, tzinfo=timezone.utc)
-    while date < datetime(2022, 2, 8, tzinfo=timezone.utc):
+    while date <= datetime(2022, 2, 8, tzinfo=timezone.utc):
         if date.weekday() not in [6, 3]:
             if date.weekday() == 2:
                 schedules += [(date.replace(hour=9) + timedelta(minutes=30 * i)).isoformat() for i in
@@ -87,7 +87,7 @@ def test_rdv_duration_taking_in_account(auth_client):
     res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
-    while date < datetime(2022, 1, 12, tzinfo=timezone.utc):
+    while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
         if date.weekday() != 6:
             schedules += [(date.replace(hour=8) + timedelta(minutes=30 * i)).isoformat() for i in
                           chain(range(5), range(10, 17))]
@@ -105,7 +105,7 @@ def test_with_events(auth_client):
     res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
-    while date < datetime(2022, 1, 12, tzinfo=timezone.utc):
+    while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
         if date == datetime(2022, 1, 7, tzinfo=timezone.utc):
             schedules += [date.replace(hour=8).isoformat(), date.replace(hour=8, minute=30).isoformat(),
                           date.replace(hour=9, minute=45).isoformat() , date.replace(hour=10, minute=15).isoformat(),
@@ -128,7 +128,7 @@ def test_with_2_event_in_a_row(auth_client):
     res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
-    while date < datetime(2022, 1, 12, tzinfo=timezone.utc):
+    while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
         if date == datetime(2022, 1, 7, tzinfo=timezone.utc):
             schedules += [date.replace(hour=8).isoformat(),
                           date.replace(hour=9, minute=45).isoformat() , date.replace(hour=10, minute=15).isoformat(), date.replace(hour=13).isoformat(),
@@ -151,7 +151,7 @@ def test_with_2_event_in_a_row_reversed(auth_client):
     res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
-    while date < datetime(2022, 1, 12, tzinfo=timezone.utc):
+    while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
         if date == datetime(2022, 1, 7, tzinfo=timezone.utc):
             schedules += [date.replace(hour=8).isoformat(),
                           date.replace(hour=9, minute=45).isoformat() , date.replace(hour=10, minute=15).isoformat(), date.replace(hour=13).isoformat(),
@@ -174,7 +174,7 @@ def test_with_event_around_break(auth_client):
     res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
-    while date < datetime(2022, 1, 12, tzinfo=timezone.utc):
+    while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
         if date == datetime(2022, 1, 7, tzinfo=timezone.utc):
             schedules += [(date.replace(hour=8) + timedelta(minutes=30 * i)).isoformat() for i in
                           range(5)] + [(date.replace(hour=13, minute=15) + timedelta(minutes=30*i)).isoformat() for i in range(7)]
@@ -192,7 +192,7 @@ def test_end_break(auth_client):
     res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
-    while date < datetime(2022, 1, 12, tzinfo=timezone.utc):
+    while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
         if date.weekday() == 0:
             schedules += [(date.replace(hour=8) + timedelta(minutes=30 * i)).isoformat() for i in
                           range(7)]

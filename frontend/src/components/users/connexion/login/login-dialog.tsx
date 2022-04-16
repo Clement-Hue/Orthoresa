@@ -33,9 +33,9 @@ const LoginDialog: React.FC<Props> = ({
     );
 
     const onSubmit = async ({ email, password }: typeof initValues) => {
-        const isDoctor = await authLogin(email, password);
-        if (isDoctor) navigate(routes.orthoPanel.agenda);
-        else navigate(routes.rendezVous);
+        const role = await authLogin(email, password);
+        if (role === 'Doctor') navigate(routes.orthoPanel.agenda);
+        else if (role === 'Patient') navigate(routes.rendezVous);
     };
 
     return (

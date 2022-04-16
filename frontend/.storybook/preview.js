@@ -1,6 +1,8 @@
 import theme from '../src/theme';
 import { ThemeProvider } from "@mui/material";
 import withMock from "storybook-addon-mock";
+import myStore from '../src/store';
+import { Provider } from 'react-redux';
 
 export const parameters = {
   actions: { argTypesRegex: "^on[A-Z].*" },
@@ -15,9 +17,11 @@ export const parameters = {
 
 export const decorators = [
   (Story) => (
-      <ThemeProvider theme={theme}>
-        {Story()}
-      </ThemeProvider>
+      <Provider store={myStore}>
+        <ThemeProvider theme={theme}>
+          {Story()}
+        </ThemeProvider>
+      </Provider>
   ),
     withMock
 ];

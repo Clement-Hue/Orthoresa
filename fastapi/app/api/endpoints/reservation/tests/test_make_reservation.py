@@ -96,7 +96,7 @@ def test_make_reservation_notification(auth_client, db: DBTest, mocker: MockerFi
     assert emit.call_args.args[1] ==  {
         "id": rdv.id, "start": start.isoformat(),
         "end": (start + patient.details.rdv_duration).isoformat(),
-        "confirm": False, "take_by": UserType.Patient,
+        "confirm": False, "takeBy": UserType.Patient,
         "comment": "",
         "patient": {
             "id": patient.id,

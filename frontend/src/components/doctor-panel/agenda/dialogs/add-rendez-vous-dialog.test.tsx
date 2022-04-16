@@ -9,6 +9,7 @@ import * as api from 'api';
 import { messages } from 'utils';
 import { RendezVous } from 'types';
 import moment from 'moment';
+import { when } from 'jest-when';
 
 jest.mock('api');
 const mockApi = mocked(api);
@@ -44,7 +45,7 @@ async function renderDialog({ start = '2017-05-24T10:30', end = '2017-05-24T11:4
 
 describe('Add rendez-vous dialog', () => {
     beforeEach(() => {
-        mockApi.getActivatePatient.mockResolvedValue([
+        when(mockApi.getPatients).calledWith({ isActive: true }).mockReturnValue([
             {
                 id: 1,
                 firstname: 'Pierre',

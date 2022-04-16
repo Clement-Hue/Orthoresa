@@ -1,7 +1,9 @@
 from datetime import datetime, timezone, timedelta
 from typing import List
 
-from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput
+from fastapi.encoders import jsonable_encoder
+
+from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput, CancelledRendezVousOutput
 from app.api.sockets import sio
 from app.core import event_bus
 from app.core.email import email_service
@@ -70,15 +72,13 @@ def send_rdv_cancelled_mail(e: RdvCancelled):
 
 @event_bus.async_handler(events=RdvTaken)
 async def notification_rdv_taken(e: RdvTaken):
-    await sio.emit("new_rdv", {**RendezVousOutput.serialize(e.rdv).dict(),
-                               "start": e.rdv.period.start.isoformat(),
-                               "end": e.rdv.period.end.isoformat()} , room=e.doctor.id)
+    await sio.emit("new_rdv", jsonable_encoder(RendezVousOutput.serialize(e.rdv)), room=e.doctor.id)
 
 @event_bus.async_handler(events=RdvCancelled)
 async def notification_rdv_cancelled(e: RdvCancelled):
-    await sio.emit("cancelled_rdv", {**RendezVousOutput.serialize(e.rdv).dict(), "reason": e.reason,
-                                     "start": e.rdv.period.start.isoformat(),
-                                     "end": e.rdv.period.end.isoformat()}, room=e.doctor.id)
+    data = CancelledRendezVousOutput.serialize(e.rdv)
+    data.reason = e.reason
+    await sio.emit("cancelled_rdv", jsonable_encoder(data), room=e.doctor.id)
 
 
 @celery.task()

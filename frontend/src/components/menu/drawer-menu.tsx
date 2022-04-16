@@ -102,10 +102,7 @@ const DrawerMenu: React.FC<{}> = () => {
     const navigate = useNavigate();
     const theme = useTheme();
     const { pathname } = useLocation();
-    const isAuthenticated = useSelector((state: AppState) => state.authReducer.isAuthenticated);
-    const isDoctor = useSelector((state: AppState) => state.authReducer.isDoctor);
-    const newPatient = useSelector((state: AppState) => state.alerteReducer.newPatient);
-    const newRdv = useSelector((state: AppState) => state.alerteReducer.newRdv);
+    const role = useSelector((state: AppState) => state.auth.role);
     const classes = useStyles();
     const dispatch = useAppDispatch();
     const logout = () => dispatch(actionsAuth.logout());
@@ -142,7 +139,7 @@ const DrawerMenu: React.FC<{}> = () => {
                     <Typography className={classes.orthoresa} noWrap>
                         Orthoresa
                     </Typography>
-                    {isAuthenticated ? (
+                    {role !== null ? (
                         <Button
                             variant="contained"
                             className={classes.button}
@@ -170,7 +167,7 @@ const DrawerMenu: React.FC<{}> = () => {
                     </IconButton>
                 </div>
                 <MenuList>
-                    {!isAuthenticated ? (
+                    {!role ? (
                         <MenuItem
                             className={classes.menuItem}
                             onClick={closeDrawer}
@@ -187,12 +184,10 @@ const DrawerMenu: React.FC<{}> = () => {
                         : (
                             <div>
                                 <Divider />
-                                {isDoctor
+                                {role === 'Doctor'
                                     ? (
                                         <DoctorMenu
                                             pathname={pathname}
-                                            newPatient={newPatient}
-                                            newRdv={newRdv}
                                             classes={classes}
                                             handleDrawerClose={closeDrawer}
                                         />

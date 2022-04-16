@@ -11,7 +11,7 @@ from email.message import EmailMessage
 from settings import settings
 
 
-def datetime_format(value: datetime, format="%d/%m/%y à %H:%M"):
+def datetime_format(value: datetime, format="%d/%m/%Y à %Hh%M"):
     value = value.astimezone(ZoneInfo("Europe/Paris"))
     return value.strftime(format)
 

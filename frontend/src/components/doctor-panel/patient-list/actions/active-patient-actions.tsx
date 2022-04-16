@@ -7,7 +7,7 @@ const ActivePatientActions: React.FC<Props> = (
 ) => {
     const [showConfirm, setShowConfirm] = useState(false);
     const handleConfirm = () => {
-        onArchived(patient.id);
+        onArchived(patient);
         setShowConfirm(false);
     };
     return (
@@ -33,7 +33,7 @@ const ActivePatientActions: React.FC<Props> = (
 
 interface Props {
     patient: Patient
-    onArchived: (id: number) => void
+    onArchived: (patient: Patient) => void
 }
 
 export default ActivePatientActions;

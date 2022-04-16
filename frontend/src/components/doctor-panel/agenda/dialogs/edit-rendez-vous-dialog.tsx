@@ -11,9 +11,11 @@ import RenewField from 'components/doctor-panel/agenda/dialogs/fields/renew-fiel
 import { RendezVous } from 'types';
 import { Warning } from '@mui/icons-material';
 import moment from 'moment';
+import { useAppDispatch } from 'store';
 import {
     FormButton, Button, FormGlobalError, TextField, CancelButton, ConfirmDialog,
 } from '#share';
+import { updateRdv, deleteRdv as deleteRdvAction } from '#actions/counter';
 
 const schema = Yup.object().shape({
     start: Yup.string().required(),
@@ -30,6 +32,7 @@ const EditRendezVousDialog: React.FC<Props> = ({
 }) => {
     const [showConfirmDeletion, setShowConfirmDeletion] = useState(false);
     const [deletionReason, setDeletionReason] = useState('');
+    const dispatch = useAppDispatch();
     const initValues = {
         start: moment(rdv.start).format('YYYY-MM-DDTHH:mm'),
         end: moment(rdv.end).format('YYYY-MM-DDTHH:mm'),
@@ -40,24 +43,27 @@ const EditRendezVousDialog: React.FC<Props> = ({
     };
 
     const handleSubmit = async ({
-        renew, start, end, ...data
+        renew, start, end, confirm, ...data
     }: typeof initValues) => {
         let listRenewedRdv: RendezVous[] = [];
         const rdvChanged = await api.updateRdv(rdv.id, {
             start: new Date(start),
             end: new Date(end),
+            confirm,
             ...data,
         });
         if (renew) {
             listRenewedRdv = await api.renewRdv(rdvChanged.id, Number(renew));
         }
         onRdvUpdated?.(rdvChanged, listRenewedRdv);
+        dispatch(updateRdv(rdvChanged));
         onClose?.();
     };
 
     const deleteRdv = async (reason = '') => {
         await api.deleteRdv(rdv.id, reason);
         onRdvDeleted?.(rdv.id);
+        dispatch(deleteRdvAction(rdv));
         onClose?.();
     };
 

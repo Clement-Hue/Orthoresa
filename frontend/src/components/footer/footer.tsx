@@ -1,50 +1,42 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-    AppBar, Toolbar,
-} from '@mui/material';
 import routes from 'routes';
-import { withStyles } from '@mui/styles';
+import { makeStyles } from '@mui/styles';
+import { Theme } from '@mui/material/styles';
 
-const styles = () => ({
-    appBar: {
-        top: 'auto',
+const useStyles = makeStyles((theme: Theme) => ({
+    footer: {
+        position: 'fixed',
+        zIndex: 1100,
+        display: 'flex',
+        alignItems: 'center',
         bottom: 0,
-        backgroundColor: '#FF7F50',
-        marginTop: '10px',
-    },
-    toolbar: {
-        minHeight: '20px',
-    },
-    grow: {
-        flexGrow: 1,
+        gap: 20,
+        width: '100%',
+        height: 20,
+        backgroundColor: theme.palette.primary.main,
     },
     link: {
         fontSize: 12,
-        margin: '0 10px',
-        color: '#160b03',
+        color: 'black',
         '&:hover': {
-            color: '#f5d4bc',
-            textDecoration: 'none',
+            color: 'white',
         },
     },
-});
+}));
 
-const Footer: React.FC<Props> = ({ classes }) => (
-    <AppBar position="fixed" color="primary" className={classes.appBar}>
-        <Toolbar className={classes.toolbar} variant="dense">
-            <div className={classes.grow} />
+const Footer: React.FC<{}> = () => {
+    const classes = useStyles();
+    return (
+        <div className={classes.footer}>
+            <div style={{ flexGrow: 1 }} />
             <Link className={classes.link} to={routes.mentionLegal}>Mentions légales</Link>
             <Link className={classes.link} to={routes.cgu}>Condition d'utilisation</Link>
             <Link className={classes.link} to={routes.confidentialite}>
                 Politique de confidentialité
             </Link>
-        </Toolbar>
-    </AppBar>
-);
+        </div>
+    );
+};
 
-interface Props {
-    classes: { [key:string] : string},
-}
-
-export default withStyles(styles)(Footer);
+export default Footer;

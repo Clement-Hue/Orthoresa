@@ -1,3 +1,4 @@
+from fastapi.encoders import jsonable_encoder
 from app.api.endpoints.user.patient.schemas import PatientOutput
 from app.api.sockets import sio
 from app.core import event_bus
@@ -41,5 +42,4 @@ def send_created_patient_mail(e: PatientCreated):
 
 @event_bus.async_handler(events=PatientRegistered)
 async def notification_patient_registered(e: PatientRegistered):
-    await sio.emit("new_patient", {**PatientOutput.serialize(e.patient).dict(),
-                                   "rdv_duration": e.patient.details.rdv_duration.total_seconds()}, room=e.doctor.id)
+    await sio.emit("new_patient", jsonable_encoder(PatientOutput.serialize(e.patient)) , room=e.doctor.id)

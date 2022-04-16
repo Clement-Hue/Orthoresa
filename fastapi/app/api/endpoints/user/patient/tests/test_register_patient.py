@@ -46,8 +46,8 @@ def test_notif_new_patient(client, db: DBTest, mocker: MockerFixture):
     assert emit.call_args.args[0] == 'new_patient'
     assert emit.call_args.args[1] ==  {
         "firstname": "Emmanuel", "lastname": "Pierre",
-        "phone_number": "", "email": "pierre@hotmail.fr", "is_active": False,
-        "id": pat.id, "rdv_duration": 1800, "pseudo": "Emmanuel Pierre"
+        "phoneNumber": "", "email": "pierre@hotmail.fr", "isActive": False,
+        "id": pat.id, "rdvDuration": 1800, "pseudo": "Emmanuel Pierre"
     }
     assert emit.call_args.kwargs['room'] == doctor.id
     assert res.status_code == 201

@@ -6,7 +6,7 @@ const StackWrapper = styled('div')({
     display: 'flex',
     flexDirection: 'column',
     gap: 10,
-    zIndex: 100,
+    zIndex: 1300,
     bottom: 50,
     left: 10,
     position: 'fixed',

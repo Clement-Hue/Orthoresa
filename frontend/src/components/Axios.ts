@@ -7,7 +7,7 @@ import * as actions from '#actions/auth';
 
 const axiosAuth = axios.create({
     withCredentials: true,
-    baseURL: process.env.REACT_APP_BASE_URL,
+    baseURL: `${process.env.REACT_APP_BASE_URL}/api`,
 });
 
 /**

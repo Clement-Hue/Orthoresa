@@ -29,18 +29,18 @@ describe('test account page', () => {
             firstname: 'Pierre',
             phoneNumber: '0647524585',
         };
-        history = createMemoryHistory({ initialEntries: [routes.account] });
+        history = createMemoryHistory();
         mockApi.getUserInfo.mockResolvedValue({ ...data, isActive: true, id: 1 });
         mockApi.updateUser.mockImplementation((args) => Promise.resolve(
             { ...args, isActive: true, id: 1 },
         ));
         fixture = render(
             <ThemeProvider theme={createTheme()}>
-                <Router location={routes.account} navigator={history}>
-                    <AlertSnackbarProvder>
+                <AlertSnackbarProvder>
+                    <Router location={routes.account} navigator={history}>
                         <ComptePage />
-                    </AlertSnackbarProvder>
-                </Router>
+                    </Router>
+                </AlertSnackbarProvder>
             </ThemeProvider>,
         );
         await waitFor(() => {

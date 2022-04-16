@@ -1,27 +1,29 @@
 import React from 'react';
-import { render } from 'test-utils';
+import { MockSocketIo, render } from 'test-utils';
 import { mocked } from 'jest-mock';
 import * as api from 'api';
-import Agenda, {
-    getAbsences, makeBusinessHours,
-    getRendezVous,
-    handleAddedAbs,
-    handleAddedRdv, handleDeletedAbs, handleDeletedRdv, handleUpdatedAbs, handleUpdatedRdv,
-} from 'components/doctor-panel/agenda/agenda';
+import Agenda from 'components/doctor-panel/agenda/agenda';
 import {
-    Absence, Day, RendezVous,
+    Absence, CancelledRdvData, Day, RendezVous, SocketEvent,
 } from 'types';
 import { CalendarApi, EventInput } from '@fullcalendar/core';
 import theme from 'theme';
 import { waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import App from 'components/app';
+import io from 'socket.io-client';
+import routes from 'routes';
+import * as utils from './utils';
 
-jest.mock('api');
-const mockApi = mocked(api);
 const calendarApi = {
     addEvent: jest.fn(),
     getEvents: jest.fn(),
     getEventById: jest.fn(),
 } as unknown as CalendarApi;
+jest.mock('api');
+jest.mock('socket.io-client');
+const mockApi = mocked(api);
+const mockIo = mocked(io);
 
 const rdvList: RendezVous[] = [
     {
@@ -115,20 +117,10 @@ const days: Day[] = [
     },
 ];
 
-describe('Agenda page', () => {
-    it('should render the agenda with spinner during business hours fetching', async () => {
-        mockApi.getDoctorSetting.mockResolvedValue({ nbOpenWeek: 1, days });
-        mockApi.getRdvs.mockResolvedValue([]);
-        mockApi.getAbsences.mockResolvedValue([]);
-        const { queryByRole } = render(<Agenda />);
-        await waitFor(() => {
-            expect(queryByRole('progressbar')).toBeInTheDocument();
-        });
-    });
-
+describe('Agenda utils', () => {
     it('should get all absences', async () => {
         mockApi.getAbsences.mockResolvedValue(absList);
-        const events = await getAbsences(new Date(2022, 1, 1), new Date(2022, 2, 1));
+        const events = await utils.getAbsenceEvents(new Date(2022, 1, 1), new Date(2022, 2, 1));
         expect(events).toEqual([
             {
                 id: `abs_${absList[0].id}`,
@@ -149,7 +141,7 @@ describe('Agenda page', () => {
 
     it('should get all rendez-vous', async () => {
         mockApi.getRdvs.mockResolvedValue(rdvList);
-        const events = await getRendezVous(theme)(
+        const events = await utils.getRendezVousEvents(theme)(
             new Date(2022, 1, 1),
             new Date(2022, 2, 1),
         );
@@ -177,7 +169,7 @@ describe('Agenda page', () => {
     });
 
     it('should add the added absence to the calendar', () => {
-        handleAddedAbs(calendarApi)(absList);
+        utils.addAbsToCalendar(calendarApi)(absList);
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
             id: `abs_${absList[0].id}`,
             title: absList[0].reason,
@@ -195,7 +187,7 @@ describe('Agenda page', () => {
     });
 
     it('should add the added rendez-vous to the calendar', () => {
-        handleAddedRdv(calendarApi, theme)(rdvList);
+        utils.addRdvToCalendar(calendarApi, theme)(rdvList);
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
             id: `rdv_${rdvList[0].id}`,
             title: rdvList[0].patient.pseudo,
@@ -229,7 +221,7 @@ describe('Agenda page', () => {
         };
         (calendarApi.getEventById as unknown as jest.Mock).mockImplementation((id) => (
             `abs_${updatedAbs.id}` === id ? absEvent : null));
-        handleUpdatedAbs(calendarApi)(updatedAbs, renewedAbs);
+        utils.updateAbsOnCalendar(calendarApi)(updatedAbs, renewedAbs);
         expect(absEvent.setDates).toHaveBeenCalledWith(updatedAbs.start, updatedAbs.end);
         expect(absEvent.setProp).toHaveBeenCalledWith('title', updatedAbs.reason);
         expect(absEvent.setExtendedProp).toHaveBeenCalledWith('data', updatedAbs);
@@ -255,7 +247,7 @@ describe('Agenda page', () => {
         };
         (calendarApi.getEventById as unknown as jest.Mock).mockImplementation((id) => (
             `rdv_${updatedRdv.id}` === id ? rdvEvent : null));
-        handleUpdatedRdv(calendarApi, theme)(updatedRdv, renewedRdv);
+        utils.updateRdvOnCalendar(calendarApi, theme)(updatedRdv, renewedRdv);
         expect(rdvEvent.setDates).toHaveBeenCalledWith(updatedRdv.start, updatedRdv.end);
         expect(rdvEvent.setProp).toHaveBeenCalledWith('title', updatedRdv.patient.pseudo);
         expect(rdvEvent.setProp).toHaveBeenCalledWith('backgroundColor', theme.palette.events.confirmedRdv);
@@ -279,7 +271,7 @@ describe('Agenda page', () => {
         };
         (calendarApi.getEventById as unknown as jest.Mock).mockImplementation((id) => (
             `rdv_${rdvList[0].id}` === id ? rdvEvent : null));
-        handleDeletedRdv(calendarApi)(rdvList[0].id);
+        utils.removeRdvFromCalendar(calendarApi)(rdvList[0].id);
         expect(rdvEvent.remove).toHaveBeenCalled();
     });
 
@@ -292,7 +284,7 @@ describe('Agenda page', () => {
         };
         (calendarApi.getEventById as unknown as jest.Mock).mockImplementation((id) => (
             `abs_${absList[0].id}` === id ? absEvent : null));
-        handleDeletedAbs(calendarApi)(absList[0].id);
+        utils.removeAbsFromCalendar(calendarApi)(absList[0].id);
         expect(absEvent.remove).toHaveBeenCalled();
     });
 
@@ -309,7 +301,7 @@ describe('Agenda page', () => {
                 endTime: days[i].end,
             },
         ]);
-        const hours = makeBusinessHours(days);
+        const hours = utils.makeBusinessHours(days);
         expect(hours).toEqual([
             ...getDayBusiness(0),
             ...getDayBusiness(1),
@@ -317,5 +309,84 @@ describe('Agenda page', () => {
             ...getDayBusiness(4),
             ...getDayBusiness(5),
         ]);
+    });
+});
+
+describe('Agenda rendering and realtime events', () => {
+    beforeEach(() => {
+        mockApi.getDoctorSetting.mockResolvedValue({ nbOpenWeek: 1, days });
+        mockApi.getRdvs.mockResolvedValue([]);
+        mockApi.getAbsences.mockResolvedValue([]);
+    });
+
+    it('should render the agenda with spinner during business hours fetching', async () => {
+        const { queryByRole } = render(<Agenda />);
+        await waitFor(() => {
+            expect(queryByRole('progressbar')).toBeInTheDocument();
+        });
+    });
+
+    it('should add the rendez-vous taken by the patient in real time', async () => {
+        const socket = new MockSocketIo();
+        mockIo.mockReturnValue(socket as any);
+        const addToCalendar = jest.fn();
+        jest.spyOn(utils, 'addRdvToCalendar').mockReturnValue(addToCalendar);
+        mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
+        mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
+        const newRdv: RendezVous = {
+            start: new Date(2022, 5, 24, 10, 30).toISOString(),
+            end: new Date(2022, 5, 24, 11, 30).toISOString(),
+            id: 1,
+            comment: 'Patient récurrent',
+            patient: { pseudo: 'Pierre Ninet', id: 1 },
+            confirm: false,
+            takeBy: 'Doctor',
+        };
+        render(
+            <MemoryRouter
+                initialIndex={0}
+                initialEntries={[routes.orthoPanel.agenda]}
+            >
+                <App />
+            </MemoryRouter>,
+        );
+        await waitFor(() => expect(mockIo).toHaveBeenCalled());
+        socket.socketServer.emit(SocketEvent.NEW_RDV, newRdv);
+        await waitFor(() => {
+            expect(addToCalendar).toHaveBeenCalledWith([newRdv]);
+        });
+    });
+
+    it('should remove the rendez-vous cancelled by the patient in real time', async () => {
+        const socket = new MockSocketIo();
+        mockIo.mockReturnValue(socket as any);
+        const removeRdvFromCalendar = jest.fn();
+        jest.spyOn(utils, 'removeRdvFromCalendar').mockReturnValue(removeRdvFromCalendar);
+        mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
+        mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
+        const cancelledRdv: CancelledRdvData = {
+            start: new Date(2022, 5, 24, 10, 30).toISOString(),
+            end: new Date(2022, 5, 24, 11, 30).toISOString(),
+            id: 10,
+            comment: 'Patient récurrent',
+            patient: { pseudo: 'Pierre Ninet', id: 1 },
+            confirm: false,
+            takeBy: 'Patient',
+            reason: 'empéchement',
+        };
+        mockApi.getRdvs.mockResolvedValue([cancelledRdv]);
+        render(
+            <MemoryRouter
+                initialIndex={0}
+                initialEntries={[routes.orthoPanel.agenda]}
+            >
+                <App />
+            </MemoryRouter>,
+        );
+        await waitFor(() => expect(mockIo).toHaveBeenCalled());
+        socket.socketServer.emit(SocketEvent.CANCELLED_RDV, cancelledRdv);
+        await waitFor(() => {
+            expect(removeRdvFromCalendar).toHaveBeenCalledWith(cancelledRdv.id);
+        });
     });
 });
