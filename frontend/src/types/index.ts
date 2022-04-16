@@ -3,6 +3,7 @@ export * from './rdv.interface';
 export * from './user.interface';
 export * from 'types/doctor-setting.interface';
 export * from './patient.interface';
+export * from './event.interface';
 export { default as SocketEvent } from './socket-event';
 
 export type ChangeEvent = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;

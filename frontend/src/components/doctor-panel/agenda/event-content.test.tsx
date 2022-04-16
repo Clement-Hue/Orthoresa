@@ -7,9 +7,12 @@ describe('Event content dialog', () => {
     let absEvent: any;
     let rdvEvent: any;
 
-    beforeEach(() => {
+    beforeAll(() => {
         jest.useFakeTimers();
         jest.setSystemTime(new Date(2021, 4, 1));
+    });
+
+    beforeEach(() => {
         absEvent = {
             title: '',
             extendedProps: {
@@ -39,7 +42,7 @@ describe('Event content dialog', () => {
         };
     });
 
-    afterEach(() => {
+    afterAll(() => {
         jest.runOnlyPendingTimers();
         jest.useRealTimers();
     });

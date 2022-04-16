@@ -47,9 +47,7 @@ const App = () => {
     useEffect(() => {
         (async function fetchNewRdvList() {
             const data = await api.getRdvs(new Date());
-            dispatch(setNewRdvList((data ?? []).filter((rdv) => (
-                !rdv.confirm && rdv.takeBy === 'Patient'
-            ))));
+            dispatch(setNewRdvList(data));
         }());
     }, [dispatch]);
 

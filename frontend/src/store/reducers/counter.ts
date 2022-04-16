@@ -7,10 +7,22 @@ const initialState: CounterState = {
     newRdvList: [],
 };
 
+/**
+ * Add an element to a list if the element doesn't already exist in the list
+ * @param array list of event
+ * @param el event which has an id
+ */
+function addToListIfNotExist(array: any[], el: any) {
+    if (!array.some((e) => e.id === el.id)) {
+        return [...array, el];
+    }
+    return array;
+}
+
 // eslint-disable-next-line default-param-last
 const counterReducer = (state = initialState, actions: AppActions): CounterState => {
     if (actions.type === CounterAction.SET_NEW_RDV_LIST) {
-        return { ...state, newRdvList: actions.payload };
+        return { ...state, newRdvList: actions.payload.filter((rdv) => isNewRdv(rdv)) };
     }
     if (actions.type === CounterAction.SET_NEW_PATIENT_LIST) {
         return { ...state, newPatientList: actions.payload };
@@ -24,12 +36,14 @@ const counterReducer = (state = initialState, actions: AppActions): CounterState
     }
     if (actions.type === RealTimeAction.NEW_PATIENT) {
         return {
-            ...state, newPatientList: [...state.newPatientList, actions.payload],
+            ...state, newPatientList: addToListIfNotExist(state.newPatientList, actions.payload),
         };
     }
-    if (actions.type === RealTimeAction.NEW_RDV) {
+    if (actions.type === RealTimeAction.NEW_RDV
+        || (actions.type === CounterAction.UPDATE_RDV && isNewRdv(actions.payload))
+    ) {
         return {
-            ...state, newRdvList: [...state.newRdvList, actions.payload],
+            ...state, newRdvList: addToListIfNotExist(state.newRdvList, actions.payload),
         };
     }
     if (actions.type === RealTimeAction.CANCELLED_RDV || actions.type === CounterAction.DELETE_RDV

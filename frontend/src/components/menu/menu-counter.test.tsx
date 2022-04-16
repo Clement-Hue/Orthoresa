@@ -26,10 +26,21 @@ async function renderMenu() {
 }
 
 describe('Menu counter', () => {
+    beforeAll(() => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date(2022, 0, 10));
+    });
+
     beforeEach(() => {
         mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
         mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
     });
+
+    afterAll(() => {
+        jest.runOnlyPendingTimers();
+        jest.useRealTimers();
+    });
+
     it('should display badge current unactive patient in the menu', async () => {
         when(mockApi.getPatients).calledWith({ isActive: false }).mockReturnValue([
             {
@@ -115,7 +126,7 @@ describe('Menu counter', () => {
             comment: 'Patient récurrent',
             patient: { pseudo: 'Pierre Ninet', id: 1 },
             confirm: false,
-            takeBy: 'Doctor',
+            takeBy: 'Patient',
         };
         render(
             <MemoryRouter
