@@ -6,7 +6,6 @@ import {
 import ReactDOM from 'react-dom';
 import { RendezVous } from 'types';
 import { Face, Info } from '@mui/icons-material';
-import moment from 'moment';
 import { isNewRdv } from 'utils';
 
 export const NewChip = styled('div')(({ theme }) => ({
