@@ -1,5 +1,5 @@
 import axios from 'axios';
-import axiosAuth from 'components/Axios';
+import axiosAuth from 'components/axios.config';
 import {
     RegistrationData, ResetPasswordData, Doctor, LoginData, UpdateUserData, User, UserType,
 } from 'types';

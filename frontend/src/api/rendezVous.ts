@@ -2,7 +2,7 @@ import moment from 'moment';
 import {
     Reservation, RendezVous, AddRdvData, UpdateRdvData,
 } from 'types';
-import axiosAuth from 'components/Axios';
+import axiosAuth from 'components/axios.config';
 
 export async function getRdvs(startDate?: Date, endDate?: Date): Promise<RendezVous[]> {
     let start;

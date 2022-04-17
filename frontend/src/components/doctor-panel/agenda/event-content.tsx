@@ -58,10 +58,10 @@ const Popover: React.FC<PopoverProps> = ({
                 </Typography>
                 {data.comment && (
                     <>
-                        <Typography sx={{ mt: 1 }} style={{ fontWeight: 'bold' }}>
+                        <Typography sx={{ mt: 1, fontWeight: 'bold' }}>
                             Commentaire:
                         </Typography>
-                        <Typography variant="body2">
+                        <Typography sx={{ maxHeight: 200, overflow: 'auto' }} variant="body2">
                             {data.comment}
                         </Typography>
                     </>
@@ -77,6 +77,7 @@ const Popover: React.FC<PopoverProps> = ({
         </Card>
     ), document.body,
 );
+
 const EventContent: React.FC<Props> = ({ event, timeText }) => {
     const contentRef = useRef<HTMLDivElement>(null);
     const data: RendezVous = event.extendedProps?.data;

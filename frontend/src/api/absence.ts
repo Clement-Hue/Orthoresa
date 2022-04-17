@@ -1,6 +1,6 @@
 import moment from 'moment';
 import { Absence, AddAbsData, UpdateAbsData } from 'types';
-import axiosAuth from 'components/Axios';
+import axiosAuth from 'components/axios.config';
 
 export async function getAbsences(start: Date, end: Date): Promise<Absence[]> {
     return axiosAuth.get(
