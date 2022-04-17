@@ -12,7 +12,7 @@ ENTRYPOINT ptw
 
 FROM base as coverage
 
-ENTRYPOINT pytest --cov=. --cov-report=html
+ENTRYPOINT pytest --cov=. --cov-report=xml
 
 FROM base as prod
 
