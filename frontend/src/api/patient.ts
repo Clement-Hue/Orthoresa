@@ -1,4 +1,4 @@
-import axiosAuth from 'components/Axios';
+import axiosAuth from 'components/axios.config';
 import {
     UpdatePatientData, Patient, CreatePatientData,
 } from 'types';

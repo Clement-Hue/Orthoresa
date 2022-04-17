@@ -1,11 +1,11 @@
 import moment from 'moment';
 import { Absence, AddAbsData, UpdateAbsData } from 'types';
-import axiosAuth from 'components/Axios';
+import axiosAuth from 'components/axios.config';
 
 export async function getAbsences(start: Date, end: Date): Promise<Absence[]> {
     return axiosAuth.get(
         '/absences/',
-        { params: { start: moment(start).format('YYYY-MM-DD HH:mm'), end: moment(end).format('YYYY-MM-DD HH:mm') } },
+        { params: { start: moment(start).toISOString(), end: moment(end).toISOString() } },
     )
         .then((res) => res.data);
 }

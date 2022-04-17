@@ -54,7 +54,7 @@ const SocketNotification = () => {
                     open
                     aria-labelledby="event-title"
                     onClose={() => setEventNotification(
-                        (list) => list.filter((e, i2) => i1 !== i2),
+                        (list) => list.filter((_e, i2) => i1 !== i2),
                     )}
                 >
                     <EventTitle id="event-title">

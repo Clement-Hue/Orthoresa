@@ -1,4 +1,4 @@
-import axiosAuth from 'components/Axios';
+import axiosAuth from 'components/axios.config';
 import { DoctorSetting, Day } from 'types';
 
 export async function getDoctorSetting(): Promise<DoctorSetting> {

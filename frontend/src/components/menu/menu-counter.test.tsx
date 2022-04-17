@@ -1,5 +1,5 @@
 import React from 'react';
-import { createTestStore, MockSocketIo, render } from 'test-utils';
+import { MockSocketIo, render } from 'test-utils';
 import { MemoryRouter } from 'react-router-dom';
 import App from 'components/app';
 import * as api from 'api';
@@ -7,7 +7,6 @@ import { mocked } from 'jest-mock';
 import { fireEvent, waitFor } from '@testing-library/react';
 import { when } from 'jest-when';
 import { CancelledRdvData, RendezVous, SocketEvent } from 'types';
-import routes from 'routes';
 import io from 'socket.io-client';
 
 jest.mock('api');
@@ -26,10 +25,21 @@ async function renderMenu() {
 }
 
 describe('Menu counter', () => {
+    beforeAll(() => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date(2022, 0, 10));
+    });
+
     beforeEach(() => {
         mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
         mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
     });
+
+    afterAll(() => {
+        jest.runOnlyPendingTimers();
+        jest.useRealTimers();
+    });
+
     it('should display badge current unactive patient in the menu', async () => {
         when(mockApi.getPatients).calledWith({ isActive: false }).mockReturnValue([
             {
@@ -104,7 +114,6 @@ describe('Menu counter', () => {
 
     it('should update the badge when a patient take a rendez-vous', async () => {
         const socket = new MockSocketIo();
-        const store = createTestStore();
         mockIo.mockReturnValue(socket as any);
         mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
         mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
@@ -115,21 +124,13 @@ describe('Menu counter', () => {
             comment: 'Patient récurrent',
             patient: { pseudo: 'Pierre Ninet', id: 1 },
             confirm: false,
-            takeBy: 'Doctor',
+            takeBy: 'Patient',
         };
-        render(
-            <MemoryRouter
-                initialIndex={0}
-                initialEntries={[routes.orthoPanel.agenda]}
-            >
-                <App />
-            </MemoryRouter>,
-            { store },
-        );
+        const { queryByRole } = await renderMenu();
         await waitFor(() => expect(mockIo).toHaveBeenCalled());
         socket.socketServer.emit(SocketEvent.NEW_RDV, newRdv);
         await waitFor(() => {
-            expect(store.getState().counter.newRdvList).toEqual([newRdv]);
+            expect(queryByRole('menuitem', { name: /1 agenda/i })).toBeInTheDocument();
         });
     });
 
@@ -138,7 +139,7 @@ describe('Menu counter', () => {
         mockIo.mockReturnValue(socket as any);
         mockApi.refreshRefreshToken.mockResolvedValue({ refresh: 'refresh' });
         mockApi.getRole.mockResolvedValue({ role: 'Doctor' });
-        const cancelledRdv: CancelledRdvData = {
+        const rdvList: CancelledRdvData[] = [{
             start: new Date(2022, 5, 24, 10, 30).toISOString(),
             end: new Date(2022, 5, 24, 11, 30).toISOString(),
             id: 10,
@@ -147,22 +148,22 @@ describe('Menu counter', () => {
             confirm: false,
             takeBy: 'Patient',
             reason: 'empéchement',
-        };
-        const store = createTestStore();
-        mockApi.getRdvs.mockResolvedValue([cancelledRdv]);
-        render(
-            <MemoryRouter
-                initialIndex={0}
-                initialEntries={[routes.orthoPanel.agenda]}
-            >
-                <App />
-            </MemoryRouter>,
-            { store },
-        );
+        }, {
+            start: new Date(2022, 5, 25, 10, 30).toISOString(),
+            end: new Date(2022, 5, 25, 11, 30).toISOString(),
+            id: 11,
+            comment: '',
+            patient: { pseudo: 'Pierre Ninet', id: 1 },
+            confirm: false,
+            takeBy: 'Patient',
+            reason: 'vacance',
+        }];
+        mockApi.getRdvs.mockResolvedValue(rdvList);
+        const { queryByRole } = await renderMenu();
         await waitFor(() => expect(mockIo).toHaveBeenCalled());
-        socket.socketServer.emit(SocketEvent.CANCELLED_RDV, cancelledRdv);
+        socket.socketServer.emit(SocketEvent.CANCELLED_RDV, rdvList[0]);
         await waitFor(() => {
-            expect(store.getState().counter.newRdvList).toEqual([]);
+            expect(queryByRole('menuitem', { name: /1 agenda/i })).toBeInTheDocument();
         });
     });
 });

@@ -1,6 +1,5 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import 'bootstrap/dist/css/bootstrap.min.css';
 import './css/base.css';
 import { Provider } from 'react-redux';
 import axios from 'axios';

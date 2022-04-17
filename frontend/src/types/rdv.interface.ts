@@ -1,18 +1,7 @@
-interface BaseRdv {
-    id?: number
-    reason?: string // raison d'un changement d'horaire
-    comment: string,
-    confirm: boolean,
-    patient?: number,
-    pseudo?: string,
-    takeBy?: 'Doctor' | 'Patient',
-}
+import { Event } from './event.interface';
 
-export interface RendezVous {
-    start: string
-    end: string
+export interface RendezVous extends Event {
     confirm: boolean
-    id: number
     patient: {
         id: number
         pseudo: string
@@ -37,14 +26,6 @@ export interface UpdateRdvData {
     end: Date
     confirm: boolean
     comment?: string
-    reason?: string
-}
-
-export interface ValidatedRdvData extends BaseRdv{
-    start: Date
-    end: Date
-    confirm: boolean
-    comment: string
     reason?: string
 }
 

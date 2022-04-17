@@ -7,9 +7,12 @@ describe('Event content dialog', () => {
     let absEvent: any;
     let rdvEvent: any;
 
-    beforeEach(() => {
+    beforeAll(() => {
         jest.useFakeTimers();
         jest.setSystemTime(new Date(2021, 4, 1));
+    });
+
+    beforeEach(() => {
         absEvent = {
             title: '',
             extendedProps: {
@@ -39,7 +42,7 @@ describe('Event content dialog', () => {
         };
     });
 
-    afterEach(() => {
+    afterAll(() => {
         jest.runOnlyPendingTimers();
         jest.useRealTimers();
     });
@@ -84,7 +87,7 @@ describe('Event content dialog', () => {
         rdvEvent.extendedProps.data.takeBy = 'Patient';
         const { getByText, queryByText } = render(<EventContent event={rdvEvent} timeText="11:00 - 11:30" />);
         fireEvent.mouseEnter(getByText(/11:00 - 11:30/i));
-        expect(queryByText(/pris par le patient/i)).toBeInTheDocument();
+        expect(queryByText(/demandé par le patient/i)).toBeInTheDocument();
     });
 
     it('should not display new chip if not taken by the patient and not confirmed', () => {

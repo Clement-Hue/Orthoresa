@@ -1,7 +1,6 @@
-export interface Absence {
-    id: number
-    start: string
-    end: string
+import { Event } from './event.interface';
+
+export interface Absence extends Event {
     reason?: string
 }
 

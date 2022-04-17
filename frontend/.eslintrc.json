@@ -1,0 +1,83 @@
+{
+    "parser": "@typescript-eslint/parser",
+    "env": {
+        "browser": true,
+            "jest": true,
+            "es6": true
+    },
+    "extends": [
+        "react-app",
+        "eslint:recommended",
+        "airbnb"
+    ],
+        "rules": {
+        "react/function-component-definition": "off",
+            "no-undef": "off",
+            "react/require-default-props": "off",
+            "react/jsx-props-no-spreading": "off",
+            "no-useless-constructor": "off",
+            "@typescript-eslint/no-useless-constructor": [
+            "error"
+        ],
+            "no-unused-vars": "off",
+            "@typescript-eslint/no-unused-vars": [
+            "error"
+        ],
+            "react/sort-comp": "off",
+            "no-use-before-define": "off",
+            "indent": [
+            "error",
+            4
+        ],
+            "react/jsx-indent": [
+            "error",
+            4
+        ],
+            "react/jsx-indent-props": [
+            "error",
+            4
+        ],
+            "import/no-extraneous-dependencies": [
+            "error",
+            {
+                "devDependencies": [
+                    "**/*.test.ts",
+                    "**/setupTests.js",
+                    "**/*.spec.ts",
+                    "**/*.test.tsx",
+                    "**/*.spec.tsx",
+                    "**/test-utils.ts*",
+                    "**/stories/**"
+                ]
+            }
+        ],
+            "react/no-unescaped-entities": "off",
+            "import/no-unresolved": "off",
+            "no-var": "error",
+            "no-shadow": "off",
+            "@typescript-eslint/no-shadow": [
+            "error"
+        ],
+            "import/extensions": "off",
+            "react/jsx-filename-extension": [
+            1,
+            {
+                "extensions": [
+                    ".jsx",
+                    ".tsx",
+                    ".ts"
+                ]
+            }
+        ]
+    },
+    "overrides": [
+        {
+            "files": [
+                "**/*.stories.*"
+            ],
+            "rules": {
+                "import/no-anonymous-default-export": "off"
+            }
+        }
+    ]
+}
