@@ -37,22 +37,18 @@ const App = () => {
     const isRefreshing = useSelector((state: AppState) => state.auth.isRefreshing);
     const socket = useRef<Socket>();
 
-    useEffect(() => {
-        (async function fetchNewPatientList() {
-            const data = await api.getPatients({ isActive: false });
-            dispatch(setNewPatientList(data));
-        }());
-    }, [dispatch]);
-
-    useEffect(() => {
-        (async function fetchNewRdvList() {
-            const data = await api.getRdvs(new Date());
-            dispatch(setNewRdvList(data));
-        }());
-    }, [dispatch]);
+    const fetchCounter = async () => {
+        dispatch(setNewRdvList(
+            await api.getRdvs(new Date()),
+        ));
+        dispatch(setNewPatientList(
+            await api.getPatients({ isActive: false }),
+        ));
+    };
 
     useEffect(() => {
         if (role === 'Doctor') {
+            fetchCounter();
             socket.current = io(process.env.REACT_APP_BASE_URL!, {
                 path: '/sio/socket.io', auth: { token: TokenStorage.getToken() },
             });

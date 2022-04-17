@@ -7,8 +7,8 @@ import axiosAuth from 'components/axios.config';
 export async function getRdvs(startDate?: Date, endDate?: Date): Promise<RendezVous[]> {
     let start;
     let end;
-    if (startDate) start = moment(startDate).format('YYYY-MM-DD HH:mm');
-    if (endDate) end = moment(endDate).format('YYYY-MM-DD HH:mm');
+    if (startDate) start = moment(startDate).toISOString();
+    if (endDate) end = moment(endDate).toISOString();
     return axiosAuth.get(
         '/rendez-vous/',
         { params: { start, end } },

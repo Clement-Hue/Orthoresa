@@ -1,10 +1,10 @@
 import { EventApi } from '@fullcalendar/core';
 import React, { useRef, useState } from 'react';
 import {
-    Card, CardContent, lighten, styled, Typography,
+    Card, CardContent, lighten, Stack, styled, Typography,
 } from '@mui/material';
 import ReactDOM from 'react-dom';
-import { RendezVous } from 'types';
+import { RendezVous, UserType } from 'types';
 import { Face, Info } from '@mui/icons-material';
 import { isNewRdv } from 'utils';
 
@@ -19,6 +19,17 @@ export const NewChip = styled('div')(({ theme }) => ({
     right: 0,
     boxShadow: '0px 0px 3px 2px rgba(0,0,0,0.36)',
 }));
+
+const TakeByInformation = ({ takeBy }: {takeBy: UserType}) => {
+    let text: string;
+    if (takeBy === 'Doctor') text = 'Pris par vous';
+    else text = 'Demandé par le patient';
+    return (
+        <Typography variant="caption">
+            {text}
+        </Typography>
+    );
+};
 
 const Popover: React.FC<PopoverProps> = ({
     data, title, timeText, pos,
@@ -44,18 +55,18 @@ const Popover: React.FC<PopoverProps> = ({
             })}
         >
             <CardContent>
-                <Typography id="card-title" variant="h6" sx={{ fontWeight: 'bold' }}>
+                <Stack direction="row">
                     <Face sx={{ mr: 1 }} fontSize="large" />
-                    {title}
-                </Typography>
-                <Typography sx={{ fontWeight: 'bold' }}>
-                    {timeText}
-                </Typography>
-                <Typography variant="caption">
-                    Pris par
-                    {' '}
-                    {data.takeBy === 'Doctor' ? 'vous' : 'le patient'}
-                </Typography>
+                    <div>
+                        <Typography id="card-title" variant="h6" sx={{ fontWeight: 'bold', lineHeight: 1 }}>
+                            {title}
+                        </Typography>
+                        <Typography sx={{ fontWeight: 'bold' }}>
+                            {timeText}
+                        </Typography>
+                    </div>
+                </Stack>
+                <TakeByInformation takeBy={data.takeBy} />
                 {data.comment && (
                     <>
                         <Typography sx={{ mt: 1, fontWeight: 'bold' }}>
@@ -67,11 +78,12 @@ const Popover: React.FC<PopoverProps> = ({
                     </>
                 )}
                 {!data.confirm && (
-                    <Typography component="div" sx={{ mt: 1, fontSize: 10 }}>
+                    <Stack spacing={1} direction="row" alignItems="center" sx={{ mt: 1 }}>
                         <Info fontSize="small" color="info" />
-                        {' '}
-                        Ce rendez-vous n'est pas confirmé
-                    </Typography>
+                        <Typography sx={{ fontSize: 10 }}>
+                            Ce rendez-vous n'est pas confirmé
+                        </Typography>
+                    </Stack>
                 )}
             </CardContent>
         </Card>
