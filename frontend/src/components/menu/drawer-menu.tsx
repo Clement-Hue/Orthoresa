@@ -23,9 +23,6 @@ import * as actionsAuth from '#actions/auth';
 const DRAWER_WIDTH = 240;
 
 const useStyles = makeStyles((theme: Theme) => ({
-    root: {
-        display: 'flex',
-    },
     appBar: {
         transition: theme.transitions.create(['margin', 'width'], {
             easing: theme.transitions.easing.sharp,
@@ -53,14 +50,10 @@ const useStyles = makeStyles((theme: Theme) => ({
     hide: {
         display: 'none',
     },
-    drawer: {
-        width: DRAWER_WIDTH,
-        flexShrink: 0,
-    },
     drawerPaper: {
         width: DRAWER_WIDTH,
         backgroundColor: theme.palette.secondary.main,
-        color: 'white',
+        color: theme.palette.secondary.contrastText,
     },
     drawerHeader: {
         display: 'flex',
@@ -68,22 +61,6 @@ const useStyles = makeStyles((theme: Theme) => ({
         padding: theme.spacing(0, 1),
         ...theme.mixins.toolbar,
         justifyContent: 'flex-end',
-    },
-    content: {
-        flexGrow: 1,
-        padding: theme.spacing(3),
-        transition: theme.transitions.create('margin', {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.leavingScreen,
-        }),
-        marginLeft: -DRAWER_WIDTH,
-    },
-    contentShift: {
-        transition: theme.transitions.create('margin', {
-            easing: theme.transitions.easing.easeOut,
-            duration: theme.transitions.duration.enteringScreen,
-        }),
-        marginLeft: 0,
     },
     menuItem: {
         padding: theme.spacing(2),
@@ -114,7 +91,7 @@ const DrawerMenu: React.FC<{}> = () => {
     };
 
     return (
-        <div className={classes.root}>
+        <div>
             <AppBar
                 color="primary"
                 position="fixed"
@@ -149,7 +126,6 @@ const DrawerMenu: React.FC<{}> = () => {
                 </Toolbar>
             </AppBar>
             <Drawer
-                className={classes.drawer}
                 anchor="left"
                 open={open}
                 onClose={closeDrawer}
@@ -212,13 +188,6 @@ const DrawerMenu: React.FC<{}> = () => {
                         )}
                 </MenuList>
             </Drawer>
-            <main
-                className={clsx(classes.content, {
-                    [classes.contentShift]: open,
-                })}
-            >
-                <div className={classes.drawerHeader} />
-            </main>
         </div>
     );
 };
