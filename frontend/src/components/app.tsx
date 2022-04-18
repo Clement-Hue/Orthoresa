@@ -31,6 +31,7 @@ const PatientListPage = lazy(() => import('components/doctor-panel/patient-list/
 const ParametrePage = lazy(() => import('./doctor-panel/settings/settings-page'));
 const ListeRdvPage = lazy(() => import('./patient-panel/ListRdvPage'));
 const AccountPage = lazy(() => import('./users/account/account-page'));
+const PatientInformationPage = lazy(() => import('./doctor-panel/patient-list/patient-information-page'));
 
 const Wrapper = styled('div')(({ theme }) => {
     const appBarHeight = 70;
@@ -117,6 +118,7 @@ const App = () => {
                             path={routes.orthoPanel.listePatient}
                             element={<PatientListPage />}
                         />
+                        <Route path={`${routes.orthoPanel.listePatient}/:patientId`} element={<PatientInformationPage />} />
                         <Route path={routes.orthoPanel.parametre} element={<ParametrePage />} />
                     </Route>
                     <Route

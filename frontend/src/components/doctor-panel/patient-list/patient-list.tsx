@@ -6,9 +6,11 @@ import {
 import { makeStyles, styled } from '@mui/styles';
 import { Patient } from 'types';
 import { Theme } from '@mui/material/styles';
+import { useNavigate } from 'react-router-dom';
 
 const useStyles = makeStyles((theme: Theme) => ({
     tableRow: {
+        cursor: 'pointer',
         '&:nth-of-type(odd)': {
             backgroundColor: lighten(theme.palette.primary.light, 0.7),
         },
@@ -28,6 +30,7 @@ const PatientList: React.FC<Props> = ({
     patientLIst, renderActions, ...props
 }) => {
     const [page, setPage] = useState(1);
+    const navigate = useNavigate();
     const classes = useStyles();
     return (
         <div style={{
@@ -48,7 +51,11 @@ const PatientList: React.FC<Props> = ({
                         {patientLIst?.slice((page - 1) * ROW_PER_PAGE, (page - 1)
                             * ROW_PER_PAGE + ROW_PER_PAGE)
                             .map((patient) => (
-                                <TableRow className={classes.tableRow} key={patient.id}>
+                                <TableRow
+                                    className={classes.tableRow}
+                                    key={patient.id}
+                                    onClick={() => navigate(String(patient.id))}
+                                >
                                     <TableCell>
                                         {patient.pseudo}
                                     </TableCell>
