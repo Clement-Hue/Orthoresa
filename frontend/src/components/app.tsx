@@ -1,5 +1,5 @@
 import React, {
-    lazy, Suspense, useEffect, useRef,
+    lazy, Suspense, useCallback, useEffect, useRef, useState,
 } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -34,17 +34,17 @@ const AccountPage = lazy(() => import('./users/account/account-page'));
 const App = () => {
     const dispatch = useAppDispatch();
     const role = useSelector((state: AppState) => state.auth.role);
-    const isRefreshing = useSelector((state: AppState) => state.auth.isRefreshing);
+    const [isRefreshing, setIsRefreshing] = useState(true);
     const socket = useRef<Socket>();
 
-    const fetchCounter = async () => {
+    const fetchCounter = useCallback(async () => {
         dispatch(setNewRdvList(
             await api.getRdvs(new Date()),
         ));
         dispatch(setNewPatientList(
             await api.getPatients({ isActive: false }),
         ));
-    };
+    }, [dispatch]);
 
     useEffect(() => {
         if (role === 'Doctor') {
@@ -73,51 +73,57 @@ const App = () => {
             socket.current?.off(SocketEvent.NEW_PATIENT);
             socket.current?.off(SocketEvent.CANCELLED_RDV);
         };
-    }, [dispatch, role]);
+    }, [dispatch, fetchCounter, role]);
 
     /**
      * Auto-connect au rafraichissement de page.
      */
     useEffect(() => {
         (async function connectOnRefresh() {
-            const autoLogin = () => dispatch(actionsAuth.autoLogin());
-            await autoLogin();
+            try {
+                const autoLogin = () => dispatch(actionsAuth.autoLogin());
+                await autoLogin();
+            } finally {
+                setIsRefreshing(false);
+            }
         }());
     }, [dispatch]);
 
     return isRefreshing ? <LoadingSpinner /> : (
-        <>
+        <Suspense fallback={<LoadingSpinner />}>
             <SocketNotification />
             <DrawerMenu />
-            <Suspense fallback={<LoadingSpinner />}>
-                <Routes>
-                    <Route path={routes.home} element={<HomePage />} />
+            <Routes>
+                <Route path={routes.home} element={<HomePage />} />
+                <Route
+                    element={<RestrictedRoute condition={role === 'Doctor'} />}
+                >
+                    <Route path={routes.orthoPanel.agenda} element={<AgendaPage />} />
                     <Route
-                        element={<RestrictedRoute condition={role === 'Doctor'} />}
-                    >
-                        <Route path={routes.orthoPanel.agenda} element={<AgendaPage />} />
-                        <Route
-                            path={routes.orthoPanel.listePatient}
-                            element={<PatientListPage />}
-                        />
-                        <Route path={routes.orthoPanel.parametre} element={<ParametrePage />} />
-                    </Route>
-                    <Route
-                        element={<RestrictedRoute condition={role !== null} />}
-                    >
-                        <Route path={routes.rendezVous} element={<ListeRdvPage />} />
-                        <Route path={routes.account} element={<AccountPage />} />
-                    </Route>
+                        path={routes.orthoPanel.listePatient}
+                        element={<PatientListPage />}
+                    />
+                    <Route path={routes.orthoPanel.parametre} element={<ParametrePage />} />
+                </Route>
+                <Route
+                    element={<RestrictedRoute condition={role === 'Patient'} />}
+                >
+                    <Route path={routes.rendezVous} element={<ListeRdvPage />} />
+                </Route>
+                <Route
+                    element={<RestrictedRoute condition={role !== null} />}
+                >
+                    <Route path={routes.account} element={<AccountPage />} />
+                </Route>
 
-                    <Route path={routes.resetPassword} element={<ResetPasswordPage />} />
-                    <Route path={routes.cgu} element={<CguPage />} />
-                    <Route path={routes.mentionLegal} element={<MentionLegalPage />} />
-                    <Route path={routes.confidentialite} element={<ConfidentialitePage />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-            </Suspense>
+                <Route path={routes.resetPassword} element={<ResetPasswordPage />} />
+                <Route path={routes.cgu} element={<CguPage />} />
+                <Route path={routes.mentionLegal} element={<MentionLegalPage />} />
+                <Route path={routes.confidentialite} element={<ConfidentialitePage />} />
+                <Route path="*" element={<NotFoundPage />} />
+            </Routes>
             <Footer />
-        </>
+        </Suspense>
     );
 };
 

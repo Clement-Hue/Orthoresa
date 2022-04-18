@@ -26,7 +26,6 @@ export enum CounterAction {
 /* auth */
 export interface AuthStartAction {
     type: AuthAction.AUTH_START
-    payload: { isRefreshing: boolean }
 }
 
 export interface AuthSuccessAction {

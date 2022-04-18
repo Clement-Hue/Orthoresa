@@ -1,6 +1,5 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import './css/base.css';
 import { Provider } from 'react-redux';
 import axios from 'axios';
 import { ThemeProvider } from '@mui/material/styles';
@@ -10,6 +9,7 @@ import 'moment/locale/fr';
 import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
 import theme from 'theme';
 import { BrowserRouter as Router } from 'react-router-dom';
+import { CssBaseline } from '@mui/material';
 import * as serviceWorker from './serviceWorker';
 
 axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
@@ -19,6 +19,7 @@ ReactDOM.render(
         <ThemeProvider theme={theme}>
             <AlertSnackbarProvder>
                 <Router>
+                    <CssBaseline />
                     <App />
                 </Router>
             </AlertSnackbarProvder>

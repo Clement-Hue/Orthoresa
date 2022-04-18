@@ -1,5 +1,4 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
     DialogActions, DialogContent, DialogContentText, DialogTitle,
     InputAdornment, Button as MuiButton,
@@ -7,7 +6,6 @@ import {
 import { AccountCircle, Mail } from '@mui/icons-material';
 import { Form } from 'formik';
 import { useAppDispatch } from 'store';
-import routes from 'routes';
 import { LoginDialogType } from 'components/users/connexion/login-dialog-container';
 import FormGlobalError from 'components/share/form-global-error';
 import { FormHandler, Yup } from 'utils';
@@ -26,16 +24,13 @@ const schema = Yup.object().shape({
 const LoginDialog: React.FC<Props> = ({
     changeDialog,
 }) => {
-    const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const authLogin = (email: string, password: string) => dispatch(
         actionsAuth.authLogin(email, password),
     );
 
     const onSubmit = async ({ email, password }: typeof initValues) => {
-        const role = await authLogin(email, password);
-        if (role === 'Doctor') navigate(routes.orthoPanel.agenda);
-        else if (role === 'Patient') navigate(routes.rendezVous);
+        await authLogin(email, password);
     };
 
     return (

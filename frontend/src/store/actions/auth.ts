@@ -7,10 +7,9 @@ import {
 } from '../types/actions';
 import store from '../store';
 
-export const authStart = (isRefreshing = false): AuthStartAction => ({
+export const authStart: AuthStartAction = {
     type: AuthAction.AUTH_START,
-    payload: { isRefreshing },
-});
+};
 
 export const authSuccess = (role: UserType): AuthSuccessAction => ({
     type: AuthAction.AUTH_SUCCESS,
@@ -40,26 +39,23 @@ export const logout = () => (dispatch: Dispatch<AppActions>) => {
  * @param {*} email: email de l'utilisateur
  * @param {*} password: mot de passe de l'utilisateur
  */
-export const authLogin = (email: string, password: string) => (
+export const authLogin = (email: string, password: string) => async (
     dispatch: Dispatch<AppActions>,
-) => new Promise<UserType>((resolve, reject) => {
-    dispatch(authStart());
-    api.getTokens({
-        email,
-        password,
-    }).then(async (data) => {
+) => {
+    try {
+        dispatch(authStart);
+        const data = await api.getTokens({ email, password });
         // on store les tokens
         TokenStorage.storeToken(data.access);
         TokenStorage.storeRefreshToken(data.refresh);
         const { role } = await api.getRole();
         dispatch(authSuccess(role));
-        resolve(role);
-    })
-        .catch((error) => {
-            reject(error);
-            dispatch(authFail);
-        });
-});
+        return role;
+    } catch (error) {
+        dispatch(authFail);
+        throw error;
+    }
+};
 
 /**
  * Auto connecte l'utilisateur au rafraichissement de page si son refresh token est
@@ -67,19 +63,17 @@ export const authLogin = (email: string, password: string) => (
  * Sinon le déconnecte
  * Rafraichit le refresh token
  */
-export const autoLogin = () => (dispatch: Dispatch<AppActions>) => new Promise<UserType>(
-    (resolve) => {
-        dispatch(authStart(true));
-        api.refreshRefreshToken(TokenStorage.getRefreshToken()!)
-            .then(async (data) => {
-                TokenStorage.storeRefreshToken(data.refresh);
-                const { role } = await api.getRole();
-                dispatch(authSuccess(role));
-                resolve(role);
-            })
-            .catch((error) => {
-                dispatch(authFail);
-                store.dispatch(logout());
-            });
-    },
-);
+export const autoLogin = () => async (dispatch: Dispatch<AppActions>) => {
+    try {
+        dispatch(authStart);
+        const data = await api.refreshRefreshToken(TokenStorage.getRefreshToken()!);
+        TokenStorage.storeRefreshToken(data.refresh);
+        const { role } = await api.getRole();
+        dispatch(authSuccess(role));
+        return role;
+    } catch (error) {
+        dispatch(authFail);
+        store.dispatch(logout());
+        return error;
+    }
+};

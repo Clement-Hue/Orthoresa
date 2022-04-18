@@ -4,7 +4,6 @@ import {
 
 export interface AuthState {
     role: UserType | null,
-    isRefreshing: boolean
 }
 
 export interface RealTimeState {
