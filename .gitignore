@@ -10,6 +10,7 @@ db.sqlite3
 db.sqlite3-journal
 build/
 .env*
+!.env.production
 volumes/
 staticfiles/
 db.json

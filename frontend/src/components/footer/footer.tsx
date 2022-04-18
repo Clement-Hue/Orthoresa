@@ -13,7 +13,7 @@ const useStyles = makeStyles((theme: Theme) => ({
         bottom: 0,
         gap: 20,
         width: '100%',
-        height: 20,
+        height: theme.components?.Footer.height,
         backgroundColor: theme.palette.primary.main,
     },
     link: {

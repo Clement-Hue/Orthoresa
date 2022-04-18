@@ -16,6 +16,7 @@ import {
     CancelledRdvData, Patient, RendezVous, SocketEvent,
 } from 'types';
 import * as api from 'api';
+import { styled } from '@mui/material';
 import {
     HomePage, NotFoundPage, CguPage, ConfidentialitePage, MentionLegalPage,
 } from './other';
@@ -30,6 +31,18 @@ const PatientListPage = lazy(() => import('components/doctor-panel/patient-list/
 const ParametrePage = lazy(() => import('./doctor-panel/settings/settings-page'));
 const ListeRdvPage = lazy(() => import('./patient-panel/ListRdvPage'));
 const AccountPage = lazy(() => import('./users/account/account-page'));
+
+const Wrapper = styled('div')(({ theme }) => {
+    const appBarHeight = 70;
+    return {
+        padding: '20px 0',
+        boxSizing: 'border-box',
+        overflow: 'auto',
+        position: 'relative',
+        top: appBarHeight,
+        height: `calc(100vh - (${appBarHeight}px + ${theme.components?.Footer.height}px))`,
+    };
+});
 
 const App = () => {
     const dispatch = useAppDispatch();
@@ -93,35 +106,37 @@ const App = () => {
         <Suspense fallback={<LoadingSpinner />}>
             <SocketNotification />
             <DrawerMenu />
-            <Routes>
-                <Route path={routes.home} element={<HomePage />} />
-                <Route
-                    element={<RestrictedRoute condition={role === 'Doctor'} />}
-                >
-                    <Route path={routes.orthoPanel.agenda} element={<AgendaPage />} />
+            <Wrapper>
+                <Routes>
+                    <Route path={routes.home} element={<HomePage />} />
                     <Route
-                        path={routes.orthoPanel.listePatient}
-                        element={<PatientListPage />}
-                    />
-                    <Route path={routes.orthoPanel.parametre} element={<ParametrePage />} />
-                </Route>
-                <Route
-                    element={<RestrictedRoute condition={role === 'Patient'} />}
-                >
-                    <Route path={routes.rendezVous} element={<ListeRdvPage />} />
-                </Route>
-                <Route
-                    element={<RestrictedRoute condition={role !== null} />}
-                >
-                    <Route path={routes.account} element={<AccountPage />} />
-                </Route>
+                        element={<RestrictedRoute condition={role === 'Doctor'} />}
+                    >
+                        <Route path={routes.orthoPanel.agenda} element={<AgendaPage />} />
+                        <Route
+                            path={routes.orthoPanel.listePatient}
+                            element={<PatientListPage />}
+                        />
+                        <Route path={routes.orthoPanel.parametre} element={<ParametrePage />} />
+                    </Route>
+                    <Route
+                        element={<RestrictedRoute condition={role === 'Patient'} />}
+                    >
+                        <Route path={routes.rendezVous} element={<ListeRdvPage />} />
+                    </Route>
+                    <Route
+                        element={<RestrictedRoute condition={role !== null} />}
+                    >
+                        <Route path={routes.account} element={<AccountPage />} />
+                    </Route>
 
-                <Route path={routes.resetPassword} element={<ResetPasswordPage />} />
-                <Route path={routes.cgu} element={<CguPage />} />
-                <Route path={routes.mentionLegal} element={<MentionLegalPage />} />
-                <Route path={routes.confidentialite} element={<ConfidentialitePage />} />
-                <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+                    <Route path={routes.resetPassword} element={<ResetPasswordPage />} />
+                    <Route path={routes.cgu} element={<CguPage />} />
+                    <Route path={routes.mentionLegal} element={<MentionLegalPage />} />
+                    <Route path={routes.confidentialite} element={<ConfidentialitePage />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+            </Wrapper>
             <Footer />
         </Suspense>
     );

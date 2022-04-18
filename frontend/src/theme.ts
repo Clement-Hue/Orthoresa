@@ -2,6 +2,16 @@ import { createTheme } from '@mui/material';
 import { Theme } from '@mui/material/styles';
 
 declare module '@mui/material/styles' {
+    interface Components {
+        Footer: {
+            height: number | string
+        }
+    }
+    interface ComponentsOptions {
+        Footer?: {
+            height: number | string
+        }
+    }
     interface Palette {
         events : {
             abs: string
@@ -22,6 +32,11 @@ declare module '@mui/styles/defaultTheme' {
 }
 
 const theme = createTheme({
+    components: {
+        Footer: {
+            height: 20,
+        },
+    },
     palette: {
         primary: {
             main: '#ff7f50',
