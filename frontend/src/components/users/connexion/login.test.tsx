@@ -1,16 +1,16 @@
 import React from 'react';
 import {
-    fireEvent, RenderResult, waitFor,
+    fireEvent, waitFor,
 } from '@testing-library/react';
 import { Router } from 'react-router-dom';
 import { mockServError, render } from 'test-utils';
-import { createMemoryHistory, MemoryHistory } from 'history';
+import { createMemoryHistory } from 'history';
 import { mocked } from 'jest-mock';
 import * as api from 'api';
 import routes from 'routes';
-import { ConnexionContainer } from 'components/users';
 import { messages } from 'utils';
 import { UserType } from 'types';
+import App from 'components/app';
 
 const EMAIL_LABEL = /adresse email/i;
 const PASSWORD_LABEL = /^mot de passe \*$/i;
@@ -18,35 +18,38 @@ const CONNEXION = /connexion/i;
 const RESET_EMAIL_LABEL = /veuillez saisir votre adresse email/i;
 
 jest.mock('api');
+jest.mock('socket.io-client');
 const mockApi = mocked(api);
 
+async function renderLogin({
+    history = createMemoryHistory(
+        { initialEntries: [routes.home] },
+    ),
+} = {}) {
+    const fixture = render(
+        <Router location="/" navigator={history}>
+            <App />
+        </Router>,
+    );
+    fireEvent.click(await fixture.findByRole('button', { name: /connexion/i }));
+    return fixture;
+}
+
+async function renderForgetPassword() {
+    const fixture = await renderLogin();
+    fireEvent.click(fixture.getByLabelText(/mot de passe oublié/i));
+    await fixture.findByLabelText(RESET_EMAIL_LABEL);
+    return fixture;
+}
+
 describe('connexion', () => {
-    let fixture: RenderResult;
-    let history: MemoryHistory;
-
-    afterEach(() => {
-        jest.clearAllMocks();
-    });
-
-    beforeEach(() => {
-        history = createMemoryHistory();
-        fixture = render(
-            <Router location="/" navigator={history}>
-                <ConnexionContainer />
-            </Router>,
-        );
-        fireEvent.click(
-            fixture.getByRole('button', { name: /connexion/i }),
-        );
-    });
-
-    it('should have connexion tab', () => {
-        const { queryByRole } = fixture;
+    it('should have connexion tab', async () => {
+        const { queryByRole } = await renderLogin();
         expect(queryByRole('tablist', { name: /connexion tab/i })).toBeInTheDocument();
     });
 
-    it('should the connexion dialog be displayed', () => {
-        const { queryByRole } = fixture;
+    it('should the connexion dialog be displayed', async () => {
+        const { queryByRole } = await renderLogin();
         expect(queryByRole('dialog')).toBeInTheDocument();
     });
 
@@ -54,7 +57,8 @@ describe('connexion', () => {
         ['patient', routes.rendezVous, 'Patient' as UserType],
         ['doctor', routes.orthoPanel.agenda, 'Doctor' as UserType],
     ])('should connect the %s', async (user, route, role: UserType) => {
-        const { getByLabelText, getByRole } = fixture;
+        const history = createMemoryHistory();
+        const { getByLabelText, getByRole } = await renderLogin({ history });
         mockApi.getTokens.mockResolvedValue({ access: 'access', refresh: 'refresh' });
         mockApi.getRole.mockResolvedValue({ role });
         fireEvent.change(
@@ -82,7 +86,7 @@ describe('connexion', () => {
     it('should warn required fields', async () => {
         const {
             getByLabelText, getAllByText,
-        } = fixture;
+        } = await renderLogin();
         expect(getByLabelText(EMAIL_LABEL)).toBeRequired();
         expect(getByLabelText(PASSWORD_LABEL)).toBeRequired();
         fireEvent.blur(getByLabelText(PASSWORD_LABEL));
@@ -93,7 +97,7 @@ describe('connexion', () => {
     });
 
     it('should show server error', async () => {
-        const { getByLabelText, getByRole, queryByText } = fixture;
+        const { getByLabelText, getByRole, queryByText } = await renderLogin();
         mockApi.getTokens.mockRejectedValueOnce(mockServError({ field: 'email', msg: 'invalid email' }, { msg: 'Account unable' }));
         fireEvent.change(
             getByLabelText(EMAIL_LABEL),
@@ -114,7 +118,7 @@ describe('connexion', () => {
     });
 
     it('should warn invalid email', async () => {
-        const { getByLabelText, queryByText } = fixture;
+        const { getByLabelText, queryByText } = await renderLogin();
         fireEvent.change(
             getByLabelText(EMAIL_LABEL),
             { target: { value: 'pierreil.fr' } },
@@ -125,77 +129,64 @@ describe('connexion', () => {
             expect(queryByText(messages.EMAIL)).toBeInTheDocument();
         });
     });
+});
 
-    describe('reset password', () => {
-        beforeEach(async () => {
-            const { queryByLabelText, getByLabelText } = fixture;
-            fireEvent.click(
-                getByLabelText(/mot de passe oublié/i),
-            );
-            await waitFor(() => {
-                expect(queryByLabelText(RESET_EMAIL_LABEL)).toBeInTheDocument();
-            });
+describe('Reset password', () => {
+    it('should not have connexion tab', async () => {
+        const { queryByRole } = await renderForgetPassword();
+        expect(queryByRole('tablist', { name: /connexion tab/i })).not.toBeInTheDocument();
+    });
+
+    it('should reset password and close dialog', async () => {
+        const {
+            getByLabelText, queryByLabelText, getByRole, queryByText, queryByRole,
+        } = await renderForgetPassword();
+        expect(queryByLabelText(RESET_EMAIL_LABEL)).toBeInTheDocument();
+        fireEvent.change(
+            getByLabelText(RESET_EMAIL_LABEL),
+            { target: { value: 'pierre@hotmail.fr' } },
+        );
+        fireEvent.click(
+            getByRole('button', { name: /envoyer/i }),
+        );
+        await waitFor(() => {
+            expect(queryByText(/Un email a été envoyé/i)).toBeInTheDocument();
         });
-
-        it('should not have connexion tab', () => {
-            const { queryByRole } = fixture;
-            expect(queryByRole('tablist', { name: /connexion tab/i })).not.toBeInTheDocument();
+        fireEvent.click(
+            getByRole('button', { name: /fermer/i }),
+        );
+        await waitFor(() => {
+            expect(queryByRole('dialog')).not.toBeInTheDocument();
         });
+    });
 
-        it('should reset password and close dialog', async () => {
-            const {
-                getByLabelText, queryByLabelText, getByRole, queryByText, queryByRole,
-            } = fixture;
-            expect(queryByLabelText(RESET_EMAIL_LABEL)).toBeInTheDocument();
-            fireEvent.change(
-                getByLabelText(RESET_EMAIL_LABEL),
-                { target: { value: 'pierre@hotmail.fr' } },
-            );
-            fireEvent.click(
-                getByRole('button', { name: /envoyer/i }),
-            );
-            await waitFor(() => {
-                expect(queryByText(/Un email a été envoyé/i)).toBeInTheDocument();
-            });
-            fireEvent.click(
-                getByRole('button', { name: /fermer/i }),
-            );
-            await waitFor(() => {
-                expect(queryByRole('dialog')).not.toBeInTheDocument();
-            });
+    it('should warn required email', async () => {
+        const { queryByText, getByLabelText } = await renderForgetPassword();
+        expect(getByLabelText(RESET_EMAIL_LABEL)).toBeRequired();
+        fireEvent.blur(getByLabelText(RESET_EMAIL_LABEL));
+        await waitFor(() => {
+            expect(getByLabelText(RESET_EMAIL_LABEL)).toBeInvalid();
+            expect(queryByText(messages.REQUIRED)).toBeInTheDocument();
         });
+    });
 
-        it('should warn required email', async () => {
-            const { queryByText, getByLabelText } = fixture;
-            expect(getByLabelText(RESET_EMAIL_LABEL)).toBeRequired();
-            fireEvent.blur(getByLabelText(RESET_EMAIL_LABEL));
-            await waitFor(() => {
-                expect(getByLabelText(RESET_EMAIL_LABEL)).toBeInvalid();
-                expect(queryByText(messages.REQUIRED)).toBeInTheDocument();
-            });
-        });
-
-        it('should warn invalid email', async () => {
-            const { getByLabelText, queryByText } = fixture;
-            fireEvent.change(
-                getByLabelText(RESET_EMAIL_LABEL),
-                { target: { value: 'pierreail.fr' } },
-            );
-            fireEvent.blur(getByLabelText(RESET_EMAIL_LABEL));
-            await waitFor(() => {
-                expect(getByLabelText(RESET_EMAIL_LABEL)).toBeInvalid();
-                expect(queryByText(messages.EMAIL)).toBeInTheDocument();
-            });
+    it('should warn invalid email', async () => {
+        const { getByLabelText, queryByText } = await renderForgetPassword();
+        fireEvent.change(
+            getByLabelText(RESET_EMAIL_LABEL),
+            { target: { value: 'pierreail.fr' } },
+        );
+        fireEvent.blur(getByLabelText(RESET_EMAIL_LABEL));
+        await waitFor(() => {
+            expect(getByLabelText(RESET_EMAIL_LABEL)).toBeInvalid();
+            expect(queryByText(messages.EMAIL)).toBeInTheDocument();
         });
     });
 
     it('should show login dialog after closing by clicking outside', async () => {
         const {
-            getByLabelText, queryByRole, getByRole,
-        } = fixture;
-        fireEvent.click(
-            getByLabelText(/mot de passe oublié/i),
-        );
+            queryByRole, getByRole,
+        } = await renderForgetPassword();
         const element = getByRole('dialog').parentElement as HTMLElement;
         fireEvent.mouseDown(element);
         fireEvent.mouseUp(element);

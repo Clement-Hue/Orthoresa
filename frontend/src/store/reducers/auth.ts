@@ -5,31 +5,26 @@ import {
 
 const initialState: AuthState = {
     role: null,
-    isRefreshing: false,
 };
 
 const authStart = (state: AuthState, action: AuthStartAction): AuthState => ({
     ...state,
     role: null,
-    isRefreshing: action.payload.isRefreshing,
 });
 
 const authSuccess = (state: AuthState, action: AuthSuccessAction): AuthState => ({
     ...state,
     role: action.payload.role,
-    isRefreshing: false,
 });
 
 const authFail = (state: AuthState): AuthState => ({
     ...state,
     role: null,
-    isRefreshing: false,
 });
 
 const authLogout = (state: AuthState): AuthState => ({
     ...state,
     role: null,
-    isRefreshing: false,
 });
 
 /**

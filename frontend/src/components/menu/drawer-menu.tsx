@@ -5,7 +5,7 @@ import {
 } from 'react-router-dom';
 import clsx from 'clsx';
 import {
-    AppBar, Button, CssBaseline, Divider, Drawer, IconButton,
+    AppBar, Button, Divider, Drawer, IconButton,
     ListItemIcon, MenuItem, MenuList, Toolbar, Typography, useTheme,
 } from '@mui/material';
 import { makeStyles } from '@mui/styles';
@@ -87,9 +87,6 @@ const useStyles = makeStyles((theme: Theme) => ({
     },
     menuItem: {
         padding: theme.spacing(2),
-        '&:hover': {
-            color: '#540606',
-        },
     },
     orthoresa: {
         fontFamily: 'Pacifico',
@@ -118,7 +115,6 @@ const DrawerMenu: React.FC<{}> = () => {
 
     return (
         <div className={classes.root}>
-            <CssBaseline />
             <AppBar
                 color="primary"
                 position="fixed"
