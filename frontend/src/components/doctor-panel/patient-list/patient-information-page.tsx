@@ -1,13 +1,24 @@
 import PatientCard from 'components/doctor-panel/patient-list/patient-card/patient-card';
 import React from 'react';
-import { Grid } from '@mui/material';
+import { Box, Container, Link } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import routes from 'routes';
+import { ArrowBackIos } from '@mui/icons-material';
 
 const PatientInformationPage:React.FC<{}> = () => (
-    <Grid container justifyContent="center">
-        <Grid item>
+    <Container>
+        <Box display="flex" flexDirection="column">
+            <Link
+                sx={{ mb: 6, display: 'flex', alignItems: 'center' }}
+                component={RouterLink}
+                to={routes.orthoPanel.listePatient}
+            >
+                <ArrowBackIos />
+                Liste des patients
+            </Link>
             <PatientCard />
-        </Grid>
-    </Grid>
+        </Box>
+    </Container>
 );
 
 export default PatientInformationPage;

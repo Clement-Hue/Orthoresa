@@ -35,11 +35,11 @@
   "scripts": {
     "start": "react-app-rewired start",
     "build": "react-app-rewired  build",
-    "test": "jest",
+    "test": "react-app-rewired test",
     "eject": "react-scripts  eject",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
-    "coverage": "jest --coverage --watchAll=false",
+    "coverage": "react-app-rewired test  --coverage --watchAll=false",
     "storybook": "start-storybook -p 6006 -s public",
     "build-storybook": "build-storybook -s public"
   },

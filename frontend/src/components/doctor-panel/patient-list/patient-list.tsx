@@ -65,7 +65,7 @@ const PatientList: React.FC<Props> = ({
                                     <TableCell>
                                         {patient.phoneNumber}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell onClick={(e) => e.stopPropagation()}>
                                         {renderActions(patient)}
                                     </TableCell>
                                 </TableRow>

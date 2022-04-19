@@ -21,7 +21,9 @@ const mockIo = mocked(io);
 
 async function renderPatientLIst() {
     const fixture = render(
-        <ListPatientPage />,
+        <MemoryRouter>
+            <ListPatientPage />
+        </MemoryRouter>,
     );
     await fixture.findByRole('cell', { name: /robert flipman/i });
     return fixture;
@@ -29,7 +31,10 @@ async function renderPatientLIst() {
 
 async function renderAddPatientDialog() {
     const fixture = render(
-        <ListPatientPage />,
+        <MemoryRouter>
+            <ListPatientPage />
+            ,
+        </MemoryRouter>,
     );
     fireEvent.click(fixture.getByLabelText(/ajouter un patient/i));
     await fixture.findByRole('dialog', { name: /ajouter un patient/i });

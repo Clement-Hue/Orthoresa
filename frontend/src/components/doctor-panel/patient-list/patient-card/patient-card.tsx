@@ -4,13 +4,11 @@ import userPicto from 'images/user-picto.png';
 
 const Card = styled('div')(({ theme }) => ({
     position: 'relative',
+    gap: theme.spacing(4),
     display: 'flex',
     alignItems: 'center',
     flexDirection: 'row',
-    width: 800,
-    [theme.breakpoints.down('sm')]: {
-        width: '100%',
-    },
+    width: '100%',
     borderRadius: 10,
     height: 200,
     borderWidth: 5,
@@ -22,7 +20,6 @@ const Card = styled('div')(({ theme }) => ({
 }));
 
 const UserInformationBlock = styled('div')(({ theme }) => ({
-    margin: theme.spacing(4),
     flexGrow: 1,
     overflow: 'auto',
 }));
@@ -62,7 +59,7 @@ const PatientCard: React.FC<{}> = () => (
             Information personnel
         </CardTitle>
         <img
-            style={{ minWidth: 159, height: '100%' }}
+            style={{ minWidth: 160, height: '100%' }}
             src={userPicto}
             alt="user-pictogramme"
         />

@@ -1,5 +1,5 @@
 import theme from '../src/theme';
-import { ThemeProvider } from "@mui/material";
+import { CssBaseline, ThemeProvider } from '@mui/material';
 import withMock from "storybook-addon-mock";
 import myStore from '../src/store';
 import { Provider } from 'react-redux';
@@ -19,6 +19,7 @@ export const decorators = [
   (Story) => (
       <Provider store={myStore}>
         <ThemeProvider theme={theme}>
+            <CssBaseline/>
           {Story()}
         </ThemeProvider>
       </Provider>
