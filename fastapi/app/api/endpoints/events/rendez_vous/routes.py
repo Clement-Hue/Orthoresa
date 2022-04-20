@@ -21,10 +21,11 @@ router = APIRouter()
             description="Get all rendez-vous of a doctor. This endpoint is available for an "
                         "<code>authenticated:doctor</code>"
             )
-def get_all_rendez_vous(start: datetime = Query(None, description="Return absences ending after this date"),
-                        end: datetime = Query(None, description="Return absences starting before this date"),
+def get_all_rendez_vous(start: datetime = Query(None, description="Return rendez-vous ending after this date"),
+                        end: datetime = Query(None, description="Return rendez-vous starting before this date"),
+                        patient: int = Query(None, description="Return rendez-vous of the patient"),
                         user: User = Depends(get_user)):
-    list_rdv = uow.event.rendez_vous.get_all(doctor=user, start=start, end=end)
+    list_rdv = uow.event.rendez_vous.get_all(doctor=user, start=start, end=end, patient_id=patient)
     return [RendezVousOutput.serialize(rdv) for rdv in list_rdv]
 
 

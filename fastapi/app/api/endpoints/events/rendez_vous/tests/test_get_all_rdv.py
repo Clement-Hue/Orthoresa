@@ -96,3 +96,16 @@ def test_get_all_rdv_of_doctor_with_born(auth_client, list_rdv_doctor):
     assert len(res.json()) == 4
 
 
+def test_get_all_rdv_of_a_patient(auth_client):
+    doctor = DoctorFactory()
+    patient = PatientFactory(details__doctor=doctor)
+    RdvFactory(patient__details__doctor=doctor)
+    list_rdv = [RdvFactory(patient=patient), RdvFactory(patient=patient)]
+    res = auth_client(doctor).get(fastapi.url_path_for("get_all_rendez_vous")
+                                  + f"?patient={patient.id}")
+    data = res.json()
+    assert res.status_code == 200
+    assert len(data) == 2
+    for i in range(len(data)):
+        assert list_rdv[i].id == data[i]['id']
+

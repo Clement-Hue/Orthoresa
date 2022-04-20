@@ -23,8 +23,11 @@ def upgrade():
     UPDATE patient_details SET prenom = SUBSTRING_INDEX(pseudo, ' ', 1),
                                nom = SUBSTRING_INDEX(pseudo, ' ', -1)
                """)
+    op.execute("ALTER TABLE patient_details  DROP COLUMN IF EXISTS  pseudo")
 
 
 def downgrade():
+    op.execute("ALTER TABLE patient_details  ADD COLUMN IF NOT EXISTS  pseudo VARCHAR(255) FIRST")
+    op.execute(" UPDATE patient_details SET pseudo = CONCAT(prenom, ' ', nom) ")
     op.execute("ALTER TABLE patient_details  DROP COLUMN IF EXISTS  prenom")
     op.execute("ALTER TABLE patient_details  DROP COLUMN IF EXISTS  nom")

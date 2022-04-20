@@ -1,7 +1,7 @@
 import React from 'react';
 import {
     DialogActions, DialogContent, DialogContentText, DialogTitle,
-    InputAdornment, Button as MuiButton,
+    InputAdornment, Button as MuiButton, Box,
 } from '@mui/material';
 import { AccountCircle, Mail } from '@mui/icons-material';
 import { Form } from 'formik';
@@ -36,8 +36,10 @@ const LoginDialog: React.FC<Props> = ({
     return (
         <>
             <DialogTitle>
-                <AccountCircle fontSize="large" />
-                Connexion
+                <Box display="flex" alignItems="center">
+                    <AccountCircle fontSize="large" />
+                    Connexion
+                </Box>
             </DialogTitle>
             <FormHandler
                 initialValues={initValues}
