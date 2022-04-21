@@ -7,7 +7,7 @@ import { TableHeaderRow, TitleCell, TableRow } from '#share';
 
 const RendezVousList: React.FC<{}> = () => (
     <TableContainer component={Paper}>
-        <Table sx={{ minWidth: 650 }} aria-label="Liste des futures rendez-vous">
+        <Table size="small">
             <TableHead>
                 <TableHeaderRow>
                     <TitleCell align="center">Date</TitleCell>

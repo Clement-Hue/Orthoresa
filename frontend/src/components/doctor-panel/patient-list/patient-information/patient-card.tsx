@@ -1,6 +1,7 @@
 import React from 'react';
 import { lighten, styled } from '@mui/material';
 import userPicto from 'images/user-picto.png';
+import CardTitle from './card-title';
 
 const Card = styled('div')(({ theme }) => ({
     position: 'relative',
@@ -42,21 +43,10 @@ const Field = styled((
     },
 }));
 
-const CardTitle = styled('div')(({ theme }) => ({
-    position: 'absolute',
-    top: -28,
-    left: 0,
-    fontSize: 11,
-    fontWeight: 'bold',
-    borderRadius: '10px 10px 0 0',
-    backgroundColor: theme.palette.primary.light,
-    padding: 6,
-}));
-
 const PatientCard: React.FC<{}> = () => (
     <Card>
         <CardTitle>
-            Information personnel
+            <span style={{ padding: 9 }}> Information personnel </span>
         </CardTitle>
         <img
             style={{ minWidth: 160, height: '100%' }}

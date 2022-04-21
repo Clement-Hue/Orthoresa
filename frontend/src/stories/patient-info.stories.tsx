@@ -1,7 +1,7 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 import React from 'react';
 import PatientCard from 'components/doctor-panel/patient-list/patient-information/patient-card';
-import RendezVousList from 'components/doctor-panel/patient-list/patient-information/rendez-vous-list';
+import RendezVousCard from 'components/doctor-panel/patient-list/patient-information/rendez-vous-card';
 
 export default {
     title: 'PatientInfo',
@@ -10,11 +10,11 @@ export default {
 
 const Template: ComponentStory<typeof PatientCard> = (args) => (
     <div style={{
-        padding: 20, display: 'flex', flexDirection: 'column', gap: 10,
+        padding: 20, display: 'flex', flexDirection: 'column', gap: 50,
     }}
     >
         <PatientCard {...args} />
-        <RendezVousList />
+        <RendezVousCard />
     </div>
 );
 export const Default = Template.bind({});
