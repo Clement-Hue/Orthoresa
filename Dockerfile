@@ -20,3 +20,4 @@ WORKDIR /code
 
 COPY ./fastapi .
 
+ENTRYPOINT ["bash", "init.sh"]
