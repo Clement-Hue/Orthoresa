@@ -49,7 +49,8 @@ def test_mapping_ortho(sqla_session: Session, insert_ortho, insert_patient, inse
 def test_mapping_patient_details(sqla_session: Session, insert_ortho, insert_patient, insert_details):
     details: Details = sqla_session.query(Details).first()
     assert details.rdv_duration == timedelta(minutes=30)
-    assert details.pseudo == 'Robert Savate'
+    assert details.firstname == 'Robert'
+    assert details.lastname == 'Savate'
     assert details.patient.id == 2
     assert details.doctor.id == 1
 

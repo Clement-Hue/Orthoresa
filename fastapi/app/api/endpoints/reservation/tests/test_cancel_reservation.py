@@ -119,7 +119,8 @@ def test_cancel_reservation_notification(auth_client, mocker: MockerFixture):
         "comment": "",
         "patient": {
             "id": patient.id,
-            "pseudo": patient.details.pseudo
+            "firstname": patient.details.firstname,
+            "lastname": patient.details.lastname
         },
         "reason": reason
     }

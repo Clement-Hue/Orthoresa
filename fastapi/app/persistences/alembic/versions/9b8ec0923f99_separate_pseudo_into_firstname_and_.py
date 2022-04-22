@@ -17,8 +17,8 @@ depends_on = None
 
 
 def upgrade():
-    op.execute("ALTER TABLE patient_details  ADD COLUMN IF NOT EXISTS  prenom VARCHAR(20)")
-    op.execute("ALTER TABLE patient_details  ADD COLUMN IF NOT EXISTS  nom VARCHAR(20)")
+    op.execute("ALTER TABLE patient_details  ADD COLUMN IF NOT EXISTS  prenom VARCHAR(100)")
+    op.execute("ALTER TABLE patient_details  ADD COLUMN IF NOT EXISTS  nom VARCHAR(100)")
     op.execute(""" 
     UPDATE patient_details SET prenom = SUBSTRING_INDEX(pseudo, ' ', 1),
                                nom = SUBSTRING_INDEX(pseudo, ' ', -1)

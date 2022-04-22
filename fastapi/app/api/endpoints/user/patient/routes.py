@@ -10,6 +10,7 @@ from app.core.unit_of_work import uow
 from app.modules.user.doctor.models import Doctor
 from app.modules.user.models import User
 from app.modules.user.patient import service
+from app.modules.user.patient.models import Patient
 
 router = APIRouter()
 
@@ -57,16 +58,14 @@ def create_patient(input: PatientCreationInput, doctor: Doctor = Depends(get_use
                   404: {"description": "If the patient doesn't exist"},
               })
 def change_patient_info(input: ChangePatientInfoInput, patient_id: int, user: User = Depends(get_user)):
-    patient = uow.patient.get_by_pk(patient_id)
+    patient: Patient = uow.patient.get_by_pk(patient_id)
     if not user.own_patient(patient):
         raise Forbidden()
     input = input.dict(exclude_none=True)
-    service.change_patient_info(patient=patient, firstname=input.get("firstname", patient.firstname),
-                                lastname=input.get("lastname", patient.lastname),
-                                email=input.get("email", patient.email),
-                                phone_number=input.get("phone_number", patient.phone_number),
+    service.change_patient_info(patient=patient, firstname=input.get("firstname", patient.details.firstname),
+                                lastname=input.get("lastname", patient.details.lastname),
                                 rdv_duration=input.get("rdv_duration", patient.details.rdv_duration),
-                                pseudo=input.get("pseudo", patient.details.pseudo))
+                                )
     return PatientOutput.serialize(patient)
 
 

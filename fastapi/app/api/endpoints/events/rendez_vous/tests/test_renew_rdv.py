@@ -34,7 +34,7 @@ def test_rdv_doesnt_belong_to_doctor(auth_client):
     assert res.status_code == 403
 
 
-def test_renew_abs(auth_client, db: DBTest):
+def test_renew_rdv(auth_client, db: DBTest):
     doctor = DoctorFactory()
     rdv: RendezVous = RdvFactory(patient__details__doctor=doctor)
     res = auth_client(doctor).post(fastapi.url_path_for("renew_rendez_vous", rdv_id=rdv.id), json={
@@ -56,7 +56,8 @@ def test_renew_abs(auth_client, db: DBTest):
         assert data[i] == {
             "id": rdvs[i].id, "start":  (rdv.period.start + timedelta(days=7 * (i + 1))).isoformat(),
             "end": (rdv.period.end + timedelta(days=7 * (i + 1))).isoformat(),
-            "patient": {"id": rdv.patient.id , "pseudo" :rdv.patient.details.pseudo},
+            "patient": {"id": rdv.patient.id , "firstname" :rdv.patient.details.firstname,
+                        "lastname": rdv.patient.details.lastname},
             "takeBy": UserType.Doctor, "comment": "", "confirm": False
         }
 

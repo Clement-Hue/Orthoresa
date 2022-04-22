@@ -42,7 +42,8 @@ def test_get_rdv_as_doctor(auth_client):
     assert data['start'] == rdv.period.start.isoformat()
     assert data['end'] == rdv.period.end.isoformat()
     assert data["patient"]['id'] == rdv.patient.id
-    assert data['patient']["pseudo"] == rdv.patient.details.pseudo
+    assert data['patient']["firstname"] == rdv.patient.details.firstname
+    assert data['patient']["lastname"] == rdv.patient.details.lastname
     assert data["takeBy"] == rdv.take_by.value
     assert data["comment"] == rdv.comment
     assert data["confirm"] == rdv.confirm

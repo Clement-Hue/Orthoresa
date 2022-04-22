@@ -83,7 +83,8 @@ def test_get_all_rdv_of_doctor(auth_client, list_rdv_doctor):
         assert data[i]['confirm'] == list_rdv[i].confirm
         assert data[i]['takeBy'] == list_rdv[i].take_by
         assert data[i]['patient']['id'] == list_rdv[i].patient.id
-        assert data[i]['patient']['pseudo'] == list_rdv[i].patient.details.pseudo
+        assert data[i]['patient']['firstname'] == list_rdv[i].patient.details.firstname
+        assert data[i]['patient']['lastname'] == list_rdv[i].patient.details.lastname
 
 
 def test_get_all_rdv_of_doctor_with_born(auth_client, list_rdv_doctor):

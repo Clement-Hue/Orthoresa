@@ -26,7 +26,6 @@ def test_create_patient(auth_client, db: DBTest, mocker: MockerFixture):
     assert pat.phone_number == ""
     assert pat.is_active is True
     assert pat.email == "pierre@hotmail.fr"
-    assert pat.details.pseudo == "Emmanuel Pierre"
     assert pat.details.rdv_duration == timedelta(minutes=30)
 
 def test_semd_created_patient_mail(auth_client,db: DBTest, mocker: MockerFixture):
@@ -64,8 +63,7 @@ def test_create_patient_response(auth_client, db):
     assert res.status_code == 201
     assert data == {
         "lastname": "Pierre", "firstname": "Emmanuel", "phoneNumber": "",
-        "email": "pierre@hotmail.fr", "rdvDuration": 1800,
-        "pseudo": "Emmanuel Pierre", "id": pat.id, "isActive": True
+        "email": "pierre@hotmail.fr", "rdvDuration": 1800, "id": pat.id, "isActive": True
     }
 
 

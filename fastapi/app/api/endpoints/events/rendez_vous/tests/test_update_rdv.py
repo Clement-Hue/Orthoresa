@@ -75,7 +75,8 @@ def test_response_update_rdv(auth_client, db: DBTest):
         "takeBy": rdv.take_by,
         "patient": {
             "id": rdv.patient.id,
-            "pseudo": rdv.patient.details.pseudo
+            "firstname": rdv.patient.details.firstname,
+            "lastname": rdv.patient.details.lastname
         }
     }
 

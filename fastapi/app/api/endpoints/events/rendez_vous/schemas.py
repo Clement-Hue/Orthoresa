@@ -11,7 +11,8 @@ _comment: str = Field(..., description="Note about the rendez-vous")
 
 class PatientDetailsOutput(CamelCaseModel):
     id: int = Field(..., description="Id of the patient")
-    pseudo: str = Field(..., description="Pseudo of the patient")
+    firstname: str = Field(..., description="Custom firstname of the patient")
+    lastname: str = Field(..., description="Custom lastname of the patient")
 
 
 class BaseRendezVous(BaseEvent):
@@ -36,7 +37,8 @@ class RendezVousOutput(BaseRendezVous):
             "take_by": rdv.take_by,
             "patient": {
                 "id": rdv.patient.id,
-                "pseudo": rdv.patient.details.pseudo,
+                "firstname": rdv.patient.details.firstname,
+                "lastname": rdv.patient.details.lastname
             }
         })
 

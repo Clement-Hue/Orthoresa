@@ -100,7 +100,8 @@ def test_make_reservation_notification(auth_client, db: DBTest, mocker: MockerFi
         "comment": "",
         "patient": {
             "id": patient.id,
-            "pseudo": patient.details.pseudo
+            "firstname": patient.details.firstname,
+            "lastname": patient.details.lastname
         }
     }
     assert emit.call_args.kwargs["room"] == patient.details.doctor.id

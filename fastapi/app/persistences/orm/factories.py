@@ -83,8 +83,8 @@ class DetailsFactory(SQLAlchemyModelFactory):
     doctor = SubFactory(DoctorFactory)
     patient = SubFactory(PatientFactory, details=None)
     rdv_duration = timedelta(minutes=30)
-    pseudo = LazyAttribute(
-        lambda obj: f"{obj.patient.firstname} {obj.patient.lastname}")
+    firstname = LazyAttribute( lambda obj: obj.patient.firstname)
+    lastname = LazyAttribute( lambda obj: obj.patient.lastname)
 
 
 class PeriodFactory(Factory):
