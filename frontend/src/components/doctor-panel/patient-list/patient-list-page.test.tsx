@@ -43,13 +43,12 @@ async function renderAddPatientDialog() {
 
 describe('List patient page', () => {
     beforeEach(async () => {
-        const unactivePatient = [
+        const unactivePatient: Patient[] = [
             {
                 id: 3,
                 firstname: 'Fabrice',
                 lastname: 'Guillet',
                 isActive: false,
-                pseudo: 'Fabrice Guillet',
                 rdvDuration: 1800,
                 email: 'fabrice@hotmail.fr',
                 phoneNumber: '0645851287',
@@ -59,7 +58,6 @@ describe('List patient page', () => {
                 firstname: 'Olivier',
                 lastname: 'Pierre',
                 isActive: false,
-                pseudo: 'Pierre Olivier',
                 rdvDuration: 1800,
                 email: 'olivier@hotmail.fr',
                 phoneNumber: '',
@@ -71,7 +69,6 @@ describe('List patient page', () => {
                 firstname: 'Robert',
                 lastname: 'Flipman',
                 isActive: true,
-                pseudo: 'Robert Flipman',
                 phoneNumber: '0321548562',
                 rdvDuration: 1800,
                 email: 'robert@hotmail.fr',
@@ -81,7 +78,6 @@ describe('List patient page', () => {
                 firstname: 'Jean',
                 lastname: 'Valjean',
                 isActive: true,
-                pseudo: 'Jean Valjean',
                 rdvDuration: 3200,
                 email: 'valjean@hotmail.fr',
             },

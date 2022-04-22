@@ -32,7 +32,7 @@ const AddRendezVousForm: React.FC<Props> = ({
         (async function fetchPatient() {
             const data = await api.getPatients({ isActive: true }) ?? [];
             setPatientList(data.map((patient) => ({
-                label: patient.pseudo, id: patient.id,
+                label: `${patient.firstname} ${patient.lastname}`, id: patient.id,
             })));
         }());
     }, []);

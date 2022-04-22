@@ -20,7 +20,8 @@ const rdvData: RendezVous = {
     id: 1,
     patient: {
         id: 1,
-        pseudo: 'Pierre Ninet',
+        firstname: 'Pierre',
+        lastname: 'Ninet',
     },
     takeBy: 'Doctor',
     comment: 'un commentaire',
@@ -52,7 +53,6 @@ describe('Add rendez-vous dialog', () => {
                 lastname: 'Ninet',
                 isActive: true,
                 email: 'pierre@hotmail.fr',
-                pseudo: 'Pierre Ninet',
                 rdvDuration: 1800,
             },
             {
@@ -61,7 +61,6 @@ describe('Add rendez-vous dialog', () => {
                 lastname: 'Rami',
                 isActive: true,
                 email: 'chloe@hotmail.fr',
-                pseudo: 'Chloé Rami',
                 rdvDuration: 1800,
             },
         ]);

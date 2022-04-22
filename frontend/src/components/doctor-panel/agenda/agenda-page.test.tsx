@@ -31,7 +31,7 @@ const rdvList: RendezVous[] = [
         end: '2021-05-24T11:45',
         id: 1,
         comment: 'Patient récurrent',
-        patient: { pseudo: 'Pierre Ninet', id: 1 },
+        patient: { firstname: 'Pierre', lastname: 'Ninet', id: 1 },
         confirm: false,
         takeBy: 'Doctor',
     },
@@ -40,7 +40,7 @@ const rdvList: RendezVous[] = [
         end: '2021-05-25T12:00',
         id: 2,
         comment: '',
-        patient: { pseudo: 'Michel Drucker', id: 2 },
+        patient: { firstname: 'Michel', lastname: 'Drucker', id: 2 },
         confirm: true,
         takeBy: 'Patient',
     },
@@ -148,7 +148,7 @@ describe('Agenda utils', () => {
         expect(events).toEqual([
             {
                 id: `rdv_${rdvList[0].id}`,
-                title: rdvList[0].patient.pseudo,
+                title: `${rdvList[0].patient.firstname} ${rdvList[0].patient.lastname}`,
                 start: rdvList[0].start,
                 end: rdvList[0].end,
                 extendedProps: {
@@ -157,7 +157,7 @@ describe('Agenda utils', () => {
             },
             {
                 id: `rdv_${rdvList[1].id}`,
-                title: rdvList[1].patient.pseudo,
+                title: `${rdvList[1].patient.firstname} ${rdvList[1].patient.lastname}`,
                 start: rdvList[1].start,
                 end: rdvList[1].end,
                 backgroundColor: theme.palette.events.confirmedRdv,
@@ -190,7 +190,7 @@ describe('Agenda utils', () => {
         utils.addRdvToCalendar(calendarApi, theme)(rdvList);
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
             id: `rdv_${rdvList[0].id}`,
-            title: rdvList[0].patient.pseudo,
+            title: `${rdvList[0].patient.firstname} ${rdvList[0].patient.lastname}`,
             start: rdvList[0].start,
             end: rdvList[0].end,
             extendedProps: {
@@ -199,7 +199,7 @@ describe('Agenda utils', () => {
         } as EventInput, 'rdv');
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
             id: `rdv_${rdvList[1].id}`,
-            title: rdvList[1].patient.pseudo,
+            title: `${rdvList[1].patient.firstname} ${rdvList[1].patient.lastname}`,
             start: rdvList[1].start,
             end: rdvList[1].end,
             backgroundColor: theme.palette.events.confirmedRdv,
@@ -249,12 +249,12 @@ describe('Agenda utils', () => {
             `rdv_${updatedRdv.id}` === id ? rdvEvent : null));
         utils.updateRdvOnCalendar(calendarApi, theme)(updatedRdv, renewedRdv);
         expect(rdvEvent.setDates).toHaveBeenCalledWith(updatedRdv.start, updatedRdv.end);
-        expect(rdvEvent.setProp).toHaveBeenCalledWith('title', updatedRdv.patient.pseudo);
+        expect(rdvEvent.setProp).toHaveBeenCalledWith('title', `${updatedRdv.patient.firstname} ${updatedRdv.patient.lastname}`);
         expect(rdvEvent.setProp).toHaveBeenCalledWith('backgroundColor', theme.palette.events.confirmedRdv);
         expect(rdvEvent.setExtendedProp).toHaveBeenCalledWith('data', updatedRdv);
         expect(calendarApi.addEvent).toHaveBeenCalledWith({
             id: `rdv_${rdvList[1].id}`,
-            title: rdvList[1].patient.pseudo,
+            title: `${rdvList[1].patient.firstname} ${rdvList[1].patient.lastname}`,
             start: rdvList[1].start,
             end: rdvList[1].end,
             backgroundColor: theme.palette.events.confirmedRdv,
@@ -338,7 +338,7 @@ describe('Agenda rendering and realtime events', () => {
             end: new Date(2022, 5, 24, 11, 30).toISOString(),
             id: 1,
             comment: 'Patient récurrent',
-            patient: { pseudo: 'Pierre Ninet', id: 1 },
+            patient: { firstname: 'Pierre', lastname: 'Ninet', id: 1 },
             confirm: false,
             takeBy: 'Doctor',
         };
@@ -369,7 +369,7 @@ describe('Agenda rendering and realtime events', () => {
             end: new Date(2022, 5, 24, 11, 30).toISOString(),
             id: 10,
             comment: 'Patient récurrent',
-            patient: { pseudo: 'Pierre Ninet', id: 1 },
+            patient: { firstname: 'Pierre', lastname: 'Ninet', id: 1 },
             confirm: false,
             takeBy: 'Patient',
             reason: 'empéchement',

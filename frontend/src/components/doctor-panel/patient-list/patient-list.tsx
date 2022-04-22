@@ -39,7 +39,9 @@ const PatientList: React.FC<Props> = ({
                                     onClick={() => navigate(String(patient.id))}
                                 >
                                     <TableCell>
-                                        {patient.pseudo}
+                                        {patient.firstname}
+                                        {' '}
+                                        {patient.lastname}
                                     </TableCell>
                                     <TableCell>
                                         {patient.email}
