@@ -1,5 +1,7 @@
 from smtplib import SMTPException
 from typing import Union
+
+from babel.dates import format_datetime
 from html2text import html2text
 from zoneinfo import ZoneInfo
 from datetime import datetime
@@ -11,9 +13,9 @@ from email.message import EmailMessage
 from settings import settings
 
 
-def datetime_format(value: datetime, format="%d/%m/%Y à %H:%M"):
+def datetime_format(value: datetime, date_format="dd MMMM yyyy 'à' HH:mm"):
     value = value.astimezone(ZoneInfo("Europe/Paris"))
-    return value.strftime(format)
+    return format_datetime(value,format=date_format, locale="fr_FR")
 
 
 env = Environment(loader=PackageLoader("app.core.email"), autoescape=select_autoescape())
