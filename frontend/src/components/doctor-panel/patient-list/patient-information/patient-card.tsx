@@ -26,14 +26,16 @@ const UserInformationBlock = styled('div')(({ theme }) => ({
 }));
 
 const Field = styled((
-    { field, value, className }: {field: string, value: string, className?: string},
+    {
+        field, value, className, id,
+    }: {field: string, value: string, className?: string, id?: string},
 ) => (
     <div className={className}>
-        <span style={{ minWidth: 250, fontWeight: 'bold' }}>
+        <span id={id} style={{ minWidth: 250, fontWeight: 'bold' }}>
             {field}
             :
         </span>
-        <span>{value}</span>
+        <span role="textbox" aria-readonly="true" aria-labelledby={id}>{value}</span>
     </div>
 ))(({ theme }) => ({
     display: 'flex',
@@ -44,9 +46,9 @@ const Field = styled((
 }));
 
 const PatientCard: React.FC<{}> = () => (
-    <Card>
+    <Card role="region" aria-labelledby="patient-card-title">
         <CardTitle>
-            <span style={{ padding: 9 }}> Information personnel </span>
+            <span id="patient-card-title" style={{ padding: 9 }}> Information personnel </span>
         </CardTitle>
         <img
             style={{ minWidth: 160, height: '100%' }}
@@ -54,10 +56,10 @@ const PatientCard: React.FC<{}> = () => (
             alt="user-pictogramme"
         />
         <UserInformationBlock>
-            <Field field="Prénom" value="Pierre" />
-            <Field field="Nom" value="Ninet" />
-            <Field field="Adresse email" value="pierre@hotmail.fr" />
-            <Field field="Numéro de téléphone" value="0645854212" />
+            <Field id="firstname-field" field="Prénom" value="Pierre" />
+            <Field id="lastname-field" field="Nom" value="Ninet" />
+            <Field id="mail-field" field="Adresse email" value="pierre@hotmail.fr" />
+            <Field id="tel-field" field="Numéro de téléphone" value="0645854212" />
         </UserInformationBlock>
     </Card>
 );

@@ -99,4 +99,4 @@ def test_doctor_route(db, mocker: MockerFixture):
     jwt = AuthRoute(Doctor)
     with pytest.raises(Forbidden) as exc:
         jwt(req)
-    assert exc.value.type == "unallowed.user"
+    assert exc.value.type == "not_allowed.user"

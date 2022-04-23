@@ -48,7 +48,7 @@ class AccountNotActivated(UnAuthorized):
 class Forbidden(ApplicationException):
     status_code = 403
 
-    def __init__(self, message: str = "Vous n'êtes pas autorisé", type: str = "unallowed.user"):
+    def __init__(self, message: str = "Vous n'êtes pas autorisé", type: str = "not_allowed.user"):
         super().__init__(message=message, type=type)
 
 

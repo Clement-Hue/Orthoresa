@@ -25,6 +25,17 @@ def get_all_patients(user: Doctor = Depends(get_user),
     return [PatientOutput.serialize(pat) for pat in patients]
 
 
+@router.get("/{patient_id}", response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
+            description="Get patient information. "
+                        "This endpoint is only available for  <code>authenticated:doctor</code>",
+            responses={403: {"description": "Forbidden if not a doctor or not the patient's doctor"}})
+def get_patient(patient_id: int,user: Doctor = Depends(get_user)):
+    patient = uow.patient.get_by_pk(patient_id)
+    if not user.own_patient(patient):
+        raise Forbidden
+    return PatientOutput.serialize(patient)
+
+
 @router.post('/', status_code=201, response_model=PatientOutput,
              description="Register a patient in the application", responses={
         400: {"description": "The email already exists"},
@@ -40,7 +51,8 @@ def register_patient(data: PatientRegistrationInput):
 @router.post('/create', status_code=201, response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
              description="Register a patient in the application for the current "
                          "authenticated doctor, the password is generated . An email is sent "
-                         "to the patient with the generated password. This endpoint is only available for  <code>authenticated:doctor</code>",
+                         "to the patient with the generated password. This endpoint is only available for  "
+                         "<code>authenticated:doctor</code>",
              responses={
                  400: {"description": "The email already exists"},
                  403: {"description": "Forbidden if not a doctor"}
@@ -51,7 +63,8 @@ def create_patient(data: PatientCreationInput, doctor: Doctor = Depends(get_user
 
 
 @router.patch('/{patient_id}', response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
-              description="Change patient information. This endpoint is only available for  <code>authenticated:doctor</code>",
+              description="Change patient information. This endpoint is only available for  "
+                          "<code>authenticated:doctor</code>",
               responses={
                   400: {"description": "The email already exists"},
                   403: {"description": "Forbidden if not a doctor or not the patient's doctor"},
@@ -71,8 +84,8 @@ def change_patient_info(data: ChangePatientInfoInput, patient_id: int, user: Use
 
 @router.post("/{patient_id}/activate", dependencies=[Depends(AuthRoute(Doctor))],
              status_code=204, description="Activate a patient who has registered in the application for "
-                                          "the authenticated doctor and send him an email. This endpoint is only available for  "
-                                          "<code>authenticated:doctor</code>. ", responses={
+                                          "the authenticated doctor and send him an email. This endpoint is only "
+                                          "available for <code>authenticated:doctor</code>. ", responses={
         400: {"description": "The patient is already activate"},
         404: {"description": "The patient doesn't exist"},
         403: {"description": "Forbidden if not a doctor or not the patient's doctor"}

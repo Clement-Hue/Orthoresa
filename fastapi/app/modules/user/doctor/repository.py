@@ -1,10 +1,4 @@
-from datetime import datetime
-
-from sqlalchemy import text
-
 from app.core.exceptions import NotFoundDoctor
-from app.modules.events.absence.models import Absence
-from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.doctor.models import Doctor, Setting
 from app.modules.user.repository import UserRepository
 from app.persistences.sqla import db
