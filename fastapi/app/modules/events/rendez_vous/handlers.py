@@ -58,6 +58,7 @@ def send_deleted_rdv_mail(e: RdvDeleted):
             "reason": e.reason
         })
 
+
 @event_bus.async_handler(events=RdvCancelled)
 def send_rdv_cancelled_mail(e: RdvCancelled):
     if e.rdv.confirm is True:
@@ -70,9 +71,11 @@ def send_rdv_cancelled_mail(e: RdvCancelled):
             "reason": e.reason
         })
 
+
 @event_bus.async_handler(events=RdvTaken)
 async def notification_rdv_taken(e: RdvTaken):
     await sio.emit("new_rdv", jsonable_encoder(RendezVousOutput.serialize(e.rdv)), room=e.doctor.id)
+
 
 @event_bus.async_handler(events=RdvCancelled)
 async def notification_rdv_cancelled(e: RdvCancelled):
@@ -84,7 +87,8 @@ async def notification_rdv_cancelled(e: RdvCancelled):
 @celery.task()
 def send_reminder_email():
     tomorrow = datetime.now(tz=timezone.utc) + timedelta(days=1)
-    rdv_list: List[RendezVous] = uow.event.rendez_vous.get_all(start=tomorrow, end=tomorrow + timedelta(days=1), confirm=True)
+    rdv_list: List[RendezVous] = uow.event.rendez_vous.get_all(start=tomorrow, end=tomorrow + timedelta(days=1),
+                                                               confirm=True)
     for rdv in rdv_list:
         email_service.send(to=rdv.patient.email, template="reminder_rdv_email.html", data={
             "patient": {

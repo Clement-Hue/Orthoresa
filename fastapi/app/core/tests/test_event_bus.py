@@ -5,6 +5,7 @@ from pytest_mock import MockerFixture
 
 from app.core import event_bus
 
+
 @pytest.fixture(autouse=True)
 def reset_events(mocker: MockerFixture):
     mocker.patch.object(event_bus, "events", {})
@@ -20,6 +21,7 @@ def test_create_event():
     @event_bus.event
     class CustomEvent:
         pass
+
     assert event_bus.events[CustomEvent] == {}
 
 
@@ -34,6 +36,7 @@ def test_handler(mocker: MockerFixture):
     custom_event = CustomEvent()
     event_bus.emit(custom_event)
     handler.assert_called_with(custom_event)
+
 
 def test_handler_multiple_events(mocker: MockerFixture):
     handler = mocker.MagicMock(__name__="handler")
@@ -54,6 +57,7 @@ def test_handler_multiple_events(mocker: MockerFixture):
     event_bus.emit(event_2)
     handler.assert_called_with(event_2)
 
+
 @pytest.mark.asyncio
 async def test_event_queue(mocker: MockerFixture):
     handler = mocker.Mock(__name__="handler", __annotations__={})
@@ -72,6 +76,7 @@ async def test_event_queue(mocker: MockerFixture):
     await event_bus.publish_events()
     assert handler.call_count == 2
     assert event_bus._queue.get() == []
+
 
 @pytest.mark.asyncio
 async def test_multiple_event_handler_decorator():
@@ -94,8 +99,10 @@ async def test_multiple_event_handler_decorator():
     await event_bus.publish_events()
     assert event_bus._queue.get() == []
 
+
 def test_unsubscribe(mocker: MockerFixture):
     handler = mocker.MagicMock(__name__="handler")
+
     @event_bus.event
     class CustomEvent:
         pass
@@ -105,6 +112,7 @@ def test_unsubscribe(mocker: MockerFixture):
     event_bus.unsubscribe(CustomEvent, handler)
     event_bus.emit(custom_event)
     handler.assert_not_called()
+
 
 @pytest.mark.asyncio
 async def test_context_queue():
@@ -118,6 +126,7 @@ async def test_context_queue():
 
     event_bus.async_handler(CustomEvent)(handler)
     e1 = CustomEvent()
+
     async def coroutine():
         event_bus.init_queue()
         event_bus.emit(e1)
@@ -130,4 +139,3 @@ async def test_context_queue():
 
     await task1
     await task2
-

@@ -25,4 +25,3 @@ class DoctorRepository(UserRepository):
         Fetch the doctor's setting
         """
         return db.session.query(Setting).get(doctor.id)
-

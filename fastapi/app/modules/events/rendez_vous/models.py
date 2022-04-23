@@ -31,4 +31,4 @@ class RendezVous(Event):
 
     def __copy__(self):
         return RendezVous(doctor=self.doctor, take_by=UserType.Doctor, patient=self.patient,
-                          confirm=False,comment="")
+                          confirm=False, comment="")

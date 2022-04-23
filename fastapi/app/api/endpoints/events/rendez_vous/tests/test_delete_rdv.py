@@ -6,12 +6,14 @@ from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.rendez_vous.models import RendezVous
 from app.persistences.orm.factories import RdvFactory, DoctorFactory, PatientFactory
 
+
 def test_not_doctor(auth_client):
-    patient =PatientFactory()
+    patient = PatientFactory()
     res = auth_client(patient).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=1), json={
         "reason": "empéchement"
     })
     assert res.status_code == 403
+
 
 def test_not_owner(auth_client):
     doctor = DoctorFactory()
@@ -21,6 +23,7 @@ def test_not_owner(auth_client):
     })
     assert res.status_code == 403
 
+
 def test_rdv_not_exist(auth_client):
     doctor = DoctorFactory()
     res = auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=1), json={
@@ -28,6 +31,7 @@ def test_rdv_not_exist(auth_client):
     })
     assert res.status_code == 404
     assert has_type_error(res, "not_found.rdv")
+
 
 def test_delete_rdv(auth_client, mocker: MockerFixture, db: DBTest):
     doctor = DoctorFactory()
@@ -58,7 +62,6 @@ def test_delete_unconfirmed_rdv(auth_client, mocker: MockerFixture, db: DBTest):
     rdv = RdvFactory(patient__details__doctor=doctor, confirm=False)
     send = mocker.patch.object(email_service, "send")
     auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id),
-        json={ "raison": "empéchement" })
+                               json={"raison": "empéchement"})
     assert db.get(RendezVous, rdv.id) is None
     send.assert_not_called()
-

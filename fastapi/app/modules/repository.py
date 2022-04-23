@@ -8,7 +8,7 @@ class BaseRepository(ABC):
     entity = None
     not_found_exception = NotFound
 
-    def get_all(self,  **filter):
+    def get_all(self, **filter):
         return db.session.query(self.entity).filter_by(**{
             k: v for k, v in filter.items() if v is not None
         })

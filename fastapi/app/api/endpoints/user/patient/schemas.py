@@ -4,7 +4,7 @@ from pydantic import Field
 from pydantic.schema import timedelta
 
 from app.api.endpoints.schemas import CamelCaseModel
-from app.api.endpoints.user.schemas import UserOutput, BaseUser, UserInput
+from app.api.endpoints.user.schemas import UserOutput, BaseUser
 from app.api.validators import Password
 from app.modules.user.patient.models import Patient
 

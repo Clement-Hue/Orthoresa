@@ -5,11 +5,14 @@ from app.api.endpoints.schemas import CamelCaseModel
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
 
+
 class CancelReservationInput(CamelCaseModel):
     reason: str = Field(..., description="The reason of the cancellation, cannot be empty")
 
+
 class ReservationInput(CamelCaseModel):
     start: datetime = Field(..., description="The time selected in the time's endpoint list")
+
 
 class ReservationOutput(CamelCaseModel):
     start: datetime
@@ -18,7 +21,6 @@ class ReservationOutput(CamelCaseModel):
                                            "Once the rendez-vous is confirmed, an email is sent to the patient")
     id: int
     take_by: UserType
-
 
     @classmethod
     def serialize(cls, rdv: RendezVous):
@@ -29,5 +31,3 @@ class ReservationOutput(CamelCaseModel):
             "confirm": rdv.confirm,
             "take_by": rdv.take_by,
         })
-
-

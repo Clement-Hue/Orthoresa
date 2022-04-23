@@ -82,7 +82,6 @@ class Token:
         if user_id is not None:
             return uow.user.get_by_pk(user_id)
 
-
     def __str__(self):
         return jwt.encode(self.payload, self.secret, algorithm=self.algorithm)
 
@@ -116,5 +115,5 @@ class RefreshToken(Token):
         :return: A new refresh token
         """
         user = self.get_user()
-        return RefreshToken.for_user(user, secret=self.secret, algorithm=self.algorithm) if user\
+        return RefreshToken.for_user(user, secret=self.secret, algorithm=self.algorithm) if user \
             else RefreshToken(secret=self.secret, algorithm=self.algorithm)

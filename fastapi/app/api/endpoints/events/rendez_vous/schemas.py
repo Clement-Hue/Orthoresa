@@ -9,6 +9,7 @@ from app.modules.user.models import UserType
 
 _comment: str = Field(..., description="Note about the rendez-vous")
 
+
 class PatientDetailsOutput(CamelCaseModel):
     id: int = Field(..., description="Id of the patient")
     firstname: str = Field(..., description="Custom firstname of the patient")
@@ -42,6 +43,7 @@ class RendezVousOutput(BaseRendezVous):
             }
         })
 
+
 class CancelledRendezVousOutput(RendezVousOutput):
     reason: Optional[str]
 
@@ -49,6 +51,7 @@ class CancelledRendezVousOutput(RendezVousOutput):
 class RendezVousInput(BaseRendezVous):
     comment: str = _comment
     patient: int = Field(..., description="Id of the patient followed by the doctor")
+
 
 class RendezVousUpdateInput(BaseRendezVous):
     comment: str = _comment

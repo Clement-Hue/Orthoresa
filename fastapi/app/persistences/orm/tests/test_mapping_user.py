@@ -55,7 +55,6 @@ def test_mapping_patient_details(sqla_session: Session, insert_ortho, insert_pat
     assert details.doctor.id == 1
 
 
-
 def test_delete_cascade_abs_doctor(sqla_session: Session):
     doctor = DoctorFactory()
     abs = AbsenceFactory(doctor=doctor)

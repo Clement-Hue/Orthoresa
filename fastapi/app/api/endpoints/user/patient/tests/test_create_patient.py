@@ -28,7 +28,8 @@ def test_create_patient(auth_client, db: DBTest, mocker: MockerFixture):
     assert pat.email == "pierre@hotmail.fr"
     assert pat.details.rdv_duration == timedelta(minutes=30)
 
-def test_semd_created_patient_mail(auth_client,db: DBTest, mocker: MockerFixture):
+
+def test_semd_created_patient_mail(auth_client, db: DBTest, mocker: MockerFixture):
     password = "password123!"
     doctor = DoctorFactory()
     send = mocker.patch.object(email_service, "send")
@@ -38,7 +39,7 @@ def test_semd_created_patient_mail(auth_client,db: DBTest, mocker: MockerFixture
         "email": "pierre@hotmail.fr"
     })
     pat: Patient = db.get_last(Patient)
-    send.assert_called_with(to=pat.email, template="created_patient_email.html",data={
+    send.assert_called_with(to=pat.email, template="created_patient_email.html", data={
         "doctor": {
             "firstname": doctor.firstname,
             "lastname": doctor.lastname

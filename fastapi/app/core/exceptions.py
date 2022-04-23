@@ -29,18 +29,20 @@ class UnAuthorized(ApplicationException):
     def __init__(self, message: str, type: str):
         super().__init__(message=message, type=type)
 
+
 class InvalidToken(UnAuthorized):
     def __init__(self, message="Token invalide", type="invalid.token"):
         super().__init__(message=message, type=type)
 
+
 class ExpiredToken(InvalidToken):
     def __init__(self):
-        super().__init__(message="Token expiré",type="expired.token")
+        super().__init__(message="Token expiré", type="expired.token")
+
 
 class AccountNotActivated(UnAuthorized):
     def __init__(self):
         super().__init__(message="Ce compte n'est pas actif", type="not_actif.account")
-
 
 
 class Forbidden(ApplicationException):
@@ -91,12 +93,15 @@ class AlreadyActivated(ApplicationException):
     def __init__(self):
         super().__init__(message="Cette utilisateur est déja activé", type="already.activated")
 
+
 class UnconfirmedRdv(ApplicationException):
     def __init__(self):
         super().__init__(message="Un rendez-vous ne peut être déconfirmé", type="unconfirmed.rdv")
 
+
 class RequestError(Exception):
     pass
+
 
 class TooLateCancellation(ApplicationException):
     def __init__(self):

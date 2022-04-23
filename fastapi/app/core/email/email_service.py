@@ -11,9 +11,10 @@ from email.message import EmailMessage
 from settings import settings
 
 
-def datetime_format(value: datetime, format="%d/%m/%Y à %Hh%M"):
+def datetime_format(value: datetime, format="%d/%m/%Y à %H:%M"):
     value = value.astimezone(ZoneInfo("Europe/Paris"))
     return value.strftime(format)
+
 
 env = Environment(loader=PackageLoader("app.core.email"), autoescape=select_autoescape())
 env.filters["datetime"] = datetime_format
@@ -39,6 +40,7 @@ def send(to: str, template: Union[str, Template], data: dict = None):
     context = template.new_context(context)
     html = "".join(template.blocks["html_body"](context))
     subject = "".join(template.blocks["subject"](context))
+    subject = " ".join(subject.split())  # remove whitespace and newline
     send_mail.delay(to=to, subject=subject, html=html)
 
 
@@ -60,10 +62,11 @@ def create_email_message(subject, html, to):
     msg.add_alternative(html, subtype="html")
     return msg
 
+
 @celery.task(autoretry_for=(SMTPException,))
 def send_mail(to: str, subject: str, html: str):
     Backend = dyanmic_loader(settings.EMAIL_BACKEND)
     with Backend(host=settings.EMAIL_HOST, port=settings.EMAIL_PORT, user=settings.EMAIL_HOST_USER,
-                 password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS ) as server:
+                 password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS) as server:
         msg = create_email_message(subject=subject, html=html, to=to)
         server.send_mail(message=msg)

@@ -12,8 +12,8 @@ router = APIRouter()
 @router.put("/me", response_model=UserOutput, dependencies=[Depends(AuthRoute())],
             description="Change personal user information of the authenticated user",
             responses={400: {"description": "The email already exists"}})
-def change_personal_info(input: UserInput, user: User = Depends(get_user)):
-    service.change_user_info(user=user, **input.dict())
+def change_personal_info(data: UserInput, user: User = Depends(get_user)):
+    service.change_user_info(user=user, **data.dict())
     return user
 
 
@@ -35,10 +35,11 @@ def delete_account(user: User = Depends(get_user)):
              responses={
                  400: {"description": "The current password is incorrect"}
              })
-def change_password(input: ChangePasswordInput, user: User = Depends(get_user)):
-    service.change_password(user=user, **input.dict())
+def change_password(data: ChangePasswordInput, user: User = Depends(get_user)):
+    service.change_password(user=user, **data.dict())
+
 
 @router.get("/me/role", response_model=RoleOutput, dependencies=[Depends(AuthRoute())],
             description="Get role of the user")
 def get_role(user: User = Depends(get_user)):
-    return {"role" : str(user) }
+    return {"role": str(user)}

@@ -7,10 +7,12 @@ def test_unauthenticated(client):
     res = client.get(fastapi.url_path_for("get_rendez_vous", rdv_id=1))
     assert res.status_code == 401
 
+
 def test_not_doctor(auth_client):
     patient = PatientFactory()
     res = auth_client(patient).get(fastapi.url_path_for("get_rendez_vous", rdv_id=1))
     assert res.status_code == 403
+
 
 def test_forbidden_if_not_doctor_owner(auth_client):
     doctor = DoctorFactory()

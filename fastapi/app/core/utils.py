@@ -25,15 +25,17 @@ async def context_initializer():
         pass
     finally:
         db.close_session(token)
-        event_bus.clear_queue() # optional but to be sure
+        event_bus.clear_queue()  # optional but to be sure
+
 
 def dyanmic_loader(module_path):
     """
     Load class, function or variable dynamically from a module thanks to the path pass as parameter
     """
-    module, class_name = module_path.rsplit(".",1)
+    module, class_name = module_path.rsplit(".", 1)
     module = import_module(module)
     return getattr(module, class_name)
+
 
 class Composite(MutableComposite):
     def __setattr__(self, key, value):
@@ -43,4 +45,3 @@ class Composite(MutableComposite):
 
 def date_to_int(date: datetime):
     return int(date.timestamp())
-

@@ -79,7 +79,7 @@ def forget_password(email: str):
     user = uow.user.get_by_email(email=email)
     if user is not None:
         token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
-        token = token_builder.dumps({"user": user.id, "password" : user.password})
+        token = token_builder.dumps({"user": user.id, "password": user.password})
         email_service.send(to=email, template="forget_password_email.html", data={
             "token": token, "user": {"firstname": user.firstname, "lastname": user.lastname}
         })

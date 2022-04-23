@@ -51,13 +51,14 @@ def test_make_reservation_response(auth_client, db: DBTest):
         "confirm": False, "takeBy": UserType.Patient
     }
 
+
 def test_overlap_rdv(auth_client):
     patient = PatientFactory()
     RdvFactory(
         period__start=datetime(year=2021, month=1,
-                       day=1, hour=10, minute=0),
+                               day=1, hour=10, minute=0),
         period__end=datetime(year=2021, month=1,
-                     day=1, hour=10, minute=20),
+                             day=1, hour=10, minute=20),
         patient__details__doctor=patient.details.doctor
     )
     res = auth_client(patient).post(fastapi.url_path_for("make_reservation"), json={
@@ -71,9 +72,9 @@ def test_overlap_abs(auth_client):
     patient = PatientFactory()
     AbsenceFactory(
         period__start=datetime(year=2021, month=1,
-                       day=1, hour=10, minute=0),
+                               day=1, hour=10, minute=0),
         period__end=datetime(year=2021, month=1,
-                     day=1, hour=10, minute=20),
+                             day=1, hour=10, minute=20),
         doctor=patient.details.doctor
     )
     res = auth_client(patient).post(fastapi.url_path_for("make_reservation"), json={
@@ -93,7 +94,7 @@ def test_make_reservation_notification(auth_client, db: DBTest, mocker: MockerFi
     rdv: RendezVous = db.get_last(RendezVous)
     assert res.status_code == 201
     assert emit.call_args.args[0] == "new_rdv"
-    assert emit.call_args.args[1] ==  {
+    assert emit.call_args.args[1] == {
         "id": rdv.id, "start": start.isoformat(),
         "end": (start + patient.details.rdv_duration).isoformat(),
         "confirm": False, "takeBy": UserType.Patient,
@@ -105,4 +106,3 @@ def test_make_reservation_notification(auth_client, db: DBTest, mocker: MockerFi
         }
     }
     assert emit.call_args.kwargs["room"] == patient.details.doctor.id
-

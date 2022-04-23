@@ -19,6 +19,7 @@ def test_not_send_forget_password_mail(client, mocker: MockerFixture):
     assert res.status_code == 204
     send_mail.assert_not_called()
 
+
 def test_send_forget_password_mail(client, mocker: MockerFixture):
     user = PatientFactory()
     send_mail = mocker.patch.object(email_service, "send")
@@ -47,6 +48,7 @@ def test_reset_password(client, db: DBTest):
     assert res.status_code == 204
     assert user.verify_password("NewPass123!") is True
 
+
 def test_new_password_weak(client):
     user = PatientFactory()
     token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
@@ -57,9 +59,10 @@ def test_new_password_weak(client):
     assert res.status_code == 422
     assert has_type_error(res, "value_error.password", "password")
 
+
 def test_reset_password_expired(client, db: DBTest):
     user = PatientFactory()
-    init_datetime =  datetime(2022,1,2, hour=10)
+    init_datetime = datetime(2022, 1, 2, hour=10)
     with freeze_time(init_datetime) as current_time:
         token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
         token = token_builder.dumps({"user": user.id, "password": user.password})
@@ -75,12 +78,14 @@ def test_reset_password_expired(client, db: DBTest):
         })
         assert res.status_code == 204
 
+
 def test_reset_invalid_token(client):
     res = client.post(fastapi.url_path_for("reset_password"), json={
         "password": "Password123!", "token": "fake_token"
     })
     assert res.status_code == 401
     assert has_type_error(res, "invalid.token")
+
 
 def test_invalid_user(client):
     token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)

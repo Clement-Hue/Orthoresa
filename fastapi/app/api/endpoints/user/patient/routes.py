@@ -30,10 +30,10 @@ def get_all_patients(user: Doctor = Depends(get_user),
         400: {"description": "The email already exists"},
         404: {"description": "The doctor doesn't exist"}
     })
-def register_patient(input: PatientRegistrationInput):
-    input = input.dict()
-    doctor: Doctor = uow.doctor.get_by_pk(input.pop("doctor"))
-    patient = service.register_patient(doctor=doctor, **input)
+def register_patient(data: PatientRegistrationInput):
+    data = data.dict()
+    doctor: Doctor = uow.doctor.get_by_pk(data.pop("doctor"))
+    patient = service.register_patient(doctor=doctor, **data)
     return PatientOutput.serialize(patient)
 
 
@@ -45,8 +45,8 @@ def register_patient(input: PatientRegistrationInput):
                  400: {"description": "The email already exists"},
                  403: {"description": "Forbidden if not a doctor"}
              })
-def create_patient(input: PatientCreationInput, doctor: Doctor = Depends(get_user)):
-    patient = service.create_patient(doctor=doctor, **input.dict())
+def create_patient(data: PatientCreationInput, doctor: Doctor = Depends(get_user)):
+    patient = service.create_patient(doctor=doctor, **data.dict())
     return PatientOutput.serialize(patient)
 
 
@@ -57,14 +57,14 @@ def create_patient(input: PatientCreationInput, doctor: Doctor = Depends(get_use
                   403: {"description": "Forbidden if not a doctor or not the patient's doctor"},
                   404: {"description": "If the patient doesn't exist"},
               })
-def change_patient_info(input: ChangePatientInfoInput, patient_id: int, user: User = Depends(get_user)):
+def change_patient_info(data: ChangePatientInfoInput, patient_id: int, user: User = Depends(get_user)):
     patient: Patient = uow.patient.get_by_pk(patient_id)
     if not user.own_patient(patient):
         raise Forbidden()
-    input = input.dict(exclude_none=True)
-    service.change_patient_info(patient=patient, firstname=input.get("firstname", patient.details.firstname),
-                                lastname=input.get("lastname", patient.details.lastname),
-                                rdv_duration=input.get("rdv_duration", patient.details.rdv_duration),
+    data = data.dict(exclude_none=True)
+    service.change_patient_info(patient=patient, firstname=data.get("firstname", patient.details.firstname),
+                                lastname=data.get("lastname", patient.details.lastname),
+                                rdv_duration=data.get("rdv_duration", patient.details.rdv_duration),
                                 )
     return PatientOutput.serialize(patient)
 

@@ -9,6 +9,7 @@ from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
 from app.persistences.orm.factories import DoctorFactory, PatientFactory, RdvFactory, AbsenceFactory
 
+
 def test_not_a_doctor(auth_client):
     patient = PatientFactory()
     res = auth_client(patient).post(fastapi.url_path_for("create_rendez_vous"), json={})
@@ -34,6 +35,7 @@ def test_create_rdv(auth_client, db: DBTest):
     assert rdv.confirm == False
     assert rdv.take_by == UserType.Doctor
 
+
 def test_patient_not_followed_by_doctor(auth_client):
     doctor = DoctorFactory()
     patient = PatientFactory()
@@ -44,6 +46,7 @@ def test_patient_not_followed_by_doctor(auth_client):
     })
     assert res.status_code == 403
     assert has_type_error(res, "not_owner.patient")
+
 
 def test_response(auth_client, db: DBTest):
     doctor = DoctorFactory()
@@ -66,7 +69,7 @@ def test_response(auth_client, db: DBTest):
         "takeBy": rdv.take_by,
         "patient": {
             "id": patient.id,
-            "firstname" : patient.details.firstname,
+            "firstname": patient.details.firstname,
             "lastname": patient.details.lastname
         }
     }
@@ -94,6 +97,7 @@ def test_patient_not_select(auth_client):
     })
     assert res.status_code == 422
 
+
 def test_send_confirmed_rdv_mail(auth_client, mocker: MockerFixture):
     send = mocker.patch.object(email_service, "send")
     doctor = DoctorFactory()
@@ -106,14 +110,15 @@ def test_send_confirmed_rdv_mail(auth_client, mocker: MockerFixture):
         "confirm": True
     })
     send.assert_called_with(to=patient.email, template="confirmed_rdv_email.html", data={
-        "doctor" :{
+        "doctor": {
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },
-        "patient":{
+        "patient": {
             "firstname": patient.firstname, "lastname": patient.lastname
         },
         "rdv": {"start": start}
     })
+
 
 def test_not_send_email_rdv_unconfirmed(auth_client, mocker: MockerFixture):
     doctor = DoctorFactory()
