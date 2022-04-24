@@ -48,7 +48,8 @@ describe('Add rendez-vous dialog', () => {
     beforeEach(() => {
         when(mockApi.getPatients).calledWith({
             isActive: true,
-            sort: [{ by: 'lastname', order: 'asc' }],
+            sort: [{ by: 'lastname', order: 'asc' },
+                { by: 'firstname', order: 'asc' }],
         }).mockReturnValue([
             {
                 id: 1,

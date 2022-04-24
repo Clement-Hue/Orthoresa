@@ -22,6 +22,14 @@ def test_wrong_refresh_token(client):
     assert res.status_code == 401
     assert has_type_error(res, "invalid.token")
 
+def test_not_a_refresh_token(client):
+    user = DoctorFactory()
+    access = AccessToken.for_user(user)
+    res = client.post(fastapi.url_path_for("get_access_token"), json={
+        "refresh": str(access)
+    })
+    assert res.status_code == 401
+    assert has_type_error(res, "invalid.token")
 
 def test_not_active_user(client, db: DBTest):
     user = DoctorFactory()

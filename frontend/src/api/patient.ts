@@ -38,5 +38,5 @@ export async function getPatients({ isActive, sort = [] }: {isActive?: boolean,
 }
 
 export async function createPatient(data: CreatePatientData): Promise<Patient> {
-    return axiosAuth.post('/api/patients/create', data).then((res) => res.data);
+    return axiosAuth.post('/patients/create', data).then((res) => res.data);
 }

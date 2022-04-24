@@ -57,6 +57,8 @@ def get_access_token(refresh: str) -> AccessToken:
     :return: an access token for the same user
     """
     refresh = token_factory(refresh)
+    if not isinstance(refresh, RefreshToken):
+        raise InvalidToken()
     return refresh.access_token
 
 
@@ -68,6 +70,8 @@ def verify_refresh_token(refresh: str) -> RefreshToken:
     :return: a new refresh token for the same user
     """
     refresh = token_factory(refresh)
+    if not isinstance(refresh, RefreshToken):
+        raise InvalidToken()
     return refresh.create_new_refresh()
 
 

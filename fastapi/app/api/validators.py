@@ -59,4 +59,5 @@ class Password(str):
 
 def sort_by_type(attrs: List[str]):
     attrs = "|".join(attrs)
-    return constr(regex=f"({attrs}).(asc|desc),*")
+    regex = f"({attrs}).(asc|desc)"
+    return constr(regex=f"^{regex}(,{regex})*$")
