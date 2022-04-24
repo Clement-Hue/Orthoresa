@@ -17,7 +17,7 @@ class PatientRepository(UserRepository):
     entity = Patient
     not_found_exception = NotFoundPatient
 
-    def _sorting_entity(self, attr_name: str):
+    def _get_attribute_entity(self, attr_name: str):
         return Details if attr_name in {"firstname", "lastname"} else self.entity
 
     def get_all(self, doctor: Doctor= None ,sort_by=None, **filter) -> List[Patient]:

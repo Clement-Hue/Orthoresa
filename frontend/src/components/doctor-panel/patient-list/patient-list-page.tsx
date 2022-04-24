@@ -24,7 +24,7 @@ const PatientListPage = () => {
      */
     useEffect(() => {
         (async function getPatientList() {
-            const data = await api.getPatients() ?? [];
+            const data = await api.getPatients({ sort: [{ by: 'lastname', order: 'asc' }] }) ?? [];
             setPatientList(data);
         }());
     }, []);

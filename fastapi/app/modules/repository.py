@@ -19,13 +19,13 @@ class BaseRepository(ABC):
         for sort in sort_by.split(","):
             try:
                 attr_name, order = sort.split(".")
-                attr = getattr(getattr(self._sorting_entity(attr_name), attr_name), order)
+                attr = getattr(getattr(self._get_attribute_entity(attr_name), attr_name), order)
                 query = query.order_by(attr())
             except (ValueError, AttributeError):
                 continue
         return query
 
-    def _sorting_entity(self, attr_name: str):
+    def _get_attribute_entity(self, attr_name: str):
         """
         The entity to use when sorting
 

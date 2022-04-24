@@ -1,7 +1,8 @@
 import axiosAuth from 'components/axios.config';
 import {
-    UpdatePatientData, Patient, CreatePatientData,
+    UpdatePatientData, Patient, CreatePatientData, Sort,
 } from 'types';
+import { makeSortQuery } from 'utils';
 
 export async function updatePatient(
     id: number,
@@ -26,8 +27,14 @@ export async function activePatient(id: number) {
     return axiosAuth.post(`/patients/${id}/activate/`);
 }
 
-export async function getPatients({ isActive }: {isActive?: boolean} = {}): Promise<Patient[]> {
-    return axiosAuth.get('/patients', { params: { is_active: isActive } }).then((res) => res.data);
+export async function getPatients({ isActive, sort = [] }: {isActive?: boolean,
+    sort?: Sort<'firstname' | 'lastname' | 'email'>[]} = {}): Promise<Patient[]> {
+    return axiosAuth.get('/patients', {
+        params: {
+            is_active: isActive,
+            sort_by: makeSortQuery(sort),
+        },
+    }).then((res) => res.data);
 }
 
 export async function createPatient(data: CreatePatientData): Promise<Patient> {
