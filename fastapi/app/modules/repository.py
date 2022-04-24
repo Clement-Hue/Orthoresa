@@ -17,9 +17,12 @@ class BaseRepository(ABC):
         """
         if sort_by is None: return query
         for sort in sort_by.split(","):
-            attr_name, order = sort.split(".")
-            attr = getattr(getattr(self.sorting_entity(attr_name), attr_name), order)
-            query = query.order_by(attr())
+            try:
+                attr_name, order = sort.split(".")
+                attr = getattr(getattr(self.sorting_entity(attr_name), attr_name), order)
+                query = query.order_by(attr())
+            except (ValueError, AttributeError):
+                continue
         return query
 
     def sorting_entity(self, attr_name: str):

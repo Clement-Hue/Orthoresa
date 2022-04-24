@@ -52,9 +52,16 @@ def test_get_patient_list_ordered_by_lastname_or_firstname(auth_client):
     res = auth_client(doctor).get(fastapi.url_path_for("get_all_patients") + "?sort_by=lastname.asc")
     for data, pat in zip(res.json(), sorted(patients, key=lambda p: p.details.lastname)):
         assert data["id"] == pat.id
-    res = auth_client(doctor).get(fastapi.url_path_for("get_all_patients") + "?sort_by=lastname.desc")
+    res = auth_client(doctor).get(fastapi.url_path_for("get_all_patients") + "?sort_by=lastname.desc,")
     for data, pat in zip(res.json(), sorted(patients, key=lambda p: p.details.lastname, reverse=True)):
         assert data["id"] == pat.id
     res = auth_client(doctor).get(fastapi.url_path_for("get_all_patients") + "?sort_by=firstname.desc")
     for data, pat in zip(res.json(), sorted(patients, key=lambda p: p.details.firstname, reverse=True)):
         assert data["id"] == pat.id
+
+def test_sorting_syntax_error(auth_client):
+    doctor = DoctorFactory()
+    res = auth_client(doctor).get(fastapi.url_path_for("get_all_patients") + "?sort_by=lastname.asc,first.desc")
+    assert res.status_code == 200
+    res = auth_client(doctor).get(fastapi.url_path_for("get_all_patients") + "?sort_by=firstname.asc,lastname.a")
+    assert res.status_code == 200
