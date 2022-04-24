@@ -46,7 +46,10 @@ async function renderDialog({ start = '2017-05-24T10:30', end = '2017-05-24T11:4
 
 describe('Add rendez-vous dialog', () => {
     beforeEach(() => {
-        when(mockApi.getPatients).calledWith({ isActive: true }).mockReturnValue([
+        when(mockApi.getPatients).calledWith({
+            isActive: true,
+            sort: [{ by: 'lastname', order: 'asc' }],
+        }).mockReturnValue([
             {
                 id: 1,
                 firstname: 'Pierre',
