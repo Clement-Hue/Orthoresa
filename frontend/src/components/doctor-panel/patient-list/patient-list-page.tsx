@@ -12,6 +12,14 @@ import PatientList from './patient-list';
 import CreatePatientDialog from './create-patient-dialog';
 import { activatePatient } from '#actions/counter';
 
+function sortList(patients: Patient[]) {
+    return patients.sort((p1, p2) => {
+        const cmp = p1.lastname.localeCompare(p2.lastname);
+        if (cmp === 0) return p1.firstname.localeCompare(p2.firstname);
+        return cmp;
+    });
+}
+
 const PatientListPage = () => {
     const [patientList, setPatientList] = useState<Patient[]>([]);
     const [tab, setTab] = useState('0');
@@ -24,11 +32,8 @@ const PatientListPage = () => {
      */
     useEffect(() => {
         (async function getPatientList() {
-            const data = await api.getPatients({
-                sort:
-                    [{ by: 'lastname', order: 'asc' }, { by: 'firstname', order: 'asc' }],
-            }) ?? [];
-            setPatientList(data);
+            const data = await api.getPatients() ?? [];
+            setPatientList(sortList(data));
         }());
     }, []);
 
@@ -37,7 +42,7 @@ const PatientListPage = () => {
      * @param patient: information du patient dans un object
      */
     const addPatient = (patient: Patient) => {
-        setPatientList((list) => [...list, patient]);
+        setPatientList((list) => sortList([...list, patient]));
     };
 
     /**

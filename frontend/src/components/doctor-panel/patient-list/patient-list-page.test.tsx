@@ -213,6 +213,13 @@ describe('List patient page', () => {
             expect(queryByRole('tab', { name: /liste des patients en attente 1/i })).toBeInTheDocument();
         });
     });
+
+    it('should sort patient list by lastname', async () => {
+        const { getAllByRole } = await renderPatientLIst();
+        const rows = getAllByRole('row');
+        expect(within(rows[1]).queryByRole('cell', { name: /robert flipman/i })).toBeInTheDocument();
+        expect(within(rows[2]).queryByRole('cell', { name: /jean valjean/i })).toBeInTheDocument();
+    });
 });
 
 describe('Add patient dialog', () => {
@@ -231,18 +238,31 @@ describe('Add patient dialog', () => {
     });
 
     it('Should add a patient', async () => {
-        const { getByLabelText, getByRole, queryByRole } = await renderAddPatientDialog();
+        mockApi.getPatients.mockResolvedValue([
+            {
+                id: 1,
+                firstname: 'Robert',
+                lastname: 'Zolo',
+                isActive: true,
+                phoneNumber: '0321548562',
+                rdvDuration: 1800,
+                email: 'robert@hotmail.fr',
+            }]);
+        const {
+            getByLabelText, getByRole, queryByRole, queryAllByRole,
+        } = await renderAddPatientDialog();
         fireEvent.change(getByLabelText(/^nom/i), { target: { value: 'Ninet' } });
         fireEvent.change(getByLabelText(/prénom/i), { target: { value: 'Pierre' } });
         fireEvent.change(getByLabelText(/email/i), { target: { value: 'ninet@hotmail.fr' } });
         fireEvent.change(getByLabelText(/téléphone/i), { target: { value: '0647478525' } });
         fireEvent.click(getByRole('button', { name: /ajouter/i }));
         await waitFor(() => {
+            const rows = queryAllByRole('row');
             expect(mockApi.createPatient).toBeCalledWith({
                 firstname: 'Pierre', lastname: 'Ninet', email: 'ninet@hotmail.fr', phoneNumber: '0647478525',
             });
             expect(queryByRole('dialog', { name: /ajouter un patient/i })).not.toBeInTheDocument();
-            expect(queryByRole('cell', { name: /pierre ninet/i })).toBeInTheDocument();
+            expect(within(rows[1]).queryByRole('cell', { name: /pierre ninet/i })).toBeInTheDocument();
         });
     });
 
