@@ -1,10 +1,12 @@
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import constr
 
 from app.api.deps import get_user, AuthRoute
 from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistrationInput, PatientCreationInput, \
     ChangePatientInfoInput
+from app.api.validators import sort_by_type
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
 from app.modules.user.doctor.models import Doctor
@@ -20,8 +22,10 @@ router = APIRouter()
                         "This endpoint is only available for  <code>authenticated:doctor</code>",
             responses={403: {"description": "Forbidden if not a doctor"}})
 def get_all_patients(user: Doctor = Depends(get_user),
-                     is_active: Optional[bool] = Query(None, description="Return active or non active patients")):
-    patients = uow.patient.get_patients_of_doctor(user, is_active=is_active)
+                     is_active: Optional[bool] = Query(None, description="Return active or non active patients"),
+                     sort_by: Optional[sort_by_type(["firstname", "lastname", "email"])] = Query(None, description="Return list of patient ordered")
+                     ):
+    patients = uow.patient.get_patients_of_doctor(user, is_active=is_active, sort_by=sort_by)
     return [PatientOutput.serialize(pat) for pat in patients]
 
 
