@@ -17,14 +17,18 @@ class PatientRepository(UserRepository):
     entity = Patient
     not_found_exception = NotFoundPatient
 
-    def sorting_entity(self, attr_name: str):
+    def _sorting_entity(self, attr_name: str):
         return Details if attr_name in {"firstname", "lastname"} else self.entity
 
-    def get_patients_of_doctor(self, doctor: Doctor, is_active: bool = None, sort_by: str = None) -> List[Patient]:
-        query = super().get_all(sort_by=sort_by)
-        if is_active is not None:
-            query = query.filter_by(is_active=is_active)
-        return query \
-            .join(details_table, user_table.c.id == details_table.c.patient_id).filter_by(doctor_id=doctor.id) \
-            .options(joinedload(Patient.details)) \
-            .all()
+    def get_all(self, doctor: Doctor= None ,sort_by=None, **filter) -> List[Patient]:
+        """
+        Return all patients
+
+        :param doctor: Return all patients of the doctor
+        """
+        query = super().get_all(sort_by=sort_by, **filter) \
+            .join(details_table, user_table.c.id == details_table.c.patient_id)\
+            .options(joinedload(Patient.details))
+        if doctor is not None:
+            query = query.filter_by(doctor_id=doctor.id)
+        return query

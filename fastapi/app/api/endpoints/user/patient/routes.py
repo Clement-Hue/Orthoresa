@@ -25,7 +25,7 @@ def get_all_patients(user: Doctor = Depends(get_user),
                      is_active: Optional[bool] = Query(None, description="Return active or non active patients"),
                      sort_by: Optional[sort_by_type(["firstname", "lastname", "email"])] = Query(None, description="Return list of patient ordered")
                      ):
-    patients = uow.patient.get_patients_of_doctor(user, is_active=is_active, sort_by=sort_by)
+    patients = uow.patient.get_all(doctor=user, is_active=is_active, sort_by=sort_by)
     return [PatientOutput.serialize(pat) for pat in patients]
 
 

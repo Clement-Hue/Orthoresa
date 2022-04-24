@@ -8,7 +8,7 @@ class BaseRepository(ABC):
     entity = None
     not_found_exception = NotFound
 
-    def sorting(self, query, sort_by: str =None):
+    def _sorting(self, query, sort_by: str =None):
         """
         Sort an entity by its attributes pass as parameter
 
@@ -19,13 +19,13 @@ class BaseRepository(ABC):
         for sort in sort_by.split(","):
             try:
                 attr_name, order = sort.split(".")
-                attr = getattr(getattr(self.sorting_entity(attr_name), attr_name), order)
+                attr = getattr(getattr(self._sorting_entity(attr_name), attr_name), order)
                 query = query.order_by(attr())
             except (ValueError, AttributeError):
                 continue
         return query
 
-    def sorting_entity(self, attr_name: str):
+    def _sorting_entity(self, attr_name: str):
         """
         The entity to use when sorting
 
@@ -37,7 +37,7 @@ class BaseRepository(ABC):
         query = db.session.query(self.entity).filter_by(**{
             k: v for k, v in filter.items() if v is not None
         })
-        return self.sorting(query, sort_by)
+        return self._sorting(query, sort_by)
 
     def get_by_pk(self, pk):
         entity = db.session.query(self.entity).get(pk)

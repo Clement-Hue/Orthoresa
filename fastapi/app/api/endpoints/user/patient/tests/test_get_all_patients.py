@@ -1,7 +1,4 @@
-from typing import List
-
 from app.api.main import fastapi
-from app.modules.user.patient.models import Patient
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
@@ -39,7 +36,7 @@ def test_get_active_patients_list(auth_client):
 def test_get_patients_list(auth_client):
     doctor = DoctorFactory()
     patients = [PatientFactory(details__doctor=doctor), PatientFactory(details__doctor=doctor),
-                PatientFactory(details__doctor=doctor, is_active=False)]
+                PatientFactory(details__doctor=doctor, is_active=False), PatientFactory()]
     res = auth_client(doctor).get(fastapi.url_path_for("get_all_patients"))
     data = res.json()
     assert res.status_code == 200
