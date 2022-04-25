@@ -9,8 +9,14 @@ import { TableHeaderRow, TableRow, TitleCell } from '#share';
 
 const ROW_PER_PAGE = 10;
 
+function sortList(patientLIst: Patient[]) {
+    return patientLIst.sort((p1, p2) => (
+        p1.lastname.localeCompare(p2.lastname) || p1.firstname.localeCompare(p2.firstname)
+    ));
+}
+
 const PatientList: React.FC<Props> = ({
-    patientLIst, renderActions,
+    patientList, renderActions,
 }) => {
     const [page, setPage] = useState(1);
     const navigate = useNavigate();
@@ -30,7 +36,7 @@ const PatientList: React.FC<Props> = ({
                         </TableHeaderRow>
                     </TableHead>
                     <TableBody>
-                        {patientLIst?.slice((page - 1) * ROW_PER_PAGE, (page - 1)
+                        {sortList(patientList).slice((page - 1) * ROW_PER_PAGE, (page - 1)
                             * ROW_PER_PAGE + ROW_PER_PAGE)
                             .map((patient) => (
                                 <TableRow
@@ -60,7 +66,7 @@ const PatientList: React.FC<Props> = ({
             <Pagination
                 onChange={(e, p) => setPage(p)}
                 page={page}
-                count={Math.ceil(patientLIst.length / ROW_PER_PAGE)}
+                count={Math.ceil(patientList.length / ROW_PER_PAGE)}
                 color="primary"
                 size="large"
             />
@@ -69,7 +75,7 @@ const PatientList: React.FC<Props> = ({
 };
 
 interface Props {
-    patientLIst: Patient[],
+    patientList: Patient[],
     renderActions: (patient: Patient) => React.ReactNode
 }
 

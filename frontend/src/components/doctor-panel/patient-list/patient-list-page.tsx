@@ -12,14 +12,6 @@ import PatientList from './patient-list';
 import CreatePatientDialog from './create-patient-dialog';
 import { activatePatient } from '#actions/counter';
 
-function sortList(patients: Patient[]) {
-    return patients.sort((p1, p2) => {
-        const cmp = p1.lastname.localeCompare(p2.lastname);
-        if (cmp === 0) return p1.firstname.localeCompare(p2.firstname);
-        return cmp;
-    });
-}
-
 const PatientListPage = () => {
     const [patientList, setPatientList] = useState<Patient[]>([]);
     const [tab, setTab] = useState('0');
@@ -33,7 +25,7 @@ const PatientListPage = () => {
     useEffect(() => {
         (async function getPatientList() {
             const data = await api.getPatients() ?? [];
-            setPatientList(sortList(data));
+            setPatientList(data);
         }());
     }, []);
 
@@ -42,7 +34,7 @@ const PatientListPage = () => {
      * @param patient: information du patient dans un object
      */
     const addPatient = (patient: Patient) => {
-        setPatientList((list) => sortList([...list, patient]));
+        setPatientList((list) => [...list, patient]);
     };
 
     /**
@@ -103,7 +95,7 @@ const PatientListPage = () => {
                 </TabList>
                 <TabPanel value="0">
                     <PatientList
-                        patientLIst={patientList.filter((p) => p.isActive)}
+                        patientList={patientList.filter((p) => p.isActive)}
                         renderActions={(patient) => (
                             <ActivePatientActions patient={patient} onArchived={archivePatient} />
                         )}
@@ -111,7 +103,7 @@ const PatientListPage = () => {
                 </TabPanel>
                 <TabPanel value="1">
                     <PatientList
-                        patientLIst={patientList.filter((p) => !p.isActive)}
+                        patientList={patientList.filter((p) => !p.isActive)}
                         renderActions={(patient) => (
                             <UnactivePatientActions
                                 patient={patient}
