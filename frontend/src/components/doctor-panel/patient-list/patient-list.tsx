@@ -16,7 +16,7 @@ function sortList(patientLIst: Patient[]) {
 }
 
 const PatientList: React.FC<Props> = ({
-    patientList, renderActions,
+    patientList = [], renderActions,
 }) => {
     const [page, setPage] = useState(1);
     const navigate = useNavigate();
@@ -75,7 +75,7 @@ const PatientList: React.FC<Props> = ({
 };
 
 interface Props {
-    patientList: Patient[],
+    patientList?: Patient[],
     renderActions: (patient: Patient) => React.ReactNode
 }
 

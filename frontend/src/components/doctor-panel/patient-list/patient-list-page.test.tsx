@@ -33,7 +33,6 @@ async function renderAddPatientDialog() {
     const fixture = render(
         <MemoryRouter>
             <ListPatientPage />
-            ,
         </MemoryRouter>,
     );
     fireEvent.click(fixture.getByLabelText(/ajouter un patient/i));

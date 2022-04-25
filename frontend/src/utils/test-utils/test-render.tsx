@@ -5,6 +5,8 @@ import { Provider } from 'react-redux';
 import { createTheme, ThemeProvider } from '@mui/material';
 import theme from 'theme';
 import { render as rtlRender } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from 'react-query';
+import queryClientConfig from 'query-client.config.';
 
 export function createTestStore(state: Partial<AppState> = {}) {
     return createStore(rootReducer, state, storeMiddlewares);
@@ -18,10 +20,13 @@ export function render(
     } = {},
 ) {
     function Wrapper({ children }: {children?: ReactNode}) {
+        const queryClient = new QueryClient(queryClientConfig);
         return (
             <Provider store={store}>
                 <ThemeProvider theme={createTheme(theme)}>
-                    {children}
+                    <QueryClientProvider client={queryClient}>
+                        {children}
+                    </QueryClientProvider>
                 </ThemeProvider>
             </Provider>
         );

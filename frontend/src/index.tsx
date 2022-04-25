@@ -10,19 +10,25 @@ import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
 import theme from 'theme';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { CssBaseline } from '@mui/material';
+import { QueryClient, QueryClientProvider } from 'react-query';
+import queryClientConfig from 'query-client.config.';
 import * as serviceWorker from './serviceWorker';
 
 axios.defaults.baseURL = process.env.REACT_APP_BASE_URL;
 
+const queryClient = new QueryClient(queryClientConfig);
+
 ReactDOM.render(
     <Provider store={store}>
         <ThemeProvider theme={theme}>
-            <AlertSnackbarProvder>
-                <Router>
-                    <CssBaseline />
-                    <App />
-                </Router>
-            </AlertSnackbarProvder>
+            <QueryClientProvider client={queryClient}>
+                <AlertSnackbarProvder>
+                    <Router>
+                        <CssBaseline />
+                        <App />
+                    </Router>
+                </AlertSnackbarProvder>
+            </QueryClientProvider>
         </ThemeProvider>
     </Provider>,
     document.getElementById('root'),
