@@ -11,7 +11,8 @@ import { makeStyles } from '@mui/styles';
 import { FormHandler, formatServError } from 'utils';
 import { Form, FormikHelpers } from 'formik';
 import { useAlertSnackbar } from 'components/share/alert-snackbar';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQueryClient } from 'react-query';
+import { useSettings } from 'query-client.config.';
 import { FormButton, LoadingSpinner, TextField } from '#share';
 
 const useStyles = makeStyles((theme: Theme) => ({
@@ -25,9 +26,7 @@ const SettingsPage: React.FC<{}> = () => {
     const classes = useStyles();
     const queryClient = useQueryClient();
     const { alertMessage } = useAlertSnackbar();
-    const { data: settings, isLoading } = useQuery('settings', api.getDoctorSetting, {
-        staleTime: Infinity,
-    });
+    const { data: settings, isLoading } = useSettings();
 
     const onSubmit = async (data: DoctorSetting, helper: FormikHelpers<DoctorSetting>) => {
         try {

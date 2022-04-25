@@ -3,6 +3,15 @@
   border-width: 2px;
 }
 
-.close-day {
-  background-color: rgba(215, 215, 215, 0.3);
+.close-day, .fc-non-business {
+  --fc-non-business-color: rgba(215, 215, 215, 0.3);
+  background: var(--fc-non-business-color);
 }
+
+.close-day {
+  .fc-non-business {
+    background: none;
+  }
+}
+
+

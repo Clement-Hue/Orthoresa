@@ -7,8 +7,6 @@ import EditRendezVousDialog from 'components/doctor-panel/agenda/dialogs/edit-re
 import EditAbsenceDialog from 'components/doctor-panel/agenda/dialogs/edit-absence-dialog';
 import { EventApi } from '@fullcalendar/core';
 import FullCalendar from '@fullcalendar/react';
-import * as api from 'api';
-import { DoctorSetting } from 'types';
 import { useTheme } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { AppState } from 'store';
@@ -23,12 +21,13 @@ import {
     updateRdvOnCalendar,
     makeBusinessHours,
 } from 'components/doctor-panel/agenda/utils';
+import { useSettings } from 'query-client.config.';
 import { LoadingSpinner } from '#share';
 
 const Agenda: React.FC<{}> = () => {
     const calendarRef = useRef<FullCalendar>(null);
     const theme = useTheme();
-    const [doctorSetting, setDoctorSetting] = useState<DoctorSetting>();
+    const { data: doctorSetting, isLoading } = useSettings();
     const [eventClicked, setEventClicked] = useState<EventApi | null>();
     const [selectedDates, setSelectedDates] = useState<{start: Date, end: Date} | null >(null);
     const newRdv = useSelector((state: AppState) => state.realTime.newRdv);
@@ -56,16 +55,9 @@ const Agenda: React.FC<{}> = () => {
         }
     }, [cancelledRdv]);
 
-    useEffect(() => {
-        (async function fetchBusinessHours() {
-            const data = await api.getDoctorSetting();
-            setDoctorSetting(data);
-        }());
-    }, []);
-
     return (
         <>
-            {!doctorSetting ? <LoadingSpinner /> : (
+            {isLoading || !doctorSetting ? <LoadingSpinner /> : (
                 <Calendar
                     setSelectedDates={setSelectedDates}
                     setEventClicked={setEventClicked}
