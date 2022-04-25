@@ -25,7 +25,9 @@ const SettingsPage: React.FC<{}> = () => {
     const classes = useStyles();
     const queryClient = useQueryClient();
     const { alertMessage } = useAlertSnackbar();
-    const { data: settings, isLoading } = useQuery('settings', api.getDoctorSetting);
+    const { data: settings, isLoading } = useQuery('settings', api.getDoctorSetting, {
+        staleTime: Infinity,
+    });
 
     const onSubmit = async (data: DoctorSetting, helper: FormikHelpers<DoctorSetting>) => {
         try {
