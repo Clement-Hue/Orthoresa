@@ -192,7 +192,7 @@ describe('test account page', () => {
             fireEvent.click(deleteButton);
         });
 
-        it('should confirm disalog be displayed', () => {
+        it('should show confirm dialog', () => {
             expect(confirmDialog()).toBeInTheDocument();
         });
 
