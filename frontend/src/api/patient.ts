@@ -7,10 +7,8 @@ import { makeSortQuery } from 'utils';
 export async function updatePatient(
     id: number,
     data: UpdatePatientData,
-    options = { partial: false },
-) {
-    const method = options.partial ? 'patch' : 'put';
-    return axiosAuth[method](`/patients/${id}/`, data);
+): Promise<Patient> {
+    return axiosAuth.patch(`/patients/${id}/`, data).then((res) => res.data);
 }
 
 /* TODO implémenté la fonction archiver en backend */

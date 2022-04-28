@@ -1,5 +1,5 @@
 export interface UpdatePatientData {
-    rdvDuration?: string
+    rdvDuration?: number
     firstname?: string
     lastname?: string
 }

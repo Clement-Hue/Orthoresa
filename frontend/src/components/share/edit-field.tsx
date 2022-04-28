@@ -1,4 +1,4 @@
-import React, { HTMLProps } from 'react';
+import React, { HTMLProps, KeyboardEvent } from 'react';
 import { IconButton, Input, InputProps } from '@mui/material';
 import { Cancel, CheckCircle } from '@mui/icons-material';
 
@@ -6,6 +6,10 @@ const EditField: React.FC<Props> = ({
     edit = false, value,
     onValidate, onCancel, ...props
 }) => {
+    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') onValidate?.();
+        else if (e.key === 'Escape') onCancel?.();
+    };
     if (!edit) {
         return (
             <span {...props as HTMLProps<HTMLSpanElement>}>{value}</span>
@@ -16,6 +20,7 @@ const EditField: React.FC<Props> = ({
             <Input
                 autoFocus
                 type="text"
+                onKeyDown={handleKeyDown}
                 value={value}
                 {...props}
             />

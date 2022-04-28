@@ -1,11 +1,14 @@
-import React, { ChangeEvent, useState } from 'react';
+import React, { ChangeEvent, useEffect, useState } from 'react';
 import {
     Box, IconButton, lighten, styled,
 } from '@mui/material';
 import userPicto from 'images/user-picto.png';
-import { useQuery } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
 import * as api from 'api';
 import { Edit } from '@mui/icons-material';
+import { useAlertSnackbar } from 'components/share/alert-snackbar';
+import { Patient } from 'types';
+import { formatServError } from 'utils';
 import CardTitle from './card-title';
 import { EditField } from '#share';
 
@@ -33,30 +36,41 @@ const UserInformationBlock = styled('div')(({ theme }) => ({
 
 const Field = styled((
     {
-        field, value, className, id, handleValidate, handleCancel, handleChange,
-    }: {field: string, value?: string, className?: string, id?: string, handleValidate?: () => void,
-    handleCancel?: () => void, handleChange?: (e: ChangeEvent) => void},
+        field, value, className, id, onValidate, onCancel, onChange,
+    }: {field: string, value?: string, className?: string, id?: string, onValidate?: () => void,
+    onCancel?: () => void, onChange?: (e: ChangeEvent<HTMLInputElement>) => void},
 ) => {
     const [edit, setEdit] = useState(false);
+    const handleValidation = async () => {
+        await onValidate?.();
+        setEdit(false);
+    };
+
+    const handleCancellation = () => {
+        onCancel?.();
+        setEdit(false);
+    };
     return (
         <div className={className}>
             <span id={id} style={{ minWidth: 250, fontWeight: 'bold' }}>
                 {field}
                 :
             </span>
-            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Box
+                sx={{ display: 'flex', alignItems: 'center' }}
+                aria-labelledby={id}
+            >
                 <EditField
                     edit={edit}
-                    onValidate={handleValidate}
-                    onCancel={handleCancel}
-                    onChange={handleChange}
-                    aria-labelledby={id}
+                    onValidate={handleValidation}
+                    onCancel={handleCancellation}
+                    onChange={onChange}
                     value={value}
                 />
-                {handleValidate && handleCancel && !edit && (
+                {onValidate && onCancel && !edit && (
                     <IconButton
                         onClick={() => setEdit(true)}
-                        aria-label="edit"
+                        aria-label="Éditer"
                     >
                         <Edit />
                     </IconButton>
@@ -75,7 +89,34 @@ const Field = styled((
 }));
 
 const PatientCard: React.FC<Props> = ({ patientId }) => {
+    const queryClient = useQueryClient();
+    const { alertMessage } = useAlertSnackbar();
     const { data: patient } = useQuery(['patient', patientId], () => api.getPatient(patientId));
+    const [field, setField] = useState<Partial<Patient>>({ firstname: '', lastname: '' });
+    const updatePatient = useMutation(() => api.updatePatient(patientId, {
+        lastname: field.lastname, firstname: field.firstname, rdvDuration: patient?.rdvDuration,
+    }), {
+        onError(error) {
+            resetField();
+            alertMessage('error', formatServError(error));
+        },
+        onSuccess(data) {
+            queryClient.setQueryData(['patient', patientId], data);
+            alertMessage('success');
+        },
+    });
+
+    const resetField = () => {
+        setField({
+            firstname: patient?.firstname,
+            lastname: patient?.lastname,
+        });
+    };
+
+    useEffect(() => {
+        setField({ firstname: patient?.firstname, lastname: patient?.lastname });
+    }, [patient]);
+
     return (
         <Card role="region" aria-labelledby="patient-card-title">
             <CardTitle>
@@ -88,18 +129,22 @@ const PatientCard: React.FC<Props> = ({ patientId }) => {
             />
             <UserInformationBlock>
                 <Field
-                    handleCancel={() => {}}
-                    handleValidate={() => {}}
+                    onValidate={updatePatient.mutate}
+                    onChange={(e) => setField((v) => (
+                        { ...v, firstname: e.target.value }))}
+                    onCancel={resetField}
                     id="firstname-field"
                     field="Prénom"
-                    value={patient?.firstname}
+                    value={field.firstname}
                 />
                 <Field
-                    handleValidate={() => {}}
-                    handleCancel={() => {}}
+                    onValidate={updatePatient.mutate}
+                    onChange={(e) => setField((v) => (
+                        { ...v, lastname: e.target.value }))}
+                    onCancel={resetField}
                     id="lastname-field"
                     field="Nom"
-                    value={patient?.lastname}
+                    value={field.lastname}
                 />
                 <Field id="mail-field" field="Adresse email" value={patient?.email} />
                 <Field id="tel-field" field="Numéro de téléphone" value={patient?.phoneNumber} />

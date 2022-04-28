@@ -23,10 +23,26 @@ describe('Edit field', () => {
         expect(handleValidate).toHaveBeenCalled();
     });
 
+    it('should call handleValidate when pressing enter', () => {
+        const handleValidate = jest.fn();
+        const { getByRole } = render(<EditField value="Pierre" edit onValidate={handleValidate} />);
+        const textbox = getByRole('textbox');
+        fireEvent.keyDown(textbox, { key: 'Enter', code: 'Enter', charCode: 13 });
+        expect(handleValidate).toHaveBeenCalled();
+    });
+
     it('should call handleCancel when clicking on cancel icon', () => {
         const handleCancel = jest.fn();
         const { getByRole } = render(<EditField value="Pierre" edit onCancel={handleCancel} />);
         fireEvent.click(getByRole('button', { name: /annuler/i }));
+        expect(handleCancel).toHaveBeenCalled();
+    });
+
+    it('should call handleCancel when pressing escape', () => {
+        const handleCancel = jest.fn();
+        const { getByRole } = render(<EditField value="Pierre" edit onCancel={handleCancel} />);
+        const textbox = getByRole('textbox');
+        fireEvent.keyDown(textbox, { key: 'Escape', code: 'Escape', charCode: 27 });
         expect(handleCancel).toHaveBeenCalled();
     });
 });

@@ -36,11 +36,9 @@ describe('test account page', () => {
         ));
         fixture = render(
             <ThemeProvider theme={createTheme()}>
-                <AlertSnackbarProvder>
-                    <Router location={routes.account} navigator={history}>
-                        <ComptePage />
-                    </Router>
-                </AlertSnackbarProvder>
+                <Router location={routes.account} navigator={history}>
+                    <ComptePage />
+                </Router>
             </ThemeProvider>,
         );
         await waitFor(() => {
