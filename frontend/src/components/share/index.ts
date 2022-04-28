@@ -4,7 +4,7 @@ export { default as TextField } from './text-field';
 export { default as Feedback } from './Feedback';
 export { default as ConfirmDialog } from 'components/share/confirm-dialog';
 export { default as RaisonDialog } from './RaisonDialog';
-export { default as EditField } from '../users/account/tabs/info-perso/edit-field';
+export { default as EditField } from './edit-field';
 export { default as Tooltip } from 'components/share/tooltip';
 export { default as FormGlobalError } from './form-global-error';
 export * from './event-notification';

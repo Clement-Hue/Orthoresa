@@ -4,7 +4,7 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/styles';
 import { RegistrationData } from 'types';
-import { EditField } from '#share';
+import EditField from './edit-field';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
