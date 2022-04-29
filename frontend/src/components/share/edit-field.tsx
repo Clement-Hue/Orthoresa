@@ -1,14 +1,34 @@
-import React, { HTMLProps, KeyboardEvent } from 'react';
+import React, {
+    HTMLProps, KeyboardEvent, useEffect, useState,
+} from 'react';
 import { IconButton, Input, InputProps } from '@mui/material';
 import { Cancel, CheckCircle } from '@mui/icons-material';
 
 const EditField: React.FC<Props> = ({
-    edit = false, value,
+    edit = false, initValue,
     onValidate, onCancel, ...props
 }) => {
-    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') onValidate?.();
-        else if (e.key === 'Escape') onCancel?.();
+    const [value, setValue] = useState<string>();
+
+    useEffect(() => {
+        setValue(initValue);
+    }, [initValue]);
+
+    const handleValidation = async () => {
+        if (value === undefined) return;
+        try {
+            await onValidate?.(value);
+        } catch (err) {
+            setValue(initValue);
+        }
+    };
+    const handleCancellation = () => {
+        onCancel?.();
+        setValue(initValue);
+    };
+    const handleKeyDown = async (e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') await handleValidation();
+        else if (e.key === 'Escape') handleCancellation();
     };
     if (!edit) {
         return (
@@ -21,18 +41,19 @@ const EditField: React.FC<Props> = ({
                 autoFocus
                 type="text"
                 onKeyDown={handleKeyDown}
+                onChange={(e) => setValue(e.target.value)}
                 value={value}
                 {...props}
             />
             <IconButton
                 aria-label="Valider"
-                onClick={onValidate}
+                onClick={handleValidation}
             >
                 <CheckCircle color="success" />
             </IconButton>
             <IconButton
                 aria-label="Annuler"
-                onClick={onCancel}
+                onClick={handleCancellation}
             >
                 <Cancel color="error" />
             </IconButton>
@@ -42,8 +63,8 @@ const EditField: React.FC<Props> = ({
 
 interface Props extends InputProps {
     edit?: boolean
-    value?: string
-    onValidate?: () => void
+    initValue?: string
+    onValidate?: (value: string) => void | Promise<void>
     onCancel?: () => void
 }
 

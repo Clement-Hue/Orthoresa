@@ -13,6 +13,6 @@ export const Default = Template.bind({});
 
 Default.args = {
     placeholder: 'Entrer votre nom',
-    value: 'Pierre',
+    initValue: 'Pierre',
     edit: false,
 };

@@ -1,4 +1,4 @@
-import React, { ChangeEvent, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
     Box, IconButton, lighten, styled,
 } from '@mui/material';
@@ -36,14 +36,20 @@ const UserInformationBlock = styled('div')(({ theme }) => ({
 
 const Field = styled((
     {
-        field, value, className, id, onValidate, onCancel, onChange,
-    }: {field: string, value?: string, className?: string, id?: string, onValidate?: () => void,
-    onCancel?: () => void, onChange?: (e: ChangeEvent<HTMLInputElement>) => void},
+        field, value, className, id, onValidate, onCancel,
+    }: {field: string, value?: string, className?: string,
+        id?: string, onValidate?: (v?: string) => void,
+    onCancel?: () => void },
 ) => {
     const [edit, setEdit] = useState(false);
-    const handleValidation = async () => {
-        await onValidate?.();
-        setEdit(false);
+    const handleValidation = async (v?: string) => {
+        try {
+            await onValidate?.(v);
+            setEdit(false);
+        } catch (err) {
+            setEdit(false);
+            throw err;
+        }
     };
 
     const handleCancellation = () => {
@@ -64,10 +70,9 @@ const Field = styled((
                     edit={edit}
                     onValidate={handleValidation}
                     onCancel={handleCancellation}
-                    onChange={onChange}
-                    value={value}
+                    initValue={value}
                 />
-                {onValidate && onCancel && !edit && (
+                {(onValidate || onCancel) && !edit && (
                     <IconButton
                         onClick={() => setEdit(true)}
                         aria-label="Éditer"
@@ -92,12 +97,12 @@ const PatientCard: React.FC<Props> = ({ patientId }) => {
     const queryClient = useQueryClient();
     const { alertMessage } = useAlertSnackbar();
     const { data: patient } = useQuery(['patient', patientId], () => api.getPatient(patientId));
-    const [field, setField] = useState<Partial<Patient>>({ firstname: '', lastname: '' });
-    const updatePatient = useMutation(() => api.updatePatient(patientId, {
-        lastname: field.lastname, firstname: field.firstname, rdvDuration: patient?.rdvDuration,
+    const updatePatient = useMutation(({
+        firstname = patient?.firstname, lastname = patient?.lastname,
+    }: Partial<Patient> = {}) => api.updatePatient(patientId, {
+        lastname, firstname, rdvDuration: patient?.rdvDuration,
     }), {
         onError(error) {
-            resetField();
             alertMessage('error', formatServError(error));
         },
         onSuccess(data) {
@@ -105,17 +110,6 @@ const PatientCard: React.FC<Props> = ({ patientId }) => {
             alertMessage('success');
         },
     });
-
-    const resetField = () => {
-        setField({
-            firstname: patient?.firstname,
-            lastname: patient?.lastname,
-        });
-    };
-
-    useEffect(() => {
-        setField({ firstname: patient?.firstname, lastname: patient?.lastname });
-    }, [patient]);
 
     return (
         <Card role="region" aria-labelledby="patient-card-title">
@@ -129,22 +123,16 @@ const PatientCard: React.FC<Props> = ({ patientId }) => {
             />
             <UserInformationBlock>
                 <Field
-                    onValidate={updatePatient.mutate}
-                    onChange={(e) => setField((v) => (
-                        { ...v, firstname: e.target.value }))}
-                    onCancel={resetField}
+                    onValidate={(v) => updatePatient.mutateAsync({ firstname: v })}
                     id="firstname-field"
                     field="Prénom"
-                    value={field.firstname}
+                    value={patient?.firstname}
                 />
                 <Field
-                    onValidate={updatePatient.mutate}
-                    onChange={(e) => setField((v) => (
-                        { ...v, lastname: e.target.value }))}
-                    onCancel={resetField}
+                    onValidate={(v) => updatePatient.mutateAsync({ lastname: v })}
                     id="lastname-field"
                     field="Nom"
-                    value={field.lastname}
+                    value={patient?.lastname}
                 />
                 <Field id="mail-field" field="Adresse email" value={patient?.email} />
                 <Field id="tel-field" field="Numéro de téléphone" value={patient?.phoneNumber} />
