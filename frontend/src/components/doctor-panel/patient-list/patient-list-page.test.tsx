@@ -21,7 +21,9 @@ const mockIo = mocked(io);
 
 async function renderPatientLIst() {
     const fixture = render(
-        <ListPatientPage />,
+        <MemoryRouter>
+            <ListPatientPage />
+        </MemoryRouter>,
     );
     await fixture.findByRole('cell', { name: /robert flipman/i });
     return fixture;
@@ -29,7 +31,9 @@ async function renderPatientLIst() {
 
 async function renderAddPatientDialog() {
     const fixture = render(
-        <ListPatientPage />,
+        <MemoryRouter>
+            <ListPatientPage />
+        </MemoryRouter>,
     );
     fireEvent.click(fixture.getByLabelText(/ajouter un patient/i));
     await fixture.findByRole('dialog', { name: /ajouter un patient/i });
@@ -38,13 +42,12 @@ async function renderAddPatientDialog() {
 
 describe('List patient page', () => {
     beforeEach(async () => {
-        const unactivePatient = [
+        const unactivePatient: Patient[] = [
             {
                 id: 3,
                 firstname: 'Fabrice',
                 lastname: 'Guillet',
                 isActive: false,
-                pseudo: 'Fabrice Guillet',
                 rdvDuration: 1800,
                 email: 'fabrice@hotmail.fr',
                 phoneNumber: '0645851287',
@@ -54,7 +57,6 @@ describe('List patient page', () => {
                 firstname: 'Olivier',
                 lastname: 'Pierre',
                 isActive: false,
-                pseudo: 'Pierre Olivier',
                 rdvDuration: 1800,
                 email: 'olivier@hotmail.fr',
                 phoneNumber: '',
@@ -66,7 +68,6 @@ describe('List patient page', () => {
                 firstname: 'Robert',
                 lastname: 'Flipman',
                 isActive: true,
-                pseudo: 'Robert Flipman',
                 phoneNumber: '0321548562',
                 rdvDuration: 1800,
                 email: 'robert@hotmail.fr',
@@ -76,7 +77,6 @@ describe('List patient page', () => {
                 firstname: 'Jean',
                 lastname: 'Valjean',
                 isActive: true,
-                pseudo: 'Jean Valjean',
                 rdvDuration: 3200,
                 email: 'valjean@hotmail.fr',
             },
@@ -212,6 +212,13 @@ describe('List patient page', () => {
             expect(queryByRole('tab', { name: /liste des patients en attente 1/i })).toBeInTheDocument();
         });
     });
+
+    it('should sort patient list by lastname', async () => {
+        const { getAllByRole } = await renderPatientLIst();
+        const rows = getAllByRole('row');
+        expect(within(rows[1]).queryByRole('cell', { name: /robert flipman/i })).toBeInTheDocument();
+        expect(within(rows[2]).queryByRole('cell', { name: /jean valjean/i })).toBeInTheDocument();
+    });
 });
 
 describe('Add patient dialog', () => {
@@ -230,18 +237,31 @@ describe('Add patient dialog', () => {
     });
 
     it('Should add a patient', async () => {
-        const { getByLabelText, getByRole, queryByRole } = await renderAddPatientDialog();
+        mockApi.getPatients.mockResolvedValue([
+            {
+                id: 1,
+                firstname: 'Robert',
+                lastname: 'Zolo',
+                isActive: true,
+                phoneNumber: '0321548562',
+                rdvDuration: 1800,
+                email: 'robert@hotmail.fr',
+            }]);
+        const {
+            getByLabelText, getByRole, queryByRole, queryAllByRole,
+        } = await renderAddPatientDialog();
         fireEvent.change(getByLabelText(/^nom/i), { target: { value: 'Ninet' } });
         fireEvent.change(getByLabelText(/prénom/i), { target: { value: 'Pierre' } });
         fireEvent.change(getByLabelText(/email/i), { target: { value: 'ninet@hotmail.fr' } });
         fireEvent.change(getByLabelText(/téléphone/i), { target: { value: '0647478525' } });
         fireEvent.click(getByRole('button', { name: /ajouter/i }));
         await waitFor(() => {
+            const rows = queryAllByRole('row');
             expect(mockApi.createPatient).toBeCalledWith({
                 firstname: 'Pierre', lastname: 'Ninet', email: 'ninet@hotmail.fr', phoneNumber: '0647478525',
             });
             expect(queryByRole('dialog', { name: /ajouter un patient/i })).not.toBeInTheDocument();
-            expect(queryByRole('cell', { name: /pierre ninet/i })).toBeInTheDocument();
+            expect(within(rows[1]).queryByRole('cell', { name: /pierre ninet/i })).toBeInTheDocument();
         });
     });
 

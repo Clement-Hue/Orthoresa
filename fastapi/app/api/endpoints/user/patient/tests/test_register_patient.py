@@ -1,5 +1,4 @@
 from datetime import timedelta, datetime, timezone
-import json
 
 from app.api.sockets import sio
 from freezegun import freeze_time
@@ -29,8 +28,7 @@ def test_register_patient(client, db: DBTest):
     assert pat.details.doctor.id == doctor.id
     assert pat.subscription_date == datetime(2021, 1, 1, tzinfo=timezone.utc)
     assert pat.details.rdv_duration == timedelta(minutes=30)
-    assert pat.details.pseudo == "Emmanuel Pierre"
-    assert pat.is_active == False
+    assert pat.is_active is False
 
 
 @freeze_time("2021-01-01")
@@ -44,10 +42,10 @@ def test_notif_new_patient(client, db: DBTest, mocker: MockerFixture):
     })
     pat: Patient = db.get_last(Patient)
     assert emit.call_args.args[0] == 'new_patient'
-    assert emit.call_args.args[1] ==  {
+    assert emit.call_args.args[1] == {
         "firstname": "Emmanuel", "lastname": "Pierre",
         "phoneNumber": "", "email": "pierre@hotmail.fr", "isActive": False,
-        "id": pat.id, "rdvDuration": 1800, "pseudo": "Emmanuel Pierre"
+        "id": pat.id, "rdvDuration": 1800
     }
     assert emit.call_args.kwargs['room'] == doctor.id
     assert res.status_code == 201
@@ -63,7 +61,7 @@ def test_register_patient_response(client, db: DBTest):
     pat: Patient = db.get_last(Patient)
     data = res.json()
     assert res.status_code == 201
-    assert len(data) == 8
+    assert len(data) == 7
     assert data["lastname"] == "Pierre"
     assert data["firstname"] == "Emmanuel"
     assert data["phoneNumber"] == ""
@@ -71,7 +69,6 @@ def test_register_patient_response(client, db: DBTest):
     assert data["isActive"] == False
     assert data["id"] == pat.id
     assert data["rdvDuration"] == 1800
-    assert data["pseudo"] == "Emmanuel Pierre"
 
 
 def test_unknown_doctor(client):

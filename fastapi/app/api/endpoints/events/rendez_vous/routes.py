@@ -21,14 +21,15 @@ router = APIRouter()
             description="Get all rendez-vous of a doctor. This endpoint is available for an "
                         "<code>authenticated:doctor</code>"
             )
-def get_all_rendez_vous(start: datetime = Query(None, description="Return absences ending after this date"),
-                        end: datetime = Query(None, description="Return absences starting before this date"),
+def get_all_rendez_vous(start: datetime = Query(None, description="Return rendez-vous ending after this date"),
+                        end: datetime = Query(None, description="Return rendez-vous starting before this date"),
+                        patient: int = Query(None, description="Return rendez-vous of the patient"),
                         user: User = Depends(get_user)):
-    list_rdv = uow.event.rendez_vous.get_all(doctor=user, start=start, end=end)
+    list_rdv = uow.event.rendez_vous.get_all(doctor=user, start=start, end=end, patient_id=patient)
     return [RendezVousOutput.serialize(rdv) for rdv in list_rdv]
 
 
-@router.get("/{rdv_id}", response_model=RendezVousOutput ,
+@router.get("/{rdv_id}", response_model=RendezVousOutput,
             dependencies=[Depends(AuthRoute(Doctor))],
             description="Get details about a rendez-vous. This endpoint is available for an"
                         " <code>authenticated:doctor</code>",
@@ -50,12 +51,12 @@ def get_rendez_vous(rdv_id: int, user: User = Depends(get_user)):
                  404: {"description": "if the patient doesn't exist"},
                  403: {"description": "if not a doctor or the patient is not followed by the doctor"},
              })
-def create_rendez_vous(input: RendezVousInput, doctor: Doctor = Depends(get_user)):
-    input = input.dict()
-    patient = uow.patient.get_by_pk(input.pop("patient"))
+def create_rendez_vous(data: RendezVousInput, doctor: Doctor = Depends(get_user)):
+    data = data.dict()
+    patient = uow.patient.get_by_pk(data.pop("patient"))
     if not doctor.own_patient(patient):
         raise Forbidden(type="not_owner.patient")
-    rdv = service.create_rdv(**input, patient=patient)
+    rdv = service.create_rdv(**data, patient=patient)
     return RendezVousOutput.serialize(rdv)
 
 
@@ -66,25 +67,26 @@ def create_rendez_vous(input: RendezVousInput, doctor: Doctor = Depends(get_user
                 404: {"description": "if the rendez-vous doesn't exist"},
                 403: {"description": "if not a doctor or the rendez-vous doesn't belong to the doctor"},
             })
-def update_rendez_vous(rdv_id: int, input: RendezVousUpdateInput, doctor: Doctor = Depends(get_user)):
+def update_rendez_vous(rdv_id: int, data: RendezVousUpdateInput, doctor: Doctor = Depends(get_user)):
     rdv = uow.event.rendez_vous.get_by_pk(rdv_id)
     if not doctor.own_rendez_vous(rdv):
         raise Forbidden()
-    service.update_rdv(**input.dict(), rdv=rdv)
+    service.update_rdv(**data.dict(), rdv=rdv)
     return RendezVousOutput.serialize(rdv)
 
 
 @router.delete("/{rdv_id}", dependencies=[Depends(AuthRoute(Doctor))], status_code=204,
-            description="Delete a rendez-vous. This endpoint is available for an <code>authenticated:doctor</code>.",
-            responses={
-                404: {"description": "if the rendez-vous doesn't exist"},
-                403: {"description": "if not a doctor or the rendez-vous doesn't belong to the doctor"},
-            })
-def delete_rendez_vous(rdv_id: int, input: RendezVousDeleteInput, doctor: Doctor = Depends(get_user) ):
+               description="Delete a rendez-vous. This endpoint is available for an <code>authenticated:doctor</code>.",
+               responses={
+                   404: {"description": "if the rendez-vous doesn't exist"},
+                   403: {"description": "if not a doctor or the rendez-vous doesn't belong to the doctor"},
+               })
+def delete_rendez_vous(rdv_id: int, data: RendezVousDeleteInput, doctor: Doctor = Depends(get_user)):
     rdv = uow.event.rendez_vous.get_by_pk(rdv_id)
     if not doctor.own_rendez_vous(rdv):
         raise Forbidden()
-    service.delete_rdv(rdv, reason=input.reason)
+    service.delete_rdv(rdv, reason=data.reason)
+
 
 @router.post("/{rdv_id}/renew", dependencies=[Depends(AuthRoute(Doctor))], status_code=201,
              response_model=List[RendezVousOutput], response_description="Return the renewed rendez-vous",
@@ -95,9 +97,9 @@ def delete_rendez_vous(rdv_id: int, input: RendezVousDeleteInput, doctor: Doctor
                  400: {"description": "If a renewed rendez-vous overlap another event"},
                  404: {"description": "The rendez-vous doesn't exist"}
              })
-def renew_rendez_vous(rdv_id: int, input: RenewEventInput, user: User = Depends(get_user)):
+def renew_rendez_vous(rdv_id: int, data: RenewEventInput, user: User = Depends(get_user)):
     rdv = uow.event.rendez_vous.get_by_pk(rdv_id)
     if not user.own_rendez_vous(rdv):
         raise Forbidden()
-    rdvs = service.renew_rdv(rdv=rdv, **input.dict())
+    rdvs = service.renew_rdv(rdv=rdv, **data.dict())
     return [RendezVousOutput.serialize(rdv) for rdv in rdvs]

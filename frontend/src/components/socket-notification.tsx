@@ -17,8 +17,8 @@ const SocketNotification = () => {
         setEventNotification((list) => [...list,
             {
                 title: 'Nouvelle demande de rendez-vous',
-                body: `Votre patient ${newRdv?.patient.pseudo} a demandé un rendez-vous le 
-                                ${moment(newRdv?.start).format('LL à HH:mm')}.`,
+                body: `Votre patient ${newRdv?.patient.firstname} ${newRdv?.patient.lastname}
+                 a demandé un rendez-vous le ${moment(newRdv?.start).format('LL à HH:mm')}.`,
             },
         ]);
     }, [newRdv]);
@@ -28,7 +28,7 @@ const SocketNotification = () => {
         setEventNotification((list) => [...list,
             {
                 title: 'Annulation de rendez-vous',
-                body: `Votre patient ${cancelledRdv.patient.pseudo} a annulé le rendez-vous du 
+                body: `Votre patient ${cancelledRdv.patient.firstname} ${cancelledRdv.patient.lastname} a annulé le rendez-vous du 
                                 ${moment(cancelledRdv.start).format('LL à HH:mm')}.
                                 ${cancelledRdv.reason ? `Raison: '${cancelledRdv.reason}'` : ''}.`,
             },

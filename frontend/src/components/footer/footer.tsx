@@ -28,7 +28,7 @@ const useStyles = makeStyles((theme: Theme) => ({
 const Footer: React.FC<{}> = () => {
     const classes = useStyles();
     return (
-        <div className={classes.footer}>
+        <div role="contentinfo" className={classes.footer}>
             <div style={{ flexGrow: 1 }} />
             <Link className={classes.link} to={routes.mentionLegal}>Mentions légales</Link>
             <Link className={classes.link} to={routes.cgu}>Condition d'utilisation</Link>

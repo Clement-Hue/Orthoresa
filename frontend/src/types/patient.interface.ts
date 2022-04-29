@@ -1,13 +1,13 @@
 export interface UpdatePatientData {
-    rdvDuration?: string
-    pseudo?: string
+    rdvDuration?: number
+    firstname?: string
+    lastname?: string
 }
 
 export interface Patient {
     id: number
     firstname: string
     lastname: string
-    pseudo: string
     rdvDuration: number
     isActive: boolean
     email: string

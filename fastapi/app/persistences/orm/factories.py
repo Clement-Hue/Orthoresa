@@ -1,6 +1,6 @@
 from datetime import timedelta, datetime, time, timezone
 
-from factory import Faker, RelatedFactory, SubFactory, LazyAttribute,  Factory, PostGenerationMethodCall
+from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, Factory, PostGenerationMethodCall
 from factory.alchemy import SQLAlchemyModelFactory
 from factory.declarations import BaseDeclaration
 
@@ -83,8 +83,8 @@ class DetailsFactory(SQLAlchemyModelFactory):
     doctor = SubFactory(DoctorFactory)
     patient = SubFactory(PatientFactory, details=None)
     rdv_duration = timedelta(minutes=30)
-    pseudo = LazyAttribute(
-        lambda obj: f"{obj.patient.firstname} {obj.patient.lastname}")
+    firstname = LazyAttribute(lambda obj: obj.patient.firstname)
+    lastname = LazyAttribute(lambda obj: obj.patient.lastname)
 
 
 class PeriodFactory(Factory):

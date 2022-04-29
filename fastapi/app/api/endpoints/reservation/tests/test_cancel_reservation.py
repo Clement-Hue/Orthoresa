@@ -15,11 +15,12 @@ from app.persistences.orm.factories import PatientFactory, RdvFactory, DoctorFac
 def test_not_a_patient(auth_client):
     doctor = DoctorFactory()
     res = auth_client(doctor).delete(fastapi.url_path_for("cancel_reservation",
-                                                           reservation_id=1),
-                                      json={
-                                          "reason": "empéchement"
-                                      })
+                                                          reservation_id=1),
+                                     json={
+                                         "reason": "empéchement"
+                                     })
     assert res.status_code == 403
+
 
 def test_rdv_not_exist(auth_client):
     patient = PatientFactory()
@@ -35,7 +36,7 @@ def test_cancel_rdv(auth_client, db: DBTest):
     patient = PatientFactory()
     rdv = RdvFactory(confirm=True, patient=patient,
                      period__start=datetime.now(tz=timezone.utc) + timedelta(days=2,
-                                                                 minutes=1))
+                                                                             minutes=1))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation",
                                                            reservation_id=rdv.id),
                                       json={
@@ -52,11 +53,11 @@ def test_cancel_mail(auth_client, mocker: MockerFixture):
                      period__start=datetime.now(tz=timezone.utc) + timedelta(weeks=1))
     reason = "empéchement"
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
-                                      ,json={
+                                      , json={
             "reason": reason
         })
     assert res.status_code == 204
-    send.assert_called_with(to=rdv.doctor.email, template="cancelled_rdv_email.html",data={
+    send.assert_called_with(to=rdv.doctor.email, template="cancelled_rdv_email.html", data={
         "patient": {
             "firstname": patient.firstname,
             "lastname": patient.lastname
@@ -72,11 +73,12 @@ def test_not_send_mail_rdv_not_confirmed(auth_client, mocker: MockerFixture):
     rdv = RdvFactory(patient=patient, confirm=False,
                      period__start=datetime.now(tz=timezone.utc) + timedelta(weeks=1))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
-                                      ,json={
+                                      , json={
             "reason": "empéchement"
         })
     assert res.status_code == 204
     send.assert_not_called()
+
 
 @freeze_time("2021-01-01")
 def test_too_late_cancel(auth_client):
@@ -84,18 +86,19 @@ def test_too_late_cancel(auth_client):
     rdv = RdvFactory(patient=patient, confirm=True,
                      period__start=datetime.now(tz=timezone.utc) + timedelta(days=1, hours=23))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
-        ,json={
+                                      , json={
             "reason": "empéchement"
         })
     assert res.status_code == 400
     assert has_type_error(res, "cancel.too_late")
+
 
 def test_can_cancel_late_if_not_confirmed(auth_client):
     patient = PatientFactory()
     rdv = RdvFactory(patient=patient, confirm=False,
                      period__start=datetime.now(tz=timezone.utc) + timedelta(days=1, hours=23))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
-                                      ,json={
+                                      , json={
             "reason": "empéchement"
         })
     assert res.status_code == 204
@@ -107,19 +110,20 @@ def test_cancel_reservation_notification(auth_client, mocker: MockerFixture):
     emit = mocker.patch.object(sio, "emit")
     reason = "empéchement"
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
-                                      ,json={
+                                      , json={
             "reason": reason
         })
     assert res.status_code == 204
     assert emit.call_args.args[0] == "cancelled_rdv"
-    assert emit.call_args.args[1] ==  {
+    assert emit.call_args.args[1] == {
         "id": rdv.id, "start": rdv.period.start.isoformat(),
         "end": rdv.period.end.isoformat(),
         "confirm": False, "takeBy": UserType.Doctor,
         "comment": "",
         "patient": {
             "id": patient.id,
-            "pseudo": patient.details.pseudo
+            "firstname": patient.details.firstname,
+            "lastname": patient.details.lastname
         },
         "reason": reason
     }

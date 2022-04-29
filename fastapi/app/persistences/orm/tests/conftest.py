@@ -41,8 +41,8 @@ def insert_absence(sqla_session: Session):
 
 @pytest.fixture
 def insert_details(sqla_session: Session):
-    sqla_session.execute("INSERT INTO patient_details (pseudo, rdv_duration, doctor_id, patient_id) VALUES"
-                         f"('Robert Savate','1800000000', 1, 2)")
+    sqla_session.execute("INSERT INTO patient_details (prenom, nom , rdv_duration, doctor_id, patient_id) VALUES"
+                         f"('Robert', 'Savate','1800000000', 1, 2)")
 
 
 @pytest.fixture

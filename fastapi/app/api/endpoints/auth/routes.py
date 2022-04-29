@@ -12,8 +12,8 @@ router = APIRouter()
              responses={
                  401: {"description": "Email or password invalid"}
              })
-def get_tokens(input: LoginInput):
-    refresh, access = service.get_access_and_refresh_token(**input.dict())
+def get_tokens(data: LoginInput):
+    refresh, access = service.get_access_and_refresh_token(**data.dict())
     return {"access": str(access), "refresh": str(refresh)}
 
 
@@ -23,8 +23,8 @@ def get_tokens(input: LoginInput):
              responses={
                  401: {"description": "invalid refresh token"}
              })
-def get_access_token(input: RefreshToken):
-    access = service.get_access_token(input.refresh)
+def get_access_token(data: RefreshToken):
+    access = service.get_access_token(data.refresh)
     return {"access": str(access)}
 
 
@@ -35,19 +35,21 @@ def get_access_token(input: RefreshToken):
              responses={
                  401: {"description": "invalid refresh token"}
              })
-def verify(input: RefreshToken):
-    refresh = service.verify_refresh_token(input.refresh)
+def verify(data: RefreshToken):
+    refresh = service.verify_refresh_token(data.refresh)
     return {"refresh": str(refresh)}
+
 
 @router.post('/forget-password', status_code=204,
              description="Send a reset password email to the email if this one belong to a user"
                          "in the application",
              )
-def forget_password(input: ForgetPasswordInput):
-    service.forget_password(email=input.email)
+def forget_password(data: ForgetPasswordInput):
+    service.forget_password(email=data.email)
+
 
 @router.post('/reset-password', status_code=204,
              description="Change the user's password authenticated by a token sent by mail",
              )
-def reset_password(input: ResetPasswordInput):
-    service.reset_password(token=input.token, password=input.password)
+def reset_password(data: ResetPasswordInput):
+    service.reset_password(token=data.token, password=data.password)

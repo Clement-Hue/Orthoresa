@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from datetime import time, datetime
 from typing import List, TYPE_CHECKING
 
-
 from app.core.utils import Composite
 from app.modules.user.models import User
 
@@ -24,7 +23,6 @@ class Doctor(User):
         self.absences = [] if absences is None else absences
         self.setting = setting
 
-
     def own_absence(self, abs: Absence):
         return abs.doctor == self
 
@@ -33,7 +31,6 @@ class Doctor(User):
 
     def own_rendez_vous(self, rdv: RendezVous):
         return rdv.doctor == self
-
 
     def __str__(self):
         return "Doctor"
@@ -60,6 +57,7 @@ class Schedule:
     def end_break_date(self, date: datetime):
         return date.replace(hour=self.end_break.hour, minute=self.end_break.minute)
 
+
 @dataclass
 class DaysSetting(Composite):
     monday: Schedule
@@ -80,13 +78,21 @@ class DaysSetting(Composite):
         :param date: The date from the weekday is retrieved
         """
         match date.weekday():
-            case 0: return self.monday
-            case 1: return self.tuesday
-            case 2: return self.wednesday
-            case 3: return self.thursday
-            case 4: return self.friday
-            case 5: return self.saturday
-            case _: return None
+            case 0:
+                return self.monday
+            case 1:
+                return self.tuesday
+            case 2:
+                return self.wednesday
+            case 3:
+                return self.thursday
+            case 4:
+                return self.friday
+            case 5:
+                return self.saturday
+            case _:
+                return None
+
 
 class Setting:
     def __init__(self, nb_open_week: int, days: DaysSetting, doctor: Doctor = None):

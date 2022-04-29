@@ -1,4 +1,7 @@
 import re
+from typing import List
+
+from pydantic import constr
 
 
 def optional(*fields):
@@ -52,3 +55,9 @@ class Password(str):
         if not re.search(cls.regex["letters"], v):
             raise PasswordError("le mot de passe doit contenir au moins 1 lettre")
         return v
+
+
+def sort_by_type(attrs: List[str]):
+    attrs = "|".join(attrs)
+    regex = f"({attrs}).(asc|desc)"
+    return constr(regex=f"^{regex}(,{regex})*$")

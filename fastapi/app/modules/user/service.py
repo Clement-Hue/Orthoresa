@@ -57,6 +57,8 @@ def get_access_token(refresh: str) -> AccessToken:
     :return: an access token for the same user
     """
     refresh = token_factory(refresh)
+    if not isinstance(refresh, RefreshToken):
+        raise InvalidToken()
     return refresh.access_token
 
 
@@ -68,6 +70,8 @@ def verify_refresh_token(refresh: str) -> RefreshToken:
     :return: a new refresh token for the same user
     """
     refresh = token_factory(refresh)
+    if not isinstance(refresh, RefreshToken):
+        raise InvalidToken()
     return refresh.create_new_refresh()
 
 
@@ -79,7 +83,7 @@ def forget_password(email: str):
     user = uow.user.get_by_email(email=email)
     if user is not None:
         token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
-        token = token_builder.dumps({"user": user.id, "password" : user.password})
+        token = token_builder.dumps({"user": user.id, "password": user.password})
         email_service.send(to=email, template="forget_password_email.html", data={
             "token": token, "user": {"firstname": user.firstname, "lastname": user.lastname}
         })

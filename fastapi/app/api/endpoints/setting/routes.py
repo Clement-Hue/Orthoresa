@@ -28,8 +28,8 @@ def get_settings(doctor: Doctor = Depends(get_user)):
             responses={
                 403: {"description": "Forbidden if not a doctor"},
             })
-def change_setting(input: SettingInput, doctor: Doctor = Depends(get_user)):
-    service.change_doctor_setting(doctor=doctor, nb_open_week=input.nb_open_week, mon=input.days.mon,
-                                  tue=input.days.tue, wed=input.days.wed, fri=input.days.fri, thu=input.days.thu,
-                                  sat=input.days.sat)
+def change_setting(data: SettingInput, doctor: Doctor = Depends(get_user)):
+    service.change_doctor_setting(doctor=doctor, nb_open_week=data.nb_open_week, mon=data.days.mon,
+                                  tue=data.days.tue, wed=data.days.wed, fri=data.days.fri, thu=data.days.thu,
+                                  sat=data.days.sat)
     return SettingOutput.serialize(doctor.setting)

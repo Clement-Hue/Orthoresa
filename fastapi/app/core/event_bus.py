@@ -4,7 +4,6 @@ import asyncio
 from dataclasses import dataclass
 from typing import Callable, Union, List, Any
 
-
 _queue: ContextVar = ContextVar("event_queue", default=[])
 events = {}
 
@@ -33,7 +32,6 @@ def unsubscribe(event, func: Callable):
     events[event][func.__name__] = None
 
 
-
 def async_handler(events: Union[Any, List[Any]]):
     """
     Decorator of function which add a handler to a specific event.
@@ -41,11 +39,13 @@ def async_handler(events: Union[Any, List[Any]]):
     The handler can be a coroutine
     :param events: The events to listen on
     """
+
     def decorate(fun: Callable):
         subscribe(events, fun, on_publish=True)
         return fun
 
     return decorate
+
 
 def handler(events: Union[Any, List[Any]]):
     """
@@ -54,6 +54,7 @@ def handler(events: Union[Any, List[Any]]):
     The handler can't be a coroutine
     :param events: The events to listen on
     """
+
     def decorate(fun: Callable):
         subscribe(events, fun, on_publish=False)
         return fun
@@ -74,15 +75,19 @@ def emit(event):
         if handler is not None and not handler["on_publish"]:
             handler["func"](event)
 
+
 def _as_coroutine(func):
     """
     Convert routine to coroutine
     """
+
     async def to_async(*args, **kwargs):
         return func(*args, **kwargs)
+
     if asyncio.iscoroutinefunction(func):
         return func
     return to_async
+
 
 async def publish_events():
     """

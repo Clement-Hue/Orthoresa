@@ -20,7 +20,8 @@ const rdvData: RendezVous = {
     id: 1,
     patient: {
         id: 1,
-        pseudo: 'Pierre Ninet',
+        firstname: 'Pierre',
+        lastname: 'Ninet',
     },
     takeBy: 'Doctor',
     comment: 'un commentaire',
@@ -45,14 +46,17 @@ async function renderDialog({ start = '2017-05-24T10:30', end = '2017-05-24T11:4
 
 describe('Add rendez-vous dialog', () => {
     beforeEach(() => {
-        when(mockApi.getPatients).calledWith({ isActive: true }).mockReturnValue([
+        when(mockApi.getPatients).calledWith({
+            isActive: true,
+            sort: [{ by: 'lastname', order: 'asc' },
+                { by: 'firstname', order: 'asc' }],
+        }).mockReturnValue([
             {
                 id: 1,
                 firstname: 'Pierre',
                 lastname: 'Ninet',
                 isActive: true,
                 email: 'pierre@hotmail.fr',
-                pseudo: 'Pierre Ninet',
                 rdvDuration: 1800,
             },
             {
@@ -61,7 +65,6 @@ describe('Add rendez-vous dialog', () => {
                 lastname: 'Rami',
                 isActive: true,
                 email: 'chloe@hotmail.fr',
-                pseudo: 'Chloé Rami',
                 rdvDuration: 1800,
             },
         ]);

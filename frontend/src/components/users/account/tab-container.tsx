@@ -1,6 +1,6 @@
 import React, { ReactNode, useState } from 'react';
 import {
-    Grid, Tabs, Typography, Box, Tab,
+    Tabs, Typography, Tab, Container,
 } from '@mui/material';
 import {
     Info, Lock,
@@ -13,12 +13,19 @@ const TabPanel: React.FC<{value:number, index:number}> = ({
         component="div"
         role="tabpanel"
         hidden={value !== index}
-        id={`vertical-tabpanel-${index}`}
-        aria-labelledby={`vertical-tab-${index}`}
+        id={`tabpanel-${index}`}
+        aria-labelledby={`tab-${index}`}
     >
-        {value === index && <Box pl={4}>{children}</Box>}
+        {value === index && children}
     </Typography>
 );
+
+function a11yProps(index: number) {
+    return {
+        id: `tab-${index}`,
+        'aria-controls': `tabpanel-${index}`,
+    };
+}
 
 const TabContainer: React.FC<Props> = ({
     tab1, tab2,
@@ -26,29 +33,26 @@ const TabContainer: React.FC<Props> = ({
     const [tabValue, setTabValue] = useState(0);
 
     return (
-        <Grid marginLeft="auto" marginRight="auto" justifyContent="center" maxWidth="md" container spacing={2}>
-            <Grid md={12} item>
-                <Tabs
-                    value={tabValue}
-                    onChange={(e, tab) => setTabValue(tab)}
-                    aria-label="Choisissez les paramètres à modifier"
-                >
-                    <Tab iconPosition="start" icon={<Info fontSize="small" />} label="Information personnelles" />
-                    <Tab iconPosition="start" icon={<Lock fontSize="small" />} label="Changer de mot de passe" />
-                </Tabs>
-            </Grid>
-            <Grid md={12} item>
+        <Container maxWidth="md">
+            <Tabs
+                sx={{ mb: 2 }}
+                value={tabValue}
+                onChange={(e, tab) => setTabValue(tab)}
+                aria-label="Choisissez les paramètres à modifier"
+            >
+                <Tab {...a11yProps(0)} iconPosition="start" icon={<Info fontSize="small" />} label="Information personnelles" />
+                <Tab {...a11yProps(1)} iconPosition="start" icon={<Lock fontSize="small" />} label="Changer de mot de passe" />
+            </Tabs>
 
-                <TabPanel value={tabValue} index={0}>
-                    {tab1}
-                </TabPanel>
+            <TabPanel value={tabValue} index={0}>
+                {tab1}
+            </TabPanel>
 
-                <TabPanel value={tabValue} index={1}>
-                    {tab2}
-                </TabPanel>
+            <TabPanel value={tabValue} index={1}>
+                {tab2}
+            </TabPanel>
 
-            </Grid>
-        </Grid>
+        </Container>
     );
 };
 

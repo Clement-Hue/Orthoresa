@@ -29,7 +29,7 @@ class User:
         self.phone_number = phone_number
         self.last_login = None
 
-    def __eq__(self, other):
+    def __eq__(self, other: User):
         return self.email == other.email
 
     @hybrid_property

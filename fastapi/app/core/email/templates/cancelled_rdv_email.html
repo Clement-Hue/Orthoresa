@@ -1,17 +1,17 @@
-{% block subject %} Votre patient {{patient.firstname}} {{patient.lastname}} a annulé un rendez-vous {% endblock %}
+{% block subject %} Votre patient {{ patient.firstname }} {{ patient.lastname }} a annulé un rendez-vous {% endblock %}
 
 {% block html_body %}
 
-Bonjour
+    Bonjour
 
-<p>Votre patient {{patient.firstname}} {{patient.lastname}} a annulé le rendez-vous
-    du {{rdv_start | datetime }}. <br>
-    {% if reason %}
-    Raison: "{{reason}}" <br>
-    {% endif %}
-</p>
+    <p>Votre patient {{ patient.firstname }} {{ patient.lastname }} a annulé le rendez-vous
+        du {{ rdv_start | datetime }}. <br>
+        {% if reason %}
+            Raison: "{{ reason }}" <br>
+        {% endif %}
+    </p>
 
-<p>À Bientôt </p>
+    <p>À Bientôt </p>
 
-<p>{{site_name}} </p>
+    <p>{{ site_name }} </p>
 {% endblock %}

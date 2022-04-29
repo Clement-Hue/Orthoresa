@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 
 class BaseEventRepository(BaseRepository):
-    def get_all(self, start: datetime= None, end: datetime=None, event: Event=None, **filter):
+    def get_all(self, start: datetime = None, end: datetime = None, event: Event = None, **filter):
         """
         Get all specific event of a doctor. Start and end restrict to a period of time.
         You can specify an event to exclude from the result.
@@ -30,6 +30,7 @@ class BaseEventRepository(BaseRepository):
             query = query.filter(self.entity.id != event.id)
         return query
 
+
 class EventRepository(BaseEventRepository):
     def __init__(self, **kwargs):
         """
@@ -40,7 +41,7 @@ class EventRepository(BaseEventRepository):
         self.rendez_vous: RendezVousRepository = kwargs.get("rdv")
         self._event_repos = kwargs.values()
 
-    def get_all(self, start: datetime= None, end: datetime=None, event: Event=None, **filter):
+    def get_all(self, start: datetime = None, end: datetime = None, event: Event = None, **filter):
         list_event: List[Event] = []
         for event_repo in self._event_repos:
             list_event += event_repo.get_all(start=start, end=end, event=event, **filter).all()

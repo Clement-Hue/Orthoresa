@@ -18,7 +18,7 @@ Default.args = {
         end: '2021-05-24T11:45',
         id: 1,
         comment: 'Patient recurrent',
-        patient: { pseudo: 'Pierre Ninet', id: 1 },
+        patient: { firstname: 'Pierre', lastname: 'Ninet', id: 1 },
         confirm: false,
         takeBy: 'Doctor',
     },

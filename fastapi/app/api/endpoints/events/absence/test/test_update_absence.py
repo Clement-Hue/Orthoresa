@@ -1,6 +1,5 @@
 from datetime import datetime, timezone
 
-
 from app.api.main import fastapi
 from app.core.test_utils import has_type_error, DBTest
 from app.modules.events.absence.models import Absence

@@ -32,11 +32,8 @@ def create_patient(doctor: Doctor, firstname: str, lastname: str, email: str, ph
     return patient
 
 
-def change_patient_info(patient: Patient, firstname: str, lastname: str, email: str, phone_number: str,
-                        rdv_duration: timedelta, pseudo: str):
-    patient.firstname = firstname
-    patient.lastname = lastname
-    patient.email = email
-    patient.phone_number = phone_number
+def change_patient_info(patient: Patient, firstname: str, lastname: str,
+                        rdv_duration: timedelta):
+    patient.details.firstname = firstname
+    patient.details.lastname = lastname
     patient.details.rdv_duration = rdv_duration
-    patient.details.pseudo = pseudo

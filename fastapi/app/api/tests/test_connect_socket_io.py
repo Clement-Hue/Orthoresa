@@ -8,6 +8,7 @@ from socketio.exceptions import ConnectionRefusedError
 from app.core.tokens import AccessToken
 from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
+
 @pytest.fixture()
 async def socket_client(socket):
     doctor = DoctorFactory()
@@ -18,12 +19,14 @@ async def socket_client(socket):
     yield sio
     await sio.disconnect()
 
+
 def test_connect_doctor_socket(db, mocker: MockerFixture):
     doctor = DoctorFactory()
     token = AccessToken.for_user(doctor)
     enter_room = mocker.patch.object(sockets.sio, "enter_room")
     assert connect("custom-sid", {}, auth={"token": str(token)}) is True
     enter_room.assert_called_with("custom-sid", doctor.id)
+
 
 def test_missing_token(mocker: MockerFixture):
     enter_room = mocker.patch.object(sockets.sio, "enter_room")
@@ -32,10 +35,12 @@ def test_missing_token(mocker: MockerFixture):
     assert exc.value.error_args["message"] == "token is missing"
     enter_room.assert_not_called()
 
+
 def test_invalid_token():
     with pytest.raises(ConnectionRefusedError) as exc:
         connect("sid", {}, auth={"token": "invalid token"})
     assert exc.value.error_args["message"] == "invalid token"
+
 
 def test_is_not_doctor(db):
     patient = PatientFactory()
@@ -43,4 +48,3 @@ def test_is_not_doctor(db):
     with pytest.raises(ConnectionRefusedError) as exc:
         connect("sid", {}, auth={"token": str(token)})
     assert exc.value.error_args["message"] == "Must be a doctor"
-

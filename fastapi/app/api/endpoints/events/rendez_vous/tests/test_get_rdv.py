@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from app.api.main import fastapi
 from app.modules.events.rendez_vous.models import RendezVous
 from app.persistences.orm.factories import PatientFactory, DoctorFactory, RdvFactory
@@ -9,10 +7,12 @@ def test_unauthenticated(client):
     res = client.get(fastapi.url_path_for("get_rendez_vous", rdv_id=1))
     assert res.status_code == 401
 
+
 def test_not_doctor(auth_client):
     patient = PatientFactory()
     res = auth_client(patient).get(fastapi.url_path_for("get_rendez_vous", rdv_id=1))
     assert res.status_code == 403
+
 
 def test_forbidden_if_not_doctor_owner(auth_client):
     doctor = DoctorFactory()
@@ -44,7 +44,8 @@ def test_get_rdv_as_doctor(auth_client):
     assert data['start'] == rdv.period.start.isoformat()
     assert data['end'] == rdv.period.end.isoformat()
     assert data["patient"]['id'] == rdv.patient.id
-    assert data['patient']["pseudo"] == rdv.patient.details.pseudo
+    assert data['patient']["firstname"] == rdv.patient.details.firstname
+    assert data['patient']["lastname"] == rdv.patient.details.lastname
     assert data["takeBy"] == rdv.take_by.value
     assert data["comment"] == rdv.comment
     assert data["confirm"] == rdv.confirm

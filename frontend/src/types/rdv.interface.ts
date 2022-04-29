@@ -4,7 +4,8 @@ export interface RendezVous extends Event {
     confirm: boolean
     patient: {
         id: number
-        pseudo: string
+        firstname: string
+        lastname: string
     }
     takeBy: 'Doctor' | 'Patient'
     comment: string

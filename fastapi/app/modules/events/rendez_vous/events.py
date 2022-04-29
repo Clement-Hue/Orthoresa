@@ -36,6 +36,7 @@ class RdvTaken:
     rdv: RendezVous
     doctor: Doctor
 
+
 @event
 class RdvCancelled:
     rdv: RendezVous

@@ -16,7 +16,7 @@ const makeAbsEventInput = (abs: Absence): EventInput => ({
 export const makeRdvEventInput = (rdv: RendezVous, theme?: Theme): EventInput => {
     const eventInput: EventInput = {
         id: `rdv_${rdv.id}`,
-        title: rdv.patient.pseudo,
+        title: `${rdv.patient.firstname} ${rdv.patient.lastname}`,
         start: rdv.start,
         end: rdv.end,
         extendedProps: {
@@ -72,7 +72,7 @@ export const updateRdvOnCalendar = (calendarApi?: CalendarApi, theme?: Theme) =>
     const rdvEvent = calendarApi?.getEventById(`rdv_${updatedRdv.id}`);
     rdvEvent?.setDates(updatedRdv.start, updatedRdv.end);
     rdvEvent?.setExtendedProp('data', updatedRdv);
-    rdvEvent?.setProp('title', updatedRdv.patient.pseudo);
+    rdvEvent?.setProp('title', `${updatedRdv.patient.firstname} ${updatedRdv.patient.lastname}`);
     if (updatedRdv.confirm) rdvEvent?.setProp('backgroundColor', theme?.palette.events.confirmedRdv);
     renewedRdv.forEach((rdv) => {
         calendarApi?.addEvent(makeRdvEventInput(rdv, theme), 'rdv');

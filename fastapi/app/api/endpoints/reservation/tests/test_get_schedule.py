@@ -29,9 +29,10 @@ def test_get_basic_schedule_list(auth_client):
         date += timedelta(days=1)
     assert res.json() == schedules
 
+
 @freeze_time(datetime(2022, 1, 1))  # samedi
 def test_with_no_break(auth_client):
-    doctor = DoctorFactory(setting__nb_open_week=1, setting__days__monday__start_break=time(12,45),
+    doctor = DoctorFactory(setting__nb_open_week=1, setting__days__monday__start_break=time(12, 45),
                            setting__days__monday__end_break=time(12, 45))
     patient = PatientFactory(details__doctor=doctor)
     res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
@@ -44,7 +45,8 @@ def test_with_no_break(auth_client):
                           chain(range(6), range(10, 18))]
         elif date.weekday() == 0:
             schedules += [(date.replace(hour=8) + timedelta(minutes=30 * i)).isoformat() for i in
-                          range(7)] + [(date.replace(hour=11, minute=45) + timedelta(minutes=30*i)).isoformat() for i in range(10)]
+                          range(7)] + [(date.replace(hour=11, minute=45) + timedelta(minutes=30 * i)).isoformat() for i
+                                       in range(10)]
         date += timedelta(days=1)
     assert res.json() == schedules
 
@@ -108,7 +110,7 @@ def test_with_events(auth_client):
     while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
         if date == datetime(2022, 1, 7, tzinfo=timezone.utc):
             schedules += [date.replace(hour=8).isoformat(), date.replace(hour=8, minute=30).isoformat(),
-                          date.replace(hour=9, minute=45).isoformat() , date.replace(hour=10, minute=15).isoformat(),
+                          date.replace(hour=9, minute=45).isoformat(), date.replace(hour=10, minute=15).isoformat(),
                           date.replace(hour=13, minute=30).isoformat(), date.replace(hour=14).isoformat(),
                           date.replace(hour=14, minute=30).isoformat(), date.replace(hour=15).isoformat(),
                           date.replace(hour=15, minute=30).isoformat(), date.replace(hour=16).isoformat(),
@@ -118,6 +120,7 @@ def test_with_events(auth_client):
                           chain(range(6), range(10, 18))]
         date += timedelta(days=1)
     assert res.json() == schedules
+
 
 @freeze_time(datetime(2022, 1, 5))
 def test_with_2_event_in_a_row(auth_client):
@@ -131,7 +134,8 @@ def test_with_2_event_in_a_row(auth_client):
     while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
         if date == datetime(2022, 1, 7, tzinfo=timezone.utc):
             schedules += [date.replace(hour=8).isoformat(),
-                          date.replace(hour=9, minute=45).isoformat() , date.replace(hour=10, minute=15).isoformat(), date.replace(hour=13).isoformat(),
+                          date.replace(hour=9, minute=45).isoformat(), date.replace(hour=10, minute=15).isoformat(),
+                          date.replace(hour=13).isoformat(),
                           date.replace(hour=13, minute=30).isoformat(), date.replace(hour=14).isoformat(),
                           date.replace(hour=14, minute=30).isoformat(), date.replace(hour=15).isoformat(),
                           date.replace(hour=15, minute=30).isoformat(), date.replace(hour=16).isoformat(),
@@ -141,6 +145,7 @@ def test_with_2_event_in_a_row(auth_client):
                           chain(range(6), range(10, 18))]
         date += timedelta(days=1)
     assert res.json() == schedules
+
 
 @freeze_time(datetime(2022, 1, 5))
 def test_with_2_event_in_a_row_reversed(auth_client):
@@ -154,7 +159,8 @@ def test_with_2_event_in_a_row_reversed(auth_client):
     while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
         if date == datetime(2022, 1, 7, tzinfo=timezone.utc):
             schedules += [date.replace(hour=8).isoformat(),
-                          date.replace(hour=9, minute=45).isoformat() , date.replace(hour=10, minute=15).isoformat(), date.replace(hour=13).isoformat(),
+                          date.replace(hour=9, minute=45).isoformat(), date.replace(hour=10, minute=15).isoformat(),
+                          date.replace(hour=13).isoformat(),
                           date.replace(hour=13, minute=30).isoformat(), date.replace(hour=14).isoformat(),
                           date.replace(hour=14, minute=30).isoformat(), date.replace(hour=15).isoformat(),
                           date.replace(hour=15, minute=30).isoformat(), date.replace(hour=16).isoformat(),
@@ -164,6 +170,7 @@ def test_with_2_event_in_a_row_reversed(auth_client):
                           chain(range(6), range(10, 18))]
         date += timedelta(days=1)
     assert res.json() == schedules
+
 
 @freeze_time(datetime(2022, 1, 5))
 def test_with_event_around_break(auth_client):
@@ -177,17 +184,19 @@ def test_with_event_around_break(auth_client):
     while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
         if date == datetime(2022, 1, 7, tzinfo=timezone.utc):
             schedules += [(date.replace(hour=8) + timedelta(minutes=30 * i)).isoformat() for i in
-                          range(5)] + [(date.replace(hour=13, minute=15) + timedelta(minutes=30*i)).isoformat() for i in range(7)]
+                          range(5)] + [(date.replace(hour=13, minute=15) + timedelta(minutes=30 * i)).isoformat() for i
+                                       in range(7)]
         elif date.weekday() != 6:
             schedules += [(date.replace(hour=8) + timedelta(minutes=30 * i)).isoformat() for i in
                           chain(range(6), range(10, 18))]
         date += timedelta(days=1)
     assert res.json() == schedules
 
-@freeze_time(datetime(2022, 1, 5)) # mercredi
+
+@freeze_time(datetime(2022, 1, 5))  # mercredi
 def test_end_break(auth_client):
-    doctor = DoctorFactory(setting__nb_open_week=1, setting__days__monday__start_break=time(12,10),
-                           setting__days__monday__end_break=time(12,20))
+    doctor = DoctorFactory(setting__nb_open_week=1, setting__days__monday__start_break=time(12, 10),
+                           setting__days__monday__end_break=time(12, 20))
     patient = PatientFactory(details__doctor=doctor, details__rdv_duration=timedelta(minutes=10))
     res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
     schedules = []

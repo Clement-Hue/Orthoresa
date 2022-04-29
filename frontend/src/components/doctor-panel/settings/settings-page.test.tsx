@@ -2,19 +2,26 @@ import React from 'react';
 import * as api from 'api';
 import { mocked } from 'jest-mock';
 import {
-    fireEvent, render, RenderResult, screen, waitFor,
+    fireEvent, screen, waitFor,
 } from '@testing-library/react';
-import { mockServError } from 'test-utils';
+import { mockServError, render } from 'test-utils';
 import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
-import { createTheme, ThemeProvider } from '@mui/material';
 import SettingsPage from './settings-page';
 
 jest.mock('api');
 const mockApi = mocked(api);
 
-describe('doctor setting page', () => {
-    let fixture: RenderResult;
+async function renderPage() {
+    const fixture = render(
+        <AlertSnackbarProvder>
+            <SettingsPage />
+        </AlertSnackbarProvder>,
+    );
+    await fixture.findByLabelText(/ouverture de la plage/i);
+    return fixture;
+}
 
+describe('doctor setting page', () => {
     beforeEach(async () => {
         mockApi.getDoctorSetting.mockResolvedValue(
             {
@@ -77,22 +84,19 @@ describe('doctor setting page', () => {
                 ],
             },
         );
-        fixture = render(
-            <ThemeProvider theme={createTheme()}>
-                <AlertSnackbarProvder>
-                    <SettingsPage />
-                </AlertSnackbarProvder>
-                ,
-            </ThemeProvider>,
+    });
+
+    it('should render a spinner', () => {
+        const { queryByRole } = render(
+            <AlertSnackbarProvder>
+                <SettingsPage />
+            </AlertSnackbarProvder>,
         );
-        expect(fixture.queryByRole('progressbar')).toBeInTheDocument();
-        await waitFor(() => {
-            expect(fixture.queryByLabelText(/ouverture de la plage/i)).toBeInTheDocument();
-        });
+        expect(queryByRole('progressbar')).toBeInTheDocument();
     });
 
     it('should change setting', async () => {
-        const { getAllByLabelText, getByRole } = fixture;
+        const { getAllByLabelText, getByRole } = await renderPage();
         const saveButton = getByRole('button', { name: /enregistrer/i });
         expect(saveButton).toBeDisabled();
         fireEvent.change(getAllByLabelText(/fin de la journée/i)[1], { target: { value: '18:00:00' } });
@@ -174,7 +178,7 @@ describe('doctor setting page', () => {
     });
 
     it('should show server error', async () => {
-        const { getByRole, getAllByLabelText } = fixture;
+        const { getByRole, getAllByLabelText } = await renderPage();
         mockApi.updateDoctorSetting.mockRejectedValueOnce(mockServError({ msg: 'invalid setting' }));
         const saveButton = getByRole('button', { name: /enregistrer/i });
         expect(saveButton).toBeDisabled();
@@ -191,7 +195,7 @@ describe('doctor setting page', () => {
     });
 
     it('should disable time inputs when day is deactivated', async () => {
-        const { getAllByLabelText, getByRole } = fixture;
+        const { getAllByLabelText, getByRole } = await renderPage();
         expect(getAllByLabelText(/début de la journée/i)[1]).toBeEnabled();
         expect(getAllByLabelText(/fin de la journée/i)[1]).toBeEnabled();
         expect(getAllByLabelText(/début de la pause/i)[1]).toBeEnabled();

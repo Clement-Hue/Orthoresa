@@ -32,7 +32,8 @@ user_table = Table(
 details_table = Table(
     'patient_details',
     mapper_registry.metadata,
-    Column('pseudo', String(255)),
+    Column('prenom', String(100)),
+    Column('nom', String(100)),
     Column('rdv_duration', Duration()),
     Column('doctor_id', ForeignKey('user.id')),
     Column('patient_id', ForeignKey('user.id'), primary_key=True)
@@ -66,4 +67,6 @@ mapper_registry.map_imperatively(Patient, inherits=User, polymorphic_identity=Fa
 mapper_registry.map_imperatively(Details, details_table, properties={
     'patient': relationship(Patient, foreign_keys=details_table.c.patient_id, back_populates='details'),
     'doctor': relationship(Doctor, foreign_keys=details_table.c.doctor_id, back_populates='patients'),
+    "_firstname": details_table.c.prenom,
+    "_lastname": details_table.c.nom,
 })

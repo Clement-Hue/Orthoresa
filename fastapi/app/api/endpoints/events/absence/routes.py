@@ -37,9 +37,9 @@ def get_all_absences(start: datetime = Query(None, description="Return absences 
                  400: {"description": "The absence overlap another event"},
                  403: {"description": "Forbidden if not a doctor"}
              })
-def create_absence(input: AbsenceInput, doctor: Doctor = Depends(get_user)):
-    abs = service.create_absence(doctor=doctor, **input.dict())
-    return AbsenceOutput.serialize(abs)
+def create_absence(data: AbsenceInput, doctor: Doctor = Depends(get_user)):
+    absence = service.create_absence(doctor=doctor, **data.dict())
+    return AbsenceOutput.serialize(absence)
 
 
 @router.get("/{absence_id}", dependencies=[Depends(AuthRoute(Doctor))],
@@ -51,10 +51,10 @@ def create_absence(input: AbsenceInput, doctor: Doctor = Depends(get_user)):
                 404: {"description": "The absence doesn't exist"}
             })
 def get_absence(absence_id: int, user: User = Depends(get_user)):
-    abs = uow.event.absence.get_by_pk(absence_id)
-    if not user.own_absence(abs):
+    absence = uow.event.absence.get_by_pk(absence_id)
+    if not user.own_absence(absence):
         raise Forbidden()
-    return AbsenceOutput.serialize(abs)
+    return AbsenceOutput.serialize(absence)
 
 
 @router.put("/{absence_id}", dependencies=[Depends(AuthRoute(Doctor))],
@@ -66,12 +66,12 @@ def get_absence(absence_id: int, user: User = Depends(get_user)):
                 403: {"description": "Forbidden if not a doctor or not owner"},
                 404: {"description": "The absence doesn't exist"}
             })
-def update_absence(absence_id: int, input: AbsenceInput, user: User = Depends(get_user)):
-    abs = uow.event.absence.get_by_pk(absence_id)
-    if not user.own_absence(abs):
+def update_absence(absence_id: int, data: AbsenceInput, user: User = Depends(get_user)):
+    absence = uow.event.absence.get_by_pk(absence_id)
+    if not user.own_absence(absence):
         raise Forbidden()
-    service.change_absence(absence=abs, **input.dict())
-    return AbsenceOutput.serialize(abs)
+    service.change_absence(absence=absence, **data.dict())
+    return AbsenceOutput.serialize(absence)
 
 
 @router.delete("/{absence_id}", dependencies=[Depends(AuthRoute(Doctor))], status_code=204,
@@ -82,10 +82,10 @@ def update_absence(absence_id: int, input: AbsenceInput, user: User = Depends(ge
                    404: {"description": "The absence doesn't exist"}
                })
 def delete_absence(absence_id: int, user: User = Depends(get_user)):
-    abs = uow.event.absence.get_by_pk(absence_id)
-    if not user.own_absence(abs):
+    absence = uow.event.absence.get_by_pk(absence_id)
+    if not user.own_absence(absence):
         raise Forbidden()
-    service.delete_absence(absence=abs)
+    service.delete_absence(absence=absence)
 
 
 @router.post("/{absence_id}/renew", dependencies=[Depends(AuthRoute(Doctor))], status_code=201,
@@ -97,9 +97,9 @@ def delete_absence(absence_id: int, user: User = Depends(get_user)):
                  400: {"description": "If a renewed absence overlap another event"},
                  404: {"description": "The absence doesn't exist"}
              })
-def renew_absence(absence_id: int, input: RenewEventInput, user: User = Depends(get_user)):
-    abs = uow.event.absence.get_by_pk(absence_id)
-    if not user.own_absence(abs):
+def renew_absence(absence_id: int, data: RenewEventInput, user: User = Depends(get_user)):
+    absence = uow.event.absence.get_by_pk(absence_id)
+    if not user.own_absence(absence):
         raise Forbidden()
-    absences = service.renew_absence(absence=abs, **input.dict())
+    absences = service.renew_absence(absence=absence, **data.dict())
     return [AbsenceOutput.serialize(absence) for absence in absences]

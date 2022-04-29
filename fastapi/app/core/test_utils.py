@@ -62,7 +62,8 @@ class DBTest:
 
     def refresh(self, entity):
         self.session.refresh(entity)
-        
+
+
 @contextmanager
 def custom_route(*args, **kwargs):
     """
@@ -71,4 +72,3 @@ def custom_route(*args, **kwargs):
     fastapi.add_api_route(*args, **kwargs)
     yield
     del fastapi.router.routes[-1]
-

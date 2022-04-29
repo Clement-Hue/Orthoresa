@@ -20,7 +20,7 @@ const rdvData: RendezVous = {
     end: '2021-05-24T11:45',
     id: 1,
     comment: 'Patient récurrent',
-    patient: { pseudo: 'Pierre Ninet', id: 1 },
+    patient: { firstname: 'Pierre', lastname: 'Ninet', id: 1 },
     confirm: false,
     takeBy: 'Doctor',
 };
@@ -38,7 +38,7 @@ function renderDialog({ rdv = rdvData, store = createTestStore() } = {}) {
 describe('Edit rendez-vous dialog', () => {
     it('should display rdv value', () => {
         const { getByLabelText, queryByLabelText } = renderDialog();
-        expect(getByLabelText(/choix du patient/i)).toHaveValue(rdvData.patient.pseudo);
+        expect(getByLabelText(/choix du patient/i)).toHaveValue(`${rdvData.patient.firstname} ${rdvData.patient.lastname}`);
         expect(getByLabelText(/choix du patient/i)).toBeDisabled();
         expect(getByLabelText(/date et heure de début/i)).toHaveValue(rdvData.start);
         expect(getByLabelText(/date et heure de fin/i)).toHaveValue(rdvData.end);

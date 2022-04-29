@@ -1,8 +1,8 @@
 from fastapi.requests import Request
 from fastapi.security import HTTPBearer
 
-from app.core.exceptions import UnAuthorized, Forbidden, NotFound
-from app.core.tokens import token_factory
+from app.core.exceptions import UnAuthorized, Forbidden, NotFound, InvalidToken
+from app.core.tokens import token_factory, AccessToken
 from app.core.unit_of_work import uow
 from app.modules.user.models import User
 
@@ -21,16 +21,18 @@ class AuthRoute(HTTPBearer):
         try:
             auth_header = request.headers['Authorization']
         except KeyError as e:
-            raise UnAuthorized( message="Authorization header manquant", type="missing.header" ) from e
+            raise UnAuthorized(message="Authorization header manquant", type="missing.header") from e
         try:
             bearer, token = auth_header.split()
             if bearer.lower() != "bearer":
                 raise ValueError
         except ValueError as e:
-            raise UnAuthorized( message="En-tête Authorization invalide, Bearer <token> attendu",
-                type="invalid.header", ) from e
+            raise UnAuthorized(message="En-tête Authorization invalide, Bearer <token> attendu",
+                               type="invalid.header", ) from e
         try:
             token = token_factory(token)
+            if not isinstance(token, AccessToken):
+                raise InvalidToken()
             user = uow.user.get_by_pk(token.payload['sub'])
             if not self.is_allowed_user(user):
                 raise Forbidden()

@@ -5,7 +5,8 @@ from app.core.tokens import token_factory, RefreshToken, AccessToken
 from app.core.test_utils import has_type_error
 from app.persistences.orm.factories import DoctorFactory
 
-@freeze_time(datetime(2022,1,5,hour=10,minute=5))
+
+@freeze_time(datetime(2022, 1, 5, hour=10, minute=5))
 def test_login(client):
     email = "pierre@hotmail.fr"
     password = 'pass'
@@ -21,7 +22,8 @@ def test_login(client):
     assert isinstance(access, AccessToken)
     assert access.payload['sub'] == user.id
     assert refresh.payload['sub'] == user.id
-    assert user.last_login == datetime(2022,1,5,hour=10,minute=5, tzinfo=timezone.utc)
+    assert user.last_login == datetime(2022, 1, 5, hour=10, minute=5, tzinfo=timezone.utc)
+
 
 def test_login_unknown_user(client):
     res = client.post(fastapi.url_path_for("get_tokens"), json={
@@ -40,6 +42,7 @@ def test_login_invalid_password(client):
     })
     assert res.status_code == 401
     assert has_type_error(res, "invalid.password")
+
 
 def test_not_active_user(client):
     email = "pierre@hotmail.fr"

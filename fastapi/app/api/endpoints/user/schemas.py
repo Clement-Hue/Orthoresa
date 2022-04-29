@@ -20,8 +20,10 @@ class UserOutput(BaseUser):
     class Config:
         orm_mode = True
 
+
 class RoleOutput(CamelCaseModel):
     role: Literal["Doctor", "Patient"]
+
 
 class UserInput(BaseUser):
     pass

@@ -62,10 +62,12 @@ def test_unauthenticated(client):
     res = client.get(fastapi.url_path_for("get_all_rendez_vous"))
     assert res.status_code == 401
 
+
 def test_not_doctor(auth_client):
     patient = PatientFactory()
     res = auth_client(patient).get(fastapi.url_path_for("get_all_rendez_vous"))
     assert res.status_code == 403
+
 
 def test_get_all_rdv_of_doctor(auth_client, list_rdv_doctor):
     doctor = DoctorFactory()
@@ -83,7 +85,8 @@ def test_get_all_rdv_of_doctor(auth_client, list_rdv_doctor):
         assert data[i]['confirm'] == list_rdv[i].confirm
         assert data[i]['takeBy'] == list_rdv[i].take_by
         assert data[i]['patient']['id'] == list_rdv[i].patient.id
-        assert data[i]['patient']['pseudo'] == list_rdv[i].patient.details.pseudo
+        assert data[i]['patient']['firstname'] == list_rdv[i].patient.details.firstname
+        assert data[i]['patient']['lastname'] == list_rdv[i].patient.details.lastname
 
 
 def test_get_all_rdv_of_doctor_with_born(auth_client, list_rdv_doctor):
@@ -96,3 +99,15 @@ def test_get_all_rdv_of_doctor_with_born(auth_client, list_rdv_doctor):
     assert len(res.json()) == 4
 
 
+def test_get_all_rdv_of_a_patient(auth_client):
+    doctor = DoctorFactory()
+    patient = PatientFactory(details__doctor=doctor)
+    RdvFactory(patient__details__doctor=doctor)
+    list_rdv = [RdvFactory(patient=patient), RdvFactory(patient=patient)]
+    res = auth_client(doctor).get(fastapi.url_path_for("get_all_rendez_vous")
+                                  + f"?patient={patient.id}")
+    data = res.json()
+    assert res.status_code == 200
+    assert len(data) == 2
+    for i in range(len(data)):
+        assert list_rdv[i].id == data[i]['id']

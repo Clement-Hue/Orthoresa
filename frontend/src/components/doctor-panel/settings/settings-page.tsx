@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
     MenuItem, Table, TableBody,
     TableCell, TableContainer, TableHead, TableRow, Switch,
@@ -11,6 +11,8 @@ import { makeStyles } from '@mui/styles';
 import { FormHandler, formatServError } from 'utils';
 import { Form, FormikHelpers } from 'formik';
 import { useAlertSnackbar } from 'components/share/alert-snackbar';
+import { useQueryClient } from 'react-query';
+import { useSettings } from 'query-client.config.';
 import { FormButton, LoadingSpinner, TextField } from '#share';
 
 const useStyles = makeStyles((theme: Theme) => ({
@@ -22,21 +24,16 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 const SettingsPage: React.FC<{}> = () => {
     const classes = useStyles();
-    const [values, setValues] = useState<DoctorSetting>();
+    const queryClient = useQueryClient();
     const { alertMessage } = useAlertSnackbar();
-
-    useEffect(() => {
-        (async () => {
-            const data = await api.getDoctorSetting();
-            setValues(data);
-        })();
-    }, []);
+    const { data: settings, isLoading } = useSettings();
 
     const onSubmit = async (data: DoctorSetting, helper: FormikHelpers<DoctorSetting>) => {
         try {
-            await api.updateDoctorSetting(data);
+            const response = await api.updateDoctorSetting(data);
             alertMessage('success');
             helper.resetForm({ values: data });
+            queryClient.setQueryData('settings', response);
         } catch (err) {
             alertMessage('error', formatServError(err));
         }
@@ -48,8 +45,8 @@ const SettingsPage: React.FC<{}> = () => {
                 Paramètres
             </Typography>
 
-            {!values ? <LoadingSpinner /> : (
-                <FormHandler initialValues={values} onSubmit={onSubmit}>
+            {isLoading || !settings ? <LoadingSpinner /> : (
+                <FormHandler initialValues={settings} onSubmit={onSubmit}>
                     {({
                         getFieldProps, values: formValues,
                     }) => (

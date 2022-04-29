@@ -15,25 +15,26 @@ def list_reservations():
         RdvFactory()
         return [
             RdvFactory(period__start=datetime(year=2021, month=1,
-                                                    day=1, hour=10, minute=0),
-                                     period__end=datetime(year=2021, month=1,
-                                                  day=1, hour=10, minute=20),
+                                              day=1, hour=10, minute=0),
+                       period__end=datetime(year=2021, month=1,
+                                            day=1, hour=10, minute=20),
                        patient=patient,
                        take_by=UserType.Patient
                        ),
             RdvFactory(period__start=datetime(year=2021, month=1,
-                                                    day=1, hour=10, minute=20),
-                                     period__end=datetime(year=2021, month=1,
-                                                  day=1, hour=10, minute=50),
+                                              day=1, hour=10, minute=20),
+                       period__end=datetime(year=2021, month=1,
+                                            day=1, hour=10, minute=50),
                        comment="un commentaire", patient=patient,
                        confirm=True
                        ),
             RdvFactory(period__start=datetime(year=2020, month=12,
-                                                    day=30, hour=10, minute=20),
-                                     period__end=datetime(year=2021, month=1,
-                                                  day=1, hour=8, minute=50),
-                       patient=patient ),
+                                              day=30, hour=10, minute=20),
+                       period__end=datetime(year=2021, month=1,
+                                            day=1, hour=8, minute=50),
+                       patient=patient),
         ]
+
     return inner
 
 
@@ -41,10 +42,12 @@ def test_unauthenticated(client):
     res = client.get(fastapi.url_path_for("get_all_reservations"))
     assert res.status_code == 401
 
+
 def test_not_patient(auth_client):
     doctor = DoctorFactory()
     res = auth_client(doctor).get(fastapi.url_path_for("get_all_reservations"))
     assert res.status_code == 403
+
 
 def test_get_all_reservations(auth_client, list_reservations):
     patient = PatientFactory()
@@ -62,12 +65,13 @@ def test_get_all_reservations(auth_client, list_reservations):
             "takeBy": reservations[i].take_by
         }
 
+
 def test_get_all_reservations_between_date(auth_client, list_reservations):
     patient = PatientFactory()
     list_reservations(patient)
-    start = datetime(year=2021, month=1,day=1, hour=10, minute=0)
-    end = datetime(year=2021, month=1,day=10, hour=10, minute=0)
+    start = datetime(year=2021, month=1, day=1, hour=10, minute=0)
+    end = datetime(year=2021, month=1, day=10, hour=10, minute=0)
     res = auth_client(patient).get(fastapi.url_path_for("get_all_reservations")
-                                  + f"?start={start.strftime('%Y-%m-%d %H:%M')}&end={end.strftime('%Y-%m-%d %H:%M')}")
+                                   + f"?start={start.strftime('%Y-%m-%d %H:%M')}&end={end.strftime('%Y-%m-%d %H:%M')}")
     assert res.status_code == 200
     assert len(res.json()) == 2

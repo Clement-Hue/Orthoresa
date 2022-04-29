@@ -37,9 +37,10 @@ def test_create_abs(auth_client, db: DBTest):
         "reason": abs.reason
     }
 
+
 def test_create_abs_with_existing_one(auth_client, db: DBTest):
     doctor = DoctorFactory()
-    _ = AbsenceFactory(doctor=doctor, period__start=datetime(2020, 1,1))
+    _ = AbsenceFactory(doctor=doctor, period__start=datetime(2020, 1, 1))
     start = datetime(2021, 1, 1, hour=10)
     end = datetime(2021, 1, 1, hour=10, minute=20)
     res = auth_client(doctor).post(fastapi.url_path_for("create_absence"), json={

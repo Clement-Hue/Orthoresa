@@ -11,7 +11,6 @@ function TextField({
     return (
         <MuiTextField
             margin="dense"
-            id={props?.id ?? props?.name}
             error={showError}
             helperText={showError ? meta.error : helperText}
             disabled={disabled ?? isSubmitting}

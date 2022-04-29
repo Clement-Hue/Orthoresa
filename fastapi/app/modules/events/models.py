@@ -28,7 +28,7 @@ class Period:
 
 
 class Event(ABC):
-    def __init__(self, period: Period=None, doctor: Doctor = None):
+    def __init__(self, period: Period = None, doctor: Doctor = None):
         self.doctor = doctor
         self.period = period
 

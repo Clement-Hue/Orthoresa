@@ -25,7 +25,7 @@ def test_encode_token(db):
 @freeze_time("2020-01-01")
 def test_decode_token(db):
     user = UserFactory()
-    payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30) }
+    payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30)}
     raw_token = jwt.encode(payload,
                            settings.SECRET_KEY, algorithm="HS256")
     token = token_factory(raw_token)
@@ -46,6 +46,7 @@ def test_token_expired(db):
                        settings.SECRET_KEY, algorithm="HS256")
     with pytest.raises(ExpiredToken):
         token_factory(token)
+
 
 def test_invalid_token():
     with pytest.raises(InvalidToken):
@@ -93,7 +94,7 @@ def test_token_factory_refresh_token(db):
 def test_get_access_token_from_refresh(db):
     user = DoctorFactory()
     refresh = RefreshToken.for_user(user=user)
-    refresh.payload["iat"] = datetime(2021,1,1)
+    refresh.payload["iat"] = datetime(2021, 1, 1)
     access = refresh.access_token
     assert access.payload['sub'] == user.id
     assert access.payload['iat'] == datetime.now(tz=timezone.utc)
@@ -101,6 +102,7 @@ def test_get_access_token_from_refresh(db):
     assert access.payload['jti'] != refresh.payload['jti']
     assert access.payload['exp'] == datetime.now(tz=timezone.utc) + settings.ACCESS_TOKEN_EXPIRE
     assert isinstance(access, AccessToken)
+
 
 @freeze_time("2020-01-01")
 def test_get_access_from_anonymous_refresh():
@@ -113,10 +115,12 @@ def test_get_access_from_anonymous_refresh():
     with pytest.raises(KeyError):
         assert access.payload["sub"]
 
+
 def test_get_user_from_token(db):
     user = DoctorFactory()
     token = Token.for_user(user=user)
     assert token.get_user() == user
+
 
 def test_valid_access_token(db):
     user = DoctorFactory()

@@ -11,53 +11,57 @@ from app.modules.events.rendez_vous import service
 
 router = APIRouter()
 
+
 @router.get("/", response_model=List[ReservationOutput],
             dependencies=[Depends(AuthRoute(Patient))],
             description="Get all reservations of a patient. This endpoint is available for an "
                         "<code>authenticated:patient</code>",
             responses={
                 403: {"description": "If not a patient"},
-                }
+            }
             )
 def get_all_reservations(start: datetime = Query(None, description="Return absences ending after this date"),
-                        end: datetime = Query(None, description="Return absences starting before this date"),
-                        patient: Patient = Depends(get_user)):
+                         end: datetime = Query(None, description="Return absences starting before this date"),
+                         patient: Patient = Depends(get_user)):
     list_rdv = uow.event.rendez_vous.get_all(patient=patient, start=start, end=end)
     return [ReservationOutput.serialize(rdv) for rdv in list_rdv]
 
+
 @router.post("/", response_model=ReservationOutput, status_code=201,
-            dependencies=[Depends(AuthRoute(Patient))],
-            description="Make a reservation to the patient's doctor. This endpoint is available for an "
-                        "<code>authenticated:patient</code>",
-            responses={
-                403: {"description": "If not a patient"},
-                400: {"description": "If the reservation overlap another event"},
-            })
-def make_reservation(input: ReservationInput, patient: Patient = Depends(get_user)):
-    rdv = service.take_rdv(patient=patient, start=input.start)
+             dependencies=[Depends(AuthRoute(Patient))],
+             description="Make a reservation to the patient's doctor. This endpoint is available for an "
+                         "<code>authenticated:patient</code>",
+             responses={
+                 403: {"description": "If not a patient"},
+                 400: {"description": "If the reservation overlap another event"},
+             })
+def make_reservation(data: ReservationInput, patient: Patient = Depends(get_user)):
+    rdv = service.take_rdv(patient=patient, start=data.start)
     return ReservationOutput.serialize(rdv)
 
-@router.delete("/{reservation_id}",  status_code=204,
-             dependencies=[Depends(AuthRoute(Patient))],
-             description="Cancel a reservation to the patient's doctor. A reservation can't be"
-                         "cancelled 48 hours before. This endpoint is available for an "
-                         "<code>authenticated:patient</code>",
-            responses={
-                403: {"description": "If not a patient"},
-                400: {"description": "If it's too late to cancel the reservation"},
-                404: {"description": "If the reservation doesn't exist"},
-                }
-             )
-def cancel_reservation(reservation_id: int, input: CancelReservationInput, patient: Patient = Depends(get_user)):
-    rdv = uow.event.rendez_vous.get_by_pk(reservation_id)
-    service.cancel_rdv(rdv, reason=input.reason)
 
-@router.get("/schedules", dependencies=[Depends(AuthRoute(Patient))], response_model=List[datetime],
-               description="Get list of schedule of the patient's doctor to be able to make "
-                           "reservation afterwards. This endpoint is available for an "
+@router.delete("/{reservation_id}", status_code=204,
+               dependencies=[Depends(AuthRoute(Patient))],
+               description="Cancel a reservation to the patient's doctor. A reservation can't be"
+                           "cancelled 48 hours before. This endpoint is available for an "
                            "<code>authenticated:patient</code>",
                responses={
                    403: {"description": "If not a patient"},
-               })
+                   400: {"description": "If it's too late to cancel the reservation"},
+                   404: {"description": "If the reservation doesn't exist"},
+               }
+               )
+def cancel_reservation(reservation_id: int, data: CancelReservationInput):
+    rdv = uow.event.rendez_vous.get_by_pk(reservation_id)
+    service.cancel_rdv(rdv, reason=data.reason)
+
+
+@router.get("/schedules", dependencies=[Depends(AuthRoute(Patient))], response_model=List[datetime],
+            description="Get list of schedule of the patient's doctor to be able to make "
+                        "reservation afterwards. This endpoint is available for an "
+                        "<code>authenticated:patient</code>",
+            responses={
+                403: {"description": "If not a patient"},
+            })
 def get_schedules(patient: Patient = Depends(get_user)):
     return service.get_schedules(patient=patient, doctor=patient.details.doctor)

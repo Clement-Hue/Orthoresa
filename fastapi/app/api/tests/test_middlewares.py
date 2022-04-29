@@ -18,6 +18,7 @@ async def test_validation_error(mocker: MockFixture):
         {"message": "An error happened", "type": "unknown"}
     ]}
 
+
 @pytest.mark.asyncio
 async def test_request_validation_error(mocker: MockFixture):
     request_excpetion = mocker.MagicMock()
@@ -40,7 +41,7 @@ def test_translate_pydantic_error_and_field(client):
     class InputModel(BaseModel):
         fullname: Fullname
 
-    def route(input: InputModel):
+    def route(data: InputModel):
         return
 
     with custom_route("/test", route, methods=["POST"], name="test_error"):

@@ -53,10 +53,11 @@ def test_renew_abs(auth_client, db: DBTest):
         assert data[i]['reason'] == abs.reason
         assert data[i]['id']
 
+
 def test_overlap_another_event(auth_client, db: DBTest):
     doctor = DoctorFactory()
-    abs: Absence = AbsenceFactory(doctor=doctor, period__start=datetime(2021,1,1))
-    overlapped_abs = AbsenceFactory(doctor=doctor, period__start=datetime(2021,1,8))
+    abs: Absence = AbsenceFactory(doctor=doctor, period__start=datetime(2021, 1, 1))
+    overlapped_abs = AbsenceFactory(doctor=doctor, period__start=datetime(2021, 1, 8))
     res = auth_client(doctor).post(fastapi.url_path_for("renew_absence", absence_id=abs.id), json={
         "times": 3
     })

@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from passlib.context import CryptContext
 from passlib import pwd
+
 if TYPE_CHECKING:
     from app.modules.user.models import User
 

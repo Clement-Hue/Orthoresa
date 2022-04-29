@@ -20,6 +20,7 @@ def test_context_init_per_request(client, mocker: MockerFixture):
     mocker.patch.object(event_bus, "clear_queue")
     event_bus.async_handler(CustomEvent)(handler)
     db_session = None
+
     def route():
         nonlocal db_session
         e1 = CustomEvent()
@@ -33,11 +34,13 @@ def test_context_init_per_request(client, mocker: MockerFixture):
         client.get(fastapi.url_path_for("test_route"))
         client.get(fastapi.url_path_for("test_route"))
 
+
 def test_publish_event_not_called_if_error_status(client, mocker: MockerFixture):
     publish_event = mocker.patch.object(event_bus, "publish_events")
+
     def route(request):
         raise ApplicationException(message="error", type="error")
 
-    with custom_route( "/test", route, methods=["GET"], name="test_route"):
+    with custom_route("/test", route, methods=["GET"], name="test_route"):
         client.get(fastapi.url_path_for("test_route"))
         publish_event.assert_not_called()

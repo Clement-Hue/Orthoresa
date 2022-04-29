@@ -4,14 +4,18 @@ import {
 } from 'types';
 import axiosAuth from 'components/axios.config';
 
-export async function getRdvs(startDate?: Date, endDate?: Date): Promise<RendezVous[]> {
+export async function getRdvs(
+    startDate?: Date,
+    endDate?: Date,
+    { patient }: {patient?: number} = {},
+): Promise<RendezVous[]> {
     let start;
     let end;
     if (startDate) start = moment(startDate).toISOString();
     if (endDate) end = moment(endDate).toISOString();
     return axiosAuth.get(
         '/rendez-vous/',
-        { params: { start, end } },
+        { params: { start, end, patient } },
     ).then((res) => res.data);
 }
 

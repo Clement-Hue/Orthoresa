@@ -37,7 +37,7 @@ const EditField: React.FC<Props> = ({
     async function editing() {
         if (value !== undefined && fieldName) {
             setIsSubmitting(true);
-            await handleSubmit(value, fieldName);
+            await handleSubmit?.(value, fieldName);
             setIsSubmitting(false);
         }
         setEdit(false);
@@ -114,7 +114,7 @@ interface Props {
     fieldName?: string,
     name?: string,
     tooltip?: string | React.ReactElement<any, any>,
-    handleSubmit: (value: string, fieldName: string) => void,
+    handleSubmit?: (value: string, fieldName: string) => void,
 }
 
 export default withStyles(styles)(EditField);

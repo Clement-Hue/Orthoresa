@@ -1,56 +1,53 @@
 import React, { useState } from 'react';
 import {
-    lighten, Pagination,
-    Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+    Box, Pagination,
+    Table, TableBody, TableCell, TableContainer, TableHead,
 } from '@mui/material';
-import { makeStyles, styled } from '@mui/styles';
 import { Patient } from 'types';
-import { Theme } from '@mui/material/styles';
-
-const useStyles = makeStyles((theme: Theme) => ({
-    tableRow: {
-        '&:nth-of-type(odd)': {
-            backgroundColor: lighten(theme.palette.primary.light, 0.7),
-        },
-        '&:hover': {
-            backgroundColor: lighten(theme.palette.primary.main, 0.5),
-        },
-    },
-}));
-
-const TitleCell = styled(TableCell)({
-    fontWeight: 'bold',
-});
+import { useNavigate } from 'react-router-dom';
+import { TableHeaderRow, TableRow, TitleCell } from '#share';
 
 const ROW_PER_PAGE = 10;
 
+function sortList(patientLIst: Patient[]) {
+    return patientLIst.sort((p1, p2) => (
+        p1.lastname.localeCompare(p2.lastname) || p1.firstname.localeCompare(p2.firstname)
+    ));
+}
+
 const PatientList: React.FC<Props> = ({
-    patientLIst, renderActions, ...props
+    patientList = [], renderActions,
 }) => {
     const [page, setPage] = useState(1);
-    const classes = useStyles();
+    const navigate = useNavigate();
     return (
-        <div style={{
-            gap: 10, display: 'flex', alignItems: 'center', flexDirection: 'column',
+        <Box sx={{
+            gap: 2, display: 'flex', alignItems: 'center', flexDirection: 'column',
         }}
         >
             <TableContainer>
-                <Table size="small" {...props}>
+                <Table size="small">
                     <TableHead>
-                        <TableRow sx={{ backgroundColor: 'primary.light' }}>
+                        <TableHeaderRow>
                             <TitleCell colSpan={1}>Nom complet</TitleCell>
                             <TitleCell colSpan={1}>Adresse email</TitleCell>
                             <TitleCell colSpan={1}>Numéro de téléphone</TitleCell>
                             <TitleCell colSpan={1}>Actions</TitleCell>
-                        </TableRow>
+                        </TableHeaderRow>
                     </TableHead>
                     <TableBody>
-                        {patientLIst?.slice((page - 1) * ROW_PER_PAGE, (page - 1)
+                        {sortList(patientList).slice((page - 1) * ROW_PER_PAGE, (page - 1)
                             * ROW_PER_PAGE + ROW_PER_PAGE)
                             .map((patient) => (
-                                <TableRow className={classes.tableRow} key={patient.id}>
+                                <TableRow
+                                    sx={{ cursor: 'pointer' }}
+                                    key={patient.id}
+                                    onClick={() => navigate(String(patient.id))}
+                                >
                                     <TableCell>
-                                        {patient.pseudo}
+                                        {patient.firstname}
+                                        {' '}
+                                        {patient.lastname}
                                     </TableCell>
                                     <TableCell>
                                         {patient.email}
@@ -58,7 +55,7 @@ const PatientList: React.FC<Props> = ({
                                     <TableCell>
                                         {patient.phoneNumber}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell onClick={(e) => e.stopPropagation()}>
                                         {renderActions(patient)}
                                     </TableCell>
                                 </TableRow>
@@ -69,16 +66,16 @@ const PatientList: React.FC<Props> = ({
             <Pagination
                 onChange={(e, p) => setPage(p)}
                 page={page}
-                count={Math.ceil(patientLIst.length / ROW_PER_PAGE)}
+                count={Math.ceil(patientList.length / ROW_PER_PAGE)}
                 color="primary"
                 size="large"
             />
-        </div>
+        </Box>
     );
 };
 
 interface Props {
-    patientLIst: Patient[],
+    patientList?: Patient[],
     renderActions: (patient: Patient) => React.ReactNode
 }
 
