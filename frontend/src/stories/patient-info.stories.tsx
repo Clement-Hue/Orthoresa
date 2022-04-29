@@ -14,7 +14,7 @@ const Template: ComponentStory<typeof PatientCard> = (args) => (
     }}
     >
         <PatientCard {...args} />
-        <RendezVousCard />
+        <RendezVousCard patientId={1} />
     </div>
 );
 export const Default = Template.bind({});

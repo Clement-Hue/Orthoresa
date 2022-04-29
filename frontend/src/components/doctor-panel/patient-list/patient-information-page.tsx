@@ -21,7 +21,7 @@ const PatientInformationPage:React.FC<{}> = () => {
                 </Link>
                 <PatientCard patientId={Number(patientId)} />
                 <Box display="flex" gap={5}>
-                    <RendezVousCard />
+                    <RendezVousCard patientId={Number(patientId)} />
                     <div style={{ width: '100%' }} />
                 </Box>
             </Box>

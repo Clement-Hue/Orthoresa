@@ -1,6 +1,10 @@
 import React, { HTMLProps, ReactNode, useState } from 'react';
 import RendezVousList from 'components/doctor-panel/patient-list/patient-information/rendez-vous-list';
 import { Box, lighten, styled } from '@mui/material';
+import { useQuery, useQueryClient } from 'react-query';
+import * as api from 'api';
+import moment from 'moment';
+import { RendezVous } from 'types';
 import CardTitle from './card-title';
 
 interface TabProps extends HTMLProps<HTMLSpanElement>{
@@ -49,8 +53,26 @@ const Tab = styled(({
     },
 }));
 
-const RendezVousCard: React.FC = () => {
+const RendezVousCard: React.FC<Props> = ({ patientId }) => {
+    const queryClient = useQueryClient();
     const [tab, setTab] = useState(0);
+    const { data: rdvList } = useQuery(
+        'rendez-vous',
+        () => api.getRdvs(undefined, undefined, { patient: patientId }),
+    );
+
+    const handleDeletion = (rdvId: number) => {
+        queryClient.setQueryData<RendezVous[]>('rendez-vous', (old = []) => (
+            old.filter((rdv) => rdv.id !== rdvId)
+        ));
+    };
+
+    const handleUpdate = (updatedRdv: RendezVous, renewedRdv: RendezVous[]) => {
+        queryClient.setQueryData<RendezVous[]>('rendez-vous', (old = []) => (
+            [...old, ...renewedRdv].map((rdv) => (rdv.id === updatedRdv.id ? updatedRdv : rdv))
+        ));
+    };
+
     return (
         <Box sx={{ position: 'relative', width: '100%' }}>
             <CardTitle role="tablist">
@@ -62,13 +84,25 @@ const RendezVousCard: React.FC = () => {
                 </Tab>
             </CardTitle>
             <TabPanel value={tab} index={0}>
-                <RendezVousList />
+                <RendezVousList
+                    rdvList={rdvList?.filter((rdv) => moment(rdv.start) >= moment())}
+                    onRdvDeleted={handleDeletion}
+                    onRdvUpdated={handleUpdate}
+                />
             </TabPanel>
             <TabPanel value={tab} index={1}>
-                <RendezVousList />
+                <RendezVousList
+                    rdvList={rdvList?.filter((rdv) => moment(rdv.start) < moment())}
+                    onRdvDeleted={handleDeletion}
+                    onRdvUpdated={handleUpdate}
+                />
             </TabPanel>
         </Box>
     );
 };
+
+interface Props {
+    patientId: number
+}
 
 export default RendezVousCard;

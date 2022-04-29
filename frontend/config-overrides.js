@@ -12,6 +12,9 @@ module.exports = {
         return config;
     },
     jest(config) {
+        config.coveragePathIgnorePatterns = [
+            'src/stories',
+        ];
         config.moduleNameMapper = {
             ...config.moduleNameMapper,
             ...pathsToModuleNameMapper(
