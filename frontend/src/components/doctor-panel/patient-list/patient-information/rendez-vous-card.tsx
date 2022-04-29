@@ -57,18 +57,18 @@ const RendezVousCard: React.FC<Props> = ({ patientId }) => {
     const queryClient = useQueryClient();
     const [tab, setTab] = useState(0);
     const { data: rdvList } = useQuery(
-        'rendez-vous',
+        ['rendez-vous', patientId],
         () => api.getRdvs(undefined, undefined, { patient: patientId }),
     );
 
     const handleDeletion = (rdvId: number) => {
-        queryClient.setQueryData<RendezVous[]>('rendez-vous', (old = []) => (
+        queryClient.setQueryData<RendezVous[]>(['rendez-vous', patientId], (old = []) => (
             old.filter((rdv) => rdv.id !== rdvId)
         ));
     };
 
     const handleUpdate = (updatedRdv: RendezVous, renewedRdv: RendezVous[]) => {
-        queryClient.setQueryData<RendezVous[]>('rendez-vous', (old = []) => (
+        queryClient.setQueryData<RendezVous[]>(['rendez-vous', patientId], (old = []) => (
             [...old, ...renewedRdv].map((rdv) => (rdv.id === updatedRdv.id ? updatedRdv : rdv))
         ));
     };
