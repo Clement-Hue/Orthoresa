@@ -8,7 +8,7 @@ const EditField: React.FC<Props> = ({
     edit = false, initValue,
     onValidate, onCancel, ...props
 }) => {
-    const [value, setValue] = useState<string>();
+    const [value, setValue] = useState<string | undefined>('');
 
     useEffect(() => {
         setValue(initValue);
