@@ -43,6 +43,7 @@ const InfoPerso: React.FC<Props> = ({
             handleUserDataChange(userData);
         } catch (err) {
             alertMessage('error', formatServError(err));
+            throw err;
         }
     };
 

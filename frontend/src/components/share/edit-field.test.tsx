@@ -16,20 +16,26 @@ describe('Edit field', () => {
         expect(queryByText(/pierre/i)).not.toBeInTheDocument();
     });
 
-    it('should call handleValidate when clicking on validate icon', () => {
+    it('should call handleValidate when clicking on validate icon', async () => {
         const handleValidate = jest.fn();
         const { getByRole } = render(<EditField initValue="Pierre" edit onValidate={handleValidate} />);
         fireEvent.change(getByRole('textbox'), { target: { value: 'Roger' } });
         fireEvent.click(getByRole('button', { name: /valider/i }));
+        expect(getByRole('textbox')).toBeDisabled();
         expect(handleValidate).toHaveBeenCalledWith('Roger');
+        await waitFor(() => {
+            expect(getByRole('textbox')).toBeEnabled();
+        });
     });
 
-    it('should call handleValidate when pressing enter', () => {
+    it('should call handleValidate when pressing enter', async () => {
         const handleValidate = jest.fn();
         const { getByRole } = render(<EditField initValue="Pierre" edit onValidate={handleValidate} />);
         const textbox = getByRole('textbox');
         fireEvent.keyDown(textbox, { key: 'Enter', code: 'Enter', charCode: 13 });
-        expect(handleValidate).toHaveBeenCalled();
+        await waitFor(() => {
+            expect(handleValidate).toHaveBeenCalled();
+        });
     });
 
     it('should call handleCancel when clicking on cancel icon', () => {

@@ -45,10 +45,8 @@ const Field = styled((
     const handleValidation = async (v?: string) => {
         try {
             await onValidate?.(v);
+        } finally {
             setEdit(false);
-        } catch (err) {
-            setEdit(false);
-            throw err;
         }
     };
 

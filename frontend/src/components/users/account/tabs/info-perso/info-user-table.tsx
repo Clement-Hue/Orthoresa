@@ -4,7 +4,7 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/styles';
 import { RegistrationData } from 'types';
-import EditField from './edit-field';
+import EditField from 'components/users/account/tabs/info-perso/row-field';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -32,7 +32,7 @@ const InfoUserTable: React.FC<Props> = ({
                         initValue={user?.lastname}
                         name="Nom"
                         fieldName="lastname"
-                        handleSubmit={handleSubmit}
+                        onSubmit={handleSubmit}
                     />
                 </StyledTableRow>
                 <StyledTableRow>
@@ -40,7 +40,7 @@ const InfoUserTable: React.FC<Props> = ({
                         initValue={user?.firstname}
                         name="Prénom"
                         fieldName="firstname"
-                        handleSubmit={handleSubmit}
+                        onSubmit={handleSubmit}
                     />
                 </StyledTableRow>
                 <StyledTableRow>
@@ -48,7 +48,7 @@ const InfoUserTable: React.FC<Props> = ({
                         initValue={user?.email}
                         name="Adresse email"
                         fieldName="email"
-                        handleSubmit={handleSubmit}
+                        onSubmit={handleSubmit}
                     />
                 </StyledTableRow>
                 <StyledTableRow>
@@ -56,7 +56,7 @@ const InfoUserTable: React.FC<Props> = ({
                         initValue={user?.phoneNumber}
                         name="Numéro de téléphone"
                         fieldName="phoneNumber"
-                        handleSubmit={handleSubmit}
+                        onSubmit={handleSubmit}
                     />
                 </StyledTableRow>
             </TableBody>

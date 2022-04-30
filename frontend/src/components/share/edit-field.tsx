@@ -9,6 +9,7 @@ const EditField: React.FC<Props> = ({
     onValidate, onCancel, ...props
 }) => {
     const [value, setValue] = useState<string | undefined>('');
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         setValue(initValue);
@@ -17,9 +18,12 @@ const EditField: React.FC<Props> = ({
     const handleValidation = async () => {
         if (value === undefined) return;
         try {
+            setLoading(true);
             await onValidate?.(value);
         } catch (err) {
             setValue(initValue);
+        } finally {
+            setLoading(false);
         }
     };
     const handleCancellation = () => {
@@ -39,6 +43,7 @@ const EditField: React.FC<Props> = ({
         <>
             <Input
                 autoFocus
+                disabled={loading}
                 type="text"
                 onKeyDown={handleKeyDown}
                 onChange={(e) => setValue(e.target.value)}

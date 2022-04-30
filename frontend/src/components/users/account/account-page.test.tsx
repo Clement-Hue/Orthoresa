@@ -9,7 +9,6 @@ import { mocked } from 'jest-mock';
 import { RegistrationData } from 'types';
 import * as api from 'api';
 import routes from 'routes';
-import { AlertSnackbarProvder } from 'components/share/alert-snackbar';
 import { messages } from 'utils/validations';
 import { createTheme, ThemeProvider } from '@mui/material';
 import ComptePage from './account-page';
@@ -72,7 +71,7 @@ describe('test account page', () => {
             const dataAttr = attr as keyof RegistrationData;
             const row = await editField(label, dataAttr, value);
             const validateButton = within(row).getByRole('button', {
-                name: /validate/i,
+                name: /valider/i,
             });
             fireEvent.click(validateButton);
             expect(within(row).getByRole('textbox')).toBeDisabled();
@@ -93,31 +92,12 @@ describe('test account page', () => {
             ['prénom', 'firstname', 'Paul'],
             ['adresse email', 'email', 'paul@hotmail.fr'],
             ['numéro de téléphone', 'phoneNumber', '0647852162'],
-        ])('should validate when pressing enter', async (label, attr, value) => {
-            const dataAttr = attr as keyof RegistrationData;
-            const row = await editField(label, dataAttr, value);
-            const textbox = within(row).getByRole('textbox');
-            fireEvent.keyPress(textbox, { key: 'Enter', code: 'Enter', charCode: 13 });
-            expect(within(row).getByRole('textbox')).toBeDisabled();
-            await waitFor(() => {
-                expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
-            });
-            expect(mockApi.updateUser).toHaveBeenCalledWith({
-                ...data, [dataAttr]: value, isActive: true, id: 1,
-            });
-        });
-
-        it.each([
-            ['nom', 'lastname', 'Riou'],
-            ['prénom', 'firstname', 'Paul'],
-            ['adresse email', 'email', 'paul@hotmail.fr'],
-            ['numéro de téléphone', 'phoneNumber', '0647852162'],
         ])('should show server error of %s', async (label, attr, value) => {
             const dataAttr = attr as keyof RegistrationData;
             const row = await editField(label, dataAttr, value);
             mockApi.updateUser.mockRejectedValueOnce(mockServError({ msg: `${label} invalid`, field: attr }));
             const validateButton = within(row).getByRole('button', {
-                name: /validate/i,
+                name: /valider/i,
             });
             fireEvent.click(validateButton);
             await waitFor(() => {
@@ -143,7 +123,7 @@ describe('test account page', () => {
             const dataAttr = attr as keyof RegistrationData;
             const row = editField(label, dataAttr, '');
             const validateButton = within(row).getByRole('button', {
-                name: /validate/i,
+                name: /valider/i,
             });
             fireEvent.click(validateButton);
             await waitFor(() => {
@@ -164,7 +144,7 @@ describe('test account page', () => {
             const dataAttr = attr as keyof RegistrationData;
             const row = editField(label, dataAttr, value);
             const cancelButton = within(row).getByRole('button', {
-                name: /cancel/i,
+                name: /annuler/i,
             });
             fireEvent.click(cancelButton);
             expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();

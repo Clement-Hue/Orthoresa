@@ -106,7 +106,7 @@ describe('Rendez vous card', () => {
         fireEvent.click(newRdvList.queryAllByRole('row')[1]);
         fireEvent.click(await findByRole('button', { name: /supprimer/i }));
         await waitFor(() => {
-            expect(queryAllByRole('row')).toHaveLength(1);
+            expect(queryAllByRole('row')[1]).toHaveTextContent(/aucun rendez-vous/i);
         });
     });
 
