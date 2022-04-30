@@ -43,7 +43,11 @@ const RendezVousList: React.FC<Props> = ({
                             </TableHeaderRow>
                         </TableHead>
                         <TableBody>
-                            {rdvList.sort((r1, r2) => (
+                            {!rdvList?.length ? (
+                                <TableRow>
+                                    <TableCell sx={{ textAlign: 'center' }} colSpan={4} size="medium"> Aucun rendez-vous </TableCell>
+                                </TableRow>
+                            ) : rdvList.sort((r1, r2) => (
                                 moment(r1.start) > moment(r2.start) ? -1 : 1
                             )).slice((page - 1) * ROW_PER_PAGE, (page - 1)
                                 * ROW_PER_PAGE + ROW_PER_PAGE)
@@ -56,7 +60,11 @@ const RendezVousList: React.FC<Props> = ({
                                             {moment(rdv.end).diff(moment(rdv.start), 'minutes')}
                                             m
                                         </TableCell>
-                                        <TableCell align="center">{rdv.takeBy === 'Doctor' ? 'Vous' : 'Patient'}</TableCell>
+                                        <TableCell
+                                            align="center"
+                                        >
+                                            {rdv.takeBy === 'Doctor' ? 'Vous' : 'Patient'}
+                                        </TableCell>
                                         <TableCell align="center">
                                             {rdv.confirm ? (
                                                 <CheckCircle
