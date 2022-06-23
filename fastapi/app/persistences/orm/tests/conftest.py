@@ -6,18 +6,23 @@ from sqlalchemy.orm import Session
 
 @pytest.fixture
 def insert_patient(sqla_session: Session):
+    patient_id = 2
     sqla_session.execute("INSERT INTO user (id, nom, prenom, email, password,"
                          "is_doctor, is_active, is_admin, numero_tel, date_inscription, reception_mail) VALUES"
-                         " (2,'Oli', 'Pierre', 'pierre@hotmail.fr',"
+                         f" ({patient_id},'Oli', 'Pierre', 'pierre@hotmail.fr',"
                          f"'password',False,True,False, '0321524585', '{datetime(month=10, year=2020, day=2)}', True )")
+    return patient_id
 
 
 @pytest.fixture
-def insert_ortho(sqla_session: Session):
+def insert_doctor(sqla_session: Session):
+    doctor_id = 1
     sqla_session.execute("INSERT INTO user (id, nom, prenom, email, password,"
                          "is_doctor, is_active, is_admin, numero_tel, date_inscription, reception_mail) VALUES"
-                         " (1, 'Falo', 'Robert', 'robert@hotmail.fr',"
+                         f" ({doctor_id}, 'Falo', 'Robert', 'robert@hotmail.fr',"
                          f"'password',True,True,False, '0321524585', '{datetime(month=10, year=2020, day=2)}', True )")
+    return doctor_id
+
 
 
 @pytest.fixture
@@ -56,9 +61,14 @@ def insert_schedule(sqla_session: Session):
 
 
 @pytest.fixture
-def insert_setting(sqla_session: Session, insert_ortho, insert_schedule):
+def insert_setting(sqla_session: Session, insert_doctor, insert_schedule):
     for i in range(1, 7):
         insert_schedule(i)
     sqla_session.execute("INSERT INTO parametre (nb_semaine_ouverte_rdv, doctor_id, lundi_id,"
                          "mardi_id, mercredi_id, jeudi_id, vendredi_id, samedi_id) VALUES ("
                          "3, 1, 1,2,3,4,5,6)")
+
+@pytest.fixture
+def insert_mail(sqla_session: Session, insert_doctor, insert_patient):
+    sqla_session.execute("INSERT INTO email(subject, message, sender_id, receiver_id) VALUES ("
+                         f"'Nouveau rendez-vous', 'message',{insert_doctor}, {insert_patient})")

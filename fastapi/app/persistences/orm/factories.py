@@ -2,7 +2,6 @@ from datetime import timedelta, datetime, time, timezone
 
 from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, Factory, PostGenerationMethodCall
 from factory.alchemy import SQLAlchemyModelFactory
-from factory.declarations import BaseDeclaration
 
 from app.modules.events.absence.models import Absence
 from app.modules.events.models import Period
