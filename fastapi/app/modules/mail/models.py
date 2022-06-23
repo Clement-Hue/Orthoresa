@@ -6,7 +6,7 @@ if TYPE_CHECKING:
 
 
 class Mail:
-    def __int__(self, subject: str, message:str, sender: User=None, receiver: User=None):
+    def __init__(self, subject: str, message:str, sender: User=None, receiver: User=None):
         self.subject = subject
         self.message = message
         self.sender = sender

@@ -6,6 +6,7 @@ from app.api.main import fastapi
 from app.core.email import email_service
 from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.rendez_vous.models import RendezVous
+from app.modules.mail.models import Mail
 from app.modules.user.models import UserType
 from app.persistences.orm.factories import DoctorFactory, PatientFactory, RdvFactory, AbsenceFactory
 
@@ -99,7 +100,7 @@ def test_patient_not_select(auth_client):
 
 
 def test_send_confirmed_rdv_mail(auth_client, mocker: MockerFixture):
-    send = mocker.patch.object(email_service, "send")
+    send = mocker.patch.object(email_service, "send_and_save")
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
     start = datetime(2021, 1, 1, hour=10, minute=0, tzinfo=timezone.utc)
@@ -109,7 +110,7 @@ def test_send_confirmed_rdv_mail(auth_client, mocker: MockerFixture):
         "comment": "un commentaire", "patient": patient.id,
         "confirm": True
     })
-    send.assert_called_with(to=patient.email, template="confirmed_rdv_email.html", data={
+    send.assert_called_with(from_user=doctor,to_user=patient, template="confirmed_rdv_email.html", data={
         "doctor": {
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },
@@ -123,7 +124,7 @@ def test_send_confirmed_rdv_mail(auth_client, mocker: MockerFixture):
 def test_not_send_email_rdv_unconfirmed(auth_client, mocker: MockerFixture):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    send = mocker.patch.object(email_service, "send")
+    send = mocker.patch.object(email_service, "send_and_save")
     auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), {
         "start": str(datetime(2021, 1, 1, hour=10)),
         "end": str(datetime(2021, 1, 1, hour=10, minute=20)),
@@ -169,3 +170,18 @@ def test_overlap_abs(auth_client):
     })
     assert res.status_code == 400
     assert has_type_error(res, "overlap.abs")
+
+def test_save_mail_sent(auth_client, db: DBTest):
+    doctor = DoctorFactory()
+    patient = PatientFactory(details__doctor=doctor)
+    start = datetime(2021, 1, 1, hour=10, tzinfo=timezone.utc)
+    end = datetime(2021, 1, 1, hour=10, minute=20, tzinfo=timezone.utc)
+    auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
+        "start": str(start), "end": str(end),
+        "comment": "a comment", "patient": patient.id,
+        "confirm": True
+    })
+    mail: Mail = db.get_last(Mail)
+    assert mail.subject == f"Rendez-vous avec votre orthophoniste {doctor.firstname} {doctor.lastname}"
+    assert mail.sender == doctor
+    assert mail.receiver == patient

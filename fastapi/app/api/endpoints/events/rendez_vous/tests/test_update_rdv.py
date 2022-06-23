@@ -134,7 +134,7 @@ def test_overlap_abs(auth_client):
 
 
 def test_mail_rdv_confirmed(auth_client, mocker: MockerFixture):
-    send = mocker.patch.object(email_service, "send")
+    send = mocker.patch.object(email_service, "send_and_save")
     doctor = DoctorFactory()
     start = datetime(2021, 1, 1, 11, 0, tzinfo=timezone.utc)
     end = datetime(2021, 1, 1, 11, 20, tzinfo=timezone.utc)
@@ -146,7 +146,7 @@ def test_mail_rdv_confirmed(auth_client, mocker: MockerFixture):
         "confirm": True
     })
     assert send.call_count == 1
-    send.assert_called_with(to=patient.email, template="confirmed_rdv_email.html", data={
+    send.assert_called_with(from_user=doctor,to_user=patient, template="confirmed_rdv_email.html", data={
         "doctor": {
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },

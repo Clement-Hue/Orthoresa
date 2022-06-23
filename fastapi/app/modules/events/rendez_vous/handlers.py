@@ -18,7 +18,7 @@ from app.modules.events.rendez_vous.models import RendezVous
 def send_confirmed_rdv_mail(e: RdvConfirmed):
     patient = e.rdv.patient
     doctor = e.rdv.doctor
-    email_service.send(to=patient.email, template="confirmed_rdv_email.html",
+    email_service.send_and_save(from_user=doctor, to_user=patient, template="confirmed_rdv_email.html",
                        data={
                            "patient": {"firstname": patient.firstname, "lastname": patient.lastname},
                            "doctor": {"firstname": doctor.firstname, "lastname": doctor.lastname},
@@ -85,7 +85,7 @@ async def notification_rdv_cancelled(e: RdvCancelled):
 
 
 @celery.task()
-def send_reminder_email():
+def send_reminder_email_task():
     tomorrow = datetime.now(tz=timezone.utc) + timedelta(days=1)
     rdv_list: List[RendezVous] = uow.event.rendez_vous.get_all(start=tomorrow, end=tomorrow + timedelta(days=1),
                                                                confirm=True)
