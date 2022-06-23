@@ -101,7 +101,7 @@ def _send_mail_task(to: str, subject: str, html: str):
     with Backend(host=settings.EMAIL_HOST, port=settings.EMAIL_PORT, user=settings.EMAIL_HOST_USER,
                  password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS) as server:
         msg = _create_email_message(subject=subject, html=html, to=to)
-        server._send_mail_task(message=msg)
+        server.send_mail(message=msg)
 
 @celery.task(autoretry_for=(SMTPException,))
 def _send_mail_and_save_task(to: str, subject: str, html: str, from_user_id: int = None, to_user_id: int = None):
@@ -109,7 +109,7 @@ def _send_mail_and_save_task(to: str, subject: str, html: str, from_user_id: int
     with Backend(host=settings.EMAIL_HOST, port=settings.EMAIL_PORT, user=settings.EMAIL_HOST_USER,
                  password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS) as server:
         msg = _create_email_message(subject=subject, html=html, to=to)
-        server._send_mail_task(message=msg)
+        server.send_mail(message=msg)
         mail = Mail(subject=subject, message=html,
                     sender=uow.user.get_by_pk(from_user_id),
                     receiver=uow.user.get_by_pk(to_user_id))
