@@ -170,18 +170,3 @@ def test_overlap_abs(auth_client):
     })
     assert res.status_code == 400
     assert has_type_error(res, "overlap.abs")
-
-def test_save_mail_sent(auth_client, db: DBTest):
-    doctor = DoctorFactory()
-    patient = PatientFactory(details__doctor=doctor)
-    start = datetime(2021, 1, 1, hour=10, tzinfo=timezone.utc)
-    end = datetime(2021, 1, 1, hour=10, minute=20, tzinfo=timezone.utc)
-    auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
-        "start": str(start), "end": str(end),
-        "comment": "a comment", "patient": patient.id,
-        "confirm": True
-    })
-    mail: Mail = db.get_last(Mail)
-    assert mail.subject == f"Rendez-vous avec votre orthophoniste {doctor.firstname} {doctor.lastname}"
-    assert mail.sender == doctor
-    assert mail.receiver == patient

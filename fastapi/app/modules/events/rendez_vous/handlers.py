@@ -14,7 +14,7 @@ from app.celery import app as celery
 from app.modules.events.rendez_vous.models import RendezVous
 
 
-@event_bus.async_handler(events=RdvConfirmed)
+@event_bus.async_handler(RdvConfirmed)
 def send_confirmed_rdv_mail(e: RdvConfirmed):
     patient = e.rdv.patient
     doctor = e.rdv.doctor
@@ -26,11 +26,11 @@ def send_confirmed_rdv_mail(e: RdvConfirmed):
                        })
 
 
-@event_bus.async_handler(events=ConfirmedRdvChanged)
+@event_bus.async_handler(ConfirmedRdvChanged)
 def send_start_changed_confirmed_rdv_mail(e: ConfirmedRdvChanged):
     patient = e.rdv.patient
     doctor = e.rdv.doctor
-    email_service.send(to=patient.email, template="confirmed_rdv_changed.html", data={
+    email_service.send_and_save(from_user=doctor, to_user=patient, template="confirmed_rdv_changed.html", data={
         "doctor": {
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },
@@ -43,10 +43,10 @@ def send_start_changed_confirmed_rdv_mail(e: ConfirmedRdvChanged):
     })
 
 
-@event_bus.async_handler(events=RdvDeleted)
+@event_bus.async_handler(RdvDeleted)
 def send_deleted_rdv_mail(e: RdvDeleted):
     if e.rdv.confirm is True:
-        email_service.send(to=e.patient.email, template="deleted_rdv_email.html", data={
+        email_service.send_and_save(from_user=e.doctor, to_user=e.patient, template="deleted_rdv_email.html", data={
             "patient": {
                 "firstname": e.patient.firstname,
                 "lastname": e.patient.lastname
@@ -59,7 +59,7 @@ def send_deleted_rdv_mail(e: RdvDeleted):
         })
 
 
-@event_bus.async_handler(events=RdvCancelled)
+@event_bus.async_handler(RdvCancelled)
 def send_rdv_cancelled_mail(e: RdvCancelled):
     if e.rdv.confirm is True:
         email_service.send(to=e.doctor.email, template="cancelled_rdv_email.html", data={
@@ -72,12 +72,12 @@ def send_rdv_cancelled_mail(e: RdvCancelled):
         })
 
 
-@event_bus.async_handler(events=RdvTaken)
+@event_bus.async_handler(RdvTaken)
 async def notification_rdv_taken(e: RdvTaken):
     await sio.emit("new_rdv", jsonable_encoder(RendezVousOutput.serialize(e.rdv)), room=e.doctor.id)
 
 
-@event_bus.async_handler(events=RdvCancelled)
+@event_bus.async_handler(RdvCancelled)
 async def notification_rdv_cancelled(e: RdvCancelled):
     data = CancelledRendezVousOutput.serialize(e.rdv)
     data.reason = e.reason

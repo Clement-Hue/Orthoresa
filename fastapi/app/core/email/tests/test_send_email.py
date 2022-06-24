@@ -8,6 +8,9 @@ from pytest_mock import MockerFixture
 
 from app.core.email import email_service
 from app.core.email.backend import DummyBackend, SMTPBackend
+from app.core.test_utils import DBTest
+from app.modules.mail.models import Mail
+from app.persistences.orm.factories import DoctorFactory, PatientFactory
 
 
 def test_call_backend_email_service(mocker: MockerFixture):
@@ -58,3 +61,19 @@ def test_smtp_backend(mocker: MockerFixture):
     smtp.login.assert_called_with("user", "pass")
     smtp.send_message.assert_called_with(msg=msg)
     smtp.quit.assert_called()
+
+def test_save_mail_sent(db: DBTest):
+    sender = DoctorFactory()
+    receiver = PatientFactory()
+    template = Template("""
+    {% block subject  %}sujet du message{% endblock %}
+    {% block html_body %}<p>body du message</p>{% endblock %}
+    """)
+    email_service.send_and_save(from_user=sender, to_user=receiver, template=template)
+    mail: Mail = db.get_last(Mail)
+    assert mail.subject == "sujet du message"
+    assert mail.message == "<p>body du message</p>"
+    assert mail.sender == sender
+    assert mail.receiver == receiver
+
+

@@ -9,7 +9,7 @@ from datetime import datetime
 from jinja2 import Environment, select_autoescape, PackageLoader, Template
 from app.celery import app as celery
 from app.core.unit_of_work import uow
-from app.core.utils import dyanmic_loader
+from app.core.utils import dyanmic_loader, db_context_session
 from email.message import EmailMessage
 
 from app.modules.mail.models import Mail
@@ -110,8 +110,8 @@ def _send_mail_and_save_task(to: str, subject: str, html: str, from_user_id: int
                  password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS) as server:
         msg = _create_email_message(subject=subject, html=html, to=to)
         server.send_mail(message=msg)
-        mail = Mail(subject=subject, message=html,
-                    sender=uow.user.get_by_pk(from_user_id),
-                    receiver=uow.user.get_by_pk(to_user_id))
-        uow.add(mail)
-        uow.commit()
+        with db_context_session():
+            mail = Mail(subject=subject, message=html,
+                        sender=uow.user.get_by_pk(from_user_id),
+                        receiver=uow.user.get_by_pk(to_user_id))
+            uow.add(mail)

@@ -163,7 +163,7 @@ def test_mail_change_rdv(auth_client, mocker: MockerFixture):
     old_start = datetime(2021, 1, 1, 10, 0, tzinfo=timezone.utc)
     rdv = RdvFactory(patient=patient, confirm=True,
                      period__start=old_start)
-    send = mocker.patch.object(email_service, "send")
+    send = mocker.patch.object(email_service, "send_and_save")
     start = datetime(2021, 1, 1, 11, 0, tzinfo=timezone.utc)
     end = datetime(2021, 1, 1, 11, 20, tzinfo=timezone.utc)
     auth_client(doctor).put(fastapi.url_path_for("update_rendez_vous", rdv_id=rdv.id), json={
@@ -171,7 +171,7 @@ def test_mail_change_rdv(auth_client, mocker: MockerFixture):
         "comment": "un commentaire", "reason": "vacance",
         "confirm": True
     })
-    send.assert_called_with(to=patient.email, template="confirmed_rdv_changed.html", data={
+    send.assert_called_with(from_user=doctor, to_user=patient, template="confirmed_rdv_changed.html", data={
         "doctor": {
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },

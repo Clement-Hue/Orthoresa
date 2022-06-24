@@ -1,4 +1,4 @@
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime
 from importlib import import_module
 
@@ -7,6 +7,16 @@ from sqlalchemy.ext.mutable import MutableComposite
 from app.core import event_bus
 from app.core.exceptions import RequestError
 from app.persistences.sqla import db
+
+@contextmanager
+def db_context_session():
+    token = None
+    try:
+        token = db.init_session()
+        yield
+        db.session.commit()
+    finally:
+        db.close_session(token)
 
 
 @asynccontextmanager

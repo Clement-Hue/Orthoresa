@@ -38,13 +38,13 @@ def test_delete_rdv(auth_client, mocker: MockerFixture, db: DBTest):
     patient = PatientFactory(details__doctor=doctor)
     rdv: RendezVous = RdvFactory(patient=patient, confirm=True)
     rdv_start = rdv.period.start
-    send = mocker.patch.object(email_service, "send")
+    send = mocker.patch.object(email_service, "send_and_save")
     res = auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id), json={
         "reason": "empéchement"
     })
     assert db.get(RendezVous, rdv.id) is None
     assert res.status_code == 204
-    send.assert_called_with(to=patient.email, template="deleted_rdv_email.html", data={
+    send.assert_called_with(from_user=doctor, to_user=patient, template="deleted_rdv_email.html", data={
         "patient": {
             "firstname": patient.firstname,
             "lastname": patient.lastname

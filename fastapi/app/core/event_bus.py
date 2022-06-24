@@ -2,7 +2,7 @@ from __future__ import annotations
 from contextvars import ContextVar
 import asyncio
 from dataclasses import dataclass
-from typing import Callable, Union, List, Any
+from typing import Callable, Union, List, Any, Tuple
 
 _queue: ContextVar = ContextVar("event_queue", default=[])
 events = {}
@@ -20,7 +20,7 @@ def subscribe(event_list, func: Callable, on_publish=False):
     """
     Register an event handler for one or multiple events
     """
-    event_list = event_list if isinstance(event_list, List) else [event_list]
+    event_list = event_list if isinstance(event_list, (List, Tuple)) else [event_list]
     for event in event_list:
         events[event][func.__name__] = {"func": func, "on_publish": on_publish}
 
@@ -32,7 +32,7 @@ def unsubscribe(event, func: Callable):
     events[event][func.__name__] = None
 
 
-def async_handler(events: Union[Any, List[Any]]):
+def async_handler(*args):
     """
     Decorator of function which add a handler to a specific event.
     The handler is called when publish_event method is called.
@@ -41,13 +41,13 @@ def async_handler(events: Union[Any, List[Any]]):
     """
 
     def decorate(fun: Callable):
-        subscribe(events, fun, on_publish=True)
+        subscribe(args, fun, on_publish=True)
         return fun
 
     return decorate
 
 
-def handler(events: Union[Any, List[Any]]):
+def handler(*args):
     """
     Decorator of function which add a handler to a specific event.
     The handler is called once the event is emitted.
@@ -56,7 +56,7 @@ def handler(events: Union[Any, List[Any]]):
     """
 
     def decorate(fun: Callable):
-        subscribe(events, fun, on_publish=False)
+        subscribe(args, fun, on_publish=False)
         return fun
 
     return decorate

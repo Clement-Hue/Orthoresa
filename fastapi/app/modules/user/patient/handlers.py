@@ -7,7 +7,7 @@ from app.modules.user.patient.events import PatientActivated, PatientRegistered
 from app.modules.user.patient.events import PatientCreated
 
 
-@event_bus.async_handler(events=PatientActivated)
+@event_bus.async_handler(PatientActivated)
 def send_activated_patient_mail(e: PatientActivated):
     patient = e.patient
     email_service.send(to=patient.email, template='activated_patient_email.html', data={
@@ -22,7 +22,7 @@ def send_activated_patient_mail(e: PatientActivated):
     })
 
 
-@event_bus.async_handler(events=PatientCreated)
+@event_bus.async_handler(PatientCreated)
 def send_created_patient_mail(e: PatientCreated):
     patient = e.patient
     doctor = e.doctor
@@ -40,6 +40,6 @@ def send_created_patient_mail(e: PatientCreated):
     })
 
 
-@event_bus.async_handler(events=PatientRegistered)
+@event_bus.async_handler(PatientRegistered)
 async def notification_patient_registered(e: PatientRegistered):
     await sio.emit("new_patient", jsonable_encoder(PatientOutput.serialize(e.patient)), room=e.doctor.id)
