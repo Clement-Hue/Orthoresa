@@ -38,6 +38,12 @@ def create_app():
                           {"name": "rendez-vous",
                            "description": "Get and manage rendez-vous"
                            },
+                          {"name": "reservations",
+                           "description": "Get and manage reservations made by the patients"
+                           },
+                          {"name": "mails",
+                           "description": "Get and manage mails sent to the patients"
+                           },
                       ])
     fastapi.include_router(router, responses={422: {"model": InvalidRequest}})
     fastapi.add_exception_handler(RequestValidationError, request_validation_handler)
