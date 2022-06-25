@@ -27,7 +27,7 @@ class Doctor(User):
         return abs.doctor == self
 
     def own_patient(self, pat: Patient):
-        return pat.get_doctor_details(self) is not None
+        return pat.own_doctor(self)
 
     def own_rendez_vous(self, rdv: RendezVous):
         return rdv.doctor == self

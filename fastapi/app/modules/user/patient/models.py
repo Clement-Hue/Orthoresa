@@ -27,6 +27,9 @@ class Patient(User):
     def get_doctor_details(self, doctor: Doctor):
         return next((detail for detail in self.details if detail.doctor == doctor), None)
 
+    def own_doctor(self, doctor: Doctor):
+        return any(detail for detail in self.details if detail.doctor == doctor)
+
     def own_rendez_vous(self, rdv: RendezVous):
         return rdv.patient == self
 

@@ -8,7 +8,7 @@ from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistr
     ChangePatientInfoInput
 from app.api.endpoints.user.schemas import UserOutput
 from app.api.validators import sort_by_type
-from app.core.exceptions import Forbidden
+from app.core.exceptions import Forbidden, DontOwnPatient
 from app.core.unit_of_work import uow
 from app.modules.user.doctor.models import Doctor
 from app.modules.user.models import User
@@ -37,7 +37,7 @@ def get_all_patients(doctor: Doctor = Depends(get_user),
 def get_patient(patient_id: int, doctor: Doctor = Depends(get_user)):
     patient = uow.patient.get_by_pk(patient_id)
     if not doctor.own_patient(patient):
-        raise Forbidden
+        raise DontOwnPatient()
     return PatientOutput.serialize(patient, doctor=doctor)
 
 
@@ -77,7 +77,7 @@ def create_patient(data: PatientCreationInput, doctor: Doctor = Depends(get_user
 def change_patient_info(data: ChangePatientInfoInput, patient_id: int, doctor: Doctor = Depends(get_user)):
     patient: Patient = uow.patient.get_by_pk(patient_id)
     if not doctor.own_patient(patient):
-        raise Forbidden()
+        raise DontOwnPatient()
     data = data.dict(exclude_none=True)
     service.change_patient_info(patient=patient,doctor=doctor,
                                 firstname=data.get("firstname", patient.get_doctor_details(doctor).firstname),
@@ -98,5 +98,5 @@ def change_patient_info(data: ChangePatientInfoInput, patient_id: int, doctor: D
 def activate_patient(patient_id: int, user: User = Depends(get_user)):
     patient = uow.patient.get_by_pk(patient_id)
     if not user.own_patient(patient):
-        raise Forbidden()
+        raise DontOwnPatient()
     return service.activate_patient(patient=patient)

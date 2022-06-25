@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.events.absence.schemas import AbsenceOutput, AbsenceInput
 from app.api.endpoints.events.schmeas import RenewEventInput
-from app.core.exceptions import Forbidden
+from app.core.exceptions import Forbidden, DontOwnAbsence
 from app.core.unit_of_work import uow
 from app.modules.events.absence import service
 from app.modules.user.doctor.models import Doctor
@@ -53,7 +53,7 @@ def create_absence(data: AbsenceInput, doctor: Doctor = Depends(get_user)):
 def get_absence(absence_id: int, user: User = Depends(get_user)):
     absence = uow.event.absence.get_by_pk(absence_id)
     if not user.own_absence(absence):
-        raise Forbidden()
+        raise DontOwnAbsence()
     return AbsenceOutput.serialize(absence)
 
 
@@ -69,7 +69,7 @@ def get_absence(absence_id: int, user: User = Depends(get_user)):
 def update_absence(absence_id: int, data: AbsenceInput, user: User = Depends(get_user)):
     absence = uow.event.absence.get_by_pk(absence_id)
     if not user.own_absence(absence):
-        raise Forbidden()
+        raise DontOwnAbsence()
     service.change_absence(absence=absence, **data.dict())
     return AbsenceOutput.serialize(absence)
 
@@ -84,7 +84,7 @@ def update_absence(absence_id: int, data: AbsenceInput, user: User = Depends(get
 def delete_absence(absence_id: int, user: User = Depends(get_user)):
     absence = uow.event.absence.get_by_pk(absence_id)
     if not user.own_absence(absence):
-        raise Forbidden()
+        raise DontOwnAbsence()
     service.delete_absence(absence=absence)
 
 
@@ -100,6 +100,6 @@ def delete_absence(absence_id: int, user: User = Depends(get_user)):
 def renew_absence(absence_id: int, data: RenewEventInput, user: User = Depends(get_user)):
     absence = uow.event.absence.get_by_pk(absence_id)
     if not user.own_absence(absence):
-        raise Forbidden()
+        raise DontOwnAbsence()
     absences = service.renew_absence(absence=absence, **data.dict())
     return [AbsenceOutput.serialize(absence) for absence in absences]

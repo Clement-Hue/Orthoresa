@@ -51,6 +51,21 @@ class Forbidden(ApplicationException):
     def __init__(self, message: str = "Vous n'êtes pas autorisé", type: str = "not_allowed.user"):
         super().__init__(message=message, type=type)
 
+class DontOwnDoctor(Forbidden):
+    def __init__(self):
+        super().__init__(type="not_owner.doctor")
+
+class DontOwnPatient(Forbidden):
+    def __init__(self):
+        super().__init__(type="not_owner.patient")
+
+class DontOwnRdv(Forbidden):
+    def __init__(self):
+        super().__init__(type="not_owner.rendez-vous")
+
+class DontOwnAbsence(Forbidden):
+    def __init__(self):
+        super().__init__(type="not_owner.absence")
 
 class NotFound(ApplicationException):
     status_code = 404

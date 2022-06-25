@@ -4,6 +4,7 @@ from itertools import chain
 from freezegun import freeze_time
 
 from app.api.main import fastapi
+from app.core.test_utils import  has_type_error
 from app.modules.user.doctor.models import Schedule
 from app.persistences.orm.factories import DoctorFactory, PatientFactory, RdvFactory, AbsenceFactory
 
@@ -13,6 +14,12 @@ def test_not_patient(auth_client):
     res = auth_client(doctor).get(fastapi.url_path_for("get_schedules", doctor_id=1))
     assert res.status_code == 403
 
+def test_not_doctor_of_the_patient(auth_client):
+    patient = PatientFactory()
+    doctor = DoctorFactory()
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
+    assert res.status_code == 403
+    assert has_type_error(res, "not_owner.doctor")
 
 @freeze_time(datetime(2022, 1, 1))  # samedi
 def test_get_basic_schedule_list(auth_client):

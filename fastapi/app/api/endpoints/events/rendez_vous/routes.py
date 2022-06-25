@@ -7,7 +7,7 @@ from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput, \
     RendezVousInput, RendezVousUpdateInput, RendezVousDeleteInput
 from app.api.endpoints.events.schmeas import RenewEventInput
-from app.core.exceptions import Forbidden
+from app.core.exceptions import Forbidden, DontOwnPatient, DontOwnRdv
 from app.core.unit_of_work import uow
 from app.modules.events.rendez_vous import service
 from app.modules.user.doctor.models import Doctor
@@ -40,7 +40,7 @@ def get_all_rendez_vous(start: datetime = Query(None, description="Return rendez
 def get_rendez_vous(rdv_id: int, user: User = Depends(get_user)):
     rdv = uow.event.rendez_vous.get_by_pk(rdv_id)
     if not user.own_rendez_vous(rdv):
-        raise Forbidden()
+        raise DontOwnRdv()
     return RendezVousOutput.serialize(rdv)
 
 
@@ -55,7 +55,7 @@ def create_rendez_vous(data: RendezVousInput, doctor: Doctor = Depends(get_user)
     data = data.dict()
     patient = uow.patient.get_by_pk(data.pop("patient"))
     if not doctor.own_patient(patient):
-        raise Forbidden(type="not_owner.patient")
+        raise DontOwnPatient()
     rdv = service.create_rdv(**data, patient=patient, doctor=doctor)
     return RendezVousOutput.serialize(rdv)
 
@@ -70,7 +70,7 @@ def create_rendez_vous(data: RendezVousInput, doctor: Doctor = Depends(get_user)
 def update_rendez_vous(rdv_id: int, data: RendezVousUpdateInput, doctor: Doctor = Depends(get_user)):
     rdv = uow.event.rendez_vous.get_by_pk(rdv_id)
     if not doctor.own_rendez_vous(rdv):
-        raise Forbidden()
+        raise DontOwnRdv()
     service.update_rdv(**data.dict(), rdv=rdv)
     return RendezVousOutput.serialize(rdv)
 
@@ -84,7 +84,7 @@ def update_rendez_vous(rdv_id: int, data: RendezVousUpdateInput, doctor: Doctor 
 def delete_rendez_vous(rdv_id: int, data: RendezVousDeleteInput, doctor: Doctor = Depends(get_user)):
     rdv = uow.event.rendez_vous.get_by_pk(rdv_id)
     if not doctor.own_rendez_vous(rdv):
-        raise Forbidden()
+        raise DontOwnRdv()
     service.delete_rdv(rdv, reason=data.reason)
 
 
@@ -100,6 +100,6 @@ def delete_rendez_vous(rdv_id: int, data: RendezVousDeleteInput, doctor: Doctor 
 def renew_rendez_vous(rdv_id: int, data: RenewEventInput, user: User = Depends(get_user)):
     rdv = uow.event.rendez_vous.get_by_pk(rdv_id)
     if not user.own_rendez_vous(rdv):
-        raise Forbidden()
+        raise DontOwnRdv()
     rdvs = service.renew_rdv(rdv=rdv, **data.dict())
     return [RendezVousOutput.serialize(rdv) for rdv in rdvs]

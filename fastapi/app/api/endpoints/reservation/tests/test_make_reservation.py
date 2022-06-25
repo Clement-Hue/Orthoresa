@@ -1,5 +1,4 @@
 from datetime import timedelta, datetime, timezone
-import json
 
 from pytest_mock import MockerFixture
 
@@ -39,6 +38,16 @@ def test_make_reservation(auth_client, db: DBTest):
     assert rdv.take_by == UserType.Patient
     assert rdv.doctor == doctor
 
+def test_not_doctor_of_the_patient(auth_client, db: DBTest):
+    doctor = DoctorFactory()
+    patient = PatientFactory()
+    start = datetime(2021, 1, 1, hour=10, tzinfo=timezone.utc)
+    res = auth_client(patient).post(fastapi.url_path_for("make_reservation"), json={
+        "start": str(start),
+        "doctor": doctor.id
+    })
+    assert res.status_code == 403
+    assert has_type_error(res, "not_owner.doctor")
 
 def test_make_reservation_response(auth_client, db: DBTest):
     rdv_duration = timedelta(minutes=15)

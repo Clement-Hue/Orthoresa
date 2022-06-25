@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import AuthRoute, get_user
 from app.api.endpoints.reservation.schemas import ReservationOutput, ReservationInput, CancelReservationInput
+from app.core.exceptions import Forbidden, DontOwnDoctor
 from app.core.unit_of_work import uow
 from app.modules.user.patient.models import Patient
 from app.modules.events.rendez_vous import service
@@ -37,6 +38,8 @@ def get_all_reservations(start: datetime = Query(None, description="Return absen
              })
 def make_reservation(data: ReservationInput, patient: Patient = Depends(get_user)):
     doctor = uow.doctor.get_by_pk(data.doctor)
+    if not patient.own_doctor(doctor):
+        raise DontOwnDoctor()
     rdv = service.take_rdv(patient=patient, doctor=doctor, start=data.start)
     return ReservationOutput.serialize(rdv)
 
@@ -66,4 +69,6 @@ def cancel_reservation(reservation_id: int, data: CancelReservationInput):
             })
 def get_schedules(doctor_id: int,patient: Patient = Depends(get_user)):
     doctor = uow.doctor.get_by_pk(doctor_id)
+    if not patient.own_doctor(doctor):
+        raise DontOwnDoctor()
     return service.get_schedules(patient=patient, doctor=doctor)

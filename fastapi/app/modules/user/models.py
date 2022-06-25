@@ -13,6 +13,7 @@ from app.modules.user.events import EmailChanged
 
 if TYPE_CHECKING:
     from app.modules.events.absence.models import Absence
+    from app.modules.user.doctor.models import Doctor
     from app.modules.user.patient.models import Patient
     from app.modules.events.rendez_vous.models import RendezVous
 
@@ -76,6 +77,9 @@ class User:
         return False
 
     def own_rendez_vous(self, rdv: RendezVous):
+        return False
+
+    def own_doctor(self, doctor: Doctor):
         return False
 
 
