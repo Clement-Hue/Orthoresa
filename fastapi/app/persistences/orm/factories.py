@@ -118,7 +118,8 @@ class RdvFactory(EventFactory):
     comment = ""
     take_by = UserType.Doctor
     confirm = False
-    patient = SubFactory(PatientFactory)
+    patient = LazyAttribute(lambda rdv: PatientFactory(details__doctor=rdv.doctor))
+    doctor = SubFactory(DoctorFactory)
 
 
 class AbsenceFactory(EventFactory):

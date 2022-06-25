@@ -1,12 +1,10 @@
-{% block subject %}Activation de votre compte par votre orthophoniste {{ doctor.firstname }}
-    {{ doctor.lastname }} {% endblock %}
+{% block subject %}Activation de votre compte{% endblock %}
 
 {% block html_body %}
 
     Bonjour {{ patient.firstname }} {{ patient.lastname }}
 
-    <p> Votre orthophoniste {{ doctor.lastname }} {{ doctor.firstname }} a activé votre compte,
-        vous pouvez
+    <p> Votre compte a été activé, vous pouvez
         dès à présent prendre rendez-vous en ligne sur
         <a href="{{ protocol }}://{{ domain }}">{{ protocol }}://{{ domain }}</a>
     </p>

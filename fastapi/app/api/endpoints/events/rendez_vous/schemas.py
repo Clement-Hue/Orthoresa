@@ -38,8 +38,8 @@ class RendezVousOutput(BaseRendezVous):
             "take_by": rdv.take_by,
             "patient": {
                 "id": rdv.patient.id,
-                "firstname": rdv.patient.details.firstname,
-                "lastname": rdv.patient.details.lastname
+                "firstname": rdv.patient.get_doctor_details(rdv.doctor).firstname,
+                "lastname": rdv.patient.get_doctor_details(rdv.doctor).lastname
             }
         })
 

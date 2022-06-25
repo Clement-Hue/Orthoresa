@@ -6,6 +6,7 @@ from pydantic.schema import timedelta
 from app.api.endpoints.schemas import CamelCaseModel
 from app.api.endpoints.user.schemas import UserOutput, BaseUser
 from app.api.validators import Password
+from app.modules.user.doctor.models import Doctor
 from app.modules.user.patient.models import Patient
 
 
@@ -19,14 +20,14 @@ class PatientOutput(UserOutput):
     rdv_duration: timedelta
 
     @classmethod
-    def serialize(cls, pat: Patient):
+    def serialize(cls, pat: Patient, doctor: Doctor):
         return cls.parse_obj({"id": pat.id,
                               "is_active": pat.is_active,
                               "phone_number": pat.phone_number,
-                              "firstname": pat.details.firstname,
-                              "lastname": pat.details.lastname,
+                              "firstname": pat.get_doctor_details(doctor).firstname,
+                              "lastname": pat.get_doctor_details(doctor).lastname,
                               "email": pat.email,
-                              "rdv_duration": pat.details.rdv_duration,
+                              "rdv_duration": pat.get_doctor_details(doctor).rdv_duration,
                               })
 
 

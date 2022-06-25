@@ -14,7 +14,7 @@ def test_mapping_absence(sqla_session: Session, insert_doctor, insert_absence):
     assert absence.doctor.id == 1
 
 
-def test_mapping_rdv(sqla_session: Session, insert_patient, insert_doctor, insert_details, insert_rdv):
+def test_mapping_rdv(sqla_session: Session, insert_rdv):
     rdv: RendezVous = sqla_session.query(RendezVous).first()
     assert rdv.period.start == insert_rdv['start'].replace(tzinfo=timezone.utc)
     assert rdv.period.end == insert_rdv['end'].replace(tzinfo=timezone.utc)

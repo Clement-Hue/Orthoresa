@@ -25,10 +25,10 @@ def test_get_patient(auth_client):
     assert res.status_code == 200
     assert len(data) == 7
     assert data['id'] == patient.id
-    assert data['firstname'] == patient.details.firstname
-    assert data['lastname'] == patient.details.lastname
+    assert data['firstname'] == patient.details[0].firstname
+    assert data['lastname'] == patient.details[0].lastname
     assert data['email'] == patient.email
     assert data['phoneNumber'] == patient.phone_number
     assert data['isActive'] is True
-    assert data['rdvDuration'] == patient.details.rdv_duration.total_seconds()
+    assert data['rdvDuration'] == patient.details[0].rdv_duration.total_seconds()
 

@@ -69,8 +69,8 @@ def test_response(auth_client, db: DBTest):
         "takeBy": rdv.take_by,
         "patient": {
             "id": patient.id,
-            "firstname": patient.details.firstname,
-            "lastname": patient.details.lastname
+            "firstname": patient.get_doctor_details(doctor).firstname,
+            "lastname": patient.get_doctor_details(doctor).lastname
         }
     }
 
@@ -140,7 +140,7 @@ def test_overlap_rdv(auth_client):
                                day=1, hour=10, minute=0),
         period__end=datetime(year=2021, month=1,
                              day=1, hour=10, minute=20),
-        patient__details__doctor=doctor
+        doctor=doctor
     )
     res = auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), json={
         "start": str(datetime(2021, 1, 1, hour=9, minute=30)),

@@ -19,14 +19,14 @@ def list_rdv_doctor():
                                                     day=1, hour=10, minute=0),
                                      end=datetime(year=2021, month=1,
                                                   day=1, hour=10, minute=20)),
-                       patient=PatientFactory(details__doctor=doctor),
+                       doctor=doctor,
                        take_by=UserType.Patient
                        ),
             RdvFactory(period=Period(start=datetime(year=2021, month=1,
                                                     day=1, hour=10, minute=20),
                                      end=datetime(year=2021, month=1,
                                                   day=1, hour=10, minute=50)),
-                       comment="un commentaire", patient=PatientFactory(details__doctor=doctor),
+                       comment="un commentaire", doctor=doctor,
                        confirm=True
                        ),
             # commence avant le 1er janvier 2021 et finis après
@@ -35,7 +35,7 @@ def list_rdv_doctor():
                                      end=datetime(year=2021, month=1,
                                                   day=1, hour=8, minute=50)
                                      ),
-                       patient=PatientFactory(details__doctor=doctor)
+                       doctor=doctor
                        ),
             # commmence avant le 10 finis après
             RdvFactory(period=Period(start=datetime(year=2021, month=1,
@@ -43,7 +43,7 @@ def list_rdv_doctor():
                                      end=datetime(year=2021, month=1,
                                                   day=11, hour=10, minute=50)
                                      ),
-                       patient=PatientFactory(details__doctor=doctor)
+                       doctor=doctor
                        ),
             RdvFactory(period=Period(
                 start=datetime(year=2021, month=1,
@@ -51,7 +51,7 @@ def list_rdv_doctor():
                 end=datetime(year=2021, month=1,
                              day=20, hour=14, minute=20),
             ),
-                patient=PatientFactory(details__doctor=doctor)
+                doctor=doctor
             ),
         ]
 
@@ -85,8 +85,8 @@ def test_get_all_rdv_of_doctor(auth_client, list_rdv_doctor):
         assert data[i]['confirm'] == list_rdv[i].confirm
         assert data[i]['takeBy'] == list_rdv[i].take_by
         assert data[i]['patient']['id'] == list_rdv[i].patient.id
-        assert data[i]['patient']['firstname'] == list_rdv[i].patient.details.firstname
-        assert data[i]['patient']['lastname'] == list_rdv[i].patient.details.lastname
+        assert data[i]['patient']['firstname'] == list_rdv[i].patient.get_doctor_details(doctor).firstname
+        assert data[i]['patient']['lastname'] == list_rdv[i].patient.get_doctor_details(doctor).lastname
 
 
 def test_get_all_rdv_of_doctor_with_born(auth_client, list_rdv_doctor):
@@ -99,11 +99,11 @@ def test_get_all_rdv_of_doctor_with_born(auth_client, list_rdv_doctor):
     assert len(res.json()) == 4
 
 
-def test_get_all_rdv_of_a_patient(auth_client):
+def test_get_all_rdv_of_a_patient_of_the_doctor(auth_client):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    RdvFactory(patient__details__doctor=doctor)
-    list_rdv = [RdvFactory(patient=patient), RdvFactory(patient=patient)]
+    RdvFactory(patient=patient)
+    list_rdv = [RdvFactory(patient=patient, doctor=doctor), RdvFactory(patient=patient, doctor=doctor)]
     res = auth_client(doctor).get(fastapi.url_path_for("get_all_rendez_vous")
                                   + f"?patient={patient.id}")
     data = res.json()

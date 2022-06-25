@@ -36,7 +36,7 @@ def test_rdv_doesnt_belong_to_doctor(auth_client):
 
 def test_renew_rdv(auth_client, db: DBTest):
     doctor = DoctorFactory()
-    rdv: RendezVous = RdvFactory(patient__details__doctor=doctor)
+    rdv: RendezVous = RdvFactory(doctor=doctor)
     res = auth_client(doctor).post(fastapi.url_path_for("renew_rendez_vous", rdv_id=rdv.id), json={
         "times": 3
     })
@@ -56,15 +56,15 @@ def test_renew_rdv(auth_client, db: DBTest):
         assert data[i] == {
             "id": rdvs[i].id, "start": (rdv.period.start + timedelta(days=7 * (i + 1))).isoformat(),
             "end": (rdv.period.end + timedelta(days=7 * (i + 1))).isoformat(),
-            "patient": {"id": rdv.patient.id, "firstname": rdv.patient.details.firstname,
-                        "lastname": rdv.patient.details.lastname},
+            "patient": {"id": rdv.patient.id, "firstname": rdv.patient.get_doctor_details(doctor).firstname,
+                        "lastname": rdv.patient.get_doctor_details(doctor).lastname},
             "takeBy": UserType.Doctor, "comment": "", "confirm": False
         }
 
 
 def test_overlap_another_event(auth_client, db: DBTest):
     doctor = DoctorFactory()
-    rdv: Absence = RdvFactory(patient__details__doctor=doctor, period__start=datetime(2021, 1, 1, tzinfo=timezone.utc))
+    rdv: RendezVous = RdvFactory(doctor=doctor, period__start=datetime(2021, 1, 1, tzinfo=timezone.utc))
     AbsenceFactory(doctor=doctor, period__start=datetime(2021, 1, 8, tzinfo=timezone.utc))
     res = auth_client(doctor).post(fastapi.url_path_for("renew_rendez_vous", rdv_id=rdv.id), json={
         "times": 3

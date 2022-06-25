@@ -6,6 +6,7 @@ from pydantic import constr
 from app.api.deps import get_user, AuthRoute
 from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistrationInput, PatientCreationInput, \
     ChangePatientInfoInput
+from app.api.endpoints.user.schemas import UserOutput
 from app.api.validators import sort_by_type
 from app.core.exceptions import Forbidden
 from app.core.unit_of_work import uow
@@ -21,26 +22,26 @@ router = APIRouter()
             description=" Get all patients of the authenticated doctor. "
                         "This endpoint is only available for  <code>authenticated:doctor</code>",
             responses={403: {"description": "Forbidden if not a doctor"}})
-def get_all_patients(user: Doctor = Depends(get_user),
+def get_all_patients(doctor: Doctor = Depends(get_user),
                      is_active: Optional[bool] = Query(None, description="Return active or non active patients"),
                      sort_by: Optional[sort_by_type(["firstname", "lastname", "email"])] = Query(None, description="Return list of patient ordered")
                      ):
-    patients = uow.patient.get_all(doctor=user, is_active=is_active, sort_by=sort_by)
-    return [PatientOutput.serialize(pat) for pat in patients]
+    patients = uow.patient.get_all(doctor=doctor, is_active=is_active, sort_by=sort_by)
+    return [PatientOutput.serialize(pat, doctor=doctor) for pat in patients]
 
 
 @router.get("/{patient_id}", response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
             description="Get patient information. "
                         "This endpoint is only available for  <code>authenticated:doctor</code>",
             responses={403: {"description": "Forbidden if not a doctor or not the patient's doctor"}})
-def get_patient(patient_id: int,user: Doctor = Depends(get_user)):
+def get_patient(patient_id: int, doctor: Doctor = Depends(get_user)):
     patient = uow.patient.get_by_pk(patient_id)
-    if not user.own_patient(patient):
+    if not doctor.own_patient(patient):
         raise Forbidden
-    return PatientOutput.serialize(patient)
+    return PatientOutput.serialize(patient, doctor=doctor)
 
 
-@router.post('/', status_code=201, response_model=PatientOutput,
+@router.post('/', status_code=201, response_model=UserOutput,
              description="Register a patient in the application", responses={
         400: {"description": "The email already exists"},
         404: {"description": "The doctor doesn't exist"}
@@ -48,8 +49,7 @@ def get_patient(patient_id: int,user: Doctor = Depends(get_user)):
 def register_patient(data: PatientRegistrationInput):
     data = data.dict()
     doctor: Doctor = uow.doctor.get_by_pk(data.pop("doctor"))
-    patient = service.register_patient(doctor=doctor, **data)
-    return PatientOutput.serialize(patient)
+    return service.register_patient(doctor=doctor, **data)
 
 
 @router.post('/create', status_code=201, response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
@@ -63,7 +63,7 @@ def register_patient(data: PatientRegistrationInput):
              })
 def create_patient(data: PatientCreationInput, doctor: Doctor = Depends(get_user)):
     patient = service.create_patient(doctor=doctor, **data.dict())
-    return PatientOutput.serialize(patient)
+    return PatientOutput.serialize(patient, doctor=doctor)
 
 
 @router.patch('/{patient_id}', response_model=PatientOutput, dependencies=[Depends(AuthRoute(Doctor))],
@@ -74,16 +74,17 @@ def create_patient(data: PatientCreationInput, doctor: Doctor = Depends(get_user
                   403: {"description": "Forbidden if not a doctor or not the patient's doctor"},
                   404: {"description": "If the patient doesn't exist"},
               })
-def change_patient_info(data: ChangePatientInfoInput, patient_id: int, user: User = Depends(get_user)):
+def change_patient_info(data: ChangePatientInfoInput, patient_id: int, doctor: Doctor = Depends(get_user)):
     patient: Patient = uow.patient.get_by_pk(patient_id)
-    if not user.own_patient(patient):
+    if not doctor.own_patient(patient):
         raise Forbidden()
     data = data.dict(exclude_none=True)
-    service.change_patient_info(patient=patient, firstname=data.get("firstname", patient.details.firstname),
-                                lastname=data.get("lastname", patient.details.lastname),
-                                rdv_duration=data.get("rdv_duration", patient.details.rdv_duration),
+    service.change_patient_info(patient=patient,doctor=doctor,
+                                firstname=data.get("firstname", patient.get_doctor_details(doctor).firstname),
+                                lastname=data.get("lastname", patient.get_doctor_details(doctor).lastname),
+                                rdv_duration=data.get("rdv_duration", patient.get_doctor_details(doctor).rdv_duration),
                                 )
-    return PatientOutput.serialize(patient)
+    return PatientOutput.serialize(patient, doctor=doctor)
 
 
 @router.post("/{patient_id}/activate", dependencies=[Depends(AuthRoute(Doctor))],

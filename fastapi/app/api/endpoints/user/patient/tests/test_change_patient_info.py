@@ -40,7 +40,7 @@ def test_partial_update_patient(auth_client, db: DBTest):
     })
     db.refresh(pat)
     assert res.status_code == 200
-    assert pat.details.rdv_duration == timedelta(minutes=15)
+    assert pat.details[0].rdv_duration == timedelta(minutes=15)
 
 
 def test_change_other_patient_info(auth_client, db: DBTest):
@@ -51,9 +51,9 @@ def test_change_other_patient_info(auth_client, db: DBTest):
     })
     db.refresh(pat)
     assert res.status_code == 200
-    assert pat.details.firstname == 'Olivier'
-    assert pat.details.lastname == 'Falo'
-    assert pat.details.rdv_duration == timedelta(minutes=30)
+    assert pat.details[0].firstname == 'Olivier'
+    assert pat.details[0].lastname == 'Falo'
+    assert pat.details[0].rdv_duration == timedelta(minutes=30)
 
 
 def test_change_patient_info_response(auth_client):

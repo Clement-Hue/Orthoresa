@@ -10,7 +10,7 @@ from app.persistences.orm.factories import DoctorFactory, PatientFactory, RdvFac
 
 def test_not_patient(auth_client):
     doctor = DoctorFactory()
-    res = auth_client(doctor).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(doctor).get(fastapi.url_path_for("get_schedules", doctor_id=1))
     assert res.status_code == 403
 
 
@@ -18,7 +18,7 @@ def test_not_patient(auth_client):
 def test_get_basic_schedule_list(auth_client):
     doctor = DoctorFactory(setting__nb_open_week=1)
     patient = PatientFactory(details__doctor=doctor)
-    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
     assert res.status_code == 200
     schedules = []
     date = datetime(2022, 1, 2, tzinfo=timezone.utc)
@@ -35,7 +35,7 @@ def test_with_no_break(auth_client):
     doctor = DoctorFactory(setting__nb_open_week=1, setting__days__monday__start_break=time(12, 45),
                            setting__days__monday__end_break=time(12, 45))
     patient = PatientFactory(details__doctor=doctor)
-    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
     assert res.status_code == 200
     schedules = []
     date = datetime(2022, 1, 2, tzinfo=timezone.utc)
@@ -58,7 +58,7 @@ def test_get_schedule_with_deactivate_day(auth_client):
                                                              end_break=time(16),
                                                              end=time(19)))
     patient = PatientFactory(details__doctor=doctor)
-    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
     assert res.status_code == 200
     schedules = []
     date = datetime(2022, 2, 2, tzinfo=timezone.utc)
@@ -78,7 +78,7 @@ def test_get_schedule_with_deactivate_day(auth_client):
 def test_first_schedule(auth_client):
     doctor = DoctorFactory(setting__nb_open_week=1)
     patient = PatientFactory(details__doctor=doctor)
-    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
     assert res.json()[0] == datetime(2022, 2, 2, hour=9, minute=30, tzinfo=timezone.utc).isoformat()
 
 
@@ -86,7 +86,7 @@ def test_first_schedule(auth_client):
 def test_rdv_duration_taking_in_account(auth_client):
     doctor = DoctorFactory(setting__nb_open_week=1)
     patient = PatientFactory(details__doctor=doctor, details__rdv_duration=timedelta(minutes=45))
-    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
     while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
@@ -101,10 +101,10 @@ def test_rdv_duration_taking_in_account(auth_client):
 def test_with_events(auth_client):
     doctor = DoctorFactory(setting__nb_open_week=1)
     patient = PatientFactory(details__doctor=doctor)
-    RdvFactory(patient=patient, period__start=datetime(2022, 1, 7, hour=9, minute=15, tzinfo=timezone.utc))
+    RdvFactory(doctor=doctor, period__start=datetime(2022, 1, 7, hour=9, minute=15, tzinfo=timezone.utc))
     AbsenceFactory(doctor=doctor, period__start=datetime(2022, 1, 7, hour=13, tzinfo=timezone.utc))
     AbsenceFactory(period__start=datetime(2022, 1, 7, hour=15, tzinfo=timezone.utc))
-    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
     while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
@@ -126,9 +126,9 @@ def test_with_events(auth_client):
 def test_with_2_event_in_a_row(auth_client):
     doctor = DoctorFactory(setting__nb_open_week=1)
     patient = PatientFactory(details__doctor=doctor)
-    RdvFactory(patient=patient, period__start=datetime(2022, 1, 7, hour=9, minute=15, tzinfo=timezone.utc))
+    RdvFactory(doctor=doctor, period__start=datetime(2022, 1, 7, hour=9, minute=15, tzinfo=timezone.utc))
     AbsenceFactory(doctor=doctor, period__start=datetime(2022, 1, 7, hour=8, minute=30, tzinfo=timezone.utc))
-    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
     while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
@@ -151,9 +151,9 @@ def test_with_2_event_in_a_row(auth_client):
 def test_with_2_event_in_a_row_reversed(auth_client):
     doctor = DoctorFactory(setting__nb_open_week=1)
     patient = PatientFactory(details__doctor=doctor)
-    RdvFactory(patient=patient, period__start=datetime(2022, 1, 7, hour=8, minute=30, tzinfo=timezone.utc))
+    RdvFactory(doctor=doctor, period__start=datetime(2022, 1, 7, hour=8, minute=30, tzinfo=timezone.utc))
     AbsenceFactory(doctor=doctor, period__start=datetime(2022, 1, 7, hour=9, minute=15, tzinfo=timezone.utc))
-    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
     while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
@@ -178,7 +178,7 @@ def test_with_event_around_break(auth_client):
     patient = PatientFactory(details__doctor=doctor)
     AbsenceFactory(doctor=doctor, period__start=datetime(2022, 1, 7, hour=10, minute=45, tzinfo=timezone.utc))
     AbsenceFactory(doctor=doctor, period__start=datetime(2022, 1, 7, hour=12, minute=45, tzinfo=timezone.utc))
-    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
     while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):
@@ -198,7 +198,7 @@ def test_end_break(auth_client):
     doctor = DoctorFactory(setting__nb_open_week=1, setting__days__monday__start_break=time(12, 10),
                            setting__days__monday__end_break=time(12, 20))
     patient = PatientFactory(details__doctor=doctor, details__rdv_duration=timedelta(minutes=10))
-    res = auth_client(patient).get(fastapi.url_path_for("get_schedules"))
+    res = auth_client(patient).get(fastapi.url_path_for("get_schedules", doctor_id=doctor.id))
     schedules = []
     date = datetime(2022, 1, 6, tzinfo=timezone.utc)
     while date <= datetime(2022, 1, 12, tzinfo=timezone.utc):

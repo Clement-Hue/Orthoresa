@@ -10,7 +10,7 @@ from app.modules.user.patient.models import Patient, Details
 from app.persistences.orm.factories import DoctorFactory, AbsenceFactory
 
 
-def test_mapping_patient(sqla_session: Session, insert_patient, insert_doctor, insert_details, insert_rdv):
+def test_mapping_patient(sqla_session: Session, insert_details, insert_rdv):
     pat: Patient = sqla_session.query(Patient).first()
     assert sqla_session.query(User).count() == 2
     assert sqla_session.query(Patient).count() == 1
@@ -22,31 +22,31 @@ def test_mapping_patient(sqla_session: Session, insert_patient, insert_doctor, i
     assert pat.subscription_date == datetime(month=10, year=2020, day=2, tzinfo=timezone.utc)
     assert pat.rdv[0].id == 1
     assert len(pat.rdv) == 1
-    assert pat.details.doctor.id == 1
+    assert pat.details[0].doctor.id == 1
 
 
-def test_mapping_ortho(sqla_session: Session, insert_doctor, insert_patient, insert_details, insert_absence
-                       , insert_rdv, insert_setting
-                       ):
-    ortho: Doctor = sqla_session.query(Doctor).first()
+def test_mapping_doctor(sqla_session: Session,  insert_absence
+                        , insert_rdv, insert_setting
+                        ):
+    doctor: Doctor = sqla_session.query(Doctor).first()
     assert sqla_session.query(User).count() == 2
     assert sqla_session.query(Doctor).count() == 1
-    assert ortho.firstname == 'Robert'
-    assert ortho.lastname == 'Falo'
-    assert ortho.email == 'robert@hotmail.fr'
-    assert ortho.password == 'password'
-    assert ortho.phone_number == "0321524585"
-    assert ortho.subscription_date == datetime(month=10, year=2020, day=2, tzinfo=timezone.utc)
-    assert len(ortho.patients) == 1
-    assert ortho.patients[0].patient.id == 2
-    assert len(ortho.absences) == 1
-    assert ortho.absences[0].id == 1
-    assert len(ortho.rdv) == 1
-    assert ortho.rdv[0].id == 1
-    assert ortho.setting.nb_open_week == 3
+    assert doctor.firstname == 'Robert'
+    assert doctor.lastname == 'Falo'
+    assert doctor.email == 'robert@hotmail.fr'
+    assert doctor.password == 'password'
+    assert doctor.phone_number == "0321524585"
+    assert doctor.subscription_date == datetime(month=10, year=2020, day=2, tzinfo=timezone.utc)
+    assert len(doctor.patients) == 1
+    assert doctor.patients[0].patient.id == 2
+    assert len(doctor.absences) == 1
+    assert doctor.absences[0].id == 1
+    assert len(doctor.rdv) == 1
+    assert doctor.rdv[0].id == 1
+    assert doctor.setting.nb_open_week == 3
 
 
-def test_mapping_patient_details(sqla_session: Session, insert_doctor, insert_patient, insert_details):
+def test_mapping_patient_details(sqla_session: Session, insert_details):
     details: Details = sqla_session.query(Details).first()
     assert details.rdv_duration == timedelta(minutes=30)
     assert details.firstname == 'Robert'

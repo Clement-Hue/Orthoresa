@@ -41,7 +41,7 @@ def test_rdv_not_exist(auth_client):
 
 def test_update_rdv(auth_client, db: DBTest):
     doctor = DoctorFactory()
-    rdv = RdvFactory(patient__details__doctor=doctor,
+    rdv = RdvFactory(doctor=doctor,
                      period__start=datetime(year=2021, month=1, day=1, hour=10,
                                             minute=0),
                      period__end=datetime(year=2021, month=1, day=1, hour=10, minute=20))
@@ -61,7 +61,8 @@ def test_update_rdv(auth_client, db: DBTest):
 
 def test_response_update_rdv(auth_client, db: DBTest):
     doctor = DoctorFactory()
-    rdv = RdvFactory(patient__details__doctor=doctor)
+    patient = PatientFactory(details__doctor=doctor)
+    rdv = RdvFactory(doctor=doctor, patient=patient)
     res = auth_client(doctor).put(fastapi.url_path_for("update_rendez_vous", rdv_id=rdv.id), json={
         "start": str(datetime(2021, 1, 1, hour=11)),
         "end": str(datetime(2021, 1, 1, hour=11, minute=20)),
@@ -78,15 +79,15 @@ def test_response_update_rdv(auth_client, db: DBTest):
         "takeBy": rdv.take_by,
         "patient": {
             "id": rdv.patient.id,
-            "firstname": rdv.patient.details.firstname,
-            "lastname": rdv.patient.details.lastname
+            "firstname": rdv.patient.details[0].firstname,
+            "lastname": rdv.patient.details[0].lastname
         }
     }
 
 
 def test_unconfirmed_rdv(auth_client):
     doctor = DoctorFactory()
-    rdv = RdvFactory(patient__details__doctor=doctor, confirm=True)
+    rdv = RdvFactory(doctor=doctor, confirm=True)
     res = auth_client(doctor).put(fastapi.url_path_for("update_rendez_vous", rdv_id=rdv.id), json={
         "start": str(datetime(2021, 1, 1, hour=11)),
         "end": str(datetime(2021, 1, 1, hour=11, minute=20)),
@@ -99,11 +100,11 @@ def test_unconfirmed_rdv(auth_client):
 
 def test_overlap_rdv(auth_client):
     doctor = DoctorFactory()
-    rdv = RdvFactory(patient__details__doctor=doctor)
+    rdv = RdvFactory(doctor=doctor)
     RdvFactory(
         period__start=datetime(year=2021, month=2, day=1, hour=10, minute=0),
         period__end=datetime(year=2021, month=2, day=1, hour=10, minute=20),
-        patient__details__doctor=doctor
+        doctor=doctor
     )
     res = auth_client(doctor).put(fastapi.url_path_for("update_rendez_vous", rdv_id=rdv.id), json={
         "start": str(datetime(2021, 2, 1, hour=9, minute=30)),
@@ -117,7 +118,7 @@ def test_overlap_rdv(auth_client):
 
 def test_overlap_abs(auth_client):
     doctor = DoctorFactory()
-    rdv = RdvFactory(patient__details__doctor=doctor)
+    rdv = RdvFactory(doctor=doctor)
     AbsenceFactory(period__start=datetime(year=2021, month=2,
                                           day=1, hour=10, minute=0),
                    period__end=datetime(year=2021, month=2, day=1, hour=10, minute=20),
@@ -139,7 +140,7 @@ def test_mail_rdv_confirmed(auth_client, mocker: MockerFixture):
     start = datetime(2021, 1, 1, 11, 0, tzinfo=timezone.utc)
     end = datetime(2021, 1, 1, 11, 20, tzinfo=timezone.utc)
     patient = PatientFactory(details__doctor=doctor)
-    rdv = RdvFactory(patient=patient, confirm=False)
+    rdv = RdvFactory(patient=patient, doctor=doctor, confirm=False)
     auth_client(doctor).put(fastapi.url_path_for("update_rendez_vous", rdv_id=rdv.id), json={
         "start": str(start), "end": str(end),
         "comment": "un commentaire", "reason": "",
@@ -161,7 +162,7 @@ def test_mail_change_rdv(auth_client, mocker: MockerFixture):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
     old_start = datetime(2021, 1, 1, 10, 0, tzinfo=timezone.utc)
-    rdv = RdvFactory(patient=patient, confirm=True,
+    rdv = RdvFactory(patient=patient, doctor=doctor, confirm=True,
                      period__start=old_start)
     send = mocker.patch.object(email_service, "send_and_save")
     start = datetime(2021, 1, 1, 11, 0, tzinfo=timezone.utc)

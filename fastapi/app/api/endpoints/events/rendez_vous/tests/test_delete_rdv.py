@@ -36,7 +36,7 @@ def test_rdv_not_exist(auth_client):
 def test_delete_rdv(auth_client, mocker: MockerFixture, db: DBTest):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    rdv: RendezVous = RdvFactory(patient=patient, confirm=True)
+    rdv: RendezVous = RdvFactory(patient=patient, doctor=doctor, confirm=True)
     rdv_start = rdv.period.start
     send = mocker.patch.object(email_service, "send_and_save")
     res = auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id), json={
@@ -59,7 +59,7 @@ def test_delete_rdv(auth_client, mocker: MockerFixture, db: DBTest):
 
 def test_delete_unconfirmed_rdv(auth_client, mocker: MockerFixture, db: DBTest):
     doctor = DoctorFactory()
-    rdv = RdvFactory(patient__details__doctor=doctor, confirm=False)
+    rdv = RdvFactory(doctor=doctor, confirm=False)
     send = mocker.patch.object(email_service, "send")
     auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id),
                                json={"raison": "empéchement"})

@@ -12,6 +12,7 @@ class CancelReservationInput(CamelCaseModel):
 
 class ReservationInput(CamelCaseModel):
     start: datetime = Field(..., description="The time selected in the time's endpoint list")
+    doctor: int = Field(..., description="Id of the doctor")
 
 
 class ReservationOutput(CamelCaseModel):

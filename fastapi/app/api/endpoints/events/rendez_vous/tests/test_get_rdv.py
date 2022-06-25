@@ -36,7 +36,7 @@ def test_rdv_not_found(auth_client):
 
 def test_get_rdv_as_doctor(auth_client):
     doctor = DoctorFactory()
-    rdv: RendezVous = RdvFactory(patient__details__doctor=doctor)
+    rdv: RendezVous = RdvFactory(doctor=doctor)
     res = auth_client(doctor).get(fastapi.url_path_for("get_rendez_vous", rdv_id=rdv.id))
     data = res.json()
     assert res.status_code == 200
@@ -44,8 +44,8 @@ def test_get_rdv_as_doctor(auth_client):
     assert data['start'] == rdv.period.start.isoformat()
     assert data['end'] == rdv.period.end.isoformat()
     assert data["patient"]['id'] == rdv.patient.id
-    assert data['patient']["firstname"] == rdv.patient.details.firstname
-    assert data['patient']["lastname"] == rdv.patient.details.lastname
+    assert data['patient']["firstname"] == rdv.patient.get_doctor_details(doctor).firstname
+    assert data['patient']["lastname"] == rdv.patient.get_doctor_details(doctor).lastname
     assert data["takeBy"] == rdv.take_by.value
     assert data["comment"] == rdv.comment
     assert data["confirm"] == rdv.confirm

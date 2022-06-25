@@ -11,10 +11,6 @@ from app.modules.user.patient.events import PatientCreated
 def send_activated_patient_mail(e: PatientActivated):
     patient = e.patient
     email_service.send(to=patient.email, template='activated_patient_email.html', data={
-        "doctor": {
-            "firstname": patient.details.doctor.firstname,
-            "lastname": patient.details.doctor.lastname,
-        },
         "patient": {
             "firstname": patient.firstname,
             "lastname": patient.lastname
@@ -42,4 +38,4 @@ def send_created_patient_mail(e: PatientCreated):
 
 @event_bus.async_handler(PatientRegistered)
 async def notification_patient_registered(e: PatientRegistered):
-    await sio.emit("new_patient", jsonable_encoder(PatientOutput.serialize(e.patient)), room=e.doctor.id)
+    await sio.emit("new_patient", jsonable_encoder(PatientOutput.serialize(e.patient, doctor=e.doctor)), room=e.doctor.id)

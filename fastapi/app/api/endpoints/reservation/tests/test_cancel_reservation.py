@@ -33,8 +33,9 @@ def test_rdv_not_exist(auth_client):
 
 
 def test_cancel_rdv(auth_client, db: DBTest):
-    patient = PatientFactory()
-    rdv = RdvFactory(confirm=True, patient=patient,
+    doctor = DoctorFactory()
+    patient = PatientFactory(details__doctor=doctor)
+    rdv = RdvFactory(confirm=True, patient=patient, doctor=doctor,
                      period__start=datetime.now(tz=timezone.utc) + timedelta(days=2,
                                                                              minutes=1))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation",
@@ -47,9 +48,10 @@ def test_cancel_rdv(auth_client, db: DBTest):
 
 
 def test_cancel_mail(auth_client, mocker: MockerFixture):
-    patient = PatientFactory()
+    doctor = DoctorFactory()
+    patient = PatientFactory(details__doctor=doctor)
     send = mocker.patch.object(email_service, "send")
-    rdv = RdvFactory(patient=patient, confirm=True,
+    rdv = RdvFactory(patient=patient, doctor=doctor, confirm=True,
                      period__start=datetime.now(tz=timezone.utc) + timedelta(weeks=1))
     reason = "empéchement"
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
@@ -68,9 +70,10 @@ def test_cancel_mail(auth_client, mocker: MockerFixture):
 
 
 def test_not_send_mail_rdv_not_confirmed(auth_client, mocker: MockerFixture):
-    patient = PatientFactory()
+    doctor = DoctorFactory()
+    patient = PatientFactory(details__doctor=doctor)
     send = mocker.patch.object(email_service, "send")
-    rdv = RdvFactory(patient=patient, confirm=False,
+    rdv = RdvFactory(patient=patient, doctor=doctor, confirm=False,
                      period__start=datetime.now(tz=timezone.utc) + timedelta(weeks=1))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
                                       , json={
@@ -94,8 +97,9 @@ def test_too_late_cancel(auth_client):
 
 
 def test_can_cancel_late_if_not_confirmed(auth_client):
-    patient = PatientFactory()
-    rdv = RdvFactory(patient=patient, confirm=False,
+    doctor = DoctorFactory()
+    patient = PatientFactory(details__doctor=doctor)
+    rdv = RdvFactory(patient=patient, doctor=doctor, confirm=False,
                      period__start=datetime.now(tz=timezone.utc) + timedelta(days=1, hours=23))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
                                       , json={
@@ -105,8 +109,9 @@ def test_can_cancel_late_if_not_confirmed(auth_client):
 
 
 def test_cancel_reservation_notification(auth_client, mocker: MockerFixture):
-    patient = PatientFactory()
-    rdv = RdvFactory(patient=patient)
+    doctor = DoctorFactory()
+    patient = PatientFactory(details__doctor=doctor)
+    rdv = RdvFactory(patient=patient, doctor=doctor)
     emit = mocker.patch.object(sio, "emit")
     reason = "empéchement"
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)
@@ -122,8 +127,8 @@ def test_cancel_reservation_notification(auth_client, mocker: MockerFixture):
         "comment": "",
         "patient": {
             "id": patient.id,
-            "firstname": patient.details.firstname,
-            "lastname": patient.details.lastname
+            "firstname": patient.details[0].firstname,
+            "lastname": patient.details[0].lastname
         },
         "reason": reason
     }

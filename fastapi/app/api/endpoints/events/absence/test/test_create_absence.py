@@ -58,7 +58,7 @@ def test_overlap_rdv(auth_client):
         end=datetime(year=2021, month=1,
                      day=1, hour=10, minute=20)
     ),
-        patient__details__doctor=doctor
+        doctor=doctor
     )
     res = auth_client(doctor).post(fastapi.url_path_for("create_absence"), json={
         "start": str(datetime(2021, 1, 1, hour=9, minute=30)),

@@ -26,28 +26,29 @@ def insert_doctor(sqla_session: Session):
 
 
 @pytest.fixture
-def insert_rdv(sqla_session: Session):
+def insert_rdv(sqla_session: Session, insert_doctor, insert_patient, insert_details):
     start = datetime(day=1, month=10, year=2020, hour=9)
     end = datetime(day=1, month=10, year=2020, hour=10)
     sqla_session.execute("INSERT INTO rendez_vous (id, debut, fin, commentaire, confirme, "
-                         "pris_par, patient_id) VALUES "
-                         f"(1,'{start}', '{end}', 'a comment',True, 'Doctor', 2)")
+                         "pris_par, patient_id, doctor_id) VALUES "
+                         f"(1,'{start}', '{end}', 'a comment',True, 'Doctor', {insert_patient},"
+                         f"{insert_doctor})")
     return {'start': start, 'end': end}
 
 
 @pytest.fixture
-def insert_absence(sqla_session: Session):
+def insert_absence(sqla_session: Session, insert_doctor):
     start = datetime(day=1, month=10, year=2020, hour=9)
     end = datetime(day=1, month=10, year=2020, hour=10)
     sqla_session.execute("INSERT INTO absence (id, debut, fin, raison, doctor_id) VALUES "
-                         f"(1,'{start}', '{end}', 'raison', 1)")
+                         f"(1,'{start}', '{end}', 'raison', {insert_doctor})")
     return {'start': start, 'end': end}
 
 
 @pytest.fixture
-def insert_details(sqla_session: Session):
+def insert_details(sqla_session: Session, insert_doctor, insert_patient):
     sqla_session.execute("INSERT INTO patient_details (prenom, nom , rdv_duration, doctor_id, patient_id) VALUES"
-                         f"('Robert', 'Savate','1800000000', 1, 2)")
+                         f"('Robert', 'Savate','1800000000', {insert_doctor}, {insert_patient})")
 
 
 @pytest.fixture
@@ -66,7 +67,7 @@ def insert_setting(sqla_session: Session, insert_doctor, insert_schedule):
         insert_schedule(i)
     sqla_session.execute("INSERT INTO parametre (nb_semaine_ouverte_rdv, doctor_id, lundi_id,"
                          "mardi_id, mercredi_id, jeudi_id, vendredi_id, samedi_id) VALUES ("
-                         "3, 1, 1,2,3,4,5,6)")
+                         f"3, {insert_doctor}, 1,2,3,4,5,6)")
 
 @pytest.fixture
 def insert_mail(sqla_session: Session, insert_doctor, insert_patient):

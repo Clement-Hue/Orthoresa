@@ -36,7 +36,8 @@ def get_all_reservations(start: datetime = Query(None, description="Return absen
                  400: {"description": "If the reservation overlap another event"},
              })
 def make_reservation(data: ReservationInput, patient: Patient = Depends(get_user)):
-    rdv = service.take_rdv(patient=patient, start=data.start)
+    doctor = uow.doctor.get_by_pk(data.doctor)
+    rdv = service.take_rdv(patient=patient, doctor=doctor, start=data.start)
     return ReservationOutput.serialize(rdv)
 
 
@@ -56,12 +57,13 @@ def cancel_reservation(reservation_id: int, data: CancelReservationInput):
     service.cancel_rdv(rdv, reason=data.reason)
 
 
-@router.get("/schedules", dependencies=[Depends(AuthRoute(Patient))], response_model=List[datetime],
+@router.get("/schedules/{doctor_id}", dependencies=[Depends(AuthRoute(Patient))], response_model=List[datetime],
             description="Get list of schedule of the patient's doctor to be able to make "
                         "reservation afterwards. This endpoint is available for an "
                         "<code>authenticated:patient</code>",
             responses={
                 403: {"description": "If not a patient"},
             })
-def get_schedules(patient: Patient = Depends(get_user)):
-    return service.get_schedules(patient=patient, doctor=patient.details.doctor)
+def get_schedules(doctor_id: int,patient: Patient = Depends(get_user)):
+    doctor = uow.doctor.get_by_pk(doctor_id)
+    return service.get_schedules(patient=patient, doctor=doctor)

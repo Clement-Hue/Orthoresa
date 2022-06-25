@@ -25,9 +25,9 @@ def test_register_patient(client, db: DBTest):
     assert pat.phone_number == ""
     assert pat.email == "pierre@hotmail.fr"
     assert pat.verify_password("Password123!")
-    assert pat.details.doctor.id == doctor.id
+    assert pat.details[0].doctor.id == doctor.id
     assert pat.subscription_date == datetime(2021, 1, 1, tzinfo=timezone.utc)
-    assert pat.details.rdv_duration == timedelta(minutes=30)
+    assert pat.details[0].rdv_duration == timedelta(minutes=30)
     assert pat.is_active is False
 
 
@@ -61,14 +61,13 @@ def test_register_patient_response(client, db: DBTest):
     pat: Patient = db.get_last(Patient)
     data = res.json()
     assert res.status_code == 201
-    assert len(data) == 7
+    assert len(data) == 6
     assert data["lastname"] == "Pierre"
     assert data["firstname"] == "Emmanuel"
     assert data["phoneNumber"] == ""
     assert data["email"] == "pierre@hotmail.fr"
     assert data["isActive"] == False
     assert data["id"] == pat.id
-    assert data["rdvDuration"] == 1800
 
 
 def test_unknown_doctor(client):

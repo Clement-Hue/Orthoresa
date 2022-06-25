@@ -56,7 +56,7 @@ def create_rendez_vous(data: RendezVousInput, doctor: Doctor = Depends(get_user)
     patient = uow.patient.get_by_pk(data.pop("patient"))
     if not doctor.own_patient(patient):
         raise Forbidden(type="not_owner.patient")
-    rdv = service.create_rdv(**data, patient=patient)
+    rdv = service.create_rdv(**data, patient=patient, doctor=doctor)
     return RendezVousOutput.serialize(rdv)
 
 
