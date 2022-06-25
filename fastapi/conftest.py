@@ -15,7 +15,7 @@ from app.persistences import sqla
 
 from app.persistences.orm import metadata
 from app.persistences.orm.factories import DetailsFactory, PatientFactory, RdvFactory, AbsenceFactory, DoctorFactory, \
-    ScheduleFactory, SettingFactory, UserFactory
+    ScheduleFactory, SettingFactory, UserFactory, MailFactory
 from settings import settings
 
 
@@ -58,7 +58,7 @@ def db_url():
 def factories():
     return [
         PatientFactory, DoctorFactory, DetailsFactory, RdvFactory, AbsenceFactory,
-        SettingFactory, ScheduleFactory, UserFactory
+        SettingFactory, ScheduleFactory, UserFactory, MailFactory
     ]
 
 
