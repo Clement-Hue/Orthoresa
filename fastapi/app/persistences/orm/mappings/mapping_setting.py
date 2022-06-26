@@ -39,12 +39,12 @@ mapper_registry.map_imperatively(Schedule, schedule_table, properties={
 
 mapper_registry.map_imperatively(Setting, setting_table, properties={
     'nb_open_week': setting_table.c.nb_semaine_ouverte_rdv,
-    'monday': relationship(Schedule, foreign_keys=setting_table.c.lundi_id),
-    'tuesday': relationship(Schedule, foreign_keys=setting_table.c.mardi_id),
-    'wednesday': relationship(Schedule, foreign_keys=setting_table.c.mercredi_id),
-    'thursday': relationship(Schedule, foreign_keys=setting_table.c.jeudi_id),
-    'friday': relationship(Schedule, foreign_keys=setting_table.c.vendredi_id),
-    'saturday': relationship(Schedule, foreign_keys=setting_table.c.samedi_id),
+    'monday': relationship(Schedule, foreign_keys=setting_table.c.lundi_id, cascade="save-update,merge,delete"),
+    'tuesday': relationship(Schedule, foreign_keys=setting_table.c.mardi_id, cascade="save-update,merge,delete"),
+    'wednesday': relationship(Schedule, foreign_keys=setting_table.c.mercredi_id, cascade="save-update,merge,delete"),
+    'thursday': relationship(Schedule, foreign_keys=setting_table.c.jeudi_id, cascade="save-update,merge,delete"),
+    'friday': relationship(Schedule, foreign_keys=setting_table.c.vendredi_id, cascade="save-update,merge,delete"),
+    'saturday': relationship(Schedule, foreign_keys=setting_table.c.samedi_id, cascade="save-update,merge,delete"),
     'doctor': relationship(Doctor, back_populates='setting'),
     "days": composite(DaysSetting, "monday", "tuesday", "wednesday", "thursday", "friday",
                       "saturday")
