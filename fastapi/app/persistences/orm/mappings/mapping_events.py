@@ -30,7 +30,7 @@ rdv_table = Table(
     Column('confirme', Boolean(), nullable=False),
     Column('pris_par', Enum(UserType), nullable=False),
     Column('patient_id', ForeignKey('user.id')),
-    Column('doctor_id', ForeignKey('user.id')),
+    Column('doctor_id', ForeignKey('user.id'), nullable=False),
 )
 
 mapper_registry.map_imperatively(Absence, absence_table, properties={

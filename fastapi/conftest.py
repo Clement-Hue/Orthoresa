@@ -1,4 +1,7 @@
 import pytest
+import importlib, inspect
+
+from factory.alchemy import SQLAlchemyModelFactory
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import InternalError
@@ -56,10 +59,9 @@ def db_url():
 
 @pytest.fixture(scope="session")
 def factories():
-    return [
-        PatientFactory, DoctorFactory, DetailsFactory, RdvFactory, AbsenceFactory,
-        SettingFactory, ScheduleFactory, UserFactory, MailFactory
-    ]
+    return [cls for _, cls in inspect.getmembers(importlib.import_module("app.persistences.orm.factories"),
+                                                    inspect.isclass)
+            if issubclass(cls, SQLAlchemyModelFactory) and cls != SQLAlchemyModelFactory]
 
 
 @pytest.fixture(scope="session")
