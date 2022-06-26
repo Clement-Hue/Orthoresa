@@ -1,21 +1,8 @@
 import re
-from typing import List
-
-from pydantic import constr
-
-
-def optional(*fields):
-    def dec(target):
-        for field in fields:
-            target.__fields__[field].required = False
-        return target
-
-    return dec
 
 
 class PasswordError(ValueError):
     pass
-
 
 class Password(str):
     MIN_LENGTH = 6
@@ -57,7 +44,3 @@ class Password(str):
         return v
 
 
-def sort_by_type(attrs: List[str]):
-    attrs = "|".join(attrs)
-    regex = f"({attrs}).(asc|desc)"
-    return constr(regex=f"^{regex}(,{regex})*$")

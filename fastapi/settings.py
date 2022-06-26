@@ -35,6 +35,5 @@ class Settings(BaseSettings):
     CELERY_TASK_EAGER_PROPAGATES = False
 
 
-
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-settings = Settings(_env_file= os.path.join(ROOT_DIR,".env"))
+settings = Settings(_env_file=os.path.join(ROOT_DIR, ".env"))

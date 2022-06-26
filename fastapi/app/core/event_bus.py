@@ -2,7 +2,7 @@ from __future__ import annotations
 from contextvars import ContextVar
 import asyncio
 from dataclasses import dataclass
-from typing import Callable, Union, List, Any, Tuple
+from typing import Callable, List, Tuple
 
 _queue: ContextVar = ContextVar("event_queue", default=[])
 events = {}

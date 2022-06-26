@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime
 from importlib import import_module
+from typing import List
 
+from pydantic import constr
 from sqlalchemy.ext.mutable import MutableComposite
 
 from app.core import event_bus
@@ -53,5 +55,7 @@ class Composite(MutableComposite):
         self.changed()
 
 
-def date_to_int(date: datetime):
-    return int(date.timestamp())
+def sort_by_type(attrs: List[str]):
+    attrs = "|".join(attrs)
+    regex = f"({attrs}).(asc|desc)"
+    return constr(regex=f"^{regex}(,{regex})*$")

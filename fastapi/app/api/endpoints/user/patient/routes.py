@@ -7,7 +7,7 @@ from app.api.deps import get_user, AuthRoute
 from app.api.endpoints.user.patient.schemas import PatientOutput, PatientRegistrationInput, PatientCreationInput, \
     ChangePatientInfoInput
 from app.api.endpoints.user.schemas import UserOutput
-from app.api.validators import sort_by_type
+from app.core.utils import sort_by_type
 from app.core.exceptions import Forbidden, DontOwnPatient
 from app.core.unit_of_work import uow
 from app.modules.user.doctor.models import Doctor
