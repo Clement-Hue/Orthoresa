@@ -8,7 +8,8 @@ from app.api.endpoints.reservation.schemas import ReservationOutput, Reservation
 from app.core.exceptions import DontOwnDoctor
 from app.core.unit_of_work import uow
 from app.modules.user.patient.models import Patient
-from app.modules.events.rendez_vous import service
+from app.modules.events.rendez_vous import service as rdv_service
+from app.modules.user.doctor import service as doctor_service
 
 router = APIRouter()
 
@@ -40,7 +41,7 @@ def make_reservation(data: ReservationInput, patient: Patient = Depends(get_user
     doctor = uow.doctor.get_by_pk(data.doctor)
     if not patient.own_doctor(doctor):
         raise DontOwnDoctor()
-    rdv = service.take_rdv(patient=patient, doctor=doctor, start=data.start)
+    rdv = rdv_service.take_rdv(patient=patient, doctor=doctor, start=data.start)
     return ReservationOutput.serialize(rdv)
 
 
@@ -57,7 +58,7 @@ def make_reservation(data: ReservationInput, patient: Patient = Depends(get_user
                )
 def cancel_reservation(reservation_id: int, data: CancelReservationInput):
     rdv = uow.event.rendez_vous.get_by_pk(reservation_id)
-    service.cancel_rdv(rdv, reason=data.reason)
+    rdv_service.cancel_rdv(rdv, reason=data.reason)
 
 
 @router.get("/schedules/{doctor_id}", dependencies=[Depends(AuthRoute(Patient))], response_model=List[datetime],
@@ -71,4 +72,4 @@ def get_schedules(doctor_id: int,patient: Patient = Depends(get_user)):
     doctor = uow.doctor.get_by_pk(doctor_id)
     if not patient.own_doctor(doctor):
         raise DontOwnDoctor()
-    return service.get_schedules(patient=patient, doctor=doctor)
+    return doctor_service.get_schedules(patient=patient, doctor=doctor)
