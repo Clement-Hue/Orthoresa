@@ -1,6 +1,6 @@
 from app.core.exceptions import NotFoundRendezVous
 from .models import RendezVous
-from ..repository import BaseEventRepository
+from ..base_event_repository import BaseEventRepository
 
 
 class RendezVousRepository(BaseEventRepository):

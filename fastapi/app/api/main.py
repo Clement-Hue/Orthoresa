@@ -12,7 +12,6 @@ from app.api.routes import router
 from app.core.exceptions import ApplicationException
 from settings import settings
 
-
 def create_app():
     fastapi = FastAPI(title=settings.PROJECT_NAME, description="Private api of Orthoresa",
                       version="1.0",

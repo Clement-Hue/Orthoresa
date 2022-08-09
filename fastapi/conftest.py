@@ -17,8 +17,6 @@ from app.modules.user.models import User
 from app.persistences import sqla
 
 from app.persistences.orm import metadata
-from app.persistences.orm.factories import DetailsFactory, PatientFactory, RdvFactory, AbsenceFactory, DoctorFactory, \
-    ScheduleFactory, SettingFactory, UserFactory, MailFactory
 from settings import settings
 
 

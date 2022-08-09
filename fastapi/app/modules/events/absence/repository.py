@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from app.core.exceptions import NotFoundAbsence
 from .models import Absence
-from app.modules.events.repository import BaseEventRepository
+from ..base_event_repository import BaseEventRepository
 
 
 class AbsenceRepository(BaseEventRepository):

@@ -105,7 +105,7 @@ async def publish_events():
 
 def event(target):
     """
-    Decorator to register an event
+    Decorator to register an event and transform it as dataclass
     """
     events[target] = {}
     return dataclass(target)

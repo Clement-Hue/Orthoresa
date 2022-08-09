@@ -1,7 +1,9 @@
+import os
+import importlib.util
+import sys
 from contextlib import asynccontextmanager, contextmanager
 from importlib import import_module
-from typing import List
-
+from typing import List, Union, Tuple
 from pydantic import constr
 from sqlalchemy.ext.mutable import MutableComposite
 
@@ -47,6 +49,17 @@ def dyanmic_loader(module_path):
     module = import_module(module)
     return getattr(module, class_name)
 
+
+def load_modules(end_with: Union[Tuple, str]):
+    for root, dirs, files in os.walk("app"):
+        for file in files:
+            if file.endswith(end_with):
+                path = os.path.join(root, file)
+                module_name = os.path.splitext(path.replace(os.sep, "."))[0]
+                spec = importlib.util.spec_from_file_location(module_name, path)
+                module = importlib.util.module_from_spec(spec)
+                sys.modules[module_name] = module
+                spec.loader.exec_module(module)
 
 class Composite(MutableComposite):
     def __setattr__(self, key, value):
