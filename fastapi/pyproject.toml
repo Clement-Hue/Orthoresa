@@ -1,0 +1,29 @@
+[tool.poetry]
+name = "orthoresa"
+version = "1.0.0"
+description = "Site de gestion de rendez-vous avec patients réguliers"
+authors = ["Clement_Hue <clementhue@hotmail.fr>"]
+
+[tool.poetry.dependencies]
+python = ">=3.10"
+PyMySQL = "^1.0.2"
+fast-alchemy = {git = "git@github.com:Chaisenbois/fast-alchemy.git", branch = "master"}
+passlib = "^1.7.4"
+python-socketio = "^5.7.1"
+Babel = "^2.10.3"
+celery = "^5.2.7"
+pydantic = {extras = ["email"], version = "^1.9.1"}
+itsdangerous = "^2.1.2"
+redis = "^4.3.4"
+uvicorn = "^0.18.2"
+pydantic-i18n = "^0.2.3"
+
+[tool.poetry.dev-dependencies]
+pytest-watch = "^4.2.0"
+pytest = "^7.1.2"
+pytest-asyncio = "^0.19.0"
+
+
+[build-system]
+requires = ["poetry-core>=1.1.14"]
+build-backend = "poetry.core.masonry.api"

@@ -1,6 +1,4 @@
 import os
-import importlib.util
-import sys
 from contextlib import asynccontextmanager, contextmanager
 from importlib import import_module
 from typing import List, Union, Tuple
@@ -41,7 +39,7 @@ async def context_initializer():
         event_bus.clear_queue()  # optional but to be sure
 
 
-def dyanmic_loader(module_path):
+def dynamic_loader(module_path):
     """
     Load class, function or variable dynamically from a module thanks to the path pass as parameter
     """
@@ -56,10 +54,15 @@ def load_modules(end_with: Union[Tuple, str]):
             if file.endswith(end_with):
                 path = os.path.join(root, file)
                 module_name = os.path.splitext(path.replace(os.sep, "."))[0]
+                import_module(module_name)
+                """
+                path = os.path.join(root, file)
+                module_name = os.path.splitext(path.replace(os.sep, "."))[0]
                 spec = importlib.util.spec_from_file_location(module_name, path)
                 module = importlib.util.module_from_spec(spec)
                 sys.modules[module_name] = module
                 spec.loader.exec_module(module)
+                """
 
 class Composite(MutableComposite):
     def __setattr__(self, key, value):

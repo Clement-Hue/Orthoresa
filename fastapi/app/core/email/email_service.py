@@ -9,7 +9,7 @@ from datetime import datetime
 from jinja2 import Environment, select_autoescape, PackageLoader, Template
 from app.celery import app as celery
 from app.core.unit_of_work import uow
-from app.core.utils import dyanmic_loader, db_context_session
+from app.core.utils import dynamic_loader, db_context_session
 from email.message import EmailMessage
 
 from app.modules.mail.models import Mail
@@ -97,7 +97,7 @@ def _create_email_message(subject, html, to):
 
 @celery.task(autoretry_for=(SMTPException,))
 def _send_mail_task(to: str, subject: str, html: str):
-    Backend = dyanmic_loader(settings.EMAIL_BACKEND)
+    Backend = dynamic_loader(settings.EMAIL_BACKEND)
     with Backend(host=settings.EMAIL_HOST, port=settings.EMAIL_PORT, user=settings.EMAIL_HOST_USER,
                  password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS) as server:
         msg = _create_email_message(subject=subject, html=html, to=to)
@@ -105,7 +105,7 @@ def _send_mail_task(to: str, subject: str, html: str):
 
 @celery.task(autoretry_for=(SMTPException,))
 def _send_mail_and_save_task(to: str, subject: str, html: str, from_user_id: int = None, to_user_id: int = None):
-    Backend = dyanmic_loader(settings.EMAIL_BACKEND)
+    Backend = dynamic_loader(settings.EMAIL_BACKEND)
     with Backend(host=settings.EMAIL_HOST, port=settings.EMAIL_PORT, user=settings.EMAIL_HOST_USER,
                  password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS) as server:
         msg = _create_email_message(subject=subject, html=html, to=to)
