@@ -6,7 +6,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import InternalError
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy_utils import drop_database, database_exists, create_database
+from sqlalchemy_utils import database_exists, drop_database, create_database
 
 from starlette.testclient import TestClient
 
@@ -18,7 +18,6 @@ from app.persistences import sqla
 
 from app.persistences.orm import metadata
 from settings import settings
-
 
 @pytest.fixture()
 def db(sqla_session):
