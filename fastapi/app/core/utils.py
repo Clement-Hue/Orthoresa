@@ -5,7 +5,6 @@ from typing import List, Union, Tuple
 from pydantic import constr
 from sqlalchemy.ext.mutable import MutableComposite
 
-from app.core import event_bus
 from app.core.exceptions import RequestError
 from app.persistences.sqla import db
 
@@ -28,15 +27,12 @@ async def context_initializer():
     token = None
     try:
         token = db.init_session()
-        event_bus.init_queue()
         yield
         db.session.commit()
-        await event_bus.publish_events()
     except RequestError:
         pass
     finally:
         db.close_session(token)
-        event_bus.clear_queue()  # optional but to be sure
 
 
 def dynamic_loader(module_path):

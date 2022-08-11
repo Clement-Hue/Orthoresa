@@ -1,11 +1,11 @@
 from datetime import datetime, timezone, timedelta
 from typing import List
 
+from fast_alchemy.event_bus import local_event_bus
 from fastapi.encoders import jsonable_encoder
 
 from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput, CancelledRendezVousOutput
 from app.api.sockets import sio
-from app.core import event_bus
 from app.core.email import email_service
 from app.core.unit_of_work import uow
 from app.modules.events.rendez_vous.events import RdvConfirmed, ConfirmedRdvChanged, RdvDeleted, RdvTaken, \
@@ -14,7 +14,7 @@ from app.celery import app as celery
 from app.modules.events.rendez_vous.models import RendezVous
 
 
-@event_bus.async_handler(RdvConfirmed)
+@local_event_bus.async_handler(RdvConfirmed)
 def send_confirmed_rdv_mail(e: RdvConfirmed):
     patient = e.rdv.patient
     doctor = e.rdv.doctor
@@ -26,7 +26,7 @@ def send_confirmed_rdv_mail(e: RdvConfirmed):
                        })
 
 
-@event_bus.async_handler(ConfirmedRdvChanged)
+@local_event_bus.async_handler(ConfirmedRdvChanged)
 def send_start_changed_confirmed_rdv_mail(e: ConfirmedRdvChanged):
     patient = e.rdv.patient
     doctor = e.rdv.doctor
@@ -43,7 +43,7 @@ def send_start_changed_confirmed_rdv_mail(e: ConfirmedRdvChanged):
     })
 
 
-@event_bus.async_handler(RdvDeleted)
+@local_event_bus.async_handler(RdvDeleted)
 def send_deleted_rdv_mail(e: RdvDeleted):
     if e.rdv.confirm is True:
         email_service.send_and_save(from_user=e.doctor, to_user=e.patient, template="deleted_rdv_email.html", data={
@@ -59,7 +59,7 @@ def send_deleted_rdv_mail(e: RdvDeleted):
         })
 
 
-@event_bus.async_handler(RdvCancelled)
+@local_event_bus.async_handler(RdvCancelled)
 def send_rdv_cancelled_mail(e: RdvCancelled):
     if e.rdv.confirm is True:
         email_service.send(to=e.doctor.email, template="cancelled_rdv_email.html", data={
@@ -72,12 +72,12 @@ def send_rdv_cancelled_mail(e: RdvCancelled):
         })
 
 
-@event_bus.async_handler(RdvTaken)
+@local_event_bus.async_handler(RdvTaken)
 async def notification_rdv_taken(e: RdvTaken):
     await sio.emit("new_rdv", jsonable_encoder(RendezVousOutput.serialize(e.rdv)), room=e.doctor.id)
 
 
-@event_bus.async_handler(RdvCancelled)
+@local_event_bus.async_handler(RdvCancelled)
 async def notification_rdv_cancelled(e: RdvCancelled):
     data = CancelledRendezVousOutput.serialize(e.rdv)
     data.reason = e.reason

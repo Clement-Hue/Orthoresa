@@ -1,6 +1,7 @@
 from datetime import timedelta
 
-from app.core import event_bus
+from fast_alchemy.event_bus import emit
+
 from app.core.unit_of_work import uow
 from app.modules.user import password_service
 from app.modules.user.patient.events import PatientCreated, PatientRegistered
@@ -17,7 +18,7 @@ def register_patient(doctor: Doctor, firstname: str, lastname: str, phone_number
                              phone_number=phone_number, doctor=doctor)
     patient.set_password(password)
     uow.add(patient)
-    event_bus.emit(PatientRegistered(patient=patient, doctor=doctor))
+    emit(PatientRegistered(patient=patient, doctor=doctor))
     return patient
 
 
@@ -28,7 +29,7 @@ def create_patient(doctor: Doctor, firstname: str, lastname: str, email: str, ph
     password = password_service.generate_password()
     patient.set_password(password)
     uow.add(patient)
-    event_bus.emit(PatientCreated(patient=patient, doctor=doctor, password=password))
+    emit(PatientCreated(patient=patient, doctor=doctor, password=password))
     return patient
 
 

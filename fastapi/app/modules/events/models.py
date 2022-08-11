@@ -3,9 +3,9 @@ from copy import copy
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from fast_alchemy.event_bus import emit
 from sqlalchemy.ext.hybrid import hybrid_property
 
-from app.core import event_bus
 from app.modules.events.events import PeriodChanged
 from app.modules.user.doctor.models import Doctor
 
@@ -39,7 +39,7 @@ class Event(ABC):
     @period.setter
     def period(self, period):
         if self.period != period:
-            event_bus.emit(PeriodChanged(event=self, period=period))
+            emit(PeriodChanged(event=self, period=period))
         self._period = period
 
     def renew(self, times: int):

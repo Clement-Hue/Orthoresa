@@ -3,10 +3,10 @@ from __future__ import annotations
 from enum import Enum
 from typing import TYPE_CHECKING
 
+from fast_alchemy.event_bus import emit
 from sqlalchemy.ext.hybrid import hybrid_property
 
 from datetime import datetime, timezone
-from app.core import event_bus
 from app.core.exceptions import AlreadyActivated
 from app.modules.user.password_service import pwd_context
 from app.modules.user.events import EmailChanged
@@ -40,7 +40,7 @@ class User:
     @email.setter
     def email(self, email):
         if email != self.email:
-            event_bus.emit(EmailChanged(email=email))
+            emit(EmailChanged(email=email))
         self._email = email
 
     @hybrid_property

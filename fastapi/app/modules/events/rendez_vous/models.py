@@ -1,6 +1,6 @@
+from fast_alchemy.event_bus import emit
 from sqlalchemy.ext.hybrid import hybrid_property
 
-from app.core import event_bus
 from app.core.exceptions import UnconfirmedRdv
 from app.modules.events.rendez_vous.events import RdvConfirmed
 from app.modules.events.models import Event
@@ -26,7 +26,7 @@ class RendezVous(Event):
         if self.confirm and not confirm:
             raise UnconfirmedRdv()
         if not self.confirm and confirm:
-            event_bus.emit(RdvConfirmed(rdv=self))
+            emit(RdvConfirmed(rdv=self))
         self._confirm = confirm
 
     def __copy__(self):

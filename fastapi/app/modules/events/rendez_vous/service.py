@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
-from app.core import event_bus
+from fast_alchemy.event_bus import emit
+
 from app.core.exceptions import TooLateCancellation
 from app.core.unit_of_work import uow
 from app.modules.events.models import Period
@@ -25,7 +26,7 @@ def create_rdv(patient: Patient, doctor: Doctor, start: datetime, end: datetime,
 def update_rdv(rdv: RendezVous, start: datetime, end: datetime, comment: str,
                confirm: bool, reason: str):
     if rdv.confirm and rdv.period.start != start:
-        event_bus.emit(ConfirmedRdvChanged(rdv=rdv, reason=reason,
+        emit(ConfirmedRdvChanged(rdv=rdv, reason=reason,
                                            new_start=start,
                                            old_start=rdv.period.start))
     rdv.period = Period(start=start, end=end)
@@ -38,7 +39,7 @@ def delete_rdv(rdv: RendezVous, reason: str):
     A doctor delete a rendez-vous
     """
     uow.delete(rdv)
-    event_bus.emit(RdvDeleted(doctor=rdv.doctor, patient=rdv.patient, reason=reason, rdv=rdv))
+    emit(RdvDeleted(doctor=rdv.doctor, patient=rdv.patient, reason=reason, rdv=rdv))
 
 
 def take_rdv(patient: Patient, doctor: Doctor, start: datetime):
@@ -49,7 +50,7 @@ def take_rdv(patient: Patient, doctor: Doctor, start: datetime):
                      confirm=False, patient=patient, comment="", take_by=UserType.Patient,
                      doctor=doctor)
     uow.add(rdv)
-    event_bus.emit(RdvTaken(rdv=rdv, doctor=doctor))
+    emit(RdvTaken(rdv=rdv, doctor=doctor))
     return rdv
 
 
@@ -60,7 +61,7 @@ def cancel_rdv(rdv: RendezVous, reason: str):
     if rdv.confirm is True and (datetime.now(tz=timezone.utc) + timedelta(days=2)) > rdv.period.start:
         raise TooLateCancellation()
     uow.delete(rdv)
-    event_bus.emit(RdvCancelled(patient=rdv.patient, doctor=rdv.doctor, rdv=rdv, reason=reason))
+    emit(RdvCancelled(patient=rdv.patient, doctor=rdv.doctor, rdv=rdv, reason=reason))
 
 
 def renew_rdv(rdv: RendezVous, times: int):

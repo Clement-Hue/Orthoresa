@@ -1,8 +1,8 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from datetime import datetime
+from dataclasses import dataclass
 
-from app.core.event_bus import event
 
 if TYPE_CHECKING:
     from app.modules.user.doctor.models import Doctor
@@ -10,12 +10,12 @@ if TYPE_CHECKING:
     from app.modules.events.rendez_vous.models import RendezVous
 
 
-@event
+@dataclass
 class RdvConfirmed:
     rdv: RendezVous
 
 
-@event
+@dataclass
 class ConfirmedRdvChanged:
     rdv: RendezVous
     reason: str
@@ -23,7 +23,7 @@ class ConfirmedRdvChanged:
     old_start: datetime
 
 
-@event
+@dataclass
 class RdvDeleted:
     doctor: Doctor
     patient: Patient
@@ -31,13 +31,13 @@ class RdvDeleted:
     reason: str
 
 
-@event
+@dataclass
 class RdvTaken:
     rdv: RendezVous
     doctor: Doctor
 
 
-@event
+@dataclass
 class RdvCancelled:
     rdv: RendezVous
     doctor: Doctor

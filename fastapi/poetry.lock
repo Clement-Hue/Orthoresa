@@ -307,7 +307,7 @@ SQLAlchemy-Utils = "^0.38.3"
 type = "git"
 url = "git@github.com:Chaisenbois/fast-alchemy.git"
 reference = "master"
-resolved_reference = "cf04381a6a430c76696c75851a153ebb101532ed"
+resolved_reference = "c1d35e47777266b53845819d739fd2540f24c3c7"
 
 [[package]]
 name = "fastapi"

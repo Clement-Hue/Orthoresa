@@ -1,13 +1,13 @@
+from fast_alchemy.event_bus import local_event_bus
 from fastapi.encoders import jsonable_encoder
 from app.api.endpoints.user.patient.schemas import PatientOutput
 from app.api.sockets import sio
-from app.core import event_bus
 from app.core.email import email_service
 from app.modules.user.patient.events import PatientActivated, PatientRegistered
 from app.modules.user.patient.events import PatientCreated
 
 
-@event_bus.async_handler(PatientActivated)
+@local_event_bus.async_handler(PatientActivated)
 def send_activated_patient_mail(e: PatientActivated):
     patient = e.patient
     email_service.send(to=patient.email, template='activated_patient_email.html', data={
@@ -18,7 +18,7 @@ def send_activated_patient_mail(e: PatientActivated):
     })
 
 
-@event_bus.async_handler(PatientCreated)
+@local_event_bus.async_handler(PatientCreated)
 def send_created_patient_mail(e: PatientCreated):
     patient = e.patient
     doctor = e.doctor
@@ -36,6 +36,6 @@ def send_created_patient_mail(e: PatientCreated):
     })
 
 
-@event_bus.async_handler(PatientRegistered)
+@local_event_bus.async_handler(PatientRegistered)
 async def notification_patient_registered(e: PatientRegistered):
     await sio.emit("new_patient", jsonable_encoder(PatientOutput.serialize(e.patient, doctor=e.doctor)), room=e.doctor.id)

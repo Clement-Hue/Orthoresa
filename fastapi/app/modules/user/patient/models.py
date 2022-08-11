@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import timedelta, datetime, timezone
 from typing import List, TYPE_CHECKING
 
+from fast_alchemy.event_bus import emit
 from sqlalchemy.ext.hybrid import hybrid_property
 
-from app.core import event_bus
 from app.modules.user.doctor.models import Doctor
 from app.modules.user.models import User
 from app.modules.user.patient.events import PatientActivated
@@ -22,7 +22,7 @@ class Patient(User):
 
     def activate(self):
         super().activate()
-        event_bus.emit(PatientActivated(patient=self))
+        emit(PatientActivated(patient=self))
 
     def get_doctor_details(self, doctor: Doctor):
         return next((detail for detail in self.details if detail.doctor == doctor), None)

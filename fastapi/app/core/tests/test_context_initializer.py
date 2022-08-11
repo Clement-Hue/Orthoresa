@@ -1,7 +1,7 @@
+"""
 from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
-from app.core import event_bus
 
 from app.core.exceptions import ApplicationException
 from app.core.test_utils import custom_route
@@ -44,3 +44,5 @@ def test_publish_event_not_called_if_error_status(client, mocker: MockerFixture)
     with custom_route("/test", route, methods=["GET"], name="test_route"):
         client.get(fastapi.url_path_for("test_route"))
         publish_event.assert_not_called()
+"""
+

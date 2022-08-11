@@ -1,3 +1,5 @@
+from fast_alchemy.event_bus import local_event_bus
+from fast_alchemy.event_bus.middleware import EventBusMiddleware
 from fastapi import FastAPI
 import socketio
 from starlette.middleware.cors import CORSMiddleware
@@ -47,9 +49,10 @@ def create_app():
     fastapi.include_router(router, responses={422: {"model": InvalidRequest}})
     fastapi.add_exception_handler(RequestValidationError, request_validation_handler)
     fastapi.add_exception_handler(ApplicationException, application_exception_handler)
-    fastapi.add_middleware(BaseHTTPMiddleware, dispatch=open_connexion)
     fastapi.add_middleware(CORSMiddleware, allow_origins=settings.CORS_ORIGIN,
                            allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+    fastapi.add_middleware(EventBusMiddleware, handlers=[local_event_bus])
+    fastapi.add_middleware(BaseHTTPMiddleware, dispatch=open_connexion)
     fastapi.mount("/sio", socketio.ASGIApp(sio))
     return fastapi
 

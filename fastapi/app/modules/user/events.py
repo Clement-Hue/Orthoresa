@@ -1,6 +1,5 @@
-from app.core.event_bus import event
+from dataclasses import dataclass
 
-
-@event
+@dataclass
 class EmailChanged:
     email: str
