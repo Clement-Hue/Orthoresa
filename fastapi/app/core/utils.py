@@ -5,6 +5,7 @@ from typing import List, Union, Tuple
 from pydantic import constr
 from sqlalchemy.ext.mutable import MutableComposite
 
+from settings import settings
 from app.core.exceptions import RequestError
 from app.persistences.sqla import db
 
@@ -24,15 +25,11 @@ async def context_initializer():
     """
     Initialize the session and the queue of events and close them at the end
     """
-    token = None
     try:
-        token = db.init_session()
         yield
         db.session.commit()
     except RequestError:
         pass
-    finally:
-        db.close_session(token)
 
 
 def dynamic_loader(module_path):
@@ -44,21 +41,6 @@ def dynamic_loader(module_path):
     return getattr(module, class_name)
 
 
-def load_modules(end_with: Union[Tuple, str]):
-    for root, dirs, files in os.walk("app"):
-        for file in files:
-            if file.endswith(end_with):
-                path = os.path.join(root, file)
-                module_name = os.path.splitext(path.replace(os.sep, "."))[0]
-                import_module(module_name)
-                """
-                path = os.path.join(root, file)
-                module_name = os.path.splitext(path.replace(os.sep, "."))[0]
-                spec = importlib.util.spec_from_file_location(module_name, path)
-                module = importlib.util.module_from_spec(spec)
-                sys.modules[module_name] = module
-                spec.loader.exec_module(module)
-                """
 
 class Composite(MutableComposite):
     def __setattr__(self, key, value):

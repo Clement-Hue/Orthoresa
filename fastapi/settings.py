@@ -7,6 +7,7 @@ from pydantic.schema import timedelta
 
 
 class Settings(BaseSettings):
+    ROOT_DIR = os.path.dirname(os.path.abspath(__file__))  # This is your Project Root
     PROJECT_NAME: str = 'Orthoresa'
     DOMAIN: str = "orthoresa.fr"
     PROTOCOL: str = "https"

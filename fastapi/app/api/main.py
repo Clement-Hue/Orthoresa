@@ -9,7 +9,8 @@ from fastapi.exceptions import RequestValidationError
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api.endpoints.schemas import InvalidRequest
-from app.api.middlewares import application_exception_handler, request_validation_handler, open_connexion
+from app.api.middlewares import application_exception_handler, request_validation_handler, request_autocommit, \
+    db_session_ctx
 from app.api.routes import router
 from app.core.exceptions import ApplicationException
 from settings import settings
@@ -49,10 +50,11 @@ def create_app():
     fastapi.include_router(router, responses={422: {"model": InvalidRequest}})
     fastapi.add_exception_handler(RequestValidationError, request_validation_handler)
     fastapi.add_exception_handler(ApplicationException, application_exception_handler)
+    fastapi.add_middleware(BaseHTTPMiddleware, dispatch=request_autocommit)
+    fastapi.add_middleware(EventBusMiddleware, buses=[local_event_bus])
+    fastapi.add_middleware(BaseHTTPMiddleware, dispatch=db_session_ctx)
     fastapi.add_middleware(CORSMiddleware, allow_origins=settings.CORS_ORIGIN,
                            allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
-    fastapi.add_middleware(EventBusMiddleware, handlers=[local_event_bus])
-    fastapi.add_middleware(BaseHTTPMiddleware, dispatch=open_connexion)
     fastapi.mount("/sio", socketio.ASGIApp(sio))
     return fastapi
 
