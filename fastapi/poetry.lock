@@ -303,7 +303,7 @@ python-dateutil = ">=2.4"
 
 [[package]]
 name = "fast-alchemy"
-version = "0.3.0"
+version = "0.3.2"
 description = "Framework for Orthoresa"
 category = "main"
 optional = false
@@ -326,7 +326,7 @@ SQLAlchemy-Utils = "^0.38.3"
 type = "git"
 url = "git@github.com:Chaisenbois/fast-alchemy.git"
 reference = "master"
-resolved_reference = "d9e4db7b174778c4a19747d1b630c63882b1a7a0"
+resolved_reference = "f596332da0507c0b1f5dfcb72cbd53c47b0af496"
 
 [[package]]
 name = "fastapi"

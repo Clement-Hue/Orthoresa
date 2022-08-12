@@ -6,17 +6,13 @@ from pydantic import constr
 from sqlalchemy.ext.mutable import MutableComposite
 
 from app.core.exceptions import RequestError
-from app.persistences.sqla import db
+from fast_alchemy.persistence.database import db
 
 @contextmanager
 def db_context_session():
-    token = None
-    try:
-        token = db.init_session()
+    with db.session_ctx():
         yield
         db.session.commit()
-    finally:
-        db.close_session(token)
 
 
 @asynccontextmanager

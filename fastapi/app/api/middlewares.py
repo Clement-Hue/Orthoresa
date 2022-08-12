@@ -7,7 +7,6 @@ from starlette.responses import JSONResponse
 
 from app.core.exceptions import ApplicationException, RequestError
 from app.core.utils import context_initializer
-from app.persistences.sqla import db
 from settings import settings
 
 translations = {
@@ -35,15 +34,6 @@ async def request_validation_handler(request, exc: RequestValidationError):
             "type": err["type"]
         })
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=res)
-
-async def db_session_ctx(request: Request, call_next: RequestResponseEndpoint):
-    token = None
-    try:
-        token = db.init_session()
-        response = await call_next(request)
-        return response
-    finally:
-        db.close_session(token)
 
 
 async def request_autocommit(request: Request, call_next: RequestResponseEndpoint):

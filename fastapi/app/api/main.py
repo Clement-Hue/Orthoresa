@@ -1,5 +1,6 @@
 from fast_alchemy.event_bus import local_event_bus
 from fast_alchemy.event_bus.middleware import EventBusMiddleware
+from fast_alchemy.persistence.middleware import DatabaseMiddleware
 from fastapi import FastAPI
 import socketio
 from starlette.middleware.cors import CORSMiddleware
@@ -9,11 +10,11 @@ from fastapi.exceptions import RequestValidationError
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api.endpoints.schemas import InvalidRequest
-from app.api.middlewares import application_exception_handler, request_validation_handler, request_autocommit, \
-    db_session_ctx
+from app.api.middlewares import application_exception_handler, request_validation_handler, request_autocommit
 from app.api.routes import router
 from app.core.exceptions import ApplicationException
-from settings import settings
+from settings import settings, url
+
 
 def create_app():
     fastapi = FastAPI(title=settings.PROJECT_NAME, description="Private api of Orthoresa",
@@ -52,7 +53,7 @@ def create_app():
     fastapi.add_exception_handler(ApplicationException, application_exception_handler)
     fastapi.add_middleware(BaseHTTPMiddleware, dispatch=request_autocommit)
     fastapi.add_middleware(EventBusMiddleware, buses=[local_event_bus])
-    fastapi.add_middleware(BaseHTTPMiddleware, dispatch=db_session_ctx)
+    fastapi.add_middleware(DatabaseMiddleware, url=url)
     fastapi.add_middleware(CORSMiddleware, allow_origins=settings.CORS_ORIGIN,
                            allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
     fastapi.mount("/sio", socketio.ASGIApp(sio))

@@ -1,7 +1,7 @@
 from abc import ABC
 
 from app.core.exceptions import NotFound
-from app.persistences.sqla import db
+from fast_alchemy.persistence.database import db
 
 
 class BaseRepository(ABC):

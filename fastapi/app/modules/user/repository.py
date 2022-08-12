@@ -2,8 +2,7 @@ from app.core.decorators import repository
 from app.core.exceptions import NotFoundUser
 from app.modules.repository import BaseRepository
 from app.modules.user.models import User
-from app.persistences.sqla import db
-
+from fast_alchemy.persistence.database import db
 
 @repository("user")
 class UserRepository(BaseRepository):

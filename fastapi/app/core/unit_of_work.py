@@ -1,5 +1,4 @@
-from app.persistences.sqla import db
-
+from fast_alchemy.persistence.database import db
 
 class UnitOfWork:
     def add(self, entity):

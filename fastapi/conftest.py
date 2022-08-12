@@ -14,7 +14,7 @@ from app.api.main import fastapi
 from app.core.test_utils import DBTest
 from app.core.tokens import AccessToken
 from app.modules.user.models import User
-from app.persistences import sqla
+from fast_alchemy.persistence.database import db as sqla_db
 
 from app.persistences.orm import metadata
 from settings import settings
@@ -31,12 +31,12 @@ def set_test_settings():
     settings.CELERY_TASK_EAGER_PROPAGATES = True
     settings.EMAIL_BACKEND = "app.core.email.backend.DummyBackend"
     settings.DEFAULT_FROM_EMAIL = "orthoresa@test.fr"
+    settings.MYSQL_DATABASE = f"test_{settings.MYSQL_DATABASE}"
 
 
 @pytest.fixture()
 def client(sqla_session):
     yield TestClient(fastapi)
-
 
 @pytest.fixture()
 def auth_client(client):
@@ -50,8 +50,9 @@ def auth_client(client):
 
 @pytest.fixture(scope="session")
 def db_url():
-    return make_url(
-        f"mariadb+pymysql://{settings.MYSQL_USER}:{settings.MYSQL_PASSWORD}@{settings.MYSQL_HOST}/test_{settings.MYSQL_DATABASE}")
+    return URL.create(
+        drivername="mariadb+pymysql", username=settings.MYSQL_USER,
+        password=settings.MYSQL_PASSWORD, host=settings.MYSQL_HOST, database=settings.MYSQL_DATABASE)
 
 
 @pytest.fixture(scope="session")
@@ -86,7 +87,7 @@ def create_db(engine):
     drop_database(engine.url)
 
 
-@pytest.fixture()
+@pytest.fixture(scope="session")
 def connection(create_db, engine):
     connection = engine.connect()
     yield connection
@@ -100,34 +101,20 @@ def transaction(connection):
     transaction.rollback()
 
 
-@pytest.fixture(autouse=True)
-def reset_app_session():
-    """
-    Factory trigger event like email uniqueness which create session object within
-    this current testing context
-    """
-    if session := sqla._session.get():
-        session.close()
-        sqla._session.set(None)
-
-
 @pytest.fixture()
 def sqla_session(connection, transaction, factories):
-    session_factory = sessionmaker(bind=connection, autoflush=False)
-    sqla.db.session_factory = session_factory
-    session = session_factory()
-    for factory in factories:
-        factory._meta.sqlalchemy_session = session
-        factory._meta.sqlalchemy_session_persistence = "commit"
+    sqla_db._session_factory = sessionmaker(bind=connection, autoflush=False)
+    with sqla_db.session_ctx():
+        for factory in factories:
+            factory._meta.sqlalchemy_session = sqla_db.session
+            factory._meta.sqlalchemy_session_persistence = "commit"
 
-    nested = connection.begin_nested()
+        nested = connection.begin_nested()
+        @event.listens_for(sqla_db.session, "after_transaction_end")
+        def end_savepoint(session, transaction):
+            nonlocal nested
+            if not nested.is_active:
+                nested = connection.begin_nested()
 
-    @event.listens_for(session, "after_transaction_end")
-    def end_savepoint(session, transaction):
-        nonlocal nested
-        if not nested.is_active:
-            nested = connection.begin_nested()
-
-    yield session
-    session.close()
+        yield sqla_db.session
 
