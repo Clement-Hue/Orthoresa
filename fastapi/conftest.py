@@ -102,13 +102,20 @@ def transaction(connection):
 
 @pytest.fixture(autouse=True)
 def reset_app_session():
-    sqla._session.set(None)
+    """
+    Factory trigger event like email uniqueness which create session object within
+    this current testing context
+    """
+    if session := sqla._session.get():
+        session.close()
+        sqla._session.set(None)
 
 
 @pytest.fixture()
-def sqla_session(request, connection, transaction, factories):
-    sqla.db.session_factory = sessionmaker(bind=connection, autoflush=False)
-    session = sqla.db.session_factory()
+def sqla_session(connection, transaction, factories):
+    session_factory = sessionmaker(bind=connection, autoflush=False)
+    sqla.db.session_factory = session_factory
+    session = session_factory()
     for factory in factories:
         factory._meta.sqlalchemy_session = session
         factory._meta.sqlalchemy_session_persistence = "commit"
