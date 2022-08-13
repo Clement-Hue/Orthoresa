@@ -1,5 +1,41 @@
+project_name: Orthoresa
+
+global:
+  secret_key: ${SECRET_KEY}
+  local: fr_FR
+  mode: dev
+  domain:  "orthoresa.fr"
+  protocol: "https"
+  cors_origin:
+    - "http://localhost:3000"
+
+token:
+  access_token_duration:
+    minutes: 30
+  refresh_token_duration:
+    weeks: 1
+  reset_token_duration:
+    minutes: 10
+
+email:
+  backend: "app.core.email.backend.SMTPBackend"
+  host: ${EMAIL_HOST}
+  port: ${EMAIL_PORT}
+  host_user: ${EMAIL_HOST_USER}
+  default_from_email: ${DEFAULT_FROM_EMAIL}
+  host_password: ${EMAIL_HOST_PASSWORD}
+  tls: ${EMAIL_USE_TLS}
+
+redis:
+  server: ${REDIS_SERVER}
+
+celery:
+  broker_url: ${REDIS_SERVER}
+  task_always_eager:  False
+  task_eager_propagates: False
+
 database:
-  user: str
-  password: str
-  host: str
-  name: str
+  user: ${MYSQL_USER}
+  password: ${MYSQL_PASSWORD}
+  host: ${MYSQL_HOST}
+  name: ${MYSQL_DATABASE}

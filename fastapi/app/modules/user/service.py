@@ -1,8 +1,9 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Tuple
 
 from app.core.email import email_service
 from app.core.exceptions import UnAuthorized, InvalidCurrentPassword, InvalidToken, ExpiredToken
+from app.core.globals import config
 from app.core.tokens import RefreshToken, token_factory, AccessToken
 from app.core.unit_of_work import uow
 from app.modules.user.models import User
@@ -91,7 +92,8 @@ def forget_password(email: str):
 
 def reset_password(token: str, password: str):
     token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
-    valid, data = token_builder.loads_unsafe(token, max_age=int(settings.RESET_TOKEN_EXPIRE.total_seconds()))
+    token_duration = timedelta(**config["token"]["reset_token_duration"].get())
+    valid, data = token_builder.loads_unsafe(token, max_age=int(token_duration.total_seconds()))
     if not valid:
         raise InvalidToken()
     user = uow.user.get_by_pk(data.get("user"))

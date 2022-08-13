@@ -14,7 +14,7 @@ from app.api.main import fastapi
 from app.core.test_utils import DBTest
 from app.core.tokens import AccessToken
 from app.modules.user.models import User
-from app.core.globals import db as sqla_db
+from app.core.globals import db as sqla_db, config
 
 from app.persistences.orm import metadata
 from settings import settings
@@ -51,8 +51,9 @@ def auth_client(client):
 @pytest.fixture(scope="session")
 def db_url():
     return URL.create(
-        drivername="mariadb+pymysql", username=settings.MYSQL_USER,
-        password=settings.MYSQL_PASSWORD, host=settings.MYSQL_HOST, database=settings.MYSQL_DATABASE)
+        drivername="mariadb+pymysql", username=config["database"]["user"].get(str),
+        password=config["database"]["password"].get(str),
+        host=config["database"]["host"].get(str), database=config["database"]["name"].get(str))
 
 
 @pytest.fixture(scope="session")

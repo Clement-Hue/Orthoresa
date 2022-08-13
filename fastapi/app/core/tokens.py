@@ -1,10 +1,11 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from uuid import uuid4
 
 import jwt
 from jwt import ExpiredSignatureError, InvalidTokenError
 
 from app.core.exceptions import AccountNotActivated, ExpiredToken, InvalidToken
+from app.core.globals import config
 from app.core.unit_of_work import uow
 from app.modules.user.models import User
 from settings import settings
@@ -88,12 +89,12 @@ class Token:
 
 class AccessToken(Token):
     token_type = 'access'
-    lifetime = settings.ACCESS_TOKEN_EXPIRE
+    lifetime = timedelta(**config["token"]["access_token_duration"].get())
 
 
 class RefreshToken(Token):
     token_type = "refresh"
-    lifetime = settings.REFRESH_TOKEN_EXPIRE
+    lifetime = timedelta(**config["token"]["refresh_token_duration"].get())
 
     @property
     def access_token(self):
