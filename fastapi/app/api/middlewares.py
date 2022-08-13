@@ -1,12 +1,9 @@
 from fastapi.exceptions import RequestValidationError
 from pydantic_i18n import PydanticI18n
 from starlette import status
-from starlette.middleware.base import RequestResponseEndpoint
-from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from app.core.exceptions import ApplicationException, RequestError
-from app.core.utils import context_initializer
+from app.core.exceptions import ApplicationException
 from settings import settings
 
 translations = {
@@ -34,11 +31,3 @@ async def request_validation_handler(request, exc: RequestValidationError):
             "type": err["type"]
         })
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=res)
-
-
-async def request_autocommit(request: Request, call_next: RequestResponseEndpoint):
-    async with context_initializer():
-        response = await call_next(request)
-        if response.status_code >= 400:
-            raise RequestError()
-    return response

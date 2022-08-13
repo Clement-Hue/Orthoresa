@@ -1,0 +1,5 @@
+database:
+  user: str
+  password: str
+  host: str
+  name: str

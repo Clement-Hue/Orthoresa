@@ -1,4 +1,4 @@
-from fast_alchemy.event_bus import local_event_bus
+from app.core.globals import local_event_bus
 
 from app.core.exceptions import OverlapRdv, OverlapAbs
 from app.core.unit_of_work import uow

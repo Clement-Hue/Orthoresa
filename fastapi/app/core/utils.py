@@ -6,7 +6,7 @@ from pydantic import constr
 from sqlalchemy.ext.mutable import MutableComposite
 
 from app.core.exceptions import RequestError
-from fast_alchemy.persistence.database import db
+from app.core.globals import db
 
 @contextmanager
 def db_context_session():

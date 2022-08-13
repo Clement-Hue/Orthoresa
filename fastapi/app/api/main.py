@@ -1,19 +1,19 @@
-from fast_alchemy.event_bus import local_event_bus
-from fast_alchemy.event_bus.middleware import EventBusMiddleware
-from fast_alchemy.persistence.middleware import DatabaseMiddleware
-from fastapi import FastAPI
 import socketio
+from app.core.globals import local_event_bus
+from fast_alchemy.event_bus.middlewares import EventBusMiddleware
+from fast_alchemy.persistence.middlewares import DatabaseMiddleware, AutocommitMiddleware
+from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.sockets import sio
 from fastapi.exceptions import RequestValidationError
-from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api.endpoints.schemas import InvalidRequest
-from app.api.middlewares import application_exception_handler, request_validation_handler, request_autocommit
+from app.api.middlewares import application_exception_handler, request_validation_handler
 from app.api.routes import router
 from app.core.exceptions import ApplicationException
-from settings import settings, url
+from app.core.globals import db
+from settings import settings
 
 
 def create_app():
@@ -51,9 +51,9 @@ def create_app():
     fastapi.include_router(router, responses={422: {"model": InvalidRequest}})
     fastapi.add_exception_handler(RequestValidationError, request_validation_handler)
     fastapi.add_exception_handler(ApplicationException, application_exception_handler)
-    fastapi.add_middleware(BaseHTTPMiddleware, dispatch=request_autocommit)
+    fastapi.add_middleware(AutocommitMiddleware, db=db)
     fastapi.add_middleware(EventBusMiddleware, buses=[local_event_bus])
-    fastapi.add_middleware(DatabaseMiddleware, url=url)
+    fastapi.add_middleware(DatabaseMiddleware, db=db)
     fastapi.add_middleware(CORSMiddleware, allow_origins=settings.CORS_ORIGIN,
                            allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
     fastapi.mount("/sio", socketio.ASGIApp(sio))

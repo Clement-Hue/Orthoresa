@@ -1,7 +1,7 @@
 from datetime import datetime, timezone, timedelta
 from typing import List
 
-from fast_alchemy.event_bus import local_event_bus
+from app.core.globals import local_event_bus
 from fastapi.encoders import jsonable_encoder
 
 from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput, CancelledRendezVousOutput

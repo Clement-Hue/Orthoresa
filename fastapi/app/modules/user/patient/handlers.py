@@ -1,4 +1,4 @@
-from fast_alchemy.event_bus import local_event_bus
+from app.core.globals import local_event_bus
 from fastapi.encoders import jsonable_encoder
 from app.api.endpoints.user.patient.schemas import PatientOutput
 from app.api.sockets import sio

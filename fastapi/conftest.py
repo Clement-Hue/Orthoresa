@@ -14,7 +14,7 @@ from app.api.main import fastapi
 from app.core.test_utils import DBTest
 from app.core.tokens import AccessToken
 from app.modules.user.models import User
-from fast_alchemy.persistence.database import db as sqla_db
+from app.core.globals import db as sqla_db
 
 from app.persistences.orm import metadata
 from settings import settings

@@ -4,8 +4,6 @@ from typing import Literal, List
 
 from pydantic import BaseSettings, Field
 from pydantic.schema import timedelta
-from sqlalchemy.engine import URL
-
 
 class Settings(BaseSettings):
     ROOT_DIR = os.path.dirname(os.path.abspath(__file__))  # This is your Project Root
@@ -40,7 +38,3 @@ class Settings(BaseSettings):
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 settings = Settings(_env_file=os.path.join(ROOT_DIR, ".env"))
 
-url = URL.create(
-    drivername="mariadb+pymysql", username=settings.MYSQL_USER,
-    password=settings.MYSQL_PASSWORD,
-    host=settings.MYSQL_HOST, database=settings.MYSQL_DATABASE)

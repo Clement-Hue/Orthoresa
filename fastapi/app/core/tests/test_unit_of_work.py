@@ -1,7 +1,7 @@
 from pytest_mock import MockerFixture
 
 from app.core.unit_of_work import UnitOfWork
-from fast_alchemy.persistence.database import db
+from app.core.globals import db
 
 
 def test_add_to_session(mocker: MockerFixture):
