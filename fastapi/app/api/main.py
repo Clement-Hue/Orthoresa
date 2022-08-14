@@ -1,5 +1,5 @@
 import socketio
-from app.core.globals import local_event_bus
+from app.core.globals import local_event_bus, config
 from fast_alchemy.event_bus.middlewares import EventBusMiddleware
 from fast_alchemy.persistence.middlewares import DatabaseMiddleware, AutocommitMiddleware
 from fastapi import FastAPI
@@ -13,11 +13,10 @@ from app.api.middlewares import application_exception_handler, request_validatio
 from app.api.routes import router
 from app.core.exceptions import ApplicationException
 from app.core.globals import db
-from settings import settings
 
 
 def create_app():
-    fastapi = FastAPI(title=settings.PROJECT_NAME, description="Private api of Orthoresa",
+    fastapi = FastAPI(title=config["project_name"].get(str), description="Private api of Orthoresa",
                       version="1.0",
                       openapi_tags=[
                           {"name": "doctors",
@@ -54,7 +53,7 @@ def create_app():
     fastapi.add_middleware(AutocommitMiddleware, db=db)
     fastapi.add_middleware(EventBusMiddleware, buses=[local_event_bus])
     fastapi.add_middleware(DatabaseMiddleware, db=db)
-    fastapi.add_middleware(CORSMiddleware, allow_origins=settings.CORS_ORIGIN,
+    fastapi.add_middleware(CORSMiddleware, allow_origins=config["global"]["cors_origin"].get(list),
                            allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
     fastapi.mount("/sio", socketio.ASGIApp(sio))
     return fastapi

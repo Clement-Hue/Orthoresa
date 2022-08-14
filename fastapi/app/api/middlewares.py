@@ -4,7 +4,7 @@ from starlette import status
 from starlette.responses import JSONResponse
 
 from app.core.exceptions import ApplicationException
-from settings import settings
+from app.core.globals import config
 
 translations = {
     "fr_FR": {
@@ -13,7 +13,7 @@ translations = {
     }
 }
 
-tr = PydanticI18n(translations, default_locale=settings.LOCAL)
+tr = PydanticI18n(translations, default_locale=config["global"]["local"].get(str))
 
 
 async def application_exception_handler(request, exc: ApplicationException):
@@ -23,7 +23,7 @@ async def application_exception_handler(request, exc: ApplicationException):
 
 async def request_validation_handler(request, exc: RequestValidationError):
     res = {'errors': []}
-    errors = tr.translate(exc.errors(), locale=settings.LOCAL)
+    errors = tr.translate(exc.errors(), locale=config["global"]["local"].get(str))
     for err in errors:
         res['errors'].append({
             "message": err['msg'],

@@ -8,12 +8,12 @@ from zoneinfo import ZoneInfo
 from datetime import datetime
 from jinja2 import Environment, select_autoescape, PackageLoader, Template
 from app.celery import app as celery
+from app.core.globals import config
 from app.core.unit_of_work import uow
 from app.core.utils import dynamic_loader, db_context_session
 from email.message import EmailMessage
 
 from app.modules.mail.models import Mail
-from settings import settings
 if TYPE_CHECKING:
     from app.modules.user.models import User
 
@@ -65,8 +65,8 @@ def _load_mail_template(data, template):
     """
     if data is None:
         data = {}
-    context = {"protocol": settings.PROTOCOL, "domain": settings.DOMAIN,
-               "site_name": settings.PROJECT_NAME}
+    context = {"protocol": config["global"]["protocol"].get(str), "domain": config["global"]["domain"].get(str),
+               "site_name": config["project_name"].get(str)}
     context.update(data)
     template = env.get_template(template)
     context = template.new_context(context)
@@ -88,7 +88,7 @@ def _create_email_message(subject, html, to):
     """
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = settings.DEFAULT_FROM_EMAIL
+    msg["From"] = config["email"]["default_from_email"].get(str)
     msg["To"] = to
     msg.set_content(html2text(html))
     msg.add_alternative(html, subtype="html")
@@ -97,17 +97,19 @@ def _create_email_message(subject, html, to):
 
 @celery.task(autoretry_for=(SMTPException,))
 def _send_mail_task(to: str, subject: str, html: str):
-    Backend = dynamic_loader(settings.EMAIL_BACKEND)
-    with Backend(host=settings.EMAIL_HOST, port=settings.EMAIL_PORT, user=settings.EMAIL_HOST_USER,
-                 password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS) as server:
+    Backend = dynamic_loader(config["email"]["backend"].get(str))
+    with Backend(host=config["email"]["host"].get(str), port=config["email"]["port"].get(str),
+                 user=config["email"]["host_user"].get(str),
+                 password=config["email"]["host_password"].get(str), tls=config["email"]["tls"].get(bool)) as server:
         msg = _create_email_message(subject=subject, html=html, to=to)
         server.send_mail(message=msg)
 
 @celery.task(autoretry_for=(SMTPException,))
 def _send_mail_and_save_task(to: str, subject: str, html: str, from_user_id: int = None, to_user_id: int = None):
-    Backend = dynamic_loader(settings.EMAIL_BACKEND)
-    with Backend(host=settings.EMAIL_HOST, port=settings.EMAIL_PORT, user=settings.EMAIL_HOST_USER,
-                 password=settings.EMAIL_HOST_PASSWORD, tls=settings.EMAIL_USE_TLS) as server:
+    Backend = dynamic_loader(config["email"]["backend"].get(str))
+    with Backend(host=config["email"]["host"].get(str), port=config["email"]["port"].get(str),
+                 user=config["email"]["host_user"].get(str),
+                 password=config["email"]["host_password"].get(str), tls=config["email"]["tls"].get(bool)) as server:
         msg = _create_email_message(subject=subject, html=html, to=to)
         server.send_mail(message=msg)
         with db_context_session():

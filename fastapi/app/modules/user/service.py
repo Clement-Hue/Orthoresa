@@ -9,7 +9,7 @@ from app.core.unit_of_work import uow
 from app.modules.user.models import User
 from app.modules.user.password_service import update_user_password
 from itsdangerous import URLSafeTimedSerializer
-from settings import settings
+from app.core.globals import config
 
 
 def delete_account(user: User):
@@ -83,7 +83,7 @@ def forget_password(email: str):
     """
     user = uow.user.get_by_email(email=email)
     if user is not None:
-        token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+        token_builder = URLSafeTimedSerializer(secret_key=config["global"]["secret_key"].get(str))
         token = token_builder.dumps({"user": user.id, "password": user.password})
         email_service.send(to=email, template="forget_password_email.html", data={
             "token": token, "user": {"firstname": user.firstname, "lastname": user.lastname}
@@ -91,7 +91,7 @@ def forget_password(email: str):
 
 
 def reset_password(token: str, password: str):
-    token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+    token_builder = URLSafeTimedSerializer(secret_key=config["global"]["secret_key"].get(str))
     token_duration = timedelta(**config["token"]["reset_token_duration"].get())
     valid, data = token_builder.loads_unsafe(token, max_age=int(token_duration.total_seconds()))
     if not valid:

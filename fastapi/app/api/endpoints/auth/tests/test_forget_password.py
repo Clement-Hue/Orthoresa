@@ -8,7 +8,7 @@ from app.api.main import fastapi
 from app.core.email import email_service
 from app.core.test_utils import has_type_error, DBTest
 from app.persistences.orm.factories import PatientFactory
-from settings import settings
+from app.core.globals import config
 
 
 def test_not_send_forget_password_mail(client, mocker: MockerFixture):
@@ -27,7 +27,7 @@ def test_send_forget_password_mail(client, mocker: MockerFixture):
         "email": user.email
     })
     assert res.status_code == 204
-    token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+    token_builder = URLSafeTimedSerializer(secret_key=config["global"]["secret_key"].get(str))
     assert send_mail.call_args.kwargs["to"] == user.email
     assert send_mail.call_args.kwargs["template"] == "forget_password_email.html"
     assert send_mail.call_args.kwargs["data"]["user"] == {
@@ -39,7 +39,7 @@ def test_send_forget_password_mail(client, mocker: MockerFixture):
 
 def test_reset_password(client, db: DBTest):
     user = PatientFactory()
-    token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+    token_builder = URLSafeTimedSerializer(secret_key=config["global"]["secret_key"].get(str))
     token = token_builder.dumps({"user": user.id, "password": user.password})
     res = client.post(fastapi.url_path_for("reset_password"), json={
         "password": "NewPass123!", "token": token
@@ -51,7 +51,7 @@ def test_reset_password(client, db: DBTest):
 
 def test_new_password_weak(client):
     user = PatientFactory()
-    token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+    token_builder = URLSafeTimedSerializer(secret_key=config["global"]["secret_key"].get(str))
     token = token_builder.dumps({"user": user.id, "password": user.password})
     res = client.post(fastapi.url_path_for("reset_password"), json={
         "password": "pass", "token": token
@@ -64,7 +64,7 @@ def test_reset_password_expired(client, db: DBTest):
     user = PatientFactory()
     init_datetime = datetime(2022, 1, 2, hour=10)
     with freeze_time(init_datetime) as current_time:
-        token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+        token_builder = URLSafeTimedSerializer(secret_key=config["global"]["secret_key"].get(str))
         token = token_builder.dumps({"user": user.id, "password": user.password})
         current_time.move_to(init_datetime + timedelta(minutes=10, seconds=1))
         res = client.post(fastapi.url_path_for("reset_password"), json={
@@ -88,7 +88,7 @@ def test_reset_invalid_token(client):
 
 
 def test_invalid_user(client):
-    token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+    token_builder = URLSafeTimedSerializer(secret_key=config["global"]["secret_key"].get(str))
     token = token_builder.dumps({"user": 5, "password": "fake"})
     res = client.post(fastapi.url_path_for("reset_password"), json={
         "password": "Password123!", "token": token
@@ -98,7 +98,7 @@ def test_invalid_user(client):
 
 def test_token_valid_once(client):
     user = PatientFactory()
-    token_builder = URLSafeTimedSerializer(secret_key=settings.SECRET_KEY)
+    token_builder = URLSafeTimedSerializer(secret_key=config["global"]["secret_key"].get(str))
     token = token_builder.dumps({"user": user.id, "password": user.password})
     res = client.post(fastapi.url_path_for("reset_password"), json={
         "password": "NewPass123!", "token": token

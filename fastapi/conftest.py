@@ -1,6 +1,4 @@
-import logging
-
-import pytest
+import pytest, logging
 from fast_alchemy.testing.db_client import TestDatabase
 
 from starlette.testclient import TestClient
@@ -12,7 +10,7 @@ from app.modules.user.models import User
 from app.core.globals import db as app_db
 
 from app.persistences.orm import metadata
-from settings import settings
+from app.persistences.orm import factories
 
 disable_loggers = ['factory.generate', "faker.factory"]
 
@@ -25,21 +23,10 @@ def db(sqla_session):
     yield DBTest(sqla_session=sqla_session)
 
 @pytest.fixture(scope="session")
-def database_setup():
-    db_client = TestDatabase(db=app_db, factories_module="app.persistences.orm.factories")
-    db_client.create_test_database(metadata)
-    yield db_client
-    db_client.release()
-
-@pytest.fixture(autouse=True, scope="session")
-def set_test_settings():
-    settings.CELERY_BROKER_URL = 'memory://'
-    settings.CELERY_TASK_ALWAYS_EAGER = True
-    settings.CELERY_TASK_EAGER_PROPAGATES = True
-    settings.EMAIL_BACKEND = "app.core.email.backend.DummyBackend"
-    settings.DEFAULT_FROM_EMAIL = "orthoresa@test.fr"
-    settings.MYSQL_DATABASE = f"test_{settings.MYSQL_DATABASE}"
-
+def db_client():
+    db_client = TestDatabase(db=app_db, factories_modules=[factories])
+    with db_client.start_connection(metadata=metadata):
+        yield db_client
 
 @pytest.fixture()
 def client(sqla_session):
@@ -55,7 +42,7 @@ def auth_client(client):
     return inner
 
 @pytest.fixture()
-def sqla_session(database_setup):
-    with database_setup.start_test_session() as session:
+def sqla_session(db_client):
+    with db_client.start_session() as session:
         yield session
 

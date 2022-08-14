@@ -11,6 +11,14 @@ config = Configuration(os.path.join(ROOT_DIR, "config"))
 config.load_config(os.path.join(ROOT_DIR, ".env"))
 if "pytest" in sys.modules:
     config["mode"].set("test")
+    config["celery"].set({
+        "broker_url" : "memory://",
+        "task_always_eager": True,
+        "task_eager_propagates":True
+    })
+    config["email"].set({**config["email"].get(), "backend": "app.core.email.backend.DummyBackend",
+                         "tls": False,
+                         "default_from_email":"orthoresa@test.fr" })
 
 
 db = Database(

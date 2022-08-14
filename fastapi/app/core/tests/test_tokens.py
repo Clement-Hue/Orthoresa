@@ -10,7 +10,7 @@ from app.core.exceptions import ExpiredToken, InvalidToken
 from app.core.test_utils import not_raises
 from app.core.tokens import Token, AccessToken, RefreshToken, token_factory
 from app.persistences.orm.factories import UserFactory, DoctorFactory
-from settings import settings
+from app.core.globals import config
 
 
 @freeze_time(datetime(2020, 1, 1, hour=9, microsecond=5))
@@ -27,7 +27,7 @@ def test_decode_token(db):
     user = UserFactory()
     payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30)}
     raw_token = jwt.encode(payload,
-                           settings.SECRET_KEY, algorithm="HS256")
+                           config["global"]["secret_key"].get(str), algorithm="HS256")
     token = token_factory(raw_token)
     assert token.payload == {**payload, "exp": int((datetime.now(tz=timezone.utc) + timedelta(minutes=30)).timestamp())}
     assert str(token) == raw_token
@@ -36,14 +36,14 @@ def test_decode_token(db):
 def test_get_token_string_value(db):
     user = UserFactory()
     token = Token.for_user(user=user)
-    assert str(token) == jwt.encode(token.payload, settings.SECRET_KEY, algorithm="HS256")
+    assert str(token) == jwt.encode(token.payload, config["global"]["secret_key"].get(str), algorithm="HS256")
 
 
 def test_token_expired(db):
     user = UserFactory()
     payload = {"sub": user.id, "exp": datetime(2020, 1, 1)}
     token = jwt.encode(payload,
-                       settings.SECRET_KEY, algorithm="HS256")
+                       config["global"]["secret_key"].get(str), algorithm="HS256")
     with pytest.raises(ExpiredToken):
         token_factory(token)
 
@@ -58,7 +58,8 @@ def test_create_access_token(db):
     user = UserFactory()
     token = AccessToken.for_user(user=user)
     assert token.payload['token_type'] == 'access'
-    assert token.payload['exp'] == datetime.now(tz=timezone.utc) + settings.ACCESS_TOKEN_EXPIRE
+    assert token.payload['exp'] == datetime.now(tz=timezone.utc) + \
+           timedelta(**config["token"]["access_token_duration"].get(object))
     assert isinstance(token, AccessToken)
 
 
@@ -67,7 +68,8 @@ def test_create_refresh_token(db):
     user = UserFactory()
     token = RefreshToken.for_user(user=user)
     assert token.payload['token_type'] == 'refresh'
-    assert token.payload['exp'] == datetime.now(tz=timezone.utc) + settings.REFRESH_TOKEN_EXPIRE
+    assert token.payload['exp'] == datetime.now(tz=timezone.utc) + \
+           timedelta(**config["token"]["refresh_token_duration"].get(object))
     assert isinstance(token, RefreshToken)
 
 
@@ -75,7 +77,7 @@ def test_token_factory_access_token(db):
     user = UserFactory()
     payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30),
                "token_type": 'access'}
-    token = jwt.encode(payload, settings.SECRET_KEY, algorithm="HS256")
+    token = jwt.encode(payload, config["global"]["secret_key"].get(str), algorithm="HS256")
     access_token = token_factory(token)
     assert isinstance(access_token, AccessToken)
 
@@ -85,7 +87,7 @@ def test_token_factory_refresh_token(db):
     payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30),
                "token_type": 'refresh'}
     token = jwt.encode(payload,
-                       settings.SECRET_KEY, algorithm="HS256")
+                       config["global"]["secret_key"].get(str), algorithm="HS256")
     access_token = token_factory(token)
     assert isinstance(access_token, RefreshToken)
 
@@ -100,7 +102,8 @@ def test_get_access_token_from_refresh(db):
     assert access.payload['iat'] == datetime.now(tz=timezone.utc)
     assert access.payload['token_type'] == 'access'
     assert access.payload['jti'] != refresh.payload['jti']
-    assert access.payload['exp'] == datetime.now(tz=timezone.utc) + settings.ACCESS_TOKEN_EXPIRE
+    assert access.payload['exp'] == datetime.now(tz=timezone.utc) + \
+           timedelta(**config["token"]["access_token_duration"].get(object))
     assert isinstance(access, AccessToken)
 
 
@@ -111,7 +114,8 @@ def test_get_access_from_anonymous_refresh():
     assert access.payload['iat'] == datetime.now(tz=timezone.utc)
     assert access.payload['token_type'] == 'access'
     assert access.payload['jti'] != refresh.payload['jti']
-    assert access.payload['exp'] == datetime.now(tz=timezone.utc) + settings.ACCESS_TOKEN_EXPIRE
+    assert access.payload['exp'] == datetime.now(tz=timezone.utc) + \
+           timedelta(**config["token"]["access_token_duration"].get(object))
     with pytest.raises(KeyError):
         assert access.payload["sub"]
 

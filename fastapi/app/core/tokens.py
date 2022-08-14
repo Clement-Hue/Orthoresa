@@ -5,13 +5,12 @@ import jwt
 from jwt import ExpiredSignatureError, InvalidTokenError
 
 from app.core.exceptions import AccountNotActivated, ExpiredToken, InvalidToken
-from app.core.globals import config
 from app.core.unit_of_work import uow
 from app.modules.user.models import User
-from settings import settings
+from app.core.globals import config
 
 
-def token_factory(token, secret=settings.SECRET_KEY, algorithm="HS256"):
+def token_factory(token, secret=config["global"]["secret_key"].get(str), algorithm="HS256"):
     """
     Decode and create a token instance based on the raw token passed as a parameter
     if the token is valid.
@@ -41,13 +40,13 @@ class Token:
     token_type = None
     lifetime = None
 
-    def __init__(self, secret=settings.SECRET_KEY, algorithm="HS256", payload=None):
+    def __init__(self, secret=config["global"]["secret_key"].get(str), algorithm="HS256", payload=None):
         self.secret = secret
         self.algorithm = algorithm
         self.payload = payload if payload is not None else self.create_payload()
 
     @classmethod
-    def for_user(cls, user: User, secret=settings.SECRET_KEY, algorithm="HS256"):
+    def for_user(cls, user: User, secret=config["global"]["secret_key"].get(str), algorithm="HS256"):
         """
         Create a Token for the user passed as a parameter. The account of the user
         must be activated.
@@ -89,12 +88,12 @@ class Token:
 
 class AccessToken(Token):
     token_type = 'access'
-    lifetime = timedelta(**config["token"]["access_token_duration"].get())
+    lifetime = timedelta(**config["token"]["access_token_duration"].get(object))
 
 
 class RefreshToken(Token):
     token_type = "refresh"
-    lifetime = timedelta(**config["token"]["refresh_token_duration"].get())
+    lifetime = timedelta(**config["token"]["refresh_token_duration"].get(object))
 
     @property
     def access_token(self):
