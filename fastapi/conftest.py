@@ -50,10 +50,7 @@ def auth_client(client):
 
 @pytest.fixture(scope="session")
 def db_url():
-    return URL.create(
-        drivername="mariadb+pymysql", username=config["database"]["user"].get(str),
-        password=config["database"]["password"].get(str),
-        host=config["database"]["host"].get(str), database=config["database"]["name"].get(str))
+    return sqla_db.url.set(database="test_" + sqla_db.url.database)
 
 
 @pytest.fixture(scope="session")
