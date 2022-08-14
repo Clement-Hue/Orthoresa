@@ -1,15 +1,10 @@
-from datetime import timedelta, datetime, time, timezone
+from datetime import timedelta, time
 
 from factory import Faker, RelatedFactory, SubFactory, LazyAttribute, Factory, PostGenerationMethodCall
 from factory.alchemy import SQLAlchemyModelFactory
 
-from app.modules.events.absence.models import Absence
-from app.modules.events.models import Period
-from app.modules.events.rendez_vous.models import RendezVous
-from app.modules.mail.models import Mail
 from app.modules.user.doctor.models import Doctor, Schedule, Setting, DaysSetting
 from app.modules.user.models import User
-from app.modules.user.models import UserType
 from app.modules.user.patient.models import Patient, Details
 
 
@@ -85,55 +80,3 @@ class DetailsFactory(SQLAlchemyModelFactory):
     rdv_duration = timedelta(minutes=30)
     firstname = LazyAttribute(lambda obj: obj.patient.firstname)
     lastname = LazyAttribute(lambda obj: obj.patient.lastname)
-
-
-class PeriodFactory(Factory):
-    class Meta:
-        model = Period
-
-    class Params:
-        duration = 30
-
-    start = Faker(
-        "date_time_between_dates",
-        datetime_start=datetime(2020, 1, 1),
-        tzinfo=timezone.utc
-    )
-    end = LazyAttribute(
-        lambda obj: obj.start + timedelta(minutes=obj.duration)
-    )
-
-
-class EventFactory(SQLAlchemyModelFactory):
-    class Meta:
-        abstract = True
-
-    period = SubFactory(PeriodFactory)
-
-
-class RdvFactory(EventFactory):
-    class Meta:
-        model = RendezVous
-
-    comment = ""
-    take_by = UserType.Doctor
-    confirm = False
-    patient = LazyAttribute(lambda rdv: PatientFactory(details__doctor=rdv.doctor))
-    doctor = SubFactory(DoctorFactory)
-
-
-class AbsenceFactory(EventFactory):
-    class Meta:
-        model = Absence
-
-    reason = ""
-    doctor = SubFactory(DoctorFactory)
-
-class MailFactory(SQLAlchemyModelFactory):
-    class Meta:
-        model = Mail
-
-    sender = SubFactory(DoctorFactory)
-    receiver = SubFactory(PatientFactory)
-    subject = "subject of the mail"
-    message = "message of the mail"

@@ -1,6 +1,5 @@
 import pytest, logging
 from fast_alchemy.testing.db_client import TestDatabase
-
 from starlette.testclient import TestClient
 
 from app.api.main import fastapi
