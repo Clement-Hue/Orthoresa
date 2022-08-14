@@ -20,5 +20,7 @@ class UnitOfWork:
     def flush(self):
         db.session.flush()
 
+    def refresh(self, entity):
+        db.session.refresh(entity)
 
 uow = UnitOfWork()

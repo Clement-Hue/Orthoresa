@@ -26,6 +26,11 @@ pytest-asyncio = "^0.19.0"
 freezegun = "^1.2.1"
 pytest-mock = "^3.8.2"
 
+[tool.pytest.ini_options]
+addopts = "-s  --color=yes"
+python_files = "tests.py test_*.py"
+#log_cli=true
+#log_level="DEBUG"
 
 [build-system]
 requires = ["poetry-core>=1.1.14"]

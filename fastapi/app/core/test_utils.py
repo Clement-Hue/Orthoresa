@@ -1,15 +1,8 @@
-from contextlib import contextmanager
-from typing import Optional, List
-
-import uvicorn
-import asyncio
-
 import pytest
-from fastapi import FastAPI
+from contextlib import contextmanager
 from fastapi.openapi.models import Response
 from sqlalchemy.orm import Session
 
-from app.api.sockets import sio
 from app.api.main import fastapi
 
 
