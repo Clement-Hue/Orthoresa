@@ -1,4 +1,4 @@
-from fast_alchemy.persistence.database import Database
+from fast_sqlalchemy.persistence.database import Database
 
 from app.core.globals import db
 from app.modules.events.repository import EventRepository

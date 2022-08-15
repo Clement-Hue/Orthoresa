@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from fast_alchemy.event_bus import emit
+from fast_sqlalchemy.event_bus import emit
 
 from app.core.unit_of_work import uow
 from app.modules.user import password_service

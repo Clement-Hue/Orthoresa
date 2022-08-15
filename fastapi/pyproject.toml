@@ -17,7 +17,7 @@ redis = "^4.3.4"
 uvicorn = "^0.18.2"
 pydantic-i18n = "^0.2.3"
 requests = "^2.28.1"
-fast-alchemy = {git = "git@github.com:Chaisenbois/fast-alchemy.git", branch = "master"}
+fast-sqlalchemy = {git = "https://github.com/Chaisenbois/fast-sqlalchemy"}
 
 [tool.poetry.dev-dependencies]
 pytest-watch = "^4.2.0"

@@ -1,8 +1,8 @@
 import os, sys
 
-from fast_alchemy.event_bus.bus import LocalEventBus
-from fast_alchemy.persistence.database import Database
-from fast_alchemy.config.yaml import Configuration
+from fast_sqlalchemy.event_bus.bus import LocalEventBus
+from fast_sqlalchemy.persistence.database import Database
+from fast_sqlalchemy.config.yaml import Configuration
 from sqlalchemy.engine import URL
 from settings import ROOT_DIR
 

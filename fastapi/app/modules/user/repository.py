@@ -1,4 +1,4 @@
-from fast_alchemy.persistence.database import Database
+from fast_sqlalchemy.persistence.database import Database
 
 from app.core.exceptions import NotFoundUser
 from app.modules.user.base_user_repository import BaseUserRepository

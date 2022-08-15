@@ -26,7 +26,6 @@ def _datetime_format(value: datetime, date_format="dd MMMM yyyy 'à' HH:mm"):
 env = Environment(loader=PackageLoader("app.core.email"), autoescape=select_autoescape())
 env.filters["datetime"] = _datetime_format
 
-
 def send(to: str, template: Union[str, Template], data: dict = None):
     """
     Send a mail MIME multipart to the email pass as parameter with a specific jinja2 template

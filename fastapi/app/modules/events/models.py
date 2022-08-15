@@ -3,7 +3,7 @@ from copy import copy
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from fast_alchemy.event_bus import emit
+from fast_sqlalchemy.event_bus import emit
 from sqlalchemy.ext.hybrid import hybrid_property
 
 from app.modules.events.events import PeriodChanged

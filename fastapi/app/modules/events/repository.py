@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import List
 
-from fast_alchemy.persistence.database import Database
+from fast_sqlalchemy.persistence.database import Database
 
 from app.modules.events.base_event_repository import BaseEventRepository
 from app.modules.events.absence.repository import AbsenceRepository

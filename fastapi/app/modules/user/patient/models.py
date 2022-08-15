@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import timedelta, datetime, timezone
 from typing import List, TYPE_CHECKING
 
-from fast_alchemy.event_bus import emit
+from fast_sqlalchemy.event_bus import emit
 from sqlalchemy.ext.hybrid import hybrid_property
 
 from app.modules.user.doctor.models import Doctor

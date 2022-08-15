@@ -1,4 +1,4 @@
-from fast_alchemy.event_bus import emit
+from fast_sqlalchemy.event_bus import emit
 from sqlalchemy.ext.hybrid import hybrid_property
 
 from app.core.exceptions import UnconfirmedRdv

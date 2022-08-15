@@ -313,9 +313,9 @@ python-versions = ">=3.6"
 python-dateutil = ">=2.4"
 
 [[package]]
-name = "fast-alchemy"
-version = "0.7.1"
-description = "Framework for Orthoresa"
+name = "fast-sqlalchemy"
+version = "0.8.1"
+description = "Make application with Fastapi and Sqlalchemy with ease"
 category = "main"
 optional = false
 python-versions = ">=3.8,<4.0"
@@ -336,9 +336,9 @@ SQLAlchemy-Utils = "^0.38.3"
 
 [package.source]
 type = "git"
-url = "git@github.com:Chaisenbois/fast-alchemy.git"
+url = "https://github.com/Chaisenbois/fast-sqlalchemy"
 reference = "master"
-resolved_reference = "b4cf2c88c1858f4382a03092f6972c49ea71f39e"
+resolved_reference = "e657cea9994b863a28267ab19ac8cfbcfeb5e2c8"
 
 [[package]]
 name = "fastapi"
@@ -952,7 +952,7 @@ python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,>=2.7"
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.10,<4.0"
-content-hash = "7faa26307c9eaadc8491059a116ee4b7127ee987c504ad60d5420e338315ab39"
+content-hash = "2ea3e61743c434578ee6cf8299e4548d719974e1287d2c1f29146c6eff5af2a6"
 
 [metadata.files]
 alembic = [
@@ -1049,7 +1049,7 @@ faker = [
     {file = "Faker-14.0.0-py3-none-any.whl", hash = "sha256:f1558ecb1770d8c871ea01cc2edc7b5e86148b0fa0466731f0e1e8953165d179"},
     {file = "Faker-14.0.0.tar.gz", hash = "sha256:0c7d283a96c49af64fe319f70d2b68927873c9173e922f8eda6001e7757cb63b"},
 ]
-fast-alchemy = []
+fast-sqlalchemy = []
 fastapi = [
     {file = "fastapi-0.79.0-py3-none-any.whl", hash = "sha256:d337563424ceada23857f73d5abe8dae0c28e4cccb53b2af06e78b7bb4a1c7d7"},
     {file = "fastapi-0.79.0.tar.gz", hash = "sha256:cf0ff6db25b91d321050c4112baab0908c90f19b40bf257f9591d2f9780d1f22"},

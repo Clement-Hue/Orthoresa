@@ -1,7 +1,7 @@
 from abc import ABC
 from typing import TypeVar, Generic, Type
 
-from fast_alchemy.persistence.database import Database
+from fast_sqlalchemy.persistence.database import Database
 from sqlalchemy.orm import Query
 
 from app.core.exceptions import NotFound

@@ -2,7 +2,6 @@ from celery import Celery
 from celery.schedules import crontab
 from app.core.globals import config
 
-
 app = Celery(config["project_name"].get(str))
 app.config_from_object(config["celery"].get(object))
 app.conf.beat_schedule = {

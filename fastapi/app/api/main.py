@@ -1,7 +1,7 @@
 import socketio
 from app.core.globals import local_event_bus, config
-from fast_alchemy.event_bus.middlewares import EventBusMiddleware
-from fast_alchemy.persistence.middlewares import DatabaseMiddleware, AutocommitMiddleware
+from fast_sqlalchemy.event_bus.middlewares import EventBusMiddleware
+from fast_sqlalchemy.persistence.middlewares import DatabaseMiddleware, AutocommitMiddleware
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
@@ -13,7 +13,6 @@ from app.api.middlewares import application_exception_handler, request_validatio
 from app.api.routes import router
 from app.core.exceptions import ApplicationException
 from app.core.globals import db
-from app.core.utils import autoload
 
 
 def create_app():
@@ -60,5 +59,4 @@ def create_app():
     return fastapi
 
 
-autoload()
 fastapi = create_app()
