@@ -26,7 +26,7 @@ def get_all_patients(doctor: Doctor = Depends(get_user),
                      is_active: Optional[bool] = Query(None, description="Return active or non active patients"),
                      sort_by: Optional[sort_by_type(["firstname", "lastname", "email"])] = Query(None, description="Return list of patient ordered")
                      ):
-    patients = uow.patient.get_all(doctor=doctor, is_active=is_active, sort_by=sort_by)
+    patients = uow.user.patient.get_all(doctor=doctor, is_active=is_active, sort_by=sort_by)
     return [PatientOutput.serialize(pat, doctor=doctor) for pat in patients]
 
 
@@ -35,7 +35,7 @@ def get_all_patients(doctor: Doctor = Depends(get_user),
                         "This endpoint is only available for  <code>authenticated:doctor</code>",
             responses={403: {"description": "Forbidden if not a doctor or not the patient's doctor"}})
 def get_patient(patient_id: int, doctor: Doctor = Depends(get_user)):
-    patient = uow.patient.get_by_pk(patient_id)
+    patient = uow.user.patient.get_by_pk(patient_id)
     if not doctor.own_patient(patient):
         raise DontOwnPatient()
     return PatientOutput.serialize(patient, doctor=doctor)
@@ -48,7 +48,7 @@ def get_patient(patient_id: int, doctor: Doctor = Depends(get_user)):
     })
 def register_patient(data: PatientRegistrationInput):
     data = data.dict()
-    doctor: Doctor = uow.doctor.get_by_pk(data.pop("doctor"))
+    doctor: Doctor = uow.user.doctor.get_by_pk(data.pop("doctor"))
     return service.register_patient(doctor=doctor, **data)
 
 
@@ -75,7 +75,7 @@ def create_patient(data: PatientCreationInput, doctor: Doctor = Depends(get_user
                   404: {"description": "If the patient doesn't exist"},
               })
 def change_patient_info(data: ChangePatientInfoInput, patient_id: int, doctor: Doctor = Depends(get_user)):
-    patient: Patient = uow.patient.get_by_pk(patient_id)
+    patient: Patient = uow.user.patient.get_by_pk(patient_id)
     if not doctor.own_patient(patient):
         raise DontOwnPatient()
     data = data.dict(exclude_none=True)
@@ -96,7 +96,7 @@ def change_patient_info(data: ChangePatientInfoInput, patient_id: int, doctor: D
         403: {"description": "Forbidden if not a doctor or not the patient's doctor"}
     })
 def activate_patient(patient_id: int, user: User = Depends(get_user)):
-    patient = uow.patient.get_by_pk(patient_id)
+    patient = uow.user.patient.get_by_pk(patient_id)
     if not user.own_patient(patient):
         raise DontOwnPatient()
     return service.activate_patient(patient=patient)

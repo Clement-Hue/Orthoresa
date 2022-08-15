@@ -17,7 +17,7 @@ router = APIRouter()
                 403: {"description": "Forbidden if not a doctor"},
             })
 def get_settings(doctor: Doctor = Depends(get_user)):
-    setting = uow.doctor.get_setting(doctor)
+    setting = uow.user.doctor.get_setting(doctor)
     return SettingOutput.serialize(setting)
 
 

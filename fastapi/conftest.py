@@ -44,4 +44,3 @@ def auth_client(client):
 def sqla_session(db_client):
     with db_client.start_session() as session:
         yield session
-

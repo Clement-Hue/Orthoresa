@@ -38,7 +38,7 @@ def get_all_reservations(start: datetime = Query(None, description="Return absen
                  400: {"description": "If the reservation overlap another event"},
              })
 def make_reservation(data: ReservationInput, patient: Patient = Depends(get_user)):
-    doctor = uow.doctor.get_by_pk(data.doctor)
+    doctor = uow.user.doctor.get_by_pk(data.doctor)
     if not patient.own_doctor(doctor):
         raise DontOwnDoctor()
     rdv = rdv_service.take_rdv(patient=patient, doctor=doctor, start=data.start)
@@ -69,7 +69,7 @@ def cancel_reservation(reservation_id: int, data: CancelReservationInput):
                 403: {"description": "If not a patient or not a doctor of the patient"},
             })
 def get_schedules(doctor_id: int,patient: Patient = Depends(get_user)):
-    doctor = uow.doctor.get_by_pk(doctor_id)
+    doctor = uow.user.doctor.get_by_pk(doctor_id)
     if not patient.own_doctor(doctor):
         raise DontOwnDoctor()
     return doctor_service.get_schedules(patient=patient, doctor=doctor)

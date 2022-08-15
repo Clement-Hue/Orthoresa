@@ -53,7 +53,7 @@ def get_rendez_vous(rdv_id: int, user: User = Depends(get_user)):
              })
 def create_rendez_vous(data: RendezVousInput, doctor: Doctor = Depends(get_user)):
     data = data.dict()
-    patient = uow.patient.get_by_pk(data.pop("patient"))
+    patient = uow.user.patient.get_by_pk(data.pop("patient"))
     if not doctor.own_patient(patient):
         raise DontOwnPatient()
     rdv = service.create_rdv(**data, patient=patient, doctor=doctor)

@@ -65,11 +65,11 @@ def _load_mail_template(data, template):
     """
     if data is None:
         data = {}
-    context = {"protocol": config["global"]["protocol"].get(str), "domain": config["global"]["domain"].get(str),
+    context_dict = {"protocol": config["global"]["protocol"].get(str), "domain": config["global"]["domain"].get(str),
                "site_name": config["project_name"].get(str)}
-    context.update(data)
+    context_dict.update(data)
     template = env.get_template(template)
-    context = template.new_context(context)
+    context = template.new_context(context_dict)
     html = "".join(template.blocks["html_body"](context))
     subject = "".join(template.blocks["subject"](context))
     subject = " ".join(subject.split())  # remove whitespace and newline

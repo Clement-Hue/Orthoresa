@@ -1,8 +1,8 @@
 from app.core.exceptions import NotFoundDoctor
+from app.modules.user.base_user_repository import BaseUserRepository
 from app.modules.user.doctor.models import Doctor, Setting
-from app.modules.user.repository import UserRepository
 
-class DoctorRepository(UserRepository):
+class DoctorRepository(BaseUserRepository[Doctor]):
     entity = Doctor
     not_found_exception = NotFoundDoctor
 

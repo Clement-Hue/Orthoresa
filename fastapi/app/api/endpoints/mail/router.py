@@ -22,7 +22,7 @@ def get_all_mails(doctor: Doctor = Depends(get_user)):
             description="Get all mails sent by the doctor to the patient "
              )
 def get_all_patient_mails(patient_id: int, doctor: Doctor = Depends(get_user)):
-    patient = uow.patient.get_by_pk(patient_id)
+    patient = uow.user.patient.get_by_pk(patient_id)
     list_mail = uow.mail.get_all(sender=doctor, receiver=patient)
     return [MailOutput.serialize(mail) for mail in list_mail]
 
