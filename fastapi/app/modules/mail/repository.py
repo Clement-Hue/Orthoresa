@@ -1,8 +1,6 @@
-from app.core.decorators import repository
 from app.modules.mail.models import Mail
-from app.modules.repository import BaseRepository
+from app.modules.repository import EntityRepository
 
 
-@repository("mail")
-class MailRepository(BaseRepository):
+class MailRepository(EntityRepository[Mail]):
     entity = Mail

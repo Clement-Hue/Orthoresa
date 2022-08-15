@@ -2,21 +2,21 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import List
-from typing import TYPE_CHECKING
 
-from app.core.decorators import repository
+from fast_alchemy.persistence.database import Database
+
 from app.modules.events.base_event_repository import BaseEventRepository
 from app.modules.events.absence.repository import AbsenceRepository
 from app.modules.events.rendez_vous.repository import RendezVousRepository
 
-if TYPE_CHECKING:
-    from app.modules.events import Event
+from app.modules.events.models import Event
 
-@repository("event")
-class EventRepository(BaseEventRepository):
-    def __init__(self):
-        self.absence = AbsenceRepository()
-        self.rendez_vous = RendezVousRepository()
+
+class EventRepository(BaseEventRepository[Event]):
+    def __init__(self, db: Database):
+        super().__init__(db)
+        self.absence = AbsenceRepository(db)
+        self.rendez_vous = RendezVousRepository(db)
 
     def get_all(self, start: datetime = None, end: datetime = None, event: Event = None, **filter):
         list_event: List[Event] = []

@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING
-from app.modules.repository import BaseRepository
-if TYPE_CHECKING:
-    from app.modules.events import Event
+from typing import TypeVar
 
-class BaseEventRepository(BaseRepository):
+from app.modules.repository import EntityRepository
+from app.modules.events.models import Event
+
+T = TypeVar("T", bound=Event)
+
+
+class BaseEventRepository(EntityRepository[T]):
     def get_all(self, start: datetime = None, end: datetime = None, event: Event = None, **filter):
         """
         Get all specific event of a doctor. Start and end restrict to a period of time.

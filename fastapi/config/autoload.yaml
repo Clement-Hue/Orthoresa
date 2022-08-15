@@ -1,0 +1,6 @@
+autoload:
+    # handlers
+    - "app.modules.user.handlers"
+    - "app.modules.user.patient.handlers"
+    - "app.modules.events.handlers"
+    - "app.modules.events.rendez_vous.handlers"

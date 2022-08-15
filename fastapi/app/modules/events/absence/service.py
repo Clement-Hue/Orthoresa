@@ -26,5 +26,5 @@ def delete_absence(absence: Absence):
 
 def renew_absence(absence: Absence, times: int):
     list_abs = absence.renew(times)
-    uow.add(list_abs)
+    uow.add_all(list_abs)
     return list_abs

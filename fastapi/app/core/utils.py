@@ -1,30 +1,9 @@
-from contextlib import asynccontextmanager, contextmanager
-from importlib import import_module
 from typing import List
 from pydantic import constr
 from sqlalchemy.ext.mutable import MutableComposite
+from importlib import import_module
 
-from app.core.exceptions import RequestError
-from app.core.globals import db
-
-@contextmanager
-def db_context_session():
-    with db.session_ctx():
-        yield
-        db.session.commit()
-
-
-@asynccontextmanager
-async def context_initializer():
-    """
-    Initialize the session and the queue of events and close them at the end
-    """
-    try:
-        yield
-        db.session.commit()
-    except RequestError:
-        pass
-
+from app.core.globals import config
 
 def dynamic_loader(module_path):
     """
@@ -33,7 +12,6 @@ def dynamic_loader(module_path):
     module, class_name = module_path.rsplit(".", 1)
     module = import_module(module)
     return getattr(module, class_name)
-
 
 
 class Composite(MutableComposite):
@@ -46,3 +24,8 @@ def sort_by_type(attrs: List[str]):
     attrs = "|".join(attrs)
     regex = f"({attrs}).(asc|desc)"
     return constr(regex=f"^{regex}(,{regex})*$")
+
+
+def autoload():
+    for module in config["autoload"].get(list):
+        import_module(module)

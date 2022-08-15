@@ -8,9 +8,9 @@ from zoneinfo import ZoneInfo
 from datetime import datetime
 from jinja2 import Environment, select_autoescape, PackageLoader, Template
 from app.celery import app as celery
-from app.core.globals import config
+from app.core.globals import config, db
 from app.core.unit_of_work import uow
-from app.core.utils import dynamic_loader, db_context_session
+from app.core.utils import dynamic_loader
 from email.message import EmailMessage
 
 from app.modules.mail.models import Mail
@@ -112,8 +112,9 @@ def _send_mail_and_save_task(to: str, subject: str, html: str, from_user_id: int
                  password=config["email"]["host_password"].get(str), tls=config["email"]["tls"].get(bool)) as server:
         msg = _create_email_message(subject=subject, html=html, to=to)
         server.send_mail(message=msg)
-        with db_context_session():
+        with db.session_ctx():
             mail = Mail(subject=subject, message=html,
                         sender=uow.user.get_by_pk(from_user_id),
                         receiver=uow.user.get_by_pk(to_user_id))
             uow.add(mail)
+            uow.commit()

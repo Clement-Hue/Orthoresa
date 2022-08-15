@@ -1,35 +1,46 @@
 from pytest_mock import MockerFixture
 
 from app.core.unit_of_work import UnitOfWork
-from app.core.globals import db
 
 
 def test_add_to_session(mocker: MockerFixture):
-    add = mocker.patch.object(db.session, "add")
-    flush = mocker.patch.object(db.session, "flush")
-    uow = UnitOfWork()
+    db = mocker.MagicMock()
+    uow = UnitOfWork(db)
     entity = mocker.Mock()
     uow.add(entity)
-    add.assert_called()
-    flush.assert_called()
+    db.session.add.assert_called()
+    db.session.flush.assert_called()
+
+def test_add_all_to_session(mocker: MockerFixture):
+    db = mocker.MagicMock()
+    uow = UnitOfWork(db)
+    uow.add_all([mocker.Mock(), mocker.Mock()])
+    db.session.add_all.assert_called()
+    db.session.flush.assert_called()
 
 
 def test_delete(mocker: MockerFixture):
-    delete = mocker.patch.object(db.session, "delete")
-    uow = UnitOfWork()
+    db = mocker.MagicMock()
+    uow = UnitOfWork(db)
     uow.delete(mocker.Mock())
-    delete.assert_called()
+    db.session.delete.assert_called()
 
 
 def test_rollback(mocker: MockerFixture):
-    rollback = mocker.patch.object(db.session, "rollback")
-    uow = UnitOfWork()
+    db = mocker.MagicMock()
+    uow = UnitOfWork(db)
     uow.rollback()
-    rollback.assert_called()
+    db.session.rollback.assert_called()
 
 
 def test_flush(mocker: MockerFixture):
-    flush = mocker.patch.object(db.session, "flush")
-    uow = UnitOfWork()
+    db = mocker.MagicMock()
+    uow = UnitOfWork(db)
     uow.flush()
-    flush.assert_called()
+    db.session.flush.assert_called()
+
+def test_refresh(mocker: MockerFixture):
+    db = mocker.MagicMock()
+    uow = UnitOfWork(db)
+    uow.refresh(mocker.Mock())
+    db.session.refresh.assert_called()

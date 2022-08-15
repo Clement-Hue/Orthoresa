@@ -1,14 +1,21 @@
 from abc import ABC
+from typing import TypeVar, Generic, Type
+
+from fast_alchemy.persistence.database import Database
+from sqlalchemy.orm import Query
 
 from app.core.exceptions import NotFound
-from app.core.globals import db
 
+T = TypeVar('T')
 
-class BaseRepository(ABC):
-    entity = None
+class EntityRepository(ABC, Generic[T]):
+    entity: Type[T]
     not_found_exception = NotFound
 
-    def _sorting(self, query, sort_by: str =None):
+    def __init__(self, db: Database):
+        self.db = db
+
+    def _sorting(self, query: Query, sort_by: str =None) -> Query:
         """
         Sort an entity by its attributes pass as parameter
 
@@ -33,14 +40,14 @@ class BaseRepository(ABC):
         """
         return self.entity
 
-    def get_all(self,sort_by=None, **filter):
-        query = db.session.query(self.entity).filter_by(**{
+    def get_all(self,sort_by=None, **filter) -> Query:
+        query = self.db.session.query(self.entity).filter_by(**{
             k: v for k, v in filter.items() if v is not None
         })
         return self._sorting(query, sort_by)
 
-    def get_by_pk(self, pk):
-        entity = db.session.query(self.entity).get(pk)
+    def get_by_pk(self, pk) -> T:
+        entity = self.db.session.query(self.entity).get(pk)
         if not entity:
             raise self.not_found_exception()
         return entity

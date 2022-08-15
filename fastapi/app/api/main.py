@@ -13,6 +13,7 @@ from app.api.middlewares import application_exception_handler, request_validatio
 from app.api.routes import router
 from app.core.exceptions import ApplicationException
 from app.core.globals import db
+from app.core.utils import autoload
 
 
 def create_app():
@@ -59,4 +60,5 @@ def create_app():
     return fastapi
 
 
+autoload()
 fastapi = create_app()

@@ -66,5 +66,5 @@ def cancel_rdv(rdv: RendezVous, reason: str):
 
 def renew_rdv(rdv: RendezVous, times: int):
     rdv_list = rdv.renew(times)
-    uow.add(rdv_list)
+    uow.add_all(rdv_list)
     return rdv_list

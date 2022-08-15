@@ -5,6 +5,6 @@ from .models import Absence
 from ..base_event_repository import BaseEventRepository
 
 
-class AbsenceRepository(BaseEventRepository):
+class AbsenceRepository(BaseEventRepository[Absence]):
     entity = Absence
     not_found_exception = NotFoundAbsence

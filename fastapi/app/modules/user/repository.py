@@ -1,13 +1,10 @@
-from app.core.decorators import repository
 from app.core.exceptions import NotFoundUser
-from app.modules.repository import BaseRepository
+from app.modules.repository import EntityRepository
 from app.modules.user.models import User
-from app.core.globals import db
 
-@repository("user")
-class UserRepository(BaseRepository):
+class UserRepository(EntityRepository[User]):
     entity = User
     not_found_exception = NotFoundUser
 
     def get_by_email(self, email: str) -> User:
-        return db.session.query(User).filter_by(email=email).first()
+        return self.db.session.query(User).filter_by(email=email).first()

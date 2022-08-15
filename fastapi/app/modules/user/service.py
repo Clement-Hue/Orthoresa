@@ -3,13 +3,13 @@ from typing import Tuple
 
 from app.core.email import email_service
 from app.core.exceptions import UnAuthorized, InvalidCurrentPassword, InvalidToken, ExpiredToken
-from app.core.globals import config
 from app.core.tokens import RefreshToken, token_factory, AccessToken
 from app.core.unit_of_work import uow
 from app.modules.user.models import User
 from app.modules.user.password_service import update_user_password
 from itsdangerous import URLSafeTimedSerializer
 from app.core.globals import config
+
 
 
 def delete_account(user: User):
