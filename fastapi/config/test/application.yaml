@@ -1,0 +1,12 @@
+global:
+    mode: "test"
+
+celery:
+    broker_url: "memory://"
+    task_always_eager: True
+    task_eager_propagates: True
+
+email:
+    backend: "app.core.email.backend.DummyBackend"
+    tls: False
+    default_from_email: "orthoresa@test.fr"

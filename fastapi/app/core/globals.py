@@ -7,26 +7,16 @@ from sqlalchemy.engine import URL
 from settings import ROOT_DIR
 
 
-config = Configuration(os.path.join(ROOT_DIR, "config"))
-config.load_config(os.path.join(ROOT_DIR, ".env"))
-if "pytest" in sys.modules:
-    config["mode"].set("test")
-    config["celery"].set({
-        "broker_url" : "memory://",
-        "task_always_eager": True,
-        "task_eager_propagates":True
-    })
-    config["email"].set({**config["email"].get(), "backend": "app.core.email.backend.DummyBackend",
-                         "tls": False,
-                         "default_from_email":"orthoresa@test.fr" })
+config = Configuration(os.path.join(ROOT_DIR, "config"), os.path.join(ROOT_DIR, "config/test"))
+config.load_config(os.path.join(ROOT_DIR, ".env"), use_test_config='pytest' in sys.modules)
 
-logging.config.dictConfig(config["logging"].get(dict))
+logging.config.dictConfig(config["logging"])
 
 db = Database(
     URL.create(
-        drivername="mariadb+pymysql", username = config["database"]["user"].get(str),
-        password=config["database"]["password"].get(str),
-        host =config["database"]["host"].get(str), database = config["database"]["name"].get(str)),
+        drivername="mariadb+pymysql", username = config["database"]["user"],
+        password=config["database"]["password"],
+        host =config["database"]["host"], database = config["database"]["name"]),
     autoflush=False
 )
 

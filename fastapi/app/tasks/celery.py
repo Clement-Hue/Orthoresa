@@ -2,8 +2,8 @@ from celery import Celery
 from celery.schedules import crontab
 from app.core.globals import config
 
-app = Celery(config["project_name"].get(str))
-app.config_from_object(config["celery"].get(object))
+app = Celery(config["project_name"])
+app.config_from_object(config["celery"])
 app.conf.beat_schedule = {
     'rappel_email_task': {
         'task': 'app.tasks.cron.send_reminder_email_task',

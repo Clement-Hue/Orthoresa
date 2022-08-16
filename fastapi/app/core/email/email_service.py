@@ -64,8 +64,8 @@ def _load_mail_template(data, template):
     """
     if data is None:
         data = {}
-    context_dict = {"protocol": config["global"]["protocol"].get(str), "domain": config["global"]["domain"].get(str),
-               "site_name": config["project_name"].get(str)}
+    context_dict = {"protocol": config["global"]["protocol"], "domain": config["global"]["domain"],
+               "site_name": config["project_name"]}
     context_dict.update(data)
     template = env.get_template(template)
     context = template.new_context(context_dict)
@@ -87,7 +87,7 @@ def _create_email_message(subject, html, to):
     """
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = config["email"]["default_from_email"].get(str)
+    msg["From"] = config["email"]["default_from_email"]
     msg["To"] = to
     msg.set_content(html2text(html))
     msg.add_alternative(html, subtype="html")
@@ -96,19 +96,19 @@ def _create_email_message(subject, html, to):
 
 @celery.task(autoretry_for=(SMTPException,))
 def _send_mail_task(to: str, subject: str, html: str):
-    Backend = dynamic_loader(config["email"]["backend"].get(str))
-    with Backend(host=config["email"]["host"].get(str), port=config["email"]["port"].get(str),
-                 user=config["email"]["host_user"].get(str),
-                 password=config["email"]["host_password"].get(str), tls=config["email"]["tls"].get(bool)) as server:
+    Backend = dynamic_loader(config["email"]["backend"])
+    with Backend(host=config["email"]["host"], port=config["email"]["port"],
+                 user=config["email"]["host_user"],
+                 password=config["email"]["host_password"], tls=config["email"]["tls"]) as server:
         msg = _create_email_message(subject=subject, html=html, to=to)
         server.send_mail(message=msg)
 
 @celery.task(autoretry_for=(SMTPException,))
 def _send_mail_and_save_task(to: str, subject: str, html: str, from_user_id: int = None, to_user_id: int = None):
-    Backend = dynamic_loader(config["email"]["backend"].get(str))
-    with Backend(host=config["email"]["host"].get(str), port=config["email"]["port"].get(str),
-                 user=config["email"]["host_user"].get(str),
-                 password=config["email"]["host_password"].get(str), tls=config["email"]["tls"].get(bool)) as server:
+    Backend = dynamic_loader(config["email"]["backend"])
+    with Backend(host=config["email"]["host"], port=config["email"]["port"],
+                 user=config["email"]["host_user"],
+                 password=config["email"]["host_password"], tls=config["email"]["tls"]) as server:
         msg = _create_email_message(subject=subject, html=html, to=to)
         server.send_mail(message=msg)
         with db.session_ctx():

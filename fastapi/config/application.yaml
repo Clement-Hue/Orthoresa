@@ -1,4 +1,5 @@
 project_name: Orthoresa
+description: "Private api of Orthoresa"
 
 global:
   secret_key: ${SECRET_KEY}
@@ -42,6 +43,7 @@ database:
 
 logging:
   version: 1
+  disable_existing_loggers: True
   handlers:
     console:
       class: "logging.StreamHandler"

@@ -27,5 +27,5 @@ def sort_by_type(attrs: List[str]):
 
 
 def autoload():
-    for module in config["autoload"].get(list):
+    for module in config["autoload"]:
         import_module(module)

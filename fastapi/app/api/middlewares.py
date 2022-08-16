@@ -13,7 +13,7 @@ translations = {
     }
 }
 
-tr = PydanticI18n(translations, default_locale=config["global"]["local"].get(str))
+tr = PydanticI18n(translations, default_locale=config["global"]["local"])
 
 
 async def application_exception_handler(request, exc: ApplicationException):
@@ -23,7 +23,7 @@ async def application_exception_handler(request, exc: ApplicationException):
 
 async def request_validation_handler(request, exc: RequestValidationError):
     res = {'errors': []}
-    errors = tr.translate(exc.errors(), locale=config["global"]["local"].get(str))
+    errors = tr.translate(exc.errors(), locale=config["global"]["local"])
     for err in errors:
         res['errors'].append({
             "message": err['msg'],
