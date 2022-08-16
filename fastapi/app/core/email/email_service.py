@@ -7,7 +7,7 @@ from html2text import html2text
 from zoneinfo import ZoneInfo
 from datetime import datetime
 from jinja2 import Environment, select_autoescape, PackageLoader, Template
-from app.celery import app as celery
+from app.tasks.celery import app as celery
 from app.core.globals import config, db
 from app.core.unit_of_work import uow
 from app.core.utils import dynamic_loader

@@ -5,7 +5,7 @@ from freezegun import freeze_time
 from pytest_mock import MockerFixture
 
 from app.core.email import email_service
-from app.modules.events.rendez_vous.handlers import send_reminder_email_task
+from app.tasks.cron import send_reminder_email_task
 from app.core.test_utils import DBTest
 from app.modules.events.rendez_vous.models import RendezVous
 from app.persistences.orm.factories import RdvFactory

@@ -60,7 +60,7 @@ services:
                       - "-ecx"
                       - | 
                         while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
-                        celery -A app worker --pidfile= --concurrency=1  -l INFO
+                        celery -A app.tasks worker --pidfile= --concurrency=1  -l INFO
                 volumes:
                         - *backend_volume
                 depends_on:
@@ -74,7 +74,7 @@ services:
                       - "-ecx" 
                       - | 
                         while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
-                        celery -A app beat --pidfile= -l INFO
+                        celery -A app.tasks beat --pidfile= -l INFO
                 volumes:
                         - *backend_volume
                 depends_on:

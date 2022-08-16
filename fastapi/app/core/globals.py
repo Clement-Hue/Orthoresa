@@ -1,4 +1,4 @@
-import os, sys
+import os, sys, logging.config
 
 from fast_sqlalchemy.event_bus.bus import LocalEventBus
 from fast_sqlalchemy.persistence.database import Database
@@ -20,6 +20,7 @@ if "pytest" in sys.modules:
                          "tls": False,
                          "default_from_email":"orthoresa@test.fr" })
 
+logging.config.dictConfig(config["logging"].get(dict))
 
 db = Database(
     URL.create(

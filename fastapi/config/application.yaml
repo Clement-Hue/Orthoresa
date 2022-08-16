@@ -39,3 +39,14 @@ database:
   password: ${MYSQL_PASSWORD}
   host: ${MYSQL_HOST}
   name: ${MYSQL_DATABASE}
+
+logging:
+  version: 1
+  handlers:
+    console:
+      class: "logging.StreamHandler"
+  loggers:
+    logger_root:
+      handlers:
+        - "console"
+      level: "INFO"

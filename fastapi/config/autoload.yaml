@@ -1,4 +1,5 @@
 autoload:
+    - "app.tasks.cron"
     # handlers
     - "app.modules.user.handlers"
     - "app.modules.user.patient.handlers"

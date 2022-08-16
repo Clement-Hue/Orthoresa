@@ -59,7 +59,7 @@ services:
                    - -ecx
                    - |
                      while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
-                     celery -A app worker --pidfile= --concurrency=1  -l INFO
+                     celery -A app.tasks worker --pidfile= --concurrency=1  -l INFO
                 depends_on:
                       - redis
 
@@ -73,7 +73,7 @@ services:
                    - -ecx
                    - |
                      while ! wget -q --spider $${MYSQL_HOST}:$${MYSQL_PORT}; do sleep 1; done;
-                     celery -A app beat --pidfile=  -l INFO
+                     celery -A app.tasks beat --pidfile=  -l INFO
                 depends_on:
                        - redis
         apache:
