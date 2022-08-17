@@ -1,4 +1,4 @@
-import pytest, logging
+import pytest
 from fast_sqlalchemy.testing.db_client import TestDatabase
 from starlette.testclient import TestClient
 
@@ -11,12 +11,6 @@ from app.core.globals import db as app_db
 from app.persistences.orm import metadata
 from app.persistences.orm import factories
 
-disable_loggers = ['factory.generate', "faker.factory"]
-
-def pytest_configure():
-    for logger_name in disable_loggers:
-        logger = logging.getLogger(logger_name)
-        logger.disabled = True
 @pytest.fixture()
 def db(sqla_session):
     yield DBTest(sqla_session=sqla_session)

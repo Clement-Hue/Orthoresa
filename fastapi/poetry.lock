@@ -292,7 +292,7 @@ dev = ["zest.releaser", "tox", "wheel (>=0.32.0)", "mongoengine", "sqlalchemy", 
 
 [[package]]
 name = "faker"
-version = "14.0.0"
+version = "14.1.0"
 description = "Faker is a Python package that generates fake data for you."
 category = "main"
 optional = false
@@ -303,7 +303,7 @@ python-dateutil = ">=2.4"
 
 [[package]]
 name = "fast-sqlalchemy"
-version = "0.8.6"
+version = "0.8.8"
 description = "Make application with Fastapi and Sqlalchemy with ease"
 category = "main"
 optional = false
@@ -327,7 +327,7 @@ SQLAlchemy-Utils = "^0.38.3"
 type = "git"
 url = "git@github.com:Chaisenbois/fast-sqlalchemy.git"
 reference = "master"
-resolved_reference = "3b61a9e8c2f77861d7e968dc9826297ca4c4679a"
+resolved_reference = "c9b953033acfa0b4049a8fd19606365e30e58a50"
 
 [[package]]
 name = "fastapi"
@@ -941,7 +941,7 @@ python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,>=2.7"
 [metadata]
 lock-version = "1.1"
 python-versions = ">=3.10,<4.0"
-content-hash = "97031fe9223f3bdffa152b122eef618eb10bfd9c18cfe9832fba6938f2356f26"
+content-hash = "55a8e47d718e19d7f3f0cbb4e6c58891e86c11abd9b95278756f64242179d679"
 
 [metadata.files]
 alembic = [
@@ -1031,8 +1031,8 @@ factory-boy = [
     {file = "factory_boy-3.2.1.tar.gz", hash = "sha256:a98d277b0c047c75eb6e4ab8508a7f81fb03d2cb21986f627913546ef7a2a55e"},
 ]
 faker = [
-    {file = "Faker-14.0.0-py3-none-any.whl", hash = "sha256:f1558ecb1770d8c871ea01cc2edc7b5e86148b0fa0466731f0e1e8953165d179"},
-    {file = "Faker-14.0.0.tar.gz", hash = "sha256:0c7d283a96c49af64fe319f70d2b68927873c9173e922f8eda6001e7757cb63b"},
+    {file = "Faker-14.1.0-py3-none-any.whl", hash = "sha256:067a03f64e555261610e69277536072997b4576dbf84b113faef3c06d85b466b"},
+    {file = "Faker-14.1.0.tar.gz", hash = "sha256:0e00bfa1eadf1493f15662edb181222fea4847764cf3f9ff3e66ee0f95c9a644"},
 ]
 fast-sqlalchemy = []
 fastapi = [

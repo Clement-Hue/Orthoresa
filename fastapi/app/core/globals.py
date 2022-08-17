@@ -7,8 +7,8 @@ from sqlalchemy.engine import URL
 from settings import ROOT_DIR
 
 
-config = Configuration(os.path.join(ROOT_DIR, "config"), os.path.join(ROOT_DIR, "config/test"))
-config.load_config(os.path.join(ROOT_DIR, ".env"), use_test_config='pytest' in sys.modules)
+config = Configuration(os.path.join(ROOT_DIR, "config"), env_path=os.path.join(ROOT_DIR, ".env"))
+config.load_config(env="test" if 'pytest' in sys.modules else None)
 
 logging.config.dictConfig(config["logging"])
 

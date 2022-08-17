@@ -4,7 +4,7 @@ description: "Private api of Orthoresa"
 global:
   secret_key: ${SECRET_KEY}
   local: fr_FR
-  mode: dev
+  mode: ${MODE}
   domain:  "orthoresa.fr"
   protocol: "https"
   cors_origin:
@@ -19,7 +19,7 @@ token:
     minutes: 10
 
 email:
-  backend: "app.core.email.backend.SMTPBackend"
+  backend: ${EMAIL_BACKEND}
   host: ${EMAIL_HOST}
   port: ${EMAIL_PORT}
   host_user: ${EMAIL_HOST_USER}
@@ -32,23 +32,34 @@ redis:
 
 celery:
   broker_url: ${REDIS_SERVER}
-  task_always_eager:  False
-  task_eager_propagates: False
+  task_always_eager:  false
+  task_eager_propagates: false
 
 database:
   user: ${MYSQL_USER}
   password: ${MYSQL_PASSWORD}
   host: ${MYSQL_HOST}
   name: ${MYSQL_DATABASE}
+  port: ${MYSQL_PORT}
 
 logging:
   version: 1
-  disable_existing_loggers: True
+  disable_existing_loggers: true
   handlers:
     console:
       class: "logging.StreamHandler"
+      formatter: simple
+  formatters:
+    simple:
+      format: " %(asctime)s - %(levelname)-6s  %(name)s %(funcName)s() L%(lineno)-4d %(message)s"
+      datefmt: "%y-%m-%d %H:%M:%S"
   loggers:
-    logger_root:
+    root:
       handlers:
         - "console"
       level: "INFO"
+    fast_sqlalchemy:
+      handlers:
+        - "console"
+      level: "INFO"
+      propagate: false

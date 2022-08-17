@@ -1,3 +1,5 @@
+import logging
+
 import socketio
 from app.core.globals import local_event_bus, config
 from fast_sqlalchemy.event_bus.middlewares import EventBusMiddleware
@@ -14,6 +16,7 @@ from app.api.routes import router
 from app.core.exceptions import ApplicationException
 from app.core.globals import db
 
+logger = logging.getLogger(__name__)
 
 def create_app():
     fastapi = FastAPI(title=config["project_name"],
