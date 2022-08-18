@@ -1,11 +1,11 @@
 from app.api.main import fastapi
 from app.core.test_utils import has_type_error, DBTest
 from app.modules.user.password_service import pwd_context
-from app.persistences.orm.factories import PatientFactory
+from app.persistence.orm.factories import PatientFactory
 
 
 def test_change_password(auth_client, db: DBTest):
-    user = PatientFactory(password="pass123!")
+    user = PatientFactory(password=pwd_context.hash("pass123!"))
     res = auth_client(user).post(fastapi.url_path_for("change_password"),
                                  json={
                                      "oldPassword": "pass123!",
@@ -17,7 +17,7 @@ def test_change_password(auth_client, db: DBTest):
 
 
 def test_wrong_old_password(auth_client):
-    user = PatientFactory(password="pass123!")
+    user = PatientFactory(password=pwd_context.hash("pass123!"))
     res = auth_client(user).post(fastapi.url_path_for("change_password"),
                                  json={
                                      "oldPassword": "pas3!",

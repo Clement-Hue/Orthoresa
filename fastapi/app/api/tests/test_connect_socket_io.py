@@ -6,7 +6,7 @@ from app.api.sockets.auth import connect
 from socketio.exceptions import ConnectionRefusedError
 
 from app.core.tokens import AccessToken
-from app.persistences.orm.factories import DoctorFactory, PatientFactory
+from app.persistence.orm.factories import DoctorFactory, PatientFactory
 
 
 @pytest.fixture()

@@ -3,7 +3,7 @@ from datetime import timedelta
 from app.api.main import fastapi
 from app.core.test_utils import has_type_error, DBTest
 from app.modules.user.patient.models import Patient
-from app.persistences.orm.factories import DoctorFactory, PatientFactory
+from app.persistence.orm.factories import DoctorFactory, PatientFactory
 
 
 def test_forbidden_endpoint_non_doctor(auth_client):

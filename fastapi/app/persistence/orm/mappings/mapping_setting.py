@@ -2,7 +2,7 @@ from sqlalchemy import Table, Column, Integer, Time, Boolean, ForeignKey
 from sqlalchemy.orm import relationship, composite
 
 from app.modules.user.doctor.models import DaysSetting, Doctor, Setting, Schedule
-from app.persistences.orm import mapper_registry
+from app.persistence.orm import mapper_registry
 from .mapping_user import user_table
 
 schedule_table = Table(

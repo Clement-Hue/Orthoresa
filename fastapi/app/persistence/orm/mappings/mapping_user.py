@@ -9,15 +9,15 @@ from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.doctor.models import Doctor, Setting
 from app.modules.user.models import User
 from app.modules.user.patient.models import Patient, Details
-from app.persistences.orm.mappings.mapping_events import rdv_table
-from app.persistences.orm.registry import mapper_registry
-from app.persistences.orm.types import Duration, TZDateTime
+from app.persistence.orm.mappings.mapping_events import rdv_table
+from app.persistence.orm.registry import mapper_registry
+from app.persistence.orm.types import Duration, TZDateTime
 
 user_table = Table(
     'user',
     mapper_registry.metadata,
     Column('id', Integer, primary_key=True),
-    Column('password', String(128)),
+    Column('password', String(128), nullable=False),
     Column('nom', String(20), nullable=False),
     Column('prenom', String(20), nullable=False),
     Column('numero_tel', String(10)),

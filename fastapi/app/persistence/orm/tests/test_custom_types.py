@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from datetime import timedelta, datetime, timezone
 
-from app.persistences.orm.factories import DetailsFactory, PatientFactory
+from app.persistence.orm.factories import DetailsFactory, PatientFactory
 
 
 def test_duration_type(sqla_session: Session):

@@ -1,7 +1,7 @@
 from app.api.main import fastapi
 from app.core.tokens import token_factory, AccessToken, RefreshToken
 from app.core.test_utils import has_type_error, DBTest
-from app.persistences.orm.factories import DoctorFactory
+from app.persistence.orm.factories import DoctorFactory
 
 
 def test_refresh_token(client):

@@ -1,6 +1,6 @@
 from app.api.main import fastapi
 from app.modules.events.rendez_vous.models import RendezVous
-from app.persistences.orm.factories import PatientFactory, DoctorFactory, RdvFactory
+from app.persistence.orm.factories import PatientFactory, DoctorFactory, RdvFactory
 
 
 def test_unauthenticated(client):

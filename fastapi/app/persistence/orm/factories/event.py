@@ -7,7 +7,7 @@ from app.modules.events.absence.models import Absence
 from app.modules.events.models import Period
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
-from app.persistences.orm.factories import DoctorFactory, PatientFactory
+from app.persistence.orm.factories import DoctorFactory, PatientFactory
 
 
 class PeriodFactory(Factory):

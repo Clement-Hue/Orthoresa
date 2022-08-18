@@ -4,7 +4,7 @@ from typing import List
 from app.api.main import fastapi
 from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.absence.models import Absence
-from app.persistences.orm.factories import DoctorFactory, AbsenceFactory, PatientFactory, RdvFactory
+from app.persistence.orm.factories import DoctorFactory, AbsenceFactory, PatientFactory, RdvFactory
 
 
 def test_forbidden_for_non_doctor(auth_client):

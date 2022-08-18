@@ -10,7 +10,7 @@ from app.core.email import email_service
 from app.core.email.backend import DummyBackend, SMTPBackend
 from app.core.test_utils import DBTest
 from app.modules.mail.models import Mail
-from app.persistences.orm.factories import DoctorFactory, PatientFactory
+from app.persistence.orm.factories import DoctorFactory, PatientFactory
 
 
 def test_call_backend_email_service(mocker: MockerFixture):

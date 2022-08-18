@@ -1,6 +1,6 @@
+mode: "test"
 global:
   secret_key: secret_key
-  mode: "test"
 
 celery:
   broker_url: "memory://"
@@ -11,3 +11,4 @@ email:
   backend: "app.core.email.backend.DummyBackend"
   tls: false
   default_from_email: "orthoresa@test.fr"
+

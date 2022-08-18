@@ -6,7 +6,7 @@ from app.api.main import fastapi
 from app.core.test_utils import has_type_error, DBTest
 from app.modules.events.absence.models import Absence
 from app.modules.events.models import Period
-from app.persistences.orm.factories import DoctorFactory, RdvFactory, AbsenceFactory, PatientFactory
+from app.persistence.orm.factories import DoctorFactory, RdvFactory, AbsenceFactory, PatientFactory
 
 
 def test_forbidden_if_non_doctor(auth_client):

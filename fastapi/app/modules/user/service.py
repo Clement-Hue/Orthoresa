@@ -8,8 +8,7 @@ from app.core.unit_of_work import uow
 from app.modules.user.models import User
 from app.modules.user.password_service import update_user_password
 from itsdangerous import URLSafeTimedSerializer
-from app.core.globals import config
-
+from settings import config
 
 
 def delete_account(user: User):

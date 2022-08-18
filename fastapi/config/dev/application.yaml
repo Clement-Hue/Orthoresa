@@ -1,3 +1,4 @@
+mode: "dev"
 global:
   secret_key: secret_key
   protocol: "http"

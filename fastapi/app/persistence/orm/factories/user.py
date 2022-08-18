@@ -5,6 +5,7 @@ from factory.alchemy import SQLAlchemyModelFactory
 
 from app.modules.user.doctor.models import Doctor, Schedule, Setting, DaysSetting
 from app.modules.user.models import User
+from app.modules.user.password_service import pwd_context
 from app.modules.user.patient.models import Patient, Details
 
 
@@ -15,17 +16,16 @@ class UserFactory(SQLAlchemyModelFactory):
     lastname = Faker("last_name")
     firstname = Faker("first_name")
     phone_number = "0321526325"
-    password = PostGenerationMethodCall('set_password', 'Password123!')
+    password = 'Password123!'
     email = Faker("email")
     is_active = True
-
 
 class PatientFactory(UserFactory):
     class Meta:
         model = Patient
 
     details = RelatedFactory(
-        "app.persistences.orm.factories.DetailsFactory",
+        "app.persistence.orm.factories.DetailsFactory",
         factory_related_name="patient"
     )
 

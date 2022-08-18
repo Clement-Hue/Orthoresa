@@ -303,7 +303,7 @@ python-dateutil = ">=2.4"
 
 [[package]]
 name = "fast-sqlalchemy"
-version = "0.8.12"
+version = "0.8.16"
 description = "Make application with Fastapi and Sqlalchemy with ease"
 category = "main"
 optional = false
@@ -327,7 +327,7 @@ SQLAlchemy-Utils = "^0.38.3"
 type = "git"
 url = "git@github.com:Chaisenbois/fast-sqlalchemy.git"
 reference = "master"
-resolved_reference = "a0eccc5f2b704467ff2ff44a2e05652530ed2ada"
+resolved_reference = "10f62fbe297c6a3cc4fb8af080571d3e329ff016"
 
 [[package]]
 name = "fastapi"

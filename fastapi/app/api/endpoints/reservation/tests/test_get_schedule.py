@@ -6,7 +6,7 @@ from freezegun import freeze_time
 from app.api.main import fastapi
 from app.core.test_utils import  has_type_error
 from app.modules.user.doctor.models import Schedule
-from app.persistences.orm.factories import DoctorFactory, PatientFactory, RdvFactory, AbsenceFactory
+from app.persistence.orm.factories import DoctorFactory, PatientFactory, RdvFactory, AbsenceFactory
 
 
 def test_not_patient(auth_client):

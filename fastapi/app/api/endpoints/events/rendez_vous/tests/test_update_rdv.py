@@ -6,7 +6,7 @@ from app.api.main import fastapi
 from app.core.email import email_service
 from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.rendez_vous.models import RendezVous
-from app.persistences.orm.factories import RdvFactory, DoctorFactory, PatientFactory, AbsenceFactory
+from app.persistence.orm.factories import RdvFactory, DoctorFactory, PatientFactory, AbsenceFactory
 
 
 def test_not_a_doctor(auth_client):

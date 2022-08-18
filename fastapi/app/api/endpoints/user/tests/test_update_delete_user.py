@@ -1,7 +1,7 @@
 from app.api.main import fastapi
 from app.core.test_utils import has_type_error, DBTest
 from app.modules.user.models import User
-from app.persistences.orm.factories import DoctorFactory, PatientFactory
+from app.persistence.orm.factories import DoctorFactory, PatientFactory
 
 
 def test_unauthenticated_change_info(client):

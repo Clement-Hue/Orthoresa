@@ -8,7 +8,7 @@ from app.core.email import email_service
 from app.tasks.cron import send_reminder_email_task
 from app.core.test_utils import DBTest
 from app.modules.events.rendez_vous.models import RendezVous
-from app.persistences.orm.factories import RdvFactory
+from app.persistence.orm.factories import RdvFactory
 
 
 @freeze_time(datetime(2022, 1, 1, hour=5, tzinfo=timezone.utc))

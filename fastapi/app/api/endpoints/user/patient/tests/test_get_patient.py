@@ -1,5 +1,5 @@
 from app.api.main import fastapi
-from app.persistences.orm.factories import DoctorFactory, PatientFactory
+from app.persistence.orm.factories import DoctorFactory, PatientFactory
 
 
 def test_unauthenticated(client):

@@ -6,14 +6,16 @@ from sqlalchemy import pool
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
-from app.persistences.orm import metadata
+from app.persistence.orm import metadata
 from app.core.globals import db
 
 config = context.config
+#config.set_main_option("sqlalchemy.url", str(db.url))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-fileConfig(config.config_file_name)
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
 
 # add your model's MetaData object here
 # for 'autogenerate' support
@@ -40,9 +42,9 @@ def run_migrations_offline():
     script output.
 
     """
-    # url = config.get_main_option("sqlalchemy.url")
+    url = config.get_main_option("sqlalchemy.url")
     context.configure(
-        url=db.url,
+        url=url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -59,9 +61,8 @@ def run_migrations_online():
     and associate a connection with the context.
 
     """
-    config = {"sqlalchemy.url": db.url}
     connectable = engine_from_config(
-        config,
+        config.get_section(config.config_ini_section),
         poolclass=pool.NullPool,
     )
 

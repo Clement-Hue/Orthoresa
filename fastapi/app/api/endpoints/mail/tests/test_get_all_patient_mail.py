@@ -2,7 +2,7 @@ from typing import List
 
 from app.api.main import fastapi
 from app.modules.mail.models import Mail
-from app.persistences.orm.factories import PatientFactory, DoctorFactory, MailFactory
+from app.persistence.orm.factories import PatientFactory, DoctorFactory, MailFactory
 
 
 def test_not_a_doctor(auth_client):

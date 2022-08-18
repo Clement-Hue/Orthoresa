@@ -1,5 +1,5 @@
 from app.api.main import fastapi
-from app.persistences.orm.factories import PatientFactory
+from app.persistence.orm.factories import PatientFactory
 
 
 def test_auth_route(client):

@@ -1,4 +1,4 @@
-import pytest
+import pytest, os
 from fast_sqlalchemy.testing.db_client import TestDatabase
 from starlette.testclient import TestClient
 
@@ -8,8 +8,9 @@ from app.core.tokens import AccessToken
 from app.modules.user.models import User
 from app.core.globals import db as app_db
 
-from app.persistences.orm import metadata
-from app.persistences.orm import factories
+from app.persistence.orm import factories
+from settings import ROOT_DIR
+
 
 @pytest.fixture()
 def db(sqla_session):
@@ -18,7 +19,7 @@ def db(sqla_session):
 @pytest.fixture(scope="session")
 def db_client():
     db_client = TestDatabase(db=app_db, factories_modules=[factories])
-    with db_client.start_connection(metadata=metadata):
+    with db_client.start_connection(os.path.join(ROOT_DIR, "alembic.ini")):
         yield db_client
 
 @pytest.fixture()

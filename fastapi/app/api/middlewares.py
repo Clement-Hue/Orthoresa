@@ -4,7 +4,7 @@ from starlette import status
 from starlette.responses import JSONResponse
 
 from app.core.exceptions import ApplicationException
-from app.core.globals import config
+from settings import config
 
 translations = {
     "fr_FR": {

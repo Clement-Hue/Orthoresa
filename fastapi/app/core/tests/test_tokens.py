@@ -9,8 +9,8 @@ from pydantic.schema import timedelta
 from app.core.exceptions import ExpiredToken, InvalidToken
 from app.core.test_utils import not_raises
 from app.core.tokens import Token, AccessToken, RefreshToken, token_factory
-from app.persistences.orm.factories import UserFactory, DoctorFactory
-from app.core.globals import config
+from app.persistence.orm.factories import UserFactory, DoctorFactory
+from settings import config
 
 
 @freeze_time(datetime(2020, 1, 1, hour=9, microsecond=5))

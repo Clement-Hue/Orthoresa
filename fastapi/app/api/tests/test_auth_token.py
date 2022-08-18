@@ -9,7 +9,7 @@ from app.core.tokens import AccessToken, RefreshToken
 from app.modules.user.doctor.models import Doctor
 from app.modules.user.models import User
 from app.modules.user.repository import UserRepository
-from app.persistences.orm.factories import UserFactory
+from app.persistence.orm.factories import UserFactory
 
 
 def test_auth_header_missing(mocker: MockerFixture):

@@ -3,7 +3,8 @@ from pydantic import constr
 from sqlalchemy.ext.mutable import MutableComposite
 from importlib import import_module
 
-from app.core.globals import config
+from settings import config
+
 
 def dynamic_loader(module_path):
     """

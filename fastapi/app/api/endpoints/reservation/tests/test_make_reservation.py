@@ -7,7 +7,7 @@ from app.api.sockets import sio
 from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
-from app.persistences.orm.factories import PatientFactory, DoctorFactory, RdvFactory, AbsenceFactory
+from app.persistence.orm.factories import PatientFactory, DoctorFactory, RdvFactory, AbsenceFactory
 
 
 def test_not_patient(auth_client):

@@ -7,7 +7,7 @@ Create Date: 2022-02-24 15:49:32.887081
 """
 from alembic import op
 import sqlalchemy as sa
-from app.persistences.orm import types
+from app.persistence.orm import types
 
 # revision identifiers, used by Alembic.
 revision = 'f5e98e086b1e'

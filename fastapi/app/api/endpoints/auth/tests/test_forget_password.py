@@ -7,8 +7,8 @@ from itsdangerous import URLSafeTimedSerializer
 from app.api.main import fastapi
 from app.core.email import email_service
 from app.core.test_utils import has_type_error, DBTest
-from app.persistences.orm.factories import PatientFactory
-from app.core.globals import config
+from app.persistence.orm.factories import PatientFactory
+from settings import config
 
 
 def test_not_send_forget_password_mail(client, mocker: MockerFixture):

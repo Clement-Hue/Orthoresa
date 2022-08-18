@@ -5,7 +5,7 @@ from app.core.test_utils import has_type_error, DBTest
 from app.core.unit_of_work import uow
 from app.modules.events.absence.models import Absence
 from app.modules.events.models import Period
-from app.persistences.orm.factories import AbsenceFactory, DoctorFactory, RdvFactory, PatientFactory
+from app.persistence.orm.factories import AbsenceFactory, DoctorFactory, RdvFactory, PatientFactory
 
 
 def test_forbidden_for_non_doctor(auth_client):

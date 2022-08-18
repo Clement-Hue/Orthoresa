@@ -7,7 +7,7 @@ from jwt import ExpiredSignatureError, InvalidTokenError
 from app.core.exceptions import AccountNotActivated, ExpiredToken, InvalidToken
 from app.core.unit_of_work import uow
 from app.modules.user.models import User
-from app.core.globals import config
+from settings import config
 
 
 def token_factory(token, secret=config["global"]["secret_key"], algorithm="HS256"):

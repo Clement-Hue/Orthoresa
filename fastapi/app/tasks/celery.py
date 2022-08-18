@@ -1,6 +1,6 @@
 from celery import Celery
 from celery.schedules import crontab
-from app.core.globals import config
+from settings import config
 
 app = Celery(config["project_name"])
 app.config_from_object(config["celery"])

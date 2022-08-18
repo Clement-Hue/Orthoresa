@@ -5,7 +5,7 @@ import pytz
 
 from app.api.main import fastapi
 from app.modules.events.models import Period
-from app.persistences.orm.factories import DoctorFactory, AbsenceFactory, PatientFactory
+from app.persistence.orm.factories import DoctorFactory, AbsenceFactory, PatientFactory
 
 
 @pytest.fixture()

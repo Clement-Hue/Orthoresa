@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.modules.user.doctor.models import Doctor
 from app.modules.user.models import User
 from app.modules.user.patient.models import Patient, Details
-from app.persistences.orm.factories import DoctorFactory, AbsenceFactory
+from app.persistence.orm.factories import DoctorFactory, AbsenceFactory
 
 
 def test_mapping_patient(sqla_session: Session, insert_details, insert_rdv):

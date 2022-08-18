@@ -2,7 +2,7 @@ from sqlalchemy import Table, Column, Integer, ForeignKey, String, Text
 
 from app.modules.mail.models import Mail
 from app.modules.user.models import User
-from app.persistences.orm import mapper_registry
+from app.persistence.orm import mapper_registry
 from sqlalchemy.orm import relationship
 
 mail_table = Table(

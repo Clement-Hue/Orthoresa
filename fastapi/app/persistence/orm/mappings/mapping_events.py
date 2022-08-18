@@ -8,8 +8,8 @@ from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.doctor.models import Doctor
 from app.modules.user.models import UserType
 from app.modules.user.patient.models import Patient
-from app.persistences.orm.registry import mapper_registry
-from app.persistences.orm.types import TZDateTime
+from app.persistence.orm.registry import mapper_registry
+from app.persistence.orm.types import TZDateTime
 
 absence_table = Table(
     'absence',

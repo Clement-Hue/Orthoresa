@@ -7,7 +7,7 @@ from app.api.main import fastapi
 from app.modules.events.models import Period
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
-from app.persistences.orm.factories import RdvFactory, PatientFactory, DoctorFactory
+from app.persistence.orm.factories import RdvFactory, PatientFactory, DoctorFactory
 
 
 @pytest.fixture()

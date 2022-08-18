@@ -1,7 +1,8 @@
 import logging
 
 import socketio
-from app.core.globals import local_event_bus, config
+from app.core.globals import local_event_bus
+from settings import config
 from fast_sqlalchemy.event_bus.middlewares import EventBusMiddleware
 from fast_sqlalchemy.persistence.middlewares import DatabaseMiddleware, AutocommitMiddleware
 from fastapi import FastAPI
