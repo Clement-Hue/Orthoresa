@@ -2,7 +2,7 @@ from app.core.globals import local_event_bus
 from fastapi.encoders import jsonable_encoder
 from app.api.endpoints.user.patient.schemas import PatientOutput
 from app.api.sockets import sio
-from app.core.email import email_service
+from app.tasks import mail
 from app.modules.user.patient.events import PatientActivated, PatientRegistered
 from app.modules.user.patient.events import PatientCreated
 
@@ -10,7 +10,7 @@ from app.modules.user.patient.events import PatientCreated
 @local_event_bus.async_handler(PatientActivated)
 def send_activated_patient_mail(e: PatientActivated):
     patient = e.patient
-    email_service.send(to=patient.email, template='activated_patient_email.html', data={
+    mail.send(to=patient.email, template='activated_patient_email.html', data={
         "patient": {
             "firstname": patient.firstname,
             "lastname": patient.lastname
@@ -22,7 +22,7 @@ def send_activated_patient_mail(e: PatientActivated):
 def send_created_patient_mail(e: PatientCreated):
     patient = e.patient
     doctor = e.doctor
-    email_service.send(to=patient.email, template="created_patient_email.html", data={
+    mail.send(to=patient.email, template="created_patient_email.html", data={
         "doctor": {
             "firstname": doctor.firstname,
             "lastname": doctor.lastname

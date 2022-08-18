@@ -3,10 +3,10 @@ from datetime import datetime, timezone
 from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
-from app.core.email import email_service
 from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.rendez_vous.models import RendezVous
 from app.persistence.orm.factories import RdvFactory, DoctorFactory, PatientFactory, AbsenceFactory
+from app.tasks import mail
 
 
 def test_not_a_doctor(auth_client):
@@ -135,7 +135,7 @@ def test_overlap_abs(auth_client):
 
 
 def test_mail_rdv_confirmed(auth_client, mocker: MockerFixture):
-    send = mocker.patch.object(email_service, "send_and_save")
+    send = mocker.patch.object(mail, "send_and_save")
     doctor = DoctorFactory()
     start = datetime(2021, 1, 1, 11, 0, tzinfo=timezone.utc)
     end = datetime(2021, 1, 1, 11, 20, tzinfo=timezone.utc)
@@ -164,7 +164,7 @@ def test_mail_change_rdv(auth_client, mocker: MockerFixture):
     old_start = datetime(2021, 1, 1, 10, 0, tzinfo=timezone.utc)
     rdv = RdvFactory(patient=patient, doctor=doctor, confirm=True,
                      period__start=old_start)
-    send = mocker.patch.object(email_service, "send_and_save")
+    send = mocker.patch.object(mail, "send_and_save")
     start = datetime(2021, 1, 1, 11, 0, tzinfo=timezone.utc)
     end = datetime(2021, 1, 1, 11, 20, tzinfo=timezone.utc)
     auth_client(doctor).put(fastapi.url_path_for("update_rendez_vous", rdv_id=rdv.id), json={

@@ -5,14 +5,14 @@ from pytest_mock import MockerFixture
 
 from itsdangerous import URLSafeTimedSerializer
 from app.api.main import fastapi
-from app.core.email import email_service
+from app.tasks import mail
 from app.core.test_utils import has_type_error, DBTest
 from app.persistence.orm.factories import PatientFactory
 from settings import config
 
 
 def test_not_send_forget_password_mail(client, mocker: MockerFixture):
-    send_mail = mocker.patch.object(email_service, "send")
+    send_mail = mocker.patch.object(mail, "send")
     res = client.post(fastapi.url_path_for("forget_password"), json={
         "email": "pierre@hotmail.fr"
     })
@@ -22,7 +22,7 @@ def test_not_send_forget_password_mail(client, mocker: MockerFixture):
 
 def test_send_forget_password_mail(client, mocker: MockerFixture):
     user = PatientFactory()
-    send_mail = mocker.patch.object(email_service, "send")
+    send_mail = mocker.patch.object(mail, "send")
     res = client.post(fastapi.url_path_for("forget_password"), json={
         "email": user.email
     })

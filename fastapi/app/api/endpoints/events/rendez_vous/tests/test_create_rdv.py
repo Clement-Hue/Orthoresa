@@ -3,11 +3,11 @@ from datetime import datetime, timezone
 from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
-from app.core.email import email_service
 from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
 from app.persistence.orm.factories import DoctorFactory, PatientFactory, RdvFactory, AbsenceFactory
+from app.tasks import mail
 
 
 def test_not_a_doctor(auth_client):
@@ -99,7 +99,7 @@ def test_patient_not_select(auth_client):
 
 
 def test_send_confirmed_rdv_mail(auth_client, mocker: MockerFixture):
-    send = mocker.patch.object(email_service, "send_and_save")
+    send = mocker.patch.object(mail, "send_and_save")
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
     start = datetime(2021, 1, 1, hour=10, minute=0, tzinfo=timezone.utc)
@@ -123,7 +123,7 @@ def test_send_confirmed_rdv_mail(auth_client, mocker: MockerFixture):
 def test_not_send_email_rdv_unconfirmed(auth_client, mocker: MockerFixture):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    send = mocker.patch.object(email_service, "send_and_save")
+    send = mocker.patch.object(mail, "send_and_save")
     auth_client(doctor).post(fastapi.url_path_for("create_rendez_vous"), {
         "start": str(datetime(2021, 1, 1, hour=10)),
         "end": str(datetime(2021, 1, 1, hour=10, minute=20)),

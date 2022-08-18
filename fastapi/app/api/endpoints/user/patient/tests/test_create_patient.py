@@ -3,11 +3,11 @@ from datetime import timedelta
 from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
-from app.core.email import email_service
 from app.core.test_utils import DBTest
 from app.modules.user import password_service
 from app.modules.user.patient.models import Patient
 from app.persistence.orm.factories import DoctorFactory, PatientFactory
+from app.tasks import mail
 
 
 def test_create_patient(auth_client, db: DBTest, mocker: MockerFixture):
@@ -32,7 +32,7 @@ def test_create_patient(auth_client, db: DBTest, mocker: MockerFixture):
 def test_semd_created_patient_mail(auth_client, db: DBTest, mocker: MockerFixture):
     password = "password123!"
     doctor = DoctorFactory()
-    send = mocker.patch.object(email_service, "send")
+    send = mocker.patch.object(mail, "send")
     mocker.patch.object(password_service, "generate_password", return_value=password)
     auth_client(doctor).post(fastapi.url_path_for("create_patient"), json={
         "lastname": "Pierre", "firstname": "Emmanuel", "phone_number": "",

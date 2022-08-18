@@ -1,0 +1,86 @@
+from __future__ import annotations
+
+from babel.dates import format_datetime
+from html2text import html2text
+from zoneinfo import ZoneInfo
+from jinja2 import Environment, select_autoescape, PackageLoader, Template
+
+from app.core.email.backend import EmailBackend
+from app.core.utils import dynamic_loader
+from settings import config
+from email.message import EmailMessage
+from dateutil import parser
+
+
+def _datetime_format(date_str: str, date_format="dd MMMM yyyy 'à' HH:mm"):
+    value = parser.parse(date_str).astimezone(ZoneInfo("Europe/Paris"))
+    return format_datetime(value, format=date_format, locale="fr_FR")
+
+
+env = Environment(loader=PackageLoader("app.core.email"), autoescape=select_autoescape())
+env.filters["datetime"] = _datetime_format
+
+
+class MailService:
+    def __init__(self, backend: EmailBackend):
+        self.backend = backend
+
+    def send(self, to: str, template: str | Template, data: dict=None):
+        """
+        Send a mail from a html template the recipient's mail pass as parameter.
+        The template must have a subject and html_body block witch correspond respectively
+        to the subject and content of the mail
+
+        :param to: The recipient's mail address
+        :param template: The name of the html template
+        :param data: The data to populate the html template
+        :return: The subject and html content of the mail sent
+        """
+        html, subject = self._load_mail_template(template, data)
+        msg = self._create_email_message(subject=subject, html=html, to=to)
+        with self.backend as server:
+            server.send_mail(message=msg)
+        return subject, html
+
+    def _load_mail_template(self, template: str | Template, data: dict = None):
+        """
+        Collect the mail's template and return the html and subject of the mail
+        """
+        if data is None:
+            data = {}
+        context_dict = {"protocol": config["global"]["protocol"], "domain": config["global"]["domain"],
+                        "site_name": config["project_name"]}
+        context_dict.update(data)
+        template = env.get_template(template)
+        context = template.new_context(context_dict)
+        html = "".join(template.blocks["html_body"](context))
+        subject = "".join(template.blocks["subject"](context))
+        subject = " ".join(subject.split())  # remove whitespace and newline
+        return html, subject
+
+    def _create_email_message(self, to: str, subject: str, html: str):
+        """
+        Create a MIME multipart mail message with a text/plain and
+        text/html parts
+
+        :param subject: subject of the message
+        :param html: the html part of the mail
+        :param to: email of the recipient
+        :return: MIME multipart mail message
+        """
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["From"] = config["email"]["default_from_email"]
+        msg["To"] = to
+        msg.set_content(html2text(html))
+        msg.add_alternative(html, subtype="html")
+        return msg
+
+
+mail_service = MailService(dynamic_loader(config.get("email.backend"))(
+    host=config.get("email.host"), port=config.get("email.port"),
+    user=config.get("email.host_user"),
+    password=config.get("email.host_password"), tls=config.get("email.tls"))
+)
+
+

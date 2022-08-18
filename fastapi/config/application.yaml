@@ -3,7 +3,7 @@ description: "Private api of Orthoresa"
 
 global:
   secret_key: ${SECRET_KEY}
-  local: fr_FR
+  local: "fr_FR"
   domain:  "orthoresa.fr"
   protocol: "https"
   cors_origin: []
@@ -57,3 +57,5 @@ logging:
         - "console"
       level: "INFO"
     fast_sqlalchemy: {} # keep it to have fast_sqlalchemy logs propagate to the root logger
+
+

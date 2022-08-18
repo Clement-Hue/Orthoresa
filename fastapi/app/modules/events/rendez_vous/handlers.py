@@ -1,10 +1,9 @@
-
 from app.core.globals import local_event_bus
 from fastapi.encoders import jsonable_encoder
 
+from app.tasks import mail
 from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput, CancelledRendezVousOutput
 from app.api.sockets import sio
-from app.core.email import email_service
 from app.modules.events.rendez_vous.events import RdvConfirmed, ConfirmedRdvChanged, RdvDeleted, RdvTaken, \
     RdvCancelled
 
@@ -13,8 +12,8 @@ from app.modules.events.rendez_vous.events import RdvConfirmed, ConfirmedRdvChan
 def send_confirmed_rdv_mail(e: RdvConfirmed):
     patient = e.rdv.patient
     doctor = e.rdv.doctor
-    email_service.send_and_save(from_user=doctor, to_user=patient, template="confirmed_rdv_email.html",
-                       data={
+    mail.send_and_save(from_user=doctor, to_user=patient, template="confirmed_rdv_email.html",
+                                 data={
                            "patient": {"firstname": patient.firstname, "lastname": patient.lastname},
                            "doctor": {"firstname": doctor.firstname, "lastname": doctor.lastname},
                            "rdv": {"start": e.rdv.period.start}
@@ -25,7 +24,7 @@ def send_confirmed_rdv_mail(e: RdvConfirmed):
 def send_start_changed_confirmed_rdv_mail(e: ConfirmedRdvChanged):
     patient = e.rdv.patient
     doctor = e.rdv.doctor
-    email_service.send_and_save(from_user=doctor, to_user=patient, template="confirmed_rdv_changed.html", data={
+    mail.send_and_save(from_user=doctor, to_user=patient, template="confirmed_rdv_changed.html", data={
         "doctor": {
             "firstname": doctor.firstname, "lastname": doctor.lastname
         },
@@ -41,7 +40,7 @@ def send_start_changed_confirmed_rdv_mail(e: ConfirmedRdvChanged):
 @local_event_bus.async_handler(RdvDeleted)
 def send_deleted_rdv_mail(e: RdvDeleted):
     if e.rdv.confirm is True:
-        email_service.send_and_save(from_user=e.doctor, to_user=e.patient, template="deleted_rdv_email.html", data={
+        mail.send_and_save(from_user=e.doctor, to_user=e.patient, template="deleted_rdv_email.html", data={
             "patient": {
                 "firstname": e.patient.firstname,
                 "lastname": e.patient.lastname
@@ -57,7 +56,7 @@ def send_deleted_rdv_mail(e: RdvDeleted):
 @local_event_bus.async_handler(RdvCancelled)
 def send_rdv_cancelled_mail(e: RdvCancelled):
     if e.rdv.confirm is True:
-        email_service.send(to=e.doctor.email, template="cancelled_rdv_email.html", data={
+        mail.send(to=e.doctor.email, template="cancelled_rdv_email.html", data={
             "patient": {
                 "firstname": e.patient.firstname,
                 "lastname": e.patient.lastname

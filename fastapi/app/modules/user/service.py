@@ -1,7 +1,8 @@
 from datetime import datetime, timezone, timedelta
 from typing import Tuple
 
-from app.core.email import email_service
+import app.tasks.mail
+from app.core.email import service
 from app.core.exceptions import UnAuthorized, InvalidCurrentPassword, InvalidToken, ExpiredToken
 from app.core.tokens import RefreshToken, token_factory, AccessToken
 from app.core.unit_of_work import uow
@@ -84,7 +85,7 @@ def forget_password(email: str):
     if user is not None:
         token_builder = URLSafeTimedSerializer(secret_key=config["global"]["secret_key"])
         token = token_builder.dumps({"user": user.id, "password": user.password})
-        email_service.send(to=email, template="forget_password_email.html", data={
+        app.tasks.mail.send(to=email, template="forget_password_email.html", data={
             "token": token, "user": {"firstname": user.firstname, "lastname": user.lastname}
         })
 

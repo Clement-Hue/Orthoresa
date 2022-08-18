@@ -1,11 +1,11 @@
 import smtplib
 import ssl
-from abc import ABC
+from abc import ABC, abstractmethod
 from email.message import EmailMessage
 from typing import Optional
 
 
-class BaseBackend(ABC):
+class EmailBackend(ABC):
     def __init__(self, host, port, user=None, password=None, tls=False):
         self.host = host
         self.port = port
@@ -23,7 +23,7 @@ class BaseBackend(ABC):
         pass
 
 
-class SMTPBackend(BaseBackend):
+class SMTPBackend(EmailBackend):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.smtp: Optional[smtplib.SMTP] = None
@@ -44,10 +44,10 @@ class SMTPBackend(BaseBackend):
         self.smtp.send_message(msg=message)
 
 
-class ConsoleBackend(BaseBackend):
+class ConsoleBackend(EmailBackend):
     def send_mail(self, message: EmailMessage):
         print(message)
 
 
-class DummyBackend(BaseBackend):
+class DummyBackend(EmailBackend):
     pass

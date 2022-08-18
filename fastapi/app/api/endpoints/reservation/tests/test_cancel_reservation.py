@@ -5,11 +5,11 @@ from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
 from app.api.sockets import sio
-from app.core.email import email_service
 from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.rendez_vous.models import RendezVous
 from app.modules.user.models import UserType
 from app.persistence.orm.factories import PatientFactory, RdvFactory, DoctorFactory
+from app.tasks import mail
 
 
 def test_not_a_patient(auth_client):
@@ -50,7 +50,7 @@ def test_cancel_rdv(auth_client, db: DBTest):
 def test_cancel_mail(auth_client, mocker: MockerFixture):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    send = mocker.patch.object(email_service, "send")
+    send = mocker.patch.object(mail, "send")
     rdv = RdvFactory(patient=patient, doctor=doctor, confirm=True,
                      period__start=datetime.now(tz=timezone.utc) + timedelta(weeks=1))
     reason = "empéchement"
@@ -72,7 +72,7 @@ def test_cancel_mail(auth_client, mocker: MockerFixture):
 def test_not_send_mail_rdv_not_confirmed(auth_client, mocker: MockerFixture):
     doctor = DoctorFactory()
     patient = PatientFactory(details__doctor=doctor)
-    send = mocker.patch.object(email_service, "send")
+    send = mocker.patch.object(mail, "send")
     rdv = RdvFactory(patient=patient, doctor=doctor, confirm=False,
                      period__start=datetime.now(tz=timezone.utc) + timedelta(weeks=1))
     res = auth_client(patient).delete(fastapi.url_path_for("cancel_reservation", reservation_id=rdv.id)

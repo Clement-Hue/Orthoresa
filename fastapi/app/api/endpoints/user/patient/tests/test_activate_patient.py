@@ -1,10 +1,10 @@
 from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
-from app.core.email import email_service
 from app.core.test_utils import has_type_error, DBTest
 from app.modules.user.patient.models import Patient
 from app.persistence.orm.factories import DoctorFactory, PatientFactory
+from app.tasks import mail
 
 
 def test_forbidden_to_activate(auth_client):
@@ -30,7 +30,7 @@ def test_activating_patient(auth_client, db: DBTest):
 def test_send_activate_patient_email(auth_client, db: DBTest, mocker: MockerFixture):
     doctor = DoctorFactory()
     pat: Patient = PatientFactory(is_active=False, details__doctor=doctor)
-    send = mocker.patch.object(email_service, "send")
+    send = mocker.patch.object(mail, "send")
     auth_client(doctor).post(fastapi.url_path_for("activate_patient", patient_id=pat.id))
     send.assert_called_with(to=pat.email, template="activated_patient_email.html", data={
         "patient": {

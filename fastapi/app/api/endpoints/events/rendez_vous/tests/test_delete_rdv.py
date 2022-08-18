@@ -1,10 +1,10 @@
 from pytest_mock import MockerFixture
 
 from app.api.main import fastapi
-from app.core.email import email_service
 from app.core.test_utils import DBTest, has_type_error
 from app.modules.events.rendez_vous.models import RendezVous
 from app.persistence.orm.factories import RdvFactory, DoctorFactory, PatientFactory
+from app.tasks import mail
 
 
 def test_not_doctor(auth_client):
@@ -38,7 +38,7 @@ def test_delete_rdv(auth_client, mocker: MockerFixture, db: DBTest):
     patient = PatientFactory(details__doctor=doctor)
     rdv: RendezVous = RdvFactory(patient=patient, doctor=doctor, confirm=True)
     rdv_start = rdv.period.start
-    send = mocker.patch.object(email_service, "send_and_save")
+    send = mocker.patch.object(mail, "send_and_save")
     res = auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id), json={
         "reason": "empéchement"
     })
@@ -60,7 +60,7 @@ def test_delete_rdv(auth_client, mocker: MockerFixture, db: DBTest):
 def test_delete_unconfirmed_rdv(auth_client, mocker: MockerFixture, db: DBTest):
     doctor = DoctorFactory()
     rdv = RdvFactory(doctor=doctor, confirm=False)
-    send = mocker.patch.object(email_service, "send")
+    send = mocker.patch.object(mail, "send")
     auth_client(doctor).delete(fastapi.url_path_for("delete_rendez_vous", rdv_id=rdv.id),
                                json={"raison": "empéchement"})
     assert db.get(RendezVous, rdv.id) is None
