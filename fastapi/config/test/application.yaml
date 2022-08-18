@@ -1,12 +1,13 @@
 global:
-    mode: "test"
+  secret_key: secret_key
+  mode: "test"
 
 celery:
-    broker_url: "memory://"
-    task_always_eager: true
-    task_eager_propagates: true
+  broker_url: "memory://"
+  task_always_eager: true
+  task_eager_propagates: true
 
 email:
-    backend: "app.core.email.backend.DummyBackend"
-    tls: false
-    default_from_email: "orthoresa@test.fr"
+  backend: "app.core.email.backend.DummyBackend"
+  tls: false
+  default_from_email: "orthoresa@test.fr"

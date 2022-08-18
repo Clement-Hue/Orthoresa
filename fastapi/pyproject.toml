@@ -18,6 +18,7 @@ uvicorn = "^0.18.2"
 pydantic-i18n = "^0.2.3"
 requests = "^2.28.1"
 fast-sqlalchemy = {git = "git@github.com:Chaisenbois/fast-sqlalchemy.git", branch="master"}
+gunicorn = "^20.1.0"
 
 
 [tool.poetry.dev-dependencies]

@@ -1,0 +1,10 @@
+global:
+  secret_key: secret_key
+  protocol: "http"
+  cors_origin:
+    - "http://localhost:3000"
+
+email:
+  backend: "app.core.email.backend.ConsoleBackend"
+  domain:  "localhost:3000"
+
