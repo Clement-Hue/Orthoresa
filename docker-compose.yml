@@ -4,9 +4,9 @@ x-config: &config
         restart: unless-stopped
 
 x-env: &env
-        MODE: prod
+        CONFIG: prod
         SECRET_KEY:
-        EMAIL_BACKEND: app.core.email.backend.SMTPBackend
+        EMAIL_BACKEND: app.core.email.backend:SMTPBackend
         EMAIL_HOST:
         EMAIL_PORT:
         EMAIL_HOST_USER:

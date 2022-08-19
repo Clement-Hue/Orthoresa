@@ -4,17 +4,15 @@ x-backend_volume: &backend_volume ./fastapi:/code
 x-db: &db db
 
 x-env: &env
-           MODE: "dev"
+           CONFIG: "dev"
            SECRET_KEY: secret_key
-           EMAIL_BACKEND: app.core.email.backend.ConsoleBackend
+           EMAIL_BACKEND: app.core.email.backend:ConsoleBackend
            REDIS_SERVER: redis://redis:6379
            MYSQL_DATABASE: *db
            MYSQL_USER: root
            MYSQL_PASSWORD: root
            MYSQL_HOST: mysql
            MYSQL_PORT: 3306
-           DOMAIN: localhost:3000
-           PROTOCOL: http
 
 
 services:
@@ -31,7 +29,7 @@ services:
                 environment: *env
                 build: 
                     context: .
-                    target: dev
+                    target: base
                 volumes:
                         - *backend_volume
                 ports: 

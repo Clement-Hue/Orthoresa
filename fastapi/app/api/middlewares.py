@@ -1,10 +1,15 @@
+import time, logging
+
 from fastapi.exceptions import RequestValidationError
 from pydantic_i18n import PydanticI18n
 from starlette import status
+from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from app.core.exceptions import ApplicationException
 from settings import config
+
+logger = logging.getLogger(__name__)
 
 translations = {
     "fr_FR": {
@@ -21,7 +26,7 @@ async def application_exception_handler(request, exc: ApplicationException):
                         , status_code=exc.status_code, headers=exc.headers)
 
 
-async def request_validation_handler(request, exc: RequestValidationError):
+async def request_validation_handler(request: Request, exc: RequestValidationError):
     res = {'errors': []}
     errors = tr.translate(exc.errors(), locale=config["global"]["local"])
     for err in errors:

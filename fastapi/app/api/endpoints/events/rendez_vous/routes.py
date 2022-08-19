@@ -16,7 +16,7 @@ from app.modules.user.models import User
 router = APIRouter()
 
 
-@router.get("/", response_model=List[RendezVousOutput],
+@router.get("", response_model=List[RendezVousOutput],
             dependencies=[Depends(AuthRoute(Doctor))],
             description="Get all rendez-vous of a doctor. This endpoint is available for an "
                         "<code>authenticated:doctor</code>"
@@ -44,7 +44,7 @@ def get_rendez_vous(rdv_id: int, user: User = Depends(get_user)):
     return RendezVousOutput.serialize(rdv)
 
 
-@router.post("/", response_model=RendezVousOutput, dependencies=[Depends(AuthRoute(Doctor))], status_code=201,
+@router.post("", response_model=RendezVousOutput, dependencies=[Depends(AuthRoute(Doctor))], status_code=201,
              description="Create a rendez-vous. This endpoint is available for an <code>authenticated:doctor</code>.",
              responses={
                  400: {"description": "if the rendez-vous overlap another event"},

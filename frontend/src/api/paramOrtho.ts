@@ -12,7 +12,7 @@ function formatDoctorSetting(data: any): DoctorSetting {
 }
 
 export async function getDoctorSetting(): Promise<DoctorSetting> {
-    return axiosAuth.get('/settings/').then((response) => {
+    return axiosAuth.get('/settings').then((response) => {
         const { data } = response;
         return formatDoctorSetting(data);
     });
@@ -26,10 +26,10 @@ export async function updateDoctorSetting(data: DoctorSetting) {
     days.forEach((day) => {
         body.days[day.name] = day;
     });
-    return axiosAuth.put('/settings/', body).then((res) => (
+    return axiosAuth.put('/settings', body).then((res) => (
         formatDoctorSetting(res.data)));
 }
 
 export async function getSchedules(): Promise<string[]> {
-    return axiosAuth.get('/reservations/schedules/').then((res) => res.data);
+    return axiosAuth.get('/reservations/schedules').then((res) => res.data);
 }

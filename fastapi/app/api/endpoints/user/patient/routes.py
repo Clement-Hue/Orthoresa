@@ -18,7 +18,7 @@ from app.modules.user.patient.models import Patient
 router = APIRouter()
 
 
-@router.get("/", response_model=List[PatientOutput], dependencies=[Depends(AuthRoute(Doctor))],
+@router.get("", response_model=List[PatientOutput], dependencies=[Depends(AuthRoute(Doctor))],
             description=" Get all patients of the authenticated doctor. "
                         "This endpoint is only available for  <code>authenticated:doctor</code>",
             responses={403: {"description": "Forbidden if not a doctor"}})
@@ -41,7 +41,7 @@ def get_patient(patient_id: int, doctor: Doctor = Depends(get_user)):
     return PatientOutput.serialize(patient, doctor=doctor)
 
 
-@router.post('/', status_code=201, response_model=UserOutput,
+@router.post('', status_code=201, response_model=UserOutput,
              description="Register a patient in the application", responses={
         400: {"description": "The email already exists"},
         404: {"description": "The doctor doesn't exist"}

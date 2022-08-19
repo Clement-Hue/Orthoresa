@@ -9,7 +9,7 @@ from app.modules.user.doctor.models import Doctor
 router = APIRouter()
 
 
-@router.get("/", response_model=SettingOutput,
+@router.get("", response_model=SettingOutput,
             description="Get setting of the current doctor. This "
                         "endpoint is only available for <code>authenticated:doctor</code>",
             dependencies=[Depends(AuthRoute(Doctor))],
@@ -21,7 +21,7 @@ def get_settings(doctor: Doctor = Depends(get_user)):
     return SettingOutput.serialize(setting)
 
 
-@router.put("/", response_model=SettingOutput,
+@router.put("", response_model=SettingOutput,
             description="Change setting of the current doctor. This "
                         "endpoint is only available for <code>authenticated:doctor</code>",
             dependencies=[Depends(AuthRoute(Doctor))],

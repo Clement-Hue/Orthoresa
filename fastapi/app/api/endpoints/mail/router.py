@@ -9,7 +9,7 @@ from app.modules.user.doctor.models import Doctor
 
 router = APIRouter()
 
-@router.get('/', response_model=List[MailOutput],
+@router.get('', response_model=List[MailOutput],
             dependencies=[Depends(AuthRoute(Doctor))],
             description="Get all mails sent by the doctor"
             )

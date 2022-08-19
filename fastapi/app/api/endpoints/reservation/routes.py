@@ -14,7 +14,7 @@ from app.modules.user.doctor import service as doctor_service
 router = APIRouter()
 
 
-@router.get("/", response_model=List[ReservationOutput],
+@router.get("", response_model=List[ReservationOutput],
             dependencies=[Depends(AuthRoute(Patient))],
             description="Get all reservations of a patient. This endpoint is available for an "
                         "<code>authenticated:patient</code>",
@@ -29,7 +29,7 @@ def get_all_reservations(start: datetime = Query(None, description="Return absen
     return [ReservationOutput.serialize(rdv) for rdv in list_rdv]
 
 
-@router.post("/", response_model=ReservationOutput, status_code=201,
+@router.post("", response_model=ReservationOutput, status_code=201,
              dependencies=[Depends(AuthRoute(Patient))],
              description="Make a reservation to the patient's doctor. This endpoint is available for an "
                          "<code>authenticated:patient</code>",

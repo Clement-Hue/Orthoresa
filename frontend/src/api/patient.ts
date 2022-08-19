@@ -8,7 +8,7 @@ export async function updatePatient(
     id: number,
     data: UpdatePatientData,
 ): Promise<Patient> {
-    return axiosAuth.patch(`/patients/${id}/`, data).then((res) => res.data);
+    return axiosAuth.patch(`/patients/${id}`, data).then((res) => res.data);
 }
 
 /* TODO implémenté la fonction archiver en backend */
@@ -22,7 +22,7 @@ export async function refusedPatient(id: number) {
 }
 
 export async function activePatient(id: number) {
-    return axiosAuth.post(`/patients/${id}/activate/`);
+    return axiosAuth.post(`/patients/${id}/activate`);
 }
 
 export async function getPatients({ isActive, sort = [] }: {isActive?: boolean,

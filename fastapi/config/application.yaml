@@ -48,16 +48,19 @@ logging:
   handlers:
     console:
       class: "logging.StreamHandler"
-      formatter: simple
+      formatter: default
   formatters:
-    simple:
-      format: " %(asctime)s - %(levelname)-6s  %(name)s %(funcName)s() L%(lineno)-4d %(message)s"
+    default:
+      (): "fast_sqlalchemy.logging.formatter.ColorFormatter"
       datefmt: "%y-%m-%d %H:%M:%S"
   loggers:
     root:
       handlers:
         - "console"
       level: "INFO"
-    fast_sqlalchemy: {} # keep it to have fast_sqlalchemy logs propagate to the root logger
+    fast_sqlalchemy:  # keep it to have fast_sqlalchemy logs propagate to the root logger
+      level: "INFO"
+    sqlalchemy.engine: {}
+    uvicorn: {}
 
 

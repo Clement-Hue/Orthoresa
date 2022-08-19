@@ -9,7 +9,7 @@ db = Database(
         drivername="mariadb+pymysql", username = config["database"]["user"],
         password=config["database"]["password"], port=config["database"]["port"],
         host =config["database"]["host"], database = config["database"]["name"]),
-    autoflush=False
+    autoflush=False, echo=False
 )
 
 

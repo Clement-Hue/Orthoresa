@@ -15,7 +15,7 @@ from app.modules.user.models import User
 router = APIRouter()
 
 
-@router.get("/", dependencies=[Depends(AuthRoute(Doctor))],
+@router.get("", dependencies=[Depends(AuthRoute(Doctor))],
             response_model=List[AbsenceOutput],
             description="Get all absences of the current doctor. This endpoint is only "
                         "available for <code>authenticated:doctor</code>",
@@ -29,7 +29,7 @@ def get_all_absences(start: datetime = Query(None, description="Return absences 
     return [AbsenceOutput.serialize(abs) for abs in absences]
 
 
-@router.post("/", status_code=201, dependencies=[Depends(AuthRoute(Doctor))],
+@router.post("", status_code=201, dependencies=[Depends(AuthRoute(Doctor))],
              response_model=AbsenceOutput,
              description="Create an absence for the current doctor. This endpoint is only "
                          "available for <code>authenticated:doctor</code>",

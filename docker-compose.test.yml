@@ -4,7 +4,7 @@ x-backend_volume: &backend_volume ./fastapi:/code
 x-db: &db db
 
 x-env: &env
-           MODE: "test"
+           CONFIG: "test"
            SECRET_KEY: secret_key
            REDIS_SERVER: redis://redis:6379
            MYSQL_DATABASE: *db
