@@ -32,6 +32,8 @@ celery:
   broker_url: ${REDIS_SERVER}
   task_always_eager:  false
   task_eager_propagates: false
+  imports:
+    - "app.tasks.cron"
 
 database:
   user: ${MYSQL_USER}

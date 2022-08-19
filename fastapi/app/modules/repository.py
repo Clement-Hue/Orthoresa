@@ -8,6 +8,7 @@ from app.core.exceptions import NotFound
 
 T = TypeVar('T')
 
+
 class EntityRepository(ABC, Generic[T]):
     entity: Type[T]
     not_found_exception = NotFound
@@ -15,7 +16,7 @@ class EntityRepository(ABC, Generic[T]):
     def __init__(self, db: Database):
         self.db = db
 
-    def _sorting(self, query: Query, sort_by: str =None) -> Query:
+    def _sorting(self, query: Query, sort_by: str = None) -> Query:
         """
         Sort an entity by its attributes pass as parameter
 
@@ -40,7 +41,7 @@ class EntityRepository(ABC, Generic[T]):
         """
         return self.entity
 
-    def get_all(self,sort_by=None, **filter) -> Query:
+    def get_all(self, sort_by=None, **filter) -> Query:
         query = self.db.session.query(self.entity).filter_by(**{
             k: v for k, v in filter.items() if v is not None
         })

@@ -22,10 +22,11 @@ env.filters["datetime"] = _datetime_format
 
 
 class MailService:
-    def __init__(self, backend: EmailBackend):
+    def __init__(self, backend: EmailBackend, default_from_addr: str = None):
         self.backend = backend
+        self.default_from_addr = default_from_addr
 
-    def send(self, to: str, template: str | Template, data: dict=None):
+    def send(self, to: str, template: str | Template, data: dict = None, from_addr: str = None):
         """
         Send a mail from a html template the recipient's mail pass as parameter.
         The template must have a subject and html_body block witch correspond respectively
@@ -34,10 +35,14 @@ class MailService:
         :param to: The recipient's mail address
         :param template: The name of the html template
         :param data: The data to populate the html template
+        :param from_addr: Sender mail address, the default will be used if not specified
         :return: The subject and html content of the mail sent
         """
+        assert from_addr is not None or self.default_from_addr is not None, "No from address is specified nor default"
         html, subject = self._load_mail_template(template, data)
-        msg = self._create_email_message(subject=subject, html=html, to=to)
+        msg = self._create_email_message(subject=subject,
+                                         from_addr=from_addr if from_addr is not None else self.default_from_addr,
+                                         html=html, to=to)
         with self.backend as server:
             server.send_mail(message=msg)
         return subject, html
@@ -58,7 +63,7 @@ class MailService:
         subject = " ".join(subject.split())  # remove whitespace and newline
         return html, subject
 
-    def _create_email_message(self, to: str, subject: str, html: str):
+    def _create_email_message(self, to: str, from_addr: str, subject: str, html: str):
         """
         Create a MIME multipart mail message with a text/plain and
         text/html parts
@@ -70,7 +75,7 @@ class MailService:
         """
         msg = EmailMessage()
         msg["Subject"] = subject
-        msg["From"] = config["email"]["default_from_email"]
+        msg["From"] = from_addr
         msg["To"] = to
         msg.set_content(html2text(html))
         msg.add_alternative(html, subtype="html")
@@ -81,6 +86,4 @@ mail_service = MailService(dynamic_loader(config.get("email.backend"))(
     host=config.get("email.host"), port=config.get("email.port"),
     user=config.get("email.host_user"),
     password=config.get("email.host_password"), tls=config.get("email.tls"))
-)
-
-
+    , default_from_addr=config.get("email.default_from_email"))

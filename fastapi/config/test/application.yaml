@@ -8,7 +8,7 @@ celery:
   task_eager_propagates: true
 
 email:
-  backend: "app.core.email.backend.DummyBackend"
+  backend: "app.core.email.backend:DummyBackend"
   tls: false
   default_from_email: "orthoresa@test.fr"
 

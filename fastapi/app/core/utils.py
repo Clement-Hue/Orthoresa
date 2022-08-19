@@ -10,7 +10,7 @@ def dynamic_loader(module_path):
     """
     Load class, function or variable dynamically from a module thanks to the path pass as parameter
     """
-    module, class_name = module_path.rsplit(".", 1)
+    module, class_name = module_path.split(":", 1)
     module = import_module(module)
     return getattr(module, class_name)
 
