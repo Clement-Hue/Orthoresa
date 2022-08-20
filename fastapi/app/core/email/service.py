@@ -50,8 +50,12 @@ class MailService:
                                          from_addr=from_addr,
                                          html=html, to=to)
         with self.backend as server:
-            server.send_mail(message=msg)
-            logger.info(f"Mail '{template}' sent to {to} from {from_addr}")
+            try:
+                server.send_mail(message=msg)
+                logger.info(f"Mail '{template}' sent to {to} from {from_addr}")
+            except Exception:
+                logger.exception(f"Error occurred when sending '{template}' to {to} from {from_addr}")
+                raise
         return subject, html
 
     def _load_mail_template(self, template: str | Template, data: dict = None):

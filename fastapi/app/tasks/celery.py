@@ -12,11 +12,3 @@ app.conf.beat_schedule = {
         'schedule': crontab(hour=7, minute=0),
     },
 }
-
-@signals.task_failure.connect
-def on_task_failure(**kwargs):
-    print("----------------task fail---------------")
-
-@signals.task_retry.connect
-def on_task_failure(**kwargs):
-    print("----------------retry---------------")
