@@ -23,7 +23,9 @@ services:
                    MYSQL_ROOT_PASSWORD: root
                 volumes:
                         - dev-data:/var/lib/mysql
-
+                networks:
+                  common:
+                    ipv4_address: 172.18.0.10
         application:
                 image: dev 
                 environment: *env
@@ -44,12 +46,13 @@ services:
                 depends_on:
                         - mysql
                         - redis
-
-
+                networks:
+                  - common
         redis:
                 image: "redis"
                 environment: *env
-
+                networks:
+                  - common
         celery:
                 image: dev 
                 environment: *env
@@ -63,6 +66,8 @@ services:
                         - *backend_volume
                 depends_on:
                       - redis
+                networks:
+                  - common
 
         celery-beat:
                 image: dev 
@@ -77,6 +82,14 @@ services:
                         - *backend_volume
                 depends_on:
                        - redis
+                networks:
+                  - common
 
 volumes:
    dev-data:
+
+networks:
+  common:
+    ipam:
+      config:
+        - subnet: "172.18.0.0/24"

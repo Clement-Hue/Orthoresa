@@ -1,4 +1,4 @@
-import time, logging
+import logging
 
 from fastapi.exceptions import RequestValidationError
 from pydantic_i18n import PydanticI18n
@@ -18,7 +18,7 @@ translations = {
     }
 }
 
-tr = PydanticI18n(translations, default_locale=config["global"]["local"])
+tr = PydanticI18n(translations, default_locale=config.get("global.local"))
 
 
 async def application_exception_handler(request, exc: ApplicationException):

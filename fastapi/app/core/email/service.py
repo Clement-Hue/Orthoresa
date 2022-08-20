@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 from babel.dates import format_datetime
 from html2text import html2text
 from zoneinfo import ZoneInfo
@@ -11,6 +13,7 @@ from settings import config
 from email.message import EmailMessage
 from dateutil import parser
 
+logger = logging.getLogger(__name__)
 
 def _datetime_format(date_str: str, date_format="dd MMMM yyyy 'à' HH:mm"):
     value = parser.parse(date_str).astimezone(ZoneInfo("Europe/Paris"))
@@ -39,12 +42,14 @@ class MailService:
         :return: The subject and html content of the mail sent
         """
         assert from_addr is not None or self.default_from_addr is not None, "No from address is specified nor default"
+        from_addr = from_addr if from_addr is not None else self.default_from_addr
         html, subject = self._load_mail_template(template, data)
         msg = self._create_email_message(subject=subject,
-                                         from_addr=from_addr if from_addr is not None else self.default_from_addr,
+                                         from_addr=from_addr,
                                          html=html, to=to)
         with self.backend as server:
             server.send_mail(message=msg)
+            logger.info(f"Mail '{template}' sent to {to} from {from_addr}")
         return subject, html
 
     def _load_mail_template(self, template: str | Template, data: dict = None):

@@ -29,7 +29,7 @@ pytest-mock = "^3.8.2"
 freezegun = "^1.2.1"
 
 [tool.pytest.ini_options]
-addopts = "-s  --color=yes"
+addopts = "-s --color=yes"
 python_files = "tests.py test_*.py"
 #log_cli=true
 #log_level="DEBUG"
