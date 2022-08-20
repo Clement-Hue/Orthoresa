@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from smtplib import SMTPException
+from smtplib import SMTPException, SMTPServerDisconnected
 
 from app.core.globals import db
 from app.core.unit_of_work import uow

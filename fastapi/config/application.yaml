@@ -30,6 +30,7 @@ redis:
 
 celery:
   broker_url: ${REDIS_SERVER}
+  worker_hijack_root_logger: false
   task_always_eager:  false
   task_eager_propagates: false
   imports:
@@ -60,7 +61,7 @@ logging:
       level: "INFO"
     fast_sqlalchemy:  # keep it to have fast_sqlalchemy logs propagate to the root logger
       level: "INFO"
-    sqlalchemy.engine: {}
-    uvicorn: {}
+    celery: {} # to log tasks
+    uvicorn: {} # to have log of the server
 
 

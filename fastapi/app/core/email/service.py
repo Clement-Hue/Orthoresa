@@ -15,6 +15,7 @@ from dateutil import parser
 
 logger = logging.getLogger(__name__)
 
+
 def _datetime_format(date_str: str, date_format="dd MMMM yyyy 'à' HH:mm"):
     value = parser.parse(date_str).astimezone(ZoneInfo("Europe/Paris"))
     return format_datetime(value, format=date_format, locale="fr_FR")
@@ -25,9 +26,10 @@ env.filters["datetime"] = _datetime_format
 
 
 class MailService:
-    def __init__(self, backend: EmailBackend, default_from_addr: str = None):
+    def __init__(self, backend: EmailBackend, default_from_addr: str = None, common_data: dict = None):
         self.backend = backend
         self.default_from_addr = default_from_addr
+        self.common_data = common_data
 
     def send(self, to: str, template: str | Template, data: dict = None, from_addr: str = None):
         """
@@ -56,11 +58,9 @@ class MailService:
         """
         Collect the mail's template and return the html and subject of the mail
         """
-        if data is None:
-            data = {}
-        context_dict = {"protocol": config["global"]["protocol"], "domain": config["global"]["domain"],
-                        "site_name": config["project_name"]}
-        context_dict.update(data)
+        context_dict = self.common_data.copy() if self.common_data is not None else {}
+        if data is not None:
+            context_dict.update(data)
         template = env.get_template(template)
         context = template.new_context(context_dict)
         html = "".join(template.blocks["html_body"](context))
@@ -91,4 +91,6 @@ mail_service = MailService(dynamic_loader(config.get("email.backend"))(
     host=config.get("email.host"), port=config.get("email.port"),
     user=config.get("email.host_user"),
     password=config.get("email.host_password"), tls=config.get("email.tls"))
-    , default_from_addr=config.get("email.default_from_email"))
+    , default_from_addr=config.get("email.default_from_email"),
+    common_data={"protocol": config.get("global.protocol"), "domain": config.get("global.domain"),
+                 "site_name": config.get("project_name")})

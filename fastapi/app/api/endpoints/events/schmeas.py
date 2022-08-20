@@ -10,7 +10,7 @@ class BaseEvent(CamelCaseModel):
 
     @root_validator(skip_on_failure=True)
     def check_time(cls, values):
-        if not values["start"] < values["end"]:
+        if values["start"] > values["end"]:
             raise ValueError("L'heure de fin ne peut être avant l'heure de début")
         return values
 
