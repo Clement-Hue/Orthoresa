@@ -1,1 +1,24 @@
 mode: "prod"
+
+logging:
+  handlers:
+    mail:
+      level: "ERROR"
+      (): "app.core.log_handlers.smtp_handler_factory"
+      host: ${EMAIL_HOST}
+      port: ${EMAIL_PORT}
+      fromaddr: ${DEFAULT_FROM_EMAIL}
+      host_user:  ${EMAIL_HOST_USER}
+      host_password: ${EMAIL_HOST_PASSWORD}
+      toaddrs:
+        - "clementhue@hotmail.fr"
+  loggers:
+    root:
+      handlers:
+        - console
+        - mail
+      level: "INFO"
+    celery:
+      handlers:
+        - console
+      propagate: false
