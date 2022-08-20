@@ -11,7 +11,7 @@ import routes from 'routes';
 import RestrictedRoute from 'components/routes/restricted-route';
 import SocketNotification from 'components/socket-notification';
 import io, { Socket } from 'socket.io-client';
-import TokenStorage from 'store/tokenStorage';
+import TokenStorage from 'store/token-storage';
 import {
     CancelledRdvData, Patient, RendezVous, SocketEvent,
 } from 'types';

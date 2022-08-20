@@ -1,7 +1,7 @@
 import { Dispatch } from 'redux';
 import * as api from 'api';
 import { UserType } from 'types';
-import TokenStorage from '../tokenStorage';
+import TokenStorage from 'store/token-storage';
 import {
     AppActions, AuthAction, AuthFailAction, AuthLogoutAction, AuthStartAction, AuthSuccessAction,
 } from '../types/actions';

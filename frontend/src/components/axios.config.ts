@@ -2,7 +2,8 @@
 import axios, { AxiosError } from 'axios';
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
 import store from 'store';
-import TokenStorage from 'store/tokenStorage';
+import TokenStorage from 'store/token-storage';
+import * as api from 'api';
 import * as actions from '#actions/auth';
 
 const axiosAuth = axios.create({
@@ -24,10 +25,9 @@ axiosAuth.interceptors.request.use((config) => {
  * Si le refresh token est invalide, l'utilisateur est déconnecté
  * @param {*} failedRequest Requête échoué à retry
  */
-const refreshAuthLogic = (failedRequest: AxiosError) => axios.post('/api/auth/refresh/', {
-    refresh: TokenStorage.getRefreshToken(),
-}).then((response) => {
-    const { access } = response.data;
+const refreshAuthLogic = (failedRequest: AxiosError) => api.getAccessToken(
+    TokenStorage.getRefreshToken(),
+).then(({ access }) => {
     TokenStorage.storeToken(access);
     failedRequest.response!.config.headers!.Authorization = `Bearer ${TokenStorage.getToken()}`;
     return Promise.resolve();

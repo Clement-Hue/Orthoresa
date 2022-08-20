@@ -4,8 +4,8 @@ import {
     RegistrationData, ResetPasswordData, Doctor, LoginData, UpdateUserData, User, UserType,
 } from 'types';
 
-export async function updateUser(data: UpdateUserData): Promise<User> {
-    return axiosAuth.put('/users/me', data).then((res) => res.data);
+export async function updateUser(data: UpdateUserData) {
+    return axiosAuth.put<User>('/users/me', data).then((res) => res.data);
 }
 
 export async function changePassword({ oldPassword, password }:
@@ -13,8 +13,8 @@ export async function changePassword({ oldPassword, password }:
     return axiosAuth.post('/users/me/change-password', { oldPassword, password });
 }
 
-export async function getUserInfo(): Promise<User> {
-    return axiosAuth.get('/users/me').then((res) => res.data);
+export async function getUserInfo() {
+    return axiosAuth.get<User>('/users/me').then((res) => res.data);
 }
 
 export async function deleteAccount() {
@@ -37,18 +37,22 @@ export async function registration(data: RegistrationData, doctor = false) {
     return axios.post(url, { ...data, doctor: data?.doctorId });
 }
 
-export async function getRole(): Promise<{role: UserType}> {
-    return axiosAuth.get('/users/me/role').then((res) => res.data);
+export async function getRole() {
+    return axiosAuth.get<{role: UserType}>('/users/me/role').then((res) => res.data);
 }
 
-export async function getDoctors(): Promise<Doctor[]> {
-    return axios.get('/api/doctors').then((res) => res.data);
+export async function getDoctors() {
+    return axios.get<Doctor[]>('/api/doctors').then((res) => res.data);
 }
 
-export async function getTokens(data: LoginData): Promise<{ access: string, refresh: string}> {
-    return axios.post('/api/auth/tokens', data).then((res) => res.data);
+export async function getTokens(data: LoginData) {
+    return axios.post<{access: string, refresh: string}>('/api/auth/tokens', data).then((res) => res.data);
 }
 
-export async function refreshRefreshToken(refresh: string): Promise<{refresh: string}> {
-    return axios.post('/api/auth/verify', { refresh }).then((res) => res.data);
+export async function refreshRefreshToken(refresh: string) {
+    return axios.post<{refresh: string}>('/api/auth/verify', { refresh }).then((res) => res.data);
+}
+
+export async function getAccessToken(refresh: string | null) {
+    return axios.post<{access: string}>('/api/auth/refresh', { refresh }).then((res) => res.data);
 }
