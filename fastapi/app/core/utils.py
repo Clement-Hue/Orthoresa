@@ -3,7 +3,6 @@ from pydantic import constr
 from sqlalchemy.ext.mutable import MutableComposite
 from importlib import import_module
 
-from settings import config
 
 
 def dynamic_loader(module_path):
@@ -27,6 +26,3 @@ def sort_by_type(attrs: List[str]):
     return constr(regex=f"^{regex}(,{regex})*$")
 
 
-def autoload():
-    for module in config["autoload"]:
-        import_module(module)

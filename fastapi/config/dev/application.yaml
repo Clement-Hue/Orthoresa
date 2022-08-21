@@ -9,3 +9,16 @@ email:
   backend: "app.core.email.backend:ConsoleBackend"
   domain:  "localhost:3000"
 
+logging:
+  handlers:
+    queue:
+      class: "app.core.log_handlers.QueueListenerHandler"
+      handlers:
+        - cfg://handlers.database
+  loggers:
+    root:
+      level: "INFO"
+      handlers:
+        - console
+        - queue
+    uvicorn: {} # to have log of the dev server

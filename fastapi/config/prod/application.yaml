@@ -2,9 +2,16 @@ mode: "prod"
 
 logging:
   handlers:
+    queue:
+      class: "app.core.log_handlers.QueueListenerHandler"
+      handlers:
+        - cfg://handlers.mail
+        - cfg://handlers.database
+    database:
+      level: "WARNING"
     mail:
       level: "ERROR"
-      (): "app.core.log_handlers.smtp_handler_factory"
+      class: "app.core.log_handlers.MailHandler"
       host: ${EMAIL_HOST}
       port: ${EMAIL_PORT}
       fromaddr: ${DEFAULT_FROM_EMAIL}
@@ -14,11 +21,13 @@ logging:
         - "clementhue@hotmail.fr"
   loggers:
     root:
+      level: "INFO"
       handlers:
         - console
-        - mail
-      level: "INFO"
+        - queue
     celery:
       handlers:
         - console
       propagate: false
+    uvicorn:
+      level: "WARNING"

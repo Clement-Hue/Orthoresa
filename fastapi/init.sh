@@ -12,7 +12,7 @@ printf "Migration de la base de données... "
 alembic upgrade head
 printf "OK\n"
 
-printf "Démarrage du serveur Unicorn... "
+printf "Démarrage du serveur... "
 gunicorn app.api.main:fastapi  --workers 1 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000;
 printf "OK\n"
 
