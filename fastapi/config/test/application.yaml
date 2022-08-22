@@ -1,4 +1,5 @@
 mode: "test"
+
 global:
   secret_key: secret_key
 
@@ -12,3 +13,9 @@ email:
   tls: false
   default_from_email: "orthoresa@test.fr"
 
+logging:
+  loggers:
+    root:
+      level: "WARNING"
+      handlers:
+        - console

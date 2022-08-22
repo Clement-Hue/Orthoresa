@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from .endpoints import auth, user, setting, reservation, mail
-from .endpoints.events import absence, rendez_vous
-from .endpoints.user import doctor, patient
+from . import auth, mail, reservation, setting, user
+from app.api.events import absence, rendez_vous
+from .user import doctor, patient
 
 router = APIRouter(prefix='/api')
 router.include_router(doctor.router, prefix="/doctors", tags=["doctors"])

@@ -1,0 +1,6 @@
+from app.api.user.schemas import BaseUser
+from app.api.validators import Password
+
+
+class DoctorRegistrationInput(BaseUser):
+    password: Password

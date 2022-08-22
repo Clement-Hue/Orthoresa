@@ -27,7 +27,7 @@ def test_decode_token(db):
     user = UserFactory()
     payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30)}
     raw_token = jwt.encode(payload,
-                           config["global"]["secret_key"], algorithm="HS256")
+                           config.get("global.secret_key"), algorithm="HS256")
     token = token_factory(raw_token)
     assert token.payload == {**payload, "exp": int((datetime.now(tz=timezone.utc) + timedelta(minutes=30)).timestamp())}
     assert str(token) == raw_token
@@ -36,14 +36,14 @@ def test_decode_token(db):
 def test_get_token_string_value(db):
     user = UserFactory()
     token = Token.for_user(user=user)
-    assert str(token) == jwt.encode(token.payload, config["global"]["secret_key"], algorithm="HS256")
+    assert str(token) == jwt.encode(token.payload, config.get("global.secret_key"), algorithm="HS256")
 
 
 def test_token_expired(db):
     user = UserFactory()
     payload = {"sub": user.id, "exp": datetime(2020, 1, 1)}
     token = jwt.encode(payload,
-                       config["global"]["secret_key"], algorithm="HS256")
+                       config.get("global.secret_key"), algorithm="HS256")
     with pytest.raises(ExpiredToken):
         token_factory(token)
 
@@ -77,7 +77,7 @@ def test_token_factory_access_token(db):
     user = UserFactory()
     payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30),
                "token_type": 'access'}
-    token = jwt.encode(payload, config["global"]["secret_key"], algorithm="HS256")
+    token = jwt.encode(payload, config.get("global.secret_key"), algorithm="HS256")
     access_token = token_factory(token)
     assert isinstance(access_token, AccessToken)
 
@@ -87,7 +87,7 @@ def test_token_factory_refresh_token(db):
     payload = {"sub": user.id, "exp": datetime.now(tz=timezone.utc) + timedelta(minutes=30),
                "token_type": 'refresh'}
     token = jwt.encode(payload,
-                       config["global"]["secret_key"], algorithm="HS256")
+                       config.get("global.secret_key"), algorithm="HS256")
     access_token = token_factory(token)
     assert isinstance(access_token, RefreshToken)
 

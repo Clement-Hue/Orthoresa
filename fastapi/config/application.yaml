@@ -63,7 +63,7 @@ logging:
       level: "INFO"
       handlers:
         - console
-    fast_sqlalchemy: {}  # keep it to have fast_sqlalchemy logs propagate to the root logger
+    fast_sqlalchemy: {} # keep it to have fast_sqlalchemy logs propagate to the root logger
     celery: {} # to log tasks
 
 

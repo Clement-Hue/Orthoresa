@@ -27,7 +27,7 @@ class MailHandler(SMTPHandler):
         )
 
     def getSubject(self, record: LogRecord) -> str:
-        return f"Error from {record.name} at {datetime.fromtimestamp(record.created)}"
+        return f"{record.levelname} from {record.name} at {datetime.fromtimestamp(record.created)}"
 
 class QueueListenerHandler(QueueHandler):
     def __init__(self, handlers, respect_handler_level=True):

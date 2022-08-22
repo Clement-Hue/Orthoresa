@@ -10,7 +10,7 @@ from app.modules.user.models import User
 from settings import config
 
 
-def token_factory(token, secret=config["global"]["secret_key"], algorithm="HS256"):
+def token_factory(token, secret=config.get("global.secret_key"), algorithm="HS256"):
     """
     Decode and create a token instance based on the raw token passed as a parameter
     if the token is valid.
@@ -40,13 +40,13 @@ class Token:
     token_type = None
     lifetime = None
 
-    def __init__(self, secret=config["global"]["secret_key"], algorithm="HS256", payload=None):
+    def __init__(self, secret=config.get("global.secret_key"), algorithm="HS256", payload=None):
         self.secret = secret
         self.algorithm = algorithm
         self.payload = payload if payload is not None else self.create_payload()
 
     @classmethod
-    def for_user(cls, user: User, secret=config["global"]["secret_key"], algorithm="HS256"):
+    def for_user(cls, user: User, secret=config.get("global.secret_key"), algorithm="HS256"):
         """
         Create a Token for the user passed as a parameter. The account of the user
         must be activated.

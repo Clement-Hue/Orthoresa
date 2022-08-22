@@ -10,7 +10,7 @@ logging:
     database:
       level: "WARNING"
     mail:
-      level: "ERROR"
+      level: "WARNING"
       class: "app.core.log_handlers.MailHandler"
       host: ${EMAIL_HOST}
       port: ${EMAIL_PORT}
@@ -19,15 +19,16 @@ logging:
       host_password: ${EMAIL_HOST_PASSWORD}
       toaddrs:
         - "clementhue@hotmail.fr"
+      formatter: default
   loggers:
     root:
       level: "INFO"
       handlers:
         - console
         - queue
+    fast_sqlalchemy:
+      level: "INFO"
     celery:
-      handlers:
-        - console
-      propagate: false
+      level: "INFO"
     uvicorn:
       level: "WARNING"

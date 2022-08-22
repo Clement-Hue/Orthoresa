@@ -2,7 +2,7 @@ from app.core.globals import local_event_bus
 from fastapi.encoders import jsonable_encoder
 
 from app.tasks import mail
-from app.api.endpoints.events.rendez_vous.schemas import RendezVousOutput, CancelledRendezVousOutput
+from app.api.events.rendez_vous.schemas import RendezVousOutput, CancelledRendezVousOutput
 from app.api.sockets import sio
 from app.modules.events.rendez_vous.events import RdvConfirmed, ConfirmedRdvChanged, RdvDeleted, RdvTaken, \
     RdvCancelled
