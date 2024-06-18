@@ -35,7 +35,7 @@
     "redux": "^4.1.2",
     "redux-devtools-extension": "^2.13.8",
     "redux-thunk": "^2.4.1",
-    "socket.io-client": "^4.4.1",
+    "socket.io-client": "^4.7.5",
     "yup": "^0.32.11"
   },
   "scripts": {
